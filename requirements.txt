@@ -7,3 +7,4 @@ Flask==0.12
 Flask-SQLAlchemy==2.2
 flask-socketio
 Flask-Script
+ipython
