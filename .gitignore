@@ -1,6 +1,6 @@
 /.env
 /.idea
-/static/node_modules
+/app/static/node_modules
 **/__pycache__
 /venv
 

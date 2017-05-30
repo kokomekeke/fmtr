@@ -38,7 +38,8 @@ setTimeout(function() {
     clearInterval(interval);
 }, 20000);
 
-    var socket = io.connect('http://127.0.0.1:5000');
+let chart = new ChartHandler('meres1', '#chart', socket);
+
 
 setTimeout(function() {
 socket.emit('my event', { "my": "data" });
