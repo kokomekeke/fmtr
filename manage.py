@@ -1,4 +1,3 @@
-#!/usr/bin/env
 from flask_script import Manager
 from models import db
 from __init__ import create_app

@@ -38,12 +38,18 @@ setTimeout(function() {
     clearInterval(interval);
 }, 20000);
 
-var socket = io.connect('http://127.0.0.1:5000');
-socket.emit('my event', { my: 'data' });
-socket.on('my response', function(message) {
+    var socket = io.connect('http://127.0.0.1:5000');
+
+setTimeout(function() {
+socket.emit('my event', { "my": "data" });
+}, 2000);
+
+
+socket.on('other event', function(message) {
     console.log(message);
     socket.emit('my other event', { my: 'data' });
 });
+
 
 </script>
 
