@@ -1,7 +1,9 @@
+import socketio
+import eventlet
+import eventlet.wsgi
 from flask import Flask
 from models import db
 from controllers.main import main_blueprint
-from flask_socketio import SocketIO, emit
 
 def create_app(config_object):
     app = Flask(__name__)
@@ -14,12 +16,14 @@ def create_app(config_object):
     return app
 
 if __name__ == "__main__":
-    app.run(debug=True)
-    socketio = SocketIO(app)
 
-    @socketio.on('my event')
+    # app.run(debug=True)
+    sio = socketio.Server()
+    app = socketio.Middleware(sio, app)
+
+    eventlet.wsgi.server(eventlet.listen(('', 5000)), app)
+
+    @sio.on('my event', namespace="fmeter")
     def test_message(message):
         print(message)
-        emit('my response', {'data': 'got it!'})
-
-    socketio.run(app)
+        sio.emit('my response', {'data': 'got it!'})
