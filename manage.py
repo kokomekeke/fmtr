@@ -1,5 +1,5 @@
 #!/usr/bin/env
-from flask.ext.script import Manager
+from flask_script import Manager
 from models import db
 from __init__ import create_app
 
