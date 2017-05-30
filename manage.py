@@ -4,6 +4,7 @@ from models import db
 from __init__ import create_app
 
 app = create_app("config.DevConfig")
+
 manager = Manager(app)
 
 @manager.shell
