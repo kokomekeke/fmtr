@@ -5,12 +5,23 @@ class ChartHandler {
         this.socket = socket;
 
         this.initChart();
-
+        this.initStream();
     }
 
     initChart () {
         this.chart = c3.generate({
-            bindto: this.element
+            bindto: this.element,
+            data: {
+                rows: []
+            }
+        });
+    }
+
+    initStream() {
+        this.socket.on('m_'+this.name, function(data) {
+            this.chart.load({
+                json: data
+            });
         });
     }
 
