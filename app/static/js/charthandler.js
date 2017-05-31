@@ -8,18 +8,23 @@ class ChartHandler {
         this.initStream();
     }
 
-    initChart () {
+    initChart() {
         this.chart = c3.generate({
             bindto: this.element,
             data: {
-                rows: []
+                json: [],
+                keys: {
+                    value: ['dbm']
+                }
             }
         });
     }
 
     initStream() {
+        let t = this;
+
         this.socket.on('m_'+this.name, function(data) {
-            this.chart.load({
+            t.chart.load({
                 json: data
             });
         });

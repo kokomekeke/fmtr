@@ -1,29 +1,24 @@
-from flask import Flask
 from app.models import db
-from flask_socketio import SocketIO, emit
-from app.controllers.main import main_blueprint
+from flask_socketio import SocketIO
+from app.controllers.home import blueprint as home_blueprint
+from app.controllers.narda import blueprint as narda_blueprint
+import eventlet
+eventlet.monkey_patch()
 
 class Kernel():
     app = None
     socketio = None
 
-    def __init__(self, config_object):
-        self.app = Flask(__name__)
+    def __init__(self, app, config_object):
+        self.app = app
         self.socketio = SocketIO()
         self.app.config.from_object(config_object)
         self.socketio.init_app(self.app)
+
         db.init_app(self.app)
 
-        self.app.register_blueprint(main_blueprint)
-        self.init_socket()
-
-    def init_socket(self):
-        @self.socketio.on('my event')
-        def test_message(message):
-            # print(message)
-            emit('other event', {'data': 'got it!'})
-
-
+        self.app.register_blueprint(home_blueprint)
+        self.app.register_blueprint(narda_blueprint)
 
     def run(self):
         self.socketio.run(self.app)
