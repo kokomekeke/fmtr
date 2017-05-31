@@ -3,7 +3,6 @@ import threading
 import app
 from random import randint
 import eventlet
-eventlet.monkey_patch()
 
 class Measure:
     # __metaclass__ = abc.ABCMeta
@@ -39,7 +38,7 @@ class Measure1(Measure):
         # TODO data = call_gadget() műszeradatok
 
         for x in range(0, 1000):
-            app.kern.socketio.emit('m_meres1', {
+            app.server.socketio.emit('m_meres1', {
                 "dbm": [
                     10 * randint(0, 9),
                     20 * randint(0, 9),

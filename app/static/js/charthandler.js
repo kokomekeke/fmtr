@@ -9,6 +9,7 @@ class ChartHandler {
     }
 
     initChart() {
+        console.log('sdf');
         this.chart = c3.generate({
             bindto: this.element,
             data: {

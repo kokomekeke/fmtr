@@ -10,7 +10,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/narda")
 def index():
-    return render_template("index.html")
+    return render_template("narda/index.html")
 
 
 @blueprint.route("/narda/start_stream")
