@@ -1,14 +1,13 @@
 from app.models import db
 from flask_socketio import SocketIO
-from app.controllers.home import blueprint as home_blueprint
-from app.controllers.narda import blueprint as narda_blueprint
 from flask_script import Command, Shell as FlaskShell
 import eventlet
-
 
 class Kernel:
     app = None
     kernel_registry = None
+    services = {}
+    service_instances = {}
     db = None
 
     def __init__(self, app, config_object, kernel_registry):
@@ -19,6 +18,21 @@ class Kernel:
         self.db.init_app(self.app)
         super().__init__()
 
+    def register_service(self, name, service):
+        self.services[name] = service
+
+    def service(self, name):
+        if name not in self.service_instances:
+            self.service_instances[name] = self.services[name]()
+
+        return self.service_instances[name]
+
+    def service_decorator(self, name, **options):
+        def decorator(f):
+            self.register_service(name, f)
+            return f
+        return decorator
+
 
 class Server(Kernel, Command):
     socketio = None
@@ -28,6 +42,8 @@ class Server(Kernel, Command):
         eventlet.monkey_patch()
         self.socketio = SocketIO()
         self.socketio.init_app(self.app)
+        from app.controllers.home import blueprint as home_blueprint
+        from app.controllers.narda import blueprint as narda_blueprint
         self.app.register_blueprint(home_blueprint)
         self.app.register_blueprint(narda_blueprint)
 

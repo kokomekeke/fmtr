@@ -1,0 +1,2 @@
+class MeasureException(Exception):
+    pass

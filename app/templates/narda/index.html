@@ -2,16 +2,40 @@
 
 {% block title %} Home {% endblock %}
 
-{% block body %} <h1>Narda</h1>
+{% block body %}
 
-<div id="chart"></div>
+    <h1>Narda</h1>
+
+    <div>
+        <form id="form" method="post" action="{{  url_for('narda.start_stream') }}">
+            <input type="text" name="start_f" value="10000">
+            <input type="text" name="stop_f" value="20000">
+            <input type="text" name="rbw_f" value=500">
+            <input type="text" name="vbw_f" value="10">
+            <input type="text" name="vbw_mode_f" value="true">
+            <input type="text" name="def_f" value="RMS">
+            <input type="text" name="avg_f" value="4">
+            <input type="text" name="no_val_f" value="21">
+            <input type="text" name="interval" value="10">
+            <input type="text" name="period" value="1">
+            <input type="text" name="equipment" value="RohdeSchwarz">
+            <input type="text" name="tracemode_f" value="AVG">
+            <input type="text" name="ref_level_f" value="-20">
+            <input type="text" name="avg_time_f" value="60">
+            <input type="text" name="avg_stat" value="true">
+            <input type="text" name="avg_mode_f" value="NUMBER">
+            <input type="submit" value="Start">
+        </form>
+    </div>
+
+    <div id="chart"></div>
 
 {% endblock %}
 
 {% block scripts %}
 
 <script type="text/javascript">
-let chart1 = new ChartHandler('meres1', '#chart', socket);
+let chart1 = new MeasureHandler('narda', '#chart', '#form', socket);
 </script>
 
 {% endblock %}

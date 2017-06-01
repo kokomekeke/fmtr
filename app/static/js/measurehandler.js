@@ -1,11 +1,25 @@
-class ChartHandler {
-    constructor (name, element, socket) {
+class MeasureHandler {
+    constructor (name, element, form_element, socket) {
         this.name = name;
         this.element = element;
         this.socket = socket;
+        this.form_element = form_element;
 
         this.initChart();
+        this.initForm();
         this.initStream();
+    }
+
+    initForm() {
+        $(this.form_element).submit(function() {
+            let form = $(this);
+            $.post(form.attr('action'), form.serialize(), function(response) {
+                if (response && response.error !== "undefined") {
+                    alert(response.error);
+                }
+            }, 'json');
+            return false;
+        });
     }
 
     initChart() {
