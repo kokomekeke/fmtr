@@ -4,10 +4,10 @@ class Config(object):
 
 
 class ProdConfig(Config):
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///db/fmeter.db'
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter.db'
     DEBUG = False
 
 
 class DevConfig(Config):
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///db/fmeter.db'
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter.db'
     DEBUG = None

@@ -37,8 +37,10 @@ class Measure1(Measure):
         data = {'bla': 'bla'}
         # TODO data = call_gadget() műszeradatok
 
+
+
         for x in range(0, 1000):
-            app.server.socketio.emit('m_meres1', {
+            app.kernel().socketio.emit('m_meres1', {
                 "dbm": [
                     10 * randint(0, 9),
                     20 * randint(0, 9),

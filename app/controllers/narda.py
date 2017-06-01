@@ -4,7 +4,7 @@ from app.measurements import Measure1
 blueprint = Blueprint(
     'narda',
     __name__,
-    template_folder='../templates/narda'
+    template_folder='../templates'
 )
 
 

@@ -8,11 +8,15 @@ import eventlet
 
 class Kernel:
     app = None
+    kernel_registry = None
+    db = None
 
-    def __init__(self, app, config_object):
+    def __init__(self, app, config_object, kernel_registry):
         self.app = app
+        self.db = db
+        self.kernel_registry = kernel_registry
         self.app.config.from_object(config_object)
-        db.init_app(self.app)
+        self.db.init_app(self.app)
         super().__init__()
 
 
@@ -20,6 +24,7 @@ class Server(Kernel, Command):
     socketio = None
 
     def run(self):
+        self.kernel_registry.set_current_kernel(self)
         eventlet.monkey_patch()
         self.socketio = SocketIO()
         self.socketio.init_app(self.app)
@@ -31,6 +36,10 @@ class Server(Kernel, Command):
 
 class Shell(FlaskShell, Kernel):
 
-    def __init__(self, app, config_object, banner=None, make_context=None, use_ipython=True, use_bpython=True):
-        Shell.__bases__[1].__init__(self, app, config_object)
+    def __init__(self, app, config_object, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
+        Shell.__bases__[1].__init__(self, app, config_object, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
+
+    def run(self, no_ipython, no_bpython):
+        self.kernel_registry.set_current_kernel(self)
+        super().run(no_ipython, no_bpython)
