@@ -1,5 +1,5 @@
 from flask import render_template, Blueprint, request
-from app.measurements import Measure1
+from app.measurements import MeasureNarda
 
 blueprint = Blueprint(
     'narda',
@@ -18,7 +18,7 @@ def start_stream():
     post = request.form
     # TODO post check / transform
 
-    measure1 = Measure1(post)
-    measure1.do_measure()
+    measure = MeasureNarda(post)
+    measure.do_measure()
 
     return ''

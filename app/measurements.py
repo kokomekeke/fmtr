@@ -8,6 +8,8 @@ class Measure:
     # __metaclass__ = abc.ABCMeta
     # name = None
 
+    gadget_scripts_folder = 'gadgets'
+
     def __init__(self, params):
         self.config_gadget(params)
 
@@ -15,14 +17,21 @@ class Measure:
     def config_gadget(self, config):
         pass
 
+    def __call_gadget__(self, script, *args):
+        pass
 
-class Measure1(Measure):
-    name = 'meres1'
+
+class MeasureNarda(Measure):
+    name = 'narda'
+    script_config = 'narda/config.py'
+    script_measure = 'narda/measure.py'
 
     def store_in_db(self, data):
         return
 
     def config_gadget(self, config):
+        self.__call_gadget__(self.script_config, config)
+
         pass
 
     def do_measure(self):
