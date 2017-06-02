@@ -1,4 +1,4 @@
-from app.models import db
+from flask_sqlalchemy import SQLAlchemy
 from flask_socketio import SocketIO
 from flask_script import Command, Shell as FlaskShell
 import eventlet
@@ -8,18 +8,23 @@ class Kernel:
     kernel_registry = None
     services = {}
     service_instances = {}
-    db = None
 
     def __init__(self, app, config_object, kernel_registry):
         self.app = app
-        self.db = db
         self.kernel_registry = kernel_registry
         self.app.config.from_object(config_object)
-        self.db.init_app(self.app)
+
+        db = SQLAlchemy(self.app)
+        self.register_service('db', db)
+
         super().__init__()
 
     def register_service(self, name, service):
-        self.services[name] = service
+        if isinstance(service, object):
+            self.service_instances[name] = service
+            self.services[name] = service.__class__
+        else:
+            self.services[name] = service
 
     def service(self, name):
         if name not in self.service_instances:

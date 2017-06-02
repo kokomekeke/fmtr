@@ -13,9 +13,16 @@ class MeasureHandler {
     initForm() {
         $(this.form_element).submit(function() {
             let form = $(this);
+            form.find('.has-error').removeClass('has-error');
+            $('#alerts').html('');
             $.post(form.attr('action'), form.serialize(), function(response) {
-                if (response && response.error !== "undefined") {
-                    alert(response.error);
+                if (response && response.errors !== "undefined") {
+                    let errors = [];
+                    for(let field in response.errors) {
+                        $('#' + field).closest('.form-group').addClass('has-error');
+                        errors.push(response.errors[field]);
+                    }
+                    $('#alerts').html('<div class="alert alert-danger">' + errors.join('<br>') + '</div>');
                 }
             }, 'json');
             return false;

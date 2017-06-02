@@ -11,3 +11,4 @@ class ProdConfig(Config):
 class DevConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter.db'
     DEBUG = None
+    WTF_CSRF_ENABLED = False

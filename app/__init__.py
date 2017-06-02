@@ -1,4 +1,3 @@
-from app.models import db
 from flask import Flask
 from app.kernel import Server, Shell
 
@@ -23,6 +22,6 @@ def kernel():
 
 flask_app = Flask(__name__)
 server = Server(flask_app, "config.DevConfig", kernel_registry)
-shell = Shell(flask_app, "config.DevConfig", kernel_registry, make_context=lambda: dict(flask_app=flask_app, db=db))
+shell = Shell(flask_app, "config.DevConfig", kernel_registry, make_context=lambda: dict(flask_app=flask_app))
 
 

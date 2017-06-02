@@ -2,6 +2,7 @@ from flask import render_template, Blueprint, request, jsonify
 import app
 from app.measurements import MeasureNarda
 from app.exceptions import *
+from app.forms import NardaForm
 
 blueprint = Blueprint(
     'narda',
@@ -12,20 +13,23 @@ blueprint = Blueprint(
 
 @blueprint.route("/narda")
 def index():
-    return render_template("narda/index.html")
+    form = NardaForm()
+    return render_template("narda/index.html", form=form)
 
 
 @blueprint.route("/narda/start_stream", methods=['POST'])
 def start_stream():
-    post = request.form
-    # TODO post check / transform
+    form = NardaForm()
+    print(form.data)
+    if not form.validate():
+        return jsonify({"errors": form.errors})
 
     measure = app.kernel().service('narda')
 
     try:
-        measure.config_equipment(post)
+        measure.config_equipment(form.data)
         measure.do_measure()
     except MeasureException as e:
-        return jsonify({"error": e.args[0]})
+        return jsonify({"errors": {'global': e.args[0]}})
 
     return ''
