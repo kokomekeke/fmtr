@@ -32,6 +32,9 @@ class MeasureHandler {
     initChart() {
         console.log('sdf');
         this.chart = c3.generate({
+            point: {
+                show: false
+            },
             bindto: this.element,
             data: {
                 json: [],
