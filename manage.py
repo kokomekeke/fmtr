@@ -1,6 +1,5 @@
 from flask_script import Manager
 import app
-import sys
 
 manager = Manager(app.flask_app)
 

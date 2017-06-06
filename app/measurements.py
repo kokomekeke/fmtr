@@ -36,8 +36,10 @@ class MeasureNarda(Measure):
     name = 'narda'
     equipment = None
     measure = None
-    script_config = 'narda/config_faker.py'
-    script_measure = 'narda/measure_faker.py'
+    script_config = 'narda/config.py'
+    script_config_sandbox = 'narda/config_faker.py'
+    script_measure = 'narda/measure.py'
+    script_measure_sandbox = 'narda/measure_faker.py'
     config = None
 
     def save_result(self, data):
