@@ -34,7 +34,7 @@ class Kernel:
 
     def service_decorator(self, name, **options):
         def decorator(f):
-            self.register_service(name, f)
+            self.register_service(name, f())
             return f
         return decorator
 

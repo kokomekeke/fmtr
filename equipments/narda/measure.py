@@ -1,7 +1,31 @@
+from equipments.parameters_parser import get_parameters
+import visa
 import time
-import random
-import sys
 
-for x in range(0, 10):
-    print(str(time.time()) + ': ' + (', '.join([str(random.randint(-100, 100)) for k in range(21)])))
-    time.sleep(1)
+parameters = get_parameters(["ip_addr_f", "port_f", "tracemode_f", "det_f", "no_val_f", "interval", "period"])
+
+no_of_values = str(parameters['no_val_f'])
+detector = str(parameters['det_f'])
+tracemode = str(parameters['tracemode_f'])
+interval = int(parameters['interval'])
+period = int(parameters['period'])
+
+ip_addr = str(parameters['ip_addr_f'])
+port = str(parameters['port_f'])
+
+rm = visa.ResourceManager('@ni')
+inst = rm.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET', write_termination=';',
+                        read_termination=';')
+
+for x in range(0, int(interval/period)):
+    start_time = time.time()
+
+    inst.query('DEV_ID?')
+    det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
+    trac = inst.query(det)
+    measurement = trac.split("\r")
+    print(str(start_time) + ": " + measurement[3].rstrip(','))
+
+    end_time = time.time()
+    time.sleep(period - (end_time - start_time))
+

@@ -12,3 +12,4 @@ python-socketio==1.7.5
 eventlet==0.21.0
 pyvisa
 Flask-WTF
+jsonpickle

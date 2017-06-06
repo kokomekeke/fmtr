@@ -1,7 +1,11 @@
 from sqlalchemy.orm import relationship
+from sqlalchemy.orm import scoped_session
+from sqlalchemy.orm import sessionmaker
 import app
 
 db = app.kernel().service('db')
+session_factory = sessionmaker(bind=db.engine)
+db_session = scoped_session(session_factory)
 
 class Workstation(db.Model):
     __tablename__ = 'workstations'
@@ -19,13 +23,19 @@ class Equipment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    k_factor = db.Column(db.DECIMAL(precision=11, scale=2, asdecimal=True))
+    # k_factor = db.Column(db.DECIMAL(precision=11, scale=2, asdecimal=True))
+    k_factor = db.Column(db.Float(precision=11))
+    ip_addr = db.Column(db.String(32))
+    port = db.Column(db.String(10))
+
+    def __str__(self):
+        return self.name
 
 
 class Measure(db.Model):
     __tablename__ = 'measures'
     id = db.Column(db.Integer, primary_key=True)
-    measure_results = relationship('MeasureResult')
+    measure_results = relationship('MeasureResult', backref='measure')
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     # config = db.Column(db.JSON(none_as_null=False))
     config = db.Column(db.TEXT(convert_unicode=True))

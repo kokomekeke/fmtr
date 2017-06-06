@@ -1,11 +1,11 @@
 import threading
 import app
-from random import randint
 import eventlet
-import json
+import datetime
+import jsonpickle
 import subprocess
-import time
 from app.exceptions import *
+from app.models import db, db_session, Equipment, Measure as MeasureDB, MeasureResult
 
 kernel = app.kernel()
 
@@ -24,7 +24,7 @@ class Measure:
 
         popen = subprocess.Popen(['python3', self.equipment_scripts_folder+'/'+script, *args], stdout=subprocess.PIPE)
         for stdout_line in iter(popen.stdout.readline, b''):
-            print(stdout_line)
+            # print(stdout_line)
             yield stdout_line
 
         self.is_working = False
@@ -34,19 +34,40 @@ class Measure:
 @kernel.service_decorator('narda')
 class MeasureNarda(Measure):
     name = 'narda'
-    equipment = 'narda'
-    ip_addr = '10.0.0.2'
-    port = '55555'
-    script_config = 'narda/config.py'
-    script_measure = 'narda/measure.py'
+    equipment = None
+    measure = None
+    script_config = 'narda/config_faker.py'
+    script_measure = 'narda/measure_faker.py'
     config = None
 
-    def store_in_db(self, data):
-        return
+    def save_result(self, data):
+        mr = MeasureResult()
+        mr.created_at = datetime.datetime.now()
+        mr.results = jsonpickle.encode(data)
+        mr.measure_id = self.measure.id
+        db_session.add(mr)
+        # m2.measure_results.append(mr)
+        db_session.commit()
+
+    def save_measure(self, config):
+        m = MeasureDB()
+        m.workstation_id = self.config['equipment'].workstation_id
+        m.config = jsonpickle.encode(config)
+        m.created_at = datetime.datetime.now()
+        db_session.add(m)
+        db_session.commit()
+        self.measure = m
 
     def config_equipment(self, config):
+        config['ip_addr_f'] = config['equipment'].ip_addr
+        config['port_f'] = config['equipment'].port
+
         self.config = config
-        params = json.dumps(config)
+        self.equipment = config['equipment']
+
+        self.save_measure(config)
+
+        params = jsonpickle.encode(config)
         for x in self.call_equipment(self.script_config, params):
             continue
         return True
@@ -63,17 +84,19 @@ class MeasureNarda(Measure):
         _row = _row.strip("\r\n\t")
         temp = _row.split(': ')
         data = temp[1].split(',')
-        return list(map(lambda x: float(x.strip()), data))
+        return list(map(lambda x: float(self.process_row_data(x.strip())), data))
 
+    def process_row_data(self, value):
+        return float(value) + 107 + float(self.equipment.k_factor)
 
     def run(self):
-        # TODO data = call_gadget() műszeradatok
-        params = json.dumps(self.config)
+        params = jsonpickle.encode(self.config)
         for row in self.call_equipment(self.script_measure, params):
+            data = self.parse_row(row)
+            self.save_result(data)
             app.kernel().socketio.emit('m_' + self.name, {
-                "dbm": self.parse_row(row)
+                "dbm": data
             })
             eventlet.sleep(1)
 
-        # self.store_in_db(data)
         return ''

@@ -1,6 +1,9 @@
 from flask_wtf import FlaskForm
 from wtforms import SubmitField, IntegerField, SelectField, RadioField
+from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange, ValidationError
+from app.models import Equipment, db
+
 
 
 class GreaterThan(object):
@@ -34,6 +37,10 @@ class GreaterThan(object):
                 message = field.gettext('Field must be greater than %(other_name)s.')
 
             raise ValidationError(message % d)
+
+
+def equipments():
+    return Equipment.query.all()
 
 
 class NardaForm(FlaskForm):
@@ -82,8 +89,8 @@ class NardaForm(FlaskForm):
 
     period = IntegerField('Mintavételi periódus (mp)', validators=[DataRequired('Mintavételi periódus megadása kötelező.')], default=1)
 
-    equipment = SelectField('Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')], default='RohdeSchwarz',
-                            choices=[('RohdeSchwarz', 'RohdeSchwarz')])
+    equipment = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
+                                 query_factory=equipments, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
     tracemode_f = SelectField('Kijelző mód', validators=[DataRequired('Kijelző módjának megadása kötelező.')], choices=[
         ('ACT', 'ACT'), ('AVG', 'AVG'), ('MAX', 'MAX'), ('MAX_AVG', 'MAX_AVG'), ('MIN', 'MIN'), ('MIN_AVG', 'MIN_AVG')
