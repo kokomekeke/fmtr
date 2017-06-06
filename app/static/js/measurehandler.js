@@ -42,9 +42,11 @@ class MeasureHandler {
                 x: {
                     label: 'Frekvencia',
                     tick: {
-                        //count: 10,
+                        count: 10,
                         centered: true,
-                        culling: true,
+                        culling: {
+                            max: 10
+                        },
                         format: function (x) {
                             if (x > 1000) {
                                 return Math.round(x/10)/100 + ' kHz';
