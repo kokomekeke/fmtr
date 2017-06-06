@@ -41,7 +41,7 @@ class MeasureHandler {
                     label: 'dBuV/m'
                 },
                 x: {
-                    label: 'Frekvencia (Hz)',
+                    label: 'Frekvencia',
                     tick: {
                         //count: 10,
                         centered: true,
@@ -63,6 +63,9 @@ class MeasureHandler {
                 json: [],
                 keys: {
                     value: ['value']
+                },
+                names: {
+                    value: 'dBuV/m'
                 }
             }
         });
