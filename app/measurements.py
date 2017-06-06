@@ -108,6 +108,6 @@ class MeasureNarda(Measure):
             data = self.parse_row(row)
             self.save_result(data)
             app.kernel().socketio.emit('m_' + self.name, data)
-            # eventlet.sleep(1)
+            eventlet.sleep(0.001)
 
         return ''
