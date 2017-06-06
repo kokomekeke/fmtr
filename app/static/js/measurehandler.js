@@ -31,7 +31,6 @@ class MeasureHandler {
     }
 
     initChart() {
-        console.log('sdf');
         this.chart = c3.generate({
             legend: {
                 show: false
@@ -75,7 +74,6 @@ class MeasureHandler {
         let t = this;
 
         this.socket.on('m_'+this.name, function(data) {
-            console.log(data);
             t.chart.load({
                 json: data,
                 keys: {
