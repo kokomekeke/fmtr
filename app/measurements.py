@@ -63,6 +63,7 @@ class MeasureNarda(Measure):
     def config_equipment(self, config):
         config['ip_addr_f'] = config['equipment'].ip_addr
         config['port_f'] = config['equipment'].port
+        config['step'] = round((int(config['stop_f']) - int(config['start_f'])) / int(config['no_val_f']), 2)
 
         self.config = config
         self.equipment = config['equipment']
@@ -86,19 +87,27 @@ class MeasureNarda(Measure):
         _row = _row.strip("\r\n\t")
         temp = _row.split(': ')
         data = temp[1].split(',')
-        return list(map(lambda x: float(self.process_row_data(x.strip())), data))
+
+        result = []
+        start = int(self.config['start_f'])
+        step = int(self.config['step'])
+
+        for index in range(len(data)):
+            x = data[index]
+            result.append(dict(freq=(start + (step*index)), value=float(self.process_row_data(x.strip()))))
+
+        return result
+        # return list(map(lambda x: float(self.process_row_data(x.strip())), data))
 
     def process_row_data(self, value):
-        return float(value) + 107 + float(self.equipment.k_factor)
+        return round(float(value) + float(107) + float(self.equipment.k_factor), 2)
 
     def run(self):
         params = jsonpickle.encode(self.config)
         for row in self.call_equipment(self.script_measure, params):
             data = self.parse_row(row)
             self.save_result(data)
-            app.kernel().socketio.emit('m_' + self.name, {
-                "dbm": data
-            })
+            app.kernel().socketio.emit('m_' + self.name, data)
             eventlet.sleep(1)
 
         return ''

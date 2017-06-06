@@ -11,6 +11,7 @@ class MeasureHandler {
     }
 
     initForm() {
+        let t = this;
         $(this.form_element).submit(function() {
             let form = $(this);
             form.find('.has-error').removeClass('has-error');
@@ -32,6 +33,28 @@ class MeasureHandler {
     initChart() {
         console.log('sdf');
         this.chart = c3.generate({
+            legend: {
+                show: false
+            },
+            axis: {
+                y: {
+                    label: 'dBuV/m'
+                },
+                x: {
+                    label: 'Frekvencia (Hz)',
+                    tick: {
+                        //count: 10,
+                        centered: true,
+                        culling: true,
+                        format: function (x) {
+                            if (x > 1000) {
+                                return Math.round(x/10)/100 + ' kHz';
+                            }
+                            return Math.round(x) + ' Hz';
+                        }
+                    }
+                }
+            },
             point: {
                 show: false
             },
@@ -39,7 +62,7 @@ class MeasureHandler {
             data: {
                 json: [],
                 keys: {
-                    value: ['dbm']
+                    value: ['value']
                 }
             }
         });
@@ -49,8 +72,13 @@ class MeasureHandler {
         let t = this;
 
         this.socket.on('m_'+this.name, function(data) {
+            console.log(data);
             t.chart.load({
-                json: data
+                json: data,
+                keys: {
+                    value: ['value'],
+                    x: 'freq'
+                }
             });
         });
     }

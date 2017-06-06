@@ -24,6 +24,8 @@ for x in range(0, int(interval/period)):
     det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
     trac = inst.query(det)
     measurement = trac.split("\r")
+    with open('narda.log', 'a') as f:
+        f.write(str(measurement) + "\n")
     print(str(start_time) + ": " + measurement[3].rstrip(','))
 
     end_time = time.time()
