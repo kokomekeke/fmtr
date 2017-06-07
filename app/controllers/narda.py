@@ -13,8 +13,14 @@ blueprint = Blueprint(
 
 @blueprint.route("/narda")
 def index():
-    form = NardaForm()
-    return render_template("narda/index.html", form=form)
+    measure = app.kernel().service('narda')  # type: MeasureNarda
+
+    if measure.is_working:
+        form = NardaForm(**measure.config)
+    else:
+        form = NardaForm()
+
+    return render_template("narda/index.html", form=form, measure=measure)
 
 
 @blueprint.route("/narda/start_stream", methods=['POST'])
@@ -23,7 +29,7 @@ def start_stream():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure = app.kernel().service('narda')
+    measure = app.kernel().service('narda')  # type: MeasureNarda
 
     try:
         # print(form.data)

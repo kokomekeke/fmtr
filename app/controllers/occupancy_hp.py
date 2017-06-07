@@ -1,8 +1,8 @@
 from flask import render_template, Blueprint, request, jsonify
 import app
-from app.measurements.occupancy_hp import MeasureOccupancyHP
 from app.exceptions import *
 from app.forms.occupancy_hp import OccupancyHPForm
+from app.measurements.occupancy_hp import MeasureOccupancyHP
 
 blueprint = Blueprint(
     'occupancy_hp',
@@ -23,7 +23,7 @@ def start_stream():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure = app.kernel().service('occupancy_hp')
+    measure = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP
 
     try:
         # print(form.data)

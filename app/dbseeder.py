@@ -44,4 +44,25 @@ class DbSeeder(Kernel):
         db.session.add(ant_rohde)
         db.session.commit()
 
+        eq_occu_hp = Equipment()
+        eq_occu_hp.id = 2
+        eq_occu_hp.workstation_id = ws_tarnok.id
+        eq_occu_hp.slug = 'occupancy_hp'
+        eq_occu_hp.name = 'Occupancy HP'
+        eq_occu_hp.ip_addr = '18'
+        eq_occu_hp.port = None
+
+        db.session.add(eq_occu_hp)
+        db.session.commit()
+
+        ant_rohde2 = Antenna()
+        ant_rohde2.name = 'RohdeSchwarz'
+        ant_rohde2.k_factor = 10
+        ant_rohde2.workstation_id = ws_tarnok.id
+        ant_rohde2.equipment_id = eq_occu_hp.id
+
+        db.session.add(ant_rohde2)
+        db.session.commit()
+
+
         db.session.close()

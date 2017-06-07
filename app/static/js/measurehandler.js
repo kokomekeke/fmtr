@@ -4,19 +4,38 @@ class MeasureHandler {
         this.element = element;
         this.socket = socket;
         this.form_element = form_element;
+        this.form = $(this.form_element);
+        this.status = false;
 
         this.initChart();
         this.initForm();
         this.initStream();
     }
 
+    setStatus(status) {
+        this.status = status;
+        if (status) {
+            this.form.find('.loader').removeClass('hidden');
+            this.form.find('input, select, textarea, button').attr('disabled', true);
+        } else {
+            this.form.find('.loader').addClass('hidden');
+            this.form.find('input, select, textarea, button').attr('disabled', false);
+        }
+    }
+
     initForm() {
         let t = this;
-        $(this.form_element).submit(function() {
-            let form = $(this);
-            form.find('.has-error').removeClass('has-error');
+        t.form.submit(function() {
+            if (t.status) {
+                return false;
+            }
+            t.form.find('.has-error').removeClass('has-error');
             $('#alerts').html('');
-            $.post(form.attr('action'), form.serialize(), function(response) {
+            let data = t.form.serialize();
+
+            t.setStatus(true);
+
+            $.post(t.form.attr('action'), data, function(response) {
                 if (response && response.errors !== "undefined") {
                     let errors = [];
                     for(let field in response.errors) {
@@ -74,6 +93,14 @@ class MeasureHandler {
 
     initStream() {
         let t = this;
+
+        this.socket.on('m_'+this.name+'_status', function(data) {
+            if (data.status == 'stop') {
+                t.setStatus(false);
+            } else if (data.status == 'start') {
+                t.setStatus(true);
+            }
+        });
 
         this.socket.on('m_'+this.name, function(data) {
             t.chart.load({

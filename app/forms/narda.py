@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import SubmitField, IntegerField, SelectField, RadioField
+from wtforms import IntegerField, SelectField, RadioField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
 from app.forms.validators import *
@@ -80,5 +80,3 @@ class NardaForm(FlaskForm):
     avg_mode_f = RadioField('AVG mód', validators=[DataRequired('AVG mód megadása kötelező.')], default='NUMBER', choices=[
         ('NUMBER', 'NUMBER'), ('TIME', 'TIME')
     ])
-
-    submit = SubmitField('Start')

@@ -126,7 +126,7 @@
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
-                            {{ form.submit(class='btn btn-primary') }}
+                            <button type="submit" class="btn btn-primary"><i class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Start</button>
                         </div>
                     </div>
                 </form>
@@ -141,7 +141,11 @@
 {% block scripts %}
 
 <script type="text/javascript">
-let chart1 = new MeasureHandler('narda', '#chart', '#form', socket);
+let chart = new MeasureHandler('narda', '#chart', '#form', socket);
+
+{% if measure.is_working %}
+    chart.setStatus(true);
+{% endif %}
 </script>
 
 {% endblock %}

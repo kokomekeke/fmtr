@@ -70,11 +70,15 @@ class MeasureNarda(Measure):
         return round(float(value) + float(107) + float(self.config['antenna'].k_factor), 2)
 
     def run(self):
+        app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='start'))
+
         params = jsonpickle.encode(self.config)
         for row in self.call_equipment(self.script_measure, params):
             data = self.parse_row(row)
             self.save_result(data)
             app.kernel().socketio.emit('m_' + self.name, data)
             eventlet.sleep(0.001)
+
+        app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='stop'))
 
         return ''

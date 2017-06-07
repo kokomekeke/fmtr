@@ -1,13 +1,16 @@
 from flask_wtf import FlaskForm
-from wtforms import SubmitField, IntegerField, SelectField, RadioField
+from wtforms import SubmitField, IntegerField, SelectField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
-from app.models import Equipment
 from app.forms.validators import *
+import app
+from app.measurements.occupancy_hp import MeasureOccupancyHP
+
+measure = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP
 
 
-def equipments():
-    return Equipment.query.all()
+def antennas():
+    return measure.equipment.antennas.all()
 
 
 class OccupancyHPForm(FlaskForm):
@@ -27,6 +30,11 @@ class OccupancyHPForm(FlaskForm):
         ('100000', '100 kHz'), ('300000', '300 kHz'), ('1000000', '1 MHz'), ('3000000', '3 MHz')
     ])
 
+    vbw_f = SelectField('VBW (Hz)', validators=[DataRequired('VBW megadása kötelező.')], default=10, choices=[
+        ('10', '10 Hz'), ('20', '20 Hz'), ('30', '30 Hz'), ('50', '50 Hz'), ('100', '100 Hz'), ('200', '200 Hz'),
+        ('300', '300 Hz'), ('500', '500 Hz'), ('1000', '1 kHz')
+    ])
+
     det_f = SelectField('Detektor', validators=[DataRequired('Detektor megadása kötelező.')], default='SAMPLE', choices=[
         ('SAMPLE', 'SAMPLE'), ('PEAK', 'PEAK')
     ])
@@ -43,8 +51,8 @@ class OccupancyHPForm(FlaskForm):
 
     period = IntegerField('Mintavételi periódus (mp)', validators=[DataRequired('Mintavételi periódus megadása kötelező.')], default=1)
 
-    equipment = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
-                                 query_factory=equipments, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
+    antenna = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
+                                 query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
     tracemode_f = SelectField('Kijelző mód', validators=[DataRequired('Kijelző módjának megadása kötelező.')], choices=[
         ('MH', 'MH'), ('OFF', 'OFF')], default='MH')

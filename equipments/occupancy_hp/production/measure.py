@@ -2,32 +2,22 @@ from equipments.parameters_parser import get_parameters
 import visa
 import time
 
-parameters = get_parameters(["ip_addr_f", "port_f", "tracemode_f", "det_f", "no_val_f", "interval", "period"])
+parameters = get_parameters(["gpib_addr_f", "interval", "period"])
+# test python hp8591_measurement.py "{\"gpib_addr_f\":18,\"interval\":20,\"period\":5}"
 
-no_of_values = str(parameters['no_val_f'])
-detector = str(parameters['det_f'])
-tracemode = str(parameters['tracemode_f'])
-interval = int(parameters['interval'])
-period = int(parameters['period'])
-
-ip_addr = str(parameters['ip_addr_f'])
-port = str(parameters['port_f'])
+gpib_addr = str(parameters["gpib_addr_f"])
+interval = int(parameters["interval"])
+period = int(parameters["period"])
 
 rm = visa.ResourceManager('@ni')
-inst = rm.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET', write_termination=';',
-                        read_termination=';')
+inst = rm.open_resource('GPIB1::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
 
-for x in range(0, int(interval/period)):
+for x in range(0, interval / period):
     start_time = time.time()
 
-    inst.query('DEV_ID?')
-    det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
-    trac = inst.query(det)
-    measurement = trac.split("\r")
-    with open('narda.log', 'a') as f:
-        f.write(str(measurement) + "\n")
-    print(str(start_time) + ": " + measurement[3].rstrip(','))
+    measurement = inst.query("TRA?")
+
+    print(str(start_time) + ": " + measurement)
 
     end_time = time.time()
     time.sleep(period - (end_time - start_time))
-

@@ -2,41 +2,126 @@ from equipments.parameters_parser import get_parameters
 import visa
 import time
 
-parameters = get_parameters(["start_f", "stop_f", "rbw_f", "vbw_f", "vbw_mode_f", "avg_f",
-                              "ip_addr_f", "port_f", "avg_stat",
-                             "avg_mode_f", "avg_f", "avg_time_f", "ref_level_f"])
+parmeters = get_parameters(
+    ["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "vbw_f", "rbw_vbw_f", "ref_level_f", "mark_stat_f",
+     "tracemode_f", "sweeptime_f", "inp_att_f"])
 
+# test : "{\"start_f\":10000,\"stop_f\":12000,\"gpib_addr_f\":\"18\",\"det_f\":\"SAMPLE\",\"rbw_f\":1000,\"vbw_f\":300,\"rbw_vbw_f\":10,\"ref_level_f\":0,\"mark_stat_f\":\"ON\",\"tracemode_f\":\"MH\",\"sweeptime_f\":1,\"inp_att_f\":0}"
+# if mode_f="MH" then the instrument is setting to maxhold
+# if meas_restart is "ON" then the sweepeng will be restart by this command
+# if marker_stat_f="ON" the the peak marker will switch on else all marker will switched off
+# the GPIB address is a number what we setting on the instrument between 1-30
 
-rbw_f = str(parameters['rbw_f'])
-vbw = str(parameters['vbw_f'])
-vbw_mode = str(parameters['vbw_mode_f'])
-reference_level = str(parameters['ref_level_f'])
-start_freq_float = float(parameters['start_f'])
-stop_freq_float = float(parameters['stop_f'])
+start_freq = float(parmeters['start_f'])
+stop_freq = float(parmeters['stop_f'])
+gpib_addr = str(parmeters['gpib_addr_f'])
+mode = (parmeters['tracemode_f'])
+no_of_values = "401"
+sweeptime = float(parmeters['sweeptime_f'])
+inp_att = str(parmeters['inp_att_f'])
 
-span_float_hz = span_float = stop_freq_float - start_freq_float
-center_freq_float_hz = center_freq_float = start_freq_float + (span_float / 2)
-center_freq_float = center_freq_float / 1000000  # in MHZ
-center_freq = str(center_freq_float_hz) #in HZ
-span = str((span_float)) #in HZ
-avg_stat = bool(parameters['avg_stat'])
-avg_mode_f = str(parameters['avg_mode_f'])
-avg_f = str(parameters['avg_f'])
-avg_time_f = str(parameters['avg_time_f'])
+resolution = float(parmeters['rbw_f'])
+vbw = float(parmeters['vbw_f'])
+vbw_rbw = str(parmeters['rbw_vbw_f'])
+reference_level = str(parmeters['ref_level_f'])
+det = str(parmeters['det_f'])
+mark_stat = str(parmeters['mark_stat_f'])
 
-ip_addr = str(parameters['ip_addr_f'])
-port = str(parameters['port_f'])
+# prefix changes
+# the default is kHz
+
+stop_freq = stop_freq / 1000  # stop freq in kHz
 
 rm = visa.ResourceManager('@ni')
-inst = rm.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET', write_termination=';',
-                        read_termination=';')
+print
+rm.list_resources()
+inst = rm.open_resource('GPIB1::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
 
-config = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + ('ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
+# instrument configuration
 
-inst.query(config)
+start_freq = start_freq / 1000  # start freq in kHz
+if start_freq < 1000:
+    start_freq = 'FA ' + str(start_freq) + ' KHZ'
+    inst.write(start_freq)
+else:
+    start_freq = start_freq / 1000  # start_freq in MHz
+    start_freq = 'FA ' + str(start_freq) + ' MHZ'
+    inst.write(start_freq)
 
-time.sleep(0.5) #requered by the instrument
+stop_freq = stop_freq / 1000  # stop freq in kHz
+if stop_freq < 1000:
+    stop_freq = 'FB ' + str(stop_freq) + ' KHZ'
+    inst.write(stop_freq)
+else:
+    stop_freq = stop_freq / 1000  # stop_freq in MHz
+    stop_freq = 'FA ' + str(stop_freq) + ' MHZ'
+    inst.write(stop_freq)
 
-if avg_stat:
-    config='SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
-    inst.write(config)
+if resolution < 1000:
+    resolution = 'RB ' + str(resolution) + ' HZ'
+    inst.write(resolution)
+else:
+    resolution = resolution / 1000  # resolutioon in KHz
+    resolution = 'RB ' + str(resolution) + ' KHZ'
+    inst.write(resolution)
+
+if vbw < 1000:
+    vbw = 'RB ' + str(vbw) + ' HZ'
+    inst.write(vbw)
+else:
+    vbw = vbw / 1000  # vbw in KHz
+    vbw = 'RB ' + str(vbw) + ' KHZ'
+    inst.write(vbw)
+
+vbw_rbw = 'VBR ' + vbw_rbw
+inst.write(vbw_rbw)
+
+# time.sleep(0.5)
+
+# inst.write('AUNITS DBM')
+
+# time.sleep(0.5)
+
+if inp_att != "-1":
+    inp_att = 'AT ' + inp_att
+    inst.write(inp_att)
+else:
+    inp_att = 'AT AUTO'
+    inst.write(inp_att)
+
+reference_level = 'RL ' + reference_level
+inst.write(reference_level)
+
+det = 'DET ' + det
+inst.write(det)
+
+if sweeptime < 1000:
+    sweeptime = 'ST ' + str(sweeptime) + ' ms'
+    inst.write(sweeptime)
+else:
+    sweeptime = sweeptime / 1000  # sweeptime in second
+    sweeptime = 'ST ' + str(sweeptime) + ' S'
+    inst.write(sweeptime)
+
+if (mode == "MH"):
+    inst.write('MXMH TRA')
+    inst.write('MXMH TRA')
+else:
+    inst.write('CLRW TRA')
+    inst.write('CLRW TRA')
+
+inst.write('MEASOFF')
+
+time.sleep(5)  # this delay is neccesary to restart the sweeping measure method
+
+inst.write('CONTS')
+
+if mark_stat == "ON":
+    inst.write('MKPK HI')  # turn on the peak marker
+    inst.write('MKPK HI')  # turn on the peak marker
+else:
+    inst.write('MKOFF ALL')  # turn off all the peak marker
+    inst.write('MKOFF ALL')  # turn off all the peak marker
+
+# input impedance config to 50 OHm
+inst.write('INZ 50')

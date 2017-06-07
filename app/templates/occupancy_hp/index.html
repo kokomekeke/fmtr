@@ -56,6 +56,14 @@
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
+                            <label for="vbw_f">
+                                {{ form.vbw_f.label }}
+                            </label>
+                            {{ form.vbw_f(class='form-control') }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
                             <label for="interval">
                                 {{ form.interval.label }}
                             </label>
@@ -70,10 +78,10 @@
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
-                            <label for="equipment">
-                                {{ form.equipment.label }}
+                            <label for="antenna">
+                                {{ form.antenna.label }}
                             </label>
-                            {{ form.equipment(class='form-control') }}
+                            {{ form.antenna(class='form-control') }}
                         </div>
                         <div class="form-group col-sm-6">
                             <label for="tracemode_f">
