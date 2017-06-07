@@ -13,8 +13,14 @@ blueprint = Blueprint(
 
 @blueprint.route("/occupancy_hp")
 def index():
-    form = OccupancyHPForm()
-    return render_template("occupancy_hp/index.html", form=form)
+    measure = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP
+
+    if measure.is_working:
+        form = OccupancyHPForm(**measure.config)
+    else:
+        form = OccupancyHPForm()
+
+    return render_template("occupancy_hp/index.html", form=form, measure=measure)
 
 
 @blueprint.route("/occupancy_hp/start_stream", methods=['POST'])

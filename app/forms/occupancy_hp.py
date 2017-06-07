@@ -73,5 +73,3 @@ class OccupancyHPForm(FlaskForm):
     inp_att_f = SelectField('Bemeneti csillapító', validators=[DataRequired('Bemeneti csillapító megadása kötelező.')], choices=[
         ('-1 (AUTO)', '-1 (AUTO)'), ('0', '0'), ('10', '10'), ('20', '20'), ('30', '30'), ('40', '40')
     ], default='0')
-
-    submit = SubmitField('Start')
