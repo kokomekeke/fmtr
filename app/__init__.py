@@ -1,5 +1,6 @@
 from flask import Flask
 from app.kernel import Server, Shell
+from app.dbseeder import DbSeeder
 
 
 class KernelRegistry:
@@ -22,6 +23,7 @@ def kernel():
 
 flask_app = Flask(__name__)
 server = Server(flask_app, kernel_registry)
+dbseed = DbSeeder(flask_app, kernel_registry)
 shell = Shell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
 
 

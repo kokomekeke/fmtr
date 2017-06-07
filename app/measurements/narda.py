@@ -10,11 +10,6 @@ from app.models import db_session, Measure as MeasureDB, MeasureResult
 @kernel.service_decorator('narda')
 class MeasureNarda(Measure):
     name = 'narda'
-    equipment = None
-    measure = None
-    script_config = 'config.py'
-    script_measure = 'measure.py'
-    config = None
 
     def save_result(self, data):
         mr = MeasureResult()
@@ -27,7 +22,7 @@ class MeasureNarda(Measure):
 
     def save_measure(self, config):
         m = MeasureDB()
-        m.workstation_id = self.config['equipment'].workstation_id
+        m.workstation_id = self.equipment.workstation_id
         m.config = jsonpickle.encode(config)
         m.created_at = datetime.datetime.now()
         db_session.add(m)
@@ -35,12 +30,11 @@ class MeasureNarda(Measure):
         self.measure = m
 
     def config_equipment(self, config):
-        config['ip_addr_f'] = config['equipment'].ip_addr
-        config['port_f'] = config['equipment'].port
+        config['ip_addr_f'] = self.equipment.ip_addr
+        config['port_f'] = self.equipment.port
         config['step'] = round((int(config['stop_f']) - int(config['start_f'])) / int(config['no_val_f']), 2)
 
         self.config = config
-        self.equipment = config['equipment']
 
         self.save_measure(config)
 
@@ -73,7 +67,7 @@ class MeasureNarda(Measure):
         return result
 
     def process_row_data(self, value):
-        return round(float(value) + float(107) + float(self.equipment.k_factor), 2)
+        return round(float(value) + float(107) + float(self.config['antenna'].k_factor), 2)
 
     def run(self):
         params = jsonpickle.encode(self.config)

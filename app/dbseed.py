@@ -2,10 +2,10 @@ from app import *
 from app.kernel import Kernel
 
 flask_app = Flask(__name__)
-kernel = Kernel(flask_app, "config.DevConfig", kernel_registry)
+kernel = Kernel(flask_app, kernel_registry)
 kernel_registry.set_current_kernel(kernel)
 
-from app.models import Workstation, Equipment
+from app.models import Workstation, Equipment, Antenna
 
 db = kernel.service('db')  # type: SQLAlchemy
 
@@ -14,6 +14,7 @@ db.create_all()
 ws_tarnok = Workstation()
 ws_tarnok.id = 1
 ws_tarnok.name = 'TARNOK'
+ws_tarnok.slug = 'tarnok'
 ws_tarnok.latitude = '49.4234234'
 ws_tarnok.longitude = '37.3423'
 
@@ -23,12 +24,21 @@ db.session.commit()
 eq_narda = Equipment()
 eq_narda.id = 1
 eq_narda.workstation_id = ws_tarnok.id
-eq_narda.name = 'RohdeSchwarz'
-eq_narda.k_factor = 10
+eq_narda.slug = 'narda'
+eq_narda.name = 'Narda'
 eq_narda.ip_addr = '10.0.2.6'
 eq_narda.port = '55555'
 
 db.session.add(eq_narda)
+db.session.commit()
+
+ant_rohde = Antenna()
+ant_rohde.name = 'RohdeSchwarz'
+ant_rohde.k_factor = 10
+ant_rohde.workstation_id = ws_tarnok.id
+ant_rohde.equipment_id = eq_narda.id
+
+db.session.add(ant_rohde)
 db.session.commit()
 
 db.session.close()

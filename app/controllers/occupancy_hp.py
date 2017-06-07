@@ -1,6 +1,6 @@
 from flask import render_template, Blueprint, request, jsonify
 import app
-# from app.measurements.occupancy_hp import MeasureOccupancyHP
+from app.measurements.occupancy_hp import MeasureOccupancyHP
 from app.exceptions import *
 from app.forms.occupancy_hp import OccupancyHPForm
 

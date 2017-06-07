@@ -10,9 +10,11 @@ class Kernel(Command):
     services = {}
     service_instances = {}
     environment = None
+    workstation = None
 
     option_list = (
         Option('--env', '-e', dest='environment', default='development'),
+        Option('--workstation', '-w', dest='workstation', default='tarnok'),
     )
 
     def __init__(self, app, kernel_registry):
@@ -21,10 +23,13 @@ class Kernel(Command):
 
         super().__init__()
 
+    def init_workstation(self, workstation):
+        from app.models import Workstation
+        self.workstation = Workstation.query.filter_by(slug=workstation).first()
+
     def run(self, environment):
         self.environment = environment
         self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
-
         db = SQLAlchemy(self.app)
         self.register_service('db', db)
 
@@ -51,18 +56,24 @@ class Kernel(Command):
 class Server(Kernel, Command):
     socketio = None
 
-    def run(self, environment):
-        super().run(environment)
+    def run(self, environment, workstation):
         self.kernel_registry.set_current_kernel(self)
+        super().run(environment)
+        self.init_workstation(workstation)
         eventlet.monkey_patch()
         self.socketio = SocketIO()
         self.socketio.init_app(self.app)
+        self.register_blueprints()
+        self.socketio.run(self.app)
+
+    def register_blueprints(self):
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.narda import blueprint as narda_blueprint
+        from app.controllers.occupancy_hp import blueprint as occupancy_hp_blueprint
         self.app.register_blueprint(home_blueprint)
         self.app.register_blueprint(narda_blueprint)
+        self.app.register_blueprint(occupancy_hp_blueprint)
 
-        self.socketio.run(self.app)
 
 
 class Shell(FlaskShell, Kernel):
@@ -71,7 +82,8 @@ class Shell(FlaskShell, Kernel):
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
-    def run(self, no_ipython, no_bpython, environment):
+    def run(self, no_ipython, no_bpython, environment, workstation):
         self.kernel_registry.set_current_kernel(self)
         Shell.__bases__[1].run(self, environment)
+        self.init_workstation(workstation)
         Shell.__bases__[0].run(self, use_ipython, use_bpython)

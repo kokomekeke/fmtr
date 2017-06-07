@@ -12,10 +12,8 @@ class MeasureOccupancyHP(Measure):
     name = 'occupancy_hp'
     equipment = None
     measure = None
-    script_config = 'occupancy_hp/config.py'
-    script_config_sandbox = 'occupancy_hp/config_faker.py'
-    script_measure = 'occupancy_hp/measure.py'
-    script_measure_sandbox = 'occupancy_hp/measure_faker.py'
+    script_config = 'config.py'
+    script_measure = 'measure.py'
     config = None
 
     def save_result(self, data):

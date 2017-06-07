@@ -9,6 +9,15 @@ class Measure:
     equipment_scripts_folder = 'equipments'
     is_working = False
     name = None
+    equipment = None
+    measure = None
+    script_config = 'config.py'
+    script_measure = 'measure.py'
+    config = None
+
+    def __init__(self):
+        super().__init__()
+        self.equipment = kernel.workstation.equipments.filter_by(slug=self.name).first()
 
     def config_equipment(self, config):
         pass

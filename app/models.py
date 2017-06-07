@@ -11,11 +11,13 @@ class Workstation(db.Model):
     __tablename__ = 'workstations'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(255))
+    slug = db.Column(db.String(255))
     # latitude = db.Column(db.DECIMAL(precision=11, scale=8, asdecimal=True))
     latitude = db.Column(db.Float(precision=11))
     # longitude = db.Column(db.DECIMAL(precision=11, scale=8, asdecimal=True))
     longitude = db.Column(db.Float(precision=11))
     measures = relationship('Measure')
+    equipments = relationship('Equipment', lazy='dynamic')
 
 
 class Equipment(db.Model):
@@ -23,10 +25,22 @@ class Equipment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    # k_factor = db.Column(db.DECIMAL(precision=11, scale=2, asdecimal=True))
-    k_factor = db.Column(db.Float(precision=11))
+    slug = db.Column(db.String(255))
     ip_addr = db.Column(db.String(32))
     port = db.Column(db.String(10))
+    antennas = relationship('Antenna', lazy='dynamic')
+
+    def __str__(self):
+        return self.name
+
+
+class Antenna(db.Model):
+    __tablename__ = 'antennas'
+    id = db.Column(db.Integer, primary_key=True)
+    workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
+    equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
+    name = db.Column(db.String(255))
+    k_factor = db.Column(db.Float(precision=11))
 
     def __str__(self):
         return self.name

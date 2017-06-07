@@ -2,12 +2,15 @@ from flask_wtf import FlaskForm
 from wtforms import SubmitField, IntegerField, SelectField, RadioField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
-from app.models import Equipment
 from app.forms.validators import *
+import app
+from app.measurements.narda import MeasureNarda
+
+measure = app.kernel().service('narda')  # type: MeasureNarda
 
 
-def equipments():
-    return Equipment.query.all()
+def antennas():
+    return measure.equipment.antennas.all()
 
 
 class NardaForm(FlaskForm):
@@ -57,8 +60,8 @@ class NardaForm(FlaskForm):
 
     period = IntegerField('Mintavételi periódus (mp)', validators=[DataRequired('Mintavételi periódus megadása kötelező.')], default=1)
 
-    equipment = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
-                                 query_factory=equipments, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
+    antenna = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
+                                 query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
     tracemode_f = SelectField('Kijelző mód', validators=[DataRequired('Kijelző módjának megadása kötelező.')], choices=[
         ('ACT', 'ACT'), ('AVG', 'AVG'), ('MAX', 'MAX'), ('MAX_AVG', 'MAX_AVG'), ('MIN', 'MIN'), ('MIN_AVG', 'MIN_AVG')
