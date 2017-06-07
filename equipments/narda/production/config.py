@@ -28,10 +28,12 @@ ip_addr = str(parameters['ip_addr_f'])
 port = str(parameters['port_f'])
 
 rm = visa.ResourceManager('@ni')
-inst = rm.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET', write_termination=';',
+inst = rm.open_resource('TCPIP0::' + ip_addr + '::' + port + '::SOCKET', write_termination=';',
                         read_termination=';')
 
 config = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + ('ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
+with open('narda2.log', 'a') as f:
+    f.write(config+"\n")
 
 inst.query(config)
 
@@ -40,3 +42,5 @@ time.sleep(0.5) #requered by the instrument
 if avg_stat:
     config='SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
     inst.write(config)
+
+time.sleep(0.5)

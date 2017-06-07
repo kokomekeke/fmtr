@@ -5,6 +5,7 @@ import eventlet
 import datetime
 import jsonpickle
 from app.models import db_session, Measure as MeasureDB, MeasureResult
+import copy
 
 
 @kernel.service_decorator('occupancy_hp')
@@ -37,7 +38,11 @@ class MeasureOccupancyHP(Measure):
 
         self.save_measure(config)
 
-        params = jsonpickle.encode(config)
+        p = copy.deepcopy(self.config)
+        if 'antenna' in p:
+            del p['antenna']
+
+        params = jsonpickle.encode(p)
         for x in self.call_equipment(self.script_config, params):
             continue
         return True
@@ -69,7 +74,11 @@ class MeasureOccupancyHP(Measure):
         return round(float(value) + float(107) + float(self.config['antenna'].k_factor), 2)
 
     def run(self):
-        params = jsonpickle.encode(self.config)
+        p = copy.deepcopy(self.config)
+        if 'antenna' in p:
+            del p['antenna']
+
+        params = jsonpickle.encode(p)
         for row in self.call_equipment(self.script_measure, params):
             data = self.parse_row(row)
             self.save_result(data)

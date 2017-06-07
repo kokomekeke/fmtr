@@ -5,7 +5,8 @@ import eventlet
 import datetime
 import jsonpickle
 from app.models import db_session, Measure as MeasureDB, MeasureResult
-
+import copy
+from math import ceil
 
 @kernel.service_decorator('narda')
 class MeasureNarda(Measure):
@@ -38,7 +39,11 @@ class MeasureNarda(Measure):
 
         self.save_measure(config)
 
-        params = jsonpickle.encode(config)
+        p = copy.deepcopy(self.config)
+        if 'antenna' in p:
+            del p['antenna']
+
+        params = jsonpickle.encode(p)
         for x in self.call_equipment(self.script_config, params):
             continue
         return True
@@ -69,14 +74,40 @@ class MeasureNarda(Measure):
     def process_row_data(self, value):
         return round(float(value) + float(107) + float(self.config['antenna'].k_factor), 2)
 
+    def chunks(self, l, n):
+        """Yield successive n-sized chunks from l."""
+        for i in range(0, len(l), n):
+            yield l[i:i + n]
+
+    def optimize_data_for_chart(self, data):
+        chart_data = []
+        data_len = len(data)
+        target_len = 400
+
+        chunks_len = ceil(data_len/target_len)
+
+        for chunk in self.chunks(data, chunks_len):
+            print(chunk)
+            chart_data.append(max(chunk))
+
+        return chart_data
+
     def run(self):
         app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='start'))
 
-        params = jsonpickle.encode(self.config)
+        p = copy.deepcopy(self.config)
+        if 'antenna' in p:
+            del p['antenna']
+
+        params = jsonpickle.encode(p)
         for row in self.call_equipment(self.script_measure, params):
             data = self.parse_row(row)
+
             self.save_result(data)
+
+            # chart_data = self.optimize_data_for_chart(data)
             app.kernel().socketio.emit('m_' + self.name, data)
+
             eventlet.sleep(0.001)
 
         app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='stop'))

@@ -2,7 +2,7 @@ from equipments.parameters_parser import get_parameters
 import visa
 import time
 
-parmeters = get_parameters(
+parameters = get_parameters(
     ["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "vbw_f", "rbw_vbw_f", "ref_level_f", "mark_stat_f",
      "tracemode_f", "sweeptime_f", "inp_att_f"])
 
@@ -12,20 +12,20 @@ parmeters = get_parameters(
 # if marker_stat_f="ON" the the peak marker will switch on else all marker will switched off
 # the GPIB address is a number what we setting on the instrument between 1-30
 
-start_freq = float(parmeters['start_f'])
-stop_freq = float(parmeters['stop_f'])
-gpib_addr = str(parmeters['gpib_addr_f'])
-mode = (parmeters['tracemode_f'])
+start_freq = float(parameters['start_f'])
+stop_freq = float(parameters['stop_f'])
+gpib_addr = str(parameters['gpib_addr_f'])
+mode = (parameters['tracemode_f'])
 no_of_values = "401"
-sweeptime = float(parmeters['sweeptime_f'])
-inp_att = str(parmeters['inp_att_f'])
+sweeptime = float(parameters['sweeptime_f'])
+inp_att = str(parameters['inp_att_f'])
 
-resolution = float(parmeters['rbw_f'])
-vbw = float(parmeters['vbw_f'])
-vbw_rbw = str(parmeters['rbw_vbw_f'])
-reference_level = str(parmeters['ref_level_f'])
-det = str(parmeters['det_f'])
-mark_stat = str(parmeters['mark_stat_f'])
+resolution = float(parameters['rbw_f'])
+vbw = float(parameters['vbw_f'])
+vbw_rbw = str(parameters['rbw_vbw_f'])
+reference_level = str(parameters['ref_level_f'])
+det = str(parameters['det_f'])
+mark_stat = str(parameters['mark_stat_f'])
 
 # prefix changes
 # the default is kHz
@@ -33,9 +33,11 @@ mark_stat = str(parmeters['mark_stat_f'])
 stop_freq = stop_freq / 1000  # stop freq in kHz
 
 rm = visa.ResourceManager('@ni')
-print
-rm.list_resources()
-inst = rm.open_resource('GPIB1::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
+with open('occupancy_hp_res.log', 'a') as f:
+    f.write(str(rm.list_resources()) + "\n")
+
+inst = rm.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
+# inst = rm.open_resource('TCPIP0::10.0.2.6::55555::SOCKET', write_termination=';', read_termination=';')
 
 # instrument configuration
 

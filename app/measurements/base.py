@@ -1,6 +1,7 @@
 import app
 import subprocess
 from app.exceptions import *
+import datetime
 
 kernel = app.kernel()
 
@@ -27,6 +28,9 @@ class Measure:
             raise MeasureException('Az eszköz foglalt.')
 
         self.is_working = True
+
+        with open('equipment_calls.log', 'a') as f:
+            f.write(datetime.datetime.now().isoformat() + ' - equipment: ' + self.name + ', script: ' + script + ', args: ' + str(args) + "\n")
 
         popen = subprocess.Popen(
             [

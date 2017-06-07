@@ -4,7 +4,8 @@ import time
 
 parameters = get_parameters(["gpib_addr_f", "interval", "period"])
 # test python hp8591_measurement.py "{\"gpib_addr_f\":18,\"interval\":20,\"period\":5}"
-
+with open('occupancy_hp.log', 'a') as f:
+    f.write(str(parameters) + "\n")
 gpib_addr = str(parameters["gpib_addr_f"])
 interval = int(parameters["interval"])
 period = int(parameters["period"])
