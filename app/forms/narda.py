@@ -1,42 +1,9 @@
 from flask_wtf import FlaskForm
 from wtforms import SubmitField, IntegerField, SelectField, RadioField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired, NumberRange, ValidationError
-from app.models import Equipment, db
-
-
-
-class GreaterThan(object):
-    """
-    Compares the values of two fields.
-
-    :param fieldname:
-        The name of the other field to compare to.
-    :param message:
-        Error message to raise in case of a validation error. Can be
-        interpolated with `%(other_label)s` and `%(other_name)s` to provide a
-        more helpful error.
-    """
-    def __init__(self, fieldname, allow_equal=False, message=None):
-        self.fieldname = fieldname
-        self.message = message
-        self.allow_equal = allow_equal
-
-    def __call__(self, form, field):
-        try:
-            other = form[self.fieldname]
-        except KeyError:
-            raise ValidationError(field.gettext("Invalid field name '%s'.") % self.fieldname)
-        if field.data < other.data or (not self.allow_equal and field.data == other.data):
-            d = {
-                'other_label': hasattr(other, 'label') and other.label.text or self.fieldname,
-                'other_name': self.fieldname
-            }
-            message = self.message
-            if message is None:
-                message = field.gettext('Field must be greater than %(other_name)s.')
-
-            raise ValidationError(message % d)
+from wtforms.validators import DataRequired, NumberRange
+from app.models import Equipment
+from app.forms.validators import *
 
 
 def equipments():

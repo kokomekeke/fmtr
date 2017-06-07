@@ -1,34 +1,10 @@
+from app.measurements.base import *
 import threading
 import app
 import eventlet
 import datetime
 import jsonpickle
-import subprocess
-from app.exceptions import *
-from app.models import db, db_session, Equipment, Measure as MeasureDB, MeasureResult
-
-kernel = app.kernel()
-
-class Measure:
-    equipment_scripts_folder = 'equipments'
-    is_working = False
-
-    def config_equipment(self, config):
-        pass
-
-    def call_equipment(self, script, *args):
-        if self.is_working:
-            raise MeasureException('Az eszköz foglalt.')
-
-        self.is_working = True
-
-        popen = subprocess.Popen(['python3', self.equipment_scripts_folder+'/'+script, *args], stdout=subprocess.PIPE)
-        for stdout_line in iter(popen.stdout.readline, b''):
-            # print(stdout_line)
-            yield stdout_line
-
-        self.is_working = False
-        return True
+from app.models import db_session, Measure as MeasureDB, MeasureResult
 
 
 @kernel.service_decorator('narda')
@@ -36,10 +12,8 @@ class MeasureNarda(Measure):
     name = 'narda'
     equipment = None
     measure = None
-    script_config = 'narda/config.py'
-    script_config_sandbox = 'narda/config_faker.py'
-    script_measure = 'narda/measure.py'
-    script_measure_sandbox = 'narda/measure_faker.py'
+    script_config = 'config.py'
+    script_measure = 'measure.py'
     config = None
 
     def save_result(self, data):
@@ -97,7 +71,6 @@ class MeasureNarda(Measure):
             result.append(dict(freq=(start + (step*index)), value=float(self.process_row_data(x.strip()))))
 
         return result
-        # return list(map(lambda x: float(self.process_row_data(x.strip())), data))
 
     def process_row_data(self, value):
         return round(float(value) + float(107) + float(self.equipment.k_factor), 2)

@@ -21,7 +21,7 @@ def kernel():
 
 
 flask_app = Flask(__name__)
-server = Server(flask_app, "config.DevConfig", kernel_registry)
-shell = Shell(flask_app, "config.DevConfig", kernel_registry, make_context=lambda: dict(flask_app=flask_app))
+server = Server(flask_app, kernel_registry)
+shell = Shell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
 
 
