@@ -2,6 +2,7 @@ class Config(object):
     SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     WORKSTATION_ID = 1
+    WTF_CSRF_ENABLED = False
 
 
 class ProdConfig(Config):
@@ -12,4 +13,3 @@ class ProdConfig(Config):
 class DevConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_dev.db'
     DEBUG = None
-    WTF_CSRF_ENABLED = False
