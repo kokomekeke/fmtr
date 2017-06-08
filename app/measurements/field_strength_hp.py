@@ -12,7 +12,7 @@ from math import ceil
 class MeasureFieldStrengthHP(Measure):
     name = 'field_strength_hp'
 
-    equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'no_val_f', 'interval', 'period',
+    equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'interval', 'period',
                             'tracemode_f', 'rbw_vbw_f', 'sweeptime_f', 'ref_level_f', 'inp_att_f']
 
 
@@ -40,7 +40,7 @@ class MeasureFieldStrengthHP(Measure):
 
         self.equipment_params['gpib_addr_f'] = self.equipment.ip_addr
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
-        self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
+        self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / 1, 2)
 
         self.save_measure(self.equipment_params)
 

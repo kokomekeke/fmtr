@@ -67,7 +67,7 @@ class DbSeeder(Kernel):
         eq_field_strength_hp = Equipment()
         eq_field_strength_hp.id = 3
         eq_field_strength_hp.workstation_id = ws_tarnok.id
-        eq_field_strength_hp.slug = 'eq_field_strength_hp'
+        eq_field_strength_hp.slug = 'field_strength_hp'
         eq_field_strength_hp.name = 'Field Strength HP'
         eq_field_strength_hp.ip_addr = '18'
         eq_field_strength_hp.port = None

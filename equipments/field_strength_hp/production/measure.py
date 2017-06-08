@@ -15,7 +15,7 @@ inst = rm.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n
 
 for x in range(0, int(interval/period)):
     start_time = time.time()
-
+    inst.write('MKPK HI')
     measurement = inst.query("MKA?")
     inst.write('MKOFF ALL')
 
