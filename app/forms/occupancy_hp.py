@@ -53,7 +53,7 @@ class OccupancyHPForm(FlaskForm):
         ('MH', 'MH'), ('OFF', 'OFF')], default='MH')
 
     rbw_vbw_f = SelectField('VBW/RBW arány', validators=[DataRequired('VBW/RBW arány megadása kötelező.')], choices=[
-        ('0.1', '0.1'), ('0.3', '0.3'), ('1', '1'), ('3', '3'), ('10', '10')
+        ('-1', 'AUTO'), ('0.1', '0.1'), ('0.3', '0.3'), ('1', '1'), ('3', '3'), ('10', '10')
     ], default='0.1')
 
     sweeptime_f = IntegerField('Sweep Time', validators=[

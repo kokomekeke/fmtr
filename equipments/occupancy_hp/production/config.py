@@ -110,6 +110,8 @@ inst_write(inst, 'MEASOFF', 'MEASOFF')
 
 inst_write(inst, 'CONTS', 'CONTS')
 
+inst_write(inst, 'MKOFF ALL', 'MKOFF ALL')
+
 # input impedance config to 50 OHm
 inst_write(inst, 'INZ 50', 'INZ 50')
 inst.close()

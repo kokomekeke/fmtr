@@ -64,5 +64,24 @@ class DbSeeder(Kernel):
         db.session.add(ant_rohde2)
         db.session.commit()
 
+        eq_field_strength_hp = Equipment()
+        eq_field_strength_hp.id = 3
+        eq_field_strength_hp.workstation_id = ws_tarnok.id
+        eq_field_strength_hp.slug = 'eq_field_strength_hp'
+        eq_field_strength_hp.name = 'Field Strength HP'
+        eq_field_strength_hp.ip_addr = '18'
+        eq_field_strength_hp.port = None
+
+        db.session.add(eq_field_strength_hp)
+        db.session.commit()
+
+        ant_rohde3 = Antenna()
+        ant_rohde3.name = 'RohdeSchwarz'
+        ant_rohde3.k_factor = 10
+        ant_rohde3.workstation_id = ws_tarnok.id
+        ant_rohde3.equipment_id = eq_field_strength_hp.id
+
+        db.session.add(ant_rohde3)
+        db.session.commit()
 
         db.session.close()
