@@ -113,7 +113,7 @@
 {% block scripts %}
 
 <script type="text/javascript">
-let chart = new MeasureHandler('field_strength_hp', '#chart', '#form', socket);
+let chart = new FieldStrengthHPMeasureHandler('field_strength_hp', '#chart', '#form', socket);
 
 {% if measure.is_working %}
     chart.setStatus(true);

@@ -38,4 +38,4 @@ def start_stream():
     except MeasureException as e:
         return jsonify({"errors": {'global': e.args[0]}})
 
-    return ''
+    return jsonify({})
