@@ -89,6 +89,7 @@ class MeasureFieldStrengthHP(Measure):
 
     def run(self):
         app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='start'))
+        self.measure_results = []
 
         for row in self.call_equipment(self.script_measure, self.equipment_params_json):
             self.save_result(row)
