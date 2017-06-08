@@ -15,6 +15,9 @@ class Measure:
     script_config = 'config.py'
     script_measure = 'measure.py'
     config = None
+    equipment_params = None
+    equipment_params_json = None
+    SHIFT_NUMBER = 107.0
 
     def __init__(self):
         super().__init__()
@@ -29,8 +32,8 @@ class Measure:
 
         self.is_working = True
 
-        with open('equipment_calls.log', 'a') as f:
-            f.write(datetime.datetime.now().isoformat() + ' - equipment: ' + self.name + ', script: ' + script + ', args: ' + str(args) + "\n")
+        #with open('equipment_calls.log', 'a') as f:
+        #    f.write(datetime.datetime.now().isoformat() + ' - equipment: ' + self.name + ', script: ' + script + ', args: ' + str(args) + "\n")
 
         popen = subprocess.Popen(
             [
