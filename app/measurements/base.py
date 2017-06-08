@@ -32,8 +32,8 @@ class Measure:
 
         self.is_working = True
 
-        #with open('equipment_calls.log', 'a') as f:
-        #    f.write(datetime.datetime.now().isoformat() + ' - equipment: ' + self.name + ', script: ' + script + ', args: ' + str(args) + "\n")
+        with open('equipment_calls.log', 'a') as f:
+            f.write(datetime.datetime.now().isoformat() + ' - equipment: ' + self.name + ', script: ' + script + ', args: ' + str(args) + "\n")
 
         popen = subprocess.Popen(
             [
@@ -43,7 +43,7 @@ class Measure:
             ],
             stdout=subprocess.PIPE)
         for stdout_line in iter(popen.stdout.readline, b''):
-            # print(stdout_line)
+            print(stdout_line)
             yield stdout_line
 
         self.is_working = False

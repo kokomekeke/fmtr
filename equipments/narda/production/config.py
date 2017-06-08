@@ -32,8 +32,8 @@ inst = rm.open_resource('TCPIP0::' + ip_addr + '::' + port + '::SOCKET', write_t
                         read_termination=';')
 
 config = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + ('ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
-with open('narda2.log', 'a') as f:
-    f.write(config+"\n")
+#with open('narda2.log', 'a') as f:
+#    f.write(config+"\n")
 
 inst.query(config)
 
@@ -43,4 +43,5 @@ if avg_stat:
     config='SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
     inst.write(config)
 
+inst.close()
 time.sleep(0.5)
