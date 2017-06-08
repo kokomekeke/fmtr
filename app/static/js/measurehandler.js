@@ -27,6 +27,15 @@ class MeasureHandler {
         }
     }
 
+    handleErrors(errors) {
+        let errs = [];
+        for (let field in errors) {
+            $('#' + field).closest('.form-group').addClass('has-error');
+            errs.push(errors[field]);
+        }
+        $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
+    }
+
     initForm() {
         let t = this;
         t.form.submit(function () {
@@ -42,12 +51,7 @@ class MeasureHandler {
             $.post(t.form.attr('action'), data, function (response) {
                 if (response && typeof response.errors !== "undefined") {
                     t.setStatus(false);
-                    let errors = [];
-                    for (let field in response.errors) {
-                        $('#' + field).closest('.form-group').addClass('has-error');
-                        errors.push(response.errors[field]);
-                    }
-                    $('#alerts').html('<div class="alert alert-danger">' + errors.join('<br>') + '</div>');
+                    t.handleErrors=response.errors;
                 }
 
             }, 'json');
@@ -105,6 +109,8 @@ class MeasureHandler {
                 t.setStatus(false);
             } else if (data.status == 'start') {
                 t.setStatus(true);
+            } else if (data.status == 'error') {
+                t.handleErrors(data.errors);
             }
         });
 
@@ -190,6 +196,8 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
             } else if (data.status == 'start') {
                 t.calibrateChart();
                 t.setStatus(true);
+            } else if (data.status == 'error') {
+                t.handleErrors(data.errors);
             }
         });
 

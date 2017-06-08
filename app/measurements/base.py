@@ -43,10 +43,16 @@ class Measure:
             ],
             stdout=subprocess.PIPE)
         for stdout_line in iter(popen.stdout.readline, b''):
-            print(stdout_line)
+            # print(stdout_line)
             yield stdout_line
 
         self.is_working = False
+
+        popen.poll()
+
+        if popen.returncode != 0:
+            raise MeasureException('Hibás konfiguráció.')
+
         return True
 
     def chunks(self, l, n):

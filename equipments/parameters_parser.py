@@ -1,5 +1,6 @@
 import argparse
 import json
+import sys
 
 def get_parameters(required_keys):
     # Configuring possible arguments for the command
@@ -19,7 +20,7 @@ def get_parameters(required_keys):
         parameters = json.loads(parametersAsString)
     except ValueError:
         print("ERROR: Invalid JSON format!")
-        exit(1)
+        sys.exit(1)
 
     # Validation should be done on the given parameters
     # to make sure all the needed values are given
@@ -30,6 +31,6 @@ def get_parameters(required_keys):
 
     if len(missing_keys):
         print('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys))
-        exit(1)
+        sys.exit(1)
 
     return parameters

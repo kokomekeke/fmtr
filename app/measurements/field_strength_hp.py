@@ -91,12 +91,15 @@ class MeasureFieldStrengthHP(Measure):
         app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='start'))
         self.measure_results = []
 
-        for row in self.call_equipment(self.script_measure, self.equipment_params_json):
-            self.save_result(row)
-            self.measure_results.append(self.optimize_data_for_chart(row))
-            app.kernel().socketio.emit('m_' + self.name, self.measure_results)
+        try:
+            for row in self.call_equipment(self.script_measure, self.equipment_params_json):
+                self.save_result(row)
+                self.measure_results.append(self.optimize_data_for_chart(row))
+                app.kernel().socketio.emit('m_' + self.name, self.measure_results)
 
-            eventlet.sleep(0.001)
+                eventlet.sleep(0.001)
+        except MeasureException as e:
+            app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='stop'))
 

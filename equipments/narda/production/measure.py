@@ -32,8 +32,8 @@ for x in range(0, int(interval/period)):
     # with open('narda.log', 'a') as f:
     #     f.write(str(measurement) + "\n")
 
-    #if len(measurement) < 4:
-    #    sys.exit(os.EX_IOERR)
+    if len(measurement) < 4:
+        sys.exit(1)
 
     print(str(start_time) + ": " + measurement[3].rstrip(','))
 
