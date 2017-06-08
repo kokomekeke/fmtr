@@ -91,14 +91,21 @@ class MeasureOccupancyHP(Measure):
 
         chunks_len = ceil(data_len/target_len)
 
-        # TODO ha a data_len < target_len*2 akkor ne chunkoljunk
         index = 0
-        for chunk in self.chunks(data, chunks_len):
-            chart_data.append(dict(
-                freq=(start + (step*index)),
-                value=value_compensation + max([float(i) for i in chunk]))
-            )
-            index += 1
+        if data_len < target_len * 2:
+            for v in data:
+                chart_data.append(dict(
+                    freq=(start + (step*index)),
+                    value=value_compensation + float(v))
+                )
+                index += 1
+        else:
+            for chunk in self.chunks(data, chunks_len):
+                chart_data.append(dict(
+                    freq=(start + (step*index)),
+                    value=value_compensation + max([float(i) for i in chunk]))
+                )
+                index += 1
 
         return chart_data
 
