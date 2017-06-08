@@ -48,8 +48,6 @@ class MeasureHandler {
                         errors.push(response.errors[field]);
                     }
                     $('#alerts').html('<div class="alert alert-danger">' + errors.join('<br>') + '</div>');
-                } else {
-                    t.calibrateChart();
                 }
 
             }, 'json');
@@ -190,6 +188,7 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
                 t.setStatus(false);
                 t.showResults();
             } else if (data.status == 'start') {
+                t.calibrateChart();
                 t.setStatus(true);
             }
         });
