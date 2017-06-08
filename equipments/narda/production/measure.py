@@ -39,6 +39,6 @@ for x in range(0, int(interval/period)):
 
     end_time = time.time()
     sl = period - (end_time - start_time)
-    if (sl > 0):
+    if sl > 0:
         time.sleep(sl)
 

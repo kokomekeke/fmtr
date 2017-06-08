@@ -30,11 +30,6 @@ class OccupancyHPForm(FlaskForm):
         ('100000', '100 kHz'), ('300000', '300 kHz'), ('1000000', '1 MHz'), ('3000000', '3 MHz')
     ])
 
-    vbw_f = SelectField('VBW (Hz)', validators=[DataRequired('VBW megadása kötelező.')], default=10, choices=[
-        ('10', '10 Hz'), ('20', '20 Hz'), ('30', '30 Hz'), ('50', '50 Hz'), ('100', '100 Hz'), ('200', '200 Hz'),
-        ('300', '300 Hz'), ('500', '500 Hz'), ('1000', '1 kHz')
-    ])
-
     det_f = SelectField('Detektor', validators=[DataRequired('Detektor megadása kötelező.')], default='SAMPLE', choices=[
         ('SAMPLE', 'SAMPLE'), ('PEAK', 'PEAK')
     ])

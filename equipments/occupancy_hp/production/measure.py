@@ -11,9 +11,9 @@ interval = int(parameters["interval"])
 period = int(parameters["period"])
 
 rm = visa.ResourceManager('@ni')
-inst = rm.open_resource('GPIB1::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
+inst = rm.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
 
-for x in range(0, interval / period):
+for x in range(0, int(interval/period)):
     start_time = time.time()
 
     measurement = inst.query("TRA?")
@@ -21,4 +21,6 @@ for x in range(0, interval / period):
     print(str(start_time) + ": " + measurement)
 
     end_time = time.time()
-    time.sleep(period - (end_time - start_time))
+    sl = period - (end_time - start_time)
+    if sl > 0:
+        time.sleep(sl)

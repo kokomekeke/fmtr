@@ -3,10 +3,10 @@ import visa
 import time
 
 parameters = get_parameters(
-    ["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "vbw_f", "rbw_vbw_f", "ref_level_f", "mark_stat_f",
+    ["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f", "mark_stat_f",
      "tracemode_f", "sweeptime_f", "inp_att_f"])
 
-# test : "{\"start_f\":10000,\"stop_f\":12000,\"gpib_addr_f\":\"18\",\"det_f\":\"SAMPLE\",\"rbw_f\":1000,\"vbw_f\":300,\"rbw_vbw_f\":10,\"ref_level_f\":0,\"mark_stat_f\":\"ON\",\"tracemode_f\":\"MH\",\"sweeptime_f\":1,\"inp_att_f\":0}"
+# test : "{\"start_f\":10000,\"stop_f\":12000,\"gpib_addr_f\":\"18\",\"det_f\":\"SAMPLE\",\"rbw_f\":1000,\"rbw_vbw_f\":10,\"ref_level_f\":0,\"mark_stat_f\":\"ON\",\"tracemode_f\":\"MH\",\"sweeptime_f\":1,\"inp_att_f\":0}"
 # if mode_f="MH" then the instrument is setting to maxhold
 # if meas_restart is "ON" then the sweepeng will be restart by this command
 # if marker_stat_f="ON" the the peak marker will switch on else all marker will switched off
@@ -21,7 +21,6 @@ sweeptime = float(parameters['sweeptime_f'])
 inp_att = str(parameters['inp_att_f'])
 
 resolution = float(parameters['rbw_f'])
-vbw = float(parameters['vbw_f'])
 vbw_rbw = str(parameters['rbw_vbw_f'])
 reference_level = str(parameters['ref_level_f'])
 det = str(parameters['det_f'])
@@ -37,7 +36,6 @@ with open('occupancy_hp_res.log', 'a') as f:
     f.write(str(rm.list_resources()) + "\n")
 
 inst = rm.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
-# inst = rm.open_resource('TCPIP0::10.0.2.6::55555::SOCKET', write_termination=';', read_termination=';')
 
 # instrument configuration
 
@@ -66,14 +64,6 @@ else:
     resolution = resolution / 1000  # resolutioon in KHz
     resolution = 'RB ' + str(resolution) + ' KHZ'
     inst.write(resolution)
-
-if vbw < 1000:
-    vbw = 'RB ' + str(vbw) + ' HZ'
-    inst.write(vbw)
-else:
-    vbw = vbw / 1000  # vbw in KHz
-    vbw = 'RB ' + str(vbw) + ' KHZ'
-    inst.write(vbw)
 
 vbw_rbw = 'VBR ' + vbw_rbw
 inst.write(vbw_rbw)

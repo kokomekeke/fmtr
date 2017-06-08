@@ -8,6 +8,7 @@ from app.models import db_session, Measure as MeasureDB, MeasureResult
 import copy
 from math import ceil
 
+
 @kernel.service_decorator('narda')
 class MeasureNarda(Measure):
     name = 'narda'
@@ -74,11 +75,6 @@ class MeasureNarda(Measure):
 
         return result
     """
-
-    def chunks(self, l, n):
-        """Yield successive n-sized chunks from l."""
-        for i in range(0, len(l), n):
-            yield l[i:i + n]
 
     def optimize_data_for_chart(self, row):
         _row = row.decode("utf-8")
