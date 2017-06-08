@@ -17,26 +17,26 @@ class NardaForm(FlaskForm):
     start_f = IntegerField('Start frekvencia (Hz)', validators=[
         DataRequired('Start frekvencia megadása kötelező.'),
         NumberRange(min=10000, max=30000000, message='Start frekvencia 10kHz és 30MHz között lehet.')
-    ], default=10000)
+    ], default=12400000)
 
     stop_f = IntegerField('Stop frekvencia (Hz)', validators=[
         DataRequired('Stop frekvencia megadása kötelező.'),
         NumberRange(min=10000, max=30000000, message='Stop frekvencia 10kHz és 30MHz között lehet.'),
         GreaterThan('start_f', message='Stop frekvencia nagyobb kell legyen mint a start frekvencia.')
-    ], default=20000)
+    ], default=12600000)
 
-    rbw_f = SelectField('RBW (Hz)', validators=[DataRequired('RBW megadása kötelező.')], default=500, choices=[
+    rbw_f = SelectField('RBW (Hz)', validators=[DataRequired('RBW megadása kötelező.')], default=30, choices=[
         ('10', '10 Hz'), ('20', '20 Hz'), ('30', '30 Hz'), ('50', '50 Hz'), ('100', '100 Hz'), ('200', '200 Hz'),
         ('300', '300 Hz'), ('500', '500 Hz'), ('1000', '1 kHz'), ('2000', '2 kHz'), ('3000', '3 kHz'), ('5000', '5 kHz'),
         ('10000', '10 kHz'), ('20000', '20 kHz')
     ])
 
-    vbw_f = SelectField('VBW (Hz)', validators=[DataRequired('VBW megadása kötelező.')], default=10, choices=[
+    vbw_f = SelectField('VBW (Hz)', validators=[DataRequired('VBW megadása kötelező.')], default=100, choices=[
         ('10', '10 Hz'), ('20', '20 Hz'), ('30', '30 Hz'), ('50', '50 Hz'), ('100', '100 Hz'), ('200', '200 Hz'),
         ('300', '300 Hz'), ('500', '500 Hz'), ('1000', '1 kHz')
     ])
 
-    vbw_mode_f = RadioField('VBW mód', validators=[DataRequired('VBW mód megadása kötelező.')], default='True', choices=[
+    vbw_mode_f = RadioField('VBW mód', validators=[DataRequired('VBW mód megadása kötelező.')], default='False', choices=[
         ('False', 'Kikapcsolva'), ('True', 'Bekapcsolva')
     ])
 
@@ -51,7 +51,7 @@ class NardaForm(FlaskForm):
     no_val_f = IntegerField('Értékek száma', validators=[
         DataRequired('Értékek számának megadása kötelező.'),
         NumberRange(min=21, max=632891, message='Értékek száma 21 és 632891 között lehet.'),
-    ], default=21)
+    ], default=20001)
 
     interval = IntegerField('Mérés időtartama (mp)', validators=[
         DataRequired('Mérés időtartamának megadása kötelező.'),
@@ -65,7 +65,7 @@ class NardaForm(FlaskForm):
 
     tracemode_f = SelectField('Kijelző mód', validators=[DataRequired('Kijelző módjának megadása kötelező.')], choices=[
         ('ACT', 'ACT'), ('AVG', 'AVG'), ('MAX', 'MAX'), ('MAX_AVG', 'MAX_AVG'), ('MIN', 'MIN'), ('MIN_AVG', 'MIN_AVG')
-    ], default='AVG')
+    ], default='ACT')
 
     ref_level_f = SelectField('Referencia szint', validators=[DataRequired('Referencia szint megadása kötelező.')], choices=[
         ('-20', '-20'), ('-10', '-10'), ('0', '0'), ('10', '10'), ('20', '20')
@@ -73,7 +73,7 @@ class NardaForm(FlaskForm):
 
     avg_time_f = IntegerField('AVG idő (mp)', validators=[DataRequired('AVG idő megadása kötelező.')], default=60)
 
-    avg_stat = RadioField('AVG stat', validators=[DataRequired('AVG stat megadása kötelező.')], default='True', choices=[
+    avg_stat = RadioField('AVG stat', validators=[DataRequired('AVG stat megadása kötelező.')], default='False', choices=[
         ('False', 'Kikapcsolva'), ('True', 'Bekapcsolva')
     ])
 
