@@ -48,7 +48,7 @@ class Measure:
 
         self.is_working = False
 
-        popen.poll()
+        popen.wait()
 
         if popen.returncode != 0:
             raise MeasureException('Hibás konfiguráció.')
