@@ -97,6 +97,7 @@ class MeasureNarda(Measure):
 
         chunks_len = ceil(data_len/target_len)
 
+        # TODO ha a data_len < target_len*2 akkor ne chunkoljunk
         index = 0
         for chunk in self.chunks(data, chunks_len):
             chart_data.append(dict(

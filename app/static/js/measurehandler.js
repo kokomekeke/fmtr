@@ -37,6 +37,7 @@ class MeasureHandler {
 
             $.post(t.form.attr('action'), data, function(response) {
                 if (response && response.errors !== "undefined") {
+                    t.setStatus(false);
                     let errors = [];
                     for(let field in response.errors) {
                         $('#' + field).closest('.form-group').addClass('has-error');
