@@ -5,7 +5,7 @@ import eventlet
 import datetime
 import jsonpickle
 from app.models import db_session, Measure as MeasureDB, MeasureResult
-import copy
+from math import ceil
 
 
 @kernel.service_decorator('occupancy_hp')
