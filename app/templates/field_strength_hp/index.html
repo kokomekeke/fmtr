@@ -14,16 +14,10 @@
                 <form id="form" method="post" action="{{  url_for('field_strength_hp.start_stream') }}">
                     <div class="row">
                         <div class="form-group col-sm-6">
-                            <label for="start_f">
-                                {{ form.start_f.label }}
+                            <label for="center_f">
+                                {{ form.center_f.label }}
                             </label>
-                            {{ form.start_f(class='form-control', type='number', min=10000, max=30000000) }}
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="stop_f">
-                                {{ form.stop_f.label }}
-                            </label>
-                            {{ form.stop_f(class='form-control', type='number', min=10000, max=30000000) }}
+                            {{ form.center_f(class='form-control', type='number', min=10000, max=30000000) }}
                         </div>
                     </div>
                     <div class="row">

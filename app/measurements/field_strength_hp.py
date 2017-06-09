@@ -39,6 +39,9 @@ class MeasureFieldStrengthHP(Measure):
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
 
+        self.equipment_params['start_f'] = self.config['center_f']
+        self.equipment_params['stop_f'] = self.config['center_f']
+
         self.equipment_params['gpib_addr_f'] = self.equipment.ip_addr
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / 1, 2)

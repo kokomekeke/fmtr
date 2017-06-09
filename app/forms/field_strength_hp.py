@@ -14,16 +14,10 @@ def antennas():
 
 
 class FieldStrengthHPForm(FlaskForm):
-    start_f = IntegerField('Start frekvencia (Hz)', validators=[
-        DataRequired('Start frekvencia megadása kötelező.'),
-        NumberRange(min=10000, max=30000000, message='Start frekvencia 10kHz és 30MHz között lehet.')
+    center_f = IntegerField('Center frekvencia (Hz)', validators=[
+        DataRequired('Center frekvencia megadása kötelező.'),
+        NumberRange(min=10000, max=30000000, message='Center frekvencia 10kHz és 30MHz között lehet.')
     ], default=10000)
-
-    stop_f = IntegerField('Stop frekvencia (Hz)', validators=[
-        DataRequired('Stop frekvencia megadása kötelező.'),
-        NumberRange(min=10000, max=30000000, message='Stop frekvencia 10kHz és 30MHz között lehet.'),
-        GreaterThan('start_f', message='Stop frekvencia nagyobb kell legyen mint a start frekvencia.')
-    ], default=20000)
 
     rbw_f = SelectField('RBW (Hz)', validators=[DataRequired('RBW megadása kötelező.')], default=1000, choices=[
         ('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
