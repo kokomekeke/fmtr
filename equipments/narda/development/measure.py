@@ -1,9 +1,26 @@
+from equipments.parameters_parser import get_parameters
+import visa
 import time
-import random
 import sys
+import random
 
-for x in range(0, 10):
-    if x==5:
-        sys.exit(1)
-    print(str(time.time()) + ': ' + (', '.join([str(random.randint(0, 100)) for k in range(20001)])))
-    time.sleep(1)
+parameters = get_parameters(["ip_addr_f", "port_f", "tracemode_f", "det_f", "no_val_f", "interval", "period"])
+
+no_of_values = int(parameters['no_val_f'])
+detector = str(parameters['det_f'])
+tracemode = str(parameters['tracemode_f'])
+interval = int(parameters['interval'])
+period = float(parameters['period'])
+
+ip_addr = str(parameters['ip_addr_f'])
+port = str(parameters['port_f'])
+
+for x in range(0, int(interval/period)):
+    start_time = time.time()
+
+    print(str(start_time) + ": " + (', '.join([str(random.randint(-130, 30)) for k in range(no_of_values)])))
+
+    end_time = time.time()
+    sl = period - (end_time - start_time)
+    if sl > 0:
+        time.sleep(sl)

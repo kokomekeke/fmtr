@@ -12,7 +12,13 @@ class MeasureHandler {
         this.initStream();
     }
 
-    calibrateChart() {
+    calibrateChart(data) {
+        if (typeof data.min !== 'undefined') {
+            this.chart.axis.min({y: data.min});
+        }
+        if (typeof data.max !== 'undefined') {
+            this.chart.axis.max({y: data.max});
+        }
         return;
     }
 
@@ -61,6 +67,9 @@ class MeasureHandler {
 
     initChart() {
         this.chart = c3.generate({
+            transition: {
+                duration: null
+            },
             legend: {
                 show: false
             },
@@ -108,6 +117,7 @@ class MeasureHandler {
             if (data.status == 'stop') {
                 t.setStatus(false);
             } else if (data.status == 'start') {
+                t.calibrateChart(data);
                 t.setStatus(true);
             } else if (data.status == 'error') {
                 t.handleErrors(data.errors);
@@ -135,6 +145,9 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
 
     initChart() {
         this.chart = c3.generate({
+            transition: {
+                duration: null
+            },
             legend: {
                 show: false
             },
@@ -255,6 +268,9 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
 
     initChart() {
         this.chart = c3.generate({
+            transition: {
+                duration: null
+            },
             legend: {
                 show: false
             },

@@ -111,7 +111,12 @@ class MeasureNarda(Measure):
         return chart_data
 
     def run(self):
-        app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='start'))
+        max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        app.kernel().socketio.emit('m_' + self.name + '_status', dict(
+            status='start',
+            max=max,
+            min=max-140
+        ))
 
         try:
             for row in self.call_equipment(self.script_measure, self.equipment_params_json):
