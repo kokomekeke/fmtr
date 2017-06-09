@@ -10,7 +10,7 @@ no_of_values = str(parameters['no_val_f'])
 detector = str(parameters['det_f'])
 tracemode = str(parameters['tracemode_f'])
 interval = int(parameters['interval'])
-period = int(parameters['period'])
+period = float(parameters['period'])
 
 ip_addr = str(parameters['ip_addr_f'])
 port = str(parameters['port_f'])
