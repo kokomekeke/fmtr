@@ -71,10 +71,12 @@ class Server(Kernel, Command):
         from app.controllers.narda import blueprint as narda_blueprint
         from app.controllers.occupancy_hp import blueprint as occupancy_hp_blueprint
         from app.controllers.field_strength_hp import blueprint as field_strength_hp_blueprint
+        from app.controllers.field_strength_esmb import blueprint as field_strength_esmb_blueprint
         self.app.register_blueprint(home_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
         self.app.register_blueprint(field_strength_hp_blueprint)
+        self.app.register_blueprint(field_strength_esmb_blueprint)
 
 
 

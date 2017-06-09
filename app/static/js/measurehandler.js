@@ -128,8 +128,126 @@ class MeasureHandler {
 }
 
 class FieldStrengthHPMeasureHandler extends MeasureHandler {
+    constructor(name, element, form_element, socket) {
+        super(name, element, form_element, socket);
+        this.chart_data = [];
+    }
 
+    initChart() {
+        this.chart = c3.generate({
+            legend: {
+                show: false
+            },
+            axis: {
+                y: {
+                    label: 'dBuV/m'
+                },
+                x: {
+                    label: 'Idő',
+                    type: 'timeseries',
+                    tick: {
+                        rotate: -30,
+                        culling: false,
+                        //count: 10,
+                        //centered: true,
+                        //culling: {
+                            //max: 10
+                        //},
+                        format: '%H:%M:%S'
+                    },
+                    height: 40
+                }
+            },
+            point: {
+                show: false
+            },
+            bindto: this.element,
+            data: {
+                xFormat: '%Y-%m-%d %H:%M:%S',
+                json: [],
+                keys: {
+                    value: ['value']
+                },
+                names: {
+                    value: 'dBuV/m'
+                }
+            }
+        });
+    }
 
+    calibrateChart() {
+        let now = new Date();
+        let start = new Date(now.getTime() - 1000);
+        let end = new Date(start.getTime() + parseInt($('#interval').val())*1000 + 1000);
+        this.chart.axis.min({x: start});
+        this.chart.axis.max({x: end});
+
+    }
+
+    initStream() {
+        let t = this;
+
+        this.socket.on('m_' + this.name + '_status', function (data) {
+            if (data.status == 'stop') {
+                t.setStatus(false);
+                t.showResults();
+            } else if (data.status == 'start') {
+                t.calibrateChart();
+                t.setStatus(true);
+            } else if (data.status == 'error') {
+                t.handleErrors(data.errors);
+            }
+        });
+
+        this.socket.on('m_' + this.name, function (data) {
+            t.chart_data = data;
+            t.chart.load({
+                json: data,
+                keys: {
+                    value: ['value'],
+                    x: 'datetime'
+                }
+            });
+        });
+    }
+
+    getMedian(data) {
+        if (!data.length) {
+            return 0
+        }
+        let numbers = data.slice(0).sort((a, b) => a.value - b.value);
+        let middle = Math.floor(numbers.length / 2);
+        let isEven = numbers.length % 2 === 0;
+        return isEven ? (numbers[middle].value + numbers[middle - 1].value) / 2 : numbers[middle].value;
+    }
+
+    showResults() {
+        let min, max, median, range;
+
+        for (let x in this.chart_data) {
+            let v = parseFloat(this.chart_data[x].value);
+            if (typeof min === 'undefined' || min > v) {
+                min = v;
+            }
+            if (typeof max === 'undefined' || max < v) {
+                max = v;
+            }
+        }
+
+        median = this.getMedian(this.chart_data);
+        range = max-min;
+
+        console.log(min, max, range);
+
+        $('#results .min').html(Math.round(min*100)/100);
+        $('#results .max').html(Math.round(max*100)/100);
+        $('#results .median').html(Math.round(median*100)/100);
+        $('#results .range').html(Math.round(range*100)/100);
+
+    }
+}
+
+class FieldStrengthESMBMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, socket) {
         super(name, element, form_element, socket);
         this.chart_data = [];

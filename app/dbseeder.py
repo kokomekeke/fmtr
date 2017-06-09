@@ -84,4 +84,27 @@ class DbSeeder(Kernel):
         db.session.add(ant_rohde3)
         db.session.commit()
 
+
+        eq_field_strength_esmb = Equipment()
+        eq_field_strength_esmb.id = 4
+        eq_field_strength_esmb.workstation_id = ws_tarnok.id
+        eq_field_strength_esmb.slug = 'field_strength_esmb'
+        eq_field_strength_esmb.name = 'Field Strength ESMB'
+        eq_field_strength_esmb.ip_addr = '10.0.2.10'
+        eq_field_strength_esmb.port = 5555
+
+        db.session.add(eq_field_strength_esmb)
+        db.session.commit()
+
+        ant_rohde4 = Antenna()
+        ant_rohde4.name = 'RohdeSchwarz'
+        ant_rohde4.k_factor = 10
+        ant_rohde4.workstation_id = ws_tarnok.id
+        ant_rohde4.equipment_id = eq_field_strength_esmb.id
+
+        db.session.add(ant_rohde4)
+        db.session.commit()
+
+
+
         db.session.close()
