@@ -1,4 +1,4 @@
-from equipments.parameters_parser import get_parameters
+from equipments.equipment_base import get_parameters
 import time
 
 parameters = get_parameters(["start_f", "stop_f", "rbw_f", "vbw_f", "vbw_mode_f", "avg_f",

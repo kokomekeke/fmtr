@@ -10,7 +10,7 @@ measure = app.kernel().service('narda')  # type: MeasureNarda
 
 
 def antennas():
-    return measure.equipment.antennas.all()
+    return measure.equipment_db.antennas.all()
 
 
 class NardaForm(FlaskForm):

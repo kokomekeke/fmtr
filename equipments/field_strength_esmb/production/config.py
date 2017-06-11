@@ -1,4 +1,4 @@
-from equipments.parameters_parser import get_parameters
+from equipments.equipment_base import get_parameters
 import visa
 import time
 

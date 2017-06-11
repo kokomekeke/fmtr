@@ -1,11 +1,8 @@
 from app.measurements.base import *
-import threading
 import app
 import eventlet
-import datetime
-import jsonpickle
-from app.models import db_session, Measure as MeasureDB, MeasureResult
 from math import ceil
+from equipments.equipment_base import Equipment
 
 
 @kernel.service_decorator('narda')
@@ -15,71 +12,19 @@ class MeasureNarda(Measure):
                               'avg_stat', 'interval', 'period',
                              'avg_mode_f', 'avg_f', 'avg_time_f', 'ref_level_f', 'tracemode_f', 'det_f', 'no_val_f']
 
-    def save_result(self, data):
-        mr = MeasureResult()
-        mr.created_at = datetime.datetime.now()
-        mr.results = data
-        mr.measure_id = self.measure.id
-        db_session.add(mr)
-        # m2.measure_results.append(mr)
-        db_session.commit()
-
-    def save_measure(self, config):
-        m = MeasureDB()
-        m.workstation_id = self.equipment.workstation_id
-        m.config = jsonpickle.encode(config)
-        m.created_at = datetime.datetime.now()
-        db_session.add(m)
-        db_session.commit()
-        self.measure = m
-
     def config_equipment(self, config):
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
-
-        self.equipment_params['ip_addr_f'] = self.equipment.ip_addr
-        self.equipment_params['port_f'] = self.equipment.port
+        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
+        self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
 
-        self.save_measure(self.equipment_params)
-
-        self.equipment_params_json = jsonpickle.encode(self.equipment_params)
-        for x in self.call_equipment(self.script_config, self.equipment_params_json):
-            continue
-        return True
-
-    def do_measure(self):
-        # eventlet.spawn(self.run)
-        thread = threading.Thread(target=self.run, args=())
-        thread.daemon = True
-        thread.start()
-        return True
-
-    """
-    def parse_row(self, row):
-        _row = row.decode("utf-8")
-        _row = _row.strip("\r\n\t")
-        temp = _row.split(': ')
-        data = temp[1].split(',')
-
-        result = []
-        start = int(self.config['start_f'])
-        step = int(self.config['step'])
-
-        value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        for index in range(len(data)):
-            x = data[index]
-            result.append(dict(freq=(start + (step*index)), value=round(float(x) + value_compensation, 2)))
-
-        return result
-    """
+        super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
-        _row = row.decode("utf-8")
-        _row = _row.strip("\r\n\t")
-        temp = _row.split(': ')
-        data = temp[1].split(',')
+        row = row.strip("\r\n\t")
+        data = row.split(',')
 
         start = int(self.config['start_f'])
         step = int(self.config['step'])
@@ -111,23 +56,28 @@ class MeasureNarda(Measure):
         return chart_data
 
     def run(self):
-        max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        app.kernel().socketio.emit('m_' + self.name + '_status', dict(
+        if self.is_working:
+            raise MeasureException('Az eszköz foglalt.')
+        self.is_working = True
+
+        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        socket = app.kernel().socketio
+        socket.emit('m_' + self.name + '_status', dict(
             status='start',
-            max=max,
-            min=max-140
+            max=result_max,
+            min=result_max-140
         ))
 
-        try:
-            for row in self.call_equipment(self.script_measure, self.equipment_params_json):
-                self.save_result(row)
-                chart_data = self.optimize_data_for_chart(row)
-                app.kernel().socketio.emit('m_' + self.name, chart_data)
+        equipment = self.get_equipment()  # type: Equipment
 
+        try:
+            for row in equipment.measure(self.equipment_params):
+                self.save_result(row)
+                chart_data = self.optimize_data_for_chart(row['result'])
+                socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
         except MeasureException as e:
-            app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
-        app.kernel().socketio.emit('m_' + self.name + '_status', dict(status='stop'))
-
-        return ''
+        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+        self.is_working = False
