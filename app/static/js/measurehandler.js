@@ -311,7 +311,7 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
 
     calibrateChart() {
         let now = new Date();
-        let start = new Date(now.getTime() - 1000);
+        let start = new Date(now.getTime() - 2000);
         let end = new Date(start.getTime() + parseInt($('#interval').val())*1000 + 1000);
         this.chart.axis.min({x: start});
         this.chart.axis.max({x: end});
