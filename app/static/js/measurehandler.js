@@ -23,10 +23,12 @@ class MeasureHandler {
             this.setLabels(data.labels);
         }
         if (typeof data.min !== 'undefined') {
-            // this.chart.axis.min({y: data.min});
+            this.chart.options.scales.yAxes[0].ticks.min = data.min;
+            this.chart.update();
         }
         if (typeof data.max !== 'undefined') {
-            // this.chart.axis.max({y: data.max});
+            this.chart.options.scales.yAxes[0].ticks.max = data.max;
+            this.chart.update();
         }
         return;
     }
@@ -82,13 +84,25 @@ class MeasureHandler {
                 datasets: [{
                     label: 'dBuV/m',
                     fill: false,
+                    lineTension: 0,
                     //backgroundColor: 'transparent',
                     pointRadius: 0,
+                    pointBorderWidth: 0,
                     borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'transparent',
+                    borderColor: 'rgba(0, 76, 153, 0.9)',
                     data: [],
                 }]
             },
             options: {
+                tooltips: {
+                    intersect: false,
+                    enabled: true,
+                    mode: 'nearest'
+
+
+                },
                 animation: {
                     duration: 0
                 },
@@ -96,7 +110,7 @@ class MeasureHandler {
                     xAxes: [{
                         ticks: {
                             autoSkip: true,
-                            maxTicksLimit: 10
+                            maxTicksLimit: 20
                         }
                     }]
                 }
