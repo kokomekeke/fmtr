@@ -40,7 +40,7 @@ class Measure:
         self.is_working = True
 
         self.save_measure(self.equipment_params)
-        equipment = self.get_equipment()
+        equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.is_working = False
 

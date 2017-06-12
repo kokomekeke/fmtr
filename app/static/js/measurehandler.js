@@ -250,8 +250,6 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
         median = this.getMedian(this.chart_data);
         range = max-min;
 
-        console.log(min, max, range);
-
         $('#results .min').html(Math.round(min*100)/100);
         $('#results .max').html(Math.round(max*100)/100);
         $('#results .median').html(Math.round(median*100)/100);
@@ -372,8 +370,6 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
 
         median = this.getMedian(this.chart_data);
         range = max-min;
-
-        console.log(min, max, range);
 
         $('#results .min').html(Math.round(min*100)/100);
         $('#results .max').html(Math.round(max*100)/100);
