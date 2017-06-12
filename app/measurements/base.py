@@ -44,37 +44,6 @@ class Measure:
         equipment.config(parameters)
         self.is_working = False
 
-    """
-    def call_equipment(self, script, *args):
-        if self.is_working:
-            raise MeasureException('Az eszköz foglalt.')
-
-        self.is_working = True
-
-        with open('equipment_calls.log', 'a') as f:
-            f.write(datetime.datetime.now().isoformat() + ' - equipment: ' + self.name + ', script: ' + script + ', args: ' + str(args) + "\n")
-
-        popen = subprocess.Popen(
-            [
-                'python3',
-                self.equipment_scripts_folder + '/' + self.name + '/' + kernel.environment + '/' + script,
-                *args
-            ],
-            stdout=subprocess.PIPE)
-        for stdout_line in iter(popen.stdout.readline, b''):
-            print(stdout_line)
-            yield stdout_line
-
-        self.is_working = False
-
-        popen.wait()
-
-        if popen.returncode != 0:
-            raise MeasureException('Hibás konfiguráció.')
-
-        return True
-    """
-
     def chunks(self, l, n):
         """Yield successive n-sized chunks from l."""
         for i in range(0, len(l), n):
@@ -99,7 +68,6 @@ class Measure:
         self.measure = m
 
     def do_measure(self):
-        # eventlet.spawn(self.run)
         thread = threading.Thread(target=self.run, args=())
         thread.daemon = True
         thread.start()

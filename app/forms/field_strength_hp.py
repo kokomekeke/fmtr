@@ -10,7 +10,7 @@ measure = app.kernel().service('field_strength_hp')  # type: MeasureFieldStrengt
 
 
 def antennas():
-    return measure.equipment.antennas.all()
+    return measure.equipment_db.antennas.all()
 
 
 class FieldStrengthHPForm(FlaskForm):
