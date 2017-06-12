@@ -2,6 +2,7 @@ class MeasureHandler {
     constructor(name, element, form_element, socket) {
         this.name = name;
         this.element = element;
+        this.chart = null;
         this.socket = socket;
         this.form_element = form_element;
         this.form = $(this.form_element);
@@ -12,12 +13,20 @@ class MeasureHandler {
         this.initStream();
     }
 
+    setLabels(labels) {
+        this.chart.data.labels = labels;
+        this.chart.update();
+    }
+
     calibrateChart(data) {
+        if (typeof data.labels !== 'undefined') {
+            this.setLabels(data.labels);
+        }
         if (typeof data.min !== 'undefined') {
-            this.chart.axis.min({y: data.min});
+            // this.chart.axis.min({y: data.min});
         }
         if (typeof data.max !== 'undefined') {
-            this.chart.axis.max({y: data.max});
+            // this.chart.axis.max({y: data.max});
         }
         return;
     }
@@ -66,6 +75,35 @@ class MeasureHandler {
     }
 
     initChart() {
+        let ctx = document.getElementById(this.element).getContext('2d');
+        this.chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                datasets: [{
+                    label: 'dBuV/m',
+                    fill: false,
+                    //backgroundColor: 'transparent',
+                    pointRadius: 0,
+                    borderWidth: 1,
+                    data: [],
+                }]
+            },
+            options: {
+                animation: {
+                    duration: 0
+                },
+                scales: {
+                    xAxes: [{
+                        ticks: {
+                            autoSkip: true,
+                            maxTicksLimit: 10
+                        }
+                    }]
+                }
+            }
+        });
+
+/*
         this.chart = c3.generate({
             transition: {
                 duration: null
@@ -108,6 +146,7 @@ class MeasureHandler {
                 }
             }
         });
+*/
     }
 
     initStream() {
@@ -124,7 +163,13 @@ class MeasureHandler {
             }
         });
 
-        this.socket.on('m_' + this.name, function (data) {
+        this.socket.on('m_' + this.name, function (d) {
+            if (typeof d.labels !== 'undefined') {
+                t.setLabels(d.labels);
+            }
+            t.chart.data.datasets[0].data = d.data;
+            t.chart.update();
+            /*
             t.chart.load({
                 json: data,
                 keys: {
@@ -132,6 +177,7 @@ class MeasureHandler {
                     x: 'freq'
                 }
             });
+*/
         });
     }
 

@@ -133,7 +133,7 @@
             </div>
         </div>
         <div class="col-sm-6">
-            <div id="chart"></div>
+            <canvas id="chart" width="400" height="400"></canvas>
         </div>
     </div>
 {% endblock %}
@@ -141,7 +141,7 @@
 {% block scripts %}
 
 <script type="text/javascript">
-let chart = new MeasureHandler('narda', '#chart', '#form', socket);
+let chart = new MeasureHandler('narda', 'chart', '#form', socket);
 
 {% if measure.is_working %}
     chart.setStatus(true);
