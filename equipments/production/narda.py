@@ -35,7 +35,7 @@ class EquipmentNarda(Equipment):
         config = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
         'ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
 
-        self.write_instance(config)
+        self.query_instance(config)
 
         time.sleep(0.5)  # requered by the instrument
 
