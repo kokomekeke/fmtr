@@ -24,8 +24,8 @@ for x in range(0, int(interval/period)):
 
     inst.query('DEV_ID?')
     det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
-    # with open('narda2.log', 'a') as f:
-    #     f.write(det + "\n")
+    with open('narda2.log', 'a') as f:
+        f.write(det + "\n")
 
     trac = inst.query(det)
     measurement = trac.split("\r")
