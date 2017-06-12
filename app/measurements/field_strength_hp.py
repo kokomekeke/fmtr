@@ -29,7 +29,8 @@ class MeasureFieldStrengthHP(Measure):
 
         return dict(
             datetime=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            value=value_compensation + float(data))
+            value=round(value_compensation + float(data), 2)
+        )
 
     def run(self):
         if self.is_working:
