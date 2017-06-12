@@ -1,4 +1,4 @@
-from equipments.parameters_parser import get_parameters
+from equipments.equipment_base import get_parameters
 import visa
 import time
 import sys
@@ -26,6 +26,8 @@ for x in range(0, int(interval/period)):
     det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
     with open('narda2.log', 'a') as f:
         f.write(det + "\n")
+
+    # ez az eredeti
 
     trac = inst.query(det)
     measurement = trac.split("\r")
