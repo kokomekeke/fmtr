@@ -1,8 +1,9 @@
-from equipments.equipment_base import Equipment
+from equipments.equipment_base import *
 import time
 import sys
 
 
+@kernel.service_decorator('narda_eq')
 class EquipmentNarda(Equipment):
 
     def config(self, parameters):
@@ -42,7 +43,7 @@ class EquipmentNarda(Equipment):
             config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
             self.write_instance(config)
 
-        self.instance.close()
+        # self.instance.close()
         time.sleep(0.5)
 
     def measure(self, parameters):
@@ -65,10 +66,19 @@ class EquipmentNarda(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            self.write_instance('DEV_ID?')
+            self.query_instance('DEV_ID?')
             det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
             results = self.query_instance(det)
+
+            # idn=self.query_instance('DEV_ID?')
+
+            # print(idn)
+
+            # ez jön a műszerből
+            print(results)
+
             measurement = results.split("\r")
+            print(measurement)
 
             if len(measurement) < 4:
                 sys.exit(1)

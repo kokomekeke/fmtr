@@ -69,6 +69,7 @@ class MeasureNarda(Measure):
         ))
 
         equipment = self.get_equipment()  # type: Equipment
+        equipment.enable_logging()
 
         try:
             for row in equipment.measure(self.equipment_params):

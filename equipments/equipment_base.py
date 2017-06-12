@@ -28,21 +28,23 @@ class Equipment:
                     date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
                     command=command,
                     environment=app.kernel().environment
-                )))
+                )) + "\n")
             log.close()
         self.instance.write(command)
 
     def query_instance(self, command):
+        result = self.instance.query(command)
         if self.logging_enabled:
             with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
                 log.write(str(dict(
                     equipment=self.__class__.__name__,
                     date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
                     command=command,
-                    environment=app.kernel().environment
-                )))
+                    environment=app.kernel().environment,
+                    result=str(result)
+                )) + "\n")
             log.close()
-        self.instance.query(command)
+        return result
 
     def enable_logging(self):
         self.logging_enabled = True

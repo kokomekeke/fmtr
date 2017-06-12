@@ -41,6 +41,7 @@ class Measure:
 
         self.save_measure(self.equipment_params)
         equipment = self.get_equipment()
+        equipment.enable_logging()
         equipment.config(parameters)
         self.is_working = False
 

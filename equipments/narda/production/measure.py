@@ -27,6 +27,8 @@ for x in range(0, int(interval/period)):
     # with open('narda2.log', 'a') as f:
     #     f.write(det + "\n")
 
+    # ez az eredeti
+
     trac = inst.query(det)
     measurement = trac.split("\r")
     # with open('narda.log', 'a') as f:
