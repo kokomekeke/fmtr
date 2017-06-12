@@ -43,7 +43,7 @@ class Measure:
             ],
             stdout=subprocess.PIPE)
         for stdout_line in iter(popen.stdout.readline, b''):
-            # print(stdout_line)
+            print(stdout_line)
             yield stdout_line
 
         self.is_working = False

@@ -78,7 +78,7 @@ class MeasureFieldStrengthESMB(Measure):
         temp = _row.split(': ')
         data = temp[1]
 
-        value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        value_compensation = float(self.config['antenna'].k_factor)
 
         return dict(
             datetime=datetime.datetime.fromtimestamp(float(temp[0])).strftime('%Y-%m-%d %H:%M:%S'),
