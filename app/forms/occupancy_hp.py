@@ -10,7 +10,7 @@ measure = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP
 
 
 def antennas():
-    return measure.equipment.antennas.all()
+    return measure.equipment_db.antennas.all()
 
 
 class OccupancyHPForm(FlaskForm):
