@@ -58,12 +58,12 @@ class MeasureOccupancyHP(Measure):
             raise MeasureException('Az eszköz foglalt.')
         self.is_working = True
 
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        # result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
-            max=result_max,
-            min=result_max-140
+            # max=result_max,
+            # min=result_max-140
         ))
 
         equipment = self.get_equipment()  # type: Equipment
