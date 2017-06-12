@@ -57,7 +57,7 @@ class MeasureHandler {
             $.post(t.form.attr('action'), data, function (response) {
                 if (response && typeof response.errors !== "undefined") {
                     t.setStatus(false);
-                    t.handleErrors=response.errors;
+                    t.handleErrors(response.errors);
                 }
 
             }, 'json');
