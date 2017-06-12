@@ -42,15 +42,15 @@ class MeasureNarda(Measure):
             for v in data:
                 chart_data.append(dict(
                     freq=(start + (step*index)),
-                    value=value_compensation + float(v))
-                )
+                    value=round(value_compensation + float(v), 2)
+                ))
                 index += 1
         else:
             for chunk in self.chunks(data, chunks_len):
                 chart_data.append(dict(
                     freq=(start + (step*index)),
-                    value=value_compensation + max([float(i) for i in chunk]))
-                )
+                    value=round(value_compensation + max([float(i) for i in chunk]), 2)
+                ))
                 index += 1
 
         return chart_data
