@@ -21,7 +21,7 @@ class EquipmentFieldStrengthHP(Equipment):
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
-        self.instance = self.resource_manager.rm.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
+        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
 
         start_freq = start_freq / 1000  # start freq in kHz
         if start_freq < 1000:
