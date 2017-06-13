@@ -19,6 +19,11 @@ class MeasureOccupancyHP(Measure):
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
 
+        if int(self.config['no_val_f']) < self.data_target_len * 2:
+            self.config['data_chunks_len'] = 1
+        else:
+            self.config['data_chunks_len'] = ceil(int(self.config['no_val_f'])/self.data_target_len)
+
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
@@ -31,24 +36,21 @@ class MeasureOccupancyHP(Measure):
         value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
 
         chart_data = []
-        data_len = len(data)
-        target_len = 400
-
-        chunks_len = ceil(data_len/target_len)
+        data_len = int(self.config['no_val_f'])
 
         index = 0
-        if data_len < target_len * 2:
+        if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    freq=(start + (step*index)),
-                    value=round(value_compensation + float(v), 2)
+                    x=(start + (step*index)),
+                    y=round(value_compensation + float(v), 2)
                 ))
                 index += 1
         else:
-            for chunk in self.chunks(data, chunks_len):
+            for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
-                    freq=(start + (step*index)),
-                    value=round(value_compensation + max([float(i) for i in chunk]), 2)
+                    x=(start + (step*index*self.config['data_chunks_len'])),
+                    y=round(value_compensation + max([float(i) for i in chunk]), 2)
                 ))
                 index += 1
 
@@ -59,12 +61,12 @@ class MeasureOccupancyHP(Measure):
             raise MeasureException('Az eszköz foglalt.')
         self.is_working = True
 
-        # result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
-            # max=result_max,
-            # min=result_max-140
+            max=result_max,
+            min=result_max-140
         ))
 
         equipment = self.get_equipment()  # type: Equipment
@@ -73,7 +75,7 @@ class MeasureOccupancyHP(Measure):
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
-                socket.emit('m_' + self.name, chart_data)
+                socket.emit('m_' + self.name, dict(data=chart_data, labels=self.get_labels_for_chart()))
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))

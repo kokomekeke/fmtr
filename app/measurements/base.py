@@ -7,6 +7,8 @@ from equipments.equipment_base import Equipment
 from app.models import db_session, Measure as MeasureDB, MeasureResult
 import jsonpickle
 import threading
+from math import ceil, floor
+
 
 kernel = app.kernel()
 
@@ -24,6 +26,7 @@ class Measure:
     equipment_params = None
     equipment_params_json = None
     SHIFT_NUMBER = 107.0
+    data_target_len = 400
 
     def __init__(self):
         super().__init__()
@@ -45,6 +48,18 @@ class Measure:
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.is_working = False
+
+    def get_labels_for_chart(self):
+        if self.labels_for_chart is None:
+            data_len = int(self.config['no_val_f'])
+            if data_len < self.data_target_len * 2:
+                self.labels_for_chart = [self.config['start_f'] + (x * self.config['step'] * self.config['data_chunks_len'])
+                        for x in range(self.config['no_val_f'])]
+            else:
+                self.labels_for_chart = [self.config['start_f'] + (x * self.config['step'] * self.config['data_chunks_len'])
+                        for x in range(-1, int(ceil(data_len / self.config['data_chunks_len']))+1)]
+
+        return self.labels_for_chart
 
     def chunks(self, l, n):
         """Yield successive n-sized chunks from l."""

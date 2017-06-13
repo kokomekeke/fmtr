@@ -8,7 +8,6 @@ from equipments.equipment_base import Equipment
 @kernel.service_decorator('narda')
 class MeasureNarda(Measure):
     name = 'narda'
-    data_target_len = 400
 
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'vbw_f', 'vbw_mode_f', 'avg_f',
                               'avg_stat', 'interval', 'period',
@@ -28,18 +27,6 @@ class MeasureNarda(Measure):
             self.config['data_chunks_len'] = ceil(int(self.config['no_val_f'])/self.data_target_len)
 
         super().config_equipment(self.equipment_params)
-
-    def get_labels_for_chart(self):
-        if self.labels_for_chart is None:
-            data_len = int(self.config['no_val_f'])
-            if data_len < self.data_target_len * 2:
-                self.labels_for_chart = [self.config['start_f'] + (x * self.config['step'] * self.config['data_chunks_len'])
-                        for x in range(self.config['no_val_f'])]
-            else:
-                self.labels_for_chart = [self.config['start_f'] + (x * self.config['step'] * self.config['data_chunks_len'])
-                        for x in range(-1, int(ceil(data_len / self.config['data_chunks_len']))+1)]
-
-        return self.labels_for_chart
 
     def optimize_data_for_chart(self, row):
         row = row.strip("\r\n\t")
