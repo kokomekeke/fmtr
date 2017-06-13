@@ -1,6 +1,7 @@
 from equipments.equipment_base import *
 import time
 import sys
+from app.exceptions import MeasureException
 
 
 @kernel.service_decorator('narda_eq')
@@ -71,7 +72,7 @@ class EquipmentNarda(Equipment):
             results = self.query_instance(det)
             measurement = results.split("\r")
             if len(measurement) < 4:
-                sys.exit(1)
+                raise MeasureException('No result.')
 
             yield dict(time=start_time, result=measurement[3].rstrip(','))
 
