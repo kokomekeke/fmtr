@@ -110,7 +110,16 @@ class MeasureHandler {
                     xAxes: [{
                         ticks: {
                             autoSkip: true,
-                            maxTicksLimit: 20
+                            maxTicksLimit: 20,
+                            callback: function(value, index, values) {
+                                if (value < 1000) {
+                                    return value + ' Hz';
+                                } else if (value < 1000000) {
+                                    return Math.round(parseFloat(value) / 1000) + ' kHz';
+                                } else {
+                                    return (Math.round(parseFloat(value) / 10000) / 100) + ' MHz';
+                                }
+                            }
                         }
                     }]
                 }

@@ -9,7 +9,6 @@ from equipments.equipment_base import Equipment
 class MeasureNarda(Measure):
     name = 'narda'
     data_target_len = 400
-    labels_for_chart = None
 
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'vbw_f', 'vbw_mode_f', 'avg_f',
                               'avg_stat', 'interval', 'period',

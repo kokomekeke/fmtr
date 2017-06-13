@@ -32,7 +32,6 @@ def start_stream():
     measure = app.kernel().service('narda')  # type: MeasureNarda
 
     try:
-        # print(form.data)
         measure.config_equipment(config=form.data)
         measure.do_measure()
     except MeasureException as e:

@@ -12,6 +12,7 @@ kernel = app.kernel()
 
 
 class Measure:
+    labels_for_chart = None
     equipment = None
     equipment_db = None
     is_working = False
@@ -39,6 +40,7 @@ class Measure:
             raise MeasureException('Az eszköz foglalt.')
         self.is_working = True
 
+        self.labels_for_chart = None
         self.save_measure(self.equipment_params)
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
