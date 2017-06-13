@@ -11,9 +11,9 @@ class EquipmentFieldStrengthESMB(Equipment):
         time.sleep(1)
 
     def measure(self, parameters):
-        self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
+        self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
 
-        gpib_addr = str(parameters["gpib_addr_f"])
+        ipaddr = str(parameters["ip_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 

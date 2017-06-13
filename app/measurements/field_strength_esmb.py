@@ -28,8 +28,8 @@ class MeasureFieldStrengthESMB(Measure):
         value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
 
         return dict(
-            datetime=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            value=round(value_compensation + float(data), 2)
+            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=round(value_compensation + float(data), 2)
         )
 
     def run(self):
@@ -48,7 +48,7 @@ class MeasureFieldStrengthESMB(Measure):
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
                 self.measure_results.append(self.optimize_data_for_chart(row))
-                socket.emit('m_' + self.name, self.measure_results)
+                socket.emit('m_' + self.name, dict(data=self.measure_results))
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))

@@ -381,45 +381,48 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
     }
 
     initChart() {
-        this.chart = c3.generate({
-            transition: {
-                duration: null
-            },
-            legend: {
-                show: false
-            },
-            axis: {
-                y: {
-                    label: 'dBuV/m'
-                },
-                x: {
-                    label: 'Idő',
-                    type: 'timeseries',
-                    tick: {
-                        rotate: -30,
-                        culling: false,
-                        //count: 10,
-                        //centered: true,
-                        //culling: {
-                            //max: 10
-                        //},
-                        format: '%H:%M:%S'
-                    },
-                    height: 40
-                }
-            },
-            point: {
-                show: false
-            },
-            bindto: this.element,
+        let ctx = document.getElementById(this.element).getContext('2d');
+        this.chart = new Chart(ctx, {
+            type: 'line',
             data: {
-                xFormat: '%Y-%m-%d %H:%M:%S',
-                json: [],
-                keys: {
-                    value: ['value']
+                datasets: [{
+                    label: 'dBuV/m',
+                    fill: false,
+                    lineTension: 0,
+                    //backgroundColor: 'transparent',
+                    pointRadius: 0,
+                    pointBorderWidth: 0,
+                    borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'transparent',
+                    borderColor: 'rgba(0, 76, 153, 0.9)',
+                    data: [],
+                }]
+            },
+            options: {
+                tooltips: {
+                    intersect: false,
+                    enabled: true,
+                    mode: 'nearest'
+
+
                 },
-                names: {
-                    value: 'dBuV/m'
+                animation: {
+                    duration: 0
+                },
+                scales: {
+                    xAxes: [{
+                        type: 'time',
+/*
+                        time: {
+
+                        },
+*/
+                        ticks: {
+                            autoSkip: true,
+                            maxTicksLimit: 20
+                        }
+                    }]
                 }
             }
         });
@@ -429,8 +432,9 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
         let now = new Date();
         let start = new Date(now.getTime() - 2000);
         let end = new Date(start.getTime() + parseInt($('#interval').val())*1000 + 1000);
-        this.chart.axis.min({x: start});
-        this.chart.axis.max({x: end});
+        this.chart.options.scales.xAxes[0].time.min = start;
+        this.chart.options.scales.xAxes[0].time.max = end;
+        this.chart.update();
 
     }
 
@@ -442,22 +446,20 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
                 t.setStatus(false);
                 t.showResults();
             } else if (data.status == 'start') {
-                t.calibrateChart();
+                t.calibrateChart(data);
                 t.setStatus(true);
             } else if (data.status == 'error') {
                 t.handleErrors(data.errors);
             }
         });
 
-        this.socket.on('m_' + this.name, function (data) {
-            t.chart_data = data;
-            t.chart.load({
-                json: data,
-                keys: {
-                    value: ['value'],
-                    x: 'datetime'
-                }
-            });
+        this.socket.on('m_' + this.name, function (d) {
+            if (typeof d.labels !== 'undefined') {
+                t.setLabels(d.labels);
+            }
+            t.chart_data = d.data;
+            t.chart.data.datasets[0].data = d.data;
+            t.chart.update();
         });
     }
 
@@ -465,17 +467,17 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
         if (!data.length) {
             return 0
         }
-        let numbers = data.slice(0).sort((a, b) => a.value - b.value);
+        let numbers = data.slice(0).sort((a, b) => a.y - b.y);
         let middle = Math.floor(numbers.length / 2);
         let isEven = numbers.length % 2 === 0;
-        return isEven ? (numbers[middle].value + numbers[middle - 1].value) / 2 : numbers[middle].value;
+        return isEven ? (numbers[middle].y + numbers[middle - 1].y) / 2 : numbers[middle].y;
     }
 
     showResults() {
         let min, max, median, range;
 
         for (let x in this.chart_data) {
-            let v = parseFloat(this.chart_data[x].value);
+            let v = parseFloat(this.chart_data[x].y);
             if (typeof min === 'undefined' || min > v) {
                 min = v;
             }

@@ -87,7 +87,7 @@
             </div>
         </div>
         <div class="col-sm-6">
-            <div id="chart"></div>
+            <canvas id="chart" width="500" height="400"></canvas>
             <div id="results">
                 <table class="table table-striped table-bordered">
                     <thead>
@@ -120,7 +120,7 @@
 {% block scripts %}
 
 <script type="text/javascript">
-let chart = new FieldStrengthESMBMeasureHandler('field_strength_esmb', '#chart', '#form', socket);
+let chart = new FieldStrengthESMBMeasureHandler('field_strength_esmb', 'chart', '#form', socket);
 
 {% if measure.is_working %}
     chart.setStatus(true);
