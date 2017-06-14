@@ -24,6 +24,14 @@ class DbSeeder(Kernel):
         db.session.add(ws_tarnok)
         db.session.commit()
 
+        ant_rohde = Antenna()
+        ant_rohde.name = 'RohdeSchwarz'
+        ant_rohde.k_factor = 10
+        ant_rohde.workstation_id = ws_tarnok.id
+
+        db.session.add(ant_rohde)
+        db.session.commit()
+
         eq_narda = Equipment()
         eq_narda.id = 1
         eq_narda.workstation_id = ws_tarnok.id
@@ -31,17 +39,9 @@ class DbSeeder(Kernel):
         eq_narda.name = 'Narda'
         eq_narda.ip_addr = '10.0.2.6'
         eq_narda.port = '55555'
+        eq_narda.antennas.append(ant_rohde)
 
         db.session.add(eq_narda)
-        db.session.commit()
-
-        ant_rohde = Antenna()
-        ant_rohde.name = 'RohdeSchwarz'
-        ant_rohde.k_factor = 10
-        ant_rohde.workstation_id = ws_tarnok.id
-        ant_rohde.equipment_id = eq_narda.id
-
-        db.session.add(ant_rohde)
         db.session.commit()
 
         eq_occu_hp = Equipment()
@@ -51,17 +51,9 @@ class DbSeeder(Kernel):
         eq_occu_hp.name = 'Occupancy HP'
         eq_occu_hp.ip_addr = '18'
         eq_occu_hp.port = None
+        eq_occu_hp.antennas.append(ant_rohde)
 
         db.session.add(eq_occu_hp)
-        db.session.commit()
-
-        ant_rohde2 = Antenna()
-        ant_rohde2.name = 'RohdeSchwarz'
-        ant_rohde2.k_factor = 10
-        ant_rohde2.workstation_id = ws_tarnok.id
-        ant_rohde2.equipment_id = eq_occu_hp.id
-
-        db.session.add(ant_rohde2)
         db.session.commit()
 
         eq_field_strength_hp = Equipment()
@@ -71,19 +63,10 @@ class DbSeeder(Kernel):
         eq_field_strength_hp.name = 'Field Strength HP'
         eq_field_strength_hp.ip_addr = '18'
         eq_field_strength_hp.port = None
+        eq_field_strength_hp.antennas.append(ant_rohde)
 
         db.session.add(eq_field_strength_hp)
         db.session.commit()
-
-        ant_rohde3 = Antenna()
-        ant_rohde3.name = 'RohdeSchwarz'
-        ant_rohde3.k_factor = 10
-        ant_rohde3.workstation_id = ws_tarnok.id
-        ant_rohde3.equipment_id = eq_field_strength_hp.id
-
-        db.session.add(ant_rohde3)
-        db.session.commit()
-
 
         eq_field_strength_esmb = Equipment()
         eq_field_strength_esmb.id = 4
@@ -92,19 +75,9 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb.name = 'Field Strength ESMB'
         eq_field_strength_esmb.ip_addr = '10.0.2.10'
         eq_field_strength_esmb.port = 5555
+        eq_field_strength_esmb.antennas.append(ant_rohde)
 
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
-
-        ant_rohde4 = Antenna()
-        ant_rohde4.name = 'RohdeSchwarz'
-        ant_rohde4.k_factor = 10
-        ant_rohde4.workstation_id = ws_tarnok.id
-        ant_rohde4.equipment_id = eq_field_strength_esmb.id
-
-        db.session.add(ant_rohde4)
-        db.session.commit()
-
-
 
         db.session.close()

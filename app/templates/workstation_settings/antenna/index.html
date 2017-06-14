@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+
+{% block title %} Antennas {% endblock %}
+
+{% block body %}
+
+    <h1>Antennas</h1>
+
+    <div id="alerts"></div>
+
+    <div class="well">
+        <a href="{{ url_for('workstation-settings.antenna.create_get') }}" class="btn btn-primary pull-right">Create New</a>
+    </div>
+
+    <table class="table table-striped table-hover">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>K Factor</th>
+        <th>Equipments</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for antenna in antennas %}
+        <tr>
+            <td>{{ antenna.name }}</td>
+            <td>{{ antenna.k_factor }}</td>
+            <td>{{ antenna.equipments|map(attribute='name')|join(', ') }}</td>
+        <tr>
+    {% endfor %}
+    </tbody>
+    </table>
+
+{% endblock %}

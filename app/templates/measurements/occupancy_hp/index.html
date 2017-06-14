@@ -1,17 +1,17 @@
 {% extends "layout.html" %}
 
-{% block title %} Narda {% endblock %}
+{% block title %} Sávfoglaltság HP {% endblock %}
 
 {% block body %}
 
-    <h1>Narda</h1>
+    <h1>Sávfoglaltság HP</h1>
 
     <div id="alerts"></div>
 
     <div class="row">
         <div class="col-sm-6">
             <div>
-                <form id="form" method="post" action="{{  url_for('narda.start_stream') }}">
+                <form id="form" method="post" action="{{  url_for('mesurements.occupancy_hp.start_stream') }}">
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label for="start_f">
@@ -34,20 +34,6 @@
                             {{ form.rbw_f(class='form-control') }}
                         </div>
                         <div class="form-group col-sm-6">
-                            <label for="vbw_f">
-                                {{ form.vbw_f.label }}
-                            </label>
-                            {{ form.vbw_f(class='form-control') }}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label>
-                                {{ form.vbw_mode_f.label }}
-                            </label>
-                            {{ form.vbw_mode_f(class='list-unstyled') }}
-                        </div>
-                        <div class="form-group col-sm-6">
                             <label for="det_f">
                                 {{ form.det_f.label }}
                             </label>
@@ -56,16 +42,17 @@
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
-                            <label for="avg_f">
-                                {{ form.avg_f.label }}
-                            </label>
-                            {{ form.avg_f(class='form-control') }}
-                        </div>
-                        <div class="form-group col-sm-6">
                             <label for="no_val_f">
                                 {{ form.no_val_f.label }}
                             </label>
-                            {{ form.no_val_f(class='form-control', type='number', min=21, max=632891) }}
+                            <p class="form-control-static">401</p>
+                            {# form.no_val_f(class='form-control', type='number', min=21, max=632891) #}
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label for="rbw_vbw_f">
+                                {{ form.rbw_vbw_f.label }}
+                            </label>
+                            {{ form.rbw_vbw_f(class='form-control') }}
                         </div>
                     </div>
                     <div class="row">
@@ -79,7 +66,7 @@
                             <label for="period">
                                 {{ form.period.label }}
                             </label>
-                            {{ form.period(class='form-control') }}
+                            {{ form.period(class='form-control', type='number', min=1, max=3600) }}
                         </div>
                     </div>
                     <div class="row">
@@ -104,27 +91,19 @@
                             {{ form.ref_level_f(class='form-control') }}
                         </div>
                         <div class="form-group col-sm-6">
-                            <label for="avg_time_f">
-                                {{ form.avg_time_f.label }}
+                            <label for="inp_att_f">
+                                {{ form.inp_att_f.label }}
                             </label>
-                            {{ form.avg_time_f(class='form-control', type='number', min=60, max=1800, step=60) }}
+                            {{ form.inp_att_f(class='form-control') }}
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
-                            <label>
-                                {{ form.avg_stat.label }}
+                            <label for="sweeptime_f">
+                                {{ form.sweeptime_f.label }}
                             </label>
-                            {{ form.avg_stat(class='list-unstyled') }}
+                            {{ form.sweeptime_f(class='form-control', type='number', min=20, max=100000) }}
                         </div>
-                        <div class="form-group col-sm-6">
-                            <label>
-                                {{ form.avg_mode_f.label }}
-                            </label>
-                            {{ form.avg_mode_f(class='list-unstyled') }}
-                        </div>
-                    </div>
-                    <div class="row">
                         <div class="form-group col-sm-6">
                             <button type="submit" class="btn btn-primary"><i class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Start</button>
                         </div>
@@ -141,7 +120,7 @@
 {% block scripts %}
 
 <script type="text/javascript">
-let chart = new MeasureHandler('narda', 'chart', '#form', socket);
+let chart = new MeasureHandler('occupancy_hp', 'chart', '#form', socket);
 
 {% if measure.is_working %}
     chart.setStatus(true);

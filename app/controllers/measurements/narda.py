@@ -5,9 +5,9 @@ from app.forms.narda import NardaForm
 from app.measurements.narda import MeasureNarda
 
 blueprint = Blueprint(
-    'narda',
+    'mesurements.narda',
     __name__,
-    template_folder='../templates'
+    template_folder='../../templates'
 )
 
 
@@ -20,7 +20,7 @@ def index():
     else:
         form = NardaForm()
 
-    return render_template("narda/index.html", form=form, measure=measure)
+    return render_template("measurements/narda/index.html", form=form, measure=measure)
 
 
 @blueprint.route("/narda/start_stream", methods=['POST'])
