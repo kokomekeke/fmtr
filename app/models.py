@@ -41,7 +41,7 @@ class Equipment(db.Model):
         back_populates="equipments", lazy='dynamic')
 
     def __str__(self):
-        return self.name
+        return str(self.name)
 
 
 class Antenna(db.Model):
@@ -55,9 +55,10 @@ class Antenna(db.Model):
         "Equipment",
         secondary=equipment_antennas,
         back_populates="antennas")
+    workstation = relationship('Workstation')
 
     def __str__(self):
-        return self.name
+        return str(self.name)
 
 
 class Measure(db.Model):

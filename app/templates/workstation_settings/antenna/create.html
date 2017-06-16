@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+
+{% block title %} Antennas {% endblock %}
+
+{% block body %}
+    <h1>Create Antenna</h1>
+
+    <div id="alerts"></div>
+
+    <div class="row">
+        <form id="form" method="post" action="{{ url_for('workstation_settings.antenna.store') }}">
+            {% include 'workstation_settings/antenna/_fields.html' %}
+        </form>
+    </div>
+{% endblock %}

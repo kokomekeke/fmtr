@@ -1,5 +1,7 @@
-from flask import render_template, Blueprint
-from app.models import Antenna
+from flask import render_template, Blueprint, request, redirect, url_for
+from app.models import db, Antenna
+from app.forms.antenna import AntennaForm
+from app import kernel
 
 blueprint = Blueprint(
     'workstation_settings.antenna',
@@ -17,9 +19,46 @@ def index():
 
 @blueprint.route("/workstation-settings/antenna/create", methods=['GET'])
 def create_get():
-    return 'get'
+    antenna = Antenna()
+    antenna.workstation = kernel().workstation
+    form = AntennaForm(obj=antenna)
+
+    return render_template('workstation_settings/antenna/create.html', antenna=antenna, form=form)
+
+
+@blueprint.route("/workstation-settings/antenna/<int:id>/edit", methods=['GET'])
+def edit(id):
+    antenna = Antenna.query.get(id)
+    form = AntennaForm(obj=antenna)
+
+    return render_template('workstation_settings/antenna/edit.html', antenna=antenna, form=form)
 
 
 @blueprint.route("/workstation-settings/antenna", methods=['POST'])
-def create_post():
-    return 'post'
+def store():
+    antenna = Antenna()
+    antenna.workstation = kernel().workstation
+
+    form = AntennaForm()
+    form.populate_obj(antenna)
+
+    db.session.add(antenna)
+    db.session.commit()
+
+    return redirect(url_for('workstation_settings.antenna.index'))
+
+
+@blueprint.route("/workstation-settings/antenna/<int:id>", methods=['POST'])
+def update(id):
+    antenna = Antenna.query.get(id)
+    form = AntennaForm()
+    form.populate_obj(antenna)
+
+    db.session.commit()
+
+    return redirect(url_for('workstation_settings.antenna.index'))
+
+
+@blueprint.route("/workstation-settings/antenna/<int:id>", methods=['GET'])
+def show(id):
+    return 'show ' + str(id)
