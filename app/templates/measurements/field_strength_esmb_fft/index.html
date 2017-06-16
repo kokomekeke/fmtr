@@ -1,0 +1,130 @@
+{% extends "layout.html" %}
+
+{% block title %} Térerősségmérés ESMB+FFT {% endblock %}
+
+{% block body %}
+
+    <h1>Térerősségmérés ESMB+FFT</h1>
+
+    <div id="alerts"></div>
+
+    <div class="row">
+        <div class="col-sm-6">
+            <div>
+                <form id="form" method="post" action="{{  url_for('mesurements.field_strength_esmb_fft.start_stream') }}">
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label for="frequency_f">
+                                {{ form.frequency_f.label }}
+                            </label>
+                            {{ form.frequency_f(class='form-control', type='number', min=10000, max=30000000) }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label for="det_f">
+                                {{ form.det_f.label }}
+                            </label>
+                            {{ form.det_f(class='form-control') }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label for="interval">
+                                {{ form.interval.label }}
+                            </label>
+                            {{ form.interval(class='form-control', type='number', min=1, max=900) }}
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label for="period">
+                                {{ form.period.label }}
+                            </label>
+                            {{ form.period(class='form-control', type='number', min=1, max=60) }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label for="antenna">
+                                {{ form.antenna.label }}
+                            </label>
+                            {{ form.antenna(class='form-control') }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label for="dem_f">
+                                {{ form.dem_f.label }}
+                            </label>
+                            {{ form.dem_f(class='form-control') }}
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label for="bw_f">
+                                {{ form.bw_f.label }}
+                            </label>
+                            {{ form.bw_f(class='form-control') }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label for="divider_f">
+                                {{ form.divider_f.label }}
+                            </label>
+                            {{ form.divider_f(class='form-control') }}
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label for="meas_time_f">
+                                {{ form.meas_time_f.label }}
+                            </label>
+                            {{ form.meas_time_f(class='form-control', type='number', min=200, max=10000) }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <button type="submit" class="btn btn-primary"><i class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Start</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <canvas id="chart" width="500" height="400"></canvas>
+            <div id="results">
+                <table class="table table-striped table-bordered">
+                    <thead>
+                    <th colspan="2">Results</th>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <th class="text-right col-xs-4">Min:</th>
+                        <td class="min"></td>
+                    </tr>
+                    <tr>
+                        <th class="text-right">Max:</th>
+                        <td class="max"></td>
+                    </tr>
+                    <tr>
+                        <th class="text-right">Median:</th>
+                        <td class="median"></td>
+                    </tr>
+                    <tr>
+                        <th class="text-right">Range:</th>
+                        <td class="range"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+
+<script type="text/javascript">
+let chart = new FieldStrengthESMBFFTMeasureHandler('field_strength_esmb_fft', 'chart', '#form', socket);
+
+{% if measure.is_working %}
+    chart.setStatus(true);
+{% endif %}
+</script>
+
+{% endblock %}
