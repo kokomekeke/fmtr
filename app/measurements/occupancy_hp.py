@@ -10,7 +10,7 @@ class MeasureOccupancyHP(Measure):
     name = 'occupancy_hp'
 
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'no_val_f', 'interval', 'period',
-                            'tracemode_f', 'rbw_vbw_f', 'sweeptime_f', 'ref_level_f', 'inp_att_f']
+                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
 
     def config_equipment(self, config):
         self.config = config
@@ -75,6 +75,7 @@ class MeasureOccupancyHP(Measure):
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
+                print(row['sweep_time'])
                 socket.emit('m_' + self.name, dict(data=chart_data, labels=self.get_labels_for_chart()))
                 eventlet.sleep(0.001)
         except MeasureException as e:
