@@ -1,4 +1,4 @@
-from flask import render_template, Blueprint, request, redirect, url_for, _request_ctx_stack
+from flask import render_template, Blueprint, redirect, url_for, flash
 from app.models import db, Antenna
 from app.forms.antenna import AntennaForm
 from app import kernel
@@ -39,14 +39,16 @@ def store():
     antenna = Antenna()
     antenna.workstation_id = kernel().workstation.id
 
-    # print(request.form)
-    # exit()
-
     form = AntennaForm()
-    form.populate_obj(antenna)
 
+    if not form.validate():
+        return render_template('workstation_settings/antenna/create.html', antenna=antenna, form=form)
+
+    form.populate_obj(antenna)
     db.session.add(antenna)
     db.session.commit()
+
+    flash('Antenna was saved successfully', 'success')
 
     return redirect(url_for('workstation_settings.antenna.index'))
 
@@ -55,9 +57,14 @@ def store():
 def update(id):
     antenna = Antenna.query.get(id)
     form = AntennaForm()
-    form.populate_obj(antenna)
 
+    if not form.validate():
+        return render_template('workstation_settings/antenna/edit.html', antenna=antenna, form=form)
+
+    form.populate_obj(antenna)
     db.session.commit()
+
+    flash('Antenna was saved successfully', 'success')
 
     return redirect(url_for('workstation_settings.antenna.index'))
 
@@ -74,5 +81,7 @@ def delete(id):
     antenna = Antenna.query.get(id)
     db.session.delete(antenna)
     db.session.commit()
+
+    flash('Antenna was deleted successfully', 'success')
 
     return redirect(url_for('workstation_settings.antenna.index'))

@@ -6,7 +6,9 @@
 
     <h1>Antennas</h1>
 
-    <div id="alerts"></div>
+    <div id="alerts">
+        {% include 'partials/flashes.html' %}
+    </div>
 
     <div class="well well-sm text-right">
         <a href="{{ url_for('workstation_settings.antenna.create_get') }}" class="btn btn-primary">Create New</a>
