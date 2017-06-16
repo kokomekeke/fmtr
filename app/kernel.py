@@ -2,6 +2,7 @@ import eventlet
 from flask_script import Command, Shell as FlaskShell, Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
+from app.middlewares import MethodMiddleware
 
 
 class Kernel(Command):
@@ -64,6 +65,7 @@ class Server(Kernel, Command):
         self.socketio = SocketIO()
         self.socketio.init_app(self.app)
         self.register_blueprints()
+        self.register_middlewares()
         self.socketio.run(self.app)
 
     def register_blueprints(self):
@@ -79,6 +81,9 @@ class Server(Kernel, Command):
         self.app.register_blueprint(field_strength_hp_blueprint)
         self.app.register_blueprint(field_strength_esmb_blueprint)
         self.app.register_blueprint(ws_antenna_blueprint)
+
+    def register_middlewares(self):
+        self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
 
 
