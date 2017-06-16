@@ -31,10 +31,19 @@
         <div id="navbar" class="navbar-collapse collapse">
           <ul class="nav navbar-nav">
             <li><a href="{{ url_for('home.index') }}">Home</a></li>
-            <li><a href="{{ url_for('narda.index') }}">Narda</a></li>
-            <li><a href="{{ url_for('occupancy_hp.index') }}">Sávfoglaltság HP</a></li>
-            <li><a href="{{ url_for('field_strength_hp.index') }}">Térerősségmérés HP</a></li>
-            <li><a href="{{ url_for('field_strength_esmb.index') }}">Térerősségmérés ESMB</a></li>
+            <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Measurements</a>
+                <ul class="dropdown-menu">
+                    <li><a href="{{ url_for('mesurements.narda.index') }}">Narda</a></li>
+                    <li><a href="{{ url_for('mesurements.occupancy_hp.index') }}">Sávfoglaltság HP</a></li>
+                    <li><a href="{{ url_for('mesurements.field_strength_hp.index') }}">Térerősségmérés HP</a></li>
+                    <li><a href="{{ url_for('mesurements.field_strength_esmb.index') }}">Térerősségmérés ESMB</a></li>
+                </ul>
+            </li>
+            <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Workstation Settings</a>
+                <ul class="dropdown-menu">
+                    <li><a href="{{ url_for('workstation_settings.antenna.index') }}">Antennas</a>
+                </ul>
+            </li>
           </ul>
         </div><!--/.nav-collapse -->
       </div>

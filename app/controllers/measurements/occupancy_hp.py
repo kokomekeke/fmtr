@@ -5,9 +5,9 @@ from app.forms.occupancy_hp import OccupancyHPForm
 from app.measurements.occupancy_hp import MeasureOccupancyHP
 
 blueprint = Blueprint(
-    'occupancy_hp',
+    'mesurements.occupancy_hp',
     __name__,
-    template_folder='../templates'
+    template_folder='../../templates'
 )
 
 
@@ -20,7 +20,7 @@ def index():
     else:
         form = OccupancyHPForm()
 
-    return render_template("occupancy_hp/index.html", form=form, measure=measure)
+    return render_template("measurements/occupancy_hp/index.html", form=form, measure=measure)
 
 
 @blueprint.route("/occupancy_hp/start_stream", methods=['POST'])

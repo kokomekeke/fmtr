@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+
+{% block title %} Antennas {% endblock %}
+
+{% block body %}
+    <h1>Edit {{ antenna.name }}</h1>
+
+    <div id="alerts">
+        {% include 'partials/form_errors.html' %}
+    </div>
+
+    <div class="row">
+        <form id="form" method="post" action="{{ url_for('workstation_settings.antenna.update', id=antenna.id) }}">
+            {% include 'workstation_settings/antenna/_fields.html' %}
+        </form>
+    </div>
+{% endblock %}

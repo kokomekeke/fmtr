@@ -5,9 +5,9 @@ from app.forms.field_strength_esmb import FieldStrengthESMBForm
 from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
 
 blueprint = Blueprint(
-    'field_strength_esmb',
+    'mesurements.field_strength_esmb',
     __name__,
-    template_folder='../templates'
+    template_folder='../../templates'
 )
 
 
@@ -20,7 +20,7 @@ def index():
     else:
         form = FieldStrengthESMBForm()
 
-    return render_template("field_strength_esmb/index.html", form=form, measure=measure)
+    return render_template("measurements/field_strength_esmb/index.html", form=form, measure=measure)
 
 
 @blueprint.route("/field_strength_esmb/start_stream", methods=['POST'])

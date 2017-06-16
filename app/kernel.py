@@ -1,7 +1,8 @@
-from flask_sqlalchemy import SQLAlchemy
-from flask_socketio import SocketIO
-from flask_script import Command, Shell as FlaskShell, Option
 import eventlet
+from flask_script import Command, Shell as FlaskShell, Option
+from flask_socketio import SocketIO
+from flask_sqlalchemy import SQLAlchemy
+from app.middlewares import MethodMiddleware
 
 
 class Kernel(Command):
@@ -64,19 +65,25 @@ class Server(Kernel, Command):
         self.socketio = SocketIO()
         self.socketio.init_app(self.app)
         self.register_blueprints()
+        self.register_middlewares()
         self.socketio.run(self.app)
 
     def register_blueprints(self):
         from app.controllers.home import blueprint as home_blueprint
-        from app.controllers.narda import blueprint as narda_blueprint
-        from app.controllers.occupancy_hp import blueprint as occupancy_hp_blueprint
-        from app.controllers.field_strength_hp import blueprint as field_strength_hp_blueprint
-        from app.controllers.field_strength_esmb import blueprint as field_strength_esmb_blueprint
+        from app.controllers.measurements.narda import blueprint as narda_blueprint
+        from app.controllers.measurements.occupancy_hp import blueprint as occupancy_hp_blueprint
+        from app.controllers.measurements.field_strength_hp import blueprint as field_strength_hp_blueprint
+        from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
+        from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
         self.app.register_blueprint(home_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
         self.app.register_blueprint(field_strength_hp_blueprint)
         self.app.register_blueprint(field_strength_esmb_blueprint)
+        self.app.register_blueprint(ws_antenna_blueprint)
+
+    def register_middlewares(self):
+        self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
 
 

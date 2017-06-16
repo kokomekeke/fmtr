@@ -1,11 +1,18 @@
 from sqlalchemy.orm import relationship
 from sqlalchemy.orm import scoped_session
 from sqlalchemy.orm import sessionmaker
+
 import app
 
 db = app.kernel().service('db')
 session_factory = sessionmaker(bind=db.engine)
 db_session = scoped_session(session_factory)
+
+equipment_antennas = db.Table('equipment_antennas', db.metadata,
+    db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
+    db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
+)
+
 
 class Workstation(db.Model):
     __tablename__ = 'workstations'
@@ -28,22 +35,30 @@ class Equipment(db.Model):
     slug = db.Column(db.String(255))
     ip_addr = db.Column(db.String(32))
     port = db.Column(db.String(10))
-    antennas = relationship('Antenna', lazy='dynamic')
+    antennas = relationship(
+        "Antenna",
+        secondary=equipment_antennas,
+        back_populates="equipments", lazy='dynamic')
 
     def __str__(self):
-        return self.name
+        return str(self.name)
 
 
 class Antenna(db.Model):
     __tablename__ = 'antennas'
     id = db.Column(db.Integer, primary_key=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
-    equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
+    # equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     name = db.Column(db.String(255))
     k_factor = db.Column(db.Float(precision=11))
+    equipments = relationship(
+        "Equipment",
+        secondary=equipment_antennas,
+        back_populates="antennas")
+    workstation = relationship('Workstation')
 
     def __str__(self):
-        return self.name
+        return str(self.name)
 
 
 class Measure(db.Model):

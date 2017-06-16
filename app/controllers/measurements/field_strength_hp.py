@@ -5,9 +5,9 @@ from app.forms.field_strength_hp import FieldStrengthHPForm
 from app.measurements.field_strength_hp import MeasureFieldStrengthHP
 
 blueprint = Blueprint(
-    'field_strength_hp',
+    'mesurements.field_strength_hp',
     __name__,
-    template_folder='../templates'
+    template_folder='../../templates'
 )
 
 
@@ -20,7 +20,7 @@ def index():
     else:
         form = FieldStrengthHPForm()
 
-    return render_template("field_strength_hp/index.html", form=form, measure=measure)
+    return render_template("measurements/field_strength_hp/index.html", form=form, measure=measure)
 
 
 @blueprint.route("/field_strength_hp/start_stream", methods=['POST'])

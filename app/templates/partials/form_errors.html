@@ -1,0 +1,7 @@
+{% if form.errors %}
+    <div class="alert alert-danger">
+    {% for field_errors in form.errors.values() %}
+        {{ field_errors|join('<br>') }}<br>
+    {% endfor %}
+    </div>
+{% endif %}
