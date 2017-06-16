@@ -27,7 +27,7 @@ class DbSeeder(Kernel):
         ant_rohde = Antenna()
         ant_rohde.name = 'RohdeSchwarz'
         ant_rohde.k_factor = 10
-        ant_rohde.workstation_id = ws_tarnok.id
+        ant_rohde.workstation = ws_tarnok
 
         db.session.add(ant_rohde)
         db.session.commit()
