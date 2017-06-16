@@ -53,7 +53,7 @@ class DbSeeder(Kernel):
         eq_occu_hp.port = None
         eq_occu_hp.antennas.append(ant_rohde)
 
-            db.session.add(eq_occu_hp)
+        db.session.add(eq_occu_hp)
         db.session.commit()
 
         eq_field_strength_hp = Equipment()
