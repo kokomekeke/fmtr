@@ -52,7 +52,7 @@ class DbSeeder(Kernel):
         eq_occu_hp.ip_addr = '18'
         eq_occu_hp.port = None
 
-        db.session.add(eq_occu_hp)
+            db.session.add(eq_occu_hp)
         db.session.commit()
 
         ant_rohde2 = Antenna()
