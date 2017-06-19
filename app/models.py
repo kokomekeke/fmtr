@@ -79,3 +79,15 @@ class MeasureResult(db.Model):
     results = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
 
+
+class Schedule(db.Model):
+    __tablename__ = 'schedules'
+    id = db.Column(db.Integer, primary_key=True)
+    equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
+    start_date = db.Column(db.DateTime(timezone=False))
+    end_date = db.Column(db.DateTime(timezone=False))
+    measure_time = db.Column(db.Integer)
+    type = db.Column(db.String(30))
+    measure_metadata = db.Column(db.TEXT(convert_unicode=True))
+    trigger_metadata = db.Column(db.TEXT(convert_unicode=True))
+    created_at = db.Column(db.DateTime(timezone=False))

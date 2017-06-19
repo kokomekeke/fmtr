@@ -1,0 +1,24 @@
+<div class="form-group col-sm-6">
+    <label for="sched_interval_start_date">
+        {{ sched_form.start_date.label }}
+    </label>
+    {{ sched_form.start_date(class='form-control datetimepicker', id='sched_interval_start_date') }}
+</div>
+<div class="form-group col-sm-6">
+    <label for="sched_interval_end_date">
+        {{ sched_form.end_date.label }}
+    </label>
+    {{ sched_form.end_date(class='form-control datetimepicker', id='sched_interval_end_date') }}
+</div>
+<div class="form-group col-sm-6">
+    <label for="sched_interval_period">
+        {{ sched_form.period.label }}
+    </label>
+    {{ sched_form.period(class='form-control', type='number', min=0, id='sched_interval_period') }}
+</div>
+<div class="form-group col-sm-6">
+    <label for="sched_interval_period_unit">
+        {{ sched_form.period_unit.label }}
+    </label>
+    {{ sched_form.period_unit(class='form-control', id='sched_interval_period_unit') }}
+</div>

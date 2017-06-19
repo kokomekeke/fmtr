@@ -13,3 +13,4 @@ eventlet==0.21.0
 pyvisa
 Flask-WTF
 jsonpickle
+apscheduler

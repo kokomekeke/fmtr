@@ -5,15 +5,17 @@
     <title>{% block title %}{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/c3/c3.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-datetimepicker.min.css') }}" />
     <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
     <script type="text/javascript" src="{{ url_for('static', filename='node_modules/jquery/dist/jquery.min.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='node_modules/bootstrap/dist/js/bootstrap.min.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/d3/d3.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/c3/c3.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='node_modules/socket.io-client/dist/socket.io.slim.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/moment/min/moment.min.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='node_modules/chart.js/dist/Chart.bundle.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/sockethandler.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/bootstrap-datetimepicker.min.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurehandler.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/schedulehandler.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}"></script>
 </head>
 <body>
     <!-- Static navbar -->
@@ -54,6 +56,10 @@
     <div class="container">
         {% block body %}{% endblock %}
     </div>
+
     {% block scripts %}{% endblock %}
+
+    {% block modals %}{%  endblock %}
+
 </body>
 </html>

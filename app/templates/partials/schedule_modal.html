@@ -1,0 +1,39 @@
+<div class="modal fade" tabindex="-1" role="dialog" id="schedule-modal">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form id="schedule-form" method="post" action="{{ url_for('measurements.'+measure.name+'.schedule') }}">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                            aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Schedule Measurement</h4>
+                </div>
+                <div class="modal-body">
+                    <div id="schedule-alerts"></div>
+                    <div class="row">
+                        <div class="form-group col-sm-12">
+                            <label for="sched_type">
+                                {{ sched_form.type.label }}
+                            </label>
+                            {{ sched_form.type(class='form-control', id='sched_type') }}
+                        </div>
+
+                        {% for type in sched_form.type.choices %}
+                            <div class="schedule-form-container" id="schedule-form-{{ type[0] }}">
+                                {% include 'partials/schedule_form/'+type[0]+'.html' ignore missing %}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary"><i class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Schedule measurement!</button>
+                </div>
+            </form>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<script type="text/javascript">
+    new ScheduleHandler('{{ measure.name }}', chart, '#schedule-modal', '#schedule-form');
+</script>

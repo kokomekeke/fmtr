@@ -53,26 +53,40 @@ class MeasureHandler {
         $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
     }
 
+    submitForm(action_url, success_cb, error_cb) {
+        let t = this;
+
+        if (t.status) {
+            return false;
+        }
+        t.form.find('.has-error').removeClass('has-error');
+        $('#alerts').html('');
+        let data = t.form.serialize();
+
+        t.setStatus(true);
+
+        $.post(action_url, data, function (response) {
+            if (response && typeof response.errors !== "undefined") {
+                t.setStatus(false);
+                t.handleErrors(response.errors);
+                if (typeof error_cb !== 'undefined') {
+                    error_cb(response);
+                }
+            } else {
+                if (typeof success_cb !== 'undefined') {
+                    success_cb(response);
+                }
+            }
+        }, 'json');
+
+        return false;
+    }
+
     initForm() {
         let t = this;
+
         t.form.submit(function () {
-            if (t.status) {
-                return false;
-            }
-            t.form.find('.has-error').removeClass('has-error');
-            $('#alerts').html('');
-            let data = t.form.serialize();
-
-            t.setStatus(true);
-
-            $.post(t.form.attr('action'), data, function (response) {
-                if (response && typeof response.errors !== "undefined") {
-                    t.setStatus(false);
-                    t.handleErrors(response.errors);
-                }
-
-            }, 'json');
-            return false;
+            return t.submitForm(t.form.attr('action'));
         });
     }
 

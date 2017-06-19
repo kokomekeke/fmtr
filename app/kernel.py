@@ -3,6 +3,10 @@ from flask_script import Command, Shell as FlaskShell, Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from app.middlewares import MethodMiddleware
+from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
+from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
+from pytz import utc
 
 
 class Kernel(Command):
@@ -66,7 +70,26 @@ class Server(Kernel, Command):
         self.socketio.init_app(self.app)
         self.register_blueprints()
         self.register_middlewares()
+        self.run_scheduler()
         self.socketio.run(self.app)
+
+    def run_scheduler(self):
+        db = self.service('db')  # type: SQLAlchemy
+        jobstores = {
+            'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
+        }
+        executors = {
+            'default': ThreadPoolExecutor(20),
+            'processpool': ProcessPoolExecutor(5)
+        }
+        job_defaults = {
+            'coalesce': False,
+            'max_instances': 3
+        }
+        scheduler = BackgroundScheduler(jobstores=jobstores, executors=executors, job_defaults=job_defaults,
+                                        timezone=utc)
+        scheduler.start()
+        self.register_service('scheduler', scheduler)
 
     def register_blueprints(self):
         from app.controllers.home import blueprint as home_blueprint
