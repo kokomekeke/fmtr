@@ -383,14 +383,86 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
         $('#results .max').html(Math.round(max*100)/100);
         $('#results .median').html(Math.round(median*100)/100);
         $('#results .range').html(Math.round(range*100)/100);
-
     }
 }
 
 class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, socket) {
         super(name, element, form_element, socket);
-        this.chart_data = [];
+        this.name = name;
+        this.element = element;
+        this.chart = null;
+        this.socket = socket;
+        this.form_element = form_element;
+        this.form = $(this.form_element);
+        this.status = false;
+
+        this.initChart();
+        this.initForm();
+        this.initStream();
+    }
+
+    setLabels(labels) {
+        this.chart.data.labels = labels;
+        this.chart.update();
+    }
+
+    calibrateChart(data) {
+        if (typeof data.labels !== 'undefined') {
+            this.setLabels(data.labels);
+        }
+        if (typeof data.min !== 'undefined') {
+            this.chart.options.scales.yAxes[0].ticks.min = data.min;
+            this.chart.update();
+        }
+        if (typeof data.max !== 'undefined') {
+            this.chart.options.scales.yAxes[0].ticks.max = data.max;
+            this.chart.update();
+        }
+        return;
+    }
+
+    setStatus(status) {
+        this.status = status;
+        if (status) {
+            this.form.find('.loader').removeClass('hidden');
+            this.form.find('input, select, textarea, button').attr('disabled', true);
+        } else {
+            this.form.find('.loader').addClass('hidden');
+            this.form.find('input, select, textarea, button').attr('disabled', false);
+        }
+    }
+
+    handleErrors(errors) {
+        let errs = [];
+        for (let field in errors) {
+            $('#' + field).closest('.form-group').addClass('has-error');
+            errs.push(errors[field]);
+        }
+        $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
+    }
+
+    initForm() {
+        let t = this;
+        t.form.submit(function () {
+            if (t.status) {
+                return false;
+            }
+            t.form.find('.has-error').removeClass('has-error');
+            $('#alerts').html('');
+            let data = t.form.serialize();
+
+            t.setStatus(true);
+
+            $.post(t.form.attr('action'), data, function (response) {
+                if (response && typeof response.errors !== "undefined") {
+                    t.setStatus(false);
+                    t.handleErrors(response.errors);
+                }
+
+            }, 'json');
+            return false;
+        });
     }
 
     initChart() {
@@ -402,6 +474,7 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     label: 'dBuV/m',
                     fill: false,
                     lineTension: 0,
+                    //backgroundColor: 'transparent',
                     pointRadius: 0,
                     pointBorderWidth: 0,
                     borderWidth: 1,
@@ -424,25 +497,23 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                 },
                 scales: {
                     xAxes: [{
-                        type: 'time',
                         ticks: {
                             autoSkip: true,
-                            maxTicksLimit: 20
+                            maxTicksLimit: 20,
+                            callback: function(value, index, values) {
+                                if (value < 1000) {
+                                    return value + ' Hz';
+                                } else if (value < 1000000) {
+                                    return Math.round(parseFloat(value) / 1000) + ' kHz';
+                                } else {
+                                    return (Math.round(parseFloat(value) / 10000) / 100) + ' MHz';
+                                }
+                            }
                         }
                     }]
                 }
             }
         });
-    }
-
-    calibrateChart() {
-        let now = new Date();
-        let start = new Date(now.getTime() - 2000);
-        let end = new Date(start.getTime() + parseInt($('#interval').val())*1000 + 1000);
-        this.chart.options.scales.xAxes[0].time.min = start;
-        this.chart.options.scales.xAxes[0].time.max = end;
-        this.chart.update();
-
     }
 
     initStream() {
@@ -451,7 +522,6 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         this.socket.on('m_' + this.name + '_status', function (data) {
             if (data.status == 'stop') {
                 t.setStatus(false);
-                t.showResults();
             } else if (data.status == 'start') {
                 t.calibrateChart(data);
                 t.setStatus(true);
@@ -502,4 +572,5 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         $('#results .range').html(Math.round(range*100)/100);
 
     }
+
 }

@@ -11,7 +11,7 @@
     <div class="row">
         <div class="col-sm-6">
             <div>
-                <form id="form" method="post" action="{{  url_for('mesurements.field_strength_esmb_fft.start_stream') }}">
+                <form id="form" method="post" action="{{  url_for('measurements.field_strength_esmb_fft.start_stream') }}">
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label for="frequency_f">
@@ -19,63 +19,67 @@
                             </label>
                             {{ form.frequency_f(class='form-control', type='number', min=10000, max=30000000) }}
                         </div>
-                    </div>
-                    <div class="row">
                         <div class="form-group col-sm-6">
-                            <label for="det_f">
-                                {{ form.det_f.label }}
+                            <label for="avg_time_f">
+                                {{ form.avg_time_f.label }}
                             </label>
-                            {{ form.det_f(class='form-control') }}
+                            {{ form.avg_time_f(class='form-control', type='number', min=1, max=900, step=1) }}
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
-                            <label for="interval">
-                                {{ form.interval.label }}
+                            <label>
+                                {{ form.avg_mode_f.label }}
                             </label>
-                            {{ form.interval(class='form-control', type='number', min=1, max=900) }}
+                            {{ form.avg_mode_f(class='list-unstyled') }}
                         </div>
-                        <div class="form-group col-sm-6">
-                            <label for="period">
-                                {{ form.period.label }}
-                            </label>
-                            {{ form.period(class='form-control', type='number', min=1, max=60) }}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label for="antenna">
-                                {{ form.antenna.label }}
-                            </label>
-                            {{ form.antenna(class='form-control') }}
-                        </div>
-                    </div>
-                    <div class="row">
                         <div class="form-group col-sm-6">
                             <label for="dem_f">
                                 {{ form.dem_f.label }}
                             </label>
                             {{ form.dem_f(class='form-control') }}
                         </div>
+                    </div>
+                    <div class="row">
                         <div class="form-group col-sm-6">
                             <label for="bw_f">
                                 {{ form.bw_f.label }}
                             </label>
                             {{ form.bw_f(class='form-control') }}
                         </div>
-                    </div>
-                    <div class="row">
                         <div class="form-group col-sm-6">
                             <label for="divider_f">
                                 {{ form.divider_f.label }}
                             </label>
                             {{ form.divider_f(class='form-control') }}
                         </div>
+                    </div>
+                    <div class="row">
                         <div class="form-group col-sm-6">
-                            <label for="meas_time_f">
-                                {{ form.meas_time_f.label }}
+                            <label for="span_f">
+                                {{ form.span_f.label }}
                             </label>
-                            {{ form.meas_time_f(class='form-control', type='number', min=200, max=10000) }}
+                            {{ form.span_f(class='form-control') }}
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label for="window_f">
+                                {{ form.window_f.label }}
+                            </label>
+                            {{ form.window_f(class='form-control') }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label for="obw">
+                                {{ form.obw.label }}
+                            </label>
+                            {{ form.obw(class='form-control', type='number', min=0.1, max=99.9, step=0.1) }}
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label for="antenna">
+                                {{ form.antenna.label }}
+                            </label>
+                            {{ form.antenna(class='form-control') }}
                         </div>
                     </div>
                     <div class="row">

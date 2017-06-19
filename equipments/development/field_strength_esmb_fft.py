@@ -6,23 +6,16 @@ import random
 class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
-                               "divider_f"], parameters)
+        self.check_parameters(['ip_addr_f', 'port_f', 'freq_fft_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
+                               'span_f', 'window_f'], parameters)
         time.sleep(1)
 
     def measure(self, parameters):
-        self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
+        self.check_parameters(['ip_addr_f', 'port_f', 'freq_fft_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
+                               'span_f', 'window_f'], parameters)
 
-        ipaddr = str(parameters["ip_addr_f"])
-        interval = int(parameters["interval"])
-        period = int(parameters["period"])
+        ip_addr = str(parameters['ip_addr_f'])
+        port = str(parameters['port_f'])
 
-        for x in range(0, int(interval / period)):
-            start_time = time.time()
+        yield dict(result=(', '.join([str(random.randint(-140, 0)) for k in range(1000)])))
 
-            yield dict(time=start_time, result=str(random.randint(-1000, 1000) / 100))
-
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)

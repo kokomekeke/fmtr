@@ -73,6 +73,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.field_strength_hp import blueprint as field_strength_hp_blueprint
         from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
+        from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
         self.app.register_blueprint(home_blueprint)
         self.app.register_blueprint(narda_blueprint)
@@ -80,8 +81,8 @@ class Server(Kernel, Command):
         self.app.register_blueprint(field_strength_hp_blueprint)
         self.app.register_blueprint(field_strength_esmb_blueprint)
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
+        self.app.register_blueprint(frequency_ek_fft_blueprint)
         self.app.register_blueprint(ws_antenna_blueprint)
-
 
 
 class Shell(FlaskShell, Kernel):
