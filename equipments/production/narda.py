@@ -40,7 +40,7 @@ class EquipmentNarda(Equipment):
 
         # time.sleep(0.5)  # requered by the instrument
 
-        if avg_stat:
+        if avg_stat: #TODO minden esetben futtatni kell, nem kell az avg stat ki/be kapcsoló
             config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
             self.query_instance(config)
 
@@ -69,6 +69,8 @@ class EquipmentNarda(Equipment):
             start_time = time.time()
 
             det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
+            # TODO ha detector offon van:
+            det = 'SPECTRUM? ' + tracemode
             results = self.query_instance(det)
             measurement = results.split("\r")
             if len(measurement) < 4:
