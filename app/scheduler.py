@@ -34,10 +34,10 @@ class Scheduler:
                                                                            'type'] == 'interval' else self.schedule_data.run_date.data
         schedule_db.end_date = self.schedule_data.end_date.data
         schedule_db.equipment_id = self.measure.equipment_db.id
-        schedule_db.measure_time = self.measure_data['interval']
+        schedule_db.measure_time = self.measure_data.interval.data
         schedule_db.created_at = datetime.datetime.now()
         schedule_db.status = True
-        schedule_db.measure_metadata = jsonpickle.encode(self.measure_data)
+        schedule_db.measure_metadata = jsonpickle.encode(self.measure_data.data)
         schedule_db.trigger_metadata = jsonpickle.encode(self.schedule_data.data)
         schedule_db.type = self.schedule_data.data['type']
 
@@ -48,7 +48,7 @@ class Scheduler:
         trigger = self.get_trigger(schedule_db)
 
         job = self.scheduler.add_job(self.run_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
-                                args=[self.measure, self.measure_data])
+                                args=[self.measure, self.measure_data.data])
 
         schedule_db.job_id = job.id
         db.session.commit()
@@ -70,8 +70,11 @@ class Scheduler:
     @staticmethod
     def run_job(measure, measure_data):
         try:
+            print(measure)
+            print(measure.is_working())
+            print(measure_data)
             measure.config_equipment(config=measure_data)
             measure.do_measure()
         except MeasureException as e:
+            print(e)
             pass
-        print(measure_data)

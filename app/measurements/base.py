@@ -17,7 +17,6 @@ class Measure:
     labels_for_chart = None
     equipment = None
     equipment_db = None
-    is_working = False
     name = None
     measure = None
     script_config = 'config.py'
@@ -31,6 +30,7 @@ class Measure:
     def __init__(self):
         super().__init__()
         self.equipment_db = kernel.workstation.equipments.filter_by(slug=self.name).first()
+        db_session.add(self.equipment_db)
 
     def get_equipment(self):
         if self.equipment is None:
@@ -38,16 +38,25 @@ class Measure:
             self.equipment = kernel.service(self.name + '_eq')  # type: Equipment
         return self.equipment
 
+    def is_working(self):
+        return self.equipment_db.is_working
+
+    def set_working(self, status):
+        db_session.refresh(self.equipment_db)
+        self.equipment_db.is_working = status
+        db_session.commit()
+        db_session.refresh(self.equipment_db)
+
     def config_equipment(self, parameters):
-        if self.is_working:
+        if self.is_working():
             raise MeasureException('Az eszköz foglalt.')
-        self.is_working = True
+        self.set_working(True)
 
         self.labels_for_chart = None
         self.save_measure(self.equipment_params)
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
-        self.is_working = False
+        self.set_working(False)
 
     def get_labels_for_chart(self):
         if self.labels_for_chart is None:
@@ -85,6 +94,17 @@ class Measure:
         self.measure = m
 
     def do_measure(self):
-        thread = threading.Thread(target=self.run, args=())
+        thread = threading.Thread(target=self.run_thread, args=())
         thread.daemon = True
         thread.start()
+
+    def run_thread(self):
+        if self.is_working():
+            raise MeasureException('Az eszköz foglalt.')
+        self.set_working(True)
+        self.run()
+        print('working?')
+        self.set_working(False)
+
+    def run(self):
+        pass

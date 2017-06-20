@@ -1,5 +1,5 @@
 from flask import render_template, Blueprint, request, flash, redirect
-from app.models import db, Schedule, ScheduledJob
+from app.models import db, Schedule, ScheduledJob, db_session
 from apscheduler.schedulers.background import BackgroundScheduler
 from app.utils import redirect_url
 import datetime
@@ -31,7 +31,7 @@ def status(id):
         schedule.status = False
         scheduler.pause_job(schedule.job_id)
 
-    db.session.commit()
+    db_session.commit()
 
     flash('Schedule have been updated.', 'success')
 
@@ -52,8 +52,8 @@ def delete(id):
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
     scheduler.remove_job(schedule.job_id)
 
-    db.session.delete(schedule)
-    db.session.commit()
+    db_session.delete(schedule)
+    db_session.commit()
 
     flash('Schedule was deleted successfully', 'success')
 

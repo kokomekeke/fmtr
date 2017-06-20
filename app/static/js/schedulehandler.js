@@ -58,7 +58,10 @@ class ScheduleHandler {
             t.form.find('.has-error').removeClass('has-error');
             $('#schedule-alerts').html('');
             let data = t.form.serializeJSON();
-            data.measure_data = JSON.stringify(t.chart.form.serializeJSON());
+            let chart_data = t.chart.form.serializeJSON();
+            for(let key in chart_data) {
+                data['chart_data_' + key] = chart_data[key];
+            }
 
             data = jQuery.param(data);
 

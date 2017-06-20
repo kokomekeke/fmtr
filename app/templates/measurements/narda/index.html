@@ -144,7 +144,7 @@
 <script type="text/javascript">
 let chart = new MeasureHandler('narda', 'chart', '#form', socket);
 
-{% if measure.is_working %}
+{% if measure.is_working() %}
     chart.setStatus(true);
 {% endif %}
 </script>

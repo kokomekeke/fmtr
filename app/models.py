@@ -3,11 +3,12 @@ from sqlalchemy.orm import scoped_session
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from jsonpickle import decode
+from flask_sqlalchemy import SQLAlchemy
 
 import app
 
-db = app.kernel().service('db')
-session_factory = sessionmaker(bind=db.engine)
+db = app.kernel().service('db')  # type: SQLAlchemy
+session_factory = sessionmaker(bind=db.engine, expire_on_commit=False)
 db_session = scoped_session(session_factory)
 
 equipment_antennas = db.Table('equipment_antennas', db.metadata,
@@ -18,6 +19,7 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 
 class Workstation(db.Model):
     __tablename__ = 'workstations'
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
@@ -31,10 +33,12 @@ class Workstation(db.Model):
 
 class Equipment(db.Model):
     __tablename__ = 'equipments'
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
+    is_working = db.Column(Boolean(), default=False)
     ip_addr = db.Column(db.String(32))
     port = db.Column(db.String(10))
     antennas = relationship(
@@ -48,6 +52,7 @@ class Equipment(db.Model):
 
 class Antenna(db.Model):
     __tablename__ = 'antennas'
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     # equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
@@ -65,6 +70,7 @@ class Antenna(db.Model):
 
 class Measure(db.Model):
     __tablename__ = 'measures'
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
     measure_results = relationship('MeasureResult', backref='measure')
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
@@ -75,6 +81,7 @@ class Measure(db.Model):
 
 class MeasureResult(db.Model):
     __tablename__ = 'measure_results'
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     # results = db.Column(db.JSON(none_as_null=False))
@@ -84,6 +91,7 @@ class MeasureResult(db.Model):
 
 class ScheduledJob(db.Model):
     __tablename__ = 'scheduled_jobs'
+    query = db_session.query_property()
     id = db.Column(Unicode(191, _warn_on_bytestring=False), primary_key=True)
     next_run_time = db.Column(Float(25), index=True)
     job_state = db.Column(LargeBinary, nullable=False)
@@ -91,6 +99,7 @@ class ScheduledJob(db.Model):
 
 class Schedule(db.Model):
     __tablename__ = 'schedules'
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
     job_id = db.Column(Unicode(191, _warn_on_bytestring=False), db.ForeignKey('scheduled_jobs.id'))
     job = relationship('ScheduledJob')

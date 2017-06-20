@@ -59,10 +59,6 @@ class MeasureNarda(Measure):
         return chart_data
 
     def run(self):
-        if self.is_working:
-            raise MeasureException('Az eszköz foglalt.')
-        self.is_working = True
-
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
@@ -84,4 +80,4 @@ class MeasureNarda(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
-        self.is_working = False
+        print('narda run end')
