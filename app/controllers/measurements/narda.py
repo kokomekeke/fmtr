@@ -4,6 +4,7 @@ from app.exceptions import *
 from app.forms.narda import NardaForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.narda import MeasureNarda
+from app.models import Antenna, db
 import jsonpickle
 from app.scheduler import Scheduler
 
@@ -65,12 +66,12 @@ def schedule():
         return jsonify({"errors": sched_form.errors})
 
     measure_data = jsonpickle.decode(request.form['measure_data'])
-    measure_data['antenna'] = int(measure_data['antenna'])
-    measure_form = NardaForm(data=measure_data)
-    print(measure_form.data)
+    measure_data['antenna'] = Antenna.query.get(int(measure_data['antenna']))
+    db.session.expunge(measure_data['antenna'])
+
     scheduler = Scheduler()
     scheduler.set_measure(measure)
-    scheduler.set_measure_data(measure_form)
+    scheduler.set_measure_data(measure_data)
     scheduler.set_schedule_data(sched_form)
     scheduler.schedule()
 
