@@ -30,7 +30,7 @@ class Measure:
     def __init__(self):
         super().__init__()
         self.equipment_db = kernel.workstation.equipments.filter_by(slug=self.name).first()
-        db_session.add(self.equipment_db)
+        # db_session.add(self.equipment_db)
 
     def get_equipment(self):
         if self.equipment is None:
@@ -42,10 +42,10 @@ class Measure:
         return self.equipment_db.is_working
 
     def set_working(self, status):
-        db_session.refresh(self.equipment_db)
+        # db_session.refresh(self.equipment_db)
         self.equipment_db.is_working = status
         db_session.commit()
-        db_session.refresh(self.equipment_db)
+        # db_session.refresh(self.equipment_db)
 
     def config_equipment(self, parameters):
         if self.is_working():
