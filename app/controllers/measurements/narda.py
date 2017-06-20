@@ -86,6 +86,7 @@ def schedule():
     schedule_db.equipment_id = measure.equipment_db.id
     schedule_db.measure_time = measure_data['interval']
     schedule_db.created_at = datetime.datetime.now()
+    schedule_db.status = True
     schedule_db.measure_metadata = request.form['measure_data']
     schedule_db.trigger_metadata = jsonpickle.encode(sched_form.data)
     schedule_db.type = sched_form.data['type']
@@ -106,6 +107,9 @@ def schedule():
         trigger = DateTrigger(**args)
 
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
-    scheduler.add_job(schedule_start, coalesce=True, trigger=trigger, id=str(schedule_db.id), args=[measure_data])
+    job = scheduler.add_job(schedule_start, coalesce=True, trigger=trigger, id=str(schedule_db.id), args=[measure_data])
+
+    schedule_db.job_id = job.id
+    db.session.commit()
 
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})

@@ -1,6 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import SelectField, DateTimeField, IntegerField
 from wtforms.validators import DataRequired, InputRequired, Optional
+from app.models import Schedule
 
 
 class SchedulerForm(FlaskForm):
@@ -14,10 +15,8 @@ class SchedulerForm(FlaskForm):
         if field.data == 'date':
             self.run_date.validators.append(DataRequired('Run Date is required.'))
 
-    type = SelectField('Type', validators=[DataRequired('Type is required.')], choices=[
-        ('date', 'Exact date'), ('interval', 'Periodical'),
-        # ('cron', 'Advanced')
-        ], default='interval')
+    type = SelectField('Type', validators=[DataRequired('Type is required.')], choices=Schedule.TYPES,
+                       default='interval')
 
     run_date = DateTimeField('Run Date')
     start_date = DateTimeField('Start Date')

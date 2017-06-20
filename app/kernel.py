@@ -7,6 +7,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
 from pytz import utc
+import datetime
 
 
 class Kernel(Command):
@@ -83,7 +84,7 @@ class Server(Kernel, Command):
             'processpool': ProcessPoolExecutor(5)
         }
         job_defaults = {
-            'coalesce': False,
+            'coalesce': True,
             'max_instances': 3
         }
         scheduler = BackgroundScheduler(jobstores=jobstores, executors=executors, job_defaults=job_defaults,
@@ -100,6 +101,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
+        from app.controllers.schedule import blueprint as schedule_blueprint
         self.app.register_blueprint(home_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
@@ -108,6 +110,11 @@ class Server(Kernel, Command):
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
         self.app.register_blueprint(frequency_ek_fft_blueprint)
         self.app.register_blueprint(ws_antenna_blueprint)
+        self.app.register_blueprint(schedule_blueprint)
+
+        @self.app.template_filter('datetime')
+        def _datetime(s):
+            return datetime.datetime.fromtimestamp(s).strftime('%Y-%m-%d %H:%M:%S')
 
     def register_middlewares(self):
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)

@@ -42,3 +42,8 @@
 form .loader.hidden {
   display: none;
 }
+
+.inline-form {
+  display: inline-block;
+  vertical-align: middle;
+}

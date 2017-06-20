@@ -1,6 +1,8 @@
 from sqlalchemy.orm import relationship
 from sqlalchemy.orm import scoped_session
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
+from jsonpickle import decode
 
 import app
 
@@ -80,14 +82,45 @@ class MeasureResult(db.Model):
     created_at = db.Column(db.DateTime(timezone=False))
 
 
+class ScheduledJob(db.Model):
+    __tablename__ = 'scheduled_jobs'
+    id = db.Column(Unicode(191, _warn_on_bytestring=False), primary_key=True)
+    next_run_time = db.Column(Float(25), index=True)
+    job_state = db.Column(LargeBinary, nullable=False)
+
+
 class Schedule(db.Model):
     __tablename__ = 'schedules'
     id = db.Column(db.Integer, primary_key=True)
+    job_id = db.Column(Unicode(191, _warn_on_bytestring=False), db.ForeignKey('scheduled_jobs.id'))
+    job = relationship('ScheduledJob')
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
+    equipment = relationship('Equipment')
     start_date = db.Column(db.DateTime(timezone=False))
     end_date = db.Column(db.DateTime(timezone=False))
     measure_time = db.Column(db.Integer)
     type = db.Column(db.String(30))
+    status = db.Column(Boolean(), default=False)
     measure_metadata = db.Column(db.TEXT(convert_unicode=True))
     trigger_metadata = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
+
+    TYPES = [
+        ('date', 'Exact date'), ('interval', 'Periodical'),
+        # ('cron', 'Advanced')
+    ]
+
+    def get_type(self):
+        l = [(x, y) for x, y in self.TYPES if x == self.type]
+        if l[0]:
+            return l[0][1]
+
+        return None
+
+    def get_type_meta(self):
+        if self.type == 'interval':
+            trigger_meta = decode(self.trigger_metadata)
+            return 'runs every ' + str(trigger_meta['period']) + ' ' + trigger_meta['period_unit']
+
+
+
