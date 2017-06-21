@@ -44,10 +44,11 @@ class EquipmentNarda(Equipment):
         # self.instance.close()
 
         swe_stat = 0
-        while swe_stat == 0:
+        max_query = 1000
+        while swe_stat == 0 and max_query > 0:
             stat = self.query_instance('SWEEP_STATE?')
-            swe_stat = stat.split(',')
-            swe_stat = int(swe_stat[0])
+            swe_stat = int(stat.strip('\r\n\t')[0])
+            max_query -= 1
 
         # time.sleep(0.5)
 
