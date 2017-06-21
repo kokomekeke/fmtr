@@ -47,3 +47,36 @@ form .loader.hidden {
   display: inline-block;
   vertical-align: middle;
 }
+
+.measurement-filters {
+  max-height: 510px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.measurement-filters .form-group {
+  margin-bottom: 3px;
+  border-bottom: 1px #dcdcdc dashed;
+  padding-bottom: 3px;
+}
+
+.measurement-filters .form-group:last-child {
+  margin-bottom: 0px;
+  border-bottom: 0;
+}
+
+.measurement-filters .form-group label {
+  margin-bottom: 0px;
+  font-size: 11px;
+}
+
+.measurement-filters .form-group .meas-label {
+  padding-right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  position: absolute;
+}
+
+.measurement-filters .form-group .meas-input {
+  padding-left: 5px;
+}

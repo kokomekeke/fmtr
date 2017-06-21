@@ -31,13 +31,16 @@ class MeasureFieldStrengthHP(Measure):
             y=round(value_compensation + float(data), 2)
         )
 
-    def run(self):
-        if self.is_working:
-            raise MeasureException('Az eszköz foglalt.')
-        self.is_working = True
+    def get_labels_for_chart(self):
+        # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
+        return []
 
+    def run(self):
         socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(status='start'))
+        socket.emit('m_' + self.name + '_status', dict(
+            status='start',
+            labels=self.get_labels_for_chart()
+        ))
 
         self.measure_results = []
 
@@ -47,10 +50,9 @@ class MeasureFieldStrengthHP(Measure):
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
                 self.measure_results.append(self.optimize_data_for_chart(row))
-                socket.emit('m_' + self.name, dict(data=self.measure_results))
+                socket.emit('m_' + self.name, dict(data=self.measure_results, labels=self.get_labels_for_chart()))
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
-        self.is_working = False

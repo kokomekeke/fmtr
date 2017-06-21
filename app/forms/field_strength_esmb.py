@@ -18,17 +18,17 @@ class FieldStrengthESMBForm(FlaskForm):
         ('PEAK', 'PEAK'), ('AVG', 'AVG'), ('FAST', 'FAST'), ('RMS', 'RMS')
     ])
 
-    interval = IntegerField('Mérés időtartama (mp)', validators=[
+    interval = IntegerField('Mérés időtartama', validators=[
         DataRequired('Mérés időtartamának megadása kötelező.'),
         GreaterThan('period', allow_equal=True, message='Mérés időtartama nagyobb vagy egyenlő kell legyen mint a mintavételi periódus.')
     ], default=10)
 
-    period = IntegerField('Mintavételi periódus (mp)', validators=[DataRequired('Mintavételi periódus megadása kötelező.')], default=1)
+    period = IntegerField('Mintavételi periódus', validators=[DataRequired('Mintavételi periódus megadása kötelező.')], default=1)
 
     antenna = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
-    frequency_f = IntegerField('Frekvencia (Hz)', validators=[DataRequired('frekvencia megadása kötelező')], default=10000)
+    frequency_f = IntegerField('Frekvencia', validators=[DataRequired('frekvencia megadása kötelező')], default=10000)
 
     dem_f = SelectField('Demodulációs mód', validators=[DataRequired('Demodulációs mód megadása kötelező.')], choices=[
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')

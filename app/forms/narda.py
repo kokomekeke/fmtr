@@ -14,24 +14,24 @@ def antennas():
 
 
 class NardaForm(FlaskForm):
-    start_f = IntegerField('Start frekvencia (Hz)', validators=[
+    start_f = IntegerField('Start frekvencia', validators=[
         DataRequired('Start frekvencia megadása kötelező.'),
         NumberRange(min=10000, max=30000000, message='Start frekvencia 10kHz és 30MHz között lehet.')
     ], default=12400000)
 
-    stop_f = IntegerField('Stop frekvencia (Hz)', validators=[
+    stop_f = IntegerField('Stop frekvencia', validators=[
         DataRequired('Stop frekvencia megadása kötelező.'),
         NumberRange(min=10000, max=30000000, message='Stop frekvencia 10kHz és 30MHz között lehet.'),
         GreaterThan('start_f', message='Stop frekvencia nagyobb kell legyen mint a start frekvencia.')
     ], default=12600000)
 
-    rbw_f = SelectField('RBW (Hz)', validators=[DataRequired('RBW megadása kötelező.')], default=30, choices=[
+    rbw_f = SelectField('RBW', validators=[DataRequired('RBW megadása kötelező.')], default=30, choices=[
         ('10', '10 Hz'), ('20', '20 Hz'), ('30', '30 Hz'), ('50', '50 Hz'), ('100', '100 Hz'), ('200', '200 Hz'),
         ('300', '300 Hz'), ('500', '500 Hz'), ('1000', '1 kHz'), ('2000', '2 kHz'), ('3000', '3 kHz'), ('5000', '5 kHz'),
         ('10000', '10 kHz'), ('20000', '20 kHz')
     ])
 
-    vbw_f = SelectField('VBW (Hz)', validators=[DataRequired('VBW megadása kötelező.')], default=100, choices=[
+    vbw_f = SelectField('VBW', validators=[DataRequired('VBW megadása kötelező.')], default=100, choices=[
         ('10', '10 Hz'), ('20', '20 Hz'), ('30', '30 Hz'), ('50', '50 Hz'), ('100', '100 Hz'), ('200', '200 Hz'),
         ('300', '300 Hz'), ('500', '500 Hz'), ('1000', '1 kHz')
     ])
@@ -53,12 +53,12 @@ class NardaForm(FlaskForm):
         NumberRange(min=21, max=632891, message='Értékek száma 21 és 632891 között lehet.'),
     ], default=20001)
 
-    interval = IntegerField('Mérés időtartama (mp)', validators=[
+    interval = IntegerField('Mérés időtartama', validators=[
         DataRequired('Mérés időtartamának megadása kötelező.'),
         # GreaterThan('period', allow_equal=True, message='Mérés időtartama nagyobb vagy egyenlő kell legyen mint a mintavételi periódus.')
     ], default=10)
 
-    period = StringField('Mintavételi periódus (mp)', validators=[DataRequired('Mintavételi periódus megadása kötelező.')], default='1')
+    period = StringField('Mintavételi periódus', validators=[DataRequired('Mintavételi periódus megadása kötelező.')], default='1')
 
     antenna = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)

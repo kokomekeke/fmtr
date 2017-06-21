@@ -1,11 +1,9 @@
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify
 import app
 from app.exceptions import *
 from app.forms.narda import NardaForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.narda import MeasureNarda
-from app.models import Antenna, db
-import jsonpickle
 from app.scheduler import Scheduler
 
 blueprint = Blueprint(

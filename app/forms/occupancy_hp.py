@@ -14,18 +14,18 @@ def antennas():
 
 
 class OccupancyHPForm(FlaskForm):
-    start_f = IntegerField('Start frekvencia (Hz)', validators=[
+    start_f = IntegerField('Start frekvencia', validators=[
         DataRequired('Start frekvencia megadása kötelező.'),
         NumberRange(min=10000, max=30000000, message='Start frekvencia 10kHz és 30MHz között lehet.')
     ], default=10000)
 
-    stop_f = IntegerField('Stop frekvencia (Hz)', validators=[
+    stop_f = IntegerField('Stop frekvencia', validators=[
         DataRequired('Stop frekvencia megadása kötelező.'),
         NumberRange(min=10000, max=30000000, message='Stop frekvencia 10kHz és 30MHz között lehet.'),
         GreaterThan('start_f', message='Stop frekvencia nagyobb kell legyen mint a start frekvencia.')
     ], default=20000)
 
-    rbw_f = SelectField('RBW (Hz)', validators=[DataRequired('RBW megadása kötelező.')], default=1000, choices=[
+    rbw_f = SelectField('RBW', validators=[DataRequired('RBW megadása kötelező.')], default=1000, choices=[
         ('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
         ('100000', '100 kHz'), ('300000', '300 kHz'), ('1000000', '1 MHz'), ('3000000', '3 MHz')
     ])
@@ -39,12 +39,12 @@ class OccupancyHPForm(FlaskForm):
         NumberRange(min=401, max=401, message='Értékek száma 401 és 401 között lehet.'),
     ], default=401)
 
-    interval = IntegerField('Mérés időtartama (mp)', validators=[
+    interval = IntegerField('Mérés időtartama', validators=[
         DataRequired('Mérés időtartamának megadása kötelező.'),
         GreaterThan('period', allow_equal=True, message='Mérés időtartama nagyobb vagy egyenlő kell legyen mint a mintavételi periódus.')
     ], default=10)
 
-    period = IntegerField('Mintavételi periódus (mp)', validators=[DataRequired('Mintavételi periódus megadása kötelező.')], default=1)
+    period = IntegerField('Mintavételi periódus', validators=[DataRequired('Mintavételi periódus megadása kötelező.')], default=1)
 
     antenna = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)

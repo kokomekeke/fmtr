@@ -9,145 +9,181 @@
     <div id="alerts"></div>
 
     <div class="row">
-        <div class="col-sm-6">
+        <div class="col-sm-3">
             <div>
-                <form id="form" method="post" data-validate-action="{{  url_for('measurements.narda.validate') }}" action="{{  url_for('measurements.narda.start_stream') }}">
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label for="start_f">
-                                {{ form.start_f.label }}
-                            </label>
-                            {{ form.start_f(class='form-control', type='number', min=10000, max=30000000) }}
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="stop_f">
-                                {{ form.stop_f.label }}
-                            </label>
-                            {{ form.stop_f(class='form-control', type='number', min=10000, max=30000000) }}
+                <form id="form" method="post"
+                      data-validate-action="{{ url_for('measurements.narda.validate') }}"
+                      action="{{ url_for('measurements.narda.start_stream') }}">
+                    <div class="well well-sm measurement-filters">
+                        <div class="row">
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.start_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        <div class="input-group input-group-sm">
+                                            {{ form.start_f(class='form-control', type='number', min=10000, max=30000000) }}
+                                            <span class="input-group-addon">Hz</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.stop_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        <div class="input-group input-group-sm">
+                                            {{ form.stop_f(class='form-control', type='number', min=10000, max=30000000) }}
+                                            <span class="input-group-addon">Hz</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.rbw_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.rbw_f(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.vbw_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.vbw_f(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.vbw_mode_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.vbw_mode_f(class='list-unstyled') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.det_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.det_f(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.avg_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.avg_f(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.no_val_f(class='form-control input-sm', type='number', min=21, max=632891) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.interval.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        <div class="input-group input-group-sm">
+                                            {{ form.interval(class='form-control input-sm', type='number', min=1, max=86400) }}
+                                            <span class="input-group-addon">sec</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.period.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        <div class="input-group input-group-sm">
+                                            {{ form.period(class='form-control input-sm', type='number') }}
+                                            <span class="input-group-addon">sec</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.antenna(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.tracemode_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.tracemode_f(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.ref_level_f(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.avg_time_f(class='form-control input-sm', type='number', min=60, max=1800, step=60) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.avg_stat.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.avg_stat(class='list-unstyled') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.avg_mode_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.avg_mode_f(class='list-unstyled') }}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label for="rbw_f">
-                                {{ form.rbw_f.label }}
-                            </label>
-                            {{ form.rbw_f(class='form-control') }}
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="vbw_f">
-                                {{ form.vbw_f.label }}
-                            </label>
-                            {{ form.vbw_f(class='form-control') }}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label>
-                                {{ form.vbw_mode_f.label }}
-                            </label>
-                            {{ form.vbw_mode_f(class='list-unstyled') }}
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="det_f">
-                                {{ form.det_f.label }}
-                            </label>
-                            {{ form.det_f(class='form-control') }}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label for="avg_f">
-                                {{ form.avg_f.label }}
-                            </label>
-                            {{ form.avg_f(class='form-control') }}
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="no_val_f">
-                                {{ form.no_val_f.label }}
-                            </label>
-                            {{ form.no_val_f(class='form-control', type='number', min=21, max=632891) }}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label for="interval">
-                                {{ form.interval.label }}
-                            </label>
-                            {{ form.interval(class='form-control', type='number', min=1, max=86400) }}
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="period">
-                                {{ form.period.label }}
-                            </label>
-                            {{ form.period(class='form-control') }}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label for="antenna">
-                                {{ form.antenna.label }}
-                            </label>
-                            {{ form.antenna(class='form-control') }}
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="tracemode_f">
-                                {{ form.tracemode_f.label }}
-                            </label>
-                            {{ form.tracemode_f(class='form-control') }}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label for="ref_level_f">
-                                {{ form.ref_level_f.label }}
-                            </label>
-                            {{ form.ref_level_f(class='form-control') }}
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label for="avg_time_f">
-                                {{ form.avg_time_f.label }}
-                            </label>
-                            {{ form.avg_time_f(class='form-control', type='number', min=60, max=1800, step=60) }}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label>
-                                {{ form.avg_stat.label }}
-                            </label>
-                            {{ form.avg_stat(class='list-unstyled') }}
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label>
-                                {{ form.avg_mode_f.label }}
-                            </label>
-                            {{ form.avg_mode_f(class='list-unstyled') }}
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <button type="submit" class="start btn btn-primary"><i class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Start</button>
+                        <div class="form-group col-sm-12">
+                            <button type="submit" class="start btn btn-primary"><i
+                                    class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Start
+                            </button>
                             <button type="button" class="schedule btn btn-success">Schedule</button>
                         </div>
                     </div>
                 </form>
             </div>
         </div>
-        <div class="col-sm-6">
-            <canvas id="chart" width="500" height="400"></canvas>
+        <div class="col-sm-9">
+            <canvas id="chart" width="500" height="300"></canvas>
         </div>
     </div>
 {% endblock %}
 
 
 {% block scripts %}
-<script type="text/javascript">
-let chart = new MeasureHandler('narda', 'chart', '#form', socket);
+    <script type="text/javascript">
+        let chart = new MeasureHandler('narda', 'chart', '#form', socket);
 
-{% if measure.get_is_working() %}
-    chart.setStatus(true);
-{% endif %}
-</script>
+        {% if measure.get_is_working() %}
+            chart.setStatus(true);
+        {% endif %}
+    </script>
 {% endblock %}
 
 {% block modals %}

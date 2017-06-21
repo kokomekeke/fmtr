@@ -57,14 +57,11 @@ class MeasureOccupancyHP(Measure):
         return chart_data
 
     def run(self):
-        if self.is_working:
-            raise MeasureException('Az eszköz foglalt.')
-        self.is_working = True
-
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
+            labels=self.get_labels_for_chart(),
             max=result_max,
             min=result_max-140
         ))
@@ -75,11 +72,9 @@ class MeasureOccupancyHP(Measure):
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
-                print(row['sweep_time'])
                 socket.emit('m_' + self.name, dict(data=chart_data, labels=self.get_labels_for_chart()))
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
-        self.is_working = False

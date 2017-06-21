@@ -3,6 +3,9 @@ import app
 from app.exceptions import *
 from app.forms.field_strength_esmb import FieldStrengthESMBForm
 from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
+from app.forms.scheduler_form import SchedulerForm
+from app.scheduler import Scheduler
+
 
 blueprint = Blueprint(
     'measurements.field_strength_esmb',
@@ -14,13 +17,27 @@ blueprint = Blueprint(
 @blueprint.route("/measurements/field_strength_esmb")
 def index():
     measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    sched_form = SchedulerForm()
 
     if measure.is_working:
         form = FieldStrengthESMBForm(**measure.config)
     else:
         form = FieldStrengthESMBForm()
 
-    return render_template("measurements/field_strength_esmb/index.html", form=form, measure=measure)
+    return render_template("measurements/field_strength_esmb/index.html",
+                           sched_form=sched_form,
+                           form=form,
+                           measure=measure
+                           )
+
+
+@blueprint.route("/measurements/field_strength_esmb/validate", methods=['POST'])
+def validate():
+    form = FieldStrengthESMBForm()
+    if not form.validate():
+        return jsonify({"errors": form.errors})
+
+    return jsonify({"status": 1})
 
 
 @blueprint.route("/measurements/field_strength_esmb/start_stream", methods=['POST'])
@@ -32,10 +49,32 @@ def start_stream():
     measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
 
     try:
-        # print(form.data)
         measure.config_equipment(config=form.data)
         measure.do_measure()
     except MeasureException as e:
         return jsonify({"errors": {'global': e.args[0]}})
 
     return jsonify({})
+
+
+@blueprint.route("/measurements/field_strength_esmb/schedule", methods=['POST'])
+def schedule():
+    measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    sched_form = SchedulerForm()
+    if not sched_form.validate():
+        return jsonify({"errors": sched_form.errors})
+
+    chart_form = FieldStrengthESMBForm(prefix='chart_data_')
+
+    scheduler = Scheduler()
+    scheduler.set_measure(measure)
+    scheduler.set_measure_time(chart_form.data['interval'] + 5)
+    scheduler.set_measure_data(chart_form)
+    scheduler.set_schedule_data(sched_form)
+
+    if not scheduler.validate():
+        return jsonify({"errors": scheduler.errors})
+
+    scheduler.schedule()
+
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
