@@ -251,6 +251,9 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
             if (typeof d.labels !== 'undefined') {
                 t.setLabels(d.labels);
             }
+            if (typeof d.sweep_time !== 'undefined') {
+                t.setSweepTime(d.sweep_time);
+            }
             t.chart_data = d.data;
             t.chart.data.datasets[0].data = d.data;
             t.chart.update();
