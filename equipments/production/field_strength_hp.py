@@ -85,7 +85,7 @@ class EquipmentFieldStrengthHP(Equipment):
             measurement = self.query_instance('MKA?')
             self.write_instance('MKOFF ALL')
 
-            yield dict(time=start_time, result=measurement, sweep_time=sweep_time)
+            yield dict(time=start_time, result=measurement, sweep_time=float(sweep_time))
 
             end_time = time.time()
             sl = period - (end_time - start_time)

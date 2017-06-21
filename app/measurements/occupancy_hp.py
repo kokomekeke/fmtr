@@ -75,7 +75,7 @@ class MeasureOccupancyHP(Measure):
                 socket.emit('m_' + self.name, dict(
                     data=chart_data,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time']
+                    sweep_time=row['sweep_time']*1000
                 ))
                 eventlet.sleep(0.001)
         except MeasureException as e:

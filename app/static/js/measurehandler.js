@@ -142,7 +142,7 @@ class MeasureHandler {
     }
 
     setSweepTime(sweep_time) {
-        $('#sweep_time span').html(sweep_time);
+        $('#sweep_time span').html(sweep_time+' ms');
     }
 
     initStream() {
