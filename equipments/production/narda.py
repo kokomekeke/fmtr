@@ -1,6 +1,5 @@
 from equipments.equipment_base import *
 import time
-import sys
 from app.exceptions import MeasureException
 
 
@@ -9,7 +8,7 @@ class EquipmentNarda(Equipment):
 
     def config(self, parameters):
         self.check_parameters(["start_f", "stop_f", "rbw_f", "vbw_f", "vbw_mode_f", "avg_f",
-                                     "ip_addr_f", "port_f", "avg_stat",
+                                     "ip_addr_f", "port_f",
                                      "avg_mode_f", "avg_f", "avg_time_f", "ref_level_f"], parameters)
 
         rbw_f = str(parameters['rbw_f'])
@@ -22,7 +21,6 @@ class EquipmentNarda(Equipment):
         center_freq_float_hz = start_freq_float + (span_float / 2)
         center_freq = str(center_freq_float_hz)  # in HZ
         span = str(span_float)  # in HZ
-        avg_stat = bool(parameters['avg_stat'])
         avg_mode_f = str(parameters['avg_mode_f'])
         avg_f = str(parameters['avg_f'])
         avg_time_f = str(parameters['avg_time_f'])
@@ -40,9 +38,8 @@ class EquipmentNarda(Equipment):
 
         # time.sleep(0.5)  # requered by the instrument
 
-        if avg_stat: #TODO minden esetben futtatni kell, nem kell az avg stat ki/be kapcsoló
-            config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
-            self.query_instance(config)
+        config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
+        self.query_instance(config)
 
         # self.instance.close()
 
@@ -68,9 +65,10 @@ class EquipmentNarda(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
-            # TODO ha detector offon van:
-            det = 'SPECTRUM? ' + tracemode
+            if detector == 'OFF':
+                det = 'SPECTRUM? ' + tracemode
+            else:
+                det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
             results = self.query_instance(det)
             measurement = results.split("\r")
             if len(measurement) < 4:

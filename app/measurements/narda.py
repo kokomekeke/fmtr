@@ -10,7 +10,7 @@ class MeasureNarda(Measure):
     name = 'narda'
 
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'vbw_f', 'vbw_mode_f', 'avg_f',
-                              'avg_stat', 'interval', 'period',
+                              'interval', 'period',
                              'avg_mode_f', 'avg_f', 'avg_time_f', 'ref_level_f', 'tracemode_f', 'det_f', 'no_val_f']
 
     def config_equipment(self, config):

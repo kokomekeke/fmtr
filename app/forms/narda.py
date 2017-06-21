@@ -41,7 +41,7 @@ class NardaForm(FlaskForm):
     ])
 
     det_f = SelectField('Detektor', validators=[DataRequired('Detektor megadása kötelező.')], default='RMS', choices=[
-        ('RMS', 'RMS'), ('PLUS_PEAK', 'PLUS_PEAK'), ('MINUS_PEAK', 'MINUS_PEAK')
+        ('OFF', 'OFF'), ('RMS', 'RMS'), ('PLUS_PEAK', 'PLUS_PEAK'), ('MINUS_PEAK', 'MINUS_PEAK')
     ])
 
     avg_f = SelectField('AVG szám', validators=[DataRequired('AVG szám megadása kötelező.')], default=4, choices=[
