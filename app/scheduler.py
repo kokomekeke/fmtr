@@ -4,10 +4,11 @@ from datetime import timedelta
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
-from apscheduler.triggers.cron import CronTrigger
 import jsonpickle
 import app
 from app.exceptions import MeasureException
+from app.models import Schedule, ScheduledJob
+import pytz
 
 
 class Scheduler:
@@ -83,6 +84,45 @@ class Scheduler:
                 self.errors['sched_interval_period_value'] = [
                     'Period can\'t be shorter than measurement runtime. Measure time will be at least ' +
                     str(self.measure_time) + ' seconds.']
+
+
+        equipment_schedules = Schedule.query.filter_by(equipment_id = self.measure.equipment_db.id).all()
+        jobs = []
+        for schedule in equipment_schedules:
+            job = self.scheduler.get_job(schedule.id)
+            if job:
+                jobs.append(job)
+
+        # validating exact date schedule
+        if self.schedule_data.data['type'] == 'date':
+            current_job_start = pytz.utc.localize(self.schedule_data.data['run_date'])
+            current_job_end = pytz.utc.localize(self.schedule_data.data['run_date'] + timedelta(seconds=self.measure_time))
+
+            equipment_schedules = Schedule.query.outerjoin(Schedule.job)\
+                .filter(ScheduledJob.next_run_time <= current_job_end.timestamp())\
+                .filter(Schedule.equipment_id == self.measure.equipment_db.id)\
+                .all()
+
+            jobs = []
+            for schedule in equipment_schedules:
+                job = self.scheduler.get_job(schedule.job_id)
+                if job:
+                    jobs.append(job)
+
+
+            for job in jobs:
+                runtimes = job._get_run_times(current_job_end)
+
+                for runtime in runtimes:
+                    runtime = runtime.replace(tzinfo=pytz.UTC)
+                    run_end = runtime + timedelta(seconds = job.args[1]['interval'])
+
+                    if (runtime >= current_job_start and runtime <= current_job_end) or (run_end >= current_job_start and run_end <= current_job_end):
+                        self.errors['sched_date_run_date'] = ['Another measure will be running in that time.']
+                    break
+
+                if self.errors.__len__() > 0:
+                    break
 
         return self.errors.__len__() <= 0
 
