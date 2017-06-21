@@ -16,8 +16,8 @@ def antennas():
 class FieldStrengthESMBFFTForm(FlaskForm):
     antenna = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
-    frequency_f = IntegerField('Frekvencia (Hz)', validators=[DataRequired('frekvencia megadása kötelező')], default=10000)
-    avg_time_f = IntegerField('AVG idő (mp)', validators=[DataRequired('AVG idő megadása kötelező.')], default=60)
+    frequency_f = IntegerField('Frekvencia', validators=[DataRequired('frekvencia megadása kötelező')], default=10000)
+    avg_time_f = IntegerField('AVG idő', validators=[DataRequired('AVG idő megadása kötelező.')], default=60)
     avg_mode_f = RadioField('AVG mód', validators=[DataRequired('AVG mód megadása kötelező.')], choices=[
         ('LINEAR', 'LINEAR'), ('MAXHOLD', 'MAXHOLD')
     ], default='LINEAR')
@@ -43,5 +43,5 @@ class FieldStrengthESMBFFTForm(FlaskForm):
     window_f = SelectField('FFT Ablakfüggvény', validators=[DataRequired('FFT Ablakfüggvény megadása kötelező')], choices=[
         ('HANNING', 'HANNING'), ('RECTANGLE', 'RECTANGLE'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')
-    obw = DecimalField('Teljesítmény Sávszélesség (%)', validators=[DataRequired('Teljesítmény Sávszélesség megadása kötelező.')], default=0.1)
+    obw = DecimalField('Teljesítmény Sávszélesség', validators=[DataRequired('Teljesítmény Sávszélesség megadása kötelező.')], default=0.1)
 

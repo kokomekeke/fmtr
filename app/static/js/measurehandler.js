@@ -528,7 +528,7 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                                 if (value < 1000) {
                                     return value + ' Hz';
                                 } else if (value < 1000000) {
-                                    return Math.round(parseFloat(value) / 1000) + ' kHz';
+                                    return (Math.round(parseFloat(value) / 10) / 100) + ' kHz';
                                 } else {
                                     return (Math.round(parseFloat(value) / 10000) / 100) + ' MHz';
                                 }

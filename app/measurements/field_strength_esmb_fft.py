@@ -16,8 +16,8 @@ class MeasureFieldStrengthESMBFFT(Measure):
     def config_equipment(self, config):
         self.config = config
         self.config['no_val_f'] = self.NO_VAL
-        self.config['start_f'] = int(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
-        self.config['stop_f'] = int(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
+        self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
+        self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
@@ -32,8 +32,8 @@ class MeasureFieldStrengthESMBFFT(Measure):
         data_len = self.NO_VAL
         self.calculate_chunk_len(data_len)
 
-        start = int(self.config['start_f'])
-        step = int(self.config['step'])
+        start = float(self.config['start_f'])
+        step = float(self.config['step'])
 
         value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         # TODO hogyan számoljuk ki a frekvenciatartományt?
@@ -49,6 +49,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
+                print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
                     x=(start + (step*index*self.config['data_chunks_len'])),
                     y=round(value_compensation + max([float(i) for i in chunk]), 2)

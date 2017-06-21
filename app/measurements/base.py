@@ -65,7 +65,7 @@ class Measure:
     def calculate_chunk_len(self, data_len):
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
             self.config['step'] = round(
-                (int(self.config['stop_f']) - int(self.config['start_f'])) / data_len, 2)
+                (float(self.config['stop_f']) - float(self.config['start_f'])) / data_len, 4)
 
             if data_len < self.data_target_len * 2:
                 self.config['data_chunks_len'] = 1
