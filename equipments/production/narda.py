@@ -43,7 +43,13 @@ class EquipmentNarda(Equipment):
 
         # self.instance.close()
 
-        time.sleep(0.5)
+        swe_stat = 0
+        while swe_stat == 0:
+            stat = self.query_instance('SWEEP_STATE?')
+            swe_stat = stat.split(',')
+            swe_stat = int(swe_stat[0])
+
+        # time.sleep(0.5)
 
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "tracemode_f", "det_f", "no_val_f", "interval", "period"],
