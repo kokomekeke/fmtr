@@ -80,4 +80,3 @@ class MeasureNarda(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
-        print('narda run end')

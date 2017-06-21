@@ -20,7 +20,7 @@ def index():
     measure = app.kernel().service('narda')  # type: MeasureNarda
     sched_form = SchedulerForm()
 
-    if measure.is_working():
+    if measure.get_is_working():
         form = NardaForm(**measure.config)
     else:
         form = NardaForm()
@@ -69,8 +69,13 @@ def schedule():
 
     scheduler = Scheduler()
     scheduler.set_measure(measure)
+    scheduler.set_measure_time(chart_form.data['interval'] + 5)
     scheduler.set_measure_data(chart_form)
     scheduler.set_schedule_data(sched_form)
+
+    if not scheduler.validate():
+        return jsonify({"errors": scheduler.errors})
+
     scheduler.schedule()
 
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})

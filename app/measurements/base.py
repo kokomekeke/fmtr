@@ -8,6 +8,7 @@ from app.models import db_session, Measure as MeasureDB, MeasureResult
 import jsonpickle
 import threading
 from math import ceil, floor
+from sqlalchemy import inspect
 
 
 kernel = app.kernel()
@@ -26,6 +27,7 @@ class Measure:
     equipment_params_json = None
     SHIFT_NUMBER = 107.0
     data_target_len = 400
+    is_working = False
 
     def __init__(self):
         super().__init__()
@@ -38,17 +40,19 @@ class Measure:
             self.equipment = kernel.service(self.name + '_eq')  # type: Equipment
         return self.equipment
 
-    def is_working(self):
-        return self.equipment_db.is_working
+    def get_is_working(self):
+        return self.is_working
+        # self.equipment_db = db_session.merge(self.equipment_db)
+        # db_session.refresh(self.equipment_db)
+        # return self.equipment_db.is_working
 
     def set_working(self, status):
-        # db_session.refresh(self.equipment_db)
-        self.equipment_db.is_working = status
+        self.is_working = self.equipment_db.is_working = status
+        self.equipment_db = db_session.merge(self.equipment_db)
         db_session.commit()
-        # db_session.refresh(self.equipment_db)
 
     def config_equipment(self, parameters):
-        if self.is_working():
+        if self.get_is_working():
             raise MeasureException('Az eszköz foglalt.')
         self.set_working(True)
 
@@ -99,11 +103,10 @@ class Measure:
         thread.start()
 
     def run_thread(self):
-        if self.is_working():
+        if self.get_is_working():
             raise MeasureException('Az eszköz foglalt.')
         self.set_working(True)
         self.run()
-        print('working?')
         self.set_working(False)
 
     def run(self):

@@ -1,5 +1,6 @@
 from app.models import Schedule, db
 import datetime
+from datetime import timedelta
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
@@ -11,13 +12,16 @@ from app.exceptions import MeasureException
 
 class Scheduler:
     measure = None
+    measure_time = 0
     measure_data = None
     schedule_data = None
     scheduler = None
+    errors = None
 
     def __init__(self) -> None:
         super().__init__()
         self.scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
+        self.errors = {}
 
     def set_measure(self, measure):
         self.measure = measure
@@ -48,7 +52,7 @@ class Scheduler:
         trigger = self.get_trigger(schedule_db)
 
         job = self.scheduler.add_job(self.run_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
-                                args=[self.measure, self.measure_data.data])
+                                args=[self.measure.name, self.measure_data.data])
 
         schedule_db.job_id = job.id
         db.session.commit()
@@ -58,7 +62,7 @@ class Scheduler:
         if self.schedule_data.data['type'] == 'interval':
             args = {'start_date': schedule_db.start_date,
                     'end_date': schedule_db.end_date,
-                    self.schedule_data.data['period_unit']: self.schedule_data.data['period']}
+                    self.schedule_data.data['period_unit']: self.schedule_data.data['period_value']}
             trigger = IntervalTrigger(**args)
 
         elif self.schedule_data.data['type'] == 'date':
@@ -67,12 +71,25 @@ class Scheduler:
 
         return trigger
 
+    def set_measure_time(self, measure_time):
+        self.measure_time = measure_time
+
+    def validate(self):
+        if self.schedule_data.data['type'] == 'interval':
+            delta = {
+                self.schedule_data.data['period_unit']: float(self.schedule_data.data['period_value'])
+            }
+            if self.measure_time > timedelta(**delta).total_seconds():
+                self.errors['sched_interval_period_value'] = [
+                    'Period can\'t be shorter than measurement runtime. Measure time will be at least ' +
+                    str(self.measure_time) + ' seconds.']
+
+        return self.errors.__len__() <= 0
+
     @staticmethod
-    def run_job(measure, measure_data):
+    def run_job(measure_name, measure_data):
+        measure = app.kernel().service(measure_name)
         try:
-            print(measure)
-            print(measure.is_working())
-            print(measure_data)
             measure.config_equipment(config=measure_data)
             measure.do_measure()
         except MeasureException as e:

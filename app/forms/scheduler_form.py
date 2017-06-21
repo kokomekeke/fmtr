@@ -9,7 +9,7 @@ class SchedulerForm(FlaskForm):
         if field.data == 'interval':
             self.start_date.validators.append(DataRequired('Start Date is required.'))
             self.end_date.validators.append(DataRequired('End Date is required.'))
-            self.period.validators.append(DataRequired('Period is required.'))
+            self.period_value.validators.append(DataRequired('Period is required.'))
             self.period_unit.validators.append(DataRequired('Period Unit is required.'))
 
         if field.data == 'date':
@@ -22,7 +22,7 @@ class SchedulerForm(FlaskForm):
     start_date = DateTimeField('Start Date')
     end_date = DateTimeField('End Date')
 
-    period = IntegerField('Period Value', default=1)
+    period_value = IntegerField('Period Value', default=1)
     period_unit = SelectField('Period Unit', choices=[
         ('seconds', 'seconds'),
         ('minutes', 'minutes'),
