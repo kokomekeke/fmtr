@@ -7,7 +7,7 @@ class EquipmentFieldStrengthHP(Equipment):
 
     def config(self, parameters):
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
-                                "tracemode_f", "sweeptime_f", "inp_att_f"
+                                "tracemode_f", "inp_att_f"
                                ], parameters)
         time.sleep(1)
 
@@ -21,7 +21,11 @@ class EquipmentFieldStrengthHP(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            yield dict(time=start_time, result=str(random.randint(-140, 0)))
+            yield dict(
+                time=start_time,
+                result=str(random.randint(-140, 0)),
+                sweep_time=random.randint(0, 100)
+            )
 
             end_time = time.time()
             sl = period - (end_time - start_time)

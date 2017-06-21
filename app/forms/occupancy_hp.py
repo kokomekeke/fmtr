@@ -56,11 +56,6 @@ class OccupancyHPForm(FlaskForm):
         ('-1', 'AUTO'), ('0.1', '0.1'), ('0.3', '0.3'), ('1', '1'), ('3', '3'), ('10', '10')
     ], default='0.1')
 
-    sweeptime_f = IntegerField('Sweep Time', validators=[
-        DataRequired('Sweep Time megadása kötelező.'),
-        NumberRange(min=20, max=100000, message='Sweep Time 20 és 100000 között lehet.'),
-    ], default=20)
-
     ref_level_f = SelectField('Referencia szint', validators=[DataRequired('Referencia szint megadása kötelező.')], choices=[
         ('-20', '-20'), ('-10', '-10'), ('0', '0'), ('10', '10'), ('20', '20')
     ], default='0')

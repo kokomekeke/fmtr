@@ -10,7 +10,7 @@ class MeasureFieldStrengthHP(Measure):
     measure_results = []
 
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'interval', 'period',
-                            'tracemode_f', 'rbw_vbw_f', 'sweeptime_f', 'ref_level_f', 'inp_att_f']
+                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
 
     def config_equipment(self, config):
         self.config = config
@@ -50,7 +50,11 @@ class MeasureFieldStrengthHP(Measure):
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
                 self.measure_results.append(self.optimize_data_for_chart(row))
-                socket.emit('m_' + self.name, dict(data=self.measure_results, labels=self.get_labels_for_chart()))
+                socket.emit('m_' + self.name, dict(
+                    data=self.measure_results,
+                    labels=self.get_labels_for_chart(),
+                    sweep_time=row['sweep_time']
+                ))
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))

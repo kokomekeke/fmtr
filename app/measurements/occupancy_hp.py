@@ -29,6 +29,8 @@ class MeasureOccupancyHP(Measure):
     def optimize_data_for_chart(self, row):
         row = row.strip("\r\n\t")
         data = row.split(',')
+        self.config['no_val_f'] = data_len = int(len(data))
+        self.calculate_chunk_len(data_len)
 
         start = int(self.config['start_f'])
         step = int(self.config['step'])
@@ -36,7 +38,6 @@ class MeasureOccupancyHP(Measure):
         value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
 
         chart_data = []
-        data_len = int(self.config['no_val_f'])
 
         index = 0
         if data_len < self.data_target_len * 2:
@@ -61,7 +62,6 @@ class MeasureOccupancyHP(Measure):
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
-            labels=self.get_labels_for_chart(),
             max=result_max,
             min=result_max-140
         ))
@@ -72,7 +72,11 @@ class MeasureOccupancyHP(Measure):
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
-                socket.emit('m_' + self.name, dict(data=chart_data, labels=self.get_labels_for_chart()))
+                socket.emit('m_' + self.name, dict(
+                    data=chart_data,
+                    labels=self.get_labels_for_chart(),
+                    sweep_time=row['sweep_time']
+                ))
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))

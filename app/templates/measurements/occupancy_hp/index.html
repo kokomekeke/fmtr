@@ -124,17 +124,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ form.sweeptime_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
-                                        <div class="input-group input-group-sm">
-                                            {{ form.sweeptime_f(class='form-control', type='number', min=20, max=100000) }}
-                                            <span class="input-group-addon">sec</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                     </div>
                     <div class="row">
@@ -150,6 +139,10 @@
         </div>
         <div class="col-sm-9">
             <canvas id="chart" width="500" height="300"></canvas>
+            <div id="sweep_time">
+                <label>Sweep time:</label>
+                <span></span>
+            </div>
         </div>
     </div>
 {% endblock %}

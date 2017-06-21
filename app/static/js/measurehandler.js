@@ -141,6 +141,10 @@ class MeasureHandler {
         });
     }
 
+    setSweepTime(sweep_time) {
+        $('#sweep_time span').html(sweep_time);
+    }
+
     initStream() {
         let t = this;
 
@@ -158,6 +162,9 @@ class MeasureHandler {
         this.socket.on('m_' + this.name, function (d) {
             if (typeof d.labels !== 'undefined') {
                 t.setLabels(d.labels);
+            }
+            if (typeof d.sweep_time !== 'undefined') {
+                t.setSweepTime(d.sweep_time);
             }
             t.chart.data.datasets[0].data = d.data;
             t.chart.update();

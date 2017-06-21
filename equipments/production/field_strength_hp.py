@@ -7,7 +7,7 @@ class EquipmentFieldStrengthHP(Equipment):
 
     def config(self, parameters):
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
-                                "tracemode_f", "sweeptime_f", "inp_att_f"], parameters)
+                                "tracemode_f", "inp_att_f"], parameters)
 
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
@@ -81,10 +81,11 @@ class EquipmentFieldStrengthHP(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
             self.write_instance('MKPK HI')
+            sweep_time = self.query_instance("ST?")
             measurement = self.query_instance('MKA?')
             self.write_instance('MKOFF ALL')
 
-            yield dict(time=start_time, result=measurement)
+            yield dict(time=start_time, result=measurement, sweep_time=sweep_time)
 
             end_time = time.time()
             sl = period - (end_time - start_time)
