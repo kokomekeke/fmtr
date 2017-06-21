@@ -32,3 +32,30 @@ class GreaterThan(object):
                 message = field.gettext('Field must be greater than %(other_name)s.')
 
             raise ValidationError(message % d)
+
+class GreaterThanValue(object):
+    """
+    Compares the values of two fields.
+
+    :param value:
+        The value to compare to.
+    :param message:
+        Error message to raise in case of a validation error. Can be
+        interpolated with `%(other_label)s` and `%(other_name)s` to provide a
+        more helpful error.
+    """
+    def __init__(self, value, allow_equal=False, message=None):
+        self.value = value
+        self.message = message
+        self.allow_equal = allow_equal
+
+    def __call__(self, form, field):
+        if field.data < self.value or (not self.allow_equal and field.data == self.value):
+            d = {
+                'value': self.value
+            }
+            message = self.message
+            if message is None:
+                message = field.gettext('Field must be greater than %(value)s.')
+
+            raise ValidationError(message % d)

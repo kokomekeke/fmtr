@@ -2,18 +2,25 @@ from flask_wtf import FlaskForm
 from wtforms import SelectField, DateTimeField, IntegerField
 from wtforms.validators import DataRequired, InputRequired, Optional
 from app.models import Schedule
+from app.forms.validators import GreaterThan, GreaterThanValue
+from datetime import datetime
 
 
 class SchedulerForm(FlaskForm):
     def validate_type(self, field):
+        now = datetime.now()
+
         if field.data == 'interval':
             self.start_date.validators.append(DataRequired('Start Date is required.'))
+            self.start_date.validators.append(GreaterThanValue(now, message='Start Date must be in the future.'))
             self.end_date.validators.append(DataRequired('End Date is required.'))
+            self.end_date.validators.append(GreaterThan('start_date', message='End Date must be later than Start Date.'))
             self.period_value.validators.append(DataRequired('Period is required.'))
             self.period_unit.validators.append(DataRequired('Period Unit is required.'))
 
         if field.data == 'date':
             self.run_date.validators.append(DataRequired('Run Date is required.'))
+            self.run_date.validators.append(GreaterThanValue(now, message='Run Date must be in the future.'))
 
     type = SelectField('Type', validators=[DataRequired('Type is required.')], choices=Schedule.TYPES,
                        default='interval')
