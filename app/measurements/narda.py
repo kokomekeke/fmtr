@@ -28,9 +28,22 @@ class MeasureNarda(Measure):
 
         super().config_equipment(self.equipment_params)
 
+    def calculate_chunk_len(self, data_len):
+        if 'step' not in self.config or 'data_chunks_len' not in self.config:
+            self.config['step'] = round(
+                (int(self.config['stop_f']) - int(self.config['start_f'])) / data_len, 2)
+
+            if data_len < self.data_target_len * 2:
+                self.config['data_chunks_len'] = 1
+            else:
+                self.config['data_chunks_len'] = ceil(data_len / self.data_target_len)
+
     def optimize_data_for_chart(self, row):
         row = row.strip("\r\n\t")
         data = row.split(',')
+        data_len = int(len(data))
+
+        self.calculate_chunk_len(data_len)
 
         start = int(self.config['start_f'])
         step = int(self.config['step'])
@@ -38,7 +51,6 @@ class MeasureNarda(Measure):
         value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
 
         chart_data = []
-        data_len = int(self.config['no_val_f'])
 
         index = 0
         if data_len < self.data_target_len * 2:

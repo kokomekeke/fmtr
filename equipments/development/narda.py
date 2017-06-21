@@ -15,8 +15,11 @@ class EquipmentNarda(Equipment):
         self.check_parameters(["ip_addr_f", "port_f", "tracemode_f", "det_f", "no_val_f", "interval", "period"],
                                       parameters)
 
-        no_of_values = int(parameters['no_val_f'])
         detector = str(parameters['det_f'])
+        if detector == 'OFF':
+            no_of_values = random.randint(10000, 632891)
+        else:
+            no_of_values = int(parameters['no_val_f'])
         tracemode = str(parameters['tracemode_f'])
         interval = int(parameters['interval'])
         period = float(parameters['period'])

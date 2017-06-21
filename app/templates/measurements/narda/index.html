@@ -70,11 +70,19 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group col-sm-12">
+                            <div class="form-group col-sm-12" id="field_no_val_f" style="display: none;">
                                 <div class="row">
                                     {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 col-sm-offset-4 meas-input">
                                         {{ form.no_val_f(class='form-control input-sm', type='number', min=21, max=632891) }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12" id="field_no_val_f_auto" style="display: none;">
+                                <div class="row">
+                                    {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        <p class="form-control-static input-sm">Auto</p>
                                     </div>
                                 </div>
                             </div>
@@ -178,6 +186,17 @@
         {% if measure.get_is_working() %}
             chart.setStatus(true);
         {% endif %}
+
+        $('#det_f').change(function() {
+            if ($(this).val() == 'OFF') {
+                $('#field_no_val_f').hide();
+                $('#field_no_val_f_auto').show();
+            } else {
+                $('#field_no_val_f').show();
+                $('#field_no_val_f_auto').hide();
+            }
+        });
+        $('#det_f').change();
 
         $('[name="avg_mode_f"]').change(function() {
             if ($(this).val() == 'NUMBER') {
