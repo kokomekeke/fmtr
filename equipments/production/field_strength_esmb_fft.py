@@ -6,7 +6,7 @@ import time
 class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(['gpib_addr_f', 'port_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
+        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
@@ -43,7 +43,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.write_instance('START')  # it will start the averaging method
 
     def measure(self, parameters):
-        self.check_parameters(['gpib_addr_f', 'port_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
+        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f'], parameters)
 
         start_freq = float(parameters['start_f'])
@@ -58,12 +58,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         for x in range(0,10):
             trac = self.query_instance('REQDT')
             trac = trac.split(' ')
-            print(trac)
+            print('trac', trac)
 
             spectrum = trac[1]
-            print(spectrum)
+            print('s1', spectrum)
             spectrum = spectrum.split(",")
-            print(spectrum)
+            print('s2', spectrum)
 
             # act_freq = (float(start_freq))
             # freq_step = span / no_val

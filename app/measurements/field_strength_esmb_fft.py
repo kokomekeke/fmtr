@@ -11,10 +11,11 @@ class MeasureFieldStrengthESMBFFT(Measure):
     FREQ_FFT = 75000
     NO_VAL = 800
 
-    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f']
+    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
     def config_equipment(self, config):
         self.config = config
+        self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = int(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
         self.config['stop_f'] = int(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
@@ -22,7 +23,6 @@ class MeasureFieldStrengthESMBFFT(Measure):
         # self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
-        self.equipment_params['no_val_f'] = self.NO_VAL
 
         super().config_equipment(self.equipment_params)
 
@@ -63,7 +63,6 @@ class MeasureFieldStrengthESMBFFT(Measure):
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
-            labels=self.get_labels_for_chart(),
             max=result_max,
             min=result_max-120
         ))

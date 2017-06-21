@@ -85,8 +85,8 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb_fft.workstation_id = ws_tarnok.id
         eq_field_strength_esmb_fft.slug = 'field_strength_esmb_fft'
         eq_field_strength_esmb_fft.name = 'Field Strength ESMB+FFT'
-        eq_field_strength_esmb_fft.ip_addr = '10.0.2.10'
-        eq_field_strength_esmb_fft.port = 5555
+        eq_field_strength_esmb_fft.ip_addr = '8'
+        eq_field_strength_esmb_fft.port = None
         eq_field_strength_esmb_fft.antennas.append(ant_rohde)
 
         db.session.add(eq_field_strength_esmb_fft)

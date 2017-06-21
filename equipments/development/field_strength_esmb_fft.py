@@ -6,7 +6,7 @@ import random
 class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(['ip_addr_f', 'port_f', 'freq_fft_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
+        self.check_parameters(['gpib_addr_f', 'freq_fft_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
                                'span_f', 'window_f'], parameters)
         time.sleep(1)
 
