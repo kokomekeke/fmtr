@@ -13,7 +13,6 @@ class EquipmentFieldStrengthHP(Equipment):
         stop_freq = float(parameters['stop_f'])
         gpib_addr = str(parameters['gpib_addr_f'])
         mode = (parameters['tracemode_f'])
-        sweeptime = float(parameters['sweeptime_f'])
         inp_att = str(parameters['inp_att_f'])
 
         resolution = float(parameters['rbw_f'])
@@ -50,11 +49,6 @@ class EquipmentFieldStrengthHP(Equipment):
 
         self.write_instance('RL ' + reference_level)
         self.write_instance('DET ' + det)
-
-        if sweeptime < 1000:
-            self.write_instance('ST ' + str(sweeptime) + ' ms')
-        else:
-            self.write_instance('ST ' + str(sweeptime / 1000) + ' S')
 
         if mode == "MH":
             self.write_instance('MXMH TRA')
