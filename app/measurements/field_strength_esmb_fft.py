@@ -1,7 +1,6 @@
 from app.measurements.base import *
 import app
 import eventlet
-import datetime
 from equipments.equipment_base import Equipment
 
 
@@ -9,37 +8,37 @@ from equipments.equipment_base import Equipment
 class MeasureFieldStrengthESMBFFT(Measure):
     SHIFT_NUMBER = 0
     name = 'field_strength_esmb_fft'
-    measure_results = []
     FREQ_FFT = 75000
+    NO_VAL = 800
 
-    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f', 'span_f', 'window_f', 'obw']
+    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f']
 
     def config_equipment(self, config):
         self.config = config
+        self.config['start_f'] = int(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
+        self.config['stop_f'] = int(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['port_f'] = self.equipment_db.port
+        self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
+        # self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
-
-        if 1000 < self.data_target_len * 2:
-            self.config['data_chunks_len'] = 1
-        else:
-            self.config['data_chunks_len'] = ceil(1000/self.data_target_len)
+        self.equipment_params['no_val_f'] = self.NO_VAL
 
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
         row = row.strip("\r\n\t")
         data = row.split(',')
+        data_len = self.NO_VAL
+        self.calculate_chunk_len(data_len)
+
+        start = int(self.config['start_f'])
+        step = int(self.config['step'])
 
         value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        # TODO hogyan számoljuk ki a frekvenciatartományt?
 
         chart_data = []
-        start = 1
-        step = 1
-        data_len = 1000  # TODO hogyan számoljuk ki a frekvenciatartományt?
-
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
@@ -58,22 +57,15 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
         return chart_data
 
-    def get_labels_for_chart(self):
-        return [str(x) for x in range(1, 1000)]
-
     def run(self):
-        if self.is_working:
-            raise MeasureException('Az eszköz foglalt.')
-        self.is_working = True
-
         # TODO hogyan számoljuk ki a várható min maxot
-        # result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            # max=result_max,
-            # min=result_max-140
+            max=result_max,
+            min=result_max-120
         ))
 
         equipment = self.get_equipment()  # type: Equipment
@@ -88,4 +80,3 @@ class MeasureFieldStrengthESMBFFT(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
-        self.is_working = False

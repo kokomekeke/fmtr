@@ -6,50 +6,67 @@ import time
 class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
-                               "divider_f"], parameters)
+        self.check_parameters(['gpib_addr_f', 'port_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
+                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f'], parameters)
 
-        frequency = float(parameters['frequency_f'])
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
-        meas_time = float(parameters['meas_time_f'])
-        bw = float(parameters['bw_f'])
-        dem = str(parameters['dem_f'])
-        det = str(parameters['det_f'])
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                            write_termination='\n', read_termination='\n')
+        gpib_addr = str(parameters['gpib_addr_f'])
+        avg_time = float(parameters['avg_time_f'])
+        avg_mode = str(parameters['avg_mode_f'])
+        start_freq = float(parameters['start_f'])
+        stop_freq = float(parameters['stop_f'])
 
-        self.write_instance('FREQ ' + str(frequency) + ' HZ')
-        self.write_instance('BAND ' + str(bw) + ' Hz')
-        self.write_instance('INP:ATT:MODE AUTO')
-        self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
-        self.write_instance('DET ' + det)
-        self.write_instance('DEM ' + dem)
-        self.write_instance('*TRG')
-        self.write_instance('INP:ATT:AUTO ON')
-        time.sleep(0.5)
+        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+                                                            write_termination='\n',
+                                                            read_termination='\n')
+
+        self.instance.timeout = 20000000
+
+        self.write_instance('STOP/C')
+        self.write_instance('MSPECTRM')
+        self.write_instance('LINFRES')
+
+        self.write_instance('STRFHZ ' + str(start_freq))
+        self.write_instance('STPFHZ ' + str(stop_freq))
+
+        # SRQ settings is required to get the status information from the instrument
+
+        self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
+        # self.write_instance('CES')
+        # self.write_instance('CSB')
+        # self.write_instance('SRQ 1')
+
+        self.write_instance('AVGNO ' + str(avg_time))
+        self.write_instance(avg_mode)
+
+        # avg process setting
+        self.write_instance('AVGNORML')
+        self.write_instance('START')  # it will start the averaging method
 
     def measure(self, parameters):
-        self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
+        self.check_parameters(['gpib_addr_f', 'port_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
+                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f'], parameters)
 
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
-        interval = int(parameters["interval"])
-        period = int(parameters["period"])
+        start_freq = float(parameters['start_f'])
+        span = float(parameters['span_f'])
+        no_val = int(parameters['no_val_f'])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                                write_termination='\n', read_termination='\n')
+            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+                                                            write_termination='\n',
+                                                            read_termination='\n')
 
-        for x in range(0, int(interval / period)):
-            start_time = time.time()
+        for x in range(0,10):
+            trac = self.query_instance('REQDT')
+            trac = trac.split(' ')
+            print(trac)
 
-            measurement = self.query_instance('SENS:DATA?')
+            spectrum = trac[1]
+            print(spectrum)
+            spectrum = spectrum.split(",")
+            print(spectrum)
 
-            yield dict(time=start_time, result=measurement)
+            # act_freq = (float(start_freq))
+            # freq_step = span / no_val
 
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)
-
+            stat = self.query_instance('REQER')
+            print(stat)

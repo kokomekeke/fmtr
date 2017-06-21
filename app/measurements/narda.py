@@ -1,7 +1,6 @@
 from app.measurements.base import *
 import app
 import eventlet
-from math import ceil
 from equipments.equipment_base import Equipment
 
 

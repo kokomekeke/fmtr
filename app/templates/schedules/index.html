@@ -40,7 +40,7 @@
             <td>{{ 'Enabled' if schedule.status else 'Disabled' }}</td>
             <td>{% print(schedule.created_at.strftime('%Y-%m-%d %H:%M:%S')) %}</td>
             <td class="text-right">
-                <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default btn-sm">View</a>
+                {# <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default btn-sm">View</a>#}
                 <form action="{{ url_for('schedule.status', id=schedule.id) }}" class="inline-form ajax-form" method="POST" onsubmit="return confirm('Are you sure?')">
                     {% if schedule.status %}
                         <input type="hidden" name="status" value="0">
