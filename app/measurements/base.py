@@ -62,13 +62,23 @@ class Measure:
         equipment.config(parameters)
         self.set_working(False)
 
+    def calculate_chunk_len(self, data_len):
+        if 'step' not in self.config or 'data_chunks_len' not in self.config:
+            self.config['step'] = round(
+                (int(self.config['stop_f']) - int(self.config['start_f'])) / data_len, 2)
+
+            if data_len < self.data_target_len * 2:
+                self.config['data_chunks_len'] = 1
+            else:
+                self.config['data_chunks_len'] = ceil(data_len / self.data_target_len)
+
     def get_labels_for_chart(self):
         if self.labels_for_chart is None:
-            data_len = int(self.config['no_val_f'])
+            data_len = self.config['no_val_f']
             if data_len < self.data_target_len * 2:
                 # kevés adatnál, nincs chunk
                 self.labels_for_chart = [int(self.config['start_f']) + (x * self.config['step'] * self.config['data_chunks_len'])
-                        for x in range(self.config['no_val_f'])]
+                        for x in range(data_len)]
             else:
                 # sok adatnál, chunk
                 self.labels_for_chart = [int(self.config['start_f']) + (x * self.config['step'] * self.config['data_chunks_len'])

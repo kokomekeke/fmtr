@@ -19,30 +19,13 @@ class MeasureNarda(Measure):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
-        self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
-
-        if int(self.config['no_val_f']) < self.data_target_len * 2:
-            self.config['data_chunks_len'] = 1
-        else:
-            self.config['data_chunks_len'] = ceil(int(self.config['no_val_f'])/self.data_target_len)
 
         super().config_equipment(self.equipment_params)
-
-    def calculate_chunk_len(self, data_len):
-        if 'step' not in self.config or 'data_chunks_len' not in self.config:
-            self.config['step'] = round(
-                (int(self.config['stop_f']) - int(self.config['start_f'])) / data_len, 2)
-
-            if data_len < self.data_target_len * 2:
-                self.config['data_chunks_len'] = 1
-            else:
-                self.config['data_chunks_len'] = ceil(data_len / self.data_target_len)
 
     def optimize_data_for_chart(self, row):
         row = row.strip("\r\n\t")
         data = row.split(',')
-        data_len = int(len(data))
-
+        self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 
         start = int(self.config['start_f'])
@@ -75,7 +58,6 @@ class MeasureNarda(Measure):
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
-            labels=self.get_labels_for_chart(),
             max=result_max,
             min=result_max-140
         ))
