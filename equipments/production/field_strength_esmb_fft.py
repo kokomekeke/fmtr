@@ -1,5 +1,5 @@
 from equipments.equipment_base import *
-import time
+from pyvisa import  constants
 
 
 @kernel.service_decorator('field_strength_esmb_fft_eq')
@@ -46,14 +46,22 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f'], parameters)
 
+        gpib_addr = str(parameters['gpib_addr_f'])
         start_freq = float(parameters['start_f'])
         span = float(parameters['span_f'])
         no_val = int(parameters['no_val_f'])
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+        #if self.instance is None:
+        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
+
+        def handle_event(session, event_type, context, user_handle):
+            print(session, event_type, context, user_handle)
+
+        self.instance.install_handler(constants.VI_EVENT_SERVICE_REQ, handle_event)
+
+        self.instance.enable_event(constants.VI_EVENT_SERVICE_REQ, constants.VI_HNDLR)
 
         for x in range(0,10):
             trac = self.query_instance('REQDT')
@@ -70,3 +78,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             stat = self.query_instance('REQER')
             print(stat)
+
+            # inst.wait_on_event(constants.VI_EVENT_SERVICE_REQ, 1000)
+            # if inst.stb & 0x40:
+            # inst.wait_for_srq()
