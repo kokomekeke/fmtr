@@ -14,3 +14,4 @@ pyvisa
 Flask-WTF
 jsonpickle
 apscheduler
+cefpython3==57.0

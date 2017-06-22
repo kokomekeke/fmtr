@@ -73,6 +73,7 @@ form .loader.hidden {
 .measurement-filters .form-group .meas-label {
   padding-right: 5px;
   top: 50%;
+  left: 0;
   transform: translateY(-50%);
   position: absolute;
 }

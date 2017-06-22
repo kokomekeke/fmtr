@@ -40,6 +40,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # avg process setting
         self.write_instance('AVGNORML')
+
+        def handle_event(session, event_type, context, user_handle):
+            print(session, event_type, context, user_handle)
+
+        self.instance.install_handler(constants.VI_EVENT_SERVICE_REQ, handle_event)
+
+        self.instance.enable_event(constants.VI_EVENT_SERVICE_REQ, constants.VI_HNDLR)
+
         self.write_instance('START')  # it will start the averaging method
 
     def measure(self, parameters):
@@ -55,13 +63,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
-
-        def handle_event(session, event_type, context, user_handle):
-            print(session, event_type, context, user_handle)
-
-        self.instance.install_handler(constants.VI_EVENT_SERVICE_REQ, handle_event)
-
-        self.instance.enable_event(constants.VI_EVENT_SERVICE_REQ, constants.VI_HNDLR)
 
         for x in range(0,10):
             trac = self.query_instance('REQDT')
