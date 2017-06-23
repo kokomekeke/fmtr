@@ -63,7 +63,7 @@ class MeasureFrequencyEKFFT(Measure):
 
     def run(self):
         if self.is_working:
-            raise MeasureException('Az eszköz foglalt.')
+            raise MeasureException('Equipment is busy.')
         self.is_working = True
 
         # TODO hogyan számoljuk ki a várható min maxot

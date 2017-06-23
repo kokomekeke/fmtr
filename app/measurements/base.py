@@ -49,7 +49,7 @@ class Measure:
 
     def config_equipment(self, parameters):
         if self.get_is_working():
-            raise MeasureException('Az eszköz foglalt.')
+            raise MeasureException('Equipment is busy.')
         self.set_working(True)
 
         self.labels_for_chart = None
@@ -112,7 +112,7 @@ class Measure:
 
     def run_thread(self):
         if self.get_is_working():
-            raise MeasureException('Az eszköz foglalt.')
+            raise MeasureException('Equipment is busy.')
         self.set_working(True)
         self.run()
         self.set_working(False)
