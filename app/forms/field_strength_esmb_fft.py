@@ -23,7 +23,7 @@ def antennas():
 class FieldStrengthESMBFFTForm(FlaskForm):
     antenna = QuerySelectField(label='Antenna type', validators=[DataRequired('Antenna type is required.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
-    frequency_f = IntegerField('Frequency', validators=[DataRequired('Frequency is required')], default=10000)
+    frequency_f = IntegerField('Frequency', validators=[DataRequired('Frequency is required')], default=75000)
     avg_time_f = IntegerField('AVG time', validators=[DataRequired('AVG time is required.')], default=60)
     avg_mode_f = RadioField('AVG mode', validators=[DataRequired('AVG mode is required.')], choices=[
         ('LINEAR', 'LINEAR'), ('MAXHOLD', 'MAXHOLD')
@@ -38,7 +38,7 @@ class FieldStrengthESMBFFTForm(FlaskForm):
         ('150', '150'), ('1500', '1500'), ('2500', '2500'), ('3000', '3000'), ('4000', '4000'), ('6000', '6000'),
         ('8000', '8000'), ('9000', '9000'), ('15000', '15000'), ('30000', '30000'), ('100000', '100000'),
         ('120000', '120000'), ('150000', '150000'), ('250000', '250000'), ('300000', '300000')
-    ], default='150')
+    ], default='1500')
     divider_f = SelectField('Divider mode', validators=[DataRequired('Divider mode.')], choices=[
         ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'), ('LOW DISTORSION', 'LOW DISTORSION')
     ], default='NORMAL')
@@ -46,7 +46,7 @@ class FieldStrengthESMBFFTForm(FlaskForm):
         ('1', '1'), ('2', '2'), ('5', '5'), ('10', '10'), ('20', '20'), ('50', '50'),
         ('100', '100'), ('200', '200'), ('500', '500'), ('1000', '1000'), ('2000', '2000'),
         ('5000', '5000'), ('10000', '10000')
-    ], default='1')
+    ], default='500')
     window_f = SelectField('FFT window function', validators=[DataRequired('FFT window function is required')], choices=[
         ('HANNING', 'HANNING'), ('RECTANGLE', 'RECTANGLE'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')

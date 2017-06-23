@@ -6,7 +6,7 @@ from equipments.equipment_base import Equipment
 
 @kernel.service_decorator('field_strength_esmb_fft')
 class MeasureFieldStrengthESMBFFT(Measure):
-    SHIFT_NUMBER = 0
+    SHIFT_NUMBER = 120
     name = 'field_strength_esmb_fft'
     FREQ_FFT = 75000
     NO_VAL = 801
@@ -27,9 +27,8 @@ class MeasureFieldStrengthESMBFFT(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
-        row = row.strip("\r\n\t")
-        data = row.split(',')
-        data_len = self.NO_VAL
+        data = row
+        data_len = len(data)
         self.calculate_chunk_len(data_len)
 
         start = float(self.config['start_f'])
@@ -49,7 +48,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
-                print(start, step, index, self.config['data_chunks_len'])
+                # print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
                     x=(start + (step*index*self.config['data_chunks_len'])),
                     y=round(value_compensation + max([float(i) for i in chunk]), 2)

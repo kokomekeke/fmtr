@@ -81,8 +81,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         gpib_addr = str(parameters['gpib_addr_f'])
 
-        #if self.instance is None:
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+        if self.instance is None:
+            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -103,7 +103,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             else:
                 self.average_maxhold(spectrum)
 
-            # TODO obw számítás, polinomiálás
+            # obw számítás, polinomiálás
             self.calculate_obw()
             self.calculate_highest_level()
 
@@ -129,7 +129,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.values[i] = v
 
     def calculate_obw(self):
-        obw = []
+        obw = [None] * self.no_val
         act_freq = self.start_freq
         for i, v in enumerate(self.values):
             level = v
@@ -208,16 +208,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 first_max_freq = start_freq_max + (i * freq_step_max)
                 i_max = i
 
-        i_max_second = 0
         # calculate the second highest level
-        second_max_level = 0
-        second_max_freq = 0
         if trac_interpolation[i_max - 1] >= trac_interpolation[i_max + 1]:
             i_max_second = i_max - 1
         else:
             i_max_second = i_max + 1
 
-        second_max_level = float(trac_interpolation[i_max_second])
         second_max_freq = start_freq_max + (i_max_second * freq_step_max)
 
         if i_max_second > i_max:

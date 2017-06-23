@@ -546,6 +546,7 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         this.socket.on('m_' + this.name + '_status', function (data) {
             if (data.status == 'stop') {
                 t.setStatus(false);
+                t.showResults();
             } else if (data.status == 'start') {
                 t.calibrateChart(data);
                 t.setStatus(true);
