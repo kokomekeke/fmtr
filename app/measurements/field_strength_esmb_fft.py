@@ -32,7 +32,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         self.calculate_chunk_len(data_len)
 
         start = float(self.config['start_f'])
-        step = float(self.config['step'])
+        step = float(float(self.config['span_f']) / data_len)
 
         value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         # TODO hogyan számoljuk ki a frekvenciatartományt?
@@ -73,7 +73,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
-                socket.emit('m_' + self.name, dict(data=chart_data, labels=self.get_labels_for_chart()))
+                socket.emit('m_' + self.name, dict(obw_data=row['obw_data'], data=chart_data, labels=self.get_labels_for_chart()))
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))

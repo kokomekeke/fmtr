@@ -506,6 +506,18 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     pointBackgroundColor: 'transparent',
                     borderColor: 'rgba(0, 76, 153, 0.9)',
                     data: [],
+                }, {
+                    label: 'OBW',
+                    fill: false,
+                    lineTension: 0,
+                    pointRadius: 0,
+                    pointBorderWidth: 0,
+                    borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'transparent',
+                    borderColor: 'rgba(228, 122, 15, 0.9)',
+                    data: [],
+
                 }]
             },
             options: {
@@ -521,6 +533,7 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                 },
                 scales: {
                     xAxes: [{
+                        type: 'linear',
                         ticks: {
                             autoSkip: true,
                             maxTicksLimit: 20,
@@ -561,6 +574,36 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
             }
             t.chart_data = d.data;
             t.chart.data.datasets[0].data = d.data;
+
+            if (typeof d.obw_data !== 'undefined') {
+                console.log(d.obw_data);
+                t.chart.data.datasets[1].data = [
+                    {
+                        x: parseFloat(d.obw_data.start_freq),
+                        y: 10
+                    },
+                    {
+                        x: parseFloat(d.obw_data.left_freq),
+                        y: 10
+                    },
+                    {
+                        x: parseFloat(d.obw_data.left_freq),
+                        y: 100
+                    },
+                    {
+                        x: parseFloat(d.obw_data.right_freq),
+                        y: 100
+                    },
+                    {
+                        x: parseFloat(d.obw_data.right_freq),
+                        y: 10
+                    },
+                    {
+                        x: parseFloat(d.obw_data.stop_freq),
+                        y: 10
+                    }
+                ];
+            }
             t.chart.update();
         });
     }

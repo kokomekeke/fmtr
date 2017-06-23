@@ -26,7 +26,7 @@ class Measure:
     equipment_params = None
     equipment_params_json = None
     SHIFT_NUMBER = 107.0
-    data_target_len = 400
+    data_target_len = 500
     is_working = False
 
     def __init__(self):
