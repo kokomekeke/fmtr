@@ -6,7 +6,14 @@ from app.forms.validators import *
 import app
 from app.measurements.narda import MeasureNarda
 
-measure = app.kernel().service('narda')  # type: MeasureNarda
+kernel = app.kernel()
+measure = kernel.service('narda')  # type: MeasureNarda
+
+
+@kernel.service_decorator('narda_form_factory')
+class NardaFormFactory():
+    def create_form(self, data=None):
+        return NardaForm(data=data)
 
 
 def antennas():

@@ -112,10 +112,6 @@ class Server(Kernel, Command):
         self.app.register_blueprint(ws_antenna_blueprint)
         self.app.register_blueprint(schedule_blueprint)
 
-        @self.app.template_filter('datetime')
-        def _datetime(s):
-            return datetime.datetime.fromtimestamp(s).strftime('%Y-%m-%d %H:%M:%S')
-
     def register_middlewares(self):
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 

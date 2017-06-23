@@ -6,7 +6,14 @@ from app.forms.validators import *
 import app
 from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
 
-measure = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
+kernel = app.kernel()
+measure = kernel.service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
+
+
+@kernel.service_decorator('field_strength_esmb_fft_form_factory')
+class NardaFormFactory():
+    def create_form(self, data=None):
+        return FieldStrengthESMBFFTForm(data=data)
 
 
 def antennas():

@@ -1,5 +1,5 @@
 from flask import render_template, Blueprint, redirect, url_for, flash
-from app.models import db, Antenna
+from app.models import db_session, Antenna
 from app.forms.antenna import AntennaForm
 from app import kernel
 
@@ -45,8 +45,8 @@ def store():
         return render_template('workstation_settings/antenna/create.html', antenna=antenna, form=form)
 
     form.populate_obj(antenna)
-    db.session.add(antenna)
-    db.session.commit()
+    db_session.add(antenna)
+    db_session.commit()
 
     flash('Antenna was saved successfully', 'success')
 
@@ -62,7 +62,7 @@ def update(id):
         return render_template('workstation_settings/antenna/edit.html', antenna=antenna, form=form)
 
     form.populate_obj(antenna)
-    db.session.commit()
+    db_session.commit()
 
     flash('Antenna was saved successfully', 'success')
 
@@ -79,8 +79,8 @@ def show(id):
 @blueprint.route("/workstation-settings/antenna/<int:id>", methods=['DELETE'])
 def delete(id):
     antenna = Antenna.query.get(id)
-    db.session.delete(antenna)
-    db.session.commit()
+    db_session.delete(antenna)
+    db_session.commit()
 
     flash('Antenna was deleted successfully', 'success')
 

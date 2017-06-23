@@ -1,4 +1,4 @@
-from flask import render_template, Blueprint, request, flash, redirect
+from flask import render_template, Blueprint, request, flash, redirect, url_for
 from app.models import db, Schedule, ScheduledJob, db_session
 from apscheduler.schedulers.background import BackgroundScheduler
 from app.utils import redirect_url
@@ -43,12 +43,16 @@ def status(id):
 @blueprint.route("/schedule/<int:id>", methods=['GET'])
 def show(id):
     schedule = Schedule.query.get(id)
+
+    if not schedule:
+        return redirect(url_for('schedule.index'))
+
     sched_form = SchedulerForm(obj=schedule)
 
-    # TODO equipmentnek megfelelő formot osztályt példányosítani kell
+    measure_form_factory = app.kernel().service(schedule.equipment.slug + '_form_factory')
+    measure_form = measure_form_factory.create_form(jsonpickle.decode(schedule.measure_metadata))
 
-
-    return render_template('schedules/view.html', schedule=schedule, sched_form=sched_form, now=datetime.datetime.now())
+    return render_template('schedules/view.html', schedule=schedule, sched_form=sched_form, measure_form=measure_form, now=datetime.datetime.now())
 
 
 @blueprint.route("/schedule/<int:id>", methods=['DELETE'])
