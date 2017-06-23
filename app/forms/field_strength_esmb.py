@@ -21,33 +21,33 @@ def antennas():
 
 
 class FieldStrengthESMBForm(FlaskForm):
-    det_f = SelectField('Detektor', validators=[DataRequired('Detektor megadása kötelező.')], default='SAMPLE', choices=[
+    det_f = SelectField('Detector', validators=[DataRequired('Detector is required.')], default='SAMPLE', choices=[
         ('PEAK', 'PEAK'), ('AVG', 'AVG'), ('FAST', 'FAST'), ('RMS', 'RMS')
     ])
 
-    interval = IntegerField('Mérés időtartama', validators=[
-        DataRequired('Mérés időtartamának megadása kötelező.'),
-        GreaterThan('period', allow_equal=True, message='Mérés időtartama nagyobb vagy egyenlő kell legyen mint a mintavételi periódus.')
+    interval = IntegerField('Measurement length', validators=[
+        DataRequired('Measurement length is required.'),
+        GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')
     ], default=10)
 
-    period = IntegerField('Mintavételi periódus', validators=[DataRequired('Mintavételi periódus megadása kötelező.')], default=1)
+    period = IntegerField('Sampling period', validators=[DataRequired('Sampling period is required.')], default=1)
 
-    antenna = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
+    antenna = QuerySelectField(label='Antenna type', validators=[DataRequired('Antenna type is required.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
-    frequency_f = IntegerField('Frekvencia', validators=[DataRequired('frekvencia megadása kötelező')], default=10000)
+    frequency_f = IntegerField('Frequency', validators=[DataRequired('Frequency is required')], default=10000)
 
-    dem_f = SelectField('Demodulációs mód', validators=[DataRequired('Demodulációs mód megadása kötelező.')], choices=[
+    dem_f = SelectField('Demodulation mode', validators=[DataRequired('Demodulation mode is required.')], choices=[
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')
     ], default='AM')
 
-    bw_f = SelectField('KF Sávszélesség', validators=[DataRequired('KF Sávszélesség megadása kötelező.')], choices=[
+    bw_f = SelectField('KF bandwidth', validators=[DataRequired('KF bandwidth is required.')], choices=[
         ('150', '150'), ('1500', '1500'), ('2500', '2500'), ('3000', '3000'), ('4000', '4000'), ('6000', '6000'),
         ('8000', '8000'), ('9000', '9000')
     ], default='150')
 
-    divider_f = SelectField('Osztó mód', validators=[DataRequired('Osztó mód megadása kötelező.')], choices=[
+    divider_f = SelectField('Divider mode', validators=[DataRequired('Divider mode is required.')], choices=[
         ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'), ('LOW DISTORSION', 'LOW DISTORSION')
     ], default='NORMAL')
 
-    meas_time_f = IntegerField('Mérési Idő', validators=[DataRequired('Mérési idő megadása kötelező.')], default=200)
+    meas_time_f = IntegerField('Measurement time', validators=[DataRequired('Measurement time is required')], default=200)

@@ -21,30 +21,30 @@ def antennas():
 
 
 class FrequencyEKFFTForm(FlaskForm):
-    antenna = QuerySelectField(label='Antenna típus', validators=[DataRequired('Antenna típusának megadása kötelező.')],
+    antenna = QuerySelectField(label='Antenna type', validators=[DataRequired('Antenna type is required.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
-    frequency_f = IntegerField('Frekvencia', validators=[DataRequired('frekvencia megadása kötelező')], default=10000)
-    avg_time_f = IntegerField('AVG idő', validators=[DataRequired('AVG idő megadása kötelező.')], default=60)
-    avg_mode_f = RadioField('AVG mód', validators=[DataRequired('AVG mód megadása kötelező.')], choices=[
+    frequency_f = IntegerField('Frequency', validators=[DataRequired('Frequency is required')], default=10000)
+    avg_time_f = IntegerField('AVG time', validators=[DataRequired('AVG time is required.')], default=60)
+    avg_mode_f = RadioField('AVG mode', validators=[DataRequired('AVG mode is required.')], choices=[
         ('AVGSUM', 'AVGSUM'), ('AVGPEAK', 'AVGPEAK')
     ], default='AVGSUM')
-    dem_f = SelectField('Demodulációs mód', validators=[DataRequired('Demodulációs mód megadása kötelező.')], choices=[
+    dem_f = SelectField('Demodulation mode', validators=[DataRequired('Demodulation mode is required.')], choices=[
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('LSB', 'LSB')
     ], default='AM')
-    bw_f = SelectField('KF Sávszélesség', validators=[
-        DataRequired('KF Sávszélesség megadása kötelező.'),
-        GreaterThan('span_f', message='KF Sávszélesség nagyobb kell legyen mint az FFT Sávszélesség.')
+    bw_f = SelectField('KF bandwidth', validators=[
+        DataRequired('KF bandwidth is required.'),
+        GreaterThan('span_f', message='KF bandwidth must be greater than FFT bandwidth.')
     ], choices=[
         ('150', '150'), ('300', '300'), ('600', '600'), ('1000', '1000'), ('1500', '1500'), ('2400', '2400'),
         ('2700', '2700'), ('3100', '3100'), ('4000', '4000'), ('4800', '4800'), ('6000', '6000'), ('8000', '8000')
     ], default='150')
-    span_f = SelectField('FFT Sávszélesség', validators=[DataRequired('FFT Sávszélesség megadása kötelező.')], choices=[
+    span_f = SelectField('FFT bandwidth', validators=[DataRequired('FFT bandwidth is required.')], choices=[
         ('1', '1'), ('2', '2'), ('5', '5'), ('10', '10'), ('20', '20'), ('50', '50'),
         ('100', '100'), ('200', '200'), ('500', '500'), ('1000', '1000'), ('2000', '2000'),
         ('5000', '5000'), ('10000', '10000')
     ], default='1')
-    window_f = SelectField('FFT Ablakfüggvény', validators=[DataRequired('FFT Ablakfüggvény megadása kötelező')], choices=[
+    window_f = SelectField('FFT window function', validators=[DataRequired('FFT window function')], choices=[
         ('HANNING', 'HANNING'), ('RECTANGLE', 'RECTANGLE'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')
-    obw = DecimalField('Teljesítmény Sávszélesség', validators=[DataRequired('Teljesítmény Sávszélesség megadása kötelező.')], default=0.1)
+    obw = DecimalField('Performance bandwidth', validators=[DataRequired('Performance bandwidth is required.')], default=0.1)
 
