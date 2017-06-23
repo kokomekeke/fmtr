@@ -6,7 +6,14 @@ from app.forms.validators import *
 import app
 from app.measurements.field_strength_hp import MeasureFieldStrengthHP
 
-measure = app.kernel().service('field_strength_hp')  # type: MeasureFieldStrengthHP
+kernel = app.kernel()
+measure = kernel.service('field_strength_hp')  # type: MeasureFieldStrengthHP
+
+
+@kernel.service_decorator('field_strength_hp_form_factory')
+class NardaFormFactory():
+    def create_form(self, data=None):
+        return FieldStrengthHPForm(data=data)
 
 
 def antennas():

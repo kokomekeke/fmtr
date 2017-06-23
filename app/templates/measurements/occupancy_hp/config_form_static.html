@@ -1,0 +1,35 @@
+<dt>{{ form.start_f.label }}</dt>
+<dd>{{ form.start_f.data|hertz }}</dd>
+
+<dt>{{ form.stop_f.label }}</dt>
+<dd>{{ form.stop_f.data|hertz }}</dd>
+
+<dt>{{ form.rbw_f.label }}</dt>
+<dd>{{ form.rbw_f.data|hertz }}</dd>
+
+<dt>{{ form.det_f.label }}</dt>
+<dd>{{ form.det_f.data }}</dd>
+
+<dt>{{ form.no_val_f.label }}</dt>
+<dd>{{ form.no_val_f.data }}</dd>
+
+<dt>{{ form.rbw_vbw_f.label }}</dt>
+<dd>{{ form.rbw_vbw_f.data|choices(form.rbw_vbw_f.choices) }}</dd>
+
+<dt>{{ form.interval.label }}</dt>
+<dd>{{ form.interval.data }} sec</dd>
+
+<dt>{{ form.period.label }}</dt>
+<dd>{{ form.period.data }} sec</dd>
+
+<dt>{{ form.antenna.label }}</dt>
+<dd>{{ form.antenna.data }}</dd>
+
+<dt>{{ form.tracemode_f.label }}</dt>
+<dd>{{ form.tracemode_f.data }}</dd>
+
+<dt>{{ form.ref_level_f.label }}</dt>
+<dd>{{ form.ref_level_f.data }}</dd>
+
+<dt>{{ form.inp_att_f.label }}</dt>
+<dd>{{ form.inp_att_f.data|choices(form.inp_att_f.choices) }}</dd>

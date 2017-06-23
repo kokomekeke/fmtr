@@ -1,8 +1,50 @@
 <dt>{{ form.start_f.label }}</dt>
-<dd>{{ form.start_f.data + ' Hz' }}</dd>
+<dd>{{ form.start_f.data|hertz }}</dd>
+
 <dt>{{ form.stop_f.label }}</dt>
-<dd>{{ form.stop_f.data + ' Hz' }}</dd>
+<dd>{{ form.stop_f.data|hertz }}</dd>
+
 <dt>{{ form.rbw_f.label }}</dt>
-<dd>{{ form.rbw_f.data }}</dd>
+<dd>{{ form.rbw_f.data|hertz }}</dd>
 
+<dt>{{ form.vbw_f.label }}</dt>
+<dd>{{ form.vbw_f.data|hertz }}</dd>
 
+<dt>{{ form.vbw_mode_f.label }}</dt>
+<dd>{{ form.vbw_mode_f.data|bool2text }}</dd>
+
+<dt>{{ form.det_f.label }}</dt>
+<dd>{{ form.det_f.data }}</dd>
+
+<dt>{{ form.no_val_f.label }}</dt>
+{% if form.avg_mode_f.data == 'OFF' %}
+    <dd>{{ form.no_val_f.data }}</dd>
+{% else %}
+    <dd>Auto</dd>
+{% endif %}
+
+<dt>{{ form.interval.label }}</dt>
+<dd>{{ form.interval.data }} sec</dd>
+
+<dt>{{ form.period.label }}</dt>
+<dd>{{ form.period.data }} sec</dd>
+
+<dt>{{ form.antenna.label }}</dt>
+<dd>{{ form.antenna.data }}</dd>
+
+<dt>{{ form.tracemode_f.label }}</dt>
+<dd>{{ form.tracemode_f.data }}</dd>
+
+<dt>{{ form.ref_level_f.label }}</dt>
+<dd>{{ form.ref_level_f.data }}</dd>
+
+<dt>{{ form.avg_mode_f.label }}</dt>
+<dd>{{ form.avg_mode_f.data }}</dd>
+
+{% if form.avg_mode_f.data == 'TIME' %}
+    <dt>{{ form.avg_time_f.label }}</dt>
+    <dd>{{ form.avg_time_f.data }} sec</dd>
+{% else %}
+    <dt>{{ form.avg_f.label }}</dt>
+    <dd>{{ form.avg_f.data }}</dd>
+{% endif %}
