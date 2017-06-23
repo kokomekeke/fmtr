@@ -5,7 +5,6 @@ from pyvisa import  constants
 @kernel.service_decorator('field_strength_esmb_fft_eq')
 class EquipmentFieldStrengthESMBFFT(Equipment):
     count = 0
-    result_row = ''
     values = []
     sums = []
     k_fact = 0
@@ -95,7 +94,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
-            self.result_row = spectrum
             spectrum = spectrum.split(",")
             # print('s2', spectrum)
 
@@ -105,11 +103,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             else:
                 self.average_maxhold(spectrum)
 
-            # TODO obw számítás, polinomiálás
+            # obw számítás, polinomiálás
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(result=self.result_row, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+            yield dict(result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
             # inst.wait_on_event(constants.VI_EVENT_SERVICE_REQ, 1000)
             # if inst.stb & 0x40:
