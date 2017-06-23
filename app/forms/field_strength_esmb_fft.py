@@ -34,19 +34,19 @@ class FieldStrengthESMBFFTForm(FlaskForm):
     bw_f = SelectField('KF bandwidth', validators=[
         DataRequired('KF bandwidth is required.'),
         GreaterThan('span_f', message='KF bandwidth must be greater than FFT bandwidth.')
-    ], choices=[
-        ('150', '150'), ('1500', '1500'), ('2500', '2500'), ('3000', '3000'), ('4000', '4000'), ('6000', '6000'),
-        ('8000', '8000'), ('9000', '9000'), ('15000', '15000'), ('30000', '30000'), ('100000', '100000'),
-        ('120000', '120000'), ('150000', '150000'), ('250000', '250000'), ('300000', '300000')
-    ], default='1500')
+    ], coerce=int, choices=[
+        (150, '150'), (1500, '1500'), (2500, '2500'), (3000, '3000'), (4000, '4000'), (6000, '6000'),
+        (8000, '8000'), (9000, '9000'), (15000, '15000'), (30000, '30000'), (100000, '100000'),
+        (120000, '120000'), (150000, '150000'), (250000, '250000'), (300000, '300000')
+    ], default=1500)
     divider_f = SelectField('Divider mode', validators=[DataRequired('Divider mode.')], choices=[
         ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'), ('LOW DISTORSION', 'LOW DISTORSION')
     ], default='NORMAL')
     span_f = SelectField('FFT bandwidth', validators=[DataRequired('FFT bandwidth is required.')], choices=[
-        ('1', '1'), ('2', '2'), ('5', '5'), ('10', '10'), ('20', '20'), ('50', '50'),
-        ('100', '100'), ('200', '200'), ('500', '500'), ('1000', '1000'), ('2000', '2000'),
-        ('5000', '5000'), ('10000', '10000')
-    ], default='500')
+        (1, '1'), (2, '2'), (5, '5'), (10, '10'), (20, '20'), (50, '50'),
+        (100, '100'), (200, '200'), (500, '500'), (1000, '1000'), (2000, '2000'),
+        (5000, '5000'), (10000, '10000')
+    ], coerce=int, default=500)
     window_f = SelectField('FFT window function', validators=[DataRequired('FFT window function is required')], choices=[
         ('HANNING', 'HANNING'), ('RECTANGLE', 'RECTANGLE'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')

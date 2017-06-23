@@ -22,7 +22,7 @@ class GreaterThan(object):
             other = form[self.fieldname]
         except KeyError:
             raise ValidationError(field.gettext("Invalid field name '%s'.") % self.fieldname)
-        if float(field.data) < float(other.data) or (not self.allow_equal and field.data == other.data):
+        if field.data < other.data or (not self.allow_equal and field.data == other.data):
             d = {
                 'other_label': hasattr(other, 'label') and other.label.text or self.fieldname,
                 'other_name': self.fieldname
