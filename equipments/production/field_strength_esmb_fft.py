@@ -5,6 +5,7 @@ from pyvisa import  constants
 @kernel.service_decorator('field_strength_esmb_fft_eq')
 class EquipmentFieldStrengthESMBFFT(Equipment):
     count = 0
+    result_row = ''
     values = []
     sums = []
     k_fact = 0
@@ -94,6 +95,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
+            self.result_row = spectrum
             spectrum = spectrum.split(",")
             # print('s2', spectrum)
 
@@ -107,7 +109,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+            yield dict(result=self.result_row, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
             # inst.wait_on_event(constants.VI_EVENT_SERVICE_REQ, 1000)
             # if inst.stb & 0x40:
@@ -208,16 +210,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 first_max_freq = start_freq_max + (i * freq_step_max)
                 i_max = i
 
-        i_max_second = 0
         # calculate the second highest level
-        second_max_level = 0
-        second_max_freq = 0
         if trac_interpolation[i_max - 1] >= trac_interpolation[i_max + 1]:
             i_max_second = i_max - 1
         else:
             i_max_second = i_max + 1
 
-        second_max_level = float(trac_interpolation[i_max_second])
         second_max_freq = start_freq_max + (i_max_second * freq_step_max)
 
         if i_max_second > i_max:
