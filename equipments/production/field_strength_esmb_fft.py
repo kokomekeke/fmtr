@@ -81,8 +81,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         gpib_addr = str(parameters['gpib_addr_f'])
 
-        #if self.instance is None:
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+        if self.instance is None:
+            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -129,7 +129,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.values[i] = v
 
     def calculate_obw(self):
-        obw = []
+        obw = [None] * self.no_val
         act_freq = self.start_freq
         for i, v in enumerate(self.values):
             level = v
