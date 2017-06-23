@@ -10,6 +10,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     k_fact = 0
     start_freq = 0
     freq_step = 0
+    no_val = 0
 
     def config(self, parameters):
         self.count = 0
@@ -21,14 +22,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         avg_mode = str(parameters['avg_mode_f'])
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
-        no_val = int(parameters['no_val_f'])
+        self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
         self.start_freq = float(parameters['start_f'])
         span = float(parameters['span_f'])
-        self.freq_step = span / no_val
+        self.freq_step = span / self.no_val
 
-        self.values = [None] * no_val
-        self.sums = [0] * no_val
+        self.values = [None] * self.no_val
+        self.sums = [0] * self.no_val
 
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
@@ -69,8 +70,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         gpib_addr = str(parameters['gpib_addr_f'])
 
-        #if self.instance is None:
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+        if self.instance is None:
+            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -80,7 +81,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             trac = trac.split(' ')
             # print('trac', trac)
 
-            spectrum = trac[1]
+            spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
             spectrum = spectrum.split(",")
             # print('s2', spectrum)
@@ -101,6 +102,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # inst.wait_for_srq()
 
     def average_linear(self, spectrum):
+        print(spectrum)
+        print(len(spectrum))
+        print(len(self.values))
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None:
@@ -116,7 +120,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.values[i] = v
 
     def calculate_obw(self):
-        obw = []
+        obw = [None] * self.no_val
         act_freq = self.start_freq
         for i, v in enumerate(self.values):
             level = v
@@ -144,6 +148,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             obw_value_mw = 10 ** (obw[i] / 10)  # we ignored the maximum shift, and the result will be the power in mW
             obw_sum += obw_value_mw  # the result is the sum power on the observed band
 
-        print(obw_sum)
+        print('obw sum', obw_sum)
 
         pass

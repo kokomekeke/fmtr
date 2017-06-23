@@ -9,7 +9,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
     SHIFT_NUMBER = 0
     name = 'field_strength_esmb_fft'
     FREQ_FFT = 75000
-    NO_VAL = 800
+    NO_VAL = 801
 
     equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
