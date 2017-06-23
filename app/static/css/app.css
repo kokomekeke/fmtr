@@ -85,3 +85,7 @@ form .loader.hidden {
 .form-control-static {
   min-height: 0;
 }
+
+dl {
+  margin-bottom: 0;
+}

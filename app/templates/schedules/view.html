@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+
+{% block title %} View Schedule {% endblock %}
+
+{% block body %}
+
+    <h1>View Schedule</h1>
+
+    <div class="well well-sm text-right">
+        <form action="{{ url_for('schedule.status', id=schedule.id) }}" class="inline-form ajax-form" method="POST" onsubmit="return confirm('Are you sure?')">
+            {% if schedule.status %}
+                <input type="hidden" name="status" value="0">
+                <button type="submit" class="btn btn-danger btn-sm">Disable</button>
+            {% else %}
+                <input type="hidden" name="status" value="1">
+                <button type="submit" class="btn btn-success btn-sm">Enable</button>
+            {% endif %}
+        </form>
+        {% if schedule.start_date.timestamp() > now.timestamp() %}
+        <form action="{{ url_for('schedule.delete', id=schedule.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
+            <input type="hidden" name="_method" value="DELETE" />
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div id="alerts">
+        {% include 'partials/flashes.html' %}
+    </div>
+
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Schedule Settings</h3>
+                </div>
+                <div class="panel-body">
+                    <dl class="dl-horizontal">
+                        <dt>{{ sched_form.type.label }}</dt>
+                        <dd>{{ sched_form.type.data }}</dd>
+                        {% include 'partials/schedule_form_static/'+sched_form.type.data+'.html' ignore missing %}
+                    </dl>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Measure Settings</h3>
+                </div>
+                <div class="panel-body">
+                    <dl class="dl-horizontal">
+                        {% include 'measurements/'+schedule.equipment.slug+'/config_form_static.html' ignore missing %}
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+{% endblock %}

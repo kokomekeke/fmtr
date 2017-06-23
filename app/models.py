@@ -77,6 +77,7 @@ class Measure(db.Model):
     # config = db.Column(db.JSON(none_as_null=False))
     config = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
+    schedule = relationship("ScheduleMeasure", back_populates="measure")
 
 
 class MeasureResult(db.Model):
@@ -113,7 +114,7 @@ class Schedule(db.Model):
     measure_metadata = db.Column(db.TEXT(convert_unicode=True))
     trigger_metadata = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
-
+    measures = relationship("Measure", secondary="schedule_measures")
     TYPES = [
         ('date', 'Exact date'), ('interval', 'Periodical'),
         # ('cron', 'Advanced')
@@ -132,4 +133,12 @@ class Schedule(db.Model):
             return 'runs every ' + str(trigger_meta['period_value']) + ' ' + trigger_meta['period_unit']
 
 
+class ScheduleMeasure(db.Model):
+    __tablename__ = 'schedule_measures'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    schedule_id = db.Column(db.Integer, db.ForeignKey('schedules.id'))
+    measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
+    schedule = relationship("Schedule")
+    measure = relationship("Measure")
 

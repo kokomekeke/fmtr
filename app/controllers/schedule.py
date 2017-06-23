@@ -4,6 +4,8 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from app.utils import redirect_url
 import datetime
 import app
+from app.forms.scheduler_form import SchedulerForm
+import jsonpickle
 
 
 blueprint = Blueprint(
@@ -41,8 +43,12 @@ def status(id):
 @blueprint.route("/schedule/<int:id>", methods=['GET'])
 def show(id):
     schedule = Schedule.query.get(id)
+    sched_form = SchedulerForm(obj=schedule)
 
-    return render_template('schedules/view.html', schedule=schedule)
+    # TODO equipmentnek megfelelő formot osztályt példányosítani kell
+
+
+    return render_template('schedules/view.html', schedule=schedule, sched_form=sched_form, now=datetime.datetime.now())
 
 
 @blueprint.route("/schedule/<int:id>", methods=['DELETE'])

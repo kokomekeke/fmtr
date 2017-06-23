@@ -7,7 +7,7 @@ from apscheduler.triggers.date import DateTrigger
 import jsonpickle
 import app
 from app.exceptions import MeasureException
-from app.models import Schedule, ScheduledJob
+from app.models import Schedule, ScheduledJob, db_session
 import pytz
 
 
@@ -53,7 +53,7 @@ class Scheduler:
         trigger = self.get_trigger(schedule_db)
 
         job = self.scheduler.add_job(self.run_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
-                                args=[self.measure.name, self.measure_data.data])
+                                args=[schedule_db, self.measure.name, self.measure_data.data])
 
         schedule_db.job_id = job.id
         db.session.commit()
@@ -127,10 +127,14 @@ class Scheduler:
         return self.errors.__len__() <= 0
 
     @staticmethod
-    def run_job(measure_name, measure_data):
+    def run_job(schedule_db, measure_name, measure_data):
         measure = app.kernel().service(measure_name)
         try:
             measure.config_equipment(config=measure_data)
+            schedule_db = db_session.merge(schedule_db)
+            schedule_db.measures.append(measure.measure)
+            db_session.commit()
+
             measure.do_measure()
         except MeasureException as e:
             print(e)
