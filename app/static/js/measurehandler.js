@@ -492,10 +492,10 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
     initChart() {
         let ctx = document.getElementById(this.element).getContext('2d');
         this.chart = new Chart(ctx, {
-            type: 'line',
             data: {
                 datasets: [{
-                    label: 'dBuV/m',
+                    type: 'line',
+                    label: 'Field Strength',
                     fill: false,
                     lineTension: 0,
                     //backgroundColor: 'transparent',
@@ -507,6 +507,7 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     borderColor: 'rgba(0, 76, 153, 0.9)',
                     data: [70, 80],
                 }, {
+                    type: 'bar',
                     label: 'OBW',
                     fill: false,
                     lineTension: 0,
@@ -519,15 +520,18 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     data: [],
 
                 }, {
+                    type: 'line',
                     label: 'Seek Level',
                     fill: false,
                     lineTension: 0,
-                    pointRadius: 10,
-                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointBorderWidth: 0,
+                    pointHoverRadius: 5,
                     borderWidth: 1,
-                    //pointBorderColor: 'transparent',
-                    //pointBackgroundColor: 'transparent',
-                    borderColor: 'rgba(228, 122, 15, 0.9)',
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    //borderColor: 'rgba(228, 122, 15, 0.9)',
                     data: [],
 
                 }]
@@ -538,8 +542,8 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     enabled: true,
                     mode: 'nearest',
                     callbacks: {
-                        title: function(x, y) {
-                            let value = parseFloat(x[0].xLabel);
+                        title: function(tooltipItems, data) {
+                            let value = parseFloat(tooltipItems[0].xLabel);
                             if (value < 1000) {
                                 return value + ' Hz';
                             } else if (value < 1000000) {
@@ -547,6 +551,9 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                             } else {
                                 return (Math.round(value / 1000) / 1000) + ' MHz';
                             }
+                        },
+                        label: function(tooltipItem, data) {
+                            return tooltipItem.yLabel + ' dBuV/m';
                         }
                     }
 
@@ -555,6 +562,13 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     duration: 0
                 },
                 scales: {
+                    yAxes: [{
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'dBuV/m'
+                        },
+
+                    }],
                     xAxes: [{
                         type: 'linear',
                         ticks: {
@@ -608,30 +622,24 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
             }
 
             if (typeof d.obw_data !== 'undefined') {
+                let chart_min = t.chart.scales['y-axis-0'].min;
+                let chart_max = t.chart.scales['y-axis-0'].max;
                 t.chart.data.datasets[1].data = [
                     {
-                        x: parseFloat(d.obw_data.start_freq),
-                        y: 10
+                        x: parseFloat(d.obw_data.left_freq),
+                        y: chart_min
                     },
                     {
                         x: parseFloat(d.obw_data.left_freq),
-                        y: 10
-                    },
-                    {
-                        x: parseFloat(d.obw_data.left_freq),
-                        y: 100
+                        y: chart_max
                     },
                     {
                         x: parseFloat(d.obw_data.right_freq),
-                        y: 100
+                        y: chart_max
                     },
                     {
                         x: parseFloat(d.obw_data.right_freq),
-                        y: 10
-                    },
-                    {
-                        x: parseFloat(d.obw_data.stop_freq),
-                        y: 10
+                        y: chart_min
                     }
                 ];
             }

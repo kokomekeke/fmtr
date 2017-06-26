@@ -73,6 +73,8 @@ class MeasureFieldStrengthESMBFFT(Measure):
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
+                row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
+                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)
                 socket.emit('m_' + self.name, dict(seek_level=row['highest'], obw_data=row['obw_data'], data=chart_data, labels=self.get_labels_for_chart()))
                 eventlet.sleep(0.001)
         except MeasureException as e:
