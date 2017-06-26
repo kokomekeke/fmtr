@@ -96,7 +96,7 @@ class MeasureHandler {
             type: 'line',
             data: {
                 datasets: [{
-                    label: 'dBuV/m',
+                    label: 'Field Strength',
                     fill: false,
                     lineTension: 0,
                     //backgroundColor: 'transparent',
@@ -106,27 +106,40 @@ class MeasureHandler {
                     pointBorderColor: 'transparent',
                     pointBackgroundColor: 'transparent',
                     borderColor: 'rgba(0, 76, 153, 0.9)',
-                    data: [],
+                    data: [70, 80],
                 }]
             },
             options: {
                 tooltips: {
                     intersect: false,
                     enabled: true,
-                    mode: 'nearest'
-
-
+                    mode: 'nearest',
+                    callbacks: {
+                        title: function(tooltipItems, data) {
+                            return formatHertz(tooltipItems[0].xLabel);
+                        },
+                        label: function(tooltipItem, data) {
+                            return tooltipItem.yLabel + ' dBuV/m';
+                        }
+                    }
                 },
                 animation: {
                     duration: 0
                 },
                 scales: {
+                    yAxes: [{
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'dBuV/m'
+                        },
+                    }],
                     xAxes: [{
+                        type: 'linear',
                         ticks: {
                             autoSkip: true,
                             maxTicksLimit: 20,
                             callback: function(value, index, values) {
-                                formatHertz(value);
+                                return formatHertz(value);
                             }
                         }
                     }]
@@ -144,6 +157,8 @@ class MeasureHandler {
 
         this.socket.on('m_' + this.name + '_status', function (data) {
             if (data.status == 'stop') {
+                var meta = t.chart.getDatasetMeta(0);
+                console.log(meta);
                 t.setStatus(false);
             } else if (data.status == 'start') {
                 t.calibrateChart(data);
@@ -196,14 +211,23 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
                 tooltips: {
                     intersect: false,
                     enabled: true,
-                    mode: 'nearest'
-
-
+                    mode: 'nearest',
+                    callbacks: {
+                        label: function(tooltipItem, data) {
+                            return tooltipItem.yLabel + ' dBuV/m';
+                        }
+                    }
                 },
                 animation: {
                     duration: 0
                 },
                 scales: {
+                    yAxes: [{
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'dBuV/m'
+                        },
+                    }],
                     xAxes: [{
                         type: 'time',
                         ticks: {
@@ -280,10 +304,10 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
         median = this.getMedian(this.chart_data);
         range = max-min;
 
-        $('#results .min').html(Math.round(min*100)/100);
-        $('#results .max').html(Math.round(max*100)/100);
-        $('#results .median').html(Math.round(median*100)/100);
-        $('#results .range').html(Math.round(range*100)/100);
+        $('#results .min').html(formatHertz(min));
+        $('#results .max').html(formatHertz(max));
+        $('#results .median').html(formatHertz(median));
+        $('#results .range').html(formatHertz(range));
 
     }
 }
@@ -316,14 +340,23 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
                 tooltips: {
                     intersect: false,
                     enabled: true,
-                    mode: 'nearest'
-
-
+                    mode: 'nearest',
+                    callbacks: {
+                        label: function(tooltipItem, data) {
+                            return tooltipItem.yLabel + ' dBuV/m';
+                        }
+                    }
                 },
                 animation: {
                     duration: 0
                 },
                 scales: {
+                    yAxes: [{
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'dBuV/m'
+                        },
+                    }],
                     xAxes: [{
                         type: 'time',
                         ticks: {
@@ -397,10 +430,10 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
         median = this.getMedian(this.chart_data);
         range = max-min;
 
-        $('#results .min').html(Math.round(min*100)/100);
-        $('#results .max').html(Math.round(max*100)/100);
-        $('#results .median').html(Math.round(median*100)/100);
-        $('#results .range').html(Math.round(range*100)/100);
+        $('#results .min').html(formatHertz(min));
+        $('#results .max').html(formatHertz(max));
+        $('#results .median').html(formatHertz(median));
+        $('#results .range').html(formatHertz(range));
     }
 }
 
@@ -539,7 +572,6 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     callbacks: {
                         title: function(tooltipItems, data) {
                             return formatHertz(tooltipItems[0].xLabel);
-
                         },
                         label: function(tooltipItem, data) {
                             return tooltipItem.yLabel + ' dBuV/m';
@@ -556,7 +588,6 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                             display: true,
                             labelString: 'dBuV/m'
                         },
-
                     }],
                     xAxes: [{
                         type: 'linear',
@@ -666,7 +697,7 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         $('#results .obw').html(formatHertz(this.chart_data.obw_data.band));
 
         $('#results .seek_freq').html(formatHertz(this.chart_data.seek_level.seek_freq));
-        $('#results .seek_level').html(formatHertz(this.chart_data.seek_level.seek_level));
+        $('#results .seek_level').html(this.chart_data.seek_level.seek_level + ' dBuV/m');
     }
 
 }

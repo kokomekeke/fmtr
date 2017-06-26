@@ -27,8 +27,8 @@ class MeasureNarda(Measure):
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 
-        start = int(self.config['start_f'])
-        step = int(self.config['step'])
+        start = float(self.config['start_f'])
+        step = self.config['step']
 
         value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
 

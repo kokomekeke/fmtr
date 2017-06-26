@@ -68,7 +68,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             yield dict(result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
     def average_linear(self, spectrum):
-        print('spec', spectrum)
+        # print('spec', spectrum)
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None:
@@ -101,7 +101,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         obw_sum = 0
         for i, v in enumerate(self.values):
-            obw_value_mw = 10 ** (obw[i] / 10) # TODO 10-el nem jó :) # we ignored the maximum shift, and the result will be the power in mW
+            obw_value_mw = 10 ** (obw[i] / 10)  # we ignored the maximum shift, and the result will be the power in mW
             obw_sum += obw_value_mw  # the result is the sum power on the observed band
 
         border_value_mw = obw_sum * (((100 - self.obw) / 2) / 100)
@@ -217,7 +217,5 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.highest['seek_level'] = seek_level
         self.highest['seek_freq'] = seek_freq
-        print(seek_level)
-        print(seek_freq)
 
         # interpolation end

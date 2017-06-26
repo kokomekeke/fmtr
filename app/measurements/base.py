@@ -78,7 +78,7 @@ class Measure:
             else:
                 # sok adatnál, chunk
                 self.labels_for_chart = [int(self.config['start_f']) + (x * self.config['step'] * self.config['data_chunks_len'])
-                        for x in range(-1, int(ceil(data_len / self.config['data_chunks_len']))+1)]
+                        for x in range(0, int(ceil(data_len / self.config['data_chunks_len'])))]
 
         return self.labels_for_chart
 
