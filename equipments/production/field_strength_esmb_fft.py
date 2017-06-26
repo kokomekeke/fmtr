@@ -103,6 +103,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None:
+                self.sums[i] += v
                 self.values[i] = v
             else:
                 self.sums[i] += v
