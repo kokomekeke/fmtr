@@ -6,6 +6,7 @@ from pyvisa import  constants
 class EquipmentFieldStrengthESMBFFT(Equipment):
     count = 0
     values = []
+    trac = []
     sums = []
     k_fact = 0
     start_freq = 0
@@ -83,6 +84,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def calculate_obw(self):
         obw = [None] * self.no_val
+        self.trac = [None] * self.no_val
         act_freq = self.start_freq
         for i, v in enumerate(self.values):
             level = v
@@ -90,6 +92,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
+            self.trac[i] = level_dbuv + self.k_fact
             # print(i, act_freq, level_dbm)
 
             act_freq = act_freq + self.freq_step
@@ -135,7 +138,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # polinominal interpolation
         # calculate in dBuV
         # calculate the highest level
-        trac_interpolation = self.values
+        trac_interpolation = self.trac
         first_max_level = 0.0
         first_max_freq = 0
         start_freq_max = self.start_freq
@@ -187,7 +190,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         f2 = float(((self.span / self.no_val) * x2) + self.start_freq)
         f3 = float(((self.span / self.no_val) * x3) + self.start_freq)
 
-        seek_resolution = 100
+        seek_resolution = 10
         seek_level = 0
         seek_freq = 0
         for i in range(0, seek_resolution - 1):
@@ -209,7 +212,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 seek_freq = fx
 
         self.highest['seek_level'] = seek_level
-        self.highest['seed_freq'] = seek_freq
+        self.highest['seek_freq'] = seek_freq
         print(seek_level)
         print(seek_freq)
 

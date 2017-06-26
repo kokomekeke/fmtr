@@ -505,7 +505,7 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     pointBorderColor: 'transparent',
                     pointBackgroundColor: 'transparent',
                     borderColor: 'rgba(0, 76, 153, 0.9)',
-                    data: [],
+                    data: [70, 80],
                 }, {
                     label: 'OBW',
                     fill: false,
@@ -518,14 +518,37 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     borderColor: 'rgba(228, 122, 15, 0.9)',
                     data: [],
 
+                }, {
+                    label: 'Seek Level',
+                    fill: false,
+                    lineTension: 0,
+                    pointRadius: 10,
+                    pointBorderWidth: 2,
+                    borderWidth: 1,
+                    //pointBorderColor: 'transparent',
+                    //pointBackgroundColor: 'transparent',
+                    borderColor: 'rgba(228, 122, 15, 0.9)',
+                    data: [],
+
                 }]
             },
             options: {
                 tooltips: {
                     intersect: false,
                     enabled: true,
-                    mode: 'nearest'
-
+                    mode: 'nearest',
+                    callbacks: {
+                        title: function(x, y) {
+                            let value = parseFloat(x[0].xLabel);
+                            if (value < 1000) {
+                                return value + ' Hz';
+                            } else if (value < 1000000) {
+                                return (Math.round(value) / 1000) + ' kHz';
+                            } else {
+                                return (Math.round(value / 1000) / 1000) + ' MHz';
+                            }
+                        }
+                    }
 
                 },
                 animation: {
@@ -575,8 +598,16 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
             t.chart_data = d.data;
             t.chart.data.datasets[0].data = d.data;
 
+            if (typeof d.seek_level !== 'undefined') {
+                t.chart.data.datasets[2].data = [
+                    {
+                        x: d.seek_level.seek_freq,
+                        y: d.seek_level.seek_level
+                    }
+                ]
+            }
+
             if (typeof d.obw_data !== 'undefined') {
-                console.log(d.obw_data);
                 t.chart.data.datasets[1].data = [
                     {
                         x: parseFloat(d.obw_data.start_freq),
