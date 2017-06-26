@@ -49,30 +49,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.instance.timeout = 20000000
 
-        self.write_instance('UNITVAL 10')
-        self.write_instance('STOP/C')
-        self.write_instance('MSPECTRM')
-        self.write_instance('LINFRES')
-
+        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES')
         self.write_instance('STRFHZ ' + str(self.start_freq))
         self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
         self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
-
-        # NINCS AVG, nekünk kell átlagolni
-        # self.write_instance('AVGNO ' + str(avg_time))
-        # self.write_instance(avg_mode)
-
-        # avg process setting
-        # self.write_instance('AVGNORML')
-
-        # def handle_event(session, event_type, context, user_handle):
-            # print(session, event_type, context, user_handle)
-
-        # self.instance.install_handler(constants.VI_EVENT_SERVICE_REQ, handle_event)
-
-        # self.instance.enable_event(constants.VI_EVENT_SERVICE_REQ, constants.VI_HNDLR)
 
         self.write_instance('START')  # it will start the averaging method
 
@@ -90,16 +72,20 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         start = datetime.datetime.now().timestamp()
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
 
+            print(self.query_instance('REQDTN'))
             self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
 
+            _start = datetime.datetime.now()
             trac = self.query_instance('REQDT')
+            print(datetime.datetime.now() - _start)
             trac = trac.split(' ')
             # print('trac', trac)
 
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
             spectrum = spectrum.split(",")
-            # print('s2', spectrum)
+            print('s2', spectrum)
+            print('len spectrum', len(spectrum))
 
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
@@ -112,10 +98,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_highest_level()
 
             yield dict(result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
-
-            # inst.wait_on_event(constants.VI_EVENT_SERVICE_REQ, 1000)
-            # if inst.stb & 0x40:
-            # inst.wait_for_srq()
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
@@ -136,9 +118,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         obw = [None] * self.no_val
         self.trac = [None] * self.no_val
         act_freq = self.start_freq
+        print(self.no_val)
+        print(len(self.values))
         for i, v in enumerate(self.values):
             level = v
-            level_dbuv = level + 107
+            level_dbuv = level + 120
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
@@ -213,34 +197,42 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             x1 = i_max
             x2 = i_max_second
             x3 = (i_max_second + 1)
+            x4 = (i_max_second + 2)
 
             # level values
             y0 = float(trac_interpolation[i_max - 1])
             y1 = float(trac_interpolation[i_max])
             y2 = float(trac_interpolation[i_max_second])
             y3 = float(trac_interpolation[i_max_second + 1])
+            y4 = float(trac_interpolation[i_max + 1])
             seek_start_freq = first_max_freq
         else:
             x0 = (i_max_second - 1)
             x1 = i_max_second
             x2 = i_max
             x3 = (i_max + 1)
+            x4 = (i_max + 2)
 
             # level values
             y0 = float(trac_interpolation[i_max_second - 1])
             y1 = float(trac_interpolation[i_max_second])
             y2 = float(trac_interpolation[i_max])
             y3 = float(trac_interpolation[i_max + 1])
+            y4 = float(trac_interpolation[i_max + 2])
             seek_start_freq = second_max_freq
 
         f0 = float(((self.span / self.no_val) * x0) + self.start_freq)
         f1 = float(((self.span / self.no_val) * x1) + self.start_freq)
         f2 = float(((self.span / self.no_val) * x2) + self.start_freq)
         f3 = float(((self.span / self.no_val) * x3) + self.start_freq)
+        f4 = float(((self.span / self.no_val) * x4) + self.start_freq)
 
         seek_resolution = 100
         seek_level = 0
         seek_freq = 0
+
+        print(x0, x1, x2, x3, x4, y0, y1, y2, y3, y4, f0, f1, f2, f3, f4)
+
         for i in range(0, seek_resolution - 1):
             fx = seek_start_freq + (i * (freq_step_max / seek_resolution))
 
@@ -249,11 +241,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # Lagrange coefficients valid for a frequency point
             # between the two highest point we need to solve the equation more than one point
 
-            L0x = ((fx - f1) * (fx - f2) * (fx - f3)) / ((f0 - f1) * (f0 - f2) * (f0 - f3))
-            L1x = ((fx - f0) * (fx - f2) * (fx - f3)) / ((f1 - f0) * (f1 - f2) * (f1 - f3))
-            L2x = ((fx - f0) * (fx - f1) * (fx - f3)) / ((f2 - f0) * (f2 - f1) * (f2 - f3))
-            L3x = ((fx - f0) * (fx - f1) * (fx - f2)) / ((f3 - f0) * (f3 - f1) * (f3 - f2))
-            y = (y0 * L0x) + (y1 * L1x) + (y2 * L2x) + (y3 * L3x)
+            L0x = ((fx - f1) * (fx - f2) * (fx - f3) * (fx - f4)) / ((f0 - f1) * (f0 - f2) * (f0 - f3) * (f0 - f4))
+            L1x = ((fx - f0) * (fx - f2) * (fx - f3) * (fx - f4)) / ((f1 - f0) * (f1 - f2) * (f1 - f3) * (f1 - f4))
+            L2x = ((fx - f0) * (fx - f1) * (fx - f3) * (fx - f4)) / ((f2 - f0) * (f2 - f1) * (f2 - f3) * (f2 - f4))
+            L3x = ((fx - f0) * (fx - f1) * (fx - f2) * (fx - f4)) / ((f3 - f0) * (f3 - f1) * (f3 - f2) * (f3 - f4))
+            L4x = ((fx - f0) * (fx - f1) * (fx - f2) * (fx - f3)) / ((f4 - f0) * (f4 - f1) * (f4 - f2) * (f4 - f3))
+            y = (y0 * L0x) + (y1 * L1x) + (y2 * L2x) + (y3 * L3x) + (y4 * L4x)
 
             if y >= seek_level:
                 seek_level = y
