@@ -64,7 +64,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             max=result_max,
-            min=result_max-120
+            min=0
         ))
 
         equipment = self.get_equipment()  # type: Equipment

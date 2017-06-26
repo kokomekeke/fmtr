@@ -117,7 +117,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             i += 1
 
         self.obw_data['left_freq'] = left_freq
-        print('left freq', left_freq)
 
         # right frequency calculation
         right_pow = 0.0
@@ -131,10 +130,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             i -= 1
 
         self.obw_data['right_freq'] = right_freq
-        print('right_freq', right_freq)
-
-        obw_band = right_freq - left_freq
-        print('obw band', obw_band)
+        self.obw_data['band'] = right_freq - left_freq
 
     def calculate_highest_level(self):
         # polinominal interpolation

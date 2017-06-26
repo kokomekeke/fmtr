@@ -17,3 +17,14 @@ $(function() {
     });
 
 });
+
+function formatHertz(hertz) {
+    value = parseFloat(hertz);
+    if (value < 1000) {
+        return (Math.round(value * 1000) / 1000) + ' Hz';
+    } else if (value < 1000000) {
+        return (Math.round(value) / 1000) + ' kHz';
+    } else {
+        return (Math.round(value / 1000) / 1000) + ' MHz';
+    }
+}

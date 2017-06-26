@@ -126,13 +126,7 @@ class MeasureHandler {
                             autoSkip: true,
                             maxTicksLimit: 20,
                             callback: function(value, index, values) {
-                                if (value < 1000) {
-                                    return value + ' Hz';
-                                } else if (value < 1000000) {
-                                    return Math.round(parseFloat(value) / 1000) + ' kHz';
-                                } else {
-                                    return (Math.round(parseFloat(value) / 10000) / 100) + ' MHz';
-                                }
+                                formatHertz(value);
                             }
                         }
                     }]
@@ -507,9 +501,10 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     borderColor: 'rgba(0, 76, 153, 0.9)',
                     data: [70, 80],
                 }, {
-                    type: 'bar',
+                    type: 'line',
                     label: 'OBW',
-                    fill: false,
+                    fill: true,
+                    backgroundColor: 'rgba(228, 122, 15, 0.2)',
                     lineTension: 0,
                     pointRadius: 0,
                     pointBorderWidth: 0,
@@ -543,14 +538,8 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     mode: 'nearest',
                     callbacks: {
                         title: function(tooltipItems, data) {
-                            let value = parseFloat(tooltipItems[0].xLabel);
-                            if (value < 1000) {
-                                return value + ' Hz';
-                            } else if (value < 1000000) {
-                                return (Math.round(value) / 1000) + ' kHz';
-                            } else {
-                                return (Math.round(value / 1000) / 1000) + ' MHz';
-                            }
+                            return formatHertz(tooltipItems[0].xLabel);
+
                         },
                         label: function(tooltipItem, data) {
                             return tooltipItem.yLabel + ' dBuV/m';
@@ -575,13 +564,7 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                             autoSkip: true,
                             maxTicksLimit: 20,
                             callback: function(value, index, values) {
-                                if (value < 1000) {
-                                    return value + ' Hz';
-                                } else if (value < 1000000) {
-                                    return (Math.round(parseFloat(value) / 10) / 100) + ' kHz';
-                                } else {
-                                    return (Math.round(parseFloat(value) / 10000) / 100) + ' MHz';
-                                }
+                                return formatHertz(value);
                             }
                         }
                     }]
@@ -609,7 +592,7 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
             if (typeof d.labels !== 'undefined') {
                 t.setLabels(d.labels);
             }
-            t.chart_data = d.data;
+            t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
 
             if (typeof d.seek_level !== 'undefined') {
@@ -660,8 +643,8 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
     showResults() {
         let min, max, median, range;
 
-        for (let x in this.chart_data) {
-            let v = parseFloat(this.chart_data[x].y);
+        for (let x in this.chart_data.data) {
+            let v = parseFloat(this.chart_data.data[x].y);
             if (typeof min === 'undefined' || min > v) {
                 min = v;
             }
@@ -670,14 +653,20 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
             }
         }
 
-        median = this.getMedian(this.chart_data);
+        median = this.getMedian(this.chart_data.data);
         range = max-min;
 
-        $('#results .min').html(Math.round(min*100)/100);
-        $('#results .max').html(Math.round(max*100)/100);
-        $('#results .median').html(Math.round(median*100)/100);
-        $('#results .range').html(Math.round(range*100)/100);
+        $('#results .min').html((Math.round(min*100)/100) + ' dBuV/m');
+        $('#results .max').html((Math.round(max*100)/100) + ' dBuV/m');
+        $('#results .median').html((Math.round(median*100)/100) + ' dBuV/m');
+        $('#results .range').html((Math.round(range*100)/100) + ' dBuV/m');
 
+        $('#results .obw_left').html(formatHertz(this.chart_data.obw_data.left_freq));
+        $('#results .obw_right').html(formatHertz(this.chart_data.obw_data.right_freq));
+        $('#results .obw').html(formatHertz(this.chart_data.obw_data.band));
+
+        $('#results .seek_freq').html(formatHertz(this.chart_data.seek_level.seek_freq));
+        $('#results .seek_level').html(formatHertz(this.chart_data.seek_level.seek_level));
     }
 
 }
