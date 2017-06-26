@@ -240,14 +240,19 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
         });
     }
 
-    calibrateChart() {
+    calibrateChart(data) {
         let now = new Date();
         let start = new Date(now.getTime() - 2000);
         let end = new Date(start.getTime() + parseInt($('#interval').val())*1000 + 1000);
         this.chart.options.scales.xAxes[0].time.min = start;
         this.chart.options.scales.xAxes[0].time.max = end;
+        if (typeof data.min !== 'undefined') {
+            this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        }
+        if (typeof data.max !== 'undefined') {
+            this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        }
         this.chart.update();
-
     }
 
     initStream() {
