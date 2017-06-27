@@ -79,8 +79,6 @@ def schedule():
 
     chart_form = NardaForm(prefix='chart_data_')
 
-    print(sched_form.data)
-
     scheduler = Scheduler()
     scheduler.set_measure(measure)
     scheduler.set_measure_time(chart_form.data['interval'] + 5)

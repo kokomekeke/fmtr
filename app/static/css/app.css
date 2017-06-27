@@ -89,3 +89,7 @@ form .loader.hidden {
 dl {
   margin-bottom: 0;
 }
+
+table tr td:last-child.text-right{
+  white-space: nowrap;
+}

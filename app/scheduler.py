@@ -169,9 +169,6 @@ class Scheduler:
 
                     if (current_job_start <= run_start <= current_job_end) \
                             or (current_job_start <= run_end <= current_job_end):
-                        print('current_job_start', current_job_start)
-                        print('current_job_end', current_job_end)
-                        print('run_start', run_start)
 
                         self.errors['sched_date_run_date'][schedule.id] = \
                             '<b>Schedule overlap detected.</b> Another measure will be running from ' \
@@ -191,7 +188,6 @@ class Scheduler:
             self.errors['sched_date_run_date'] = list(self.errors['sched_date_run_date'].values())
 
     def validate(self):
-        print(self.schedule_data.data['type'])
         self.validate_schedule_period_in_measure_time()
         if self.schedule_data.data['type'] == 'date':
             self.validate_exact_date_overlap()
