@@ -5,6 +5,7 @@ from app.forms.narda import NardaForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.narda import MeasureNarda
 from app.scheduler import Scheduler
+import datetime
 
 blueprint = Blueprint(
     'measurements.narda',
@@ -47,13 +48,26 @@ def start_stream():
 
     measure = app.kernel().service('narda')  # type: MeasureNarda
 
-    try:
-        measure.config_equipment(config=form.data)
-        measure.do_measure()
-    except MeasureException as e:
-        return jsonify({"errors": {'global': e.args[0]}})
+    scheduler = Scheduler()
+    scheduler.set_measure(measure)
+    scheduler.set_measure_time(form.data['interval'] + 5)
+    scheduler.set_measure_data(form)
+    scheduler.set_immediate_run_type()
+    sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
+    scheduler.set_schedule_data(sched_form)
 
-    return ''
+    if not scheduler.validate():
+        return jsonify({"errors": scheduler.errors})
+
+    scheduler.schedule()
+
+    # try:
+    #     measure.config_equipment(config=form.data)
+    #     measure.do_measure()
+    # except MeasureException as e:
+    #     return jsonify({"errors": {'global': e.args[0]}})
+
+    return jsonify({})
 
 
 @blueprint.route("/measurements/narda/schedule", methods=['POST'])
@@ -64,6 +78,8 @@ def schedule():
         return jsonify({"errors": sched_form.errors})
 
     chart_form = NardaForm(prefix='chart_data_')
+
+    print(sched_form.data)
 
     scheduler = Scheduler()
     scheduler.set_measure(measure)

@@ -110,6 +110,7 @@ class Schedule(db.Model):
     end_date = db.Column(db.DateTime(timezone=False))
     measure_time = db.Column(db.Integer)
     type = db.Column(db.String(30))
+    run_type = db.Column(db.String(30))
     status = db.Column(Boolean(), default=False)
     measure_metadata = db.Column(db.TEXT(convert_unicode=True))
     trigger_metadata = db.Column(db.TEXT(convert_unicode=True))
@@ -119,6 +120,18 @@ class Schedule(db.Model):
         ('date', 'Exact date'), ('interval', 'Periodical'),
         # ('cron', 'Advanced')
     ]
+    RUN_TYPE_IMMEDIATE = 'immediate'
+    RUN_TYPE_SCHEDULED = 'scheduled'
+    RUN_TYPES = [
+        (RUN_TYPE_IMMEDIATE, 'Immediate'), (RUN_TYPE_SCHEDULED, 'Scheduled'),
+    ]
+
+    def get_run_type(self):
+        l = [(x, y) for x, y in self.RUN_TYPES if x == self.run_type]
+        if l[0]:
+            return l[0][1]
+
+        return None
 
     def get_type(self):
         l = [(x, y) for x, y in self.TYPES if x == self.type]

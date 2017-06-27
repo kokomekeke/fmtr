@@ -18,11 +18,15 @@ class Scheduler:
     schedule_data = None
     scheduler = None
     errors = None
+    run_type = Schedule.RUN_TYPE_SCHEDULED
 
     def __init__(self) -> None:
         super().__init__()
         self.scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
         self.errors = {}
+
+    def set_immediate_run_type(self):
+        self.run_type = Schedule.RUN_TYPE_IMMEDIATE
 
     def set_measure(self, measure):
         self.measure = measure
@@ -45,6 +49,7 @@ class Scheduler:
 
         schedule_db.equipment_id = self.measure.equipment_db.id
         schedule_db.measure_time = self.measure_time
+        schedule_db.run_type = self.run_type
         schedule_db.created_at = datetime.datetime.now()
         schedule_db.status = True
         schedule_db.measure_metadata = jsonpickle.encode(self.measure_data.data)
@@ -186,6 +191,7 @@ class Scheduler:
             self.errors['sched_date_run_date'] = list(self.errors['sched_date_run_date'].values())
 
     def validate(self):
+        print(self.schedule_data.data['type'])
         self.validate_schedule_period_in_measure_time()
         if self.schedule_data.data['type'] == 'date':
             self.validate_exact_date_overlap()

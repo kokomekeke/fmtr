@@ -18,6 +18,7 @@
         <th>End Date</th>
         <th>Next Run Time</th>
         <th>Type</th>
+        <th>Run Type</th>
         <th>Status</th>
         <th>Created At</th>
         <th class="text-right">Actions</th>
@@ -36,6 +37,9 @@
                     <br>
                     <small>{{ schedule.get_type_meta() }}</small>
                 {% endif %}
+            </td>
+            <td>
+                {{ schedule.get_run_type() }}
             </td>
             <td>{{ 'Enabled' if schedule.status else 'Disabled' }}</td>
             <td>{% print(schedule.created_at.strftime('%Y-%m-%d %H:%M:%S')) %}</td>
