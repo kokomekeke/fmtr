@@ -60,13 +60,14 @@ class Scheduler:
         db.session.commit()
         db.session.refresh(schedule_db)
 
-        trigger = self.get_trigger(schedule_db.start_date, schedule_db.end_date)
-
-        job = self.scheduler.add_job(self.run_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
-                                     args=[schedule_db.id, self.measure.name, self.measure_data.data])
-
-        schedule_db.job_id = job.id
-        db.session.commit()
+        if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
+            trigger = self.get_trigger(schedule_db.start_date, schedule_db.end_date)
+            job = self.scheduler.add_job(self.run_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
+                                         args=[schedule_db.id, self.measure.name, self.measure_data.data])
+            schedule_db.job_id = job.id
+            db.session.commit()
+        else:
+            self.run_job(schedule_db.id, self.measure.name, self.measure_data.data)
 
     def get_trigger(self, start_date, end_date=None):
         trigger = None
