@@ -1,0 +1,9 @@
+# Install
+
+1. pip install virtualenv .env
+2. source .env/bin/activate
+3. pip install -r requirements.txt
+4. mkdir db
+5. python manage.py dbseed --env=development
+6. /fmeter/app/static$ npm install
+7. python manage.py runserver --env=development --workstation=tarnok

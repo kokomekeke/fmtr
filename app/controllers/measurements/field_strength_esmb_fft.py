@@ -5,6 +5,7 @@ from app.forms.field_strength_esmb_fft import FieldStrengthESMBFFTForm
 from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
 from app.forms.scheduler_form import SchedulerForm
 from app.scheduler import Scheduler
+import datetime
 
 
 blueprint = Blueprint(
@@ -48,12 +49,25 @@ def start_stream():
 
     measure = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
 
-    try:
-        # print(form.data)
-        measure.config_equipment(config=form.data)
-        measure.do_measure()
-    except MeasureException as e:
-        return jsonify({"errors": {'global': e.args[0]}})
+    scheduler = Scheduler()
+    scheduler.set_measure(measure)
+    scheduler.set_measure_time(int(form.data['avg_time_f']) + 5)
+    scheduler.set_measure_data(form)
+    scheduler.set_immediate_run_type()
+    sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
+    scheduler.set_schedule_data(sched_form)
+
+    if not scheduler.validate():
+        return jsonify({"errors": scheduler.errors})
+
+    scheduler.schedule()
+
+    # try:
+    #     # print(form.data)
+    #     measure.config_equipment(config=form.data)
+    #     measure.do_measure()
+    # except MeasureException as e:
+    #     return jsonify({"errors": {'global': e.args[0]}})
 
     return jsonify({})
 
@@ -69,7 +83,7 @@ def schedule():
 
     scheduler = Scheduler()
     scheduler.set_measure(measure)
-    scheduler.set_measure_time(5)  # TODO mérés időtartamának számítása / becslése
+    scheduler.set_measure_time(int(chart_form['avg_time_f'])+5)  # TODO mérés időtartamának számítása / becslése
     scheduler.set_measure_data(chart_form)
     scheduler.set_schedule_data(sched_form)
 
