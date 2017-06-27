@@ -47,7 +47,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
-        self.instance.timeout = 20000000
+        self.instance.timeout = 5000 #tmo in ms
 
         self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES')
         self.write_instance('STRFHZ ' + str(self.start_freq))
@@ -68,6 +68,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
+
 
         start = datetime.datetime.now().timestamp()
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
