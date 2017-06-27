@@ -37,10 +37,12 @@ class MeasureHandler {
         this.status = status;
         if (status) {
             this.form.find('.loader').removeClass('hidden');
-            this.form.find('input, select, textarea, button').attr('disabled', true);
+            // this.form.find('input, select, textarea, button').attr('disabled', true);
+            this.form.find('button[type="submit"]').attr('disabled', true);
         } else {
             this.form.find('.loader').addClass('hidden');
-            this.form.find('input, select, textarea, button').attr('disabled', false);
+            // this.form.find('input, select, textarea, button').attr('disabled', false);
+            this.form.find('button[type="submit"]').attr('disabled', false);
         }
     }
 
@@ -48,7 +50,11 @@ class MeasureHandler {
         let errs = [];
         for (let field in errors) {
             $('#' + field).closest('.form-group').addClass('has-error');
-            errs.push(errors[field]);
+            if (typeof errors[field] == 'object') {
+                errs.push(errors[field].join('<br>'));
+            } else {
+                errs.push(errors[field]);
+            }
         }
         $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
     }
@@ -381,7 +387,6 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
         this.chart.options.scales.xAxes[0].time.min = start;
         this.chart.options.scales.xAxes[0].time.max = end;
         this.chart.update();
-
     }
 
     initStream() {
@@ -456,69 +461,6 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         this.initChart();
         this.initForm();
         this.initStream();
-    }
-
-    setLabels(labels) {
-        this.chart.data.labels = labels;
-        this.chart.update();
-    }
-
-    calibrateChart(data) {
-        if (typeof data.labels !== 'undefined') {
-            this.setLabels(data.labels);
-        }
-        if (typeof data.min !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.min = data.min;
-            this.chart.update();
-        }
-        if (typeof data.max !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.max = data.max;
-            this.chart.update();
-        }
-        return;
-    }
-
-    setStatus(status) {
-        this.status = status;
-        if (status) {
-            this.form.find('.loader').removeClass('hidden');
-            this.form.find('input, select, textarea, button').attr('disabled', true);
-        } else {
-            this.form.find('.loader').addClass('hidden');
-            this.form.find('input, select, textarea, button').attr('disabled', false);
-        }
-    }
-
-    handleErrors(errors) {
-        let errs = [];
-        for (let field in errors) {
-            $('#' + field).closest('.form-group').addClass('has-error');
-            errs.push(errors[field]);
-        }
-        $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
-    }
-
-    initForm() {
-        let t = this;
-        t.form.submit(function () {
-            if (t.status) {
-                return false;
-            }
-            t.form.find('.has-error').removeClass('has-error');
-            $('#alerts').html('');
-            let data = t.form.serialize();
-
-            t.setStatus(true);
-
-            $.post(t.form.attr('action'), data, function (response) {
-                if (response && typeof response.errors !== "undefined") {
-                    t.setStatus(false);
-                    t.handleErrors(response.errors);
-                }
-
-            }, 'json');
-            return false;
-        });
     }
 
     initChart() {
