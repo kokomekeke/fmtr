@@ -1,4 +1,3 @@
-from app.models import Schedule, db
 import datetime
 from datetime import timedelta
 from apscheduler.schedulers.background import BackgroundScheduler
@@ -7,8 +6,9 @@ from apscheduler.triggers.date import DateTrigger
 import jsonpickle
 import app
 from app.exceptions import MeasureException
-from app.models import Schedule, ScheduledJob, db_session
+from app.models import Schedule, ScheduledJob, db_session, db
 import pytz
+from sqlalchemy import or_
 
 
 class Scheduler:
@@ -35,11 +35,16 @@ class Scheduler:
 
     def schedule(self):
         schedule_db = Schedule()
-        schedule_db.start_date = self.schedule_data.start_date.data if self.schedule_data.data[
-                                                                           'type'] == 'interval' else self.schedule_data.run_date.data
-        schedule_db.end_date = self.schedule_data.end_date.data
+
+        if self.schedule_data.data['type'] == 'interval':
+            schedule_db.start_date = self.schedule_data.start_date.data
+            schedule_db.end_date = self.schedule_data.end_date.data
+        else:
+            schedule_db.start_date = self.schedule_data.run_date.data
+            schedule_db.end_date = self.schedule_data.run_date.data + timedelta(seconds=self.measure_time)
+
         schedule_db.equipment_id = self.measure.equipment_db.id
-        schedule_db.measure_time = self.measure_data.interval.data
+        schedule_db.measure_time = self.measure_time
         schedule_db.created_at = datetime.datetime.now()
         schedule_db.status = True
         schedule_db.measure_metadata = jsonpickle.encode(self.measure_data.data)
@@ -50,24 +55,24 @@ class Scheduler:
         db.session.commit()
         db.session.refresh(schedule_db)
 
-        trigger = self.get_trigger(schedule_db)
+        trigger = self.get_trigger(schedule_db.start_date, schedule_db.end_date)
 
         job = self.scheduler.add_job(self.run_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
-                                args=[schedule_db.id, self.measure.name, self.measure_data.data])
+                                     args=[schedule_db.id, self.measure.name, self.measure_data.data])
 
         schedule_db.job_id = job.id
         db.session.commit()
 
-    def get_trigger(self, schedule_db):
+    def get_trigger(self, start_date, end_date=None):
         trigger = None
         if self.schedule_data.data['type'] == 'interval':
-            args = {'start_date': schedule_db.start_date,
-                    'end_date': schedule_db.end_date,
+            args = {'start_date': start_date,
+                    'end_date': end_date,
                     self.schedule_data.data['period_unit']: self.schedule_data.data['period_value']}
             trigger = IntervalTrigger(**args)
 
         elif self.schedule_data.data['type'] == 'date':
-            args = {'run_date': schedule_db.start_date}
+            args = {'run_date': start_date}
             trigger = DateTrigger(**args)
 
         return trigger
@@ -75,7 +80,7 @@ class Scheduler:
     def set_measure_time(self, measure_time):
         self.measure_time = measure_time
 
-    def validate(self):
+    def validate_schedule_period_in_measure_time(self):
         if self.schedule_data.data['type'] == 'interval':
             delta = {
                 self.schedule_data.data['period_unit']: float(self.schedule_data.data['period_value'])
@@ -85,44 +90,107 @@ class Scheduler:
                     'Period can\'t be shorter than measurement runtime. Measure time will be at least ' +
                     str(self.measure_time) + ' seconds.']
 
-
-        equipment_schedules = Schedule.query.filter_by(equipment_id = self.measure.equipment_db.id).all()
-        jobs = []
-        for schedule in equipment_schedules:
-            job = self.scheduler.get_job(schedule.id)
-            if job:
-                jobs.append(job)
-
+    def validate_exact_date_overlap(self):
         # validating exact date schedule
-        if self.schedule_data.data['type'] == 'date':
-            current_job_start = pytz.utc.localize(self.schedule_data.data['run_date'])
-            current_job_end = pytz.utc.localize(self.schedule_data.data['run_date'] + timedelta(seconds=self.measure_time))
+        current_job_start = pytz.utc.localize(self.schedule_data.data['run_date'])
+        current_job_end = current_job_start + timedelta(seconds=self.measure_time)
 
-            equipment_schedules = Schedule.query.outerjoin(Schedule.job)\
-                .filter(ScheduledJob.next_run_time <= current_job_end.timestamp())\
-                .filter(Schedule.equipment_id == self.measure.equipment_db.id)\
-                .all()
+        equipment_schedules = Schedule.query.join(Schedule.job) \
+            .filter((Schedule.end_date >= current_job_start) | (Schedule.end_date == None)) \
+            .filter(Schedule.start_date <= current_job_end) \
+            .filter(Schedule.equipment_id == self.measure.equipment_db.id)
 
-            jobs = []
+        equipment_schedules = equipment_schedules.all()
+
+        self.errors['sched_date_run_date'] = []
+        for schedule in equipment_schedules:
+            job = self.scheduler.get_job(schedule.job_id)
+            runtimes = job._get_run_times(current_job_end)
+
+            for run_start in runtimes:
+                run_start = run_start.replace(tzinfo=pytz.UTC)
+                run_end = run_start + timedelta(seconds=schedule.measure_time)
+
+                if (current_job_start <= run_start <= current_job_end) \
+                        or (current_job_start <= run_end <= current_job_end):
+                    self.errors['sched_date_run_date'].append('<b>Schedule overlap detected.</b> '
+                                                              'Another measure will be running from ' +
+                                                              run_start.strftime('%Y-%m-%d %H:%M:%S') +
+                                                              ' till ' + run_end.strftime('%Y-%m-%d %H:%M:%S') +
+                                                              ' and current scheduled job should be running from ' +
+                                                              current_job_start.strftime('%Y-%m-%d %H:%M:%S') +
+                                                              ' till ' + current_job_end.strftime('%Y-%m-%d %H:%M:%S'))
+
+        if len(self.errors['sched_date_run_date']) <= 0:
+            del self.errors['sched_date_run_date']
+
+    def _get_periodical_run_times(self, start_date, end_date, trigger):
+        run_times = []
+        next_run_time = start_date
+        while next_run_time and next_run_time <= end_date:
+            run_times.append(next_run_time)
+            next_run_time = trigger.get_next_fire_time(next_run_time, end_date)
+
+        return run_times
+
+    def validate_periodical_overlap(self):
+        # validating periodical schedule
+        _start_date = self.schedule_data.start_date.data.replace(tzinfo=pytz.UTC)
+        _end_date = self.schedule_data.end_date.data.replace(tzinfo=pytz.UTC)
+        trigger = self.get_trigger(_start_date, _end_date)
+        runtimes = self._get_periodical_run_times(_start_date, _end_date, trigger)
+
+        self.errors['sched_date_run_date'] = {}
+        for rt in runtimes:
+            current_job_start = rt.replace(tzinfo=pytz.UTC)
+            current_job_end = current_job_start + timedelta(seconds=self.measure_time)
+
+            equipment_schedules = Schedule.query.join(Schedule.job) \
+                .filter((Schedule.end_date >= current_job_start) | (Schedule.end_date == None)) \
+                .filter(Schedule.start_date <= current_job_end) \
+                .filter(Schedule.equipment_id == self.measure.equipment_db.id)
+
+            equipment_schedules = equipment_schedules.all()
+
             for schedule in equipment_schedules:
+                if schedule.id in self.errors['sched_date_run_date']:
+                    break
                 job = self.scheduler.get_job(schedule.job_id)
-                if job:
-                    jobs.append(job)
-
-
-            for job in jobs:
                 runtimes = job._get_run_times(current_job_end)
 
-                for runtime in runtimes:
-                    runtime = runtime.replace(tzinfo=pytz.UTC)
-                    run_end = runtime + timedelta(seconds = job.args[1]['interval'])
+                for run_start in runtimes:
+                    run_start = run_start.replace(tzinfo=pytz.UTC)
+                    run_end = run_start + timedelta(seconds=schedule.measure_time)
 
-                    if (runtime >= current_job_start and runtime <= current_job_end) or (run_end >= current_job_start and run_end <= current_job_end):
-                        self.errors['sched_date_run_date'] = ['Another measure will be running in that time.']
-                    break
+                    if (current_job_start <= run_start <= current_job_end) \
+                            or (current_job_start <= run_end <= current_job_end):
+                        print('current_job_start', current_job_start)
+                        print('current_job_end', current_job_end)
+                        print('run_start', run_start)
 
-                if self.errors.__len__() > 0:
-                    break
+                        self.errors['sched_date_run_date'][schedule.id] = \
+                            '<b>Schedule overlap detected.</b> Another measure will be running from ' \
+                            + run_start.strftime('%Y-%m-%d %H:%M:%S') + ' till ' \
+                            + run_end.strftime('%Y-%m-%d %H:%M:%S') \
+                            + ' and current scheduled job should be running from ' \
+                            + current_job_start.strftime('%Y-%m-%d %H:%M:%S') + ' till ' \
+                            + current_job_end.strftime('%Y-%m-%d %H:%M:%S')
+                        break
+                else:
+                    continue
+                break
+
+        if len(self.errors['sched_date_run_date']) <= 0:
+            del self.errors['sched_date_run_date']
+        else:
+            self.errors['sched_date_run_date'] = list(self.errors['sched_date_run_date'].values())
+
+    def validate(self):
+        self.validate_schedule_period_in_measure_time()
+        if self.schedule_data.data['type'] == 'date':
+            self.validate_exact_date_overlap()
+        if self.schedule_data.data['type'] == 'interval':
+            self.validate_periodical_overlap()
 
         return self.errors.__len__() <= 0
 

@@ -23,7 +23,11 @@ class ScheduleHandler {
         let errs = [];
         for (let field in errors) {
             $('#' + field).closest('.form-group').addClass('has-error');
-            errs.push(errors[field]);
+            if (typeof errors[field] == 'object') {
+                errs.push(errors[field].join('<br>'));
+            } else {
+                errs.push(errors[field]);
+            }
         }
         $('#schedule-alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
     }
