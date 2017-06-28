@@ -1,5 +1,6 @@
 from equipments.equipment_base import *
 from pyvisa import  constants
+import time
 
 
 @kernel.service_decorator('field_strength_esmb_fft_eq')
@@ -70,11 +71,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
-
         start = datetime.datetime.now().timestamp()
+        first_run = True
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
+            if first_run:
+                self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+                fft_delay = self.no_val / self.span
+                print('fft_delay', fft_delay)
+                time.sleep(fft_delay)
 
-            self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+            first_run = False
 
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT')
