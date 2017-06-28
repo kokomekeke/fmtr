@@ -1,5 +1,9 @@
 {% extends "layout.html" %}
 
+{% block head_scripts %}
+    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb_fft.js') }}"></script>
+{% endblock %}
+
 {% block title %} Field strength measurement ESMB+FFT {% endblock %}
 
 {% block body %}

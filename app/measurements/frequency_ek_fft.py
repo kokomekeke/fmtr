@@ -62,10 +62,6 @@ class MeasureFrequencyEKFFT(Measure):
         return [str(x) for x in range(1, 1000)]
 
     def run(self):
-        if self.is_working:
-            raise MeasureException('Equipment is busy.')
-        self.is_working = True
-
         # TODO hogyan számoljuk ki a várható min maxot
         # result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         socket = app.kernel().socketio
