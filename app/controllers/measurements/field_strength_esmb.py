@@ -5,6 +5,7 @@ from app.forms.field_strength_esmb import FieldStrengthESMBForm
 from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
 from app.forms.scheduler_form import SchedulerForm
 from app.scheduler import Scheduler
+import datetime
 
 
 blueprint = Blueprint(
@@ -48,9 +49,19 @@ def start_stream():
 
     measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
 
+    scheduler = Scheduler()
+    scheduler.set_measure(measure)
+    scheduler.set_measure_time(form.data['interval'] + 5)
+    scheduler.set_measure_data(form)
+    scheduler.set_immediate_run_type()
+    sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
+    scheduler.set_schedule_data(sched_form)
+
+    if not scheduler.validate():
+        return jsonify({"errors": scheduler.errors})
+
     try:
-        measure.config_equipment(config=form.data)
-        measure.do_measure()
+        scheduler.schedule()
     except MeasureException as e:
         return jsonify({"errors": {'global': e.args[0]}})
 

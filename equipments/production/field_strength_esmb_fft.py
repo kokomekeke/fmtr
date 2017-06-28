@@ -1,5 +1,6 @@
 from equipments.equipment_base import *
 from pyvisa import  constants
+import time
 
 
 @kernel.service_decorator('field_strength_esmb_fft_eq')
@@ -47,7 +48,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
-        self.instance.timeout = 20000000
+        # self.instance.timeout = 5000 #tmo in ms
+        self.instance.timeout = 20000000  # tmo in ms
 
         self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES')
         self.write_instance('STRFHZ ' + str(self.start_freq))
@@ -70,22 +72,26 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                             read_termination='\n')
 
         start = datetime.datetime.now().timestamp()
+        first_run = True
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
+            if first_run:
+                self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+                fft_delay = self.no_val / self.span
+                print('fft_delay', fft_delay)
+                time.sleep(fft_delay)
 
-            print(self.query_instance('REQDTN'))
-            self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+            first_run = False
 
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT')
-            print(datetime.datetime.now() - _start)
             trac = trac.split(' ')
             # print('trac', trac)
 
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
             spectrum = spectrum.split(",")
-            print('s2', spectrum)
-            print('len spectrum', len(spectrum))
+            # print('s2', spectrum)
+            # print('len spectrum', len(spectrum))
 
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
@@ -119,8 +125,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         obw = [None] * self.no_val
         self.trac = [None] * self.no_val
         act_freq = self.start_freq
-        print(self.no_val)
-        print(len(self.values))
+        # print(self.no_val)
+        # print(len(self.values))
         for i, v in enumerate(self.values):
             level = v
             level_dbuv = level + 120
@@ -228,7 +234,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         seek_level = 0
         seek_freq = 0
 
-        print(x0, x1, x2, x3, x4, y0, y1, y2, y3, y4, f0, f1, f2, f3, f4)
+        # print(x0, x1, x2, x3, x4, y0, y1, y2, y3, y4, f0, f1, f2, f3, f4)
 
         for i in range(0, seek_resolution - 1):
             fx = seek_start_freq + (i * (freq_step_max / seek_resolution))
@@ -251,7 +257,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.highest['seek_level'] = seek_level
         self.highest['seek_freq'] = seek_freq
-        print(seek_level)
-        print(seek_freq)
+        # print(seek_level)
+        # print(seek_freq)
 
         # interpolation end
