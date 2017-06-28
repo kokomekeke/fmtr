@@ -11,4 +11,4 @@
 ## For windows only
 https://github.com/cztomczak/cefpython/issues/359
 
-taskkill /F /pid <*process id*>
+* taskkill /F /pid <i>process_id</i>
