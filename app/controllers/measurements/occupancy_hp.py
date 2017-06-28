@@ -60,14 +60,10 @@ def start_stream():
     if not scheduler.validate():
         return jsonify({"errors": scheduler.errors})
 
-    scheduler.schedule()
-
-    # try:
-    #     # print(form.data)
-    #     measure.config_equipment(config=form.data)
-    #     measure.do_measure()
-    # except MeasureException as e:
-    #     return jsonify({"errors": {'global': e.args[0]}})
+    try:
+        scheduler.schedule()
+    except MeasureException as e:
+        return jsonify({"errors": {'global': e.args[0]}})
 
     return jsonify({})
 
