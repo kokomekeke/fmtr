@@ -3,6 +3,7 @@ import sys
 import os
 from cefpython3 import cefpython as cef
 from urllib import request, error
+import subprocess
 
 WEB_URL = "http://127.0.0.1:5000"
 
@@ -16,7 +17,13 @@ def main():
         running = False
 
     if not running:
-        os.system('python manage.py runserver --env=development --workstation=tarnok &')
+        subprocess.Popen([
+            ".env\\Scripts\\pythonw.exe",
+            "manage.py",
+            "runserver",
+            "--env=development",
+            "--workstation=tarnok"
+        ])
         time.sleep(2)
 
     window_info = cef.WindowInfo()

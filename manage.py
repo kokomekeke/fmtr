@@ -1,5 +1,6 @@
 from flask_script import Manager
 import app
+import os
 
 manager = Manager(app.flask_app)
 
@@ -8,4 +9,6 @@ manager.add_command("shell", app.shell)
 manager.add_command("dbseed", app.dbseed)
 
 if __name__ == "__main__":
+    with open("process.id", "w", encoding="utf-8") as id_container:
+        id_container.write(str(os.getpid()) + "\n")
     manager.run()

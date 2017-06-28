@@ -7,3 +7,8 @@
 5. python manage.py dbseed --env=development
 6. /fmeter/app/static$ npm install
 7. python manage.py runserver --env=development --workstation=tarnok
+
+## For windows only
+https://github.com/cztomczak/cefpython/issues/359
+
+taskkill /F /pid <*process id*>
