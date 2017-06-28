@@ -161,6 +161,7 @@
 {% block scripts %}
     <script type="text/javascript">
         let chart = new FieldStrengthHPMeasureHandler('field_strength_hp', 'chart', '#form', socket);
+        chart.init();
 
         {% if measure.get_is_working() %}
             chart.setStatus(true);

@@ -6,6 +6,7 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
 
     initChart() {
         let ctx = document.getElementById(this.element).getContext('2d');
+        console.log(this.dataset_label);
         this.chart = new Chart(ctx, {
             type: 'line',
             data: {
@@ -55,7 +56,7 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
         });
     }
 
-    calibrateChart() {
+    calibrateChart(data) {
         let now = new Date();
 
         // TODO szerver oldalról kellene az x tengelyre az időpontok

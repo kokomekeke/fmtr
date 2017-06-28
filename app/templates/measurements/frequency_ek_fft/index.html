@@ -148,6 +148,7 @@
 {% block scripts %}
     <script type="text/javascript">
         let chart = new FieldStrengthESMBFFTMeasureHandler('frequency_ek_fft', 'chart', '#form', socket);
+        chart.init();
 
         {% if measure.get_is_working() %}
             chart.setStatus(true);

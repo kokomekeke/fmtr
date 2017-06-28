@@ -176,6 +176,7 @@
 {% block scripts %}
     <script type="text/javascript">
         let chart = new FieldStrengthESMBFFTMeasureHandler('field_strength_esmb_fft', 'chart', '#form', socket);
+        chart.init();
 
         {% if measure.get_is_working() %}
             chart.setStatus(true);

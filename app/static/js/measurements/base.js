@@ -9,7 +9,9 @@ class MeasureHandler {
         this.form_element = form_element;
         this.form = $(this.form_element);
         this.status = false;
+    }
 
+    init() {
         this.initChart();
         this.initForm();
         this.initStream();
@@ -40,6 +42,7 @@ class MeasureHandler {
             this.form.find('button[type="submit"]').attr('disabled', true);
         } else {
             this.form.find('.loader').addClass('hidden');
+            // this.form.find('input, select, textarea, button').attr('disabled', false);
             this.form.find('button[type="submit"]').attr('disabled', false);
         }
     }
@@ -181,7 +184,7 @@ class MeasureHandler {
             if (typeof d.sweep_time !== 'undefined') {
                 t.setSweepTime(d.sweep_time);
             }
-            t.chart_data = d;
+            t.chart_data = d.data;
             t.chart.data.datasets[0].data = d.data;
             t.chart.update();
         });
