@@ -184,7 +184,7 @@ class MeasureHandler {
             if (typeof d.sweep_time !== 'undefined') {
                 t.setSweepTime(d.sweep_time);
             }
-            t.chart_data = d.data;
+            t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
             t.chart.update();
         });
