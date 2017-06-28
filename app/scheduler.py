@@ -71,13 +71,13 @@ class Scheduler:
 
     def get_trigger(self, start_date, end_date=None):
         trigger = None
-        if self.schedule_data.data['type'] == 'interval':
+        if self.schedule_data.type.data == 'interval':
             args = {'start_date': start_date,
                     'end_date': end_date,
-                    self.schedule_data.data['period_unit']: self.schedule_data.data['period_value']}
+                    self.schedule_data.period_unit.data: self.schedule_data.period_value.data}
             trigger = IntervalTrigger(**args)
 
-        elif self.schedule_data.data['type'] == 'date':
+        elif self.schedule_data.type.data == 'date':
             args = {'run_date': start_date}
             trigger = DateTrigger(**args)
 
@@ -190,7 +190,7 @@ class Scheduler:
 
     def validate(self):
         self.validate_schedule_period_in_measure_time()
-        if self.schedule_data.data['type'] == 'date':
+        if self.schedule_data.data['type'] == 'date' and self.schedule_data.data['run_date'] is not None:
             self.validate_exact_date_overlap()
         if self.schedule_data.data['type'] == 'interval':
             self.validate_periodical_overlap()

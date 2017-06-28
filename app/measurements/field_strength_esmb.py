@@ -37,14 +37,12 @@ class MeasureFieldStrengthESMB(Measure):
         return []
 
     def run(self):
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
-            labels=self.get_labels_for_chart(),
-            max=result_max,
-            min=result_max - 140
+            labels=self.get_labels_for_chart()
         ))
 
         self.measure_results = []

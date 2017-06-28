@@ -21,13 +21,13 @@ def index():
     sched_form = SchedulerForm()
 
     if measure.is_working:
-        form = FieldStrengthESMBForm(**measure.config)
+        esmb_form = FieldStrengthESMBForm(**measure.config)
     else:
-        form = FieldStrengthESMBForm()
+        esmb_form = FieldStrengthESMBForm()
 
     return render_template("measurements/field_strength_esmb/index.html",
                            sched_form=sched_form,
-                           form=form,
+                           esmb_form=esmb_form,
                            measure=measure
                            )
 
