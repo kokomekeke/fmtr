@@ -81,6 +81,7 @@
                         <tr>
                             <th>#</th>
                             <th>Date</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -88,6 +89,9 @@
                         <tr>
                             <td>{{ measure.id }}</td>
                             <td>{{ measure.created_at }}</td>
+                            <td>
+                                <a class="btn btn-default btn-sml" href="{{ url_for('schedule.detail', id=measure.id) }}" role="button">Details</a>
+                            </td>
                         </tr>
                     {% endfor %}
                     </tbody>

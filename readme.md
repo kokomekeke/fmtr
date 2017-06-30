@@ -10,5 +10,5 @@
 
 ## For windows only
 https://github.com/cztomczak/cefpython/issues/359
-
+1. install vc_redist.x86.exe for gui
 * taskkill /F /pid <i>process_id</i>
