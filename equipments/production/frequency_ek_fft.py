@@ -44,6 +44,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.freqs = [None] * self.no_val
         self.sums = [0] * self.no_val
 
+        print(gpib_addr)
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
@@ -61,8 +62,8 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.write_instance('START')  # it will start the averaging method
 
     def measure(self, parameters):
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor'], parameters)
+        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f',
+                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
 

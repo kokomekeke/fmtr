@@ -57,7 +57,7 @@ class EquipmentFieldStrengthEK(Equipment):
         self.instance.write('ACO')
 
         # request the frequency results
-        print(self.instance.query('A00F?'))
+        # print(self.instance.query('A00F?'))
 
     def measure(self, parameters):
         self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f", "interval", "period"], parameters)
