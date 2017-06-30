@@ -58,7 +58,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # SRQ settings is required to get the status information from the instrument
         self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-        self.write_instance('START')  # it will start the averaging method
+        # self.write_instance('START')  # it will start the averaging method
 
     def measure(self, parameters):
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
