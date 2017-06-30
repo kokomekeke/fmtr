@@ -11,7 +11,7 @@ measure = kernel.service('field_strength_hp')  # type: MeasureFieldStrengthHP
 
 
 @kernel.service_decorator('field_strength_hp_form_factory')
-class NardaFormFactory():
+class FieldStrengthHPFormFactory():
     def create_form(self, data=None):
         return FieldStrengthHPForm(data=data)
 

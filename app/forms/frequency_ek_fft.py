@@ -11,7 +11,7 @@ measure = kernel.service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
 
 
 @kernel.service_decorator('frequency_ek_fft_form_factory')
-class NardaFormFactory():
+class FreqEKFFTFormFactory():
     def create_form(self, data=None):
         return FrequencyEKFFTForm(data=data)
 
@@ -46,5 +46,5 @@ class FrequencyEKFFTForm(FlaskForm):
     window_f = SelectField('FFT window function', validators=[DataRequired('FFT window function')], choices=[
         ('HANNING', 'HANNING'), ('RECTANGLE', 'RECTANGLE'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')
-    obw = DecimalField('Performance bandwidth', validators=[DataRequired('Performance bandwidth is required.')], default=0.1)
+    obw = DecimalField('Performance bandwidth', validators=[DataRequired('Performance bandwidth is required.')], default=99)
 

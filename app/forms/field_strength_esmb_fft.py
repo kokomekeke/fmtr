@@ -11,7 +11,7 @@ measure = kernel.service('field_strength_esmb_fft')  # type: MeasureFieldStrengt
 
 
 @kernel.service_decorator('field_strength_esmb_fft_form_factory')
-class NardaFormFactory():
+class FieldStrengthESMBFFTFormFactory():
     def create_form(self, data=None):
         return FieldStrengthESMBFFTForm(data=data)
 

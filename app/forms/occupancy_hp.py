@@ -11,7 +11,7 @@ measure = kernel.service('occupancy_hp')  # type: MeasureOccupancyHP
 
 
 @kernel.service_decorator('occupancy_hp_form_factory')
-class NardaFormFactory():
+class OccupancyHPFormFactory():
     def create_form(self, data=None):
         return OccupancyHPForm(data=data)
 

@@ -2,9 +2,15 @@ from flask import render_template, Blueprint, jsonify
 import app
 from app.exceptions import *
 from app.forms.frequency_ek_fft import FrequencyEKFFTForm
+from app.forms.field_strength_ek import FieldStrengthEKForm
 from app.measurements.frequency_ek_fft import MeasureFrequencyEKFFT
+from app.measurements.field_strength_ek import MeasureFieldStrengthEK
 from app.forms.scheduler_form import SchedulerForm
 from app.scheduler import Scheduler
+import datetime
+from datetime import timedelta
+import time
+from copy import deepcopy
 
 
 blueprint = Blueprint(
@@ -16,24 +22,34 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/frequency_ek_fft")
 def index():
-    measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
+    ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+
+    if ek_measure.is_working:
+        ek_form = FieldStrengthEKForm(**ek_measure.config, prefix='ek_')
+    else:
+        ek_form = FieldStrengthEKForm(prefix='ek_')
+
+    fft_measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
     sched_form = SchedulerForm()
 
-    if measure.is_working:
-        form = FrequencyEKFFTForm(**measure.config)
+    if fft_measure.is_working:
+        fft_form = FrequencyEKFFTForm(**fft_measure.config, prefix='fft_')
     else:
-        form = FrequencyEKFFTForm()
+        fft_form = FrequencyEKFFTForm(prefix='fft_')
 
     return render_template("measurements/frequency_ek_fft/index.html",
                            sched_form=sched_form,
-                           form=form,
-                           measure=measure
+                           fft_form=fft_form,
+                           ek_form=ek_form,
+                           fft_measure=fft_measure,
+                           measure=fft_measure,  # schedule modal miatt
+                           ek_measure=ek_measure
                            )
 
 
 @blueprint.route("/measurements/frequency_ek_fft/validate", methods=['POST'])
 def validate():
-    form = FrequencyEKFFTForm()
+    form = FrequencyEKFFTForm(prefix='fft_')
     if not form.validate():
         return jsonify({"errors": form.errors})
 
@@ -42,16 +58,37 @@ def validate():
 
 @blueprint.route("/measurements/frequency_ek_fft/start_stream", methods=['POST'])
 def start_stream():
-    form = FrequencyEKFFTForm()
-    if not form.validate():
-        return jsonify({"errors": form.errors})
+    fft_form = FrequencyEKFFTForm(prefix='fft_')
+    ek_form = FieldStrengthEKForm(prefix='ek_')
+    if not fft_form.validate() or not ek_form.validate():
+        return jsonify({"errors": fft_form.errors + ek_form.errors})
 
-    measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
+    fft_measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
+    ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+
+    ek_scheduler = Scheduler()
+    ek_scheduler.set_measure(ek_measure)
+    ek_scheduler.set_measure_time(int(ek_form.data['interval']) + 5)
+    ek_scheduler.set_measure_data(ek_form)
+    ek_scheduler.set_immediate_run_type()
+    sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
+    ek_scheduler.set_schedule_data(sched_form)
+
+    fft_scheduler = Scheduler()
+    fft_scheduler.set_measure(fft_measure)
+    fft_scheduler.set_measure_time(int(fft_form.data['avg_time_f']) + 5)
+    fft_scheduler.set_measure_data(fft_form)
+    fft_scheduler.set_immediate_run_type()
+    sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
+    fft_scheduler.set_schedule_data(sched_form)
+
+    if not fft_scheduler.validate():
+        return jsonify({"errors": fft_scheduler.errors})
 
     try:
-        # print(form.data)
-        measure.config_equipment(config=form.data)
-        measure.do_measure()
+        ek_scheduler.schedule()
+        time.sleep(2)
+        fft_scheduler.schedule()
     except MeasureException as e:
         return jsonify({"errors": {'global': e.args[0]}})
 
@@ -60,22 +97,37 @@ def start_stream():
 
 @blueprint.route("/measurements/frequency_ek_fft/schedule", methods=['POST'])
 def schedule():
-    measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
+    fft_measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
+    ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
     sched_form = SchedulerForm()
+    fft_sched_form = deepcopy(sched_form)
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})
 
-    chart_form = FrequencyEKFFTForm(prefix='chart_data_')
+    fft_form = FrequencyEKFFTForm(prefix='chart_data_fft_')
+    ek_form = FieldStrengthEKForm(prefix='chart_data_ek_')
 
-    scheduler = Scheduler()
-    scheduler.set_measure(measure)
-    scheduler.set_measure_time(5)  # TODO mérés időtartamának számítása / becslése
-    scheduler.set_measure_data(chart_form)
-    scheduler.set_schedule_data(sched_form)
+    ek_scheduler = Scheduler()
+    ek_scheduler.set_measure(ek_measure)
+    ek_scheduler.set_measure_time(int(ek_form.data['interval'])+5)  # TODO mérés időtartamának számítása / becslése
+    ek_scheduler.set_measure_data(ek_form)
+    ek_scheduler.set_schedule_data(sched_form)
 
-    if not scheduler.validate():
-        return jsonify({"errors": scheduler.errors})
+    if sched_form.type.data == 'interval':
+        fft_sched_form.start_date.data = sched_form.start_date.data + timedelta(seconds=2)
+    else:
+        fft_sched_form.run_date.data = sched_form.run_date.data + timedelta(seconds=2)
 
-    scheduler.schedule()
+    fft_scheduler = Scheduler()
+    fft_scheduler.set_measure(fft_measure)
+    fft_scheduler.set_measure_time(int(fft_form.data['avg_time_f'])+5)  # TODO mérés időtartamának számítása / becslése
+    fft_scheduler.set_measure_data(fft_form)
+    fft_scheduler.set_schedule_data(fft_sched_form)
+
+    if not fft_scheduler.validate() or not ek_scheduler.validate():
+        return jsonify({"errors": fft_scheduler.errors + ek_scheduler.errors})
+
+    ek_scheduler.schedule()
+    fft_scheduler.schedule()
 
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})

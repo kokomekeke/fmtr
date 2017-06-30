@@ -97,11 +97,23 @@ class DbSeeder(Kernel):
         eq_frequency_ek_fft.workstation_id = ws_tarnok.id
         eq_frequency_ek_fft.slug = 'frequency_ek_fft'
         eq_frequency_ek_fft.name = 'Frequency EK+FFT'
-        eq_frequency_ek_fft.ip_addr = '10.0.2.10'
-        eq_frequency_ek_fft.port = 5555
+        eq_field_strength_esmb_fft.ip_addr = '8'
+        eq_field_strength_esmb_fft.port = None
         eq_frequency_ek_fft.antennas.append(ant_rohde)
 
         db.session.add(eq_frequency_ek_fft)
+        db.session.commit()
+
+        eq_field_strength_ek = Equipment()
+        eq_field_strength_ek.id = 7
+        eq_field_strength_ek.workstation_id = ws_tarnok.id
+        eq_field_strength_ek.slug = 'field_strength_ek'
+        eq_field_strength_ek.name = 'Field Strength EK'
+        eq_field_strength_ek.ip_addr = None
+        eq_field_strength_ek.port = 'ASRL3'
+        eq_field_strength_ek.antennas.append(ant_rohde)
+
+        db.session.add(eq_field_strength_ek)
         db.session.commit()
 
         db.session.close()
