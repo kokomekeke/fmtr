@@ -61,7 +61,7 @@ def start_stream():
     fft_form = FrequencyEKFFTForm(prefix='fft_')
     ek_form = FieldStrengthEKForm(prefix='ek_')
     if not fft_form.validate() or not ek_form.validate():
-        return jsonify({"errors": fft_form.errors + ek_form.errors})
+        return jsonify({"errors": {}.update(fft_form.errors).update(ek_form.errors)})
 
     fft_measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
     ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
@@ -125,7 +125,7 @@ def schedule():
     fft_scheduler.set_schedule_data(fft_sched_form)
 
     if not fft_scheduler.validate() or not ek_scheduler.validate():
-        return jsonify({"errors": fft_scheduler.errors + ek_scheduler.errors})
+        return jsonify({"errors": {}.update(fft_scheduler.errors).update(ek_scheduler.errors)})
 
     ek_scheduler.schedule()
     fft_scheduler.schedule()
