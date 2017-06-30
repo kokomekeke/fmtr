@@ -70,7 +70,7 @@ class NardaForm(FlaskForm):
     antenna = QuerySelectField(label='Antenna type', validators=[DataRequired('Antenna type is required.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
-    tracemode_f = SelectField('Trqace mode', validators=[DataRequired('Trace mode is required')], choices=[
+    tracemode_f = SelectField('Trace mode', validators=[DataRequired('Trace mode is required')], choices=[
         ('ACT', 'ACT'), ('AVG', 'AVG'), ('MAX', 'MAX'), ('MAX_AVG', 'MAX_AVG'), ('MIN', 'MIN'), ('MIN_AVG', 'MIN_AVG')
     ], default='ACT')
 

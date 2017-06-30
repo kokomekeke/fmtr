@@ -90,7 +90,7 @@ class Measure:
     def save_result(self, data):
         mr = MeasureResult()
         mr.created_at = datetime.datetime.now()
-        mr.results = str(data)
+        mr.results = jsonpickle.encode(data)
         mr.measure_id = self.measure.id
         db_session.add(mr)
         # m2.measure_results.append(mr)
@@ -99,6 +99,7 @@ class Measure:
     def save_measure(self, config):
         m = MeasureDB()
         m.workstation_id = self.equipment_db.workstation_id
+        m.equipment_id = self.equipment_db.id
         m.config = jsonpickle.encode(config)
         m.created_at = datetime.datetime.now()
         db_session.add(m)
