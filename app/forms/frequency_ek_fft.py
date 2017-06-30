@@ -35,14 +35,14 @@ class FrequencyEKFFTForm(FlaskForm):
         DataRequired('KF bandwidth is required.'),
         GreaterThan('span_f', message='KF bandwidth must be greater than FFT bandwidth.')
     ], choices=[
-        ('150', '150'), ('300', '300'), ('600', '600'), ('1000', '1000'), ('1500', '1500'), ('2400', '2400'),
-        ('2700', '2700'), ('3100', '3100'), ('4000', '4000'), ('4800', '4800'), ('6000', '6000'), ('8000', '8000')
-    ], default='150')
+        (150, '150'), (300, '300'), (600, '600'), (1000, '1000'), (1500, '1500'), (2400, '2400'),
+        (2700, '2700'), (3100, '3100'), (4000, '4000'), (4800, '4800'), (6000, '6000'), (8000, '8000')
+    ], default=1500, coerce=int)
     span_f = SelectField('FFT bandwidth', validators=[DataRequired('FFT bandwidth is required.')], choices=[
-        ('1', '1'), ('2', '2'), ('5', '5'), ('10', '10'), ('20', '20'), ('50', '50'),
-        ('100', '100'), ('200', '200'), ('500', '500'), ('1000', '1000'), ('2000', '2000'),
-        ('5000', '5000'), ('10000', '10000')
-    ], default='1')
+        (1, '1'), (2, '2'), (5, '5'), (10, '10'), (20, '20'), (50, '50'),
+        (100, '100'), (200, '200'), (500, '500'), (1000, '1000'), (2000, '2000'),
+        (5000, '5000'), (10000, '10000')
+    ], coerce=int, default=500)
     window_f = SelectField('FFT window function', validators=[DataRequired('FFT window function')], choices=[
         ('HANNING', 'HANNING'), ('RECTANGLE', 'RECTANGLE'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')

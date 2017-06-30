@@ -97,8 +97,8 @@ class DbSeeder(Kernel):
         eq_frequency_ek_fft.workstation_id = ws_tarnok.id
         eq_frequency_ek_fft.slug = 'frequency_ek_fft'
         eq_frequency_ek_fft.name = 'Frequency EK+FFT'
-        eq_field_strength_esmb_fft.ip_addr = '8'
-        eq_field_strength_esmb_fft.port = None
+        eq_frequency_ek_fft.ip_addr = '8'
+        eq_frequency_ek_fft.port = None
         eq_frequency_ek_fft.antennas.append(ant_rohde)
 
         db.session.add(eq_frequency_ek_fft)
