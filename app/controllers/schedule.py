@@ -1,6 +1,8 @@
 from flask import render_template, Blueprint, request, flash, redirect, url_for, Response
 from app.models import db, Schedule, ScheduledJob, db_session, Measure, MeasureResult
 from sqlalchemy import func, desc
+from app.label_map import LabelMap
+from app.models import Schedule, ScheduledJob, db_session, Measure, MeasureResult
 from apscheduler.schedulers.background import BackgroundScheduler
 from app.utils import redirect_url
 import datetime
@@ -9,6 +11,7 @@ from app.pagination import Pagination
 from app.forms.scheduler_form import SchedulerForm
 import jsonpickle
 import json
+from app.exporters.base_measurement import BaseMeasurementExport
 
 PER_PAGE = 2
 
@@ -51,12 +54,9 @@ def show(id):
     if not schedule:
         return redirect(url_for('schedule.index'))
 
-    sched_form = SchedulerForm(obj=schedule)
+    measure_config = LabelMap.getLabelValueMap(schedule.equipment.slug, jsonpickle.decode(schedule.measure_metadata))
 
-    measure_form_factory = app.kernel().service(schedule.equipment.slug + '_form_factory')
-    measure_form = measure_form_factory.create_form(jsonpickle.decode(schedule.measure_metadata))
-
-    return render_template('schedules/view.html', schedule=schedule, sched_form=sched_form, measure_form=measure_form, now=datetime.datetime.now())
+    return render_template('schedules/view.html', schedule=schedule, measure_config=measure_config, now=datetime.datetime.now())
 
 
 @blueprint.route("/schedule/<int:id>", methods=['DELETE'])
@@ -118,24 +118,12 @@ def detail(id, page):
 
 @blueprint.route("/measure-export/<int:id>", methods=['POST'])
 def export(id):
-    export_ids = request.form.getlist('export')
+    measure = Measure.query.get(id)
+    measure_result_ids = request.form.getlist('export')
+    measure_result_ids = [int(id) for id in measure_result_ids] if len(measure_result_ids) else None
+    file_name = '%s_%s.txt' % (measure.equipment.slug, datetime.datetime.now().strftime('%Y_%m_%d_%H_%M_%S'))
 
-    measure_data = db_session.query(Measure, Schedule) \
-        .join(Measure.schedule) \
-        .join(Schedule) \
-        .filter(Measure.id == int(id)).all()[0]
+    export = BaseMeasurementExport(measure)
+    export.export('exports', file_name, measure_result_ids)
 
-    if len(export_ids) == 0:
-        measure_results = db_session.query(MeasureResult) \
-            .filter(MeasureResult.measure_id == int(id)).all()
-    else:
-        measure_results = db_session.query(MeasureResult) \
-            .filter(MeasureResult.measure_id == int(id), MeasureResult.id.in_(export_ids)).all()
-
-    csv = ""
-    for result in measure_results:
-        csv += str(result.created_at) + "\t"
-        result.results = result.results.replace('\'', '"')
-        csv += str(json.loads(result.results)['result']) + "\n"
-
-    return Response(csv, mimetype='text/plain')
+    return export.download_response()

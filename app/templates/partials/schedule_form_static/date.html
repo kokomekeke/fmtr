@@ -1,2 +1,2 @@
-<dt>{{ sched_form.run_date.label }}</dt>
-<dd>{{ sched_form.start_date.data }}</dd>
+<dt>{{ label_map.getLabel('schedule', 'run_date') }}</dt>
+<dd>{{ schedule.start_date.timestamp()|datetime }}</dd>

@@ -1,6 +1,7 @@
 from flask import request, url_for
 from app import kernel
 from datetime import datetime
+from app.label_map import LabelMap
 
 app = kernel().app
 
@@ -34,3 +35,7 @@ def hertz(value):
 def choices(key, choices):
     l = [y for x, y in choices if x == key]
     return ", ".join(l)
+
+@app.context_processor
+def inject_label_map():
+    return dict(label_map=LabelMap)

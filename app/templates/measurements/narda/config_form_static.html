@@ -1,50 +1,50 @@
-<dt>{{ form.start_f.label }}</dt>
-<dd>{{ form.start_f.data|hertz }}</dd>
+<dt>{{ measure_config.start_f.label }}</dt>
+<dd>{{ measure_config.start_f.value|hertz }}</dd>
 
-<dt>{{ form.stop_f.label }}</dt>
-<dd>{{ form.stop_f.data|hertz }}</dd>
+<dt>{{ measure_config.stop_f.label }}</dt>
+<dd>{{ measure_config.stop_f.value|hertz }}</dd>
 
-<dt>{{ form.rbw_f.label }}</dt>
-<dd>{{ form.rbw_f.data|hertz }}</dd>
+<dt>{{ measure_config.rbw_f.label }}</dt>
+<dd>{{ measure_config.rbw_f.value|hertz }}</dd>
 
-<dt>{{ form.vbw_f.label }}</dt>
-<dd>{{ form.vbw_f.data|hertz }}</dd>
+<dt>{{ measure_config.vbw_f.label }}</dt>
+<dd>{{ measure_config.vbw_f.value|hertz }}</dd>
 
-<dt>{{ form.vbw_mode_f.label }}</dt>
-<dd>{{ form.vbw_mode_f.data|bool2text }}</dd>
+<dt>{{ measure_config.vbw_mode_f.label }}</dt>
+<dd>{{ measure_config.vbw_mode_f.value|bool2text }}</dd>
 
-<dt>{{ form.det_f.label }}</dt>
-<dd>{{ form.det_f.data }}</dd>
+<dt>{{ measure_config.det_f.label }}</dt>
+<dd>{{ measure_config.det_f.value }}</dd>
 
-<dt>{{ form.no_val_f.label }}</dt>
-{% if form.avg_mode_f.data == 'OFF' %}
-    <dd>{{ form.no_val_f.data }}</dd>
+<dt>{{ measure_config.no_val_f.label }}</dt>
+{% if measure_config.avg_mode_f.value == 'OFF' %}
+    <dd>{{ measure_config.no_val_f.value }}</dd>
 {% else %}
     <dd>Auto</dd>
 {% endif %}
 
-<dt>{{ form.interval.label }}</dt>
-<dd>{{ form.interval.data }} sec</dd>
+<dt>{{ measure_config.interval.label }}</dt>
+<dd>{{ measure_config.interval.value }} sec</dd>
 
-<dt>{{ form.period.label }}</dt>
-<dd>{{ form.period.data }} sec</dd>
+<dt>{{ measure_config.period.label }}</dt>
+<dd>{{ measure_config.period.value }} sec</dd>
 
-<dt>{{ form.antenna.label }}</dt>
-<dd>{{ form.antenna.data }}</dd>
+<dt>{{ measure_config.antenna.label }}</dt>
+<dd>{{ measure_config.antenna.value }}</dd>
 
-<dt>{{ form.tracemode_f.label }}</dt>
-<dd>{{ form.tracemode_f.data }}</dd>
+<dt>{{ measure_config.tracemode_f.label }}</dt>
+<dd>{{ measure_config.tracemode_f.value }}</dd>
 
-<dt>{{ form.ref_level_f.label }}</dt>
-<dd>{{ form.ref_level_f.data }}</dd>
+<dt>{{ measure_config.ref_level_f.label }}</dt>
+<dd>{{ measure_config.ref_level_f.value }}</dd>
 
-<dt>{{ form.avg_mode_f.label }}</dt>
-<dd>{{ form.avg_mode_f.data }}</dd>
+<dt>{{ measure_config.avg_mode_f.label }}</dt>
+<dd>{{ measure_config.avg_mode_f.value }}</dd>
 
-{% if form.avg_mode_f.data == 'TIME' %}
-    <dt>{{ form.avg_time_f.label }}</dt>
-    <dd>{{ form.avg_time_f.data }} sec</dd>
+{% if measure_config.avg_mode_f.value == 'TIME' %}
+    <dt>{{ measure_config.avg_time_f.label }}</dt>
+    <dd>{{ measure_config.avg_time_f.value }} sec</dd>
 {% else %}
-    <dt>{{ form.avg_f.label }}</dt>
-    <dd>{{ form.avg_f.data }}</dd>
+    <dt>{{ measure_config.avg_f.label }}</dt>
+    <dd>{{ measure_config.avg_f.value }}</dd>
 {% endif %}

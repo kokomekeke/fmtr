@@ -1,45 +1,43 @@
 from app.measurements.base import *
 import app
 import eventlet
-import datetime
 from equipments.equipment_base import Equipment
 
 
 @kernel.service_decorator('frequency_ek_fft')
 class MeasureFrequencyEKFFT(Measure):
-    SHIFT_NUMBER = 0
+    SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'
-    measure_results = []
     FREQ_FFT = 12000
+    NO_VAL = 801
 
-    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'span_f', 'window_f', 'obw']
+    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
     def config_equipment(self, config):
         self.config = config
+        self.config['no_val_f'] = self.NO_VAL
+        self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
+        self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['port_f'] = self.equipment_db.port
+        self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
+        # self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
-
-        if 1000 < self.data_target_len * 2:
-            self.config['data_chunks_len'] = 1
-        else:
-            self.config['data_chunks_len'] = ceil(1000/self.data_target_len)
 
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
-        row = row.strip("\r\n\t")
-        data = row.split(',')
+        data = row
+        data_len = len(data)
+        self.calculate_chunk_len(data_len)
+
+        start = float(self.config['start_f'])
+        step = float(float(self.config['span_f']) / data_len)
 
         value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        # TODO hogyan számoljuk ki a frekvenciatartományt?
 
         chart_data = []
-        start = 1
-        step = 1
-        data_len = 1000  # TODO hogyan számoljuk ki a frekvenciatartományt?
-
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
@@ -50,6 +48,7 @@ class MeasureFrequencyEKFFT(Measure):
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
+                # print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
                     x=(start + (step*index*self.config['data_chunks_len'])),
                     y=round(value_compensation + max([float(i) for i in chunk]), 2)
@@ -58,18 +57,14 @@ class MeasureFrequencyEKFFT(Measure):
 
         return chart_data
 
-    def get_labels_for_chart(self):
-        return [str(x) for x in range(1, 1000)]
-
     def run(self):
         # TODO hogyan számoljuk ki a várható min maxot
-        # result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
-            labels=self.get_labels_for_chart(),
-            # max=result_max,
-            # min=result_max-140
+            max=result_max,
+            min=0
         ))
 
         equipment = self.get_equipment()  # type: Equipment
@@ -78,10 +73,11 @@ class MeasureFrequencyEKFFT(Measure):
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
-                socket.emit('m_' + self.name, dict(data=chart_data, labels=self.get_labels_for_chart()))
+                row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
+                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)
+                socket.emit('m_' + self.name, dict(seek_level=row['highest'], obw_data=row['obw_data'], data=chart_data, labels=self.get_labels_for_chart()))
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
-        self.is_working = False

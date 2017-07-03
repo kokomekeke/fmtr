@@ -6,3 +6,4 @@
 /db/**
 *.pyc
 process.id
+/exports/

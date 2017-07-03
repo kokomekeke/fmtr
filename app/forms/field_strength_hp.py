@@ -4,14 +4,16 @@ from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
 from app.forms.validators import *
 import app
+from app.label_map import TypeLabelMap
 from app.measurements.field_strength_hp import MeasureFieldStrengthHP
 
 kernel = app.kernel()
 measure = kernel.service('field_strength_hp')  # type: MeasureFieldStrengthHP
+labels = TypeLabelMap('field_strength_hp')
 
 
 @kernel.service_decorator('field_strength_hp_form_factory')
-class NardaFormFactory():
+class FieldStrengthHPFormFactory():
     def create_form(self, data=None):
         return FieldStrengthHPForm(data=data)
 
@@ -21,41 +23,41 @@ def antennas():
 
 
 class FieldStrengthHPForm(FlaskForm):
-    center_f = IntegerField('Center frequency', validators=[
+    center_f = IntegerField(labels.getLabel('center_f'), validators=[
         DataRequired('Center frequency is required.'),
         NumberRange(min=10000, max=30000000, message='Center frequency must be between 10kHz and 30MHz.')
     ], default=10000)
 
-    rbw_f = SelectField('RBW', validators=[DataRequired('RBW is required.')], default=1000, choices=[
+    rbw_f = SelectField(labels.getLabel('rbw_f'), validators=[DataRequired('RBW is required.')], default=1000, choices=[
         ('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
         ('100000', '100 kHz'), ('300000', '300 kHz'), ('1000000', '1 MHz'), ('3000000', '3 MHz')
     ])
 
-    det_f = SelectField('Detector', validators=[DataRequired('Detector is required.')], default='SAMPLE', choices=[
+    det_f = SelectField(labels.getLabel('det_f'), validators=[DataRequired('Detector is required.')], default='SAMPLE', choices=[
         ('SAMPLE', 'SAMPLE'), ('PEAK', 'PEAK')
     ])
 
-    interval = IntegerField('Measurement length', validators=[
+    interval = IntegerField(labels.getLabel('interval'), validators=[
         DataRequired('Measurement length is required.'),
         GreaterThan('period', allow_equal=True, message='Measurement length must be greater or equal to Sampling period.')
     ], default=10)
 
-    period = IntegerField('Sampling period', validators=[DataRequired('Sampling period is required.')], default=1)
+    period = IntegerField(labels.getLabel('period'), validators=[DataRequired('Sampling period is required.')], default=1)
 
-    antenna = QuerySelectField(label='Antenna type', validators=[DataRequired('Antenna type is required.')],
+    antenna = QuerySelectField(label=labels.getLabel('antenna'), validators=[DataRequired('Antenna type is required.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
-    tracemode_f = SelectField('Trace mode', validators=[DataRequired('Trace mode is required.')], choices=[
+    tracemode_f = SelectField(labels.getLabel('tracemode_f'), validators=[DataRequired('Trace mode is required.')], choices=[
         ('MH', 'MH'), ('OFF', 'OFF')], default='MH')
 
-    rbw_vbw_f = SelectField('VBW/RBW rate', validators=[DataRequired('VBW/RBW rate is required.')], choices=[
+    rbw_vbw_f = SelectField(labels.getLabel('rbw_vbw_f'), validators=[DataRequired('VBW/RBW rate is required.')], choices=[
         ('-1', 'AUTO'), ('0.1', '0.1'), ('0.3', '0.3'), ('1', '1'), ('3', '3'), ('10', '10')
     ], default='0.1')
 
-    ref_level_f = SelectField('Reference level', validators=[DataRequired('Reference level is required.')], choices=[
+    ref_level_f = SelectField(labels.getLabel('ref_level_f'), validators=[DataRequired('Reference level is required.')], choices=[
         ('-20', '-20'), ('-10', '-10'), ('0', '0'), ('10', '10'), ('20', '20')
     ], default='0')
 
-    inp_att_f = SelectField('Input damping', validators=[DataRequired('Input damping is required.')], choices=[
+    inp_att_f = SelectField(labels.getLabel('inp_att_f'), validators=[DataRequired('Input damping is required.')], choices=[
         ('-1 (AUTO)', '-1 (AUTO)'), ('0', '0'), ('10', '10'), ('20', '20'), ('30', '30'), ('40', '40')
     ], default='0')

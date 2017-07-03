@@ -27,6 +27,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_time = float(parameters['avg_time_f'])
         avg_mode = str(parameters['avg_mode_f'])
+        window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
         self.center_freq = float(parameters['frequency_f'])
@@ -51,14 +52,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
 
-        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES')
+        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\n' + window)
         self.write_instance('STRFHZ ' + str(self.start_freq))
         self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
         self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-        self.write_instance('START')  # it will start the averaging method
+        # self.write_instance('START')  # it will start the averaging method
 
     def measure(self, parameters):
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'divider_f',
@@ -103,7 +104,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
