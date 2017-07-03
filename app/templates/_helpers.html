@@ -1,5 +1,8 @@
 {% macro render_pagination(pagination) %}
     <ul class="pagination">
+        {% if pagination.has_prev %}
+            <li><a href="{{ url_for_other_page(pagination.page - 1) }}">«</a></li>
+        {% endif %}
         {%- for page in pagination.iter_pages() %}
             {% if page %}
                 {% if page != pagination.page %}
@@ -12,7 +15,7 @@
             {% endif %}
         {%- endfor %}
         {% if pagination.has_next %}
-            <a href="{{ url_for_other_page(pagination.page + 1) }}">Next &raquo;</a>
+            <li><a href="{{ url_for_other_page(pagination.page + 1) }}">»</a></li>
         {% endif %}
     </ul>
 {% endmacro %}
