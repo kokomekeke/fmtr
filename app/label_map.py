@@ -19,6 +19,7 @@ labels = {
         'ip_addr_f': 'IP address',
         'port_f': 'Port number',
         'k_factor': 'K factor',
+        'auto_export': 'Export ha kész',
     },
     'field_strength_ek': {
         'interval': 'Measurement length',

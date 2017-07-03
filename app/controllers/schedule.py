@@ -1,5 +1,5 @@
-from flask import render_template, Blueprint, request, flash, redirect, url_for, Response
-from app.models import db, Schedule, ScheduledJob, db_session, Measure, MeasureResult
+import os.path
+from flask import render_template, Blueprint, request, flash, redirect, url_for, send_file
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
 from app.models import Schedule, ScheduledJob, db_session, Measure, MeasureResult
@@ -104,6 +104,9 @@ def detail(id, page):
     else:
         measure_results = None
 
+    exporter = BaseMeasurementExport(measure)
+    exports = exporter.get_exports_list()
+
     return render_template(
         'schedules/detail.html',
         schedule=schedule,
@@ -111,7 +114,8 @@ def detail(id, page):
         measure=measure,
         measure_config=measure_config,
         measure_results=measure_results,
-        pagination=pagination
+        pagination=pagination,
+        exports=exports
     )
 
 
@@ -120,9 +124,14 @@ def export(id):
     measure = Measure.query.get(id)
     measure_result_ids = request.form.getlist('export')
     measure_result_ids = [int(id) for id in measure_result_ids] if len(measure_result_ids) else None
-    file_name = '%s_%s.txt' % (measure.equipment.slug, datetime.datetime.now().strftime('%Y_%m_%d_%H_%M_%S'))
 
     export = BaseMeasurementExport(measure)
-    export.export('exports', file_name, measure_result_ids)
+    export.export(measure_result_ids)
 
     return export.download_response()
+
+@blueprint.route("/measure-export/download/<string:measure_id>/<string:file_name>", methods=['GET'])
+def download_export(measure_id, file_name):
+    file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, measure_id, file_name)
+
+    return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)

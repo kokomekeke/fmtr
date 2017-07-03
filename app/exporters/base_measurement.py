@@ -1,4 +1,6 @@
 import os.path
+import glob
+import threading
 from datetime import datetime
 from mimetypes import MimeTypes
 import jsonpickle
@@ -11,12 +13,14 @@ workstation = kernel.workstation
 
 
 class BaseMeasurementExport:
+    EXPORT_FOLDER = 'exports'
+
     def __init__(self, measure):
         self.measure = measure
         self.file = None
 
-    def export(self, file_path, file_name, ids_to_include=None):
-        self._open_file(file_path, file_name)
+    def export(self, ids_to_include=None):
+        self._open_file(self._get_export_path(), self._generate_file_name())
 
         meta = self._get_meta()
         results = self.get_results(ids_to_include)
@@ -30,6 +34,11 @@ class BaseMeasurementExport:
             self.file.write("%s: %s\n" % (result[0], result[1]))
 
         self._close_file()
+
+    def export_in_thread(self, ids_to_include=None):
+        thread = threading.Thread(target=self.export, args=[ids_to_include])
+        thread.daemon = True
+        thread.start()
 
     def alter_meta(self, meta):
         map = LabelMap.getLabelValueMap(self.measure.equipment.slug, jsonpickle.decode(self.measure.config))
@@ -57,7 +66,34 @@ class BaseMeasurementExport:
 
         return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
 
+    def get_exports_list(self):
+        exports = []
+        export_path = self._get_export_path()
+        file_pattern = os.path.join(export_path, '*.txt')
+
+        if not os.path.exists(export_path):
+            return exports
+
+        files = glob.glob(file_pattern)
+        for file_path in files:
+            exports.append({
+                'path': file_path,
+                'name': os.path.basename(file_path),
+                'stat': os.stat(file_path),
+                'mime': MimeTypes().guess_type(file_path)[0]
+            })
+
+        return exports
+
+    def _get_export_path(self):
+        return os.path.join(self.EXPORT_FOLDER, str(self.measure.id))
+
+    def _generate_file_name(self):
+        return "%s.txt" % datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
+
+
     def _open_file(self, path, name, mode='w'):
+        os.makedirs(path, exist_ok=True)
         self.file = open(os.path.join(path, name), mode)
 
     def _close_file(self):
