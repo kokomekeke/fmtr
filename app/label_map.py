@@ -18,7 +18,7 @@ labels = {
         'avg_mode_f': 'AVG mode',
         'ip_addr_f': 'IP address',
         'port_f': 'Port number',
-        'k_factor': 'K factor'
+        'k_factor': 'K factor',
     },
     'field_strength_ek': {
         'interval': 'Measurement length',
@@ -39,6 +39,9 @@ labels = {
         'bw_f': 'KF bandwidth',
         'divider_f': 'Divider mode',
         'meas_time_f': 'Measurement time',
+        'ip_addr_f': 'IP address',
+        'port_f': 'Port number',
+        'k_factor': 'K factor',
     },
     'field_strength_esmb_fft': {
         'antenna': 'Antenna type',
@@ -51,6 +54,12 @@ labels = {
         'span_f': 'FFT bandwidth',
         'window_f': 'FFT window function',
         'obw': 'Performance bandwidth',
+        'k_factor': 'K factor',
+        'no_val_f': 'Number of values',
+        'stop_f': 'Stop frequency',
+        'start_f': 'Start frequency',
+        'freq_fft_f': 'FFT frequency',
+        'gpib_addr_f': 'GPIB address',
     },
     'field_strength_hp': {
         'center_f': 'Center frequency',
@@ -63,6 +72,10 @@ labels = {
         'rbw_vbw_f': 'VBW/RBW rate',
         'ref_level_f': 'Reference level',
         'inp_att_f': 'Input damping',
+        'k_factor': 'K factor',
+        'stop_f': 'Stop frequency',
+        'start_f': 'Start frequency',
+        'gpib_addr_f': 'GPIB address',
     },
     'frequency_ek_fft': {
         'antenna': 'Antenna type',
@@ -88,6 +101,8 @@ labels = {
         'rbw_vbw_f': 'VBW/RBW rate',
         'ref_level_f': 'Reference level',
         'inp_att_f': 'Input damping',
+        'k_factor': 'K factor',
+        'gpib_addr_f': 'GPIB address',
     },
 }
 
