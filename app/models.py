@@ -74,10 +74,12 @@ class Measure(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     measure_results = relationship('MeasureResult', backref='measure')
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
+    equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     # config = db.Column(db.JSON(none_as_null=False))
     config = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
     schedule = relationship("ScheduleMeasure", back_populates="measure")
+    equipment = relationship("Equipment")
 
 
 class MeasureResult(db.Model):
