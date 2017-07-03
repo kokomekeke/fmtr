@@ -140,3 +140,21 @@ class LabelMap:
             }
 
         return label_value_map
+
+
+class TypeLabelMap(LabelMap):
+
+    def __init__(self, type):
+        if type not in labels:
+            raise ValueError('The given type (%s) can not be found in the label map.' % type)
+
+        self.type = type
+
+    def getLabels(self):
+        return super().getLabels(self.type)
+
+    def getLabel(self, key, default=None):
+        return super().getLabel(self.type, key, default)
+
+    def getLabelValueMap(self, key_values):
+        return super().getLabelValueMap(self.type, key_values)
