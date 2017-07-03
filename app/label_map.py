@@ -104,6 +104,14 @@ labels = {
         'k_factor': 'K factor',
         'gpib_addr_f': 'GPIB address',
     },
+    'schedule': {
+        'type': 'Type',
+        'run_date': 'Run Date',
+        'start_date': 'Start Date',
+        'end_date': 'End Date',
+        'period_value': 'Period Value',
+        'period_unit': 'Period Unit',
+    }
 }
 
 class LabelMap:

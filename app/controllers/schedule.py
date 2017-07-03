@@ -1,5 +1,6 @@
 from flask import render_template, Blueprint, request, flash, redirect, url_for, Response
-from app.models import db, Schedule, ScheduledJob, db_session, Measure, MeasureResult
+from app.label_map import LabelMap
+from app.models import Schedule, ScheduledJob, db_session, Measure, MeasureResult
 from apscheduler.schedulers.background import BackgroundScheduler
 from app.utils import redirect_url
 import datetime
@@ -7,7 +8,6 @@ import app
 from app.forms.scheduler_form import SchedulerForm
 import jsonpickle
 from app.exporters.base_measurement import BaseMeasurementExport
-
 
 
 blueprint = Blueprint(
@@ -49,12 +49,9 @@ def show(id):
     if not schedule:
         return redirect(url_for('schedule.index'))
 
-    sched_form = SchedulerForm(obj=schedule)
+    measure_config = LabelMap.getLabelValueMap(schedule.equipment.slug, jsonpickle.decode(schedule.measure_metadata))
 
-    measure_form_factory = app.kernel().service(schedule.equipment.slug + '_form_factory')
-    measure_form = measure_form_factory.create_form(jsonpickle.decode(schedule.measure_metadata))
-
-    return render_template('schedules/view.html', schedule=schedule, sched_form=sched_form, measure_form=measure_form, now=datetime.datetime.now())
+    return render_template('schedules/view.html', schedule=schedule, measure_config=measure_config, now=datetime.datetime.now())
 
 
 @blueprint.route("/schedule/<int:id>", methods=['DELETE'])
