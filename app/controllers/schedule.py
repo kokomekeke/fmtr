@@ -13,7 +13,7 @@ import jsonpickle
 import json
 from app.exporters.base_measurement import BaseMeasurementExport
 
-PER_PAGE = 2
+PER_PAGE = 20
 
 blueprint = Blueprint(
     'schedule',
@@ -87,8 +87,7 @@ def detail(id, page):
     measure = measure_data[0]
     schedule = measure_data[1]
 
-    measure_form_factory = app.kernel().service(schedule.equipment.slug + '_form_factory')
-    measure_form = measure_form_factory.create_form(jsonpickle.decode(schedule.measure_metadata))
+    measure_config = LabelMap.getLabelValueMap(schedule.equipment.slug, jsonpickle.decode(schedule.measure_metadata))
 
     sched_form = SchedulerForm(obj=measure_data[1])
 
@@ -110,7 +109,7 @@ def detail(id, page):
         schedule=schedule,
         sched_form=sched_form,
         measure=measure,
-        measure_form=measure_form,
+        measure_config=measure_config,
         measure_results=measure_results,
         pagination=pagination
     )

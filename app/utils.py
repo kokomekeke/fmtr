@@ -39,3 +39,12 @@ def choices(key, choices):
 @app.context_processor
 def inject_label_map():
     return dict(label_map=LabelMap)
+
+@app.context_processor
+def inject_url_for_other_page():
+    def url_for_other_page(page):
+        args = request.view_args.copy()
+        args['page'] = page
+        return url_for(request.endpoint, **args)
+
+    return dict(url_for_other_page=url_for_other_page)
