@@ -1,14 +1,16 @@
 from flask import render_template, Blueprint, request, flash, redirect, url_for, Response
 from app.models import db, Schedule, ScheduledJob, db_session, Measure, MeasureResult
+from sqlalchemy import func, desc
 from apscheduler.schedulers.background import BackgroundScheduler
 from app.utils import redirect_url
 import datetime
 import app
+from app.pagination import Pagination
 from app.forms.scheduler_form import SchedulerForm
 import jsonpickle
 import json
 
-
+PER_PAGE = 2
 
 blueprint = Blueprint(
     'schedule',
@@ -72,22 +74,36 @@ def delete(id):
     return redirect(redirect_url())
 
 
-@blueprint.route("/measure-details/<int:id>", methods=['GET'])
-def detail(id):
+@blueprint.route("/measure-details/<int:id>", defaults={'page': 1}, methods=['GET'])
+@blueprint.route("/measure-details/<int:id>/page/<int:page>", methods=['GET'])
+def detail(id, page):
+    global PER_PAGE
+
     measure_data = db_session.query(Measure, Schedule) \
         .join(Measure.schedule) \
         .join(Schedule) \
-        .filter(Measure.id == int(id)).all()[0]
+        .filter(Measure.id == id).first()
 
     measure = measure_data[0]
     schedule = measure_data[1]
-
-    measure_results = db_session.query(MeasureResult).filter(MeasureResult.measure_id == int(id)).all()
 
     measure_form_factory = app.kernel().service(schedule.equipment.slug + '_form_factory')
     measure_form = measure_form_factory.create_form(jsonpickle.decode(schedule.measure_metadata))
 
     sched_form = SchedulerForm(obj=measure_data[1])
+
+    total_count = db_session.query(func.count(MeasureResult.id)).filter(MeasureResult.measure_id == id).scalar()
+    pagination = Pagination(total_count, page, PER_PAGE)
+    if pagination.is_valid:
+        offset = (page - 1) * PER_PAGE
+        measure_query = db_session.query(MeasureResult) \
+            .filter(MeasureResult.measure_id == id) \
+            .order_by(desc(MeasureResult.created_at)) \
+            .limit(PER_PAGE).offset(offset)
+
+        measure_results = measure_query.all()
+    else:
+        measure_results = None
 
     return render_template(
         'schedules/detail.html',
@@ -95,7 +111,8 @@ def detail(id):
         sched_form=sched_form,
         measure=measure,
         measure_form=measure_form,
-        measure_results=measure_results
+        measure_results=measure_results,
+        pagination=pagination
     )
 
 

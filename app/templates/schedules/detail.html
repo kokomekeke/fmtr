@@ -1,3 +1,4 @@
+{% from '_helpers.html' import render_pagination with context %}
 {% extends "layout.html" %}
 
 {% block title %} View Schedule {% endblock %}
@@ -56,6 +57,7 @@
                     </div>
                 </div>
             {% else %}
+                {{ render_pagination(pagination) }}
                 <form method="post" _target="blank" action="{{ url_for('schedule.export', id=measure.id) }}">
                     <div class="row">
                         <div class="col-md-1 col-md-offset-11 form-group text-right">
@@ -85,6 +87,7 @@
                         {% endfor %}
                     </div>
                 </form>
+                {{ render_pagination(pagination) }}
             {% endif %}
         </div>
     </div>
