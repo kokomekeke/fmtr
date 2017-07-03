@@ -44,7 +44,7 @@ class FrequencyEKFFTForm(FlaskForm):
         (5000, '5000'), (10000, '10000')
     ], coerce=int, default=500)
     window_f = SelectField('FFT window function', validators=[DataRequired('FFT window function')], choices=[
-        ('HANNING', 'HANNING'), ('RECTANGLE', 'RECTANGLE'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
+        ('HANNING', 'HANNING'), ('RECT', 'RECT'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')
     obw = DecimalField('Performance bandwidth', validators=[DataRequired('Performance bandwidth is required.')], default=99)
 
