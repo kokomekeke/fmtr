@@ -45,7 +45,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.freqs = [None] * self.no_val
         self.sums = [0] * self.no_val
 
-        print(gpib_addr)
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
