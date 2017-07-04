@@ -3,6 +3,7 @@ import subprocess
 from app.exceptions import *
 import datetime
 import importlib
+from app.exporters.base_measurement import BaseMeasurementExport
 from equipments.equipment_base import Equipment
 from app.models import db_session, Measure as MeasureDB, MeasureResult
 import jsonpickle
@@ -90,7 +91,7 @@ class Measure:
     def save_result(self, data):
         mr = MeasureResult()
         mr.created_at = datetime.datetime.now()
-        mr.results = str(data)
+        mr.results = jsonpickle.encode(data)
         mr.measure_id = self.measure.id
         db_session.add(mr)
         # m2.measure_results.append(mr)
@@ -99,6 +100,7 @@ class Measure:
     def save_measure(self, config):
         m = MeasureDB()
         m.workstation_id = self.equipment_db.workstation_id
+        m.equipment_id = self.equipment_db.id
         m.config = jsonpickle.encode(config)
         m.created_at = datetime.datetime.now()
         db_session.add(m)
@@ -115,7 +117,13 @@ class Measure:
             raise MeasureException('Equipment is busy.')
         self.set_working(True)
         self.run()
+        self.export()
         self.set_working(False)
+
+    def export(self):
+        if self.config['auto_export']:
+            export = BaseMeasurementExport(self.measure)
+            export.export_in_thread()
 
     def run(self):
         pass

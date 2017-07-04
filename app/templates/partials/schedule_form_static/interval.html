@@ -1,11 +1,11 @@
-<dt>{{ sched_form.start_date.label }}</dt>
-<dd>{{ sched_form.start_date.data }}</dd>
+<dt>{{ label_map.getLabel('schedule', 'start_date') }}</dt>
+<dd>{{ schedule.start_date.timestamp()|datetime }}</dd>
 
-<dt>{{ sched_form.end_date.label }}</dt>
-<dd>{{ sched_form.end_date.data }}</dd>
+<dt>{{ label_map.getLabel('schedule', 'end_date') }}</dt>
+<dd>{{ schedule.end_date.timestamp()|datetime }}</dd>
 
-<dt>{{ sched_form.period_value.label }}</dt>
-<dd>{{ sched_form.period_value.data }}</dd>
+<dt>{{ label_map.getLabel('schedule', 'period_value') }}</dt>
+<dd>{{ schedule.get_trigger_meta()['period_value'] }}</dd>
 
-<dt>{{ sched_form.period_unit.label }}</dt>
-<dd>{{ sched_form.period_unit.data }}</dd>
+<dt>{{ label_map.getLabel('schedule', 'period_unit') }}</dt>
+<dd>{{ schedule.get_trigger_meta()['period_unit'] }}</dd>

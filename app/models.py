@@ -74,10 +74,12 @@ class Measure(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     measure_results = relationship('MeasureResult', backref='measure')
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
+    equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     # config = db.Column(db.JSON(none_as_null=False))
     config = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
     schedule = relationship("ScheduleMeasure", back_populates="measure")
+    equipment = relationship("Equipment")
 
 
 class MeasureResult(db.Model):
@@ -140,9 +142,12 @@ class Schedule(db.Model):
 
         return None
 
+    def get_trigger_meta(self):
+        return decode(self.trigger_metadata)
+
     def get_type_meta(self):
         if self.type == 'interval':
-            trigger_meta = decode(self.trigger_metadata)
+            trigger_meta = self.get_trigger_meta()
             return 'runs every ' + str(trigger_meta['period_value']) + ' ' + trigger_meta['period_unit']
 
 
