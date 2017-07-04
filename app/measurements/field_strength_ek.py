@@ -36,23 +36,30 @@ class MeasureFieldStrengthEK(Measure):
         return []
 
     def run(self):
+        pass
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            labels=self.get_labels_for_chart()
-        ))
-
-        self.measure_results = []
-
-        equipment = self.get_equipment()  # type: Equipment
-        try:
-            for row in equipment.measure(self.equipment_params):
-                self.save_result(row)
-                self.measure_results.append(self.optimize_data_for_chart(row))
-                socket.emit('m_' + self.name, dict(data=self.measure_results, labels=self.get_labels_for_chart()))
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+        # socket = app.kernel().socketio
+        # socket.emit('m_' + self.name + '_status', dict(
+        #     status='start',
+        #     labels=self.get_labels_for_chart()
+        # ))
+        #
+        # self.measure_results = []
+        #
+        # equipment = self.get_equipment()  # type: Equipment
+        # try:
+        #     _start = datetime.datetime.now()
+        #     for row in equipment.measure(self.equipment_params):
+        #         # self.save_result(row)
+        #         print('ek save result', datetime.datetime.now() - _start)
+        #         self.measure_results.append(self.optimize_data_for_chart(row))
+        #         print('ek append measure result', datetime.datetime.now() - _start)
+        #         #socket.emit('m_' + self.name, dict(data=self.measure_results, labels=self.get_labels_for_chart()))
+        #         print('ek socket emit', datetime.datetime.now() - _start)
+        #         eventlet.sleep(0.001)
+        #         _start = datetime.datetime.now()
+        # except MeasureException as e:
+        #     print(e.args[0])
+        #     socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+        #
+        # socket.emit('m_' + self.name + '_status', dict(status='stop'))
