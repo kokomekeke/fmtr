@@ -133,7 +133,7 @@
             let chart = new FieldStrengthHPMeasureResult('chart');
         {% elif measure.equipment.slug == 'field_strength_esmb' %}
             let chart = new FieldStrengthESMBMeasureResult('chart');
-        {% elif measure.equipment.slug == 'field_strength_esmb_fft' %}
+        {% elif measure.equipment.slug == 'field_strength_esmb_fft' or measure.equipment.slug == 'frequency_ek_fft' %}
             let chart = new FieldStrengthESMBFFTMeasureResult('chart');
         {% else %}
             let chart = new BaseMeasureResult('chart');

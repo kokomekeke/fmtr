@@ -18,7 +18,6 @@ const base_initiable = {
                     label: this.dataset_label,
                     fill: false,
                     lineTension: 0,
-                    //backgroundColor: 'transparent',
                     pointRadius: 0,
                     pointBorderWidth: 0,
                     borderWidth: 1,
@@ -133,7 +132,6 @@ const esmb_fft_initiable = {
                     label: this.dataset_label,
                     fill: false,
                     lineTension: 0,
-                    //backgroundColor: 'transparent',
                     pointRadius: 0,
                     pointBorderWidth: 0,
                     borderWidth: 1,
@@ -167,7 +165,6 @@ const esmb_fft_initiable = {
                     pointBorderColor: 'transparent',
                     pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
                     backgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    //borderColor: 'rgba(228, 122, 15, 0.9)',
                     data: [],
 
                 }]
@@ -224,7 +221,6 @@ const hp_initable = {
                     label: this.dataset_label,
                     fill: false,
                     lineTension: 0,
-                    //backgroundColor: 'transparent',
                     pointRadius: 0,
                     pointBorderWidth: 0,
                     borderWidth: 1,

@@ -60,22 +60,26 @@ class MeasureFrequencyEKFFT(Measure):
     def run(self):
         # TODO hogyan számoljuk ki a várható min maxot
         result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        edges = {'max': result_max, 'min': result_max - 120}
+
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
-            max=result_max,
-            min=result_max-120
+            max=edges['max'],
+            min=edges['min']
         ))
 
         equipment = self.get_equipment()  # type: Equipment
 
         try:
             for row in equipment.measure(self.equipment_params):
-                self.save_result(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)
-                socket.emit('m_' + self.name, dict(seek_level=row['highest'], obw_data=row['obw_data'], data=chart_data, labels=self.get_labels_for_chart()))
+                chart_data = dict(seek_level=row['highest'], obw_data=row['obw_data'], data=chart_data,
+                         labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'])
+                self.save_result(row, chart_data)
+                socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
