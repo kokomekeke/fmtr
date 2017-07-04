@@ -24,14 +24,14 @@ class FieldStrengthEKForm(FlaskForm):
     interval = IntegerField('Measurement length', validators=[
         DataRequired('Measurement length is required.'),
         GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')
-    ], default=10)
+    ], default=60)
 
     period = IntegerField('Sampling period', validators=[DataRequired('Sampling period is required.')], default=1)
 
     antenna = QuerySelectField(label='Antenna type', validators=[DataRequired('Antenna type is required.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
-    frequency_f = IntegerField('Frequency', validators=[DataRequired('Frequency is required')], default=10000)
+    frequency_f = IntegerField('Frequency', validators=[DataRequired('Frequency is required')], default=12500000)
 
     dem_f = SelectField('Demodulation mode', validators=[DataRequired('Demodulation mode is required.')], choices=[
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')

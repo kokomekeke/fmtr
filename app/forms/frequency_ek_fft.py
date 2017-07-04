@@ -23,7 +23,7 @@ def antennas():
 class FrequencyEKFFTForm(FlaskForm):
     antenna = QuerySelectField(label='Antenna type', validators=[DataRequired('Antenna type is required.')],
                                  query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
-    frequency_f = IntegerField('Frequency', validators=[DataRequired('Frequency is required')], default=10000)
+    frequency_f = IntegerField('Frequency', validators=[DataRequired('Frequency is required')], default=75000)
     avg_time_f = IntegerField('AVG time', validators=[DataRequired('AVG time is required.')], default=60)
     avg_mode_f = RadioField('AVG mode', validators=[DataRequired('AVG mode is required.')], choices=[
         ('AVGSUM', 'AVGSUM'), ('AVGPEAK', 'AVGPEAK')

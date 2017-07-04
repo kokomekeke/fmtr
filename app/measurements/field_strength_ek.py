@@ -11,7 +11,7 @@ class MeasureFieldStrengthEK(Measure):
     name = 'field_strength_ek'
     measure_results = []
 
-    equipment_param_keys = ["frequency_f", "meas_time_f", "bw_f", "dem_f"]
+    equipment_param_keys = ["frequency_f", "meas_time_f", "bw_f", "dem_f", "interval", "period"]
 
     def config_equipment(self, config):
         self.config = config
@@ -46,7 +46,6 @@ class MeasureFieldStrengthEK(Measure):
         self.measure_results = []
 
         equipment = self.get_equipment()  # type: Equipment
-
         try:
             for row in equipment.measure(self.equipment_params):
                 self.save_result(row)
