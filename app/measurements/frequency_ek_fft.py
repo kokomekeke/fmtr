@@ -64,7 +64,7 @@ class MeasureFrequencyEKFFT(Measure):
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             max=result_max,
-            min=0
+            min=result_max-120
         ))
 
         equipment = self.get_equipment()  # type: Equipment
