@@ -30,17 +30,6 @@ class FieldStrengthESMBFFTForm(FlaskForm):
     avg_mode_f = RadioField(labels.getLabel('avg_mode_f'), validators=[DataRequired('AVG mode is required.')], choices=[
         ('LINEAR', 'LINEAR'), ('MAXHOLD', 'MAXHOLD')
     ], default='LINEAR')
-    dem_f = SelectField(labels.getLabel('dem_f'), validators=[DataRequired('Demodulation mode is required.')], choices=[
-        ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')
-    ], default='AM')
-    bw_f = SelectField(labels.getLabel('bw_f'), validators=[
-        DataRequired('KF bandwidth is required.'),
-        GreaterThan('span_f', message='KF bandwidth must be greater than FFT bandwidth.')
-    ], coerce=int, choices=[
-        (150, '150'), (1500, '1500'), (2500, '2500'), (3000, '3000'), (4000, '4000'), (6000, '6000'),
-        (8000, '8000'), (9000, '9000'), (15000, '15000'), (30000, '30000'), (100000, '100000'),
-        (120000, '120000'), (150000, '150000'), (250000, '250000'), (300000, '300000')
-    ], default=1500)
     span_f = SelectField(labels.getLabel('span_f'), validators=[DataRequired('FFT bandwidth is required.')], choices=[
         (1, '1'), (2, '2'), (5, '5'), (10, '10'), (20, '20'), (50, '50'),
         (100, '100'), (200, '200'), (500, '500'), (1000, '1000'), (2000, '2000'),
