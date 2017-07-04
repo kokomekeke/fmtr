@@ -43,7 +43,7 @@
                                     {{ fft_form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 col-sm-offset-4 meas-input">
                                         <div class="input-group input-group-sm">
-                                            {{ fft_form.avg_time_f(class='form-control', type='number', min=1, max=900, step=1) }}
+                                            {{ fft_form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
                                     </div>
@@ -110,6 +110,18 @@
                             </div>
                         </div>
                     </div>
+                    <div class="well well-sm measurement-filters">
+                        <div class="row">
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ fft_form.auto_export.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ fft_form.auto_export() }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="row">
                         <div class="form-group col-sm-12">
                             <button type="submit" class="start btn btn-primary"><i
@@ -154,6 +166,11 @@
 
 {% block scripts %}
     <script type="text/javascript">
+        $('#ek_interval').bind('keyup mouseup change', function() {
+            $('#fft_avg_time_f').val($(this).val());
+        });
+        $('#ek_interval').change();
+
         let chart = new FieldStrengthESMBFFTMeasureHandler('frequency_ek_fft', 'chart', '#form', socket);
         chart.init();
 

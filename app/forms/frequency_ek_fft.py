@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField, RadioField, DecimalField
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 from app.forms.validators import *
@@ -28,8 +28,8 @@ class FrequencyEKFFTForm(FlaskForm):
     frequency_f = IntegerField(labels.getLabel('frequency_f'), validators=[DataRequired('Frequency is required')], default=75000)
     avg_time_f = IntegerField(labels.getLabel('avg_time_f'), validators=[DataRequired('AVG time is required.')], default=60)
     avg_mode_f = RadioField(labels.getLabel('avg_mode_f'), validators=[DataRequired('AVG mode is required.')], choices=[
-        ('AVGSUM', 'AVGSUM'), ('AVGPEAK', 'AVGPEAK')
-    ], default='AVGSUM')
+        ('LINEAR', 'LINEAR'), ('MAXHOLD', 'MAXHOLD')
+    ], default='LINEAR')
     dem_f = SelectField(labels.getLabel('dem_f'), validators=[DataRequired('Demodulation mode is required.')], choices=[
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('LSB', 'LSB')
     ], default='AM')
@@ -50,3 +50,4 @@ class FrequencyEKFFTForm(FlaskForm):
     ], default='HANNING')
     obw = DecimalField(labels.getLabel('obw'), validators=[DataRequired('Performance bandwidth is required.')], default=99)
 
+    auto_export = BooleanField(labels.getLabel('auto_export'), default=False)

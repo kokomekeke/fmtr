@@ -88,6 +88,7 @@ labels = {
         'span_f': 'FFT bandwidth',
         'window_f': 'FFT window function',
         'obw': 'Performance bandwidth',
+        'auto_export': 'Export ha kész'
     },
     'occupancy_hp': {
         'start_f': 'Start frequency',

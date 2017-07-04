@@ -41,9 +41,6 @@ class FieldStrengthESMBFFTForm(FlaskForm):
         (8000, '8000'), (9000, '9000'), (15000, '15000'), (30000, '30000'), (100000, '100000'),
         (120000, '120000'), (150000, '150000'), (250000, '250000'), (300000, '300000')
     ], default=1500)
-    divider_f = SelectField(labels.getLabel('divider_f'), validators=[DataRequired('Divider mode.')], choices=[
-        ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'), ('LOW DISTORSION', 'LOW DISTORSION')
-    ], default='NORMAL')
     span_f = SelectField(labels.getLabel('span_f'), validators=[DataRequired('FFT bandwidth is required.')], choices=[
         (1, '1'), (2, '2'), (5, '5'), (10, '10'), (20, '20'), (50, '50'),
         (100, '100'), (200, '200'), (500, '500'), (1000, '1000'), (2000, '2000'),
