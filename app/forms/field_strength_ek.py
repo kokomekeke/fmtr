@@ -39,9 +39,9 @@ class FieldStrengthEKForm(FlaskForm):
     ], default='AM')
 
     bw_f = SelectField(labels.getLabel('bw_f'), validators=[DataRequired('KF bandwidth is required.')], choices=[
-        ('150', '150'), ('1500', '1500'), ('2500', '2500'), ('3000', '3000'), ('4000', '4000'), ('6000', '6000'),
-        ('8000', '8000'), ('9000', '9000')
-    ], default='150')
+        (150, '150'), (300, '300'), (600, '600'), (1000, '1000'), (1500, '1500'), (2400, '2400'), (2700, '2700'), (3100, '3100'),
+        (4000, '4000'), (4800, '4800'), (6000, '6000'), (8000, '8000')
+    ], default=8000, coerce=int)
 
     meas_time_f = IntegerField(labels.getLabel('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
 

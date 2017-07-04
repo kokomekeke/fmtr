@@ -122,6 +122,8 @@ class Measure:
         self.set_working(False)
 
     def export(self):
+        if 'auto_export' not in self.config:
+            self.config['auto_export'] = False
         if self.config['auto_export']:
             export = BaseMeasurementExport(self.measure)
             export.export_in_thread()

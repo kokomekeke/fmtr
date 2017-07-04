@@ -11,7 +11,7 @@ class MeasureFrequencyEKFFT(Measure):
     FREQ_FFT = 12000
     NO_VAL = 801
 
-    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'dem_f', 'bw_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
+    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
     def config_equipment(self, config):
         self.config = config
@@ -64,7 +64,7 @@ class MeasureFrequencyEKFFT(Measure):
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             max=result_max,
-            min=0
+            min=result_max-120
         ))
 
         equipment = self.get_equipment()  # type: Equipment
