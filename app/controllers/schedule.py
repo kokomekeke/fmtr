@@ -119,7 +119,7 @@ def detail(id, page):
     )
 
 
-@blueprint.route("/measure-export/<int:id>", methods=['POST'])
+@blueprint.route("/measure-details/<int:id>/export", methods=['POST'])
 def export(id):
     measure = Measure.query.get(id)
     measure_result_ids = request.form.getlist('export')
@@ -130,7 +130,7 @@ def export(id):
 
     return export.download_response()
 
-@blueprint.route("/measure-export/download/<string:measure_id>/<string:file_name>", methods=['GET'])
+@blueprint.route("/measure-details/<string:measure_id>/export/download/<string:file_name>", methods=['GET'])
 def download_export(measure_id, file_name):
     file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, measure_id, file_name)
 
