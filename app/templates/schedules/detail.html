@@ -29,26 +29,25 @@
                 </div>
             </div>
 
-            <div class="panel panel-default">
+            <div class="panel panel-default measure-exports">
                 <div class="panel-heading">
                     <h3 class="panel-title">Exportok</h3>
                 </div>
-
-                <table class="table">
+                <ul class="list-group">
                     {% for export in exports %}
-                        <tr>
-                            <td>
-                                {{ export['stat']['st_ctime']|datetime }}
-                            </td>
-                            <td class="text-right col-xs-2">
-                                {{ (export['stat']['st_size'] / 1000000)|round(precision=2) }} MB
-                            </td>
-                            <td class="text-right col-xs-1">
-                                <a href="{{ url_for('schedule.download_export', measure_id=measure.id, file_name=export['name']) }}" class="btn btn-xs btn-primary">Letöltés</a>
-                            </td>
-                        </tr>
+                        <li class="list-group-item clearfix">
+                            {{ export['stat']['st_ctime']|datetime }}
+                            <span class="label label-default">{{ (export['stat']['st_size'] / 1000000)|round(precision=2) }} MB</span>
+                            <a href="{{ url_for('schedule.download_export', measure_id=measure.id, file_name=export['name']) }}" class="btn btn-xs btn-primary pull-right">Letöltés</a>
+                        </li>
+                    {% else %}
+                        <div class="panel-body">
+                            <div class="alert alert-warning">
+                                <i class="glyphicon glyphicon-warning-sign"></i> Még nem készültek exportok ehhez a méréshez.
+                            </div>
+                        </div>
                     {% endfor %}
-                </table>
+                </ul>
             </div>
         </div>
 

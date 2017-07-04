@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField, RadioField, DecimalField
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 from app.forms.validators import *
@@ -50,3 +50,4 @@ class FrequencyEKFFTForm(FlaskForm):
     ], default='HANNING')
     obw = DecimalField(labels.getLabel('obw'), validators=[DataRequired('Performance bandwidth is required.')], default=99)
 
+    auto_export = BooleanField(labels.getLabel('auto_export'), default=False)
