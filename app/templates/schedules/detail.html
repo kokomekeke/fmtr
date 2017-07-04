@@ -87,29 +87,23 @@
             </div>
         {% else %}
             {{ render_pagination(pagination) }}
-            <form method="post" _target="blank" action="{{ url_for('schedule.export', id=measure.id) }}">
-                <div class="row">
-                    <div class="col-md-1 col-md-offset-11 form-group text-right">
-                        <button type="submit" class="btn btn-primary btn-xs">Export</button>
-                    </div>
+            <form method="post" action="{{ url_for('schedule.export', id=measure.id) }}">
+                <div class="form-group text-right">
+                    <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Export all</button>
                 </div>
                 <div class="panel-group" id="accordion">
                     {% for result in measure_results %}
                         <div class="panel panel-default">
                             <div class="panel-heading" id="heading-{{ result.id }}">
                                 <div class="panel-title row">
-                                    <div class="col-md-9">{{ result.created_at }}</div>
-                                    <div class="col-md-1 text-right">
-                                        <button type="button" class="btn btn-default btn-xs chart-data-loader" data-chart-data="{{ result.chart_data }}">
-                                            Show result on chart
-                                        </button>
+                                    <div class="col-sm-6">
+                                        {{ result.created_at }}
                                     </div>
-                                    <div class="col-md-1 text-right">
-                                        <button type="button" data-toggle="collapse" data-parent="#accordion" href="#collapse-{{ result.id }}" class="btn btn-default btn-xs">
-                                            Show result
-                                        </button>
+                                    <div class="col-sm-6 text-right">
+                                        <button type="button" class="btn btn-default btn-xs chart-data-loader" data-chart-data="{{ result.chart_data }}">Show result on chart</button>
+                                        <button type="button" data-toggle="collapse" data-parent="#accordion" href="#collapse-{{ result.id }}" class="btn btn-default btn-xs">Show result</button>
+                                        <input type="checkbox" name="export" value="{{ result.id }}">
                                     </div>
-                                    <div class="col-md-1 text-right"><input type="checkbox" name="export" value="{{ result.id }}" /></div>
                                 </div>
                             </div>
                             <div id="collapse-{{ result.id }}" class="panel-collapse collapse">
