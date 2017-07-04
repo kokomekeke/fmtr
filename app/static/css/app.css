@@ -93,3 +93,8 @@ dl {
 table tr td:last-child.text-right{
   white-space: nowrap;
 }
+
+.measure-exports .list-group{
+  max-height: 195px;
+  overflow: auto;
+}

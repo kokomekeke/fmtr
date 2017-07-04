@@ -29,6 +29,7 @@ labels = {
         'dem_f': 'Demodulation mode',
         'bw_f': 'KF bandwidth',
         'meas_time_f': 'Measurement time',
+        'auto_export': 'Export ha kész',
     },
     'field_strength_esmb': {
         'det_f': 'Detector',
@@ -43,6 +44,7 @@ labels = {
         'ip_addr_f': 'IP address',
         'port_f': 'Port number',
         'k_factor': 'K factor',
+        'auto_export': 'Export ha kész',
     },
     'field_strength_esmb_fft': {
         'antenna': 'Antenna type',
@@ -61,6 +63,7 @@ labels = {
         'start_f': 'Start frequency',
         'freq_fft_f': 'FFT frequency',
         'gpib_addr_f': 'GPIB address',
+        'auto_export': 'Export ha kész',
     },
     'field_strength_hp': {
         'center_f': 'Center frequency',
@@ -77,6 +80,7 @@ labels = {
         'stop_f': 'Stop frequency',
         'start_f': 'Start frequency',
         'gpib_addr_f': 'GPIB address',
+        'auto_export': 'Export ha kész',
     },
     'frequency_ek_fft': {
         'antenna': 'Antenna type',
@@ -88,7 +92,7 @@ labels = {
         'span_f': 'FFT bandwidth',
         'window_f': 'FFT window function',
         'obw': 'Performance bandwidth',
-        'auto_export': 'Export ha kész'
+        'auto_export': 'Export ha kész',
     },
     'occupancy_hp': {
         'start_f': 'Start frequency',
@@ -105,6 +109,7 @@ labels = {
         'inp_att_f': 'Input damping',
         'k_factor': 'K factor',
         'gpib_addr_f': 'GPIB address',
+        'auto_export': 'Export ha kész',
     },
     'schedule': {
         'type': 'Type',

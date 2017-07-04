@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField
+from wtforms import IntegerField, SelectField, BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
 from app.forms.validators import *
@@ -53,3 +53,5 @@ class FieldStrengthESMBForm(FlaskForm):
     ], default='NORMAL')
 
     meas_time_f = IntegerField(labels.getLabel('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
+
+    auto_export = BooleanField(labels.getLabel('auto_export'), default=False)
