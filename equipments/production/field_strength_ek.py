@@ -89,14 +89,20 @@ class EquipmentFieldStrengthEK(Equipment):
             self.instance.parity = constants.Parity.even
 
         for x in range(0, int(interval / period)):
+            _start = datetime.datetime.now()
             start_time = time.time()
-
+            _start2 = datetime.datetime.now()
             measurement = self.query_instance('A00L?')
+            print('query_instance', datetime.datetime.now() - _start2)
             print(measurement)
             measurement = str(measurement).strip('\nLP')
             yield dict(time=start_time, result=measurement)
 
+            print('xxx', datetime.datetime.now() - _start)
+
+
             end_time = time.time()
             sl = period - (end_time - start_time)
+            print('ek period delay', sl)
             if sl > 0:
                 time.sleep(sl)

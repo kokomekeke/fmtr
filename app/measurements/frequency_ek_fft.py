@@ -60,7 +60,7 @@ class MeasureFrequencyEKFFT(Measure):
     def run(self):
         # TODO hogyan számoljuk ki a várható min maxot
         result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        edges = {'max': result_max, 'min': result_max - 120}
+        edges = {'max': result_max, 'min': result_max - 170}
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
