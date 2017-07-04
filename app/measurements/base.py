@@ -88,10 +88,11 @@ class Measure:
         for i in range(0, len(l), n):
             yield l[i:i + n]
 
-    def save_result(self, data):
+    def save_result(self, data, chart_data):
         mr = MeasureResult()
         mr.created_at = datetime.datetime.now()
         mr.results = jsonpickle.encode(data)
+        mr.chart_data = jsonpickle.encode(chart_data)
         mr.measure_id = self.measure.id
         db_session.add(mr)
         # m2.measure_results.append(mr)

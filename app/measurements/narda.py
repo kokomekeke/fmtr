@@ -54,20 +54,23 @@ class MeasureNarda(Measure):
 
     def run(self):
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        edges = {'max': result_max, 'min': result_max-140}
+
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
-            max=result_max,
-            min=result_max-140
+            max=edges['max'],
+            min=edges['min']
         ))
 
         equipment = self.get_equipment()  # type: Equipment
 
         try:
             for row in equipment.measure(self.equipment_params):
-                self.save_result(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
-                socket.emit('m_' + self.name, dict(data=chart_data, labels=self.get_labels_for_chart()))
+                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'])
+                self.save_result(row, chart_data)
+                socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))

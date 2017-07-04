@@ -89,6 +89,7 @@ class MeasureResult(db.Model):
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     # results = db.Column(db.JSON(none_as_null=False))
     results = db.Column(db.TEXT(convert_unicode=True))
+    chart_data = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
 
 
