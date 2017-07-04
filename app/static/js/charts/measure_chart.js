@@ -122,7 +122,7 @@ const esmb_initiable = {
     }
 };
 
-const esmb_fft_initable = {
+const esmb_fft_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
 

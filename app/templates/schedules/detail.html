@@ -129,6 +129,14 @@
 
 {% block scripts %}
     <script type="text/javascript">
-        let chart = new BaseMeasureResult('chart');
+        {% if measure.equipment.slug == 'field_strength_hp' %}
+            let chart = new FieldStrengthHPMeasureResult('chart');
+        {% elif measure.equipment.slug == 'field_strength_esmb' %}
+            let chart = new FieldStrengthESMBMeasureResult('chart');
+        {% elif measure.equipment.slug == 'field_strength_esmb_fft' %}
+            let chart = new FieldStrengthESMBFFTMeasureResult('chart');
+        {% else %}
+            let chart = new BaseMeasureResult('chart');
+        {% endif %}
     </script>
 {% endblock %}

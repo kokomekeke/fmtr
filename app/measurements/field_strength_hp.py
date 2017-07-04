@@ -37,12 +37,14 @@ class MeasureFieldStrengthHP(Measure):
 
     def run(self):
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        edges = {'max': result_max, 'min': result_max - 140}
+
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            max=result_max,
-            min=result_max - 140
+            max=edges['max'],
+            min=edges['min']
         ))
 
         self.measure_results = []
@@ -51,13 +53,16 @@ class MeasureFieldStrengthHP(Measure):
 
         try:
             for row in equipment.measure(self.equipment_params):
-                self.save_result(row)
                 self.measure_results.append(self.optimize_data_for_chart(row))
-                socket.emit('m_' + self.name, dict(
+                chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time']*1000
-                ))
+                    sweep_time=row['sweep_time']*1000,
+                    max=edges['max'],
+                    min=edges['min']
+                )
+                self.save_result(row, chart_data)
+                socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
