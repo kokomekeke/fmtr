@@ -142,9 +142,12 @@ class Schedule(db.Model):
 
         return None
 
+    def get_trigger_meta(self):
+        return decode(self.trigger_metadata)
+
     def get_type_meta(self):
         if self.type == 'interval':
-            trigger_meta = decode(self.trigger_metadata)
+            trigger_meta = self.get_trigger_meta()
             return 'runs every ' + str(trigger_meta['period_value']) + ' ' + trigger_meta['period_unit']
 
 

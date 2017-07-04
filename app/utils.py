@@ -1,6 +1,7 @@
 from flask import request, url_for
 from app import kernel
 from datetime import datetime
+from app.label_map import LabelMap
 
 app = kernel().app
 
@@ -34,3 +35,16 @@ def hertz(value):
 def choices(key, choices):
     l = [y for x, y in choices if x == key]
     return ", ".join(l)
+
+@app.context_processor
+def inject_label_map():
+    return dict(label_map=LabelMap)
+
+@app.context_processor
+def inject_url_for_other_page():
+    def url_for_other_page(page):
+        args = request.view_args.copy()
+        args['page'] = page
+        return url_for(request.endpoint, **args)
+
+    return dict(url_for_other_page=url_for_other_page)

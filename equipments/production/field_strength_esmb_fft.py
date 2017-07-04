@@ -104,7 +104,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):

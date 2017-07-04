@@ -1,3 +1,4 @@
+{% from '_helpers.html' import render_pagination with context %}
 {% extends "layout.html" %}
 
 {% block title %} View Schedule {% endblock %}
@@ -27,6 +28,28 @@
                     </dl>
                 </div>
             </div>
+
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Exportok</h3>
+                </div>
+
+                <table class="table">
+                    {% for export in exports %}
+                        <tr>
+                            <td>
+                                {{ export['stat']['st_ctime']|datetime }}
+                            </td>
+                            <td class="text-right col-xs-2">
+                                {{ (export['stat']['st_size'] / 1000000)|round(precision=2) }} MB
+                            </td>
+                            <td class="text-right col-xs-1">
+                                <a href="{{ url_for('schedule.download_export', measure_id=measure.id, file_name=export['name']) }}" class="btn btn-xs btn-primary">Letöltés</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
         </div>
 
         <div class="col-sm-6">
@@ -38,7 +61,7 @@
                     <dl class="dl-horizontal">
                         <dt>Equipment</dt>
                         <dd>{{ schedule.equipment.name }}</dd>
-                        {% with form=measure_form %}
+                        {% with measure_config=measure_config %}
                             {% include 'measurements/'+schedule.equipment.slug+'/config_form_static.html' ignore missing %}
                         {% endwith %}
                     </dl>
@@ -56,6 +79,7 @@
                     </div>
                 </div>
             {% else %}
+                {{ render_pagination(pagination) }}
                 <form method="post" _target="blank" action="{{ url_for('schedule.export', id=measure.id) }}">
                     <div class="row">
                         <div class="col-md-1 col-md-offset-11 form-group text-right">
@@ -85,6 +109,7 @@
                         {% endfor %}
                     </div>
                 </form>
+                {{ render_pagination(pagination) }}
             {% endif %}
         </div>
     </div>

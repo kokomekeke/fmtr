@@ -18,7 +18,8 @@ labels = {
         'avg_mode_f': 'AVG mode',
         'ip_addr_f': 'IP address',
         'port_f': 'Port number',
-        'k_factor': 'K factor'
+        'k_factor': 'K factor',
+        'auto_export': 'Export ha kész',
     },
     'field_strength_ek': {
         'interval': 'Measurement length',
@@ -39,6 +40,9 @@ labels = {
         'bw_f': 'KF bandwidth',
         'divider_f': 'Divider mode',
         'meas_time_f': 'Measurement time',
+        'ip_addr_f': 'IP address',
+        'port_f': 'Port number',
+        'k_factor': 'K factor',
     },
     'field_strength_esmb_fft': {
         'antenna': 'Antenna type',
@@ -51,6 +55,12 @@ labels = {
         'span_f': 'FFT bandwidth',
         'window_f': 'FFT window function',
         'obw': 'Performance bandwidth',
+        'k_factor': 'K factor',
+        'no_val_f': 'Number of values',
+        'stop_f': 'Stop frequency',
+        'start_f': 'Start frequency',
+        'freq_fft_f': 'FFT frequency',
+        'gpib_addr_f': 'GPIB address',
     },
     'field_strength_hp': {
         'center_f': 'Center frequency',
@@ -63,6 +73,10 @@ labels = {
         'rbw_vbw_f': 'VBW/RBW rate',
         'ref_level_f': 'Reference level',
         'inp_att_f': 'Input damping',
+        'k_factor': 'K factor',
+        'stop_f': 'Stop frequency',
+        'start_f': 'Start frequency',
+        'gpib_addr_f': 'GPIB address',
     },
     'frequency_ek_fft': {
         'antenna': 'Antenna type',
@@ -88,7 +102,17 @@ labels = {
         'rbw_vbw_f': 'VBW/RBW rate',
         'ref_level_f': 'Reference level',
         'inp_att_f': 'Input damping',
+        'k_factor': 'K factor',
+        'gpib_addr_f': 'GPIB address',
     },
+    'schedule': {
+        'type': 'Type',
+        'run_date': 'Run Date',
+        'start_date': 'Start Date',
+        'end_date': 'End Date',
+        'period_value': 'Period Value',
+        'period_unit': 'Period Unit',
+    }
 }
 
 class LabelMap:
@@ -117,3 +141,21 @@ class LabelMap:
             }
 
         return label_value_map
+
+
+class TypeLabelMap(LabelMap):
+
+    def __init__(self, type):
+        if type not in labels:
+            raise ValueError('The given type (%s) can not be found in the label map.' % type)
+
+        self.type = type
+
+    def getLabels(self):
+        return super().getLabels(self.type)
+
+    def getLabel(self, key, default=None):
+        return super().getLabel(self.type, key, default)
+
+    def getLabelValueMap(self, key_values):
+        return super().getLabelValueMap(self.type, key_values)
