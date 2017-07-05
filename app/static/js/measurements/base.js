@@ -60,21 +60,35 @@ class MeasureHandler {
         $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
     }
 
-    submitForm(action_url, success_cb, error_cb) {
+    submitForm(only_validating, success_cb, error_cb) {
         let t = this;
+        let action_url;
 
-        if (t.status) {
-            return false;
+        if (typeof only_validating === 'undefined') {
+            only_validating = false;
         }
+
+        if (!only_validating) {
+            if (t.status) {
+                return false;
+            }
+            t.setStatus(true);
+
+            action_url = t.form.attr('action');
+        } else {
+            action_url = t.form.data('validate-action');
+        }
+
         t.form.find('.has-error').removeClass('has-error');
         $('#alerts').html('');
-        let data = t.form.serialize();
 
-        t.setStatus(true);
+        let data = t.form.serialize();
 
         $.post(action_url, data, function (response) {
             if (response && typeof response.errors !== "undefined") {
-                t.setStatus(false);
+                if (!only_validating) {
+                    t.setStatus(false);
+                }
                 t.handleErrors(response.errors);
                 if (typeof error_cb !== 'undefined') {
                     error_cb(response);
@@ -93,7 +107,7 @@ class MeasureHandler {
         let t = this;
 
         t.form.submit(function () {
-            return t.submitForm(t.form.attr('action'));
+            return t.submitForm();
         });
     }
 

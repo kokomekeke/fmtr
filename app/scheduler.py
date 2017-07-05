@@ -101,31 +101,44 @@ class Scheduler:
         current_job_start = pytz.utc.localize(self.schedule_data.data['run_date'])
         current_job_end = current_job_start + timedelta(seconds=self.measure_time)
 
-        equipment_schedules = Schedule.query.join(Schedule.job) \
+        equipment_schedules = Schedule.query.outerjoin(Schedule.job) \
             .filter((Schedule.end_date >= current_job_start) | (Schedule.end_date == None)) \
             .filter(Schedule.start_date <= current_job_end) \
             .filter(Schedule.equipment_id == self.measure.equipment_db.id)
 
         equipment_schedules = equipment_schedules.all()
-
         self.errors['sched_date_run_date'] = []
         for schedule in equipment_schedules:
             job = self.scheduler.get_job(schedule.job_id)
-            runtimes = job._get_run_times(current_job_end)
-
-            for run_start in runtimes:
-                run_start = run_start.replace(tzinfo=pytz.UTC)
+            if job is None:
+                # ha nincs job és mégis beleesik a start-end datebe, akkor jelenleg fut
+                run_start = schedule.start_date.replace(tzinfo=pytz.UTC)
                 run_end = run_start + timedelta(seconds=schedule.measure_time)
-
                 if (current_job_start <= run_start <= current_job_end) \
                         or (current_job_start <= run_end <= current_job_end):
                     self.errors['sched_date_run_date'].append('<b>Schedule overlap detected.</b> '
-                                                              'Another measure will be running from ' +
+                                                              'Another measure is running from ' +
                                                               run_start.strftime('%Y-%m-%d %H:%M:%S') +
                                                               ' till ' + run_end.strftime('%Y-%m-%d %H:%M:%S') +
                                                               ' and current scheduled job should be running from ' +
                                                               current_job_start.strftime('%Y-%m-%d %H:%M:%S') +
                                                               ' till ' + current_job_end.strftime('%Y-%m-%d %H:%M:%S'))
+            else:
+                runtimes = job._get_run_times(current_job_end)
+
+                for run_start in runtimes:
+                    run_start = run_start.replace(tzinfo=pytz.UTC)
+                    run_end = run_start + timedelta(seconds=schedule.measure_time)
+
+                    if (current_job_start <= run_start <= current_job_end) \
+                            or (current_job_start <= run_end <= current_job_end):
+                        self.errors['sched_date_run_date'].append('<b>Schedule overlap detected.</b> '
+                                                                  'Another measure will be running from ' +
+                                                                  run_start.strftime('%Y-%m-%d %H:%M:%S') +
+                                                                  ' till ' + run_end.strftime('%Y-%m-%d %H:%M:%S') +
+                                                                  ' and current scheduled job should be running from ' +
+                                                                  current_job_start.strftime('%Y-%m-%d %H:%M:%S') +
+                                                                  ' till ' + current_job_end.strftime('%Y-%m-%d %H:%M:%S'))
 
         if len(self.errors['sched_date_run_date']) <= 0:
             del self.errors['sched_date_run_date']
