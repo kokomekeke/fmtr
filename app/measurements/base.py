@@ -88,6 +88,10 @@ class Measure:
         for i in range(0, len(l), n):
             yield l[i:i + n]
 
+    @staticmethod
+    def do_calculation(value, k_factor, shift_number):
+        return round(shift_number + float(k_factor) + float(value), 2)
+
     def save_result(self, data, chart_data):
         mr = MeasureResult()
         mr.created_at = datetime.datetime.now()

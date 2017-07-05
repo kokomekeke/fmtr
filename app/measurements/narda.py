@@ -30,8 +30,6 @@ class MeasureNarda(Measure):
         start = float(self.config['start_f'])
         step = self.config['step']
 
-        value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-
         chart_data = []
 
         index = 0
@@ -39,14 +37,14 @@ class MeasureNarda(Measure):
             for v in data:
                 chart_data.append(dict(
                     x=(start + (step*index)),
-                    y=round(value_compensation + float(v), 2)
+                    y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
                     x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=round(value_compensation + max([float(i) for i in chunk]), 2)
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
 

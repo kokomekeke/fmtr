@@ -24,11 +24,9 @@ class MeasureFieldStrengthEK(Measure):
     def optimize_data_for_chart(self, row):
         data = row['result'].strip("\r\n\t")
 
-        value_compensation = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=round(value_compensation + float(data), 2)
+            y=self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
         )
 
     def get_labels_for_chart(self):

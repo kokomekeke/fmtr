@@ -7,6 +7,7 @@ import jsonpickle
 from flask import send_file
 import app
 from app.label_map import LabelMap
+from app.measurements import base as measurements_base
 
 kernel = app.kernel()
 workstation = kernel.workstation
@@ -47,18 +48,28 @@ class BaseMeasurementExport:
 
     def get_results(self, ids_to_include):
         results = []
+        measure_config = jsonpickle.decode(self.measure.config)
 
         for measure_result in self.measure.measure_results:
 
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
+                raw_values = [str(self.calculate_result(raw_result, measure_config['k_factor'])) for raw_result in result['result'].split(", ")]
 
                 results.append([
                     datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
-                    result['result']
+                    ", ".join(raw_values)
                 ])
 
         return results
+
+    def calculate_result(self, raw_result, k_factor):
+        """
+            you may want to override this function to
+            do all the necessary calculations on the raw data
+            before writing it into the export
+        """
+        return measurements_base.Measure.do_calculation(raw_result, k_factor, measurements_base.Measure.SHIFT_NUMBER)
 
     def download_response(self):
         file_name = self.file.name
@@ -92,7 +103,6 @@ class BaseMeasurementExport:
 
     def _generate_file_name(self):
         return "%s.txt" % datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
-
 
     def _open_file(self, path, name, mode='w'):
         os.makedirs(path, exist_ok=True)
