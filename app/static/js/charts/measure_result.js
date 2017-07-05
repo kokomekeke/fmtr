@@ -1,5 +1,7 @@
 class BaseMeasureResult{
     constructor(element) {
+        this.activeResultTitle = null;
+
         this.initVariables(element);
         this.initChart();
         this.initEventListeners()
@@ -29,7 +31,19 @@ class BaseMeasureResult{
         let that = this;
         $('.chart-data-loader').on('click', function(){
             that.changeData($(this).data('chart-data'));
+            that.activeResultTitle = $(this).data('result-title')
+        });
+
+        $('.chart-exporter').on('click', function(e){
+            let image = that.chartToBase64Image();
+            // image = image.replace('data:image/jpeg', 'data:application/octet-stream');
+            $(this).attr({ download: that.activeResultTitle ? that.activeResultTitle : 'download' });
+            e.originalEvent.currentTarget.href = image;
         })
+    }
+
+    chartToBase64Image(){
+        return this.chart.toBase64Image('image/jpeg', 1.0);
     }
 }
 

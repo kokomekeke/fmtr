@@ -3,6 +3,18 @@ const general_chartable = {
         return document.getElementById(selector).getContext('2d');
     },
     createChart(context, options){
+
+        options.plugins = options.plugins ? options.plugins : [];
+
+        //setting the background to white
+        options.plugins.push({
+            beforeDraw: function(chartInstance) {
+                var ctx = chartInstance.chart.ctx;
+                ctx.fillStyle = "white";
+                ctx.fillRect(0, 0, chartInstance.chart.width, chartInstance.chart.height);
+            }
+        });
+
         return new Chart(context, options);
     },
 };

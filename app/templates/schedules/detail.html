@@ -74,6 +74,8 @@
             <h3>Measures results</h3>
 
             <canvas id="chart" width="500" height="300"></canvas>
+
+            <a href="#" class="btn btn-primary btn-xs chart-exporter" target="_blank">Letöltés képként</a>
         </div>
     </div>
 
@@ -97,10 +99,10 @@
                             <div class="panel-heading" id="heading-{{ result.id }}">
                                 <div class="panel-title row">
                                     <div class="col-sm-6">
-                                        {{ result.created_at }}
+                                        {{ result.created_at.timestamp()|datetime }}
                                     </div>
                                     <div class="col-sm-6 text-right">
-                                        <button type="button" class="btn btn-default btn-xs chart-data-loader" data-chart-data="{{ result.chart_data }}">Show result on chart</button>
+                                        <button type="button" class="btn btn-default btn-xs chart-data-loader" data-chart-data="{{ result.chart_data }}" data-result-title="{{ "%s_%s" % (measure.equipment.slug, result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}">Show result on chart</button>
                                         <button type="button" data-toggle="collapse" data-parent="#accordion" href="#collapse-{{ result.id }}" class="btn btn-default btn-xs">Show result</button>
                                         <input type="checkbox" name="export" value="{{ result.id }}">
                                     </div>
@@ -124,13 +126,13 @@
 {% block scripts %}
     <script type="text/javascript">
         {% if measure.equipment.slug == 'field_strength_hp' %}
-            let chart = new FieldStrengthHPMeasureResult('chart');
+            new FieldStrengthHPMeasureResult('chart');
         {% elif measure.equipment.slug == 'field_strength_esmb' %}
-            let chart = new FieldStrengthESMBMeasureResult('chart');
+            new FieldStrengthESMBMeasureResult('chart');
         {% elif measure.equipment.slug == 'field_strength_esmb_fft' or measure.equipment.slug == 'frequency_ek_fft' %}
-            let chart = new FieldStrengthESMBFFTMeasureResult('chart');
+            new FieldStrengthESMBFFTMeasureResult('chart');
         {% else %}
-            let chart = new BaseMeasureResult('chart');
+            new BaseMeasureResult('chart');
         {% endif %}
     </script>
 {% endblock %}
