@@ -8,7 +8,7 @@ class EquipmentFieldStrengthEK(Equipment):
     def config(self, parameters):
         self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f"], parameters)
 
-        frequency = float(parameters['frequency_f'])
+        frequency = int(parameters['frequency_f'])
         port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
         bw = float(parameters['bw_f'])
@@ -20,9 +20,7 @@ class EquipmentFieldStrengthEK(Equipment):
         parity_value = 'odd'
         data_bits = 7
 
-        self.instance = self.resource_manager.open_resource(port+'::INSTR',
-                                                            read_termination='\n',
-                                                            write_termination='\n')
+        self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r\n')
 
         # basic config for communication
         self.instance.baud_rate = baud_rate
@@ -40,7 +38,11 @@ class EquipmentFieldStrengthEK(Equipment):
         if parity_value == "even":
             self.instance.parity = constants.Parity.even
 
-        self.instance.write('A00F'+str(frequency) + '\nA00W' + str(bw/1000) + '\nA00R0\nA00DWC' + str(meas_time))
+        self.write_instance('A00F'+str(frequency))
+        print('eq freq', self.query_instance(('A00F?')))
+        self.write_instance('A00W' + str(bw/1000))
+        self.write_instance('A00R0')
+        self.write_instance('A00DWC' + str(meas_time))
 
         # set demodulation mode
         if dem == "AM":
@@ -56,9 +58,6 @@ class EquipmentFieldStrengthEK(Equipment):
         self.instance.write('A00STC')
         self.instance.write('ACO')
 
-        # request the frequency results
-        # print(self.instance.query('A00F?'))
-
     def measure(self, parameters):
         self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f", "interval", "period"], parameters)
 
@@ -66,12 +65,12 @@ class EquipmentFieldStrengthEK(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        baud_rate = int(2400)
-        parity_value = "odd"
-        data_bits = int(7)
+        baud_rate = 2400
+        parity_value = 'odd'
+        data_bits = 7
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\n', write_termination='\n')
+            self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r', write_termination='\r\n')
 
         # basic config for communication
         self.instance.baud_rate = baud_rate
@@ -90,13 +89,20 @@ class EquipmentFieldStrengthEK(Equipment):
             self.instance.parity = constants.Parity.even
 
         for x in range(0, int(interval / period)):
+            _start = datetime.datetime.now()
             start_time = time.time()
-
+            _start2 = datetime.datetime.now()
             measurement = self.query_instance('A00L?')
+            print('query_instance', datetime.datetime.now() - _start2)
             print(measurement)
+            measurement = str(measurement).strip('\nLP')
             yield dict(time=start_time, result=measurement)
+
+            print('xxx', datetime.datetime.now() - _start)
+
 
             end_time = time.time()
             sl = period - (end_time - start_time)
+            print('ek period delay', sl)
             if sl > 0:
                 time.sleep(sl)

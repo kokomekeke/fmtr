@@ -125,7 +125,10 @@ def schedule():
     fft_scheduler.set_schedule_data(fft_sched_form)
 
     if not fft_scheduler.validate() or not esmb_scheduler.validate():
-        return jsonify({"errors": fft_scheduler.errors + esmb_scheduler.errors})
+        errors = {}
+        errors.update(fft_scheduler.errors)
+        errors.update(esmb_scheduler.errors)
+        return jsonify({"errors": errors})
 
     esmb_scheduler.schedule()
     fft_scheduler.schedule()

@@ -125,7 +125,10 @@ def schedule():
     fft_scheduler.set_schedule_data(fft_sched_form)
 
     if not fft_scheduler.validate() or not ek_scheduler.validate():
-        return jsonify({"errors": {}.update(fft_scheduler.errors).update(ek_scheduler.errors)})
+        errors = {}
+        errors.update(fft_scheduler.errors)
+        errors.update(ek_scheduler.errors)
+        return jsonify({"errors": errors})
 
     ek_scheduler.schedule()
     fft_scheduler.schedule()

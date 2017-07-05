@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField
+from wtforms import IntegerField, SelectField, BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
 from app.forms.validators import *
@@ -44,12 +44,15 @@ class FieldStrengthESMBForm(FlaskForm):
     ], default='AM')
 
     bw_f = SelectField(labels.getLabel('bw_f'), validators=[DataRequired('KF bandwidth is required.')], choices=[
-        ('150', '150'), ('1500', '1500'), ('2500', '2500'), ('3000', '3000'), ('4000', '4000'), ('6000', '6000'),
-        ('8000', '8000'), ('9000', '9000')
-    ], default='150')
+        (150, '150'), (1500, '1500'), (2500, '2500'), (3000, '3000'), (4000, '4000'), (6000, '6000'),
+        (8000, '8000'), (9000, '9000'), (15000, '15000'), (30000, '30000'), (100000, '100000'), (120000, '120000'),
+        (150000, '150000'), (250000, '250000'), (300000, '300000')
+    ], default=15000, coerce=int)
 
     divider_f = SelectField(labels.getLabel('divider_f'), validators=[DataRequired('Divider mode is required.')], choices=[
         ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'), ('LOW DISTORSION', 'LOW DISTORSION')
     ], default='NORMAL')
 
     meas_time_f = IntegerField(labels.getLabel('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
+
+    auto_export = BooleanField(labels.getLabel('auto_export'), default=False)

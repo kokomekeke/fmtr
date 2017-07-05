@@ -4,94 +4,6 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         this.dataset_label = 'Field Strength';
     }
 
-    initChart() {
-        let ctx = document.getElementById(this.element).getContext('2d');
-        this.chart = new Chart(ctx, {
-            data: {
-                datasets: [{
-                    type: 'line',
-                    label: this.dataset_label,
-                    fill: false,
-                    lineTension: 0,
-                    //backgroundColor: 'transparent',
-                    pointRadius: 0,
-                    pointBorderWidth: 0,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'transparent',
-                    borderColor: 'rgba(0, 76, 153, 0.9)',
-                    data: [70, 80],
-                }, {
-                    type: 'line',
-                    label: 'OBW',
-                    fill: true,
-                    backgroundColor: 'rgba(228, 122, 15, 0.2)',
-                    lineTension: 0,
-                    pointRadius: 0,
-                    pointBorderWidth: 0,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'transparent',
-                    borderColor: 'rgba(228, 122, 15, 0.9)',
-                    data: [],
-
-                }, {
-                    type: 'line',
-                    label: 'Seek Level',
-                    fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    //borderColor: 'rgba(228, 122, 15, 0.9)',
-                    data: [],
-
-                }]
-            },
-            options: {
-                tooltips: {
-                    intersect: false,
-                    enabled: true,
-                    mode: 'nearest',
-                    callbacks: {
-                        title: function(tooltipItems, data) {
-                            return formatHertz(tooltipItems[0].xLabel);
-                        },
-                        label: function(tooltipItem, data) {
-                            return tooltipItem.yLabel + ' dBuV/m';
-                        }
-                    }
-
-                },
-                animation: {
-                    duration: 0
-                },
-                scales: {
-                    yAxes: [{
-                        scaleLabel: {
-                            display: true,
-                            labelString: 'dBuV/m'
-                        },
-                    }],
-                    xAxes: [{
-                        type: 'linear',
-                        ticks: {
-                            autoSkip: true,
-                            maxTicksLimit: 20,
-                            callback: function(value, index, values) {
-                                return formatHertz(value);
-                            }
-                        }
-                    }]
-                }
-            }
-        });
-    }
-
     initStream() {
         let t = this;
 
@@ -189,3 +101,6 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
     }
 
 }
+
+Object.assign(FieldStrengthESMBFFTMeasureHandler.prototype, general_chartable);
+Object.assign(FieldStrengthESMBFFTMeasureHandler.prototype, esmb_fft_initiable);

@@ -16,6 +16,19 @@ $(function() {
         sideBySide: true
     });
 
+    if($('input[name="export"]').length){
+        let button = $('input[name="export"]').closest('form').find('button.export');
+
+        $('input[name="export"]').on('change', function(){
+            let selectedNum = $('input[name="export"]:checked').length;
+
+            if(selectedNum > 0){
+                button.html(button.data('label-selected'));
+            }else{
+                button.html(button.data('label-all'));
+            }
+        })
+    }
 });
 
 function formatHertz(hertz) {

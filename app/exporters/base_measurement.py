@@ -83,6 +83,8 @@ class BaseMeasurementExport:
                 'mime': MimeTypes().guess_type(file_path)[0]
             })
 
+        exports.sort(key=lambda export: export['stat'].st_ctime, reverse=True)
+
         return exports
 
     def _get_export_path(self):

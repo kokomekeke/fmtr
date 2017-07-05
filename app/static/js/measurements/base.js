@@ -60,21 +60,35 @@ class MeasureHandler {
         $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
     }
 
-    submitForm(action_url, success_cb, error_cb) {
+    submitForm(only_validating, success_cb, error_cb) {
         let t = this;
+        let action_url;
 
-        if (t.status) {
-            return false;
+        if (typeof only_validating === 'undefined') {
+            only_validating = false;
         }
+
+        if (!only_validating) {
+            if (t.status) {
+                return false;
+            }
+            t.setStatus(true);
+
+            action_url = t.form.attr('action');
+        } else {
+            action_url = t.form.data('validate-action');
+        }
+
         t.form.find('.has-error').removeClass('has-error');
         $('#alerts').html('');
-        let data = t.form.serialize();
 
-        t.setStatus(true);
+        let data = t.form.serialize();
 
         $.post(action_url, data, function (response) {
             if (response && typeof response.errors !== "undefined") {
-                t.setStatus(false);
+                if (!only_validating) {
+                    t.setStatus(false);
+                }
                 t.handleErrors(response.errors);
                 if (typeof error_cb !== 'undefined') {
                     error_cb(response);
@@ -93,65 +107,7 @@ class MeasureHandler {
         let t = this;
 
         t.form.submit(function () {
-            return t.submitForm(t.form.attr('action'));
-        });
-    }
-
-    initChart() {
-        let ctx = document.getElementById(this.element).getContext('2d');
-        this.chart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                datasets: [{
-                    label: this.dataset_label,
-                    fill: false,
-                    lineTension: 0,
-                    //backgroundColor: 'transparent',
-                    pointRadius: 0,
-                    pointBorderWidth: 0,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'transparent',
-                    borderColor: 'rgba(0, 76, 153, 0.9)',
-                    data: [70, 80],
-                }]
-            },
-            options: {
-                tooltips: {
-                    intersect: false,
-                    enabled: true,
-                    mode: 'nearest',
-                    callbacks: {
-                        title: function(tooltipItems, data) {
-                            return formatHertz(tooltipItems[0].xLabel);
-                        },
-                        label: function(tooltipItem, data) {
-                            return tooltipItem.yLabel + ' dBuV/m';
-                        }
-                    }
-                },
-                animation: {
-                    duration: 0
-                },
-                scales: {
-                    yAxes: [{
-                        scaleLabel: {
-                            display: true,
-                            labelString: 'dBuV/m'
-                        },
-                    }],
-                    xAxes: [{
-                        type: 'linear',
-                        ticks: {
-                            autoSkip: true,
-                            maxTicksLimit: 20,
-                            callback: function(value, index, values) {
-                                return formatHertz(value);
-                            }
-                        }
-                    }]
-                }
-            }
+            return t.submitForm();
         });
     }
 
@@ -190,3 +146,6 @@ class MeasureHandler {
         });
     }
 }
+
+Object.assign(MeasureHandler.prototype, general_chartable);
+Object.assign(MeasureHandler.prototype, base_initiable);

@@ -11,10 +11,8 @@ class ScheduleHandler {
 
         let t = this;
         this.chart.form.find('button.schedule').click(function() {
-            t.chart.submitForm(t.chart.form.data('validate-action'), function() {
-                t.chart.setStatus(false);
+            t.chart.submitForm(true, function() {
                 t.modal.modal('show');
-            }, function() {
             });
         });
     }

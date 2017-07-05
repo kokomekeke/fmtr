@@ -22,8 +22,9 @@ class SchedulerForm(FlaskForm):
             self.run_date.validators.append(DataRequired('Run Date is required.'))
             self.run_date.validators.append(GreaterThanValue(now, message='Run Date must be in the future.'))
 
-    type = SelectField('Type', validators=[DataRequired('Type is required.')], choices=Schedule.TYPES,
-                       default='interval')
+    type = SelectField('Type', validators=[DataRequired('Type is required.')],
+                       choices=Schedule.TYPES,
+                       default='date')
 
     run_date = DateTimeField('Run Date')
     start_date = DateTimeField('Start Date')

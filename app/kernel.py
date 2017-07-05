@@ -83,11 +83,11 @@ class Server(Kernel, Command):
         }
         executors = {
             'default': ThreadPoolExecutor(20),
-            'processpool': ProcessPoolExecutor(5)
+            'processpool': ProcessPoolExecutor(20)
         }
         job_defaults = {
             'coalesce': True,
-            'max_instances': 3
+            'max_instances': 30
         }
         scheduler = BackgroundScheduler(jobstores=jobstores, executors=executors, job_defaults=job_defaults,
                                         timezone=utc)
