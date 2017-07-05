@@ -4,6 +4,8 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from jsonpickle import decode
 from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
+from werkzeug.security import generate_password_hash, check_password_hash
 
 import app
 
@@ -161,3 +163,26 @@ class ScheduleMeasure(db.Model):
     schedule = relationship("Schedule")
     measure = relationship("Measure")
 
+
+class User(db.Model, UserMixin):
+    __tablename__ = 'users'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(), unique=True)
+    password = db.Column(db.String())
+    active = db.Column(db.Boolean())
+
+    def set_password(self, password):
+        self.password = generate_password_hash(password)
+
+    def check_password(self, value):
+        return check_password_hash(self.password, value)
+
+    def is_active(self):
+        return self.active
+
+    def get_id(self):
+        return self.id
+
+    def __repr__(self):
+        return '<User {}>'.format(self.username)

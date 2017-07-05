@@ -73,6 +73,8 @@ class Server(Kernel, Command):
         self.register_middlewares()
         self.run_scheduler()
         self.socketio.run(self.app)
+        from app.extensions import login_manager
+        login_manager.init_app(self.app)
 
     def run_scheduler(self):
         db = self.service('db')  # type: SQLAlchemy
