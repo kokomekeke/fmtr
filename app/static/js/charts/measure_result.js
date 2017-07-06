@@ -1,10 +1,13 @@
 class BaseMeasureResult{
     constructor(element) {
-        this.activeResultTitle = null;
+        this.activeResult = null;
 
         this.initVariables(element);
         this.initChart();
-        this.initEventListeners()
+        this.initEventListeners();
+
+        this.updateActiveData();
+        this.changeData(this.activeResult.result);
     }
 
     initVariables(element) {
@@ -12,26 +15,45 @@ class BaseMeasureResult{
         this.dataset_label = 'dBuV/m';
     }
 
-    changeData(data){
-        if (typeof data.min !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.min = data.min;
+    changeData(result){
+        if (typeof result.min !== 'undefined') {
+            this.chart.options.scales.yAxes[0].ticks.min = result.min;
         }
-        if (typeof data.max !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        if (typeof result.max !== 'undefined') {
+            this.chart.options.scales.yAxes[0].ticks.max = result.max;
         }
-        if (typeof data.labels !== 'undefined') {
-            this.chart.data.labels = data.labels;
+        if (typeof result.labels !== 'undefined') {
+            this.chart.data.labels = result.labels;
         }
 
-        this.chart.data.datasets[0].data = data.data;
+        this.chart.data.datasets[0].data = result.data;
         this.chart.update();
+    }
+
+    updateActiveData(){
+        let activeItem = $('.measure-result-chart .list-group-item.active .chart-data-loader');
+
+        if(activeItem){
+            this.activeResult = {
+                title: activeItem.data('result-title'),
+                result: activeItem.data('chart-data')
+            }
+        }else{
+            this.activeResult = null;
+        }
+    }
+
+    setActive(element){
+        $('.measure-result-chart .list-group-item.active').removeClass('active');
+        element.closest('.list-group-item').addClass('active')
     }
 
     initEventListeners() {
         let that = this;
         $('.chart-data-loader').on('click', function(){
-            that.changeData($(this).data('chart-data'));
-            that.activeResultTitle = $(this).data('result-title')
+            that.setActive($(this));
+            that.updateActiveData();
+            that.changeData(that.activeResult.result);
 
             return false;
         });
@@ -39,7 +61,7 @@ class BaseMeasureResult{
         $('.chart-exporter').on('click', function(e){
             let image = that.chartToBase64Image();
             // image = image.replace('data:image/jpeg', 'data:application/octet-stream');
-            $(this).attr({ download: that.activeResultTitle ? that.activeResultTitle : 'download' });
+            $(this).attr({ download: that.activeResult ? that.activeResult.title : 'download' });
             e.originalEvent.currentTarget.href = image;
         })
     }

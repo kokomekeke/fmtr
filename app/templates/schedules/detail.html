@@ -72,7 +72,7 @@
 
     <div class="panel panel-default measure-result-chart">
         <div class="panel-heading clearfix">
-            <h3 class="panel-title">Measures results</h3>
+            <h3 class="panel-title">Measure results</h3>
         </div>
         <div class="panel-body">
             <div class="row">
@@ -89,9 +89,9 @@
                                 </div>
                                 <ul class="list-group">
                                     {% for result in measure_results %}
-                                        <li class="list-group-item">
+                                        <li class="list-group-item {{ "active" if loop.first }}">
                                             <div class="clearfix">
-                                                <div class="pull-left">
+                                                <div class="col-xs-7 no-padding-hz">
                                                     <a href="#" class="chart-data-loader"
                                                         data-chart-data="{{ result.chart_data }}"
                                                         data-result-title="{{ "%s_%s" % (measure.equipment.slug, result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}"
@@ -99,8 +99,10 @@
                                                         <small>{{ result.created_at.timestamp()|datetime }}</small>
                                                     </a>
                                                 </div>
-                                                <div class="pull-right">
+                                                <div class="col-xs-4 no-padding-hz">
                                                     <a data-toggle="collapse" {#data-parent="#accordion"#} href="#collapse-{{ result.id }}"><small>Show result</small></a>
+                                                </div>
+                                                <div class="col-xs-1 no-padding-hz text-right">
                                                     <input type="checkbox" name="export" value="{{ result.id }}" title="Select to to export">
                                                 </div>
                                             </div>

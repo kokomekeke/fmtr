@@ -105,7 +105,27 @@ table tr td:last-child.text-right{
   margin-bottom: 0;
 }
 
+.measure-result-chart .list-group-item a{
+  display: block;
+  height: 43px;
+  position: absolute;
+  top: -10px;
+  line-height: 43px;
+}
+.measure-result-chart .list-group-item.active a{ color: #FFF; }
+.measure-result-chart .list-group-item.active .well{ color: #333; }
+
 .measure-result-chart .pagination{
   margin-top: 0;
   margin-bottom: 0;
+}
+
+.no-padding-hz{
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.no-padding-vt{
+  padding-top: 0;
+  padding-bottom: 0;
 }

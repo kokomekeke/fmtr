@@ -13,7 +13,7 @@ import jsonpickle
 import json
 from app.exporters.base_measurement import BaseMeasurementExport
 
-PER_PAGE = 20
+PER_PAGE = 10
 
 blueprint = Blueprint(
     'schedule',
