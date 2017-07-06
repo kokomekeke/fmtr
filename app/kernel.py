@@ -7,7 +7,6 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
 from pytz import utc
-import datetime
 
 
 class Kernel(Command):
@@ -72,9 +71,17 @@ class Server(Kernel, Command):
         self.register_blueprints()
         self.register_middlewares()
         self.run_scheduler()
+        self.init_queues()
         self.socketio.run(self.app)
         from app.extensions import login_manager
         login_manager.init_app(self.app)
+
+    def init_queues(self):
+        from app.queuehandler import QueueHandler
+        for measurement in self.app.config['MEASUREMENTS']:
+            queue_handler = QueueHandler(measurement)
+            queue_handler.start_worker()
+            self.register_service('queue_handler_'+measurement, queue_handler)
 
     def run_scheduler(self):
         db = self.service('db')  # type: SQLAlchemy
@@ -128,4 +135,4 @@ class Shell(FlaskShell, Kernel):
         self.kernel_registry.set_current_kernel(self)
         Shell.__bases__[1].run(self, environment)
         self.init_workstation(workstation)
-        Shell.__bases__[0].run(self, use_ipython, use_bpython)
+        Shell.__bases__[0].run(self, no_ipython, no_bpython)

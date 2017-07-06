@@ -186,6 +186,9 @@
         </div>
         <div class="col-sm-9">
             <canvas id="chart" width="500" height="300"></canvas>
+
+
+            <div id="narda_queue"></div>
         </div>
     </div>
 {% endblock %}
@@ -193,6 +196,9 @@
 
 {% block scripts %}
     <script type="text/javascript">
+        let queue = new QueueWidget('narda', '#narda_queue', socket);
+        queue.init();
+
         let chart = new MeasureHandler('narda', 'chart', '#form', socket);
         chart.init();
 

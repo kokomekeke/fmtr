@@ -36,6 +36,7 @@ class MeasureHandler {
     }
 
     setStatus(status) {
+/*
         this.status = status;
         if (status) {
             this.form.find('.loader').removeClass('hidden');
@@ -45,6 +46,7 @@ class MeasureHandler {
             // this.form.find('input, select, textarea, button').attr('disabled', false);
             this.form.find('button[type="submit"]').attr('disabled', false);
         }
+*/
     }
 
     handleErrors(errors) {

@@ -113,11 +113,6 @@ class Measure:
         self.measure = m
 
     def do_measure(self):
-        thread = threading.Thread(target=self.run_thread, args=())
-        thread.daemon = True
-        thread.start()
-
-    def run_thread(self):
         if self.get_is_working():
             raise MeasureException('Equipment is busy.')
         self.set_working(True)

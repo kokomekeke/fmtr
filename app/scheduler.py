@@ -5,11 +5,10 @@ from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
 import jsonpickle
 import app
-from app.exceptions import MeasureException
-from app.models import Schedule, ScheduledJob, db_session, db
+from app.models import Schedule, db
 import pytz
 from sqlalchemy import or_
-
+from app.queuehandler import QueueHandler
 
 class Scheduler:
     measure = None
@@ -62,12 +61,12 @@ class Scheduler:
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(schedule_db.start_date, schedule_db.end_date)
-            job = self.scheduler.add_job(self.run_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
+            job = self.scheduler.add_job(self.queue_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
                                          args=[schedule_db.id, self.measure.name, self.measure_data.data, self.run_type])
             schedule_db.job_id = job.id
             db.session.commit()
         else:
-            self.run_job(schedule_db.id, self.measure.name, self.measure_data.data, self.run_type)
+            self.queue_job(schedule_db.id, self.measure.name, self.measure_data.data, self.run_type)
 
     def get_trigger(self, start_date, end_date=None):
         trigger = None
@@ -202,28 +201,15 @@ class Scheduler:
             self.errors['sched_date_run_date'] = list(self.errors['sched_date_run_date'].values())
 
     def validate(self):
-        self.validate_schedule_period_in_measure_time()
         if self.schedule_data.data['type'] == 'date' and self.schedule_data.data['run_date'] is not None:
             self.validate_exact_date_overlap()
         if self.schedule_data.data['type'] == 'interval':
+            self.validate_schedule_period_in_measure_time()
             self.validate_periodical_overlap()
 
         return self.errors.__len__() <= 0
 
     @staticmethod
-    def run_job(schedule_id, measure_name, measure_data, run_type):
-        measure = app.kernel().service(measure_name)
-        try:
-            measure.config_equipment(config=measure_data)
-            schedule_db = Schedule.query.get(int(schedule_id))
-            schedule_db.measures.append(measure.measure)
-            db_session.commit()
-
-            measure.do_measure()
-        except MeasureException as e:
-            if run_type == Schedule.RUN_TYPE_IMMEDIATE:
-                raise e
-            else:
-                # TODO log exception
-                print(e)
-            pass
+    def queue_job(schedule_id, measure_name, measure_data, run_type):
+        queue_handler = app.kernel().service('queue_handler_'+measure_name)  # type: QueueHandler
+        queue_handler.add_job(schedule_id=schedule_id, measure_data=measure_data, run_type=run_type)
