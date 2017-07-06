@@ -69,58 +69,135 @@
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-sm-12">
-            <h3>Measures results</h3>
 
-            <canvas id="chart" width="500" height="300"></canvas>
-
-            <a href="#" class="btn btn-primary btn-xs chart-exporter" target="_blank">Letöltés képként</a>
+    <div class="panel panel-default measure-result-chart">
+        <div class="panel-heading clearfix">
+            <h3 class="panel-title">Measures results</h3>
+        </div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-sm-3">
+                    {% if not measure_results %}
+                        <div class="alert alert-warning">
+                            <i class="glyphicon glyphicon-warning-sign"></i> There are no results yet.
+                        </div>
+                    {% else %}
+                        <form method="post" action="{{ url_for('schedule.export', id=measure.id) }}">
+                            <div class="panel panel-default">
+                                <div class="panel-heading text-right">
+                                    <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Export all</button>
+                                </div>
+                                <ul class="list-group">
+                                    {% for result in measure_results %}
+                                        <li class="list-group-item">
+                                            <div class="clearfix">
+                                                <div class="pull-left">
+                                                    <a href="#" class="chart-data-loader"
+                                                        data-chart-data="{{ result.chart_data }}"
+                                                        data-result-title="{{ "%s_%s" % (measure.equipment.slug, result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}"
+                                                    >
+                                                        <small>{{ result.created_at.timestamp()|datetime }}</small>
+                                                    </a>
+                                                </div>
+                                                <div class="pull-right">
+                                                    <a data-toggle="collapse" {#data-parent="#accordion"#} href="#collapse-{{ result.id }}"><small>Show result</small></a>
+                                                    <input type="checkbox" name="export" value="{{ result.id }}" title="Select to to export">
+                                                </div>
+                                            </div>
+                                            <div id="collapse-{{ result.id }}" class="collapse well well-sm raw-result">
+                                                {{ result.results }}
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                                {% if pagination.pages > 1 %}
+                                    <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
+                                {% endif %}
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+                <div class="col-sm-9">
+                    <div class="panel panel-default">
+                        <div class="panel-heading text-right">
+                            <a href="#" class="btn btn-primary btn-xs chart-exporter" target="_blank">Letöltés képként</a>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="chart" width="500" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-sm-12">
-        {% if not measure_results %}
-            <div class="panel-body">
-                <div class="alert alert-warning">
-                    <i class="glyphicon glyphicon-warning-sign"></i> This measure hasn't run yet.
-                </div>
-            </div>
-        {% else %}
-            {{ render_pagination(pagination) }}
-            <form method="post" action="{{ url_for('schedule.export', id=measure.id) }}">
-                <div class="form-group text-right">
-                    <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Export all</button>
-                </div>
-                <div class="panel-group" id="accordion">
-                    {% for result in measure_results %}
-                        <div class="panel panel-default">
-                            <div class="panel-heading" id="heading-{{ result.id }}">
-                                <div class="panel-title row">
-                                    <div class="col-sm-6">
-                                        {{ result.created_at.timestamp()|datetime }}
-                                    </div>
-                                    <div class="col-sm-6 text-right">
-                                        <button type="button" class="btn btn-default btn-xs chart-data-loader" data-chart-data="{{ result.chart_data }}" data-result-title="{{ "%s_%s" % (measure.equipment.slug, result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}">Show result on chart</button>
-                                        <button type="button" data-toggle="collapse" data-parent="#accordion" href="#collapse-{{ result.id }}" class="btn btn-default btn-xs">Show result</button>
-                                        <input type="checkbox" name="export" value="{{ result.id }}">
-                                    </div>
-                                </div>
-                            </div>
-                            <div id="collapse-{{ result.id }}" class="panel-collapse collapse">
-                                <div class="panel-body">
-                                    {{ result.results }}
-                                </div>
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
-            </form>
-            {{ render_pagination(pagination) }}
-        {% endif %}
-    </div>
-    </div>
+{#    <div class="row">#}
+{#        <div class="col-sm-3">#}
+{#            <div class="panel panel-default">#}
+{#                <div class="panel-heading clearfix">#}
+{#                    <div class="pull-left">#}
+{#                        <h3 class="panel-title">Measures results</h3>#}
+{#                    </div>#}
+{#                    {% if measure_results %}#}
+{#                        <div class="pull-right">#}
+{#                            <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Export all</button>#}
+{#                        </div>#}
+{#                    {% endif %}#}
+{#                </div>#}
+{#                {% if not measure_results %}#}
+{#                    <div class="panel-body">#}
+{#                        <div class="alert alert-warning">#}
+{#                            <i class="glyphicon glyphicon-warning-sign"></i> There are no results yet.#}
+{#                        </div>#}
+{#                    </div>#}
+{#                {% else %}#}
+{#                    <form method="post" action="{{ url_for('schedule.export', id=measure.id) }}">#}
+{#                        <div class="form-group text-right">#}
+{#                            <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Export all</button>#}
+{#                        </div>#}
+{#                        <ul class="list-group">#}
+{#                            {% for result in measure_results %}#}
+{##}
+{#                                <li class="list-group-item">#}
+{#                                    {{ result.created_at.timestamp()|datetime }}#}
+{##}
+{#                                </li>#}
+
+{#                                <div class="panel panel-default">#}
+{#                                    <div class="panel-heading" id="heading-{{ result.id }}">#}
+{#                                        <div class="panel-title row">#}
+{#                                            <div class="col-sm-6">#}
+{#                                                {{ result.created_at.timestamp()|datetime }}#}
+{#                                            </div>#}
+{#                                            <div class="col-sm-6 text-right">#}
+{#                                                <button type="button" class="btn btn-default btn-xs chart-data-loader" data-chart-data="{{ result.chart_data }}" data-result-title="{{ "%s_%s" % (measure.equipment.slug, result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}">Show result on chart</button>#}
+{#                                                <button type="button" data-toggle="collapse" data-parent="#accordion" href="#collapse-{{ result.id }}" class="btn btn-default btn-xs">Show result</button>#}
+{#                                                <input type="checkbox" name="export" value="{{ result.id }}">#}
+{#                                            </div>#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                    <div id="collapse-{{ result.id }}" class="panel-collapse collapse">#}
+{#                                        <div class="panel-body">#}
+{#                                            {{ result.results }}#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                </div>#}
+{#                            {% endfor %}#}
+{#                        </ul>#}
+{#                    </form>#}
+{#                    {% if pagination.pages > 1 %}#}
+{#                        <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>#}
+{#                    {% endif %}#}
+{#                {% endif %}#}
+{#            </div>#}
+{#        </div>#}
+{#        <div class="col-sm-9">#}
+{#            <canvas id="chart" width="500" height="300"></canvas>#}
+{#            <a href="#" class="btn btn-primary btn-xs chart-exporter" target="_blank">Letöltés képként</a>#}
+{#        </div>#}
+{#    </div>#}
+
+
 {% endblock %}
 
 {% block scripts %}

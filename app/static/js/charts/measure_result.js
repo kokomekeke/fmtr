@@ -32,6 +32,8 @@ class BaseMeasureResult{
         $('.chart-data-loader').on('click', function(){
             that.changeData($(this).data('chart-data'));
             that.activeResultTitle = $(this).data('result-title')
+
+            return false;
         });
 
         $('.chart-exporter').on('click', function(e){

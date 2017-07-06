@@ -98,3 +98,14 @@ table tr td:last-child.text-right{
   max-height: 195px;
   overflow: auto;
 }
+
+.measure-result-chart .raw-result{
+  overflow: auto;
+  white-space: nowrap;
+  margin-bottom: 0;
+}
+
+.measure-result-chart .pagination{
+  margin-top: 0;
+  margin-bottom: 0;
+}

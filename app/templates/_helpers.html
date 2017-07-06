@@ -1,21 +1,27 @@
 {% macro render_pagination(pagination) %}
-    <ul class="pagination">
+    <ul class="pagination pagination-sm">
         {% if pagination.has_prev %}
-            <li><a href="{{ url_for_other_page(pagination.page - 1) }}">«</a></li>
+            <li><a href="{{ url_for_other_page(pagination.page - 1) }}">&laquo;</a></li>
+        {% else %}
+            <li class="disabled"><span>&laquo;</span></li>
         {% endif %}
+
         {%- for page in pagination.iter_pages() %}
             {% if page %}
                 {% if page != pagination.page %}
-                    <li><a href="{{ url_for_other_page(page) }}">{{ page }}</a><li>
+                    <li><a href="{{ url_for_other_page(page) }}">{{ page }}</a></li>
                 {% else %}
-                    <li class="disabled"><a href="">{{ page }}</a><li>
+                    <li class="active"><span>{{ page }}</span></li>
                 {% endif %}
             {% else %}
                 <span class=ellipsis>…</span>
             {% endif %}
         {%- endfor %}
+
         {% if pagination.has_next %}
-            <li><a href="{{ url_for_other_page(pagination.page + 1) }}">»</a></li>
+            <li><a href="{{ url_for_other_page(pagination.page + 1) }}">&raquo;</a></li>
+        {% else %}
+            <li class="disabled"><span>&raquo;</span></li>
         {% endif %}
     </ul>
 {% endmacro %}
