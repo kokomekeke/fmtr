@@ -82,8 +82,9 @@ def start_stream():
     sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
     fft_scheduler.set_schedule_data(sched_form)
 
-    if not fft_scheduler.validate():
-        return jsonify({"errors": fft_scheduler.errors})
+    # csak schedulált mérésnél kell vizsgálni az átfedéseket, a manuális egyből bekerül a process queueba
+    # if not fft_scheduler.validate():
+    #     return jsonify({"errors": fft_scheduler.errors})
 
     try:
         ek_scheduler.schedule()

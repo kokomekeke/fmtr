@@ -67,6 +67,8 @@ class Antenna(db.Model):
     def __str__(self):
         return str(self.name)
 
+    def to_json(self):
+        return self.id
 
 class Measure(db.Model):
     __tablename__ = 'measures'

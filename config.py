@@ -3,6 +3,14 @@ class Config(object):
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     WORKSTATION_ID = 1
     WTF_CSRF_ENABLED = False
+    MEASUREMENTS = [
+        'narda',
+        'occupancy_hp',
+        'field_strength_hp',
+        'field_strength_esmb',
+        'field_strength_esmb_fft',
+        'frequency_ek_fft'
+    ]
 
 
 class ProdConfig(Config):
