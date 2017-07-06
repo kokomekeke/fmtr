@@ -2,7 +2,7 @@ from flask import Flask, request, url_for
 from app.kernel import Server, Shell
 from app.dbseeder import DbSeeder
 from json import JSONEncoder
-
+from datetime import datetime
 
 class KernelRegistry:
     commands = {}
@@ -35,6 +35,8 @@ method and uses it to encode the object if found.
 
 
 def _default(self, obj):
+    if isinstance(obj, datetime):
+        return obj.isoformat()
     return getattr(obj.__class__, "to_json", _default.default)(obj)
 
 _default.default = JSONEncoder().default  # Save unmodified default.

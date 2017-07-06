@@ -2,10 +2,11 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.orm import scoped_session
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
-from jsonpickle import decode
+from jsonpickle import decode, encode
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
+
 
 import app
 
@@ -19,7 +20,16 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 )
 
 
-class Workstation(db.Model):
+class ModelJsonable():
+    def to_json(self):
+        result = {}
+        for key in self.__mapper__.c.keys():
+            result[key] = getattr(self, key)
+
+        return result
+
+
+class Workstation(db.Model, ModelJsonable):
     __tablename__ = 'workstations'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
@@ -33,7 +43,7 @@ class Workstation(db.Model):
     equipments = relationship('Equipment', lazy='dynamic')
 
 
-class Equipment(db.Model):
+class Equipment(db.Model, ModelJsonable):
     __tablename__ = 'equipments'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
@@ -52,7 +62,7 @@ class Equipment(db.Model):
         return str(self.name)
 
 
-class Antenna(db.Model):
+class Antenna(db.Model, ModelJsonable):
     __tablename__ = 'antennas'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
@@ -69,10 +79,7 @@ class Antenna(db.Model):
     def __str__(self):
         return str(self.name)
 
-    def to_json(self):
-        return self.id
-
-class Measure(db.Model):
+class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
@@ -86,7 +93,7 @@ class Measure(db.Model):
     equipment = relationship("Equipment")
 
 
-class MeasureResult(db.Model):
+class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
@@ -97,7 +104,7 @@ class MeasureResult(db.Model):
     created_at = db.Column(db.DateTime(timezone=False))
 
 
-class ScheduledJob(db.Model):
+class ScheduledJob(db.Model, ModelJsonable):
     __tablename__ = 'scheduled_jobs'
     query = db_session.query_property()
     id = db.Column(Unicode(191, _warn_on_bytestring=False), primary_key=True)
@@ -105,7 +112,7 @@ class ScheduledJob(db.Model):
     job_state = db.Column(LargeBinary, nullable=False)
 
 
-class Schedule(db.Model):
+class Schedule(db.Model, ModelJsonable):
     __tablename__ = 'schedules'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
@@ -156,7 +163,7 @@ class Schedule(db.Model):
             return 'runs every ' + str(trigger_meta['period_value']) + ' ' + trigger_meta['period_unit']
 
 
-class ScheduleMeasure(db.Model):
+class ScheduleMeasure(db.Model, ModelJsonable):
     __tablename__ = 'schedule_measures'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
@@ -166,7 +173,7 @@ class ScheduleMeasure(db.Model):
     measure = relationship("Measure")
 
 
-class User(db.Model, UserMixin):
+class User(db.Model, UserMixin, ModelJsonable):
     __tablename__ = 'users'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)

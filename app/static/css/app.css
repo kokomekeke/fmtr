@@ -129,3 +129,29 @@ table tr td:last-child.text-right{
   padding-top: 0;
   padding-bottom: 0;
 }
+
+.queue-widget {
+
+}
+
+.queue-widget .job-late {
+  background: rgba(255, 0, 0, 0.3);
+}
+
+.queue-widget .status-running {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #5cb85c;
+  border: 1px #4cae4c solid;
+}
+
+.queue-widget .status-pending {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #337ab7;
+  border: 1px #2e6da4 solid;
+}

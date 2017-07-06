@@ -39,8 +39,10 @@ class QueueHandler:
             time.sleep(0.001)
 
     def add_job(self, schedule_id=None, measure_data=None, run_type=None):
+        schedule_db = Schedule.query.get(int(schedule_id))
         self.queue.appendleft({
             'schedule_id': schedule_id,
+            'schedule': schedule_db,
             'measure_data': measure_data,
             'run_type': run_type
         })

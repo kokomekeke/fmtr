@@ -7,19 +7,19 @@ class QueueWidget {
         this.socket = socket;
 
         this.template =
+                        /*<th>Schedule Time</th>*/
             `<div class="queue-widget panel panel-default">
                   <div class="panel-heading">Queue</div>
-                  <div class="panel-body">
-                    <table class="table table-bordered table-striped">
+                    <table class="table table-striped table-hover">
                         <thead>
                         <th>Priority</th>
+                        <th>Measure Name</th>
                         <th>Run Type</th>
                         <th>Status</th>
                         </thead>
                         <tbody>
                         </tbody>
                     </table>
-                  </div>
                 </div>`;
                 
     }
@@ -48,14 +48,26 @@ class QueueWidget {
         });
     }
 
-    getRow(priority, run_type, status) {
-        return '<tr><td>'+priority+'</td><td>'+(run_type=='immediate'?'Manual':'Scheduled')+'</td><td>'+
-            (status=='running'?'<span class="status-running"></span> Running':'<span class="status-pending"></span> Pending')+'</td></tr>';
+    getRow(priority, run_type, status, job) {
+        let start_date = new Date(job.schedule.start_date);
+        console.log(start_date);
+        let ret = '<tr><td>'+priority+'<td>develop in progress</td>' +
+            '</td><td>'+(run_type=='immediate'?'Manual':'Scheduled')+'</td>' +
+/*
+            '<td'+(start_date < Date.now() && status=='pending' ? ' class="job-late"' : '')+'>'+(start_date.getHours()+':'+start_date.getMinutes()+':'+
+            start_date.getSeconds())+'</td>' +
+*/
+            '<td>'+
+            (status=='running'?'<span class="status-running"></span> Running':'<span class="status-pending"></span> Pending');
+
+        ret += '</td></tr>';
+
+        return ret;
     }
 
     handleRunningJob(running_job) {
         if (running_job !== null) {
-            this.e.find('tbody').prepend(this.getRow(1, running_job.run_type, 'running'));
+            this.e.find('tbody').prepend(this.getRow(1, running_job.run_type, 'running', running_job));
         }
     }
 
@@ -63,7 +75,8 @@ class QueueWidget {
         if (queue !== null && queue.length > 0) {
             let in_queue = parseInt(this.e.find('tbody tr').length);
             for(let i in queue) {
-                this.e.find('tbody').append(this.getRow(in_queue + parseInt(i) + 1, queue[i].run_type, 'pending'));
+                console.log(queue[i]);
+                this.e.find('tbody').append(this.getRow(in_queue + parseInt(i) + 1, queue[i].run_type, 'pending', queue[i]));
             }
         }
     }

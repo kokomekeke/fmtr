@@ -139,9 +139,14 @@
         </div>
         <div class="col-sm-9">
             <canvas id="chart" width="500" height="300"></canvas>
-            <div id="sweep_time">
-                <label>Sweep time:</label>
-                <span></span>
+            <div class="row">
+                <div id="running_container" class="col-sm-6">
+                    <div id="sweep_time">
+                        <label>Sweep time:</label>
+                        <span></span>
+                    </div>
+                </div>
+                <div id="occu_hp_queue" class="col-sm-6"></div>
             </div>
         </div>
     </div>
@@ -149,6 +154,9 @@
 
 {% block scripts %}
     <script type="text/javascript">
+        let queue = new QueueWidget('occupancy_hp', '#occu_hp_queue', socket);
+        queue.init();
+
         let chart = new MeasureHandler('occupancy_hp', 'chart', '#form', socket);
         chart.init();
 
