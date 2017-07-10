@@ -187,6 +187,7 @@
         <div class="col-sm-9">
             <canvas id="chart" width="500" height="300"></canvas>
 
+
             <div class="row">
                 <div id="running_container" class="col-sm-6"></div>
                 <div id="narda_queue" class="col-sm-6"></div>
@@ -201,7 +202,7 @@
         let queue = new QueueWidget('narda', '#narda_queue', socket);
         queue.init();
 
-        let chart = new MeasureHandler('narda', 'chart', '#form', socket);
+        let chart = new MeasureHandler('narda', 'chart', '#form', null, socket);
         chart.init();
 
         {% if measure.get_is_working() %}

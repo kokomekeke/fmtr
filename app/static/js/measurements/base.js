@@ -1,5 +1,5 @@
 class MeasureHandler {
-    constructor(name, element, form_element, socket) {
+    constructor(name, element, form_element, results_element, socket) {
         this.dataset_label = 'dBuV/m';
         this.name = name;
         this.element = element;
@@ -8,6 +8,7 @@ class MeasureHandler {
         this.socket = socket;
         this.form_element = form_element;
         this.form = $(this.form_element);
+        this.results_element = results_element ? $(results_element) : null;
         this.status = false;
     }
 
@@ -117,7 +118,18 @@ class MeasureHandler {
         $('#sweep_time span').html(sweep_time+' ms');
     }
 
-    showResults() {
+    showCalculations(calculations){
+        if(this.results_element){
+            this.results_element.show();
+            let container = this.results_element.find('tbody');
+            let rows = [];
+
+            for(let key in calculations){
+                rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>')
+            }
+
+            container.html(rows);
+        }
     }
 
     initStream() {
@@ -126,7 +138,6 @@ class MeasureHandler {
         this.socket.on('m_' + this.name + '_status', function (data) {
             if (data.status == 'stop') {
                 t.setStatus(false);
-                t.showResults();
             } else if (data.status == 'start') {
                 t.calibrateChart(data);
                 t.setStatus(true);
@@ -141,6 +152,9 @@ class MeasureHandler {
             }
             if (typeof d.sweep_time !== 'undefined') {
                 t.setSweepTime(d.sweep_time);
+            }
+            if (typeof d.additional_calculation !== 'undefined') {
+                t.showCalculations(d.additional_calculation);
             }
             t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;

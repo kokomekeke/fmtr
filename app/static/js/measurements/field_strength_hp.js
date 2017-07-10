@@ -1,6 +1,6 @@
 class FieldStrengthHPMeasureHandler extends MeasureHandler {
-    constructor(name, element, form_element, socket) {
-        super(name, element, form_element, socket);
+    constructor(name, element, form_element, results_element, socket) {
+        super(name, element, form_element, results_element, socket);
         this.dataset_label = 'Field Strength';
     }
 
@@ -19,41 +19,6 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
             this.chart.options.scales.yAxes[0].ticks.max = data.max;
         }
         this.chart.update();
-    }
-
-    // TODO megszűnik majd ha szerverről jönnek az eredmények
-    getMedian(data) {
-        if (!data.length) {
-            return 0
-        }
-        let numbers = data.slice(0).sort((a, b) => a.y - b.y);
-        let middle = Math.floor(numbers.length / 2);
-        let isEven = numbers.length % 2 === 0;
-        return isEven ? (numbers[middle].y + numbers[middle - 1].y) / 2 : numbers[middle].y;
-    }
-
-    showResults() {
-        // TODO megszűnik majd ha szerverről jönnek az eredmények
-        let min, max, median, range;
-
-        for (let x in this.chart_data.data) {
-            let v = parseFloat(this.chart_data.data[x].y);
-            if (typeof min === 'undefined' || min > v) {
-                min = v;
-            }
-            if (typeof max === 'undefined' || max < v) {
-                max = v;
-            }
-        }
-
-        median = this.getMedian(this.chart_data.data);
-        range = max-min;
-
-        $('#results .min').html(formatHertz(min));
-        $('#results .max').html(formatHertz(max));
-        $('#results .median').html(formatHertz(median));
-        $('#results .range').html(formatHertz(range));
-
     }
 }
 

@@ -3,6 +3,7 @@ from app.kernel import Server, Shell
 from app.dbseeder import DbSeeder
 from json import JSONEncoder
 from datetime import datetime
+from decimal import Decimal
 
 class KernelRegistry:
     commands = {}
@@ -37,7 +38,13 @@ method and uses it to encode the object if found.
 def _default(self, obj):
     if isinstance(obj, datetime):
         return obj.isoformat()
-    return getattr(obj.__class__, "to_json", _default.default)(obj)
+    if isinstance(obj, Decimal):
+        return obj.__float__()
+
+    try:
+        return getattr(obj.__class__, "to_json", _default.default)(obj)
+    except Exception as e:
+        return str(obj)
 
 _default.default = JSONEncoder().default  # Save unmodified default.
 JSONEncoder.default = _default  # replacement

@@ -89,6 +89,10 @@ class Measure:
             yield l[i:i + n]
 
     @staticmethod
+    def get_additional_calculation(data):
+        raise NotImplemented('This method must be implemented!')
+
+    @staticmethod
     def do_calculation(value, k_factor, shift_number):
         return round(shift_number + float(k_factor) + float(value), 2)
 

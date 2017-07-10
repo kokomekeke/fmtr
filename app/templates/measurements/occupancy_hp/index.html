@@ -157,7 +157,7 @@
         let queue = new QueueWidget('occupancy_hp', '#occu_hp_queue', socket);
         queue.init();
 
-        let chart = new MeasureHandler('occupancy_hp', 'chart', '#form', socket);
+        let chart = new MeasureHandler('occupancy_hp', 'chart', '#form', null, socket);
         chart.init();
 
         {% if measure.get_is_working() %}

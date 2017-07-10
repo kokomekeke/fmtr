@@ -1,8 +1,11 @@
+from app.label_map import LabelMap
 from app.measurements.base import *
 import app
 import eventlet
 import datetime
+from statistics import median
 from equipments.equipment_base import Equipment
+from app.utils import hertz as format_hertz
 
 
 @kernel.service_decorator('field_strength_esmb')
@@ -34,6 +37,22 @@ class MeasureFieldStrengthESMB(Measure):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
+    @staticmethod
+    def get_additional_calculation(data):
+        values = [d['y'] for d in data]
+
+        min_value = min(values)
+        max_value = max(values)
+
+        calculation = {
+            'min': "%.2f dBuV/m" % min_value,
+            'max': "%.2f dBuV/m" % max_value,
+            'median': "%.2f dBuV/m" % median(values),
+            'range': "%.2f dBuV/m" % (max_value - min_value),
+        }
+
+        return calculation
+
     def run(self):
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
@@ -50,7 +69,11 @@ class MeasureFieldStrengthESMB(Measure):
         try:
             for row in equipment.measure(self.equipment_params):
                 self.measure_results.append(self.optimize_data_for_chart(row))
-                chart_data = dict(data=self.measure_results, labels=self.get_labels_for_chart())
+                chart_data = dict(
+                    data=self.measure_results,
+                    labels=self.get_labels_for_chart(),
+                    additional_calculation=LabelMap.getLabelValueMap('additional_calculations', self.get_additional_calculation(self.measure_results))
+                )
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

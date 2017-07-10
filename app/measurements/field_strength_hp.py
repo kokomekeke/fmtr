@@ -3,6 +3,9 @@ import app
 import eventlet
 import datetime
 from equipments.equipment_base import Equipment
+from statistics import median
+from app.label_map import LabelMap
+from app.utils import hertz as format_hertz
 
 @kernel.service_decorator('field_strength_hp')
 class MeasureFieldStrengthHP(Measure):
@@ -33,6 +36,22 @@ class MeasureFieldStrengthHP(Measure):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
+    @staticmethod
+    def get_additional_calculation(data):
+        values = [d['y'] for d in data]
+
+        min_value = min(values)
+        max_value = max(values)
+
+        calculation = {
+            'min': "%.2f dBuV/m" % min_value,
+            'max': "%.2f dBuV/m" % max_value,
+            'median': "%.2f dBuV/m" % median(values),
+            'range': "%.2f dBuV/m" % (max_value - min_value),
+        }
+
+        return calculation
+
     def run(self):
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         edges = {'max': result_max, 'min': result_max - 140}
@@ -57,7 +76,8 @@ class MeasureFieldStrengthHP(Measure):
                     labels=self.get_labels_for_chart(),
                     sweep_time=row['sweep_time']*1000,
                     max=edges['max'],
-                    min=edges['min']
+                    min=edges['min'],
+                    additional_calculation=LabelMap.getLabelValueMap('additional_calculations', self.get_additional_calculation(self.measure_results))
                 )
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)

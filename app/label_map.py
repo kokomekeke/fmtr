@@ -118,7 +118,18 @@ labels = {
         'end_date': 'End Date',
         'period_value': 'Period Value',
         'period_unit': 'Period Unit',
-    }
+    },
+    'additional_calculations': {
+        'min': 'Min',
+        'max': 'Max',
+        'range': 'Range',
+        'median': 'Median',
+        'obw_left': 'OBW Left',
+        'obw_right': 'OBW Right',
+        'obw': 'OBW',
+        'seek_freq': 'Seek Frequency',
+        'seek_level': 'Seek Level',
+    },
 }
 
 class LabelMap:
