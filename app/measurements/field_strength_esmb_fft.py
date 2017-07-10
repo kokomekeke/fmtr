@@ -1,7 +1,10 @@
+from app.label_map import LabelMap
 from app.measurements.base import *
 import app
 import eventlet
+from statistics import median
 from equipments.equipment_base import Equipment
+from app.utils import hertz as format_hertz
 
 
 @kernel.service_decorator('field_strength_esmb_fft')
@@ -56,6 +59,27 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
         return chart_data
 
+    @staticmethod
+    def get_additional_calculation(data):
+        values = [d['y'] for d in data['results']]
+
+        min_value = min(values)
+        max_value = max(values)
+
+        calculation = {
+            'min': "%.2f dBuV/m" % min_value,
+            'max': "%.2f dBuV/m" % max_value,
+            'median': "%.2f dBuV/m" % median(values),
+            'range': "%.2f dBuV/m" % (max_value - min_value),
+            'obw_left': format_hertz(data['obw_data']['left_freq']),
+            'obw_right': format_hertz(data['obw_data']['right_freq']),
+            'obw': format_hertz(data['obw_data']['band']),
+            'seek_freq': format_hertz(data['seek_level']['seek_freq']),
+            'seek_level': "%.2f dBuV/m" % data['seek_level']['seek_level'],
+        }
+
+        return calculation
+
     def run(self):
         # TODO hogyan számoljuk ki a várható min maxot
         result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
@@ -75,8 +99,19 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)
-                chart_data = dict(seek_level=row['highest'], obw_data=row['obw_data'], data=chart_data,
-                         labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'])
+                chart_data = dict(
+                    seek_level=row['highest'],
+                    obw_data=row['obw_data'],
+                    data=chart_data,
+                    labels=self.get_labels_for_chart(),
+                    max=edges['max'],
+                    min=edges['min'],
+                    additional_calculation=LabelMap.getLabelValueMap('additional_calculations', self.get_additional_calculation({
+                        'results': chart_data,
+                        'obw_data': row['obw_data'],
+                        'seek_level': row['highest']
+                    }))
+                )
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

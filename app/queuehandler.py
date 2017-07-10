@@ -30,7 +30,7 @@ class QueueHandler:
     def work(self):
         while True:
             if len(self.queue):
-                print(self.measure_name, len(self.queue), self.queue)
+                # print(self.measure_name, len(self.queue), self.queue)
                 job = self.queue.pop()
                 self.emit_queue_change()
                 self.run_job(job)

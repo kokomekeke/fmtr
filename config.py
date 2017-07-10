@@ -9,7 +9,8 @@ class Config(object):
         'field_strength_hp',
         'field_strength_esmb',
         'field_strength_esmb_fft',
-        'frequency_ek_fft'
+        'frequency_ek_fft',
+        'field_strength_ek',
     ]
 
 

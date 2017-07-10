@@ -1,6 +1,6 @@
 class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
-    constructor(name, element, form_element, socket) {
-        super(name, element, form_element, socket);
+    constructor(name, element, form_element, results_element, socket) {
+        super(name, element, form_element, results_element, socket);
         this.dataset_label = 'Field Strength';
     }
 
@@ -10,7 +10,6 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         this.socket.on('m_' + this.name + '_status', function (data) {
             if (data.status == 'stop') {
                 t.setStatus(false);
-                t.showResults();
             } else if (data.status == 'start') {
                 t.calibrateChart(data);
                 t.setStatus(true);
@@ -22,6 +21,9 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         this.socket.on('m_' + this.name, function (d) {
             if (typeof d.labels !== 'undefined') {
                 t.setLabels(d.labels);
+            }
+            if (typeof d.additional_calculation !== 'undefined') {
+                t.showCalculations(d.additional_calculation);
             }
             t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
@@ -59,45 +61,6 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
             }
             t.chart.update();
         });
-    }
-
-    getMedian(data) {
-        if (!data.length) {
-            return 0
-        }
-        let numbers = data.slice(0).sort((a, b) => a.y - b.y);
-        let middle = Math.floor(numbers.length / 2);
-        let isEven = numbers.length % 2 === 0;
-        return isEven ? (numbers[middle].y + numbers[middle - 1].y) / 2 : numbers[middle].y;
-    }
-
-    showResults() {
-        let min, max, median, range;
-
-        for (let x in this.chart_data.data) {
-            let v = parseFloat(this.chart_data.data[x].y);
-            if (typeof min === 'undefined' || min > v) {
-                min = v;
-            }
-            if (typeof max === 'undefined' || max < v) {
-                max = v;
-            }
-        }
-
-        median = this.getMedian(this.chart_data.data);
-        range = max-min;
-
-        $('#results .min').html((Math.round(min*100)/100) + ' dBuV/m');
-        $('#results .max').html((Math.round(max*100)/100) + ' dBuV/m');
-        $('#results .median').html((Math.round(median*100)/100) + ' dBuV/m');
-        $('#results .range').html((Math.round(range*100)/100) + ' dBuV/m');
-
-        $('#results .obw_left').html(formatHertz(this.chart_data.obw_data.left_freq));
-        $('#results .obw_right').html(formatHertz(this.chart_data.obw_data.right_freq));
-        $('#results .obw').html(formatHertz(this.chart_data.obw_data.band));
-
-        $('#results .seek_freq').html(formatHertz(this.chart_data.seek_level.seek_freq));
-        $('#results .seek_level').html(this.chart_data.seek_level.seek_level + ' dBuV/m');
     }
 
 }
