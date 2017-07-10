@@ -14,10 +14,12 @@ class Config(object):
 
 
 class ProdConfig(Config):
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_prod.db'
+    # SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_prod.db'
+    SQLALCHEMY_DATABASE_URI = 'postgresql+psycopg2://fmeter:qwe123@localhost/fmeter'
     DEBUG = False
 
 
 class DevConfig(Config):
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_dev.db'
+    # SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_dev.db'
+    SQLALCHEMY_DATABASE_URI = 'postgresql+psycopg2://fmeter:qwe123@localhost/fmeter'
     DEBUG = None

@@ -12,3 +12,15 @@
 https://github.com/cztomczak/cefpython/issues/359
 1. install vc_redist.x86.exe for gui
 * taskkill /F /pid <i>process_id</i>
+
+## Install PostgreSQL for Linux
+1. sudo apt install postgresql-9.5 postgresql-contrib-9.5
+2. sudo -i -u postgres
+3. createuser --interactive
+    * Enter name of role to add: fmeter
+    * Shall the new role be a superuser? (y/n) y
+4. psql
+    * ALTER USER fmeter WITH PASSWORD 'qwe123';
+5. \q
+6. createdb fmeter --owner=fmeter
+7. exit
