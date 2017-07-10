@@ -119,7 +119,7 @@ class MeasureHandler {
     }
 
     showCalculations(calculations){
-        if(this.results_element){
+        if(this.results_element && calculations){
             this.results_element.show();
             let container = this.results_element.find('tbody');
             let rows = [];
@@ -150,11 +150,17 @@ class MeasureHandler {
             if (typeof d.labels !== 'undefined') {
                 t.setLabels(d.labels);
             }
-            if (typeof d.sweep_time !== 'undefined') {
-                t.setSweepTime(d.sweep_time);
-            }
-            if (typeof d.additional_calculation !== 'undefined') {
-                t.showCalculations(d.additional_calculation);
+            if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
+                let calculations = d.additional_calculation ? d.additional_calculation : {};
+
+                if(d.sweep_time){
+                    calculations['sweep_time'] = {
+                        'label': 'Sweep time',
+                        'value': d.sweep_time + ' ms',
+                    };
+                }
+
+                t.showCalculations(calculations);
             }
             t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
