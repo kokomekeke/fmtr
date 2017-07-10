@@ -106,7 +106,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
                     labels=self.get_labels_for_chart(),
                     max=edges['max'],
                     min=edges['min'],
-                    additional_calculation=LabelMap.getLabelValueMap('additional_calculations', self.get_additional_calculation({
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation({
                         'results': chart_data,
                         'obw_data': row['obw_data'],
                         'seek_level': row['highest']

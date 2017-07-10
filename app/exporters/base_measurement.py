@@ -42,7 +42,7 @@ class BaseMeasurementExport:
         thread.start()
 
     def alter_meta(self, meta):
-        map = LabelMap.getLabelValueMap(self.measure.equipment.slug, jsonpickle.decode(self.measure.config))
+        map = LabelMap.get_label_value_map(self.measure.equipment.slug, jsonpickle.decode(self.measure.config))
 
         return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
 

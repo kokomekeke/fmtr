@@ -132,14 +132,15 @@ labels = {
     },
 }
 
+
 class LabelMap:
     @staticmethod
-    def getLabels(type):
+    def get_labels(type):
         return labels[type] if type in labels else []
 
     @staticmethod
-    def getLabel(type, key, default=None):
-        labels = LabelMap.getLabels(type)
+    def get_label(type, key, default=None):
+        labels = LabelMap.get_labels(type)
         if key in labels:
             return labels[key]
         elif default is not None:
@@ -148,12 +149,12 @@ class LabelMap:
             return key
 
     @staticmethod
-    def getLabelValueMap(type, key_values):
+    def get_label_value_map(type, key_values):
         label_value_map = {}
 
         for key, value in key_values.items():
             label_value_map[key] = {
-                'label': LabelMap.getLabel(type, key),
+                'label': LabelMap.get_label(type, key),
                 'value': value
             }
 
@@ -168,11 +169,11 @@ class TypeLabelMap(LabelMap):
 
         self.type = type
 
-    def getLabels(self):
-        return super().getLabels(self.type)
+    def get_labels(self):
+        return super().get_labels(self.type)
 
-    def getLabel(self, key, default=None):
-        return super().getLabel(self.type, key, default)
+    def get_label(self, key, default=None):
+        return super().get_label(self.type, key, default)
 
-    def getLabelValueMap(self, key_values):
-        return super().getLabelValueMap(self.type, key_values)
+    def get_label_value_map(self, key_values):
+        return super().get_label_value_map(self.type, key_values)

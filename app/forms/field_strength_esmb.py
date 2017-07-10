@@ -23,36 +23,36 @@ def antennas():
 
 
 class FieldStrengthESMBForm(FlaskForm):
-    det_f = SelectField(labels.getLabel('det_f'), validators=[DataRequired('Detector is required.')], default='SAMPLE', choices=[
+    det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='SAMPLE', choices=[
         ('PEAK', 'PEAK'), ('AVG', 'AVG'), ('FAST', 'FAST'), ('RMS', 'RMS')
     ])
 
-    interval = IntegerField(labels.getLabel('interval'), validators=[
+    interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
         GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')
     ], default=10)
 
-    period = IntegerField(labels.getLabel('period'), validators=[DataRequired('Sampling period is required.')], default=1)
+    period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
 
-    antenna = QuerySelectField(label=labels.getLabel('antenna'), validators=[DataRequired('Antenna type is required.')],
-                                 query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
+    antenna = QuerySelectField(label=labels.get_label('antenna'), validators=[DataRequired('Antenna type is required.')],
+                               query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
-    frequency_f = IntegerField(labels.getLabel('frequency_f'), validators=[DataRequired('Frequency is required')], default=10000)
+    frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=10000)
 
-    dem_f = SelectField(labels.getLabel('dem_f'), validators=[DataRequired('Demodulation mode is required.')], choices=[
+    dem_f = SelectField(labels.get_label('dem_f'), validators=[DataRequired('Demodulation mode is required.')], choices=[
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')
     ], default='AM')
 
-    bw_f = SelectField(labels.getLabel('bw_f'), validators=[DataRequired('KF bandwidth is required.')], choices=[
+    bw_f = SelectField(labels.get_label('bw_f'), validators=[DataRequired('KF bandwidth is required.')], choices=[
         (150, '150'), (1500, '1500'), (2500, '2500'), (3000, '3000'), (4000, '4000'), (6000, '6000'),
         (8000, '8000'), (9000, '9000'), (15000, '15000'), (30000, '30000'), (100000, '100000'), (120000, '120000'),
         (150000, '150000'), (250000, '250000'), (300000, '300000')
     ], default=15000, coerce=int)
 
-    divider_f = SelectField(labels.getLabel('divider_f'), validators=[DataRequired('Divider mode is required.')], choices=[
+    divider_f = SelectField(labels.get_label('divider_f'), validators=[DataRequired('Divider mode is required.')], choices=[
         ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'), ('LOW DISTORSION', 'LOW DISTORSION')
     ], default='NORMAL')
 
-    meas_time_f = IntegerField(labels.getLabel('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
+    meas_time_f = IntegerField(labels.get_label('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
 
-    auto_export = BooleanField(labels.getLabel('auto_export'), default=False)
+    auto_export = BooleanField(labels.get_label('auto_export'), default=False)

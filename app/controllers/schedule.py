@@ -54,7 +54,7 @@ def show(id):
     if not schedule:
         return redirect(url_for('schedule.index'))
 
-    measure_config = LabelMap.getLabelValueMap(schedule.equipment.slug, jsonpickle.decode(schedule.measure_metadata))
+    measure_config = LabelMap.get_label_value_map(schedule.equipment.slug, jsonpickle.decode(schedule.measure_metadata))
 
     return render_template('schedules/view.html', schedule=schedule, measure_config=measure_config, now=datetime.datetime.now())
 
@@ -87,7 +87,7 @@ def detail(id, page):
     measure = measure_data[0]
     schedule = measure_data[1]
 
-    measure_config = LabelMap.getLabelValueMap(schedule.equipment.slug, jsonpickle.decode(schedule.measure_metadata))
+    measure_config = LabelMap.get_label_value_map(schedule.equipment.slug, jsonpickle.decode(schedule.measure_metadata))
 
     sched_form = SchedulerForm(obj=measure_data[1])
 
