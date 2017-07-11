@@ -1,0 +1,41 @@
+<div class="col-sm-6">
+    <div class="form-group">
+        <label for="name">
+            {{ form.name.label }}
+        </label>
+        {{ form.name(class='form-control') }}
+    </div>
+    <div class="form-group">
+        <label for="ip_addr">
+            {{ form.ip_addr.label }}
+        </label>
+        {{ form.ip_addr(class='form-control') }}
+    </div>
+    <div class="form-group">
+        <label for="port">
+            {{ form.port.label }}
+        </label>
+        {{ form.port(class='form-control') }}
+    </div>
+</div>
+<div class="col-sm-6">
+    <div class="form-group">
+        <label for="antennas">
+            {{ form.antennas.label }}
+        </label>
+        {{ form.antennas(class='form-control') }}
+    </div>
+    <div class="form-group">
+        <label for="is_working">
+            {{ form.is_working.label }}
+        </label>
+        {{ form.is_working(class='form-control') }}
+    </div>
+</div>
+
+<div class="col-xs-12">
+    <div class="well well-sm text-right">
+        <a href="{{ url_for('workstation_settings.equipment.index') }}" class="btn btn-danger">Back</a>
+        <button type="submit" class="btn btn-success">Save</button>
+    </div>
+</div>

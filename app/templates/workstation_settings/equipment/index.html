@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+
+{% block title %} Equipments {% endblock %}
+
+{% block body %}
+
+    <h1>Equipments</h1>
+
+    <div id="alerts">
+        {% include 'partials/flashes.html' %}
+    </div>
+
+    <div class="well well-sm text-right">
+        <a href="{{ url_for('workstation_settings.equipment.create_get') }}" class="btn btn-primary">Create New</a>
+    </div>
+
+    <table class="table table-striped table-hover">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>IP Address</th>
+        <th>Port</th>
+        <th>Antennas</th>
+        <th class="text-right">Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for equipment in equipments %}
+        <tr>
+            <td>{{ equipment.name }}</td>
+            <td>{{ equipment.ip_addr }}</td>
+            <td>{{ equipment.port }}</td>
+            <td>{{ equipment.antennas|map(attribute='name')|join(', ') }}</td>
+            <td class="text-right">
+                <form action="" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
+                    <a href="" class="btn btn-default btn-sm">View</a>
+                    <input type="hidden" name="_method" value="DELETE" />
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    <a href="" class="btn btn-primary btn-sm">Edit</a>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+    </table>
+
+{% endblock %}

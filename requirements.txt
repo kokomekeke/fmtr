@@ -17,3 +17,4 @@ apscheduler
 cefpython3==57.0
 Flask-Login
 psycopg2
+python-slugify
