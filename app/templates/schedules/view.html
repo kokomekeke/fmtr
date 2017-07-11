@@ -39,7 +39,7 @@
                 </div>
                 <div class="panel-body">
                     <dl class="dl-horizontal">
-                        <dt>{{ label_map.getLabel('schedule', 'type') }}</dt>
+                        <dt>{{ label_map.get_label('schedule', 'type') }}</dt>
                         <dd>{{ schedule.type }}</dd>
                         {% include 'partials/schedule_form_static/'+schedule.type+'.html' ignore missing %}
                     </dl>

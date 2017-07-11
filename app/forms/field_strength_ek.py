@@ -22,27 +22,27 @@ def antennas():
 
 
 class FieldStrengthEKForm(FlaskForm):
-    interval = IntegerField(labels.getLabel('interval'), validators=[
+    interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
         GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')
     ], default=60)
 
-    period = IntegerField(labels.getLabel('period'), validators=[DataRequired('Sampling period is required.')], default=1)
+    period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
 
-    antenna = QuerySelectField(label=labels.getLabel('antenna'), validators=[DataRequired('Antenna type is required.')],
-                                 query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
+    antenna = QuerySelectField(label=labels.get_label('antenna'), validators=[DataRequired('Antenna type is required.')],
+                               query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
-    frequency_f = IntegerField(labels.getLabel('frequency_f'), validators=[DataRequired('Frequency is required')], default=12500000)
+    frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=12500000)
 
-    dem_f = SelectField(labels.getLabel('dem_f'), validators=[DataRequired('Demodulation mode is required.')], choices=[
+    dem_f = SelectField(labels.get_label('dem_f'), validators=[DataRequired('Demodulation mode is required.')], choices=[
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')
     ], default='AM')
 
-    bw_f = SelectField(labels.getLabel('bw_f'), validators=[DataRequired('KF bandwidth is required.')], choices=[
+    bw_f = SelectField(labels.get_label('bw_f'), validators=[DataRequired('KF bandwidth is required.')], choices=[
         (150, '150'), (300, '300'), (600, '600'), (1000, '1000'), (1500, '1500'), (2400, '2400'), (2700, '2700'), (3100, '3100'),
         (4000, '4000'), (4800, '4800'), (6000, '6000'), (8000, '8000')
     ], default=8000, coerce=int)
 
-    meas_time_f = IntegerField(labels.getLabel('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
+    meas_time_f = IntegerField(labels.get_label('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
 
-    auto_export = BooleanField(labels.getLabel('auto_export'), default=False)
+    auto_export = BooleanField(labels.get_label('auto_export'), default=False)

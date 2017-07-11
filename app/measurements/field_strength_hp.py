@@ -77,7 +77,7 @@ class MeasureFieldStrengthHP(Measure):
                     sweep_time=row['sweep_time']*1000,
                     max=edges['max'],
                     min=edges['min'],
-                    additional_calculation=LabelMap.getLabelValueMap('additional_calculations', self.get_additional_calculation(self.measure_results))
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
                 )
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)

@@ -50,7 +50,6 @@ class QueueWidget {
 
     getRow(priority, run_type, status, job) {
         let start_date = new Date(job.schedule.start_date);
-        console.log(start_date);
         let ret = '<tr><td>'+priority+'<td>develop in progress</td>' +
             '</td><td>'+(run_type=='immediate'?'Manual':'Scheduled')+'</td>' +
 /*
@@ -75,7 +74,6 @@ class QueueWidget {
         if (queue !== null && queue.length > 0) {
             let in_queue = parseInt(this.e.find('tbody tr').length);
             for(let i in queue) {
-                console.log(queue[i]);
                 this.e.find('tbody').append(this.getRow(in_queue + parseInt(i) + 1, queue[i].run_type, 'pending', queue[i]));
             }
         }

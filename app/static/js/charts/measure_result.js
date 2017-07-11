@@ -8,6 +8,7 @@ class BaseMeasureResult{
 
         this.updateActiveData();
         this.changeData(this.activeResult.result);
+        this.changeCalculations(this.activeResult.result);
     }
 
     initVariables(element) {
@@ -28,6 +29,36 @@ class BaseMeasureResult{
 
         this.chart.data.datasets[0].data = result.data;
         this.chart.update();
+    }
+
+    changeCalculations(data){
+        let calculations = null;
+        if (typeof data.additional_calculation !== 'undefined' || typeof data.sweep_time !== 'undefined') {
+            calculations = data.additional_calculation ? data.additional_calculation : {};
+
+            if(data.sweep_time){
+                calculations['sweep_time'] = {
+                    'label': 'Sweep time',
+                    'value': data.sweep_time + ' ms',
+                };
+            }
+        }
+
+        let results_element = $('#results');
+
+        if(calculations) {
+            let container = results_element.find('tbody');
+            let rows = [];
+
+            for (let key in calculations) {
+                rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>')
+            }
+
+            results_element.show();
+            container.html(rows);
+        }else{
+            results_element.hide();
+        }
     }
 
     updateActiveData(){
@@ -54,6 +85,7 @@ class BaseMeasureResult{
             that.setActive($(this));
             that.updateActiveData();
             that.changeData(that.activeResult.result);
+            that.changeCalculations(that.activeResult.result);
 
             return false;
         });
