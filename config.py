@@ -16,11 +16,17 @@ class Config(object):
 
 class ProdConfig(Config):
     # SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_prod.db'
-    SQLALCHEMY_DATABASE_URI = 'postgresql+psycopg2://fmeter:qwe123@localhost/fmeter'
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
+    SQLALCHEMY_POOL_SIZE = 5
+    SQLALCHEMY_POOL_TIMEOUT = 10
+    SQLALCHEMY_MAX_OVERFLOW = 4
     DEBUG = False
 
 
 class DevConfig(Config):
     # SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_dev.db'
-    SQLALCHEMY_DATABASE_URI = 'postgresql+psycopg2://fmeter:qwe123@localhost/fmeter'
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
+    SQLALCHEMY_POOL_SIZE = 5
+    SQLALCHEMY_POOL_TIMEOUT = 10
+    SQLALCHEMY_MAX_OVERFLOW = 4
     DEBUG = None
