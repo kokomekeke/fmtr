@@ -15,7 +15,6 @@ class Config(object):
 
 
 class ProdConfig(Config):
-    # SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_prod.db'
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
     SQLALCHEMY_POOL_SIZE = 4
     SQLALCHEMY_POOL_TIMEOUT = 6
@@ -24,7 +23,6 @@ class ProdConfig(Config):
 
 
 class DevConfig(Config):
-    # SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_dev.db'
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
     SQLALCHEMY_POOL_SIZE = 4
     SQLALCHEMY_POOL_TIMEOUT = 6
