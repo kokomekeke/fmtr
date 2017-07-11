@@ -1,17 +1,16 @@
+import datetime
+import time
+from copy import deepcopy
+from datetime import timedelta
+from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
 from flask import render_template, Blueprint, jsonify
 import app
 from app.exceptions import *
-from app.forms.field_strength_esmb_fft import FieldStrengthESMBFFTForm
-from app.forms.field_strength_esmb import FieldStrengthESMBForm
-from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
-from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
+from app.forms.measurements.field_strength_esmb_fft import FieldStrengthESMBFFTForm
 from app.forms.scheduler_form import SchedulerForm
+from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
+from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
 from app.scheduler import Scheduler
-import datetime
-from datetime import timedelta
-import time
-from copy import deepcopy
-
 
 blueprint = Blueprint(
     'measurements.field_strength_esmb_fft',
@@ -20,8 +19,8 @@ blueprint = Blueprint(
 )
 
 
-@blueprint.route("/measurements/field_strength_esmb_fft")
-def index():
+@blueprint.route("/measurements/field_strength_esmb_fft/create")
+def create_get():
     esmb_measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
 
     if esmb_measure.is_working:

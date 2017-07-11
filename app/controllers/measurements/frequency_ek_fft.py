@@ -1,17 +1,16 @@
+import datetime
+import time
+from copy import deepcopy
+from datetime import timedelta
+from app.forms.measurements.frequency_ek_fft import FrequencyEKFFTForm
 from flask import render_template, Blueprint, jsonify
 import app
 from app.exceptions import *
-from app.forms.frequency_ek_fft import FrequencyEKFFTForm
-from app.forms.field_strength_ek import FieldStrengthEKForm
-from app.measurements.frequency_ek_fft import MeasureFrequencyEKFFT
-from app.measurements.field_strength_ek import MeasureFieldStrengthEK
+from app.forms.measurements.field_strength_ek import FieldStrengthEKForm
 from app.forms.scheduler_form import SchedulerForm
+from app.measurements.field_strength_ek import MeasureFieldStrengthEK
+from app.measurements.frequency_ek_fft import MeasureFrequencyEKFFT
 from app.scheduler import Scheduler
-import datetime
-from datetime import timedelta
-import time
-from copy import deepcopy
-
 
 blueprint = Blueprint(
     'measurements.frequency_ek_fft',
@@ -20,8 +19,8 @@ blueprint = Blueprint(
 )
 
 
-@blueprint.route("/measurements/frequency_ek_fft")
-def index():
+@blueprint.route("/measurements/frequency_ek_fft/create")
+def create_get():
     ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
 
     if ek_measure.is_working:

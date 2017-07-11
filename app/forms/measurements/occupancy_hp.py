@@ -2,6 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import SubmitField, IntegerField, SelectField, BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
+from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
@@ -22,7 +23,7 @@ def antennas():
     return measure.equipment_db.antennas.all()
 
 
-class OccupancyHPForm(FlaskForm):
+class OccupancyHPForm(BaseMeasureForm):
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start is required.'),
         NumberRange(min=10000, max=30000000, message='Start frequency must be between 10kHz and 30MHz.')
@@ -72,5 +73,3 @@ class OccupancyHPForm(FlaskForm):
     inp_att_f = SelectField(labels.get_label('inp_att_f'), validators=[DataRequired('Input damping is required.')], choices=[
         ('-1 (AUTO)', '-1 (AUTO)'), ('0', '0'), ('10', '10'), ('20', '20'), ('30', '30'), ('40', '40')
     ], default='0')
-
-    auto_export = BooleanField(labels.get_label('auto_export'), default=False)

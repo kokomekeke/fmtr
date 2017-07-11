@@ -36,7 +36,7 @@ class QueueHandler:
                 self.run_job(job)
 
             # DEBUG
-            time.sleep(0.001)
+            time.sleep(0.001) # todo Ez kell még, vagy csak debug miatt van bent?
 
     def add_job(self, schedule_id=None, measure_data=None, run_type=None):
         schedule_db = Schedule.query.get(int(schedule_id))

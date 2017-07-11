@@ -111,7 +111,10 @@ class Server(Kernel, Command):
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
+        from app.controllers.measurements.measurements import blueprint as measurements_blueprint
+
         self.app.register_blueprint(home_blueprint)
+        self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
         self.app.register_blueprint(field_strength_hp_blueprint)

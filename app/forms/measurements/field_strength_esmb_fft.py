@@ -2,27 +2,28 @@ from flask_wtf import FlaskForm
 from wtforms import IntegerField, SelectField, RadioField, DecimalField, BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
+from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
-from app.measurements.frequency_ek_fft import MeasureFrequencyEKFFT
+from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
 
 kernel = app.kernel()
-measure = kernel.service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
-labels = TypeLabelMap('frequency_ek_fft')
+measure = kernel.service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
+labels = TypeLabelMap('field_strength_esmb_fft')
 
 
-@kernel.service_decorator('frequency_ek_fft_form_factory')
-class FreqEKFFTFormFactory():
+@kernel.service_decorator('field_strength_esmb_fft_form_factory')
+class FieldStrengthESMBFFTFormFactory():
     def create_form(self, data=None):
-        return FrequencyEKFFTForm(data=data)
+        return FieldStrengthESMBFFTForm(data=data)
 
 
 def antennas():
     return measure.equipment_db.antennas.all()
 
 
-class FrequencyEKFFTForm(FlaskForm):
+class FieldStrengthESMBFFTForm(BaseMeasureForm):
     antenna = QuerySelectField(label=labels.get_label('antenna'), validators=[DataRequired('Antenna type is required.')],
                                query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
     frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=75000)
@@ -35,9 +36,7 @@ class FrequencyEKFFTForm(FlaskForm):
         (100, '100'), (200, '200'), (500, '500'), (1000, '1000'), (2000, '2000'),
         (5000, '5000'), (10000, '10000')
     ], coerce=int, default=500)
-    window_f = SelectField(labels.get_label('window_f'), validators=[DataRequired('FFT window function')], choices=[
+    window_f = SelectField(labels.get_label('window_f'), validators=[DataRequired('FFT window function is required')], choices=[
         ('HANNING', 'HANNING'), ('RECT', 'RECT'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')
     obw = DecimalField(labels.get_label('obw'), validators=[DataRequired('Performance bandwidth is required.')], default=99)
-
-    auto_export = BooleanField(labels.get_label('auto_export'), default=False)

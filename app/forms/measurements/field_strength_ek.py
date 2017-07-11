@@ -2,6 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import IntegerField, SelectField, BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
+from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
@@ -21,7 +22,7 @@ def antennas():
     return measure.equipment_db.antennas.all()
 
 
-class FieldStrengthEKForm(FlaskForm):
+class FieldStrengthEKForm(BaseMeasureForm):
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
         GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')
@@ -44,5 +45,3 @@ class FieldStrengthEKForm(FlaskForm):
     ], default=8000, coerce=int)
 
     meas_time_f = IntegerField(labels.get_label('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
-
-    auto_export = BooleanField(labels.get_label('auto_export'), default=False)

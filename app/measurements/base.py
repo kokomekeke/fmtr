@@ -106,6 +106,7 @@ class Measure:
         # m2.measure_results.append(mr)
         db_session.commit()
 
+    # todo save measure run instead of measure
     def save_measure(self, config):
         m = MeasureDB()
         m.workstation_id = self.equipment_db.workstation_id

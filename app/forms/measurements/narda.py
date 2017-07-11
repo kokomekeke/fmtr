@@ -2,6 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import IntegerField, SelectField, RadioField, BooleanField, StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
+from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
@@ -22,7 +23,7 @@ def antennas():
     return measure.equipment_db.antennas.all()
 
 
-class NardaForm(FlaskForm):
+class NardaForm(BaseMeasureForm):
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start frequency is required.'),
         NumberRange(min=10000, max=30000000, message='Start frequency must be between 10kHz and 30MHz.')
@@ -89,5 +90,3 @@ class NardaForm(FlaskForm):
     avg_mode_f = RadioField(labels.get_label('avg_mode_f'), validators=[DataRequired('AVG mode is required.')], default='NUMBER', choices=[
         ('NUMBER', 'NUMBER'), ('TIME', 'TIME')
     ])
-
-    auto_export = BooleanField(labels.get_label('auto_export'), default=False)

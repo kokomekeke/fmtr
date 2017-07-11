@@ -40,12 +40,9 @@
             <li><a href="{{ url_for('schedule.index') }}">Schedules</a></li>
             <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Measurements</a>
                 <ul class="dropdown-menu">
-                    <li><a href="{{ url_for('measurements.narda.index') }}">Narda</a></li>
-                    <li><a href="{{ url_for('measurements.occupancy_hp.index') }}">Band occupancy HP</a></li>
-                    <li><a href="{{ url_for('measurements.field_strength_hp.index') }}">Field strength measurement HP</a></li>
-                    <li><a href="{{ url_for('measurements.field_strength_esmb.index') }}">Field strength measurement ESMB</a></li>
-                    <li><a href="{{ url_for('measurements.field_strength_esmb_fft.index') }}">Field strength measurement ESMB+FFT</a></li>
-                    <li><a href="{{ url_for('measurements.frequency_ek_fft.index') }}">Frequency measurement EK+FFT</a></li>
+                    {% for equipment in get_equipments() %}
+                        <li><a href="{{ url_for('measurements.measurements.index', equipment_slug=equipment.slug) }}">{{ equipment.name }}</a></li>
+                    {% endfor %}
                 </ul>
             </li>
             <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Workstation Settings</a>

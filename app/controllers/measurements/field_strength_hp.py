@@ -1,12 +1,11 @@
+import datetime
 from flask import render_template, Blueprint, jsonify
 import app
 from app.exceptions import *
-from app.forms.field_strength_hp import FieldStrengthHPForm
-from app.measurements.field_strength_hp import MeasureFieldStrengthHP
+from app.forms.measurements.field_strength_hp import FieldStrengthHPForm
 from app.forms.scheduler_form import SchedulerForm
+from app.measurements.field_strength_hp import MeasureFieldStrengthHP
 from app.scheduler import Scheduler
-import datetime
-
 
 blueprint = Blueprint(
     'measurements.field_strength_hp',
@@ -15,8 +14,8 @@ blueprint = Blueprint(
 )
 
 
-@blueprint.route("/measurements/field_strength_hp")
-def index():
+@blueprint.route("/measurements/field_strength_hp/create")
+def create_get():
     measure = app.kernel().service('field_strength_hp')  # type: MeasureFieldStrengthHP
     sched_form = SchedulerForm()
 

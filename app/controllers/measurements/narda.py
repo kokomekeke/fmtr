@@ -1,11 +1,13 @@
+import datetime
 from flask import render_template, Blueprint, jsonify
 import app
 from app.exceptions import *
-from app.forms.narda import NardaForm
+from app.forms.measurements.narda import NardaForm
 from app.forms.scheduler_form import SchedulerForm
+from app.measurements.factory import MeasureFactory
 from app.measurements.narda import MeasureNarda
+from app.models import Measure
 from app.scheduler import Scheduler
-import datetime
 
 blueprint = Blueprint(
     'measurements.narda',
@@ -14,8 +16,8 @@ blueprint = Blueprint(
 )
 
 
-@blueprint.route("/measurements/narda")
-def index():
+@blueprint.route("/measurements/narda/create")
+def create_get():
     measure = app.kernel().service('narda')  # type: MeasureNarda
     sched_form = SchedulerForm()
 
@@ -46,24 +48,29 @@ def start_stream():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure = app.kernel().service('narda')  # type: MeasureNarda
+    measure_service = app.kernel().service('narda')  # type: MeasureNarda
 
-    scheduler = Scheduler()
-    scheduler.set_measure(measure)
-    scheduler.set_measure_time(form.data['interval'] + 5)
-    scheduler.set_measure_data(form)
-    scheduler.set_immediate_run_type()
-    sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
-    scheduler.set_schedule_data(sched_form)
+    measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id)
+
+    print(measure)
+    print(measure.config)
+
+    # scheduler = Scheduler()
+    # scheduler.set_measure(measure)
+    # scheduler.set_measure_time(form .data['interval'] + 5)
+    # scheduler.set_measure_data(form)
+    # scheduler.set_immediate_run_type()
+    # sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
+    # scheduler.set_schedule_data(sched_form)
 
     # csak schedulált mérésnél kell vizsgálni az átfedéseket, a manuális egyből bekerül a process queueba
     # if not scheduler.validate():
     #     return jsonify({"errors": scheduler.errors})
 
-    try:
-        scheduler.schedule()
-    except MeasureException as e:
-        return jsonify({"errors": {'global': e.args[0]}})
+    # try:
+    #     scheduler.schedule()
+    # except MeasureException as e:
+    #     return jsonify({"errors": {'global': e.args[0]}})
 
     return jsonify({})
 

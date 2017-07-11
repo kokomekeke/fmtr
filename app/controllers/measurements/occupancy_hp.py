@@ -1,12 +1,11 @@
+import datetime
 from flask import render_template, Blueprint, jsonify
 import app
 from app.exceptions import *
-from app.forms.occupancy_hp import OccupancyHPForm
-from app.measurements.occupancy_hp import MeasureOccupancyHP
+from app.forms.measurements.occupancy_hp import OccupancyHPForm
 from app.forms.scheduler_form import SchedulerForm
+from app.measurements.occupancy_hp import MeasureOccupancyHP
 from app.scheduler import Scheduler
-import datetime
-
 
 blueprint = Blueprint(
     'measurements.occupancy_hp',
@@ -15,8 +14,8 @@ blueprint = Blueprint(
 )
 
 
-@blueprint.route("/measurements/occupancy_hp")
-def index():
+@blueprint.route("/measurements/occupancy_hp/create")
+def create_get():
     measure = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP
     sched_form = SchedulerForm()
 
