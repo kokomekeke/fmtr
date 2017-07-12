@@ -62,3 +62,28 @@ def delete(id):
     flash('Equipment was deleted successfully', 'success')
 
     return redirect(url_for('workstation_settings.equipment.index'))
+
+
+@blueprint.route("/workstation-settings/equipment/<int:id>/edit", methods=['GET'])
+def edit(id):
+    equipment = Equipment.query.get(id)
+    form = EquipmentForm(obj=equipment)
+
+    return render_template('workstation_settings/equipment/edit.html', equipment=equipment, form=form)
+
+
+@blueprint.route("/workstation-settings/equipment/<int:id>", methods=['POST'])
+def update(id):
+    equipment = Equipment.query.get(id)
+    form = EquipmentForm()
+
+    if not form.validate():
+        return render_template('workstation_settings/equipment/edit.html', equipment=equipment, form=form)
+
+    form.populate_obj(equipment)
+    equipment.slug = slugify(equipment.name, separator='_')
+    db_session.commit()
+
+    flash('Equipment was saved successfully', 'success')
+
+    return redirect(url_for('workstation_settings.equipment.index'))

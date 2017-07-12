@@ -36,7 +36,7 @@
                     <a href="{{ url_for('workstation_settings.equipment.show', id=equipment.id) }}" class="btn btn-default btn-sm">View</a>
                     <input type="hidden" name="_method" value="DELETE" />
                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                    <a href="" class="btn btn-primary btn-sm">Edit</a>
+                    <a href="{{ url_for('workstation_settings.equipment.edit', id=equipment.id) }}" class="btn btn-primary btn-sm">Edit</a>
                 </form>
             </td>
         </tr>
