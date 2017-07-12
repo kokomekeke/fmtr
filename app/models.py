@@ -99,10 +99,7 @@ class Measure(db.Model, ModelJsonable):
     created_at = db.Column(db.DateTime(timezone=False))
     # schedule = relationship("ScheduleMeasure", back_populates="measure")
     equipment = relationship("Equipment")
-    schedules = relationship(
-        "Schedule",
-        secondary=measure_schedules,
-        back_populates="measures")
+    schedules = relationship("Schedule")
 
 
 class MeasureRun(db.Model, ModelJsonable):
@@ -139,6 +136,7 @@ class Schedule(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True)
     job_id = db.Column(Unicode(191, _warn_on_bytestring=False), db.ForeignKey('scheduled_jobs.id'))
     job = relationship('ScheduledJob')
+    measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment')
     start_date = db.Column(db.DateTime(timezone=False))
@@ -147,14 +145,11 @@ class Schedule(db.Model, ModelJsonable):
     type = db.Column(db.String(30))
     run_type = db.Column(db.String(30))
     status = db.Column(Boolean(), default=False)
-    measure_metadata = db.Column(db.TEXT(convert_unicode=True))
+    # measure_metadata = db.Column(db.TEXT(convert_unicode=True))
     trigger_metadata = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
     # measures = relationship("Measure", secondary="schedule_measures")
-    measures = relationship(
-        "Measure",
-        secondary=measure_schedules,
-        back_populates="schedules")
+    measure = relationship("Measure")
 
     TYPES = [
         ('date', 'Exact date'), ('interval', 'Periodical'),

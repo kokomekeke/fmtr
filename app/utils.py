@@ -1,4 +1,4 @@
-import json
+import jsonpickle
 from flask import request, url_for
 from werkzeug.routing import BuildError
 from app import kernel
@@ -46,12 +46,12 @@ def choices(key, choices):
 
 @app.template_filter('from_json')
 def from_json(string):
-    return json.loads(string)
+    return jsonpickle.decode(string)
 
 
 @app.template_filter('to_json')
 def to_json(data):
-    return json.dumps(data)
+    return jsonpickle.encode(data)
 
 
 @app.context_processor

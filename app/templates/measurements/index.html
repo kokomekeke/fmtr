@@ -38,16 +38,19 @@
 
                             <ul class="nav nav-tabs nav-justified" role="tablist">
                                 <li class="active"><a href="#parameters-{{ measure.id }}" data-toggle="tab">Parameters</a></li>
+                                <li><a href="#results-{{ measure.id }}" data-toggle="tab">Results</a></li>
                                 <li><a href="#scheduling-{{ measure.id }}" data-toggle="tab">Scheduling</a></li>
                             </ul>
 
                             <div class="tab-content">
-                                <div role="tabpanel" class="tab-pane active" id="parameters-{{ measure.id }}">
-                                    <table class="table table-striped table-hover table-condensed table-bordered">
-                                        {% for label_value in label_map.get_label_value_map(equipment.slug, measure.config|from_json).values() %}
-                                            <tr><th>{{ label_value.label }}</th><td>{{ label_value.value }}</td></tr>
-                                        {% endfor %}
-                                    </table>
+                                <div role="tabpanel" class="tab-pane active panel panel-default" id="parameters-{{ measure.id }}">
+                                    <div class="panel-body">
+                                        <dl class="dl-horizontal">
+                                            {% with measure_config=label_map.get_label_value_map(equipment.slug, measure.config|from_json) %}
+                                                {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore missing %}
+                                            {% endwith %}
+                                        </dl>
+                                    </div>
                                 </div>
                                 <div role="tabpanel" class="tab-pane" id="scheduling-{{ measure.id }}">
                                     <table class="table table-striped table-hover table-condensed table-bordered">
@@ -72,6 +75,24 @@
                                     </table>
                                     <button type="button" class="btn btn-primary btn-xs pull-right">Add new schedule TODO</button>
                                 </div>
+
+                                <div role="tabpanel" class="tab-pane" id="results-{{ measure.id }}">
+                                    <table class="table table-striped table-hover table-condensed table-bordered">
+                                        <tr>
+                                            <th>Start Date</th>
+                                            <th></th>
+                                        </tr>
+                                        {% for run in measure.measure_runs %}
+                                            <tr>
+                                                <td>{{ run.start_at|datetime }}</td>
+                                                <td class="text-right">
+                                                    <a href="{{ url_for('measurements.measurements.results', equipment_slug=equipment.slug, run_id=run.id) }}" class="btn btn-default btn-xs">Show results</a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </table>
+                                </div>
+
                             </div>
                         </div>
                     </td>

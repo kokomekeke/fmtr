@@ -52,10 +52,9 @@ class QueueHandler:
         self.running_job = job
         self.emit_queue_change()
         try:
-            self.measure.config_equipment(config=job['measure_data'])
             schedule_db = Schedule.query.get(int(job['schedule_id']))
-            schedule_db.measures.append(self.measure.measure)
-            db_session.commit()
+            self.measure.set_measure(schedule_db.measure)
+            self.measure.config_equipment(config=job['measure_data'])
 
             self.measure.do_measure()
             self.running_job = None

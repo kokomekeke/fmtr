@@ -63,7 +63,7 @@ class MeasureHandler {
         $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
     }
 
-    submitForm(only_validating, success_cb, error_cb) {
+    submitForm(button, only_validating, success_cb, error_cb) {
         let t = this;
         let action_url;
 
@@ -87,6 +87,10 @@ class MeasureHandler {
 
         let data = t.form.serialize();
 
+        if(button){
+            data += '&' + encodeURI(button.attr('name')) + '=' + encodeURI(button.attr('value'));
+        }
+
         $.post(action_url, data, function (response) {
             if (response && typeof response.errors !== "undefined") {
                 if (!only_validating) {
@@ -108,9 +112,8 @@ class MeasureHandler {
 
     initForm() {
         let t = this;
-
-        t.form.submit(function () {
-            return t.submitForm();
+        t.form.find('button[type="submit"]').on('click', function(){
+           return  t.submitForm($(this));
         });
     }
 

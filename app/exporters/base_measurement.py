@@ -16,8 +16,8 @@ workstation = kernel.workstation
 class BaseMeasurementExport:
     EXPORT_FOLDER = 'exports'
 
-    def __init__(self, measure):
-        self.measure = measure
+    def __init__(self, measure_run):
+        self.measure_run = measure_run
         self.file = None
 
     def export(self, ids_to_include=None):
@@ -42,15 +42,17 @@ class BaseMeasurementExport:
         thread.start()
 
     def alter_meta(self, meta):
-        map = LabelMap.get_label_value_map(self.measure.equipment.slug, jsonpickle.decode(self.measure.config))
+        map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug, jsonpickle.decode(self.measure_run.measure.config))
 
         return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
 
     def get_results(self, ids_to_include):
         results = []
-        measure_config = jsonpickle.decode(self.measure.config)
+        measure_config = jsonpickle.decode(self.measure_run.measure.config)
 
-        for measure_result in self.measure.measure_results:
+        print(measure_config)
+
+        for measure_result in self.measure_run.results:
 
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
@@ -99,7 +101,7 @@ class BaseMeasurementExport:
         return exports
 
     def _get_export_path(self):
-        return os.path.join(self.EXPORT_FOLDER, str(self.measure.id))
+        return os.path.join(self.EXPORT_FOLDER, str(self.measure_run.id))
 
     def _generate_file_name(self):
         return "%s.txt" % datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
@@ -116,7 +118,7 @@ class BaseMeasurementExport:
             ('LocationName', workstation.name),
             ('Latitude', workstation.latitude),
             ('Longitude', workstation.longitude),
-            ('Date', self.measure.created_at.strftime("%Y-%m-%d")),
+            ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),
         ]
 
         return self.alter_meta(meta)

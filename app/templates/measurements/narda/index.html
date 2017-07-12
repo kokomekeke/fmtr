@@ -13,7 +13,7 @@
             <div>
                 <form id="form" method="post"
                       data-validate-action="{{ url_for('measurements.narda.validate') }}"
-                      action="{{ url_for('measurements.narda.start_stream') }}">
+                      action="{{ url_for('measurements.narda.store') }}">
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             <div class="form-group col-sm-12">
@@ -183,10 +183,12 @@
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-12">
-                            <button type="submit" class="start btn btn-primary"><i
-                                    class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Start
+                            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Save</button>
+                            <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
+                                <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
+                                Save and Start
                             </button>
-                            <button type="button" class="schedule btn btn-success">Schedule</button>
+                            <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Save and Schedule</button>
                         </div>
                     </div>
                 </form>
