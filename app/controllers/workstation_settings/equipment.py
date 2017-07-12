@@ -41,6 +41,24 @@ def store():
     db_session.add(equipment)
     db_session.commit()
 
-    flash('Antenna was saved successfully', 'success')
+    flash('Equipment was saved successfully', 'success')
 
-    return redirect(url_for('workstation_settings.antenna.index'))
+    return redirect(url_for('workstation_settings.equipment.index'))
+
+
+@blueprint.route("/workstation-settings/equipment/<int:id>", methods=['GET'])
+def show(id):
+    equipment = Equipment.query.get(id)
+
+    return render_template('workstation_settings/equipment/view.html', equipment=equipment)
+
+
+@blueprint.route("/workstation-settings/equipment/<int:id>", methods=['DELETE'])
+def delete(id):
+    equipment = Equipment.query.get(id)
+    db_session.delete(equipment)
+    db_session.commit()
+
+    flash('Equipment was deleted successfully', 'success')
+
+    return redirect(url_for('workstation_settings.equipment.index'))

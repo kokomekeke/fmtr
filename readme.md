@@ -24,3 +24,7 @@ https://github.com/cztomczak/cefpython/issues/359
 5. \q
 6. createdb fmeter --owner=fmeter
 7. exit
+
+## Drop PostgreSQL db
+1. sudo -i -u postgres
+2. dropdb fmeter

@@ -15,7 +15,6 @@ class DbSeeder(Kernel):
         db.create_all()
 
         ws_tarnok = Workstation()
-        ws_tarnok.id = 1
         ws_tarnok.name = 'TARNOK'
         ws_tarnok.slug = 'tarnok'
         ws_tarnok.latitude = '49.4234234'
@@ -33,7 +32,6 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_narda = Equipment()
-        eq_narda.id = 1
         eq_narda.workstation_id = ws_tarnok.id
         eq_narda.slug = 'narda'
         eq_narda.name = 'Narda'
@@ -45,7 +43,6 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_occu_hp = Equipment()
-        eq_occu_hp.id = 2
         eq_occu_hp.workstation_id = ws_tarnok.id
         eq_occu_hp.slug = 'occupancy_hp'
         eq_occu_hp.name = 'Occupancy HP'
@@ -57,7 +54,6 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_field_strength_hp = Equipment()
-        eq_field_strength_hp.id = 3
         eq_field_strength_hp.workstation_id = ws_tarnok.id
         eq_field_strength_hp.slug = 'field_strength_hp'
         eq_field_strength_hp.name = 'Field Strength HP'
@@ -69,7 +65,6 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_field_strength_esmb = Equipment()
-        eq_field_strength_esmb.id = 4
         eq_field_strength_esmb.workstation_id = ws_tarnok.id
         eq_field_strength_esmb.slug = 'field_strength_esmb'
         eq_field_strength_esmb.name = 'Field Strength ESMB'
@@ -81,7 +76,6 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_field_strength_esmb_fft = Equipment()
-        eq_field_strength_esmb_fft.id = 5
         eq_field_strength_esmb_fft.workstation_id = ws_tarnok.id
         eq_field_strength_esmb_fft.slug = 'field_strength_esmb_fft'
         eq_field_strength_esmb_fft.name = 'Field Strength ESMB+FFT'
@@ -93,7 +87,6 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_frequency_ek_fft = Equipment()
-        eq_frequency_ek_fft.id = 6
         eq_frequency_ek_fft.workstation_id = ws_tarnok.id
         eq_frequency_ek_fft.slug = 'frequency_ek_fft'
         eq_frequency_ek_fft.name = 'Frequency EK+FFT'
@@ -105,7 +98,6 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_field_strength_ek = Equipment()
-        eq_field_strength_ek.id = 7
         eq_field_strength_ek.workstation_id = ws_tarnok.id
         eq_field_strength_ek.slug = 'field_strength_ek'
         eq_field_strength_ek.name = 'Field Strength EK'
@@ -115,5 +107,9 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_field_strength_ek)
         db.session.commit()
+
+        """
+        Correction for 
+        """
 
         db.session.close()

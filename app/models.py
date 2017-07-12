@@ -32,12 +32,10 @@ class ModelJsonable():
 class Workstation(db.Model, ModelJsonable):
     __tablename__ = 'workstations'
     query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
-    # latitude = db.Column(db.DECIMAL(precision=11, scale=8, asdecimal=True))
     latitude = db.Column(db.Float(precision=11))
-    # longitude = db.Column(db.DECIMAL(precision=11, scale=8, asdecimal=True))
     longitude = db.Column(db.Float(precision=11))
     measures = relationship('Measure')
     equipments = relationship('Equipment', lazy='dynamic')
@@ -46,7 +44,7 @@ class Workstation(db.Model, ModelJsonable):
 class Equipment(db.Model, ModelJsonable):
     __tablename__ = 'equipments'
     query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
@@ -65,9 +63,8 @@ class Equipment(db.Model, ModelJsonable):
 class Antenna(db.Model, ModelJsonable):
     __tablename__ = 'antennas'
     query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
-    # equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     name = db.Column(db.String(255))
     k_factor = db.Column(db.Float(precision=11))
     equipments = relationship(
@@ -82,11 +79,10 @@ class Antenna(db.Model, ModelJsonable):
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
     query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     measure_results = relationship('MeasureResult', backref='measure')
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
-    # config = db.Column(db.JSON(none_as_null=False))
     config = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
     schedule = relationship("ScheduleMeasure", back_populates="measure")
@@ -96,9 +92,8 @@ class Measure(db.Model, ModelJsonable):
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
     query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
-    # results = db.Column(db.JSON(none_as_null=False))
     results = db.Column(db.TEXT(convert_unicode=True))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
@@ -115,7 +110,7 @@ class ScheduledJob(db.Model, ModelJsonable):
 class Schedule(db.Model, ModelJsonable):
     __tablename__ = 'schedules'
     query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     job_id = db.Column(Unicode(191, _warn_on_bytestring=False), db.ForeignKey('scheduled_jobs.id'))
     job = relationship('ScheduledJob')
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
@@ -131,8 +126,7 @@ class Schedule(db.Model, ModelJsonable):
     created_at = db.Column(db.DateTime(timezone=False))
     measures = relationship("Measure", secondary="schedule_measures")
     TYPES = [
-        ('date', 'Exact date'), ('interval', 'Periodical'),
-        # ('cron', 'Advanced')
+        ('date', 'Exact date'), ('interval', 'Periodical')
     ]
     RUN_TYPE_IMMEDIATE = 'immediate'
     RUN_TYPE_SCHEDULED = 'scheduled'

@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+
+{% block title %} Equipments {% endblock %}
+
+{% block body %}
+    <h1>{{ equipment.name }}</h1>
+
+    <div class="well well-sm text-right">
+        <form action="{{ url_for('workstation_settings.equipment.delete', id=equipment.id) }}" class="inline" method="POST" onsubmit="return confirm('Are you sure?')">
+            <a href="{{ url_for('workstation_settings.equipment.index') }}" class="btn btn-default">Back</a>
+            <input type="hidden" name="_method" value="DELETE" />
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a href="" class="btn btn-primary">Edit</a>
+        </form>
+    </div>
+
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Antenna settings</h3>
+                </div>
+                <div class="panel-body">
+                    <dl class="dl-horizontal">
+                        <dt>Name</dt>
+                        <dd>{{ equipment.name }}</dd>
+                        <dt>Slug</dt>
+                        <dd>{{ equipment.slug }}</dd>
+                        <dt>Ip Address</dt>
+                        <dd>{{ equipment.ip_addr }}</dd>
+                        <dt>Port</dt>
+                        <dd>{{ equipment.port }}</dd>
+                        <dt>Is working</dt>
+                        <dd>{{ equipment.is_working }}</dd>
+                        <dt>Antennas</dt>
+                        <dd>{{ equipment.antennas|map(attribute='name')|join(', ') }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
