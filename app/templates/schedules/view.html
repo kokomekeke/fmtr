@@ -71,7 +71,7 @@
                     <h3 class="panel-title">Measures done</h3>
                 </div>
 
-                {% if not schedule.measures %}
+                {% if not schedule.measure.measure_runs %}
                     <div class="panel-body">
                         <div class="alert alert-warning">
                             <i class="glyphicon glyphicon-warning-sign"></i> This measure hasn't run yet.
@@ -87,12 +87,12 @@
                         </tr>
                     </thead>
                     <tbody>
-                    {% for measure in schedule.measures %}
+                    {% for measure_run in schedule.measure.measure_runs %}
                         <tr>
-                            <td>{{ measure.id }}</td>
-                            <td>{{ measure.created_at }}</td>
+                            <td>{{ measure_run.id }}</td>
+                            <td>{{ measure_run.start_at }}</td>
                             <td>
-                                <a class="btn btn-default btn-sml" href="{{ url_for('schedule.detail', id=measure.id) }}" role="button">Details</a>
+                                <a class="btn btn-default btn-sml" href="{{ url_for('schedule.detail', schedule_id=schedule.id, run_id=measure_run.id) }}" role="button">Details</a>
                             </td>
                         </tr>
                     {% endfor %}
