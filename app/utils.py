@@ -87,3 +87,11 @@ def inject_try_url_for():
             return None
 
     return dict(try_url_for=try_url_for)
+
+@app.context_processor
+def inject_now():
+
+    def now():
+        return datetime.now()
+
+    return dict(now=now)
