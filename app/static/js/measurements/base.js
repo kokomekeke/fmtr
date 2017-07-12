@@ -150,9 +150,6 @@ class MeasureHandler {
         });
 
         this.socket.on('m_' + this.name, function (d) {
-            if (typeof d.labels !== 'undefined') {
-                t.setLabels(d.labels);
-            }
             if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
                 let calculations = d.additional_calculation ? d.additional_calculation : {};
 
@@ -167,6 +164,7 @@ class MeasureHandler {
             }
             t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
+            t.calibrateChart(d);
             t.chart.update();
         });
     }

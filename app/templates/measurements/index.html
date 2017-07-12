@@ -10,14 +10,13 @@
     </div>
 
     <div class="well well-sm text-right">
-
         {% if try_url_for('measurements.' + equipment.slug + '.create_get') %}
             <a href="{{ url_for('measurements.' + equipment.slug + '.create_get') }}" class="btn btn-primary">Create New</a>
         {% endif %}
     </div>
 
     <div class="row">
-        <div class="col-sm-8">
+        <div class="col-sm-7">
             <table class="table table-bordered">
             <thead>
             <tr>
@@ -101,9 +100,34 @@
             </tbody>
             </table>
         </div>
-        <div class="col-sm-4">
-            TODO - live chart!<br>
-            TODO - job queue!
+        <div class="col-sm-5">
+            <div class="panel panel-default">
+                <div class="panel-heading">Currently running chart</div>
+                <div class="panel-body">
+                    <canvas id="chart" width="500" height="300"></canvas>
+                </div>
+            </div>
+
+            <div id="live-queue"></div>
         </div>
     </div>
+{% endblock %}
+
+
+{% block scripts %}
+    <script type="text/javascript">
+        let queue = new QueueWidget('{{ equipment.slug }}', '#live-queue', socket);
+        queue.init();
+
+        {% if equipment.slug == 'field_strength_hp' %}
+            let chart = new FieldStrengthHPMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% elif equipment.slug == 'field_strength_esmb' %}
+            let chart = new FieldStrengthESMBMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% elif equipment.slug == 'field_strength_esmb_fft' or equipment.slug == 'frequency_ek_fft' %}
+            let chart = new FieldStrengthESMBFFTMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% else %}
+            let chart = new MeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% endif %}
+        chart.init();
+    </script>
 {% endblock %}
