@@ -63,6 +63,10 @@ class MeasureHandler {
         $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
     }
 
+    handleSuccess(message) {
+        $('#alerts').html('<div class="alert alert-success">' + message + '</div>');
+    }
+
     submitForm(button, only_validating, success_cb, error_cb) {
         let t = this;
         let action_url;
@@ -101,6 +105,7 @@ class MeasureHandler {
                     error_cb(response);
                 }
             } else {
+                t.handleSuccess(response.message);
                 if (typeof success_cb !== 'undefined') {
                     success_cb(response);
                 }

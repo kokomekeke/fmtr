@@ -66,7 +66,7 @@ def store():
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 
-    return jsonify({})
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved.'})
 
 
 @blueprint.route("/measurements/narda/schedule", methods=['POST'])
@@ -89,4 +89,4 @@ def schedule():
 
     scheduler.schedule()
 
-    return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved and scheduled.'})
