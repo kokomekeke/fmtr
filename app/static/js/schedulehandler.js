@@ -1,20 +1,25 @@
 class ScheduleHandler {
-    constructor(name, chart, modal_element, form_element) {
-        this.name = name;
-        this.chart = chart;
+    constructor(button, modal_element, form_element, action) {
+        this.button = button;
         this.modal_element = modal_element;
         this.modal = $(this.modal_element);
         this.form_element = form_element;
         this.form = $(this.form_element);
+        this.lastEventOrigin = null;
 
+        if(action === null){
+            this.action = this.form.attr('action');
+        }else{
+            this.action = action;
+        }
+
+        this.initButton();
         this.initForm();
 
-        let t = this;
-        this.chart.form.find('button.schedule').click(function() {
-            t.chart.submitForm($(this), true, function() {
-                t.modal.modal('show');
-            });
-        });
+        this.callbacks = {
+            'ajax_success': [],
+            'ajax_error': [],
+        }
     }
 
     handleErrors(errors) {
@@ -41,6 +46,18 @@ class ScheduleHandler {
         }
     }
 
+    getFormData() {
+        return this.form.serializeJSON();
+    }
+
+    getFormAction(selected_button) {
+        if(typeof this.action === 'function'){
+            return this.action(selected_button, this.modal, this.form);
+        }
+
+        return this.action;
+    }
+
     initForm() {
         let t = this;
 
@@ -59,29 +76,79 @@ class ScheduleHandler {
             }
             t.form.find('.has-error').removeClass('has-error');
             $('#schedule-alerts').html('');
-            let data = t.form.serializeJSON();
-            let chart_data = t.chart.form.serializeJSON();
-            for(let key in chart_data) {
-                data['chart_data_' + key] = chart_data[key];
-            }
 
-            data = jQuery.param(data);
+            let data = jQuery.param(t.getFormData());
 
             t.setStatus(true);
 
-            $.post(t.form.attr('action'), data, function (response) {
+            $.post(t.action, data, function (response) {
                 if (response && typeof response.errors !== "undefined") {
                     t.setStatus(false);
                     t.handleErrors(response.errors);
+
+                    t.dispatchEvent('ajax_error', {response: response, lastEventOrigin: t.lastEventOrigin});
                 } else if (response && response.status === 1) {
                     t.setStatus(false);
                     if (typeof response.message !== 'undefined') {
                         $('#schedule-alerts').html('<div class="alert alert-success">' + response.message + '</div>');
                     }
+
+                    t.dispatchEvent('ajax_success', {response: response, lastEventOrigin: t.lastEventOrigin});
                 }
             }, 'json');
 
             return false;
+        });
+    }
+
+    initButton() {
+        let t = this;
+        this.button.click(function() {
+            t.modal.modal('show');
+            t.action = t.getFormAction($(this));
+            t.lastEventOrigin = $(this);
+        });
+    }
+
+    dispatchEvent(event, args){
+        for(let key in this.callbacks[event]){
+            this.callbacks[event][key](args);
+        }
+    }
+
+    on(event, callback){
+        if(typeof this.callbacks[event] === 'undefined'){
+            throw new ReferenceError('Event ('+event+') is not allowed!');
+        }
+
+        this.callbacks[event].push(callback);
+    }
+}
+
+class ChartScheduleHandler extends ScheduleHandler{
+    constructor(chart, modal_element, form_element, action) {
+        super(chart.form.find('button.schedule'), modal_element, form_element, action);
+
+        this.chart = chart;
+    }
+
+    getFormData() {
+        let data = super.getFormData();
+        let chart_data = this.chart.form.serializeJSON();
+        for(let key in chart_data) {
+            data['chart_data_' + key] = chart_data[key];
+        }
+
+        return data;
+    }
+
+    initButton() {
+        let t = this;
+        this.button.click(function() {
+            t.lastEventOrigin=$(this);
+            t.chart.submitForm($(this), true, function() {
+                t.modal.modal('show');
+            });
         });
     }
 }

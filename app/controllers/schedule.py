@@ -29,9 +29,9 @@ def index():
     return render_template('schedules/index.html', schedules=schedules, now=datetime.datetime.now())
 
 
-@blueprint.route("/schedule/<int:id>/status", methods=['POST'])
+@blueprint.route("/schedule/<id>/status", methods=['POST'])
 def status(id):
-    schedule = Schedule.query.get(id)
+    schedule = Schedule.query.get(int(id))
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
     if int(request.form['status']) == 1:
         schedule.status = True
@@ -59,9 +59,9 @@ def show(id):
     return render_template('schedules/view.html', schedule=schedule, measure_config=measure_config, now=datetime.datetime.now())
 
 
-@blueprint.route("/schedule/<int:id>", methods=['DELETE'])
+@blueprint.route("/schedule/<id>", methods=['DELETE'])
 def delete(id):
-    schedule = Schedule.query.get(id)
+    schedule = Schedule.query.get(int(id))
 
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
     scheduler.remove_job(schedule.job_id)

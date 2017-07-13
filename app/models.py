@@ -183,6 +183,15 @@ class Schedule(db.Model, ModelJsonable):
             trigger_meta = self.get_trigger_meta()
             return 'runs every ' + str(trigger_meta['period_value']) + ' ' + trigger_meta['period_unit']
 
+    def to_json(self):
+        result = super().to_json()
+
+        result['next_run_time'] = datetime.datetime.fromtimestamp(self.job.next_run_time) if self.job and self.job.next_run_time else None
+        result['statusable'] = result['next_run_time'] is not None
+        result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
+
+        return result
+
 
 class ScheduleMeasure(db.Model, ModelJsonable):
     __tablename__ = 'schedule_measures'

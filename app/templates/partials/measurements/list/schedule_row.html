@@ -1,0 +1,35 @@
+{%
+    set values = {
+        'id': schedule.id if schedule else '__id__',
+        'start_date': schedule.start_date|datetime if schedule else '__start_date__',
+        'end_date': schedule.start_date|datetime if schedule else '__end_date__',
+        'next_run_time': (schedule.job.next_run_time|datetime if schedule.job and schedule.job.next_run_time else 'Never') if schedule else '__next_run_time__',
+        'type': schedule.get_type() if schedule else '__type__',
+        'run_type': schedule.get_run_type() if schedule else '__run_type__',
+        'status': ('Enabled' if schedule.status else 'Disabled') if schedule else '__status__',
+    }
+%}
+
+<tr>
+    <td>{{ values.start_date }}</td>
+    <td>{{ values.end_date }}</td>
+    <td>{{ values.next_run_time }}</td>
+    <td>{{ values.type }}</td>
+    <td>{{ values.run_type }}</td>
+    <td>{{ values.status }}</td>
+    <td class="text-right">
+        <form action="{{ url_for('schedule.status', id=values.id) }}" class="inline-form ajax-form status {{ '' if (schedule and schedule.job and schedule.job.next_run_time) else 'hidden' }}" method="POST" onsubmit="return confirm('Are you sure?')">
+            {% if schedule.status %}
+                <input type="hidden" name="status" value="0">
+                <button type="submit" class="btn btn-danger btn-sm">Disable</button>
+            {% else %}
+                <input type="hidden" name="status" value="1">
+                <button type="submit" class="btn btn-success btn-sm">Enable</button>
+            {% endif %}
+        </form>
+        <form action="{{ url_for('schedule.delete', id=values.id) }}" class="inline-form delete {{ '' if (schedule and schedule.start_date.timestamp() > now().timestamp()) else 'hidden' }}" method="POST" onsubmit="return confirm('Are you sure?')">
+            <input type="hidden" name="_method" value="DELETE" />
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+        </form>
+    </td>
+</tr>
