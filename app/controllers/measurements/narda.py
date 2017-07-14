@@ -1,11 +1,12 @@
-from flask import render_template, Blueprint, jsonify
+from datetime import datetime
+from flask import render_template, Blueprint, jsonify, request
 import app
-from app.exceptions import *
-from app.forms.narda import NardaForm
+from app.exceptions import MeasureException
+from app.forms.measurements.narda import NardaForm
 from app.forms.scheduler_form import SchedulerForm
+from app.measurements.factory import MeasureFactory
 from app.measurements.narda import MeasureNarda
 from app.scheduler import Scheduler
-import datetime
 
 blueprint = Blueprint(
     'measurements.narda',
@@ -14,8 +15,8 @@ blueprint = Blueprint(
 )
 
 
-@blueprint.route("/measurements/narda")
-def index():
+@blueprint.route("/measurements/narda/create")
+def create_get():
     measure = app.kernel().service('narda')  # type: MeasureNarda
     sched_form = SchedulerForm()
 
@@ -40,52 +41,51 @@ def validate():
     return jsonify({"status": 1})
 
 
-@blueprint.route("/measurements/narda/start_stream", methods=['POST'])
-def start_stream():
+@blueprint.route("/measurements/narda", methods=['POST'])
+def store():
     form = NardaForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure = app.kernel().service('narda')  # type: MeasureNarda
+    measure_service = app.kernel().service('narda')  # type: MeasureNarda
 
-    scheduler = Scheduler()
-    scheduler.set_measure(measure)
-    scheduler.set_measure_time(form.data['interval'] + 5)
-    scheduler.set_measure_data(form)
-    scheduler.set_immediate_run_type()
-    sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
-    scheduler.set_schedule_data(sched_form)
+    measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id)
 
-    # csak schedulált mérésnél kell vizsgálni az átfedéseket, a manuális egyből bekerül a process queueba
-    # if not scheduler.validate():
-    #     return jsonify({"errors": scheduler.errors})
+    if request.form['action'] == 'start':
+        # ha azonnal el kell indítani akkor
+        # beidőzítjük az aktuális dátum idővel
+        scheduler = Scheduler()
+        scheduler.set_measure(measure)
+        scheduler.set_measure_time(form.data['interval'] + 5)
+        scheduler.set_immediate_run_type()
+        scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
 
-    try:
-        scheduler.schedule()
-    except MeasureException as e:
-        return jsonify({"errors": {'global': e.args[0]}})
+        try:
+            scheduler.schedule()
+        except MeasureException as e:
+            return jsonify({"errors": {'global': e.args[0]}})
 
-    return jsonify({})
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved.'})
 
 
 @blueprint.route("/measurements/narda/schedule", methods=['POST'])
 def schedule():
-    measure = app.kernel().service('narda')  # type: MeasureNarda
+    measure_service = app.kernel().service('narda')  # type: MeasureNarda
     sched_form = SchedulerForm()
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})
 
-    chart_form = NardaForm(prefix='chart_data_')
+    meausure_form = NardaForm(prefix='chart_data_')
+    measure = MeasureFactory.create_and_save(meausure_form.data['name'], meausure_form.data, measure_service.equipment_db.id)
 
     scheduler = Scheduler()
     scheduler.set_measure(measure)
-    scheduler.set_measure_time(chart_form.data['interval'] + 5)
-    scheduler.set_measure_data(chart_form)
-    scheduler.set_schedule_data(sched_form)
+    scheduler.set_measure_time(meausure_form.data['interval'] + 5)
+    scheduler.set_schedule_data(sched_form.data)
 
     if not scheduler.validate():
         return jsonify({"errors": scheduler.errors})
 
     scheduler.schedule()
 
-    return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved and scheduled.'})

@@ -29,9 +29,9 @@ def index():
     return render_template('schedules/index.html', schedules=schedules, now=datetime.datetime.now())
 
 
-@blueprint.route("/schedule/<int:id>/status", methods=['POST'])
+@blueprint.route("/schedule/<id>/status", methods=['POST'])
 def status(id):
-    schedule = Schedule.query.get(id)
+    schedule = Schedule.query.get(int(id))
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
     if int(request.form['status']) == 1:
         schedule.status = True
@@ -54,14 +54,14 @@ def show(id):
     if not schedule:
         return redirect(url_for('schedule.index'))
 
-    measure_config = LabelMap.get_label_value_map(schedule.equipment.slug, jsonpickle.decode(schedule.measure_metadata))
+    measure_config = LabelMap.get_label_value_map(schedule.equipment.slug, jsonpickle.decode(schedule.measure.config))
 
     return render_template('schedules/view.html', schedule=schedule, measure_config=measure_config, now=datetime.datetime.now())
 
 
-@blueprint.route("/schedule/<int:id>", methods=['DELETE'])
+@blueprint.route("/schedule/<id>", methods=['DELETE'])
 def delete(id):
-    schedule = Schedule.query.get(id)
+    schedule = Schedule.query.get(int(id))
 
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
     scheduler.remove_job(schedule.job_id)
@@ -74,29 +74,24 @@ def delete(id):
     return redirect(redirect_url())
 
 
-@blueprint.route("/measure-details/<int:id>", defaults={'page': 1}, methods=['GET'])
-@blueprint.route("/measure-details/<int:id>/page/<int:page>", methods=['GET'])
-def detail(id, page):
+@blueprint.route("/schedule/<int:schedule_id>/results/<int:run_id>", defaults={'page': 1}, methods=['GET'])
+@blueprint.route("/schedule/<int:schedule_id>/results/<int:run_id>/page/<int:page>", methods=['GET'])
+def detail(schedule_id, run_id, page):
     global PER_PAGE
 
-    measure_data = db_session.query(Measure, Schedule) \
-        .join(Measure.schedule) \
-        .join(Schedule) \
-        .filter(Measure.id == id).first()
+    schedule = Schedule.query.get(schedule_id)
+    measure = schedule.measure
 
-    measure = measure_data[0]
-    schedule = measure_data[1]
+    measure_config = LabelMap.get_label_value_map(measure.equipment.slug, jsonpickle.decode(measure.config))
 
-    measure_config = LabelMap.get_label_value_map(schedule.equipment.slug, jsonpickle.decode(schedule.measure_metadata))
+    sched_form = SchedulerForm(obj=schedule)
 
-    sched_form = SchedulerForm(obj=measure_data[1])
-
-    total_count = db_session.query(func.count(MeasureResult.id)).filter(MeasureResult.measure_id == id).scalar()
+    total_count = db_session.query(func.count(MeasureResult.id)).filter(MeasureResult.measure_run_id == run_id).scalar()
     pagination = Pagination(total_count, page, PER_PAGE)
     if pagination.is_valid:
         offset = (page - 1) * PER_PAGE
         measure_query = db_session.query(MeasureResult) \
-            .filter(MeasureResult.measure_id == id) \
+            .filter(MeasureResult.measure_run_id == run_id) \
             .order_by(desc(MeasureResult.created_at)) \
             .limit(PER_PAGE).offset(offset)
 

@@ -1,17 +1,17 @@
-from flask import render_template, Blueprint, jsonify
-import app
-from app.exceptions import *
-from app.forms.field_strength_esmb_fft import FieldStrengthESMBFFTForm
-from app.forms.field_strength_esmb import FieldStrengthESMBForm
-from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
-from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
-from app.forms.scheduler_form import SchedulerForm
-from app.scheduler import Scheduler
-import datetime
-from datetime import timedelta
+from datetime import datetime
 import time
 from copy import deepcopy
-
+from datetime import timedelta
+from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
+from flask import render_template, Blueprint, jsonify, request
+import app
+from app.exceptions import *
+from app.forms.measurements.field_strength_esmb_fft import FieldStrengthESMBFFTForm
+from app.forms.scheduler_form import SchedulerForm
+from app.measurements.factory import MeasureFactory
+from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
+from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
+from app.scheduler import Scheduler
 
 blueprint = Blueprint(
     'measurements.field_strength_esmb_fft',
@@ -20,8 +20,8 @@ blueprint = Blueprint(
 )
 
 
-@blueprint.route("/measurements/field_strength_esmb_fft")
-def index():
+@blueprint.route("/measurements/field_strength_esmb_fft/create")
+def create_get():
     esmb_measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
 
     if esmb_measure.is_working:
@@ -56,50 +56,48 @@ def validate():
     return jsonify({"status": 1})
 
 
-@blueprint.route("/measurements/field_strength_esmb_fft/start_stream", methods=['POST'])
-def start_stream():
+@blueprint.route("/measurements/field_strength_esmb_fft", methods=['POST'])
+def store():
     fft_form = FieldStrengthESMBFFTForm(prefix='fft_')
     esmb_form = FieldStrengthESMBForm(prefix='esmb_')
     if not fft_form.validate() or not esmb_form.validate():
         return jsonify({"errors": fft_form.errors + esmb_form.errors})
 
-    fft_measure = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
-    esmb_measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    fft_measure_service = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
+    esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
 
-    esmb_scheduler = Scheduler()
-    esmb_scheduler.set_measure(esmb_measure)
-    esmb_scheduler.set_measure_time(int(esmb_form.data['interval']) + 5)
-    esmb_scheduler.set_measure_data(esmb_form)
-    esmb_scheduler.set_immediate_run_type()
-    sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
-    esmb_scheduler.set_schedule_data(sched_form)
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id)
+    esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id)
 
-    fft_scheduler = Scheduler()
-    fft_scheduler.set_measure(fft_measure)
-    fft_scheduler.set_measure_time(int(fft_form.data['avg_time_f']) + 5)
-    fft_scheduler.set_measure_data(fft_form)
-    fft_scheduler.set_immediate_run_type()
-    sched_form = SchedulerForm(data={'run_date': datetime.datetime.now(), 'type': 'date'})
-    fft_scheduler.set_schedule_data(sched_form)
+    if request.form['action'] == 'start':
+        # ha azonnal el kell indítani akkor
+        # beidőzítjük az aktuális dátum idővel
+        esmb_scheduler = Scheduler()
+        esmb_scheduler.set_measure(esmb_measure)
+        esmb_scheduler.set_measure_time(int(esmb_form.data['interval']) + 5)
+        esmb_scheduler.set_immediate_run_type()
+        esmb_scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
 
-    # csak schedulált mérésnél kell vizsgálni az átfedéseket, a manuális egyből bekerül a process queueba
-    # if not fft_scheduler.validate():
-    #     return jsonify({"errors": fft_scheduler.errors})
+        fft_scheduler = Scheduler()
+        fft_scheduler.set_measure(fft_measure)
+        fft_scheduler.set_measure_time(int(fft_form.data['avg_time_f']) + 5)
+        fft_scheduler.set_immediate_run_type()
+        fft_scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
 
-    try:
-        esmb_scheduler.schedule()
-        time.sleep(2)
-        fft_scheduler.schedule()
-    except MeasureException as e:
-        return jsonify({"errors": {'global': e.args[0]}})
+        try:
+            esmb_scheduler.schedule()
+            time.sleep(2)
+            fft_scheduler.schedule()
+        except MeasureException as e:
+            return jsonify({"errors": {'global': e.args[0]}})
 
-    return jsonify({})
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved.'})
 
 
 @blueprint.route("/measurements/field_strength_esmb_fft/schedule", methods=['POST'])
 def schedule():
-    fft_measure = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
-    esmb_measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    fft_measure_service = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
+    esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
     sched_form = SchedulerForm()
     fft_sched_form = deepcopy(sched_form)
     if not sched_form.validate():
@@ -108,11 +106,13 @@ def schedule():
     fft_form = FieldStrengthESMBFFTForm(prefix='chart_data_fft_')
     esmb_form = FieldStrengthESMBForm(prefix='chart_data_esmb_')
 
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id)
+    esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id)
+
     esmb_scheduler = Scheduler()
     esmb_scheduler.set_measure(esmb_measure)
-    esmb_scheduler.set_measure_time(int(esmb_form.data['interval'])+5)  # TODO mérés időtartamának számítása / becslése
-    esmb_scheduler.set_measure_data(esmb_form)
-    esmb_scheduler.set_schedule_data(sched_form)
+    esmb_scheduler.set_measure_time(int(esmb_form.data['interval'])+5) # TODO mérés időtartamának számítása / becslése
+    esmb_scheduler.set_schedule_data(sched_form.data)
 
     if sched_form.type.data == 'interval':
         fft_sched_form.start_date.data = sched_form.start_date.data + timedelta(seconds=2)
@@ -121,9 +121,8 @@ def schedule():
 
     fft_scheduler = Scheduler()
     fft_scheduler.set_measure(fft_measure)
-    fft_scheduler.set_measure_time(int(fft_form.data['avg_time_f'])+5)  # TODO mérés időtartamának számítása / becslése
-    fft_scheduler.set_measure_data(fft_form)
-    fft_scheduler.set_schedule_data(fft_sched_form)
+    fft_scheduler.set_measure_time(int(fft_form.data['avg_time_f'])+5) # TODO mérés időtartamának számítása / becslése
+    fft_scheduler.set_schedule_data(fft_sched_form.data)
 
     if not fft_scheduler.validate() or not esmb_scheduler.validate():
         errors = {}
@@ -134,4 +133,4 @@ def schedule():
     esmb_scheduler.schedule()
     fft_scheduler.schedule()
 
-    return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved and scheduled.'})

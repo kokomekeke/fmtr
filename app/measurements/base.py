@@ -1,11 +1,11 @@
 import app
 import subprocess
 from app.exceptions import *
-import datetime
+from datetime import datetime
 import importlib
 from app.exporters.base_measurement import BaseMeasurementExport
 from equipments.equipment_base import Equipment
-from app.models import db_session, Measure as MeasureDB, MeasureResult
+from app.models import db_session, MeasureResult, MeasureRun, Measure as MeasureModel
 import jsonpickle
 import threading
 from math import ceil, floor
@@ -21,6 +21,7 @@ class Measure:
     equipment_db = None
     name = None
     measure = None
+    measure_run = None
     script_config = 'config.py'
     script_measure = 'measure.py'
     config = None
@@ -31,8 +32,10 @@ class Measure:
     is_working = False
 
     def __init__(self):
-        super().__init__()
         self.equipment_db = kernel.workstation.equipments.filter_by(slug=self.name).first()
+
+    def set_measure(self, measure: MeasureModel):
+        self.measure = measure
 
     def get_equipment(self):
         if self.equipment is None:
@@ -54,7 +57,8 @@ class Measure:
         self.set_working(True)
 
         self.labels_for_chart = None
-        self.save_measure(self.equipment_params)
+        self.update_measure_config(self.equipment_params)
+        self.save_measure_run()
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.set_working(False)
@@ -98,23 +102,34 @@ class Measure:
 
     def save_result(self, data, chart_data):
         mr = MeasureResult()
-        mr.created_at = datetime.datetime.now()
+        mr.created_at = datetime.now()
         mr.results = jsonpickle.encode(data)
         mr.chart_data = jsonpickle.encode(chart_data)
-        mr.measure_id = self.measure.id
+        mr.measure_run_id = self.measure_run.id
         db_session.add(mr)
         # m2.measure_results.append(mr)
         db_session.commit()
 
-    def save_measure(self, config):
-        m = MeasureDB()
-        m.workstation_id = self.equipment_db.workstation_id
-        m.equipment_id = self.equipment_db.id
-        m.config = jsonpickle.encode(config)
-        m.created_at = datetime.datetime.now()
-        db_session.add(m)
+    def save_measure_run(self):
+        run = MeasureRun()
+        run.start_at = datetime.now()
+        run.measure_id = self.measure.id
+
+        db_session.add(run)
         db_session.commit()
-        self.measure = m
+
+        self.measure_run = run
+
+    def update_measure_config(self, config):
+
+        measure_config = jsonpickle.decode(self.measure.config)
+
+        for key in config:
+            measure_config[key] = config[key]
+
+        self.measure.config = jsonpickle.encode(measure_config)
+
+        db_session.commit()
 
     def do_measure(self):
         if self.get_is_working():
@@ -122,6 +137,7 @@ class Measure:
         self.set_working(True)
         self.run()
         self.export()
+        self.measure = None
         self.set_working(False)
 
     def export(self):

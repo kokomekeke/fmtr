@@ -1,3 +1,4 @@
+import datetime
 from sqlalchemy.orm import relationship
 from sqlalchemy.orm import scoped_session
 from sqlalchemy.orm import sessionmaker
@@ -76,24 +77,37 @@ class Antenna(db.Model, ModelJsonable):
     def __str__(self):
         return str(self.name)
 
+
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    measure_results = relationship('MeasureResult', backref='measure')
+    measure_runs = relationship('MeasureRun')
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     config = db.Column(db.TEXT(convert_unicode=True))
+    name = db.Column(db.String(255), default=lambda: datetime.datetime.now().strftime("%Y%m%d"))
     created_at = db.Column(db.DateTime(timezone=False))
-    schedule = relationship("ScheduleMeasure", back_populates="measure")
+    # schedule = relationship("ScheduleMeasure", back_populates="measure")
     equipment = relationship("Equipment")
+    schedules = relationship("Schedule")
+
+
+class MeasureRun(db.Model, ModelJsonable):
+    __tablename__ = 'measure_runs'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    start_at = db.Column(db.DateTime(timezone=False))
+    measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
+    measure = relationship('Measure')
+    results = relationship('MeasureResult', backref='measure')
 
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
+    measure_run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
     results = db.Column(db.TEXT(convert_unicode=True))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
@@ -113,6 +127,7 @@ class Schedule(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     job_id = db.Column(Unicode(191, _warn_on_bytestring=False), db.ForeignKey('scheduled_jobs.id'))
     job = relationship('ScheduledJob')
+    measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment')
     start_date = db.Column(db.DateTime(timezone=False))
@@ -121,10 +136,12 @@ class Schedule(db.Model, ModelJsonable):
     type = db.Column(db.String(30))
     run_type = db.Column(db.String(30))
     status = db.Column(Boolean(), default=False)
-    measure_metadata = db.Column(db.TEXT(convert_unicode=True))
+    # measure_metadata = db.Column(db.TEXT(convert_unicode=True))
     trigger_metadata = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
-    measures = relationship("Measure", secondary="schedule_measures")
+    # measures = relationship("Measure", secondary="schedule_measures")
+    measure = relationship("Measure")
+
     TYPES = [
         ('date', 'Exact date'), ('interval', 'Periodical')
     ]
@@ -155,6 +172,15 @@ class Schedule(db.Model, ModelJsonable):
         if self.type == 'interval':
             trigger_meta = self.get_trigger_meta()
             return 'runs every ' + str(trigger_meta['period_value']) + ' ' + trigger_meta['period_unit']
+
+    def to_json(self):
+        result = super().to_json()
+
+        result['next_run_time'] = datetime.datetime.fromtimestamp(self.job.next_run_time) if self.job and self.job.next_run_time else None
+        result['statusable'] = result['next_run_time'] is not None
+        result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
+
+        return result
 
 
 class ScheduleMeasure(db.Model, ModelJsonable):

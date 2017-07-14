@@ -41,3 +41,26 @@ function formatHertz(hertz) {
         return (Math.round(value / 1000) / 1000) + ' MHz';
     }
 }
+
+function pad(value, length, char) {
+    char = char || '0';
+    value = value + '';
+    return value.length >= length ? value : new Array(length - value.length + 1).join(char) + value;
+}
+
+function formatDate(date) {
+    let
+        Y = date.getFullYear(),
+        m = pad(date.getMonth() + 1, 2),
+        d = pad(date.getDate(), 2),
+        H = pad(date.getHours(), 2),
+        i = pad(date.getMinutes(), 2),
+        s = pad(date.getSeconds(), 2)
+    ;
+
+    return Y + '-' + m + '-' + d + ' ' + H + ':' + i + ':' + s;
+}
+
+function capitalize(string) {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+}

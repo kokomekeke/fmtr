@@ -1,4 +1,8 @@
 labels = {
+    'base_measure': {
+        'name': 'Name',
+        'auto_export': 'Export ha kész',
+    },
     'narda': {
         'start_f': 'Start frequency',
         'stop_f': 'Stop frequency',

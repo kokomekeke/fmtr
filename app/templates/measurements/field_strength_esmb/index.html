@@ -17,8 +17,7 @@
             <div>
                 <form id="form" method="post"
                       data-validate-action="{{ url_for('measurements.field_strength_esmb.validate') }}"
-                      action="{{ url_for('measurements.field_strength_esmb.start_stream') }}">
-
+                      action="{{ url_for('measurements.field_strength_esmb.store') }}">
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             {% include 'measurements/field_strength_esmb/config_form.html' %}
@@ -26,6 +25,14 @@
                     </div>
                     <div class="well well-sm measurement-filters">
                         <div class="row">
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ esmb_form.name.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ esmb_form.name(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ esmb_form.auto_export.label(class="col-sm-4 text-right meas-label") }}
@@ -38,10 +45,12 @@
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-12">
-                            <button type="submit" class="start btn btn-primary"><i
-                                    class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Start
+                            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Save</button>
+                            <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
+                                <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
+                                Save and Start
                             </button>
-                            <button type="button" class="schedule btn btn-success">Schedule</button>
+                            <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Save and Schedule</button>
                         </div>
                     </div>
                 </form>

@@ -1,7 +1,7 @@
 <div class="modal fade" tabindex="-1" role="dialog" id="schedule-modal">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <form id="schedule-form" method="post" action="{{ url_for('measurements.'+measure.name+'.schedule') }}">
+            <form id="schedule-form" method="post" action="#">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
                             aria-hidden="true">&times;</span></button>
@@ -34,5 +34,9 @@
 </div><!-- /.modal -->
 
 <script type="text/javascript">
-    new ScheduleHandler('{{ measure.name }}', chart, '#schedule-modal', '#schedule-form');
+{% if modal_scripts %}
+    {{ modal_scripts|safe }}
+{% else %}
+    new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.'+measure.name+'.schedule') }}');
+{% endif %}
 </script>

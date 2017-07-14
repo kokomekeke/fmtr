@@ -19,9 +19,6 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         });
 
         this.socket.on('m_' + this.name, function (d) {
-            if (typeof d.labels !== 'undefined') {
-                t.setLabels(d.labels);
-            }
             if (typeof d.additional_calculation !== 'undefined') {
                 t.showCalculations(d.additional_calculation);
             }
@@ -59,6 +56,8 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                     }
                 ];
             }
+
+            t.calibrateChart(d);
             t.chart.update();
         });
     }

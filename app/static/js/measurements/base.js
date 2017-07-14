@@ -63,7 +63,11 @@ class MeasureHandler {
         $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
     }
 
-    submitForm(only_validating, success_cb, error_cb) {
+    handleSuccess(message) {
+        $('#alerts').html('<div class="alert alert-success">' + message + '</div>');
+    }
+
+    submitForm(button, only_validating, success_cb, error_cb) {
         let t = this;
         let action_url;
 
@@ -87,6 +91,10 @@ class MeasureHandler {
 
         let data = t.form.serialize();
 
+        if(button){
+            data += '&' + encodeURI(button.attr('name')) + '=' + encodeURI(button.attr('value'));
+        }
+
         $.post(action_url, data, function (response) {
             if (response && typeof response.errors !== "undefined") {
                 if (!only_validating) {
@@ -97,6 +105,9 @@ class MeasureHandler {
                     error_cb(response);
                 }
             } else {
+                if(typeof response.message !== 'undefined'){
+                    t.handleSuccess(response.message);
+                }
                 if (typeof success_cb !== 'undefined') {
                     success_cb(response);
                 }
@@ -108,9 +119,8 @@ class MeasureHandler {
 
     initForm() {
         let t = this;
-
-        t.form.submit(function () {
-            return t.submitForm();
+        t.form.find('button[type="submit"]').on('click', function(){
+           return  t.submitForm($(this));
         });
     }
 
@@ -147,9 +157,6 @@ class MeasureHandler {
         });
 
         this.socket.on('m_' + this.name, function (d) {
-            if (typeof d.labels !== 'undefined') {
-                t.setLabels(d.labels);
-            }
             if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
                 let calculations = d.additional_calculation ? d.additional_calculation : {};
 
@@ -164,6 +171,7 @@ class MeasureHandler {
             }
             t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
+            t.calibrateChart(d);
             t.chart.update();
         });
     }

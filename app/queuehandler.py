@@ -36,7 +36,7 @@ class QueueHandler:
                 self.run_job(job)
 
             # DEBUG
-            time.sleep(0.001)
+            time.sleep(0.001) # todo Ez kell még, vagy csak debug miatt van bent?
 
     def add_job(self, schedule_id=None, measure_data=None, run_type=None):
         schedule_db = Schedule.query.get(int(schedule_id))
@@ -52,10 +52,9 @@ class QueueHandler:
         self.running_job = job
         self.emit_queue_change()
         try:
-            self.measure.config_equipment(config=job['measure_data'])
             schedule_db = Schedule.query.get(int(job['schedule_id']))
-            schedule_db.measures.append(self.measure.measure)
-            db_session.commit()
+            self.measure.set_measure(schedule_db.measure)
+            self.measure.config_equipment(config=job['measure_data'])
 
             self.measure.do_measure()
             self.running_job = None
