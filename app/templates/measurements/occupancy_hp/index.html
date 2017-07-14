@@ -13,7 +13,7 @@
             <div>
                 <form id="form" method="post"
                       data-validate-action="{{ url_for('measurements.occupancy_hp.validate') }}"
-                      action="{{ url_for('measurements.occupancy_hp.start_stream') }}">
+                      action="{{ url_for('measurements.occupancy_hp.store') }}">
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             <div class="form-group col-sm-12">
@@ -126,12 +126,34 @@
                             </div>
                         </div>
                     </div>
+                    <div class="well well-sm measurement-filters">
+                        <div class="row">
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.name.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.name(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.auto_export.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ form.auto_export() }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <div class="row">
                         <div class="form-group col-sm-12">
-                            <button type="submit" class="start btn btn-primary"><i
-                                    class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Start
+                            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Save</button>
+                            <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
+                                <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
+                                Save and Start
                             </button>
-                            <button type="button" class="schedule btn btn-success">Schedule</button>
+                            <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Save and Schedule</button>
                         </div>
                     </div>
                 </form>

@@ -6,7 +6,6 @@ from app.forms.measurements.narda import NardaForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
 from app.measurements.narda import MeasureNarda
-from app.models import Measure
 from app.scheduler import Scheduler
 
 blueprint = Blueprint(
@@ -76,12 +75,12 @@ def schedule():
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})
 
-    meausre_form = NardaForm(prefix='chart_data_')
-    measure = MeasureFactory.create_and_save(meausre_form.data['name'], meausre_form.data, measure_service.equipment_db.id)
+    meausure_form = NardaForm(prefix='chart_data_')
+    measure = MeasureFactory.create_and_save(meausure_form.data['name'], meausure_form.data, measure_service.equipment_db.id)
 
     scheduler = Scheduler()
     scheduler.set_measure(measure)
-    scheduler.set_measure_time(meausre_form.data['interval'] + 5)
+    scheduler.set_measure_time(meausure_form.data['interval'] + 5)
     scheduler.set_schedule_data(sched_form.data)
 
     if not scheduler.validate():

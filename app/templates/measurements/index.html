@@ -112,7 +112,15 @@
 {% endblock %}
 
 {% block head_scripts %}
-<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
+
+    {% if equipment.slug == 'field_strength_hp' %}
+        <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_hp.js') }}"></script>
+    {% elif equipment.slug == 'field_strength_esmb' %}
+        <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb.js') }}"></script>
+    {% elif equipment.slug == 'field_strength_esmb_fft' or equipment.slug == 'frequency_ek_fft' %}
+        <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb_fft.js') }}"></script>
+    {% endif %}
 {% endblock %}
 
 {% block scripts %}

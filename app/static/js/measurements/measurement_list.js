@@ -5,8 +5,7 @@ class MeasurementList{
         this.schedule_record_template = schedule_record_template;
         this.measureRecordElements = $(measure_record_selector);
 
-        //can be enabled if needed
-        // this.scheduleRefreshInterval = setInterval(this.startScheduleRefresh.bind(this), 10000);
+        this.scheduleRefreshInterval = setInterval(this.startScheduleRefresh.bind(this), 10000);
     }
 
     startScheduleRefresh(){

@@ -105,7 +105,9 @@ class MeasureHandler {
                     error_cb(response);
                 }
             } else {
-                t.handleSuccess(response.message);
+                if(typeof response.message !== 'undefined'){
+                    t.handleSuccess(response.message);
+                }
                 if (typeof success_cb !== 'undefined') {
                     success_cb(response);
                 }
