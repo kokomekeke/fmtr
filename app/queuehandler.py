@@ -49,23 +49,26 @@ class QueueHandler:
         self.emit_queue_change()
 
     def run_job(self, job):
-        self.running_job = job
-        self.emit_queue_change()
-        try:
-            schedule_db = Schedule.query.get(int(job['schedule_id']))
-            self.measure.set_measure(schedule_db.measure)
-            self.measure.config_equipment(config=job['measure_data'])
-
-            self.measure.do_measure()
-            self.running_job = None
+        # ez azért kellett mert a thread miatt
+        # flask contexten kívülre került a futás
+        with app.flask_app.app_context():
+            self.running_job = job
             self.emit_queue_change()
-        except MeasureException as e:
-            if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
-                raise e
-            else:
-                # TODO log exception
-                print(e)
-            pass
+            try:
+                schedule_db = Schedule.query.get(int(job['schedule_id']))
+                self.measure.set_measure(schedule_db.measure)
+                self.measure.config_equipment(config=job['measure_data'])
+
+                self.measure.do_measure()
+                self.running_job = None
+                self.emit_queue_change()
+            except MeasureException as e:
+                if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
+                    raise e
+                else:
+                    # TODO log exception
+                    print(e)
+                pass
 
     def emit_queue_change(self):
         socket = app.kernel().socketio
