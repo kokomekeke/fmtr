@@ -18,6 +18,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     freqs = []
     obw_data = dict()
     highest = dict()
+    esmb_measure = None
 
     def config(self, parameters):
         self.count = 0
@@ -48,7 +49,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.freqs = [None] * no_val
         self.sums = [0] * no_val
 
-    def measure(self, parameters):
+    def measure(self, parameters, esmb_measure):
+        self.esmb_measure = esmb_measure
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor'], parameters)
 

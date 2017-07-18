@@ -12,6 +12,7 @@ class MeasureFieldStrengthESMB(Measure):
     SHIFT_NUMBER = 0
     name = 'field_strength_esmb'
     measure_results = []
+    amp_k_fact = 0
 
     equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
 
@@ -70,6 +71,7 @@ class MeasureFieldStrengthESMB(Measure):
 
         try:
             for row in equipment.measure(self.equipment_params):
+                self.amp_k_fact = row['amp_k_fact']
                 self.measure_results.append(self.optimize_data_for_chart(row))
                 chart_data = dict(
                     data=self.measure_results,

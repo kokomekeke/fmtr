@@ -46,7 +46,18 @@ class EquipmentFieldStrengthESMB(Equipment):
 
             measurement = self.query_instance('SENS:DATA?')
 
-            yield dict(time=start_time, result=measurement)
+            if float(measurement) >= 85:
+                self.write_instance('INP:ATT:AUTO OFF')
+            else:
+                self.write_instance('INP:ATT:AUTO ON')
+
+            att_stat = int(self.write_instance('INPut:ATTenuation:STATe?'))
+            if att_stat == 1:
+                amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+            else:
+                amp_k_fact = 0
+
+            yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

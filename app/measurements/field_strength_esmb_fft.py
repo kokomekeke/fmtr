@@ -13,6 +13,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
     name = 'field_strength_esmb_fft'
     FREQ_FFT = 75000
     NO_VAL = 801
+    esmb_measure = None
 
     equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
@@ -45,7 +46,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
             for v in data:
                 chart_data.append(dict(
                     x=(start + (step*index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
@@ -53,7 +54,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 # print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
                     x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
                 ))
                 index += 1
 
@@ -82,11 +83,9 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
     def run(self):
         # TODO hogyan számoljuk ki a várható min maxot
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        self.esmb_measure = app.kernel().service('field_strength_esmb')
+        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor) + self.esmb_measure.amp_k_fact
         edges = {'max': result_max, 'min': 0}
-
-        esmb_measure = app.kernel().service('field_strength_esmb')
-        print('esmb_meas', esmb_measure.measure)
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
@@ -94,13 +93,13 @@ class MeasureFieldStrengthESMBFFT(Measure):
             max=edges['max'],
             min=edges['min'],
             config=render_without_request('measurements/'+self.name+'/config_form_together.html',
-                                          fft_measure=self, esmb_measure=esmb_measure)
+                                          fft_measure=self, esmb_measure=self.esmb_measure)
         ))
 
         equipment = self.get_equipment()  # type: Equipment
 
         try:
-            for row in equipment.measure(self.equipment_params):
+            for row in equipment.measure(self.equipment_params, self.esmb_measure):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)
