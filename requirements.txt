@@ -19,3 +19,4 @@ Flask-Login
 psycopg2
 python-slugify
 pymysql
+simplejson

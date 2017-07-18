@@ -51,7 +51,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             else:
                 self.write_instance('INP:ATT:AUTO ON')
 
-            att_stat = int(self.write_instance('INPut:ATTenuation:STATe?'))
+            att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
             if att_stat == 1:
                 amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
             else:
