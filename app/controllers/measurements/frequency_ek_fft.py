@@ -61,7 +61,10 @@ def store():
     fft_form = FrequencyEKFFTForm(prefix='fft_')
     ek_form = FieldStrengthEKForm(prefix='ek_')
     if not fft_form.validate() or not ek_form.validate():
-        return jsonify({"errors": fft_form.errors + ek_form.errors})
+        errors = {}
+        errors.update(fft_form.errors)
+        errors.update(ek_form.errors)
+        return jsonify({"errors": errors})
 
     fft_measure_service = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
     ek_measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK

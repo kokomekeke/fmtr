@@ -5,19 +5,27 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
     }
 
     calibrateChart(data) {
-        let now = new Date();
+        if (typeof data.status !== 'undefined' && data.status == 'start') {
+            let now = new Date();
+            // TODO szerver oldalról kellene az x tengelyre az időpontok
+            let start = new Date(now.getTime() - 2000);
+            let end = new Date(start.getTime() + parseInt($('#interval').val()) * 1000 + 1000);
+            this.chart.options.scales.xAxes[0].time.min = start;
+            this.chart.options.scales.xAxes[0].time.max = end;
+        }
 
-        // TODO szerver oldalról kellene az x tengelyre az időpontok
-        let start = new Date(now.getTime() - 2000);
-        let end = new Date(start.getTime() + parseInt($('#interval').val())*1000 + 1000);
-        this.chart.options.scales.xAxes[0].time.min = start;
-        this.chart.options.scales.xAxes[0].time.max = end;
         if (typeof data.min !== 'undefined') {
             this.chart.options.scales.yAxes[0].ticks.min = data.min;
         }
+
         if (typeof data.max !== 'undefined') {
             this.chart.options.scales.yAxes[0].ticks.max = data.max;
         }
+
+        if (typeof data.config !== 'undefined') {
+            $('#parameters tbody').html(data.config);
+        }
+
         this.chart.update();
     }
 }

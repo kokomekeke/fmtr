@@ -33,6 +33,11 @@ class MeasureHandler {
         if (typeof data.max !== 'undefined') {
             this.chart.options.scales.yAxes[0].ticks.max = data.max;
         }
+        
+        if (typeof data.config !== 'undefined') {
+            $('#parameters tbody').html(data.config);
+        }
+
         this.chart.update();
     }
 
@@ -130,7 +135,7 @@ class MeasureHandler {
 
     showCalculations(calculations){
         if(this.results_element && calculations){
-            this.results_element.show();
+            //this.results_element.show();
             let container = this.results_element.find('tbody');
             let rows = [];
 

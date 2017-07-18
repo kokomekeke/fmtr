@@ -6,6 +6,8 @@ from equipments.equipment_base import Equipment
 from statistics import median
 from app.label_map import LabelMap
 from app.utils import hertz as format_hertz
+from app import render_without_request
+
 
 @kernel.service_decorator('field_strength_hp')
 class MeasureFieldStrengthHP(Measure):
@@ -61,7 +63,9 @@ class MeasureFieldStrengthHP(Measure):
             status='start',
             labels=self.get_labels_for_chart(),
             max=edges['max'],
-            min=edges['min']
+            min=edges['min'],
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                          measure_config=self.get_label_value_map())
         ))
 
         self.measure_results = []

@@ -13,6 +13,7 @@ from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
 from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
 from app.scheduler import Scheduler
 
+
 blueprint = Blueprint(
     'measurements.field_strength_esmb_fft',
     __name__,

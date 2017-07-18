@@ -5,6 +5,7 @@ import eventlet
 from statistics import median
 from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
+from app import render_without_request
 
 
 @kernel.service_decorator('frequency_ek_fft')
@@ -85,11 +86,17 @@ class MeasureFrequencyEKFFT(Measure):
         result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         edges = {'max': result_max, 'min': result_max - 170}
 
+        ek_measure = app.kernel().service('field_strength_ek')
+        print('ek_work', ek_measure.get_is_working())
+        print('ek_meas', ek_measure.measure)
+
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             max=edges['max'],
-            min=edges['min']
+            min=edges['min'],
+            config=render_without_request('measurements/' + self.name + '/config_form_together.html',
+                                          fft_measure=self, ek_measure=ek_measure)
         ))
 
         equipment = self.get_equipment()  # type: Equipment

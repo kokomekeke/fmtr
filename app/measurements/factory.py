@@ -14,7 +14,7 @@ class MeasureFactory:
     def create(name, config, equipment_id, run_time):
         config = {key: config[key] for key in config if key not in MeasureFactory.CONFIG_KEY_BLACK_LIST}
 
-        print('create meas', name)
+        # print('create meas', name)
         measure = Measure()
         measure.name = name
         measure.config = jsonpickle.encode(config)
@@ -23,7 +23,7 @@ class MeasureFactory:
         measure.workstation_id = workstation.id
         measure.created_at = datetime.now()
 
-        print('create meas end', name)
+        # print('create meas end', name)
         return measure
 
     @staticmethod
@@ -31,9 +31,9 @@ class MeasureFactory:
         measurement = MeasureFactory.create(name, config, equipment_id, run_time)
 
         db_session.add(measurement)
-        print('create and save after add', name)
+        # print('create and save after add', name)
         db_session.commit()
         db_session.flush()
-        print('create and save after flush', name)
+        # print('create and save after flush', name)
 
         return measurement

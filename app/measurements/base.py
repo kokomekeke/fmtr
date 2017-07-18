@@ -10,6 +10,7 @@ import jsonpickle
 import threading
 from math import ceil, floor
 from sqlalchemy import inspect
+from app.label_map import LabelMap
 
 
 kernel = app.kernel()
@@ -47,25 +48,28 @@ class Measure:
         return self.is_working
 
     def set_working(self, status):
-        print("set working start")
+        # print("set working start")
         self.is_working = self.equipment_db.is_working = status
-        print("set working 1")
+        # print("set working 1")
         self.equipment_db = db_session.merge(self.equipment_db)
-        print("set working 2")
+        # print("set working 2")
         db_session.commit()
-        print("set working 3")
+        # print("set working 3")
 
     def config_equipment(self, parameters):
         if self.get_is_working():
             raise MeasureException('Equipment is busy.')
         self.set_working(True)
-        print("config eq")
+        # print("config eq")
         self.labels_for_chart = None
         self.update_measure_config(self.equipment_params)
         self.save_measure_run()
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.set_working(False)
+
+    def get_label_value_map(self):
+        return LabelMap.get_label_value_map(self.equipment_db.slug, jsonpickle.decode(self.measure.config))
 
     def calculate_chunk_len(self, data_len):
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
@@ -137,12 +141,14 @@ class Measure:
         db_session.commit()
 
     def do_measure(self):
-        print("do meas inside pre")
+        # print("do meas inside pre")
         if self.get_is_working():
-            print("is working excp")
+            # print("is working excp")
             raise MeasureException('Equipment is busy.')
+
+        # print('set working', self.name)
         self.set_working(True)
-        print("do meas inside ppost")
+        # print("do meas inside ppost")
         self.run()
         self.export()
         self.measure = None

@@ -30,13 +30,13 @@ db_session = scoped_session(session_factory)
 
 # db.session = db_session
 # db_session = db.session
-import logging
-logging.basicConfig()
-logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
+# import logging
+# logging.basicConfig()
+# logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
 
 def make_new_session():
     global db_session
-    print("old: ", db_session)
+    # print("old: ", db_session)
     with app.flask_app.app_context():
         # global db_session
         _session_factory = sessionmaker(
@@ -46,7 +46,7 @@ def make_new_session():
             autocommit=False, autoflush=False)
         Session = scoped_session(_session_factory)
         db_session = Session()
-        print("new: ", db_session)
+        # print("new: ", db_session)
 
 equipment_antennas = db.Table('equipment_antennas', db.metadata,
     db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),

@@ -50,3 +50,7 @@ def _default(self, obj):
 _default.default = JSONEncoder.default  # Save unmodified default.
 JSONEncoder.default = _default  # replacement
 JSONEncoder2.default = _default  # replacement
+
+def render_without_request(template_name, **template_vars):
+    template = flask_app.jinja_env.get_template(template_name)
+    return template.render(**template_vars)

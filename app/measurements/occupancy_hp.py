@@ -3,6 +3,7 @@ import app
 import eventlet
 from math import ceil
 from equipments.equipment_base import Equipment
+from app import render_without_request
 
 
 @kernel.service_decorator('occupancy_hp')
@@ -63,7 +64,9 @@ class MeasureOccupancyHP(Measure):
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             max=edges['max'],
-            min=edges['min']
+            min=edges['min'],
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                          measure_config=self.get_label_value_map())
         ))
 
         equipment = self.get_equipment()  # type: Equipment

@@ -1,10 +1,10 @@
-from app.label_map import LabelMap
 from app.measurements.base import *
 import app
 import eventlet
 from statistics import median
 from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
+from app import render_without_request
 
 
 @kernel.service_decorator('field_strength_esmb_fft')
@@ -81,16 +81,20 @@ class MeasureFieldStrengthESMBFFT(Measure):
         return calculation
 
     def run(self):
-        print("fft run")
         # TODO hogyan számoljuk ki a várható min maxot
         result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         edges = {'max': result_max, 'min': 0}
+
+        esmb_measure = app.kernel().service('field_strength_esmb')
+        print('esmb_meas', esmb_measure.measure)
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             max=edges['max'],
-            min=edges['min']
+            min=edges['min'],
+            config=render_without_request('measurements/'+self.name+'/config_form_together.html',
+                                          fft_measure=self, esmb_measure=esmb_measure)
         ))
 
         equipment = self.get_equipment()  # type: Equipment

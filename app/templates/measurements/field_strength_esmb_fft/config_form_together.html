@@ -1,0 +1,16 @@
+<tr>
+<th colspan="2">
+    ESMB Parameters
+</th>
+</tr>
+{% with measure_config=esmb_measure.get_label_value_map() %}
+    {% include 'measurements/'+esmb_measure.name+'/config_form_static.html' ignore missing %}
+{% endwith %}
+<tr>
+<th colspan="2">
+    FFT Parameters
+</th>
+</tr>
+{% with measure_config=fft_measure.get_label_value_map() %}
+    {% include 'measurements/'+fft_measure.name+'/config_form_static.html' ignore missing %}
+{% endwith %}

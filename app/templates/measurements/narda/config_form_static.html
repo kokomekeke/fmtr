@@ -1,50 +1,50 @@
-<dt>{{ measure_config.start_f.label }}</dt>
-<dd>{{ measure_config.start_f.value|hertz }}</dd>
+<tr><th>{{ measure_config.start_f.label }}</th>
+<td>{{ measure_config.start_f.value|hertz }}</td></tr>
 
-<dt>{{ measure_config.stop_f.label }}</dt>
-<dd>{{ measure_config.stop_f.value|hertz }}</dd>
+<tr><th>{{ measure_config.stop_f.label }}</th>
+<td>{{ measure_config.stop_f.value|hertz }}</td></tr>
 
-<dt>{{ measure_config.rbw_f.label }}</dt>
-<dd>{{ measure_config.rbw_f.value|hertz }}</dd>
+<tr><th>{{ measure_config.rbw_f.label }}</th>
+<td>{{ measure_config.rbw_f.value|hertz }}</td></tr>
 
-<dt>{{ measure_config.vbw_f.label }}</dt>
-<dd>{{ measure_config.vbw_f.value|hertz }}</dd>
+<tr><th>{{ measure_config.vbw_f.label }}</th>
+<td>{{ measure_config.vbw_f.value|hertz }}</td></tr>
 
-<dt>{{ measure_config.vbw_mode_f.label }}</dt>
-<dd>{{ measure_config.vbw_mode_f.value|bool2text }}</dd>
+<tr><th>{{ measure_config.vbw_mode_f.label }}</th>
+<td>{{ measure_config.vbw_mode_f.value|bool2text }}</td></tr>
 
-<dt>{{ measure_config.det_f.label }}</dt>
-<dd>{{ measure_config.det_f.value }}</dd>
+<tr><th>{{ measure_config.det_f.label }}</th>
+<td>{{ measure_config.det_f.value }}</td></tr>
 
-<dt>{{ measure_config.no_val_f.label }}</dt>
+<tr><th>{{ measure_config.no_val_f.label }}</th>
 {% if measure_config.avg_mode_f.value == 'OFF' %}
-    <dd>{{ measure_config.no_val_f.value }}</dd>
+    <td>{{ measure_config.no_val_f.value }}</td></tr>
 {% else %}
-    <dd>Auto</dd>
+    <td>Auto</td></tr>
 {% endif %}
 
-<dt>{{ measure_config.interval.label }}</dt>
-<dd>{{ measure_config.interval.value }} sec</dd>
+<tr><th>{{ measure_config.interval.label }}</th>
+<td>{{ measure_config.interval.value }} sec</td></tr>
 
-<dt>{{ measure_config.period.label }}</dt>
-<dd>{{ measure_config.period.value }} sec</dd>
+<tr><th>{{ measure_config.period.label }}</th>
+<td>{{ measure_config.period.value }} sec</td></tr>
 
-<dt>{{ measure_config.antenna.label }}</dt>
-<dd>{{ measure_config.antenna.value }}</dd>
+<tr><th>{{ measure_config.antenna.label }}</th>
+<td>{{ measure_config.antenna.value }}</td></tr>
 
-<dt>{{ measure_config.tracemode_f.label }}</dt>
-<dd>{{ measure_config.tracemode_f.value }}</dd>
+<tr><th>{{ measure_config.tracemode_f.label }}</th>
+<td>{{ measure_config.tracemode_f.value }}</td></tr>
 
-<dt>{{ measure_config.ref_level_f.label }}</dt>
-<dd>{{ measure_config.ref_level_f.value }}</dd>
+<tr><th>{{ measure_config.ref_level_f.label }}</th>
+<td>{{ measure_config.ref_level_f.value }}</td></tr>
 
-<dt>{{ measure_config.avg_mode_f.label }}</dt>
-<dd>{{ measure_config.avg_mode_f.value }}</dd>
+<tr><th>{{ measure_config.avg_mode_f.label }}</th>
+<td>{{ measure_config.avg_mode_f.value }}</td></tr>
 
 {% if measure_config.avg_mode_f.value == 'TIME' %}
-    <dt>{{ measure_config.avg_time_f.label }}</dt>
-    <dd>{{ measure_config.avg_time_f.value }} sec</dd>
+    <tr><th>{{ measure_config.avg_time_f.label }}</th>
+    <td>{{ measure_config.avg_time_f.value }} sec</td></tr>
 {% else %}
-    <dt>{{ measure_config.avg_f.label }}</dt>
-    <dd>{{ measure_config.avg_f.value }}</dd>
+    <tr><th>{{ measure_config.avg_f.label }}</th>
+    <td>{{ measure_config.avg_f.value }}</td></tr>
 {% endif %}

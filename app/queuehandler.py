@@ -34,7 +34,7 @@ class QueueHandler:
                 # print(self.measure_name, len(self.queue), self.queue)
                 job = self.queue.pop()
                 self.emit_queue_change()
-                print("pre run job")
+                # print("pre run job")
                 self.run_job(job)
 
             # DEBUG
@@ -53,30 +53,24 @@ class QueueHandler:
     def run_job(self, job):
         # ez azért kellett mert a thread miatt
         # flask contexten kívülre került a futás
-        # with app.flask_app.app_context():
-        self.running_job = job
-        self.emit_queue_change()
-        try:
-            print("run job " + self.measure_name)
-            schedule_db = Schedule.query.get(int(job['schedule_id']))
-            print(schedule_db.measure)
-            self.measure.set_measure(schedule_db.measure)
-            print("megvagyunk 1")
-            self.measure.config_equipment(config=job['measure_data'])
-            print("megvagyunk 2")
-            print("pre do meas")
-            self.measure.do_measure()
-            print("post do meas", self.measure_name)
-
-            self.running_job = None
+        with app.flask_app.app_context():
+            self.running_job = job
             self.emit_queue_change()
-        except MeasureException as e:
-            if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
-                raise e
-            else:
-                # TODO log exception
-                print(e)
-            pass
+            try:
+                schedule_db = Schedule.query.get(int(job['schedule_id']))
+                self.measure.set_measure(schedule_db.measure)
+                self.measure.config_equipment(config=job['measure_data'])
+                self.measure.do_measure()
+
+                self.running_job = None
+                self.emit_queue_change()
+            except MeasureException as e:
+                if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
+                    raise e
+                else:
+                    # TODO log exception
+                    print(e)
+                pass
 
     def emit_queue_change(self):
         socket = app.kernel().socketio

@@ -1,7 +1,7 @@
 from app.measurements.base import *
 import app
 import eventlet
-import datetime
+import datetime, time
 from equipments.equipment_base import Equipment
 
 
@@ -34,4 +34,5 @@ class MeasureFieldStrengthEK(Measure):
         return []
 
     def run(self):
+        time.sleep(self.equipment_params['interval'])
         pass
