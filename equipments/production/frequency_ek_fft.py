@@ -38,12 +38,9 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.obw_data['stop_freq'] = self.stop_freq
 
         self.span = float(parameters['span_f'])
-        self.freq_step = self.span / self.no_val
         self.obw = float(parameters['obw'])
 
-        self.values = [None] * self.no_val
-        self.freqs = [None] * self.no_val
-        self.sums = [0] * self.no_val
+        self.init_results(self.no_val)
 
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
@@ -61,6 +58,13 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         # self.write_instance('START')  # it will start the averaging method
 
+    def init_results(self, no_val):
+        self.no_val = no_val
+        self.freq_step = self.span / no_val
+        self.values = [None] * no_val
+        self.freqs = [None] * no_val
+        self.sums = [0] * no_val
+
     def measure(self, parameters):
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
@@ -77,6 +81,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
             if first_run:
                 self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+                self.init_results(self.no_val)
                 fft_delay = self.no_val / self.span
                 print('fft_delay', fft_delay)
                 time.sleep(fft_delay)
@@ -93,6 +98,9 @@ class EquipmentFrequencyEKFFT(Equipment):
             spectrum = spectrum.split(",")
             # print('s2', spectrum)
             # print('len spectrum', len(spectrum))
+
+            if len(spectrum) != self.no_val:
+                self.init_results(len(spectrum))
 
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
