@@ -81,6 +81,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         return calculation
 
     def run(self):
+        print("fft run")
         # TODO hogyan számoljuk ki a várható min maxot
         result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         edges = {'max': result_max, 'min': 0}

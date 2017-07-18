@@ -49,14 +49,14 @@ def store():
 
     measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
 
-    measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id)
+    measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         scheduler = Scheduler()
         scheduler.set_measure(measure)
-        scheduler.set_measure_time(form.data['interval'] + 5)
+        scheduler.set_measure_time(measure.run_time)
         scheduler.set_immediate_run_type()
         scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
 
@@ -76,11 +76,11 @@ def schedule():
         return jsonify({"errors": sched_form.errors})
 
     meausure_form = FieldStrengthESMBForm(prefix='chart_data_')
-    measure = MeasureFactory.create_and_save(meausure_form.data['name'], meausure_form.data, measure_service.equipment_db.id)
+    measure = MeasureFactory.create_and_save(meausure_form.data['name'], meausure_form.data, measure_service.equipment_db.id, meausure_form.data['interval'] + 5)
 
     scheduler = Scheduler()
     scheduler.set_measure(measure)
-    scheduler.set_measure_time(meausure_form.data['interval'] + 5)
+    scheduler.set_measure_time(measure.run_time)
     scheduler.set_schedule_data(sched_form.data)
 
     if not scheduler.validate():

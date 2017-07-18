@@ -28,7 +28,7 @@ def index(equipment_slug):
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>", defaults={'page': 1}, methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>page/<int:page>", methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/page/<int:page>", methods=['GET'])
 def results(equipment_slug, run_id, page):
 
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
@@ -91,7 +91,7 @@ def schedule_measurement(measurement_id):
 
     scheduler = Scheduler()
     scheduler.set_measure(measure)
-    scheduler.set_measure_time(measure_config['interval'] + 5)
+    scheduler.set_measure_time(measure.run_time)
     scheduler.set_schedule_data(sched_form.data)
 
     if not scheduler.validate():
@@ -100,6 +100,7 @@ def schedule_measurement(measurement_id):
     scheduler.schedule()
 
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
+
 
 @blueprint.route("/measurements/<measurement_id>/schedule", methods=['GET'])
 def measurement_schedules(measurement_id):

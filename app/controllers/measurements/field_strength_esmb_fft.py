@@ -61,26 +61,29 @@ def store():
     fft_form = FieldStrengthESMBFFTForm(prefix='fft_')
     esmb_form = FieldStrengthESMBForm(prefix='esmb_')
     if not fft_form.validate() or not esmb_form.validate():
-        return jsonify({"errors": fft_form.errors + esmb_form.errors})
+        errors = {}
+        errors.update(fft_form.errors)
+        errors.update(esmb_form.errors)
+        return jsonify({"errors": errors})
 
     fft_measure_service = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
     esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
 
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id)
-    esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id)
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
+    esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id, int(esmb_form.data['interval']) + 5)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         esmb_scheduler = Scheduler()
         esmb_scheduler.set_measure(esmb_measure)
-        esmb_scheduler.set_measure_time(int(esmb_form.data['interval']) + 5)
+        esmb_scheduler.set_measure_time(esmb_measure.run_time)
         esmb_scheduler.set_immediate_run_type()
         esmb_scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
 
         fft_scheduler = Scheduler()
         fft_scheduler.set_measure(fft_measure)
-        fft_scheduler.set_measure_time(int(fft_form.data['avg_time_f']) + 5)
+        fft_scheduler.set_measure_time(fft_measure.run_time)
         fft_scheduler.set_immediate_run_type()
         fft_scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
 
@@ -106,12 +109,12 @@ def schedule():
     fft_form = FieldStrengthESMBFFTForm(prefix='chart_data_fft_')
     esmb_form = FieldStrengthESMBForm(prefix='chart_data_esmb_')
 
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id)
-    esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id)
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f'])+5)
+    esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id, int(esmb_form.data['interval'])+5)
 
     esmb_scheduler = Scheduler()
     esmb_scheduler.set_measure(esmb_measure)
-    esmb_scheduler.set_measure_time(int(esmb_form.data['interval'])+5) # TODO mérés időtartamának számítása / becslése
+    esmb_scheduler.set_measure_time(esmb_measure.run_time)  # TODO mérés időtartamának számítása / becslése
     esmb_scheduler.set_schedule_data(sched_form.data)
 
     if sched_form.type.data == 'interval':
@@ -121,7 +124,7 @@ def schedule():
 
     fft_scheduler = Scheduler()
     fft_scheduler.set_measure(fft_measure)
-    fft_scheduler.set_measure_time(int(fft_form.data['avg_time_f'])+5) # TODO mérés időtartamának számítása / becslése
+    fft_scheduler.set_measure_time(fft_measure.run_time)  # TODO mérés időtartamának számítása / becslése
     fft_scheduler.set_schedule_data(fft_sched_form.data)
 
     if not fft_scheduler.validate() or not esmb_scheduler.validate():

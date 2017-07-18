@@ -1,7 +1,8 @@
 from flask import Flask, request, url_for
 from app.kernel import Server, Shell
 from app.dbseeder import DbSeeder
-from json import JSONEncoder
+from simplejson import JSONEncoder
+from json import JSONEncoder as JSONEncoder2
 from datetime import datetime
 from decimal import Decimal
 
@@ -46,5 +47,6 @@ def _default(self, obj):
     except Exception as e:
         return str(obj)
 
-_default.default = JSONEncoder().default  # Save unmodified default.
+_default.default = JSONEncoder.default  # Save unmodified default.
 JSONEncoder.default = _default  # replacement
+JSONEncoder2.default = _default  # replacement

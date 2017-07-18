@@ -12,6 +12,8 @@ class DbSeeder(Kernel):
         from app.models import Workstation, Equipment, Antenna
         db = self.service('db')  # type: SQLAlchemy
 
+        db.drop_all()
+
         db.create_all()
 
         ws_tarnok = Workstation()

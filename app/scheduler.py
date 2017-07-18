@@ -5,7 +5,7 @@ from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
 import jsonpickle
 import app
-from app.models import Schedule, db
+from app.models import Schedule, db, db_session
 import pytz
 from sqlalchemy import or_
 from app.queuehandler import QueueHandler
@@ -53,7 +53,7 @@ class Scheduler:
             schedule_db.end_date = self.schedule_data['run_date'] + timedelta(seconds=self.measure_time)
 
         schedule_db.measure_id = self.measure.id
-        schedule_db.equipment_id = self.measure.equipment.id
+        schedule_db.equipment_id = self.measure.equipment_id
         schedule_db.measure_time = self.measure_time
         schedule_db.run_type = self.run_type
         schedule_db.created_at = datetime.datetime.now()
@@ -61,16 +61,17 @@ class Scheduler:
         schedule_db.trigger_metadata = jsonpickle.encode(self.schedule_data)
         schedule_db.type = self.schedule_data['type']
 
-        db.session.add(schedule_db)
-        db.session.commit()
-        db.session.refresh(schedule_db)
+        db_session.add(schedule_db)
+        db_session.commit()
+        db_session.flush()
+        # db_session.refresh(schedule_db)
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(schedule_db.start_date, schedule_db.end_date)
             job = self.scheduler.add_job(self.queue_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
                                          args=[schedule_db.id, self.measure.equipment.slug, self.measure_data, self.run_type])
             schedule_db.job_id = job.id
-            db.session.commit()
+            db_session.commit()
         else:
             self.queue_job(schedule_db.id, self.measure.equipment.slug, self.measure_data, self.run_type)
 

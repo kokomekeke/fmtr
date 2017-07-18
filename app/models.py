@@ -7,15 +7,46 @@ from jsonpickle import decode, encode
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
-
+# from sqlalchemy.orm.session import Session as BaseSession
+# from sqlalchemy.orm.scoping import scoped_session
 
 import app
 
-db = app.kernel().service('db')  # type: SQLAlchemy
-# session_factory = sessionmaker(bind=db.engine, expire_on_commit=False)
-# db_session = scoped_session(session_factory)
 
-db_session = db.session
+# def commit_if_changed(self):
+#     if not self._is_clean():
+#         self.commit()
+#         self.flush()
+#
+# scoped_session.commit_if_changed = commit_if_changed
+
+db = app.kernel().service('db')  # type: SQLAlchemy
+session_factory = sessionmaker(
+    # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
+    bind=db.engine.execution_options(echo=True, echo_pool=True),
+    expire_on_commit=False,
+    autocommit=False, autoflush=False)
+db_session = scoped_session(session_factory)
+
+# db.session = db_session
+# db_session = db.session
+import logging
+logging.basicConfig()
+logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
+
+def make_new_session():
+    global db_session
+    print("old: ", db_session)
+    with app.flask_app.app_context():
+        # global db_session
+        _session_factory = sessionmaker(
+            # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
+            bind=db.engine.execution_options(echo=True, echo_pool=True),
+            expire_on_commit=False,
+            autocommit=False, autoflush=False)
+        Session = scoped_session(_session_factory)
+        db_session = Session()
+        print("new: ", db_session)
 
 equipment_antennas = db.Table('equipment_antennas', db.metadata,
     db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
@@ -34,7 +65,7 @@ class ModelJsonable():
 
 class Workstation(db.Model, ModelJsonable):
     __tablename__ = 'workstations'
-    # query = db_session.query_property()
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
@@ -46,7 +77,7 @@ class Workstation(db.Model, ModelJsonable):
 
 class Equipment(db.Model, ModelJsonable):
     __tablename__ = 'equipments'
-    # query = db_session.query_property()
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
@@ -65,7 +96,7 @@ class Equipment(db.Model, ModelJsonable):
 
 class Antenna(db.Model, ModelJsonable):
     __tablename__ = 'antennas'
-    # query = db_session.query_property()
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
@@ -82,12 +113,13 @@ class Antenna(db.Model, ModelJsonable):
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
-    # query = db_session.query_property()
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     measure_runs = relationship('MeasureRun')
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     config = db.Column(db.TEXT(convert_unicode=True))
+    run_time = db.Column(db.Integer)
     name = db.Column(db.String(255), default=lambda: datetime.datetime.now().strftime("%Y%m%d"))
     created_at = db.Column(db.DateTime(timezone=False))
     # schedule = relationship("ScheduleMeasure", back_populates="measure")
@@ -97,7 +129,7 @@ class Measure(db.Model, ModelJsonable):
 
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'
-    # query = db_session.query_property()
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
     start_at = db.Column(db.DateTime(timezone=False))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
@@ -107,7 +139,7 @@ class MeasureRun(db.Model, ModelJsonable):
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
-    # query = db_session.query_property()
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     measure_run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
     results = db.Column(db.TEXT(convert_unicode=True))
@@ -117,7 +149,7 @@ class MeasureResult(db.Model, ModelJsonable):
 
 class ScheduledJob(db.Model, ModelJsonable):
     __tablename__ = 'scheduled_jobs'
-    # query = db_session.query_property()
+    query = db_session.query_property()
     id = db.Column(Unicode(191, _warn_on_bytestring=False), primary_key=True)
     next_run_time = db.Column(Float(25), index=True)
     job_state = db.Column(LargeBinary, nullable=False)
@@ -125,9 +157,9 @@ class ScheduledJob(db.Model, ModelJsonable):
 
 class Schedule(db.Model, ModelJsonable):
     __tablename__ = 'schedules'
-    # query = db_session.query_property()
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    job_id = db.Column(Unicode(191, _warn_on_bytestring=False), db.ForeignKey('scheduled_jobs.id'))
+    job_id = db.Column(Unicode(191, _warn_on_bytestring=False), db.ForeignKey('scheduled_jobs.id', ondelete="SET NULL", onupdate="CASCADE"))
     job = relationship('ScheduledJob')
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
@@ -187,7 +219,7 @@ class Schedule(db.Model, ModelJsonable):
 
 class ScheduleMeasure(db.Model, ModelJsonable):
     __tablename__ = 'schedule_measures'
-    # query = db_session.query_property()
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
     schedule_id = db.Column(db.Integer, db.ForeignKey('schedules.id'))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
@@ -197,10 +229,10 @@ class ScheduleMeasure(db.Model, ModelJsonable):
 
 class User(db.Model, UserMixin, ModelJsonable):
     __tablename__ = 'users'
-    # query = db_session.query_property()
+    query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(), unique=True)
-    password = db.Column(db.String())
+    username = db.Column(db.String(255), unique=True)
+    password = db.Column(db.String(255))
     active = db.Column(db.Boolean())
 
     def set_password(self, password):

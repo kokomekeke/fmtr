@@ -54,6 +54,7 @@ class MeasureFieldStrengthESMB(Measure):
         return calculation
 
     def run(self):
+        print("esmb run")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
         socket = app.kernel().socketio

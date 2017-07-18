@@ -22,8 +22,8 @@ class Measure:
     name = None
     measure = None
     measure_run = None
-    script_config = 'config.py'
-    script_measure = 'measure.py'
+    # script_config = 'config.py'  # TODO elvileg már nem kell
+    # script_measure = 'measure.py'  # TODO elvileg már nem kell
     config = None
     equipment_params = None
     equipment_params_json = None
@@ -47,15 +47,19 @@ class Measure:
         return self.is_working
 
     def set_working(self, status):
+        print("set working start")
         self.is_working = self.equipment_db.is_working = status
+        print("set working 1")
         self.equipment_db = db_session.merge(self.equipment_db)
+        print("set working 2")
         db_session.commit()
+        print("set working 3")
 
     def config_equipment(self, parameters):
         if self.get_is_working():
             raise MeasureException('Equipment is busy.')
         self.set_working(True)
-
+        print("config eq")
         self.labels_for_chart = None
         self.update_measure_config(self.equipment_params)
         self.save_measure_run()
@@ -109,6 +113,7 @@ class Measure:
         db_session.add(mr)
         # m2.measure_results.append(mr)
         db_session.commit()
+        db_session.flush()
 
     def save_measure_run(self):
         run = MeasureRun()
@@ -132,9 +137,12 @@ class Measure:
         db_session.commit()
 
     def do_measure(self):
+        print("do meas inside pre")
         if self.get_is_working():
+            print("is working excp")
             raise MeasureException('Equipment is busy.')
         self.set_working(True)
+        print("do meas inside ppost")
         self.run()
         self.export()
         self.measure = None

@@ -66,21 +66,21 @@ def store():
     fft_measure_service = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
     ek_measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
 
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id)
-    ek_measure = MeasureFactory.create_and_save(fft_form.data['name'], ek_form.data, ek_measure_service.equipment_db.id)
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
+    ek_measure = MeasureFactory.create_and_save(fft_form.data['name'], ek_form.data, ek_measure_service.equipment_db.id, int(ek_form.data['interval']) + 5)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         ek_scheduler = Scheduler()
         ek_scheduler.set_measure(ek_measure)
-        ek_scheduler.set_measure_time(int(ek_form.data['interval']) + 5)
+        ek_scheduler.set_measure_time(ek_measure.run_time)
         ek_scheduler.set_immediate_run_type()
         ek_scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
 
         fft_scheduler = Scheduler()
         fft_scheduler.set_measure(fft_measure)
-        fft_scheduler.set_measure_time(int(fft_form.data['avg_time_f']) + 5)
+        fft_scheduler.set_measure_time(fft_measure.run_time)
         fft_scheduler.set_immediate_run_type()
         fft_scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
 
@@ -106,12 +106,12 @@ def schedule():
     fft_form = FrequencyEKFFTForm(prefix='chart_data_fft_')
     ek_form = FieldStrengthEKForm(prefix='chart_data_ek_')
 
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id)
-    ek_measure = MeasureFactory.create_and_save(fft_form.data['name'], ek_form.data, ek_measure_service.equipment_db.id)
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f'])+5)
+    ek_measure = MeasureFactory.create_and_save(fft_form.data['name'], ek_form.data, ek_measure_service.equipment_db.id, int(ek_form.data['interval'])+5)
 
     ek_scheduler = Scheduler()
     ek_scheduler.set_measure(ek_measure)
-    ek_scheduler.set_measure_time(int(ek_form.data['interval'])+5)  # TODO mérés időtartamának számítása / becslése
+    ek_scheduler.set_measure_time(ek_measure.run_time)  # TODO mérés időtartamának számítása / becslése
     ek_scheduler.set_schedule_data(sched_form.data)
 
     if sched_form.type.data == 'interval':
@@ -121,7 +121,7 @@ def schedule():
 
     fft_scheduler = Scheduler()
     fft_scheduler.set_measure(fft_measure)
-    fft_scheduler.set_measure_time(int(fft_form.data['avg_time_f'])+5)  # TODO mérés időtartamának számítása / becslése
+    fft_scheduler.set_measure_time(fft_measure.run_time)  # TODO mérés időtartamának számítása / becslése
     fft_scheduler.set_schedule_data(fft_sched_form.data)
 
     if not fft_scheduler.validate() or not ek_scheduler.validate():
