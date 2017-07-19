@@ -77,6 +77,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
             'obw': format_hertz(data['obw_data']['band']),
             'seek_freq': format_hertz(data['seek_level']['seek_freq']),
             'seek_level': "%.2f dBuV/m" % data['seek_level']['seek_level'],
+            'amp_k_fact': data['amp_k_fact']
         }
 
         return calculation
@@ -113,7 +114,8 @@ class MeasureFieldStrengthESMBFFT(Measure):
                     additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation({
                         'results': chart_data,
                         'obw_data': row['obw_data'],
-                        'seek_level': row['highest']
+                        'seek_level': row['highest'],
+                        'amp_k_fact': self.esmb_measure.amp_k_fact
                     }))
                 )
                 self.save_result(row, chart_data)

@@ -133,6 +133,7 @@ labels = {
         'obw': 'OBW',
         'seek_freq': 'Seek Frequency',
         'seek_level': 'Seek Level',
+        'amp_k_fact': 'AMP K FACT'
     },
 }
 
