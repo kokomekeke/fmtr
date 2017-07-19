@@ -24,9 +24,9 @@ class ProdConfig(Config):
 
 class DevConfig(Config):
     # SQLALCHEMY_DATABASE_URI = 'mysql+pymysql://fmeter:qwe123@192.168.2.104/fmeter'
-    # SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@192.168.2.104/fmeter'
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_dev.db'
-    # SQLALCHEMY_POOL_SIZE = 8
-    # SQLALCHEMY_POOL_TIMEOUT = 6
-    # SQLALCHEMY_MAX_OVERFLOW = 8
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@192.168.2.104/fmeter'
+    # SQLALCHEMY_DATABASE_URI = 'sqlite:///../db/fmeter_dev.db'
+    SQLALCHEMY_POOL_SIZE = 8
+    SQLALCHEMY_POOL_TIMEOUT = 6
+    SQLALCHEMY_MAX_OVERFLOW = 8
     DEBUG = None

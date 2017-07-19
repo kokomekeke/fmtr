@@ -1,0 +1,58 @@
+import threading
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.orm import scoped_session
+from sqlalchemy.orm import sessionmaker
+
+
+class DbHandler:
+    sessions = {}
+    dbs = {}
+    app = None
+
+    def __init__(self, app):
+        self.app = app
+
+    def __getattr__(self, item):
+        thread_id = threading.get_ident()
+        if thread_id not in self.dbs:
+            self.dbs[thread_id] = SQLAlchemy(self.app)
+            self.sessions[thread_id] = self.make_new_session()
+
+        def handle(*args, **kwargs):
+            func = getattr(self.sessions[thread_id], item)
+            ret = func(*args, **kwargs)
+            return ret
+
+        if hasattr(self.sessions[thread_id], item) and callable(getattr(self.sessions[thread_id], item)):
+            return handle
+        elif hasattr(self.sessions[thread_id], item):
+            return getattr(self.sessions[thread_id], item)
+
+    def make_new_session(self):
+        thread_id = threading.get_ident()
+        session_factory = sessionmaker(
+            # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
+            bind=self.dbs[thread_id].engine.execution_options(echo=True, echo_pool=True),
+            expire_on_commit=False,
+            autocommit=False, autoflush=True)
+        sess = scoped_session(session_factory)
+        return sess
+
+    def act_sess(self):
+        thread_id = threading.get_ident()
+        if thread_id not in self.dbs:
+            self.dbs[thread_id] = SQLAlchemy(self.app)
+            self.sessions[thread_id] = self.make_new_session()
+
+        return self.sessions[thread_id]
+
+    def query_property(self):
+        return Query()
+
+
+class Query:
+    def __get__(self, instance, owner):
+        from app.models import db_session
+        query = db_session.act_sess().query_property()
+        owner.query = query
+        return owner.query

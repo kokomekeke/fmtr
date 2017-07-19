@@ -20,7 +20,8 @@ class OccupancyHPFormFactory():
 
 
 def antennas():
-    return measure.equipment_db.antennas.all()
+    # return measure.equipment_db.antennas.all()
+    return measure.equipment_db.antennas
 
 
 class OccupancyHPForm(BaseMeasureForm):

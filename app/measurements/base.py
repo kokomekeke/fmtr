@@ -5,7 +5,7 @@ from datetime import datetime
 import importlib
 from app.exporters.base_measurement import BaseMeasurementExport
 from equipments.equipment_base import Equipment
-from app.models import db_session, MeasureResult, MeasureRun, Measure as MeasureModel
+from app.models import db_session, MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel
 import jsonpickle
 import threading
 from math import ceil, floor
@@ -33,7 +33,11 @@ class Measure:
     is_working = False
 
     def __init__(self):
-        self.equipment_db = kernel.workstation.equipments.filter_by(slug=self.name).first()
+        for x in kernel.workstation.equipments:
+            if x.slug == self.name:
+                self.equipment_db = x
+                break
+        # self.equipment_db = kernel.workstation.equipments.filter(EquipmentModel.slug==self.name).first()
 
     def set_measure(self, measure: MeasureModel):
         self.measure = measure
@@ -117,7 +121,7 @@ class Measure:
         db_session.add(mr)
         # m2.measure_results.append(mr)
         db_session.commit()
-        db_session.flush()
+        # db_session.flush()
 
     def save_measure_run(self):
         run = MeasureRun()

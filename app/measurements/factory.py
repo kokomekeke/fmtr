@@ -31,9 +31,6 @@ class MeasureFactory:
         measurement = MeasureFactory.create(name, config, equipment_id, run_time)
 
         db_session.add(measurement)
-        # print('create and save after add', name)
         db_session.commit()
-        db_session.flush()
-        # print('create and save after flush', name)
 
         return measurement

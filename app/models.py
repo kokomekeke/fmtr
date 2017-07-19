@@ -7,46 +7,18 @@ from jsonpickle import decode, encode
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
-# from sqlalchemy.orm.session import Session as BaseSession
-# from sqlalchemy.orm.scoping import scoped_session
-
+import threading
 import app
-
-
-# def commit_if_changed(self):
-#     if not self._is_clean():
-#         self.commit()
-#         self.flush()
-#
-# scoped_session.commit_if_changed = commit_if_changed
+from app.dbhandler import DbHandler
 
 db = app.kernel().service('db')  # type: SQLAlchemy
-session_factory = sessionmaker(
-    # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
-    bind=db.engine.execution_options(echo=True, echo_pool=True),
-    expire_on_commit=False,
-    autocommit=False, autoflush=False)
-db_session = scoped_session(session_factory)
-
-# db.session = db_session
-# db_session = db.session
 # import logging
 # logging.basicConfig()
 # logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
 
-def make_new_session():
-    global db_session
-    # print("old: ", db_session)
-    with app.flask_app.app_context():
-        # global db_session
-        _session_factory = sessionmaker(
-            # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
-            bind=db.engine.execution_options(echo=True, echo_pool=True),
-            expire_on_commit=False,
-            autocommit=False, autoflush=False)
-        Session = scoped_session(_session_factory)
-        db_session = Session()
-        # print("new: ", db_session)
+# from app.dbhandler import DbHandler
+db_session = DbHandler(app.kernel().app)
+
 
 equipment_antennas = db.Table('equipment_antennas', db.metadata,
     db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
@@ -72,7 +44,7 @@ class Workstation(db.Model, ModelJsonable):
     latitude = db.Column(db.Float(precision=11))
     longitude = db.Column(db.Float(precision=11))
     measures = relationship('Measure')
-    equipments = relationship('Equipment', lazy='dynamic')
+    equipments = relationship('Equipment', lazy='joined')
 
 
 class Equipment(db.Model, ModelJsonable):
@@ -88,7 +60,7 @@ class Equipment(db.Model, ModelJsonable):
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,
-        back_populates="equipments", lazy='dynamic')
+        back_populates="equipments", lazy='joined')
 
     def __str__(self):
         return str(self.name)
@@ -130,7 +102,7 @@ class Measure(db.Model, ModelJsonable):
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'
     query = db_session.query_property()
-    id = db.Column(db.Integer, primary_key=True)
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     start_at = db.Column(db.DateTime(timezone=False))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure')

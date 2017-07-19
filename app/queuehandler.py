@@ -2,7 +2,7 @@ from collections import deque
 import threading
 import time
 import app
-from app.models import db_session, Schedule, make_new_session
+from app.models import db_session, Schedule
 from app.exceptions import MeasureException
 
 
@@ -28,7 +28,6 @@ class QueueHandler:
         thread.start()
 
     def work(self):
-        make_new_session()
         while True:
             if len(self.queue):
                 # print(self.measure_name, len(self.queue), self.queue)
@@ -40,9 +39,10 @@ class QueueHandler:
             # DEBUG
             time.sleep(0.001) # todo Ez kell még, vagy csak debug miatt van bent?
 
-    def add_job(self, schedule_id=None, measure_data=None, run_type=None):
+    def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None):
         schedule_db = Schedule.query.get(int(schedule_id))
         self.queue.appendleft({
+            'measure_name': measure_name,
             'schedule_id': schedule_id,
             'schedule': schedule_db,
             'measure_data': measure_data,

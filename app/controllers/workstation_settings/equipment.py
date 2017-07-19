@@ -82,7 +82,9 @@ def update(id):
 
     form.populate_obj(equipment)
     equipment.slug = slugify(equipment.name, separator='_')
+
     db_session.commit()
+    db_session.flush()
 
     flash('Equipment was saved successfully', 'success')
 

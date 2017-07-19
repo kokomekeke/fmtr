@@ -63,17 +63,17 @@ class Scheduler:
 
         db_session.add(schedule_db)
         db_session.commit()
-        db_session.flush()
+        # db_session.flush()
         # db_session.refresh(schedule_db)
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(schedule_db.start_date, schedule_db.end_date)
             job = self.scheduler.add_job(self.queue_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
-                                         args=[schedule_db.id, self.measure.equipment.slug, self.measure_data, self.run_type])
+                                         args=[schedule_db.id, self.measure.equipment.slug, self.measure.name, self.measure_data, self.run_type])
             schedule_db.job_id = job.id
             db_session.commit()
         else:
-            self.queue_job(schedule_db.id, self.measure.equipment.slug, self.measure_data, self.run_type)
+            self.queue_job(schedule_db.id, self.measure.equipment.slug, self.measure.name, self.measure_data, self.run_type)
 
     def get_trigger(self, start_date, end_date=None):
         trigger = None
@@ -105,11 +105,12 @@ class Scheduler:
         current_job_end = current_job_start + timedelta(seconds=self.measure_time)
 
         equipment_schedules = Schedule.query.outerjoin(Schedule.job) \
-            .filter((Schedule.end_date >= current_job_start) | (Schedule.end_date == None)) \
-            .filter(Schedule.start_date <= current_job_end) \
+            .filter((Schedule.end_date >= current_job_start.strftime('%Y-%m-%d %H:%M:%S')) | (Schedule.end_date == None)) \
+            .filter(Schedule.start_date <= current_job_end.strftime('%Y-%m-%d %H:%M:%S')) \
             .filter(Schedule.equipment_id == self.measure.equipment.id)
 
         equipment_schedules = equipment_schedules.all()
+
         self.errors['sched_date_run_date'] = []
         for schedule in equipment_schedules:
             job = self.scheduler.get_job(schedule.job_id)
@@ -214,6 +215,6 @@ class Scheduler:
         return self.errors.__len__() <= 0
 
     @staticmethod
-    def queue_job(schedule_id, measure_name, measure_data, run_type):
-        queue_handler = app.kernel().service('queue_handler_'+measure_name)  # type: QueueHandler
-        queue_handler.add_job(schedule_id=schedule_id, measure_data=measure_data, run_type=run_type)
+    def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type):
+        queue_handler = app.kernel().service('queue_handler_'+eq_name)  # type: QueueHandler
+        queue_handler.add_job(schedule_id=schedule_id, measure_name=measure_name, measure_data=measure_data, run_type=run_type)

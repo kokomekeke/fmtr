@@ -87,8 +87,6 @@ class MeasureFrequencyEKFFT(Measure):
         edges = {'max': result_max, 'min': result_max - 170}
 
         ek_measure = app.kernel().service('field_strength_ek')
-        print('ek_work', ek_measure.get_is_working())
-        print('ek_meas', ek_measure.measure)
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(

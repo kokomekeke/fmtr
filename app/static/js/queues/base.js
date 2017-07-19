@@ -50,7 +50,7 @@ class QueueWidget {
 
     getRow(priority, run_type, status, job) {
         let start_date = new Date(job.schedule.start_date);
-        let ret = '<tr><td>'+priority+'<td>develop in progress</td>' +
+        let ret = '<tr><td>'+priority+'<td>' + job.measure_name + '</td>' +
             '</td><td>'+(run_type=='immediate'?'Manual':'Scheduled')+'</td>' +
 /*
             '<td'+(start_date < Date.now() && status=='pending' ? ' class="job-late"' : '')+'>'+(start_date.getHours()+':'+start_date.getMinutes()+':'+
