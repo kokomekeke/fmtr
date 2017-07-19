@@ -2,6 +2,13 @@ from app.kernel import Kernel
 from flask_sqlalchemy import SQLAlchemy
 
 
+from sqlalchemy.schema import DropTable
+from sqlalchemy.ext.compiler import compiles
+
+@compiles(DropTable, "postgresql")
+def _compile_drop_table(element, compiler, **kwargs):
+    return compiler.visit_drop_table(element) + " CASCADE"
+
 class DbSeeder(Kernel):
     def run(self, environment, workstation):
         self.kernel_registry.set_current_kernel(self)

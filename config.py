@@ -16,9 +16,9 @@ class Config(object):
 
 class ProdConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
-    SQLALCHEMY_POOL_SIZE = 4
-    SQLALCHEMY_POOL_TIMEOUT = 6
-    SQLALCHEMY_MAX_OVERFLOW = 4
+    SQLALCHEMY_POOL_SIZE = 80
+    SQLALCHEMY_POOL_TIMEOUT = 60
+    SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = False
 
 
