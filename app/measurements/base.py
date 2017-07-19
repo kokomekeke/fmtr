@@ -142,6 +142,7 @@ class Measure:
 
         self.measure.config = jsonpickle.encode(measure_config)
 
+        db_session.merge(self.measure)
         db_session.commit()
 
     def do_measure(self):

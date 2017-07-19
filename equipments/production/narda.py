@@ -81,7 +81,7 @@ class EquipmentNarda(Equipment):
             if len(measurement) < 4:
                 raise MeasureException('No result.')
 
-            yield dict(time=start_time, result=measurement[3].rstrip(','))
+            yield dict(time=start_time, result=measurement[3].rstrip(',').strip("\r\n\t").split(','))
 
             end_time = time.time()
             sl = period - (end_time - start_time)

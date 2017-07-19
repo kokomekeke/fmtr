@@ -83,7 +83,7 @@ class EquipmentOccupancyHP(Equipment):
             sweep_time = self.query_instance("ST?")
             result = self.query_instance("TRA?")
 
-            yield dict(time=start_time, result=result, sweep_time=float(sweep_time))
+            yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=float(sweep_time))
 
             end_time = time.time()
             sl = period - (end_time - start_time)

@@ -30,7 +30,7 @@ class EquipmentNarda(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            yield dict(time=start_time, result=(', '.join([str(random.randint(-140, 0)) for k in range(no_of_values)])))
+            yield dict(time=start_time, result=(', '.join([str(random.randint(-140, 0)) for k in range(no_of_values)]).strip("\r\n\t").split(',')))
 
             end_time = time.time()
             sl = period - (end_time - start_time)

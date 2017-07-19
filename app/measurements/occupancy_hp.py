@@ -28,8 +28,9 @@ class MeasureOccupancyHP(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
-        row = row.strip("\r\n\t")
-        data = row.split(',')
+        # row = row.strip("\r\n\t")
+        # data = row.split(',')
+        data = row
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 
