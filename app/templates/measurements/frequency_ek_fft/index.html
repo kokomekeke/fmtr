@@ -142,8 +142,8 @@
                             <table class="table table-striped table-hover">
                             <tbody>
                             {% if fft_measure.get_is_working() and ek_measure.get_is_working() %}
-                                {% with fft_measure=fft_measure, ek_measure=ek_measure %}
-                                    {% include 'measurements/'+fft_measure.name+'/config_form_together.html' ignore missing %}
+                                {% with fft_measure=fft_measure.measure, ek_measure=ek_measure.measure %}
+                                    {% include 'measurements/'+fft_measure.equipment.slug+'/config_form_together.html' ignore missing %}
                                 {% endwith %}
                             {% endif %}
                             </tbody>

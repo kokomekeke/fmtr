@@ -67,11 +67,13 @@ def store():
         errors.update(esmb_form.errors)
         return jsonify({"errors": errors})
 
-    fft_measure_service = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
     esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    fft_measure_service = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
 
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
     esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id, int(esmb_form.data['interval']) + 5)
+    d = fft_form.data
+    d['esmb_id'] = esmb_measure.id
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor

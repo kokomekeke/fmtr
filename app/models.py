@@ -10,6 +10,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import threading
 import app
 from app.dbhandler import DbHandler
+from app.label_map import LabelMap
+import jsonpickle
+
 
 db = app.kernel().service('db')  # type: SQLAlchemy
 # import logging
@@ -97,6 +100,9 @@ class Measure(db.Model, ModelJsonable):
     # schedule = relationship("ScheduleMeasure", back_populates="measure")
     equipment = relationship("Equipment")
     schedules = relationship("Schedule")
+
+    def get_label_value_map(self):
+        return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
 
 
 class MeasureRun(db.Model, ModelJsonable):

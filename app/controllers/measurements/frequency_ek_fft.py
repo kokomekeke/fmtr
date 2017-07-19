@@ -66,11 +66,13 @@ def store():
         errors.update(ek_form.errors)
         return jsonify({"errors": errors})
 
-    fft_measure_service = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
     ek_measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    fft_measure_service = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
 
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
     ek_measure = MeasureFactory.create_and_save(fft_form.data['name'], ek_form.data, ek_measure_service.equipment_db.id, int(ek_form.data['interval']) + 5)
+    d = fft_form.data
+    d['ek_id'] = ek_measure.id
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor

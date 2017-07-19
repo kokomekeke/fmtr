@@ -45,9 +45,19 @@
                                 <div class="tab-pane active panel panel-default parameters" id="parameters-{{ measure.id }}">
                                     <table class="table table-striped">
                                     <tbody>
-                                        {% with measure_config=label_map.get_label_value_map(equipment.slug, measure.config|from_json) %}
-                                            {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore missing %}
-                                        {% endwith %}
+                                        {% if equipment.slug == 'field_strength_esmb_fft' %}
+                                            {% with fft_measure=measure, esmb_measure=measure.esmb_measure %}
+                                                {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore missing %}
+                                            {% endwith %}
+                                        {% elif equipment.slug == 'frequency_ek_fft' %}
+                                            {% with fft_measure=measure, ek_measure=measure.ek_measure %}
+                                                {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore missing %}
+                                            {% endwith %}
+                                        {% else %}
+                                            {% with measure_config=label_map.get_label_value_map(equipment.slug, measure.config|from_json) %}
+                                                {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore missing %}
+                                            {% endwith %}
+                                        {% endif %}
                                     </tbody>
                                     </table>
                                 </div>
