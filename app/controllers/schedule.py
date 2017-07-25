@@ -64,10 +64,14 @@ def delete(id):
     schedule = Schedule.query.get(int(id))
 
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
-    scheduler.remove_job(schedule.job_id)
 
+    job_id = schedule.job_id
+    print('controller delete')
     db_session.delete(schedule)
     db_session.commit()
+
+    if job_id is not None:
+        scheduler.remove_job(job_id)
 
     flash('Schedule was deleted successfully', 'success')
 
