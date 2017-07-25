@@ -55,8 +55,19 @@ def show(id):
         return redirect(url_for('schedule.index'))
 
     measure_config = LabelMap.get_label_value_map(schedule.equipment.slug, jsonpickle.decode(schedule.measure.config))
+    measure = schedule.measure
 
-    return render_template('schedules/view.html', schedule=schedule, measure_config=measure_config, now=datetime.datetime.now())
+    if measure.equipment.slug == 'field_strength_esmb_fft':
+        measure.esmb_measure = Measure.query.get(jsonpickle.decode(measure.config)['esmb_id'])
+    if measure.equipment.slug == 'frequency_ek_fft':
+        measure.ek_measure = Measure.query.get(jsonpickle.decode(measure.config)['ek_id'])
+
+    return render_template('schedules/view.html',
+                           schedule=schedule,
+                           measure=measure,
+                           measure_config=measure_config,
+                           now=datetime.datetime.now()
+                           )
 
 
 @blueprint.route("/schedule/<id>", methods=['DELETE'])
