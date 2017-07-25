@@ -111,8 +111,10 @@ def schedule():
     fft_form = FrequencyEKFFTForm(prefix='chart_data_fft_')
     ek_form = FieldStrengthEKForm(prefix='chart_data_ek_')
 
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], fft_form.data, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f'])+5)
     ek_measure = MeasureFactory.create_and_save(fft_form.data['name'], ek_form.data, ek_measure_service.equipment_db.id, int(ek_form.data['interval'])+5)
+    d = fft_form.data
+    d['ek_id'] = ek_measure.id
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f'])+5)
 
     ek_scheduler = Scheduler()
     ek_scheduler.set_measure(ek_measure)
