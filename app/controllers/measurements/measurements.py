@@ -95,7 +95,7 @@ def export(equipment_slug, run_id):
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>", methods=['GET'])
 def download_export(equipment_slug, run_id, file_name):
-    file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, run_id, file_name)
+    file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
 
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
 
