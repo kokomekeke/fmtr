@@ -27,9 +27,13 @@ def index(equipment_slug):
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:
             if equipment_slug == 'field_strength_esmb_fft':
-                x.esmb_measure = Measure.query.get(jsonpickle.decode(x.config)['esmb_id'])
+                conf = jsonpickle.decode(x.config)
+                if 'esmb_id' in conf:
+                    x.esmb_measure = Measure.query.get(conf['esmb_id'])
             if equipment_slug == 'frequency_ek_fft':
-                x.ek_measure = Measure.query.get(jsonpickle.decode(x.config)['ek_id'])
+                conf = jsonpickle.decode(x.config)
+                if 'ek_id' in conf:
+                    x.ek_measure = Measure.query.get(conf['ek_id'])
 
     return render_template('measurements/index.html', equipment=equipment, measures=measures, sched_form = SchedulerForm())
 
@@ -58,9 +62,13 @@ def results(equipment_slug, run_id, page):
         measure_results = None
 
     if equipment_slug == 'field_strength_esmb_fft':
-        measure_run.measure.esmb_measure = Measure.query.get(jsonpickle.decode(measure_run.measure.config)['esmb_id'])
+        conf = jsonpickle.decode(measure_run.measure.config)
+        if 'esmb_id' in conf:
+            measure_run.measure.esmb_measure = Measure.query.get(conf['esmb_id'])
     if equipment_slug == 'frequency_ek_fft':
-        measure_run.measure.ek_measure = Measure.query.get(jsonpickle.decode(measure_run.measure.config)['ek_id'])
+        conf = jsonpickle.decode(measure_run.measure.config)
+        if 'ek_id' in conf:
+            measure_run.measure.ek_measure = Measure.query.get(conf['ek_id'])
 
     return render_template(
         'measurements/results.html',

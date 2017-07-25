@@ -58,9 +58,13 @@ def show(id):
     measure = schedule.measure
 
     if measure.equipment.slug == 'field_strength_esmb_fft':
-        measure.esmb_measure = Measure.query.get(jsonpickle.decode(measure.config)['esmb_id'])
+        conf = jsonpickle.decode(measure.config)
+        if 'esmb_id' in conf:
+            measure.esmb_measure = Measure.query.get(conf['esmb_id'])
     if measure.equipment.slug == 'frequency_ek_fft':
-        measure.ek_measure = Measure.query.get(jsonpickle.decode(measure.config)['ek_id'])
+        conf = jsonpickle.decode(measure.config)
+        if 'ek_id' in conf:
+            measure.ek_measure = Measure.query.get(conf['ek_id'])
 
     return render_template('schedules/view.html',
                            schedule=schedule,

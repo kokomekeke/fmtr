@@ -45,11 +45,11 @@
                                 <div class="tab-pane active panel panel-default parameters" id="parameters-{{ measure.id }}">
                                     <table class="table table-striped">
                                     <tbody>
-                                        {% if equipment.slug == 'field_strength_esmb_fft' %}
+                                        {% if equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure %}
                                             {% with fft_measure=measure, esmb_measure=measure.esmb_measure %}
                                                 {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore missing %}
                                             {% endwith %}
-                                        {% elif equipment.slug == 'frequency_ek_fft' %}
+                                        {% elif equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
                                             {% with fft_measure=measure, ek_measure=measure.ek_measure %}
                                                 {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore missing %}
                                             {% endwith %}
