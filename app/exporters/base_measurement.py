@@ -24,7 +24,7 @@ class BaseMeasurementExport:
         self._open_file(self._get_export_path(), self._generate_file_name())
 
         meta = self._get_meta()
-        print(self.measure_run.measure.equipment.slug)
+        # print(self.measure_run.measure.equipment.slug)
         results = self.get_results(ids_to_include)
 
         for value in meta:
@@ -55,7 +55,7 @@ class BaseMeasurementExport:
 
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
-                print(result)
+                # print(result)
 
                 if type(result['result']) is str:
                     result['result'] = [result['result']]
