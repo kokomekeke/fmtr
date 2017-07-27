@@ -2,7 +2,7 @@ import os.path
 from flask import render_template, Blueprint, request, flash, redirect, url_for, send_file
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
-from app.models import Schedule, ScheduledJob, db_session, Measure, MeasureResult
+from app.models import Schedule, ScheduledJob, db_session, Measure, MeasureRun, MeasureResult
 from apscheduler.schedulers.background import BackgroundScheduler
 from app.utils import redirect_url
 import datetime
@@ -99,6 +99,7 @@ def detail(schedule_id, run_id, page):
     global PER_PAGE
 
     schedule = Schedule.query.get(schedule_id)
+    measure_run = MeasureRun.query.get(run_id)
     measure = schedule.measure
 
     measure_config = LabelMap.get_label_value_map(measure.equipment.slug, jsonpickle.decode(measure.config))
@@ -118,7 +119,7 @@ def detail(schedule_id, run_id, page):
     else:
         measure_results = None
 
-    exporter = BaseMeasurementExport(measure)
+    exporter = BaseMeasurementExport(measure_run)
     exports = exporter.get_exports_list()
 
     return render_template(
@@ -126,6 +127,7 @@ def detail(schedule_id, run_id, page):
         schedule=schedule,
         sched_form=sched_form,
         measure=measure,
+        measure_run=measure_run,
         measure_config=measure_config,
         measure_results=measure_results,
         pagination=pagination,
@@ -135,7 +137,7 @@ def detail(schedule_id, run_id, page):
 
 @blueprint.route("/measure-details/<int:id>/export", methods=['POST'])
 def export(id):
-    measure = Measure.query.get(id)
+    measure = MeasureRun.query.get(id)
     measure_result_ids = request.form.getlist('export')
     measure_result_ids = [int(id) for id in measure_result_ids] if len(measure_result_ids) else None
 
@@ -144,8 +146,8 @@ def export(id):
 
     return export.download_response()
 
-@blueprint.route("/measure-details/<string:measure_id>/export/download/<string:file_name>", methods=['GET'])
-def download_export(measure_id, file_name):
-    file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, measure_id, file_name)
+@blueprint.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
+def download_export(run_id, file_name):
+    file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
 
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
