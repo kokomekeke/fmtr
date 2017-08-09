@@ -24,17 +24,17 @@ class BaseMeasurementExport:
         self._open_file(self._get_export_path(), self._generate_file_name())
 
         meta = self._get_meta()
-        # print(self.measure_run.measure.equipment.slug)
+        print(self.measure_run.measure.equipment.slug)
         results = self.get_results(ids_to_include)
 
         for value in meta:
             self.file.write("%s: %s\n" % (value[0], value[1]))
-
+            print(value)
         self.file.write("\n")
 
         for result in results:
             self.file.write("%s: %s\n" % (result[0], result[1]))
-
+            print(result)
         self._close_file()
 
     def export_in_thread(self, ids_to_include=None):
@@ -44,7 +44,7 @@ class BaseMeasurementExport:
 
     def alter_meta(self, meta):
         map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug, jsonpickle.decode(self.measure_run.measure.config))
-
+        print("altering metadata")
         return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
 
     def get_results(self, ids_to_include):
@@ -123,5 +123,5 @@ class BaseMeasurementExport:
             ('Longitude', workstation.longitude),
             ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),
         ]
-
+        print("getting meta")
         return self.alter_meta(meta)
