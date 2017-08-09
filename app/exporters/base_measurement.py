@@ -19,22 +19,30 @@ class BaseMeasurementExport:
     def __init__(self, measure_run):
         self.measure_run = measure_run
         self.file = None
+    def multi_replacer(self, replaceable_string, replacer_list=("[", "]"), replaceable=""):
+        for replacement in replacer_list:
+           replaceable_string =  replaceable_string.replace(replacement,replaceable)
+        return replaceable_string
 
     def export(self, ids_to_include=None):
         self._open_file(self._get_export_path(), self._generate_file_name())
 
         meta = self._get_meta()
-        print(self.measure_run.measure.equipment.slug)
+
         results = self.get_results(ids_to_include)
 
         for value in meta:
-            self.file.write("%s: %s\n" % (value[0], value[1]))
-            print(value)
+            self.file.write("%s: %s\n" % (value[0],value[1]))
+            #print(value)
         self.file.write("\n")
 
         for result in results:
-            self.file.write("%s: %s\n" % (result[0], result[1]))
-            print(result)
+
+            result[1] = result[1].split(", ")
+            print(result[1])
+            self.file.write("%s: %s\n" % (result[0],self.multi_replacer(str([int(float(separate_value))for separate_value in result[1]]))))
+
+
         self._close_file()
 
     def export_in_thread(self, ids_to_include=None):
