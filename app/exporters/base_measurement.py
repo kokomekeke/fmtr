@@ -19,7 +19,7 @@ class BaseMeasurementExport:
     def __init__(self, measure_run):
         self.measure_run = measure_run
         self.file = None
-    def multi_replacer(self, replaceable_string, replacer_list=("[", "]"), replaceable=""):
+    def multi_replacer(self, replaceable_string, replacer_list=("[", "]"," "), replaceable=""):
         for replacement in replacer_list:
            replaceable_string =  replaceable_string.replace(replacement,replaceable)
         return replaceable_string
@@ -40,8 +40,8 @@ class BaseMeasurementExport:
 
         for result in results:
 
-            result[1] = result[1].split(", ")
-            self.file.write("%s: %s\n" % (result[0],self.multi_replacer(str([int(float(separate_value))for separate_value in result[1]]))))
+            result[1] = result[1].split(",")
+            self.file.write("%s:%s\n" % (result[0],self.multi_replacer(str([int(float(separate_value))for separate_value in result[1]]))))
 
 
         self._close_file()
@@ -50,7 +50,7 @@ class BaseMeasurementExport:
             zip_file_name = os.path.join(export_path,zip_file_name)
             print(zip_file_name)
             print(export_path)
-            zip_name = zipfile.ZipFile(zip_file_name,"w")
+            zip_name = zipfile.ZipFile(zip_file_name,"w",zipfile.ZIP_DEFLATED)
 
             zip_name.write(os.path.join(export_path,file_name),file_name)
             print("zipped the file to "+ str(zip_file_name))
@@ -63,6 +63,7 @@ class BaseMeasurementExport:
     def alter_meta(self, meta):
         map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug, jsonpickle.decode(self.measure_run.measure.config))
         print("altering metadata")
+        print(map)
         return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
 
     def get_results(self, ids_to_include):
@@ -95,7 +96,14 @@ class BaseMeasurementExport:
         return measurements_base.Measure.do_calculation(raw_result, k_factor, measurements_base.Measure.SHIFT_NUMBER)
 
     def download_response(self):
+        print("downloading normal")
         file_name = self.file.name
+        mime_type = MimeTypes().guess_type(file_name)
+
+        return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
+    def download_response_zipped(self):
+        print("downloading Zip")
+        file_name = (self.file.name).replace(".txt",".zip")
         mime_type = MimeTypes().guess_type(file_name)
 
         return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)

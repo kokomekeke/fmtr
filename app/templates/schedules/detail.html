@@ -94,10 +94,13 @@
                             <i class="glyphicon glyphicon-warning-sign"></i> There are no results yet.
                         </div>
                     {% else %}
-                        <form method="post" action="{{ url_for('schedule.export', id=measure_run.id) }}">
+                       <form method="post" action="{{ url_for('schedule.export', id=measure_run.id,isZip=False) }}">
                             <div class="panel panel-default">
                                 <div class="panel-heading text-right">
                                     <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Export all</button>
+
+
+
                                 </div>
                                 <ul class="list-group">
                                     {% for result in measure_results %}
@@ -128,6 +131,7 @@
                                     <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
                                 {% endif %}
                             </div>
+
                         </form>
                     {% endif %}
                 </div>
