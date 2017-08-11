@@ -8,7 +8,7 @@ from flask import send_file
 import app
 from app.label_map import LabelMap
 from app.measurements import base as measurements_base
-
+import zipfile
 kernel = app.kernel()
 workstation = kernel.workstation
 
@@ -24,8 +24,10 @@ class BaseMeasurementExport:
            replaceable_string =  replaceable_string.replace(replacement,replaceable)
         return replaceable_string
 
-    def export(self, ids_to_include=None):
-        self._open_file(self._get_export_path(), self._generate_file_name())
+    def export(self, ids_to_include=None,to_Zip=True):
+        file_name = self._generate_file_name()
+        export_path = self._get_export_path()
+        self._open_file(export_path,file_name )
 
         meta = self._get_meta()
 
@@ -39,11 +41,19 @@ class BaseMeasurementExport:
         for result in results:
 
             result[1] = result[1].split(", ")
-            print(result[1])
             self.file.write("%s: %s\n" % (result[0],self.multi_replacer(str([int(float(separate_value))for separate_value in result[1]]))))
 
 
         self._close_file()
+        if to_Zip:
+            zip_file_name = file_name.replace(".txt",".zip")
+            zip_file_name = os.path.join(export_path,zip_file_name)
+            print(zip_file_name)
+            print(export_path)
+            zip_name = zipfile.ZipFile(zip_file_name,"w")
+
+            zip_name.write(os.path.join(export_path,file_name),file_name)
+            print("zipped the file to "+ str(zip_file_name))
 
     def export_in_thread(self, ids_to_include=None):
         thread = threading.Thread(target=self.export, args=[ids_to_include])
