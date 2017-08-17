@@ -46,7 +46,7 @@ class BaseMeasurementExport:
 
         self._close_file()
         if to_Zip:
-            zip_file_name = file_name.replace(".txt",".zip")
+            zip_file_name = file_name.replace(".csv",".zip")
             zip_file_name = os.path.join(export_path,zip_file_name)
             print(zip_file_name)
             print(export_path)
@@ -61,10 +61,54 @@ class BaseMeasurementExport:
         thread.start()
 
     def alter_meta(self, meta):
-        map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug, jsonpickle.decode(self.measure_run.measure.config))
-        print("altering metadata")
-        print(map)
-        return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
+        if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
+            map = LabelMap.get_label_value_map('narda_export',
+                                               jsonpickle.decode(self.measure_run.measure.config))
+            #print(map)
+
+            label_values = {
+            'start_f': 'Start frequency',
+            'stop_f': 'Stop frequency',
+            'antenna': 'Antenna type',
+            'rbw_f': 'RBW',
+            'no_val_f': 'Number of values',
+            'period': 'Sampling period',
+            'det_f': 'Detector',
+            }
+            static_data = {
+                'Date': (self.measure_run.start_at.strftime("%Y-%m-%d")),
+                'LevelUnits': "dbuv/m",
+            }
+            # print("altering metadata")
+            # print(map.values(),"VALUES OF MAP")
+            # print(map.keys(),"KEYS OF MAP")
+            # print(type(meta))
+            temp_dict = {}
+            #print(label_values.values(),"SELECTED LABELS")
+            for labels in label_values.keys():
+                for label_value in map.keys():
+                    if label_value == labels:
+                        #print(map[labels])
+                        temp_dict[labels] = map[labels]
+                        #print(temp_dict,"TEMPORARY")
+            for label_value in temp_dict.values():
+                #print(label_value)
+                if label_value['label'] == 'AntennaType':
+                    meta.append( (label_value['label'], str(label_value['value'])))
+                    meta.append(('LevelUnits', "dbuv/m"))
+                    meta.append(('Date', (self.measure_run.start_at.strftime("%Y-%m-%d"))))
+
+
+                else:
+                    meta.append((label_value['label'], str(label_value['value'])))
+            #print(meta,"META FINAL")
+            return meta
+        else:
+            map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug, jsonpickle.decode(self.measure_run.measure.config))
+            print("altering metadata")
+            print(map)
+
+            return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
 
     def get_results(self, ids_to_include):
         results = []
@@ -103,7 +147,7 @@ class BaseMeasurementExport:
         return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
     def download_response_zipped(self):
         print("downloading Zip")
-        file_name = (self.file.name).replace(".txt",".zip")
+        file_name = (self.file.name).replace(".csv",".zip")
         mime_type = MimeTypes().guess_type(file_name)
 
         return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
@@ -111,7 +155,7 @@ class BaseMeasurementExport:
     def get_exports_list(self):
         exports = []
         export_path = self._get_export_path()
-        file_pattern = os.path.join(export_path, '*.txt')
+        file_pattern = os.path.join(export_path, '*.csv')
 
         if not os.path.exists(export_path):
             return exports
@@ -133,7 +177,7 @@ class BaseMeasurementExport:
         return os.path.join(self.EXPORT_FOLDER, str(self.measure_run.id))
 
     def _generate_file_name(self):
-        return "%s.txt" % datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
+        return "%s.csv" % datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
 
     def _open_file(self, path, name, mode='w'):
         os.makedirs(path, exist_ok=True)
@@ -143,11 +187,20 @@ class BaseMeasurementExport:
         self.file.close()
 
     def _get_meta(self):
-        meta = [
-            ('LocationName', workstation.name),
-            ('Latitude', workstation.latitude),
-            ('Longitude', workstation.longitude),
-            ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),
-        ]
+        if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
+            meta = [
+                ('Filetype','BANDSCAN'),
+                ('LocationName', workstation.name),
+                ('Latitude', str(workstation.latitude) + "N"),
+                ('Longitude', str(workstation.longitude)+"E"),
+
+            ]
+        else:
+            meta = [
+                ('LocationName', workstation.name),
+                ('Latitude', str(workstation.latitude) + "N"),
+                ('Longitude', str(workstation.longitude) + "E"),
+                ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),
+            ]
         print("getting meta")
         return self.alter_meta(meta)

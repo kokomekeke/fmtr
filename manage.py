@@ -1,8 +1,8 @@
-from flask_script import Manager
+import flask_script
 import app
 import os
 
-manager = Manager(app.flask_app)
+manager = flask_script.Manager(app.flask_app)
 
 manager.add_command("runserver", app.server)
 manager.add_command("shell", app.shell)
