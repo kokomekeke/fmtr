@@ -4,8 +4,9 @@ import time
 import app
 from app.models import db_session, Schedule
 from app.exceptions import MeasureException
-
-
+import logging
+logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
+logging.basicConfig(filename='qeueu.log', level=logging.DEBUG)
 class QueueHandler:
     queue = None
     measure_name = None
@@ -70,6 +71,8 @@ class QueueHandler:
                 else:
                     # TODO log exception
                     print(e)
+                    logging.error("an error occured %s" %e)
+
                 pass
 
     def emit_queue_change(self):

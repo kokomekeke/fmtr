@@ -1,6 +1,7 @@
 from app.kernel import Kernel
 from flask_sqlalchemy import SQLAlchemy
-
+import logging
+logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
 
 from sqlalchemy.schema import DropTable
 from sqlalchemy.ext.compiler import compiles

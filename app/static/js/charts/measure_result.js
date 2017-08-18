@@ -95,7 +95,7 @@ class BaseMeasureResult{
             // image = image.replace('data:image/jpeg', 'data:application/octet-stream');
             $(this).attr({ download: that.activeResult ? that.activeResult.title : 'download' });
             e.originalEvent.currentTarget.href = image;
-        })
+        }) //TODO this is what needs to be modified
     }
 
     chartToBase64Image(){

@@ -2,7 +2,8 @@ import threading
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import scoped_session
 from sqlalchemy.orm import sessionmaker
-
+import logging
+logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
 
 class DbHandler:
     sessions = {}
