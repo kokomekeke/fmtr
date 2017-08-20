@@ -94,9 +94,10 @@
                             <i class="glyphicon glyphicon-warning-sign"></i> There are no results yet.
                         </div>
                     {% else %}
-                        <form method="post" action="{{ url_for('measurements.measurements.export', equipment_slug=measure.equipment.slug, run_id=measure_run.id) }}">
+                        <form method="post" action="{{ url_for('measurements.measurements.export', equipment_slug=measure.equipment.slug, run_id=measure_run.id,to_zip=False) }}">
                             <div class="panel panel-default">
                                 <div class="panel-heading text-right">
+                                    <input type="checkbox" name="to_zip" value="True">Export Zipped<br>
                                     <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Export all</button>
                                 </div>
                                 <ul class="list-group">

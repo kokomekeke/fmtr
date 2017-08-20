@@ -82,15 +82,18 @@ def results(equipment_slug, run_id, page):
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
-def export(equipment_slug, run_id):
+def export(equipment_slug,run_id,to_zip=request.form.get("to_zip")):
     measure_run = MeasureRun.query.get(run_id)
     measure_result_ids = request.form.getlist('export')
     measure_result_ids = [int(id) for id in measure_result_ids] if len(measure_result_ids) else None
-
+    print(to_zip)
+    to_zip = bool(to_zip)
     export = BaseMeasurementExport(measure_run)
-    export.export(measure_result_ids)
-
-    return export.download_response()
+    export.export_in_thread(measure_result_ids)
+    if to_zip:
+        return export.download_response_zipped()
+    else:
+        return export.download_response()
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>", methods=['GET'])

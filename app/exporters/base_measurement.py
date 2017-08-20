@@ -17,14 +17,18 @@ class BaseMeasurementExport:
     EXPORT_FOLDER = 'exports'
 
     def __init__(self, measure_run):
+
+
         self.measure_run = measure_run
+        print(measure_run)
         self.file = None
     def multi_replacer(self, replaceable_string, replacer_list=("[", "]"," "), replaceable=""):
         for replacement in replacer_list:
            replaceable_string =  replaceable_string.replace(replacement,replaceable)
         return replaceable_string
 
-    def export(self, ids_to_include=None,to_Zip=True):
+    def export(self, ids_to_include=None,to_zip=True):
+
         file_name = self._generate_file_name()
         export_path = self._get_export_path()
         self._open_file(export_path,file_name )
@@ -45,7 +49,7 @@ class BaseMeasurementExport:
 
 
         self._close_file()
-        if to_Zip:
+        if to_zip:
             zip_file_name = file_name.replace(".csv",".zip")
             zip_file_name = os.path.join(export_path,zip_file_name)
             print(zip_file_name)
@@ -55,10 +59,12 @@ class BaseMeasurementExport:
             zip_name.write(os.path.join(export_path,file_name),file_name)
             print("zipped the file to "+ str(zip_file_name))
 
-    def export_in_thread(self, ids_to_include=None):
-        thread = threading.Thread(target=self.export, args=[ids_to_include])
+    def export_in_thread(self, ids_to_include=None,to_zip=True):
+        print("now exporting in thread")
+        thread = threading.Thread(target=self.export, args=[ids_to_include,to_zip])
         thread.daemon = True
-        thread.start()
+        thread.run()
+        print("sterted Thread")
 
     def alter_meta(self, meta):
         if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
@@ -102,11 +108,11 @@ class BaseMeasurementExport:
                 else:
                     meta.append((label_value['label'], str(label_value['value'])))
             #print(meta,"META FINAL")
+            print("altering meta")
             return meta
         else:
             map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug, jsonpickle.decode(self.measure_run.measure.config))
             print("altering metadata")
-            print(map)
 
             return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
 
@@ -115,7 +121,9 @@ class BaseMeasurementExport:
         measure_config = jsonpickle.decode(self.measure_run.measure.config)
         # print(measure_config)
         for measure_result in self.measure_run.results:
-
+            print(measure_result.results)
+            print(measure_result.id)
+            print(ids_to_include)
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
                 # print(result)

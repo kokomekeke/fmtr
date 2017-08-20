@@ -159,12 +159,15 @@ class Measure:
         self.measure = None
         self.set_working(False)
 
-    def export(self):
+    def export(self,to_zip=True):
         if 'auto_export' not in self.config:
             self.config['auto_export'] = False
+            print("now in export base.py")
         if self.config['auto_export']:
+
             export = BaseMeasurementExport(self.measure_run)
-            export.export()
+            export.export_in_thread(None,to_zip)
+
 
     def run(self):
         pass
