@@ -121,9 +121,7 @@ class BaseMeasurementExport:
         measure_config = jsonpickle.decode(self.measure_run.measure.config)
         # print(measure_config)
         for measure_result in self.measure_run.results:
-            print(measure_result.results)
-            print(measure_result.id)
-            print(ids_to_include)
+
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
                 # print(result)

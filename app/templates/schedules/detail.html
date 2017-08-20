@@ -38,6 +38,7 @@
                         <li class="list-group-item clearfix">
                             {{ export['stat']['st_ctime']|datetime }}
                             <span class="label label-default">{{ (export['stat']['st_size'] / 1000000)|round(precision=2) }} MB</span>
+                            <a href="{{ url_for('measurements.measurements.download_export_zipped', equipment_slug=measure.equipment.slug, run_id=measure_run.id, file_name=export['name']) }}" class="btn btn-xs btn-primary pull-right">Letöltés Zipként</a>
                             <a href="{{ url_for('schedule.download_export', run_id=measure_run.id, file_name=export['name']) }}" class="btn btn-xs btn-primary pull-right">Letöltés</a>
                         </li>
                     {% else %}
@@ -98,7 +99,7 @@
                             <div class="panel panel-default">
                                 <div class="panel-heading text-right">
                                     <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Export all</button>
-
+                                    <input type="checkbox" name="to_zip" value="True">Export Zipped<br>
 
 
                                 </div>

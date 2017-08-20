@@ -8,7 +8,7 @@ from app.label_map import LabelMap
 from app.models import db_session, Measure, Equipment, MeasureRun, MeasureResult, Schedule
 from app.pagination import Pagination
 from app.scheduler import Scheduler
-
+import zipfile
 PER_PAGE = 10
 
 blueprint = Blueprint(
@@ -82,11 +82,11 @@ def results(equipment_slug, run_id, page):
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
-def export(equipment_slug,run_id,to_zip=request.form.get("to_zip")):
+def export(equipment_slug,run_id,to_zip=False): #
     measure_run = MeasureRun.query.get(run_id)
     measure_result_ids = request.form.getlist('export')
     measure_result_ids = [int(id) for id in measure_result_ids] if len(measure_result_ids) else None
-    print(to_zip)
+    to_zip=request.form.get("to_zip")
     to_zip = bool(to_zip)
     export = BaseMeasurementExport(measure_run)
     export.export_in_thread(measure_result_ids)
@@ -98,10 +98,19 @@ def export(equipment_slug,run_id,to_zip=request.form.get("to_zip")):
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>", methods=['GET'])
 def download_export(equipment_slug, run_id, file_name):
+    print("normal")
     file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
-
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
-
+@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download_zipped/<string:file_name>", methods=['GET'])
+def download_export_zipped(equipment_slug, run_id, file_name):
+    print("downloading zipped")
+    file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
+    zip_file_name = file_path.replace(".csv",".zip")
+    print(zip_file_name)
+    print(file_path)
+    #zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
+    #zip_name.write(file_path, file_name)
+    return send_file(os.path.realpath(zip_file_name), mimetype='text/plain', as_attachment=True)
 
 @blueprint.route("/measurements/<int:measurement_id>/schedule", methods=['POST'])
 def schedule_measurement(measurement_id):
