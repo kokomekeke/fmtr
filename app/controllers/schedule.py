@@ -140,7 +140,7 @@ def export(id,isZip = False):
     measure = MeasureRun.query.get(id)
     measure_result_ids = request.form.getlist('export')
     measure_result_ids = [int(id) for id in measure_result_ids] if len(measure_result_ids) else None
-
+    isZip = bool(request.form.get("to_zip"))
     export = BaseMeasurementExport(measure)
     export.export(measure_result_ids)
     if isZip:

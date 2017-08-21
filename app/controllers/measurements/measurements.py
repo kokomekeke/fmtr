@@ -88,6 +88,7 @@ def export(equipment_slug,run_id,to_zip=False): #
     measure_result_ids = [int(id) for id in measure_result_ids] if len(measure_result_ids) else None
     to_zip=request.form.get("to_zip")
     to_zip = bool(to_zip)
+    print(to_zip)
     export = BaseMeasurementExport(measure_run)
     export.export_in_thread(measure_result_ids)
     if to_zip:
