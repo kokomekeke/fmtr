@@ -17,11 +17,7 @@
 <td>{{ measure_config.det_f.value }}</td></tr>
 
 <tr><th>{{ measure_config.no_val_f.label }}</th>
-{% if measure_config.avg_mode_f.value == 'OFF' %}
-    <td>{{ measure_config.no_val_f.value }}</td></tr>
-{% else %}
-    <td>Auto</td></tr>
-{% endif %}
+<td>{{ measure_config.no_val_f.value }}</td></tr>
 
 <tr><th>{{ measure_config.interval.label }}</th>
 <td>{{ measure_config.interval.value }} sec</td></tr>

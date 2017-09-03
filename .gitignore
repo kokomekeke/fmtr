@@ -1,9 +1,0 @@
-/.env
-/.idea
-/app/static/node_modules
-**/__pycache__
-/venv
-/db/**
-*.pyc
-process.id
-/exports/

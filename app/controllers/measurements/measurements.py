@@ -10,6 +10,7 @@ from app.pagination import Pagination
 from app.scheduler import Scheduler
 import zipfile
 PER_PAGE = 10
+import datetime
 
 blueprint = Blueprint(
     'measurements.measurements',
@@ -129,6 +130,22 @@ def schedule_measurement(measurement_id):
 
     if not scheduler.validate():
         return jsonify({"errors": scheduler.errors})
+
+    scheduler.schedule()
+
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
+
+@blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
+def schedule_measurement_now(measurement_id):
+    measure = Measure.query.get(measurement_id)
+    measure_config = jsonpickle.decode(measure.config)
+
+    scheduler = Scheduler()
+    scheduler.set_measure(measure)
+    scheduler.set_measure_time(measure.run_time)
+    data = {'type': 'date', 'run_date': datetime.datetime.now(), 'start_date': None, 'end_date': None, 'period_value': 1, 'period_unit': 'days'}
+    scheduler.set_schedule_data(data)
+
 
     scheduler.schedule()
 

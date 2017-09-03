@@ -1,5 +1,6 @@
 {% extends "layout.html" %}
 
+
 {% block title %}Measurements - {{ equipment.name }}{% endblock %}
 
 {% block body %}
@@ -81,6 +82,7 @@
                                         </tbody>
                                     </table>
                                     <button type="button" class="btn btn-primary btn-xs pull-right" data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">Add new schedule</button>
+                                    <button type="button" class="btn btn-primary btn-xs pull-right" data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}">Start now</button>
                                 </div>
 
                                 <div class="tab-pane results" id="results-{{ measure.id }}">
