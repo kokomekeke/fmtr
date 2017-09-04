@@ -6,7 +6,7 @@ labels = {
     'narda': {
         'start_f': 'FreqStart',
         'stop_f': 'FreqStop',
-        'rbw_f': 'RBW',
+        'rbw_f': 'FilterBandwith',
         'vbw_f': 'VBW',
         'vbw_mode_f': 'VBW mode',
         'det_f': 'Detector',

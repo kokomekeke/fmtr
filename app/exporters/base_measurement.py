@@ -9,6 +9,7 @@ import app
 from app.label_map import LabelMap
 from app.measurements import base as measurements_base
 import zipfile
+
 kernel = app.kernel()
 workstation = kernel.workstation
 
@@ -18,50 +19,49 @@ class BaseMeasurementExport:
 
     def __init__(self, measure_run):
 
-
         self.measure_run = measure_run
         print(measure_run)
         self.file = None
-    def multi_replacer(self, replaceable_string, replacer_list=("[", "]"," "), replaceable=""):
+
+    def multi_replacer(self, replaceable_string, replacer_list=("[", "]", " "), replaceable=""):
         for replacement in replacer_list:
-           replaceable_string =  replaceable_string.replace(replacement,replaceable)
+            replaceable_string = replaceable_string.replace(replacement, replaceable)
         return replaceable_string
 
-    def export(self, ids_to_include=None,to_zip=True):
+    def export(self, ids_to_include=None, to_zip=True):
 
         file_name = self._generate_file_name()
         export_path = self._get_export_path()
-        self._open_file(export_path,file_name )
+        self._open_file(export_path, file_name)
 
         meta = self._get_meta()
 
         results = self.get_results(ids_to_include)
 
         for value in meta:
-            self.file.write("%s: %s\n" % (value[0],value[1]))
-            #print(value)
+            self.file.write("%s: %s\n" % (value[0], value[1]))
+            # print(value)
         self.file.write("\n")
 
         for result in results:
-
             result[1] = result[1].split(",")
-            self.file.write("%s:%s\n" % (result[0],self.multi_replacer(str([int(float(separate_value))for separate_value in result[1]]))))
-
+            self.file.write("%s:%s\n" % (
+            result[0], self.multi_replacer(str([int(float(separate_value)) for separate_value in result[1]]))))
 
         self._close_file()
         if to_zip:
-            zip_file_name = file_name.replace(".csv",".zip")
-            zip_file_name = os.path.join(export_path,zip_file_name)
+            zip_file_name = file_name.replace(".csv", ".zip")
+            zip_file_name = os.path.join(export_path, zip_file_name)
             print(zip_file_name)
             print(export_path)
-            zip_name = zipfile.ZipFile(zip_file_name,"w",zipfile.ZIP_DEFLATED)
+            zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
 
-            zip_name.write(os.path.join(export_path,file_name),file_name)
-            print("zipped the file to "+ str(zip_file_name))
+            zip_name.write(os.path.join(export_path, file_name), file_name)
+            print("zipped the file to " + str(zip_file_name))
 
-    def export_in_thread(self, ids_to_include=None,to_zip=True):
+    def export_in_thread(self, ids_to_include=None, to_zip=True):
         print("now exporting in thread")
-        thread = threading.Thread(target=self.export, args=[ids_to_include,to_zip])
+        thread = threading.Thread(target=self.export, args=[ids_to_include, to_zip])
         thread.daemon = True
         thread.run()
         print("sterted Thread")
@@ -70,48 +70,58 @@ class BaseMeasurementExport:
         if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
             map = LabelMap.get_label_value_map('narda_export',
                                                jsonpickle.decode(self.measure_run.measure.config))
-            #print(map)
+            # print(map)
 
             label_values = {
-            'start_f': 'Start frequency',
-            'stop_f': 'Stop frequency',
-            'antenna': 'Antenna type',
-            'rbw_f': 'RBW',
-            'no_val_f': 'Number of values',
-            'period': 'Sampling period',
-            'det_f': 'Detector',
+                'start_f': 'Start frequency',
+                'stop_f': 'Stop frequency',
+                'rbw_f': 'FilterBandwith',
+                'antenna': 'Antenna type',
+                'no_val_f': 'Number of values',
+                'period': 'Sampling period',
+                'det_f': 'Detector',
             }
             static_data = {
                 'Date': (self.measure_run.start_at.strftime("%Y-%m-%d")),
-                'LevelUnits': "dbuv/m",
+                'LevelUnits': "dbuV/m",
             }
             # print("altering metadata")
             # print(map.values(),"VALUES OF MAP")
             # print(map.keys(),"KEYS OF MAP")
             # print(type(meta))
             temp_dict = {}
-            #print(label_values.values(),"SELECTED LABELS")
+            # print(label_values.values(),"SELECTED LABELS")
             for labels in label_values.keys():
                 for label_value in map.keys():
                     if label_value == labels:
-                        #print(map[labels])
+                        # print(map[labels])
                         temp_dict[labels] = map[labels]
-                        #print(temp_dict,"TEMPORARY")
+                        # print(temp_dict,"TEMPORARY")
             for label_value in temp_dict.values():
-                #print(label_value)
-                if label_value['label'] == 'AntennaType':
-                    meta.append( (label_value['label'], str(label_value['value'])))
-                    meta.append(('LevelUnits', "dbuv/m"))
-                    meta.append(('Date', (self.measure_run.start_at.strftime("%Y-%m-%d"))))
+                # print(label_value)
+                if label_value['label'] == 'FreqStart' or label_value['label'] == 'FreqStop':
+                    meta.append((label_value['label'], str(int(label_value['value'] / 1000))))
+                    #conversion of frequenciesto Mhz
+                elif label_value['label'] == "RBW":
+                      rbw_level = str(int(label_value['value'])/1000)
+                        #needed to be able to pass static data in the rigth order
+                elif label_value['label'] == 'AntennaType':
 
+                    meta.append((label_value['label'], str(label_value['value'])))
+                    meta.append(("FilterBandwith", rbw_level))
+                    meta.append(('LevelUnits', "dbuV/m"))
+                    meta.append(('Date', (self.measure_run.start_at.strftime("%Y-%m-%d"))))
+                elif label_value['label'] == 'Sampling period':
+                    meta.append(("ScanTime", str(label_value['value'])))
 
                 else:
                     meta.append((label_value['label'], str(label_value['value'])))
-            #print(meta,"META FINAL")
+            print(meta, "META FINAL")
             print("altering meta")
             return meta
         else:
-            map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug, jsonpickle.decode(self.measure_run.measure.config))
+            map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug,
+                                               jsonpickle.decode(self.measure_run.measure.config))
             print("altering metadata")
 
             return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
@@ -128,7 +138,8 @@ class BaseMeasurementExport:
 
                 if type(result['result']) is str:
                     result['result'] = [result['result']]
-                raw_values = [str(self.calculate_result(raw_result, measure_config['k_factor'])) for raw_result in result['result']]
+                raw_values = [str(self.calculate_result(raw_result, measure_config['k_factor'])) for raw_result in
+                              result['result']]
 
                 results.append([
                     datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
@@ -151,9 +162,10 @@ class BaseMeasurementExport:
         mime_type = MimeTypes().guess_type(file_name)
 
         return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
+
     def download_response_zipped(self):
         print("downloading Zip")
-        file_name = (self.file.name).replace(".csv",".zip")
+        file_name = (self.file.name).replace(".csv", ".zip")
         mime_type = MimeTypes().guess_type(file_name)
 
         return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
@@ -192,20 +204,30 @@ class BaseMeasurementExport:
     def _close_file(self):
         self.file.close()
 
+    def floating_converter(self, floating_number):
+        coordinates = []
+        coordinates.append(int(floating_number))
+        for i in range(2):
+            floating_number = floating_number - int(floating_number)
+            floating_number *= 100
+            coordinates.append(int(floating_number))
+        return coordinates
+
     def _get_meta(self):
         if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
             meta = [
-                ('Filetype','BANDSCAN'),
+                ('Filetype', 'BANDSCAN'),
                 ('LocationName', workstation.name),
-                ('Latitude', str(workstation.latitude) + "N"),
-                ('Longitude', str(workstation.longitude)+"E"),
+                ('Latitude', self.multi_replacer(str(self.floating_converter(workstation.latitude))).replace(",",".") + "N"),
+                ('Longitude', self.multi_replacer(str(self.floating_converter(workstation.longitude))).replace(",",".") + "E"),
 
             ]
         else:
+
             meta = [
                 ('LocationName', workstation.name),
-                ('Latitude', str(workstation.latitude) + "N"),
-                ('Longitude', str(workstation.longitude) + "E"),
+                ('Latitude', self.multi_replacer(str(self.floating_converter(workstation.latitude))) + "N"),
+                ('Longitude', self.multi_replacer(str(self.floating_converter(workstation.longitude))) + "E"),
                 ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),
             ]
         print("getting meta")
