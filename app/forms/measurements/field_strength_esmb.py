@@ -36,7 +36,8 @@ class FieldStrengthESMBForm(BaseMeasureForm):
 
     period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
 
-    antenna = QuerySelectField(label=labels.get_label('antenna'), validators=[DataRequired('Antenna type is required.')],
+    antenna = QuerySelectField(label=labels.get_label('antenna'),
+                               validators=[DataRequired('Antenna type is required.')],
                                query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
     frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=10000)

@@ -103,7 +103,7 @@ class BaseMeasurementExport:
                     meta.append((label_value['label'], str(int(label_value['value'] / 1000))))
                     #conversion of frequenciesto Mhz
                 elif label_value['label'] == "RBW":
-                      rbw_level = str(int(label_value['value'])/1000)
+                      rbw_level = str(label_value['value'])
                         #needed to be able to pass static data in the rigth order
                 elif label_value['label'] == 'AntennaType':
 
