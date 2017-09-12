@@ -15,7 +15,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
     NO_VAL = 801
     esmb_measure = None
 
-    equipment_param_keys = ['frequency_f', 'avg_time_f','ch', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
+    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
     def config_equipment(self, config):
         self.config = config

@@ -40,7 +40,6 @@ labels = {
         'interval': 'Measurement length',
         'period': 'Sampling period',
         'antenna': 'AntennaType',
-'ch' : 'Channel Select',
         'frequency_f': 'Frequency',
         'dem_f': 'Demodulation mode',
         'bw_f': 'KF bandwidth',
@@ -55,7 +54,6 @@ labels = {
         'antenna': 'AntennaType',
         'frequency_f': 'Frequency',
         'avg_time_f': 'AVG time',
-        'ch' : 'Channel Select',
         'avg_mode_f': 'AVG mode',
         'dem_f': 'Demodulation mode',
         'bw_f': 'KF bandwidth',
@@ -91,7 +89,6 @@ labels = {
     'frequency_ek_fft': {
         'antenna': 'AntennaType',
         'frequency_f': 'Frequency',
-        'ch':'Channel Select',
         'avg_time_f': 'AVG time',
         'avg_mode_f': 'AVG mode',
         'dem_f': 'Demodulation mode',
