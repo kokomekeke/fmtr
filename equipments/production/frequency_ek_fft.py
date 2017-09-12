@@ -49,7 +49,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
 
-        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\n' + window)
+        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 1\n' + window)
         self.write_instance('STRFHZ ' + str(self.start_freq))
         self.write_instance('STPFHZ ' + str(self.stop_freq))
 
@@ -89,7 +89,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             first_run = False
 
             _start = datetime.datetime.now()
-            trac = self.query_instance('REQDT')
+            trac = self.query_instance('REQDT 2 2 2')
             trac = trac.split(' ')
             # print('trac', trac)
 
