@@ -6,6 +6,7 @@ from json import JSONEncoder as JSONEncoder2
 from datetime import datetime
 from decimal import Decimal
 import logging
+from werkzeug.debug import DebuggedApplication
 logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
 class KernelRegistry:
     commands = {}
