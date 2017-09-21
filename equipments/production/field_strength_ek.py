@@ -3,6 +3,7 @@ import time
 from pyvisa import constants
 
 
+
 @kernel.service_decorator('field_strength_ek_eq')
 class EquipmentFieldStrengthEK(Equipment):
     def config(self, parameters):
@@ -39,7 +40,10 @@ class EquipmentFieldStrengthEK(Equipment):
             self.instance.parity = constants.Parity.even
 
         self.write_instance('A00F'+str(frequency))
-        print('eq freq', self.query_instance(('A00F?')))
+        # try:
+        #     print('eq freq', self.query_instance(('A00F?')))
+        # except IOError:
+        #     print("error in querying instance")
         self.write_instance('A00W' + str(bw/1000))
         self.write_instance('A00R0')
         self.write_instance('A00DWC' + str(meas_time))

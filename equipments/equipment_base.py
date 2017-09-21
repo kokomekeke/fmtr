@@ -9,7 +9,7 @@ kernel = app.kernel()
 
 
 class Equipment:
-    #resource_manager = visa.ResourceManager('@ni') if kernel.environment == 'production' else None #original
+   # resource_manager = visa.ResourceManager('@ni') if kernel.environment == 'production' else None #original
 
     #resource_manager = eth_gpib3.ResourceManager('@ni','10.0.2.4','1234') if kernel.environment == 'production' else None #own visa gpib
     resource_manager = eth_gpib.ResourceManager('@ni') if kernel.environment == 'production' else None #own visa gpib
@@ -37,6 +37,20 @@ class Equipment:
                 )) + "\n")
             log.close()
         self.instance.write(command)
+    def read_instance(self):
+        result = self.instance.read()
+        if self.logging_enabled:
+            with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
+                log.write(str(dict(
+                    equipment=self.__class__.__name__,
+                    date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+
+                    environment=app.kernel().environment,
+                    result=str(result)
+                )) + "\n")
+            log.close()
+        return result
+
 
     def query_instance(self, command):
         result = self.instance.query(command)

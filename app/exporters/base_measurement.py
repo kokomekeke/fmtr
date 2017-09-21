@@ -134,7 +134,7 @@ class BaseMeasurementExport:
 
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
-                # print(result)
+                #print(result)
 
                 if type(result['result']) is str:
                     result['result'] = [result['result']]

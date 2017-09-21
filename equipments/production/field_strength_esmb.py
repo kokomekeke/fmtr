@@ -46,10 +46,10 @@ class EquipmentFieldStrengthESMB(Equipment):
 
             measurement = self.query_instance('SENS:DATA?')
 
-            if float(measurement) >= 85:
-                self.write_instance('INP:ATT:AUTO OFF')
-            else:
-                self.write_instance('INP:ATT:AUTO ON')
+            #if float(measurement) >= 85:
+            #   self.write_instance('INP:ATT:AUTO OFF')
+            #else:
+            self.write_instance('INP:ATT:AUTO ON')
 
             att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
             if att_stat == 1:

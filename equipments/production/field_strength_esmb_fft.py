@@ -49,6 +49,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
+        print(self.query_instance('REQDT 2 1 1'))
 
         self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 0\n' + window)
         self.write_instance('STRFHZ ' + str(self.start_freq))
@@ -56,6 +57,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # SRQ settings is required to get the status information from the instrument
         self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
+
+        #print(self.read_instance(),"throwin away data")
 
         # self.write_instance('START')  # it will start the averaging method
 
