@@ -1,4 +1,8 @@
 import eventlet
+import werkzeug
+import logging
+from werkzeug.serving import run_with_reloader
+from werkzeug.debug import DebuggedApplication
 from flask_script import Command, Shell as FlaskShell, Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
@@ -7,7 +11,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
 from pytz import utc
-
+import time
 
 class Kernel(Command):
     app = None
@@ -61,20 +65,7 @@ class Kernel(Command):
 class Server(Kernel, Command):
     socketio = None
 
-    def run(self, environment, workstation):
-        self.kernel_registry.set_current_kernel(self)
-        super().run(environment)
-        self.init_workstation(workstation)
-        eventlet.monkey_patch()
-        self.socketio = SocketIO()
-        self.socketio.init_app(self.app)
-        self.register_blueprints()
-        self.register_middlewares()
-        self.run_scheduler()
-        self.init_queues()
-        self.socketio.run(self.app)
-        from app.extensions import login_manager
-        login_manager.init_app(self.app)
+
 
     def init_queues(self):
         from app.queuehandler import QueueHandler
@@ -100,6 +91,30 @@ class Server(Kernel, Command):
                                         timezone=utc)
         scheduler.start()
         self.register_service('scheduler', scheduler)
+
+
+
+
+    def run(self, environment, workstation):
+        self.kernel_registry.set_current_kernel(self)
+        super().run(environment)
+        self.init_workstation(workstation)
+        eventlet.monkey_patch()
+        self.socketio = SocketIO()
+        self.socketio.init_app(self.app)
+        self.register_blueprints()
+        self.register_middlewares()
+        self.run_scheduler()
+        print("got this far")
+        werkzeug_logger = logging.getLogger('werkzeug')
+        werkzeug_logger.setLevel(logging.INFO)
+        self.init_queues()
+        print("got this far so good")
+        self.socketio.run(self.app)
+        from app.extensions import login_manager
+        login_manager.init_app(self.app)
+
+
 
     def register_blueprints(self):
         from app.controllers.home import blueprint as home_blueprint
