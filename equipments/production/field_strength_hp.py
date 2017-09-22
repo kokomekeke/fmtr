@@ -55,6 +55,8 @@ class EquipmentFieldStrengthHP(Equipment):
         else:
             self.write_instance('CLRW TRA')
 
+        buff = self.query_instance('TRA?')
+
         self.write_instance('MEASOFF')
         self.write_instance('CONTS')
         self.write_instance('MKPK HI')
