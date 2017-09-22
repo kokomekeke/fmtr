@@ -55,6 +55,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         # SRQ settings is required to get the status information from the instrument
         self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
+        buff=self.query_instance('REQDT 2 2 2')
 
         # self.write_instance('START')  # it will start the averaging method
 
