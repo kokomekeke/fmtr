@@ -23,6 +23,7 @@ class RegisterForm(Form):
     )
 
     def validate(self):
+        print("validating register form")
         check_validate = super(RegisterForm, self).validate()
 
         if not check_validate:

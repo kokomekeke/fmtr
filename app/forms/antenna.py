@@ -6,10 +6,12 @@ from app.models import Equipment
 
 
 def equipments():
+    print("returning equipment lis for antenna")
     return Equipment.query.all()
 
 
 class AntennaForm(FlaskForm):
+    print("antenna form")
     name = StringField('Name', validators=[DataRequired('Name field is required')])
     k_factor = IntegerField('K factor', validators=[InputRequired('K factor field is required')])
     equipments = QuerySelectMultipleField('Equipments', validators=[],

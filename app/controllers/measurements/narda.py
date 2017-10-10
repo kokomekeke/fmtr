@@ -17,6 +17,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/narda/create")
 def create_get():
+    print("create get narda")
     measure = app.kernel().service('narda')  # type: MeasureNarda
     sched_form = SchedulerForm()
 
@@ -34,6 +35,7 @@ def create_get():
 
 @blueprint.route("/measurements/narda/validate", methods=['POST'])
 def validate():
+    print("validate narda")
     form = NardaForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
@@ -43,6 +45,7 @@ def validate():
 
 @blueprint.route("/measurements/narda", methods=['POST'])
 def store():
+    print("store narda")
     form = NardaForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
@@ -70,6 +73,7 @@ def store():
 
 @blueprint.route("/measurements/narda/schedule", methods=['POST'])
 def schedule():
+    print("schedule narda")
     measure_service = app.kernel().service('narda')  # type: MeasureNarda
     sched_form = SchedulerForm()
     if not sched_form.validate():

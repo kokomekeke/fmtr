@@ -16,15 +16,18 @@ labels = TypeLabelMap('narda')
 @kernel.service_decorator('narda_form_factory')
 class NardaFormFactory():
     def create_form(self, data=None):
+        print("creating narda form")
         return NardaForm(data=data)
 
 
 def antennas():
+    print("returning antennas for narda")
     # return measure.equipment_db.antennas.all()
     return measure.equipment_db.antennas
 
 
 class NardaForm(BaseMeasureForm):
+    print("narda form")
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start frequency is required.'),
         NumberRange(min=10000, max=30000000, message='Start frequency must be between 10kHz and 30MHz.')

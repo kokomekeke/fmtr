@@ -16,15 +16,18 @@ labels = TypeLabelMap('occupancy_hp')
 @kernel.service_decorator('occupancy_hp_form_factory')
 class OccupancyHPFormFactory():
     def create_form(self, data=None):
+        print("creating occupancy hp form")
         return OccupancyHPForm(data=data)
 
 
 def antennas():
+    print("getting antennas for occupancy hp")
     # return measure.equipment_db.antennas.all()
     return measure.equipment_db.antennas
 
 
 class OccupancyHPForm(BaseMeasureForm):
+    print("occupancy hp form")
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start is required.'),
         NumberRange(min=10000, max=30000000, message='Start frequency must be between 10kHz and 30MHz.')

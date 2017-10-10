@@ -8,10 +8,12 @@ workstation = kernel.workstation
 
 
 class MeasureFactory:
+    print("measure factory")
     CONFIG_KEY_BLACK_LIST = ['name']
 
     @staticmethod
     def create(name, config, equipment_id, run_time):
+        print("creating measures with measure factory")
         config = {key: config[key] for key in config if key not in MeasureFactory.CONFIG_KEY_BLACK_LIST}
 
         # print('create meas', name)
@@ -28,6 +30,7 @@ class MeasureFactory:
 
     @staticmethod
     def create_and_save(name, config, equipment_id, run_time):
+        print("creating and saving in measure factory")
         measurement = MeasureFactory.create(name, config, equipment_id, run_time)
 
         db_session.add(measurement)

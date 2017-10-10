@@ -9,11 +9,12 @@ from app import render_without_request
 @kernel.service_decorator('occupancy_hp')
 class MeasureOccupancyHP(Measure):
     name = 'occupancy_hp'
-
+    print("occupancy hp measure")
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'no_val_f', 'interval', 'period',
                             'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
 
     def config_equipment(self, config):
+        print("configing eq in occupancy hp")
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
@@ -28,6 +29,7 @@ class MeasureOccupancyHP(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
+        print("optimizng data for charts in occupancy hp")
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = row
@@ -58,6 +60,7 @@ class MeasureOccupancyHP(Measure):
         return chart_data
 
     def run(self):
+        print("occupancy hp measure run")
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         edges = {'max': result_max, 'min': result_max - 140}
 

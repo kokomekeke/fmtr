@@ -16,6 +16,7 @@ from app.queuehandler import QueueHandler
 
 
 class Scheduler:
+    print("scheduler class")
     measure = None
     measure_data = None
     measure_time = 0
@@ -25,24 +26,30 @@ class Scheduler:
     run_type = Schedule.RUN_TYPE_SCHEDULED
 
     def __init__(self) -> None:
+        print("initing the scheduler")
         super().__init__()
         self.scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
         self.errors = {}
 
     def set_immediate_run_type(self):
+        print("setting immadete run type")
         self.run_type = Schedule.RUN_TYPE_IMMEDIATE
 
     def set_measure(self, measure):
+        print("setting measure")
         self.measure_data = jsonpickle.decode(measure.config)
         self.measure = measure
 
     def set_measure_time(self, measure_time):
+        print("setting measure time")
         self.measure_time = measure_time
 
     def set_schedule_data(self, schedule_data):
+        print("setting shcedule data")
         self.schedule_data = schedule_data
 
     def schedule(self):
+        print("doing th scheduling witha  function")
         schedule_db = Schedule()
 
         if self.schedule_data['type'] == 'interval':
@@ -76,6 +83,7 @@ class Scheduler:
             self.queue_job(schedule_db.id, self.measure.equipment.slug, self.measure.name, self.measure_data, self.run_type)
 
     def get_trigger(self, start_date, end_date=None):
+        print("getting triggers in scheduler calss")
         trigger = None
         if self.schedule_data['type'] == 'interval':
             args = {'start_date': start_date,
@@ -90,6 +98,7 @@ class Scheduler:
         return trigger
 
     def validate_schedule_period_in_measure_time(self):
+        print("validating schedule periond,in measure time")
         if self.schedule_data['type'] == 'interval':
             delta = {
                 self.schedule_data['period_unit']: float(self.schedule_data['period_value'])
@@ -100,6 +109,7 @@ class Scheduler:
                     str(self.measure_time) + ' seconds.']
 
     def validate_exact_date_overlap(self):
+        print("validatin if the exact dates overlap")
         # validating exact date schedule
         current_job_start = pytz.utc.localize(self.schedule_data['run_date'])
         current_job_end = current_job_start + timedelta(seconds=self.measure_time)
@@ -148,6 +158,7 @@ class Scheduler:
             del self.errors['sched_date_run_date']
 
     def _get_periodical_run_times(self, start_date, end_date, trigger):
+        print("getting periodical run times")
         run_times = []
         next_run_time = start_date
         while next_run_time and next_run_time <= end_date:
@@ -157,6 +168,7 @@ class Scheduler:
         return run_times
 
     def validate_periodical_overlap(self):
+        print("validating periodcal overlaps")
         # validating periodical schedule
         _start_date = self.schedule_data['start_date'].replace(tzinfo=pytz.UTC)
         _end_date = self.schedule_data['end_date'].replace(tzinfo=pytz.UTC)
@@ -216,5 +228,6 @@ class Scheduler:
 
     @staticmethod
     def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type):
+        print("queuing the job in scheduler class")
         queue_handler = app.kernel().service('queue_handler_'+eq_name)  # type: QueueHandler
         queue_handler.add_job(schedule_id=schedule_id, measure_name=measure_name, measure_data=measure_data, run_type=run_type)

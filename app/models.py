@@ -30,7 +30,9 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 
 
 class ModelJsonable():
+    print("modeljasonable")
     def to_json(self):
+        print("modeljsonable in to_json")
         result = {}
         for key in self.__mapper__.c.keys():
             result[key] = getattr(self, key)

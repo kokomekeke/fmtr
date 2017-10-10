@@ -6,20 +6,24 @@ import logging
 logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
 
 class DbHandler:
+    print("dbhandler class")
     sessions = {}
     dbs = {}
     app = None
 
     def __init__(self, app):
+        print("initing dbhandler")
         self.app = app
 
     def __getattr__(self, item):
+        print("getting attr in dbhandler")
         thread_id = threading.get_ident()
         if thread_id not in self.dbs:
             self.dbs[thread_id] = SQLAlchemy(self.app)
             self.sessions[thread_id] = self.make_new_session()
 
         def handle(*args, **kwargs):
+            print("handle in dbhandle")
             func = getattr(self.sessions[thread_id], item)
             ret = func(*args, **kwargs)
             return ret
@@ -30,6 +34,7 @@ class DbHandler:
             return getattr(self.sessions[thread_id], item)
 
     def make_new_session(self):
+        print("make new session for db in dbhandler")
         thread_id = threading.get_ident()
         session_factory = sessionmaker(
             # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
@@ -40,6 +45,7 @@ class DbHandler:
         return sess
 
     def act_sess(self):
+        print("acting session in dbhandler")
         thread_id = threading.get_ident()
         if thread_id not in self.dbs:
             self.dbs[thread_id] = SQLAlchemy(self.app)
@@ -48,11 +54,14 @@ class DbHandler:
         return self.sessions[thread_id]
 
     def query_property(self):
+        print("quering property with the qeuery class")
         return Query()
 
 
 class Query:
+    print("query class")
     def __get__(self, instance, owner):
+        print("__get__ in query class")
         from app.models import db_session
         query = db_session.act_sess().query_property()
         owner.query = query

@@ -14,6 +14,7 @@ from pytz import utc
 import time
 
 class Kernel(Command):
+    print("kernel class derived from the command class")
     app = None
     kernel_registry = None
     services = {}
@@ -27,22 +28,26 @@ class Kernel(Command):
     )
 
     def __init__(self, app, kernel_registry):
+        print("initing the kernel")
         self.app = app
         self.kernel_registry = kernel_registry
 
         super().__init__()
 
     def init_workstation(self, workstation):
+        print("initing workstation")
         from app.models import Workstation
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
 
     def run(self, environment):
+        print("running workstation")
         self.environment = environment
         self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
         db = SQLAlchemy(self.app)
         self.register_service('db', db)
 
     def register_service(self, name, service):
+        print("registering service with name: ",name)
         if isinstance(service, object):
             self.service_instances[name] = service
             self.services[name] = service.__class__
@@ -50,12 +55,14 @@ class Kernel(Command):
             self.services[name] = service
 
     def service(self, name):
+        print("service function with ",name)
         if name not in self.service_instances:
             self.service_instances[name] = self.services[name]()
 
         return self.service_instances[name]
 
     def service_decorator(self, name, **options):
+        print("service decorator")
         def decorator(f):
             self.register_service(name, f())
             return f
@@ -63,11 +70,13 @@ class Kernel(Command):
 
 
 class Server(Kernel, Command):
+    print("server class derived from kernel and command classes")
     socketio = None
 
 
 
     def init_queues(self):
+        print("initinq the queus")
         from app.queuehandler import QueueHandler
         for measurement in self.app.config['MEASUREMENTS']:
             queue_handler = QueueHandler(measurement)
@@ -75,6 +84,7 @@ class Server(Kernel, Command):
             self.register_service('queue_handler_'+measurement, queue_handler)
 
     def run_scheduler(self):
+        print("running scheduler")
         db = self.service('db')  # type: SQLAlchemy
         jobstores = {
             'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
@@ -96,6 +106,7 @@ class Server(Kernel, Command):
 
 
     def run(self, environment, workstation):
+        print("running the server kernel")
         self.kernel_registry.set_current_kernel(self)
         super().run(environment)
         self.init_workstation(workstation)
@@ -117,6 +128,7 @@ class Server(Kernel, Command):
 
 
     def register_blueprints(self):
+        print("registreing all the blueprints")
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.measurements.narda import blueprint as narda_blueprint
         from app.controllers.measurements.occupancy_hp import blueprint as occupancy_hp_blueprint
@@ -142,16 +154,19 @@ class Server(Kernel, Command):
         self.app.register_blueprint(schedule_blueprint)
 
     def register_middlewares(self):
+        print("registering the middlewares")
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
 
 class Shell(FlaskShell, Kernel):
 
     def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
+        print("initing the flask shell")
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
     def run(self, no_ipython, no_bpython, environment, workstation):
+        print("running the flask shell")
         self.kernel_registry.set_current_kernel(self)
         Shell.__bases__[1].run(self, environment)
         self.init_workstation(workstation)

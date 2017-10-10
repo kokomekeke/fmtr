@@ -10,6 +10,7 @@ from app import render_without_request
 
 @kernel.service_decorator('frequency_ek_fft')
 class MeasureFrequencyEKFFT(Measure):
+    print("ek fft measure")
     SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'
     FREQ_FFT = 12000
@@ -18,6 +19,7 @@ class MeasureFrequencyEKFFT(Measure):
     equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
     def config_equipment(self, config):
+        print("configing eq in ek fft")
         self.config = config
         self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
@@ -31,6 +33,7 @@ class MeasureFrequencyEKFFT(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
+        print("optimizng data for charts in ek fft")
         data = row
         data_len = len(data)
         self.calculate_chunk_len(data_len)
@@ -62,6 +65,7 @@ class MeasureFrequencyEKFFT(Measure):
 
     @staticmethod
     def get_additional_calculation(data):
+        print("doing additional calc in ek fft")
         values = [d['y'] for d in data['results']]
 
         min_value = min(values)
@@ -82,6 +86,7 @@ class MeasureFrequencyEKFFT(Measure):
         return calculation
 
     def run(self):
+        print("running in ek fft")
         # TODO hogyan számoljuk ki a várható min maxot
         result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         edges = {'max': result_max, 'min': result_max - 170}

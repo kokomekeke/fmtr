@@ -23,6 +23,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/field_strength_esmb_fft/create")
 def create_get():
+    print("create get esmb fft")
     esmb_measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
 
     if esmb_measure.is_working:
@@ -50,6 +51,7 @@ def create_get():
 
 @blueprint.route("/measurements/field_strength_esmb_fft/validate", methods=['POST'])
 def validate():
+    print("validate esmb fft")
     form = FieldStrengthESMBFFTForm(prefix='fft_')
     if not form.validate():
         return jsonify({"errors": form.errors})
@@ -59,6 +61,7 @@ def validate():
 
 @blueprint.route("/measurements/field_strength_esmb_fft", methods=['POST'])
 def store():
+    print("store esmb fft")
     fft_form = FieldStrengthESMBFFTForm(prefix='fft_')
     esmb_form = FieldStrengthESMBForm(prefix='esmb_')
     if not fft_form.validate() or not esmb_form.validate():
@@ -102,6 +105,7 @@ def store():
 
 @blueprint.route("/measurements/field_strength_esmb_fft/schedule", methods=['POST'])
 def schedule():
+    print("schedule esmb fft")
     fft_measure_service = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
     esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
     sched_form = SchedulerForm()

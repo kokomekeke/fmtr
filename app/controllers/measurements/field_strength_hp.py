@@ -17,6 +17,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/field_strength_hp/create")
 def create_get():
+    print("createget field strength hp")
     measure = app.kernel().service('field_strength_hp')  # type: MeasureFieldStrengthHP
     sched_form = SchedulerForm()
 
@@ -34,6 +35,7 @@ def create_get():
 
 @blueprint.route("/measurements/field_strength_hp/validate", methods=['POST'])
 def validate():
+    print("validate field strength hp")
     form = FieldStrengthHPForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
@@ -43,6 +45,7 @@ def validate():
 
 @blueprint.route("/measurements/field_strength_hp", methods=['POST'])
 def store():
+    print("store field strength hp")
     form = FieldStrengthHPForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
@@ -70,6 +73,7 @@ def store():
 
 @blueprint.route("/measurements/field_strength_hp/schedule", methods=['POST'])
 def schedule():
+    print("schedule field strength hp")
     measure_service = app.kernel().service('field_strength_hp')  # type: MeasureFieldStrengthHP
     sched_form = SchedulerForm()
     if not sched_form.validate():

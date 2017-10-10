@@ -1,5 +1,5 @@
 #import visa
-import eth_gpib_thread
+#import eth_gpib_thread
 from pyvisa.resources import Resource
 import datetime
 import app
@@ -13,7 +13,7 @@ class Equipment:
 
     #resource_manager = eth_gpib3.ResourceManager('@ni','10.0.2.4','1234') if kernel.environment == 'production' else None #own visa gpib
     resource_manager = eth_gpib_thread.ResourceManager('@ni') if kernel.environment == 'production' else None #own visa gpib
-    eth_gpib_thread.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
+    #eth_gpib_thread.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
     #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1, ip_address='10.0.2.4', port='1234') #provide for the gpib-eth adapter the pipe
 
 

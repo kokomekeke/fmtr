@@ -7,6 +7,7 @@ from equipments.equipment_base import Equipment
 
 @kernel.service_decorator('field_strength_ek')
 class MeasureFieldStrengthEK(Measure):
+    print("field strength measure class")
     SHIFT_NUMBER = 0
     name = 'field_strength_ek'
     measure_results = []
@@ -14,6 +15,7 @@ class MeasureFieldStrengthEK(Measure):
     equipment_param_keys = ["frequency_f", "meas_time_f", "bw_f", "dem_f", "interval", "period"]
 
     def config_equipment(self, config):
+        print("configinq equipment in field strength ek")
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['port_f'] = self.equipment_db.port
@@ -22,6 +24,7 @@ class MeasureFieldStrengthEK(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
+        print("optimizing data for chart in ek")
         data = row['result'].strip("\r\n\t")
 
         return dict(
@@ -30,9 +33,11 @@ class MeasureFieldStrengthEK(Measure):
         )
 
     def get_labels_for_chart(self):
+        print("getting labels for chart in ek")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
     def run(self):
+        print("running in ek")
         time.sleep(self.equipment_params['interval'])
         pass

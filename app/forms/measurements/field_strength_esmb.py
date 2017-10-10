@@ -16,15 +16,18 @@ labels = TypeLabelMap('field_strength_esmb')
 @kernel.service_decorator('field_strength_esmb_form_factory')
 class FieldStrengthESMBFormFactory():
     def create_form(self, data=None):
+        print("creating esmb form")
         return FieldStrengthESMBForm(data=data)
 
 
 def antennas():
+    print("antennas for esmb")
     # return measure.equipment_db.antennas.all()
     return measure.equipment_db.antennas
 
 
 class FieldStrengthESMBForm(BaseMeasureForm):
+    print("esmb form")
     det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='SAMPLE', choices=[
         ('PEAK', 'PEAK'), ('AVG', 'AVG'), ('FAST', 'FAST'), ('RMS', 'RMS')
     ])
@@ -48,9 +51,8 @@ class FieldStrengthESMBForm(BaseMeasureForm):
 
     bw_f = SelectField(labels.get_label('bw_f'), validators=[DataRequired('KF bandwidth is required.')], choices=[
         (150, '150'), (1500, '1500'), (2500, '2500'), (3000, '3000'), (4000, '4000'), (6000, '6000'),
-        (8000, '8000'), (9000, '9000'), (15000, '15000'), (30000, '30000'), (100000, '100000'), (120000, '120000'),
-        (150000, '150000'), (250000, '250000'), (300000, '300000')
-    ], default=15000, coerce=int)
+        (8000, '8000'), (9000, '9000')
+    ], default=9000, coerce=int)
 
     divider_f = SelectField(labels.get_label('divider_f'), validators=[DataRequired('Divider mode is required.')], choices=[
         ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'), ('LOW DISTORSION', 'LOW DISTORSION')

@@ -11,6 +11,7 @@ from app import render_without_request
 
 @kernel.service_decorator('field_strength_hp')
 class MeasureFieldStrengthHP(Measure):
+    print("hp fielnd strength measure class")
     name = 'field_strength_hp'
     measure_results = []
 
@@ -18,6 +19,7 @@ class MeasureFieldStrengthHP(Measure):
                             'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
 
     def config_equipment(self, config):
+        print("configing hp field strength measure")
         self.config = config
         self.config['start_f'] = self.config['stop_f'] = self.config['center_f']
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
@@ -27,6 +29,7 @@ class MeasureFieldStrengthHP(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
+        print("optiming data for hp field ctrength")
         data = row['result'].strip("\r\n\t")
 
         return dict(
@@ -35,11 +38,13 @@ class MeasureFieldStrengthHP(Measure):
         )
 
     def get_labels_for_chart(self):
+        print("getting labels for charts in hp field strength ")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
     @staticmethod
     def get_additional_calculation(data):
+        print("doing additional calculations in hp field strength")
         values = [d['y'] for d in data]
 
         min_value = min(values)
@@ -55,6 +60,7 @@ class MeasureFieldStrengthHP(Measure):
         return calculation
 
     def run(self):
+        print("running hp field strength measure")
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         edges = {'max': result_max, 'min': result_max - 140}
 

@@ -21,7 +21,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/<string:equipment_slug>", methods=['GET'])
 def index(equipment_slug):
-
+    print("index with",equipment_slug)
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measures = Measure.query.join(Equipment).filter(Equipment.id == equipment.id).all()
 
@@ -42,7 +42,7 @@ def index(equipment_slug):
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>", defaults={'page': 1}, methods=['GET'])
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/page/<int:page>", methods=['GET'])
 def results(equipment_slug, run_id, page):
-
+    print("in results with ",equipment_slug)
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
 
@@ -116,6 +116,7 @@ def download_export_zipped(equipment_slug, run_id, file_name):
 
 @blueprint.route("/measurements/<int:measurement_id>/schedule", methods=['POST'])
 def schedule_measurement(measurement_id):
+    print("schedule meas with" ,measurement_id)
     sched_form = SchedulerForm()
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})
@@ -137,6 +138,7 @@ def schedule_measurement(measurement_id):
 
 @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
 def schedule_measurement_now(measurement_id):
+    print("scheduling now",measurement_id)
     measure = Measure.query.get(measurement_id)
     measure_config = jsonpickle.decode(measure.config)
 
@@ -154,6 +156,7 @@ def schedule_measurement_now(measurement_id):
 
 @blueprint.route("/measurements/<measurement_id>/schedule", methods=['GET'])
 def measurement_schedules(measurement_id):
+    print("queryiing schedules with ",measurement_id)
     schedules = Schedule.query.filter(Schedule.measure_id == measurement_id).all()
 
     return jsonify({'schedules': schedules})

@@ -13,11 +13,13 @@ blueprint = Blueprint(
 
 @blueprint.route("/")
 def index():
+    print("home index render")
     return render_template("home/index.html")
 
 
 @blueprint.route("/login", methods=["GET", "POST"])
 def login():
+    print("home login render")
     form = app.forms.login_form.LoginForm()
 
     if form.validate_on_submit():

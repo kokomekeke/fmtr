@@ -6,10 +6,12 @@ from app.models import Antenna
 
 
 def antennas():
+    print("returing antennas for equipments")
     return Antenna.query.all()
 
 
 class EquipmentForm(FlaskForm):
+    print("equipment form")
     name = StringField('Name', validators=[DataRequired('Name field is required')])
     ip_addr = StringField('Ip', validators=[DataRequired('Ip field is required'), IPAddress('Not valid ip address')])
     port = StringField('Port', validators=[DataRequired('Port field is required')])

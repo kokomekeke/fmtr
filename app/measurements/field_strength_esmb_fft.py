@@ -9,6 +9,7 @@ from app import render_without_request
 
 @kernel.service_decorator('field_strength_esmb_fft')
 class MeasureFieldStrengthESMBFFT(Measure):
+    print("esmb fft measure class")
     SHIFT_NUMBER = 120
     name = 'field_strength_esmb_fft'
     FREQ_FFT = 75000
@@ -18,6 +19,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
     equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
     def config_equipment(self, config):
+        print("configin eq in esmb fft")
         self.config = config
         self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
@@ -31,6 +33,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
+        print("optimizng data for charts in esmb fft")
         data = row
         data_len = len(data)
         self.calculate_chunk_len(data_len)
@@ -62,6 +65,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
     @staticmethod
     def get_additional_calculation(data):
+        print("getting adttiinonal data for calculation in esmb fft")
         values = [d['y'] for d in data['results']]
 
         min_value = min(values)
@@ -83,6 +87,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         return calculation
 
     def run(self):
+        print("esmb fft running in emasure class")
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
         result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor) + self.esmb_measure.amp_k_fact

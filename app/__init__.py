@@ -9,24 +9,29 @@ import logging
 from werkzeug.debug import DebuggedApplication
 logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
 class KernelRegistry:
+    print("kernel registry class")
     commands = {}
     current_kernel = None
 
     def set_current_kernel(self, _kernel):
+        print("setting curent kernel",_kernel)
         self.current_kernel = _kernel
 
     def get_current_kernel(self):
+        print("getting current kernel")
         return self.current_kernel
 
 kernel_registry = KernelRegistry()
 
 
 def kernel():
+    print("kernel method")
     global kernel_registry
     return kernel_registry.get_current_kernel()
 
 
 flask_app = Flask(__name__)
+print("initing flask app")
 server = Server(flask_app, kernel_registry)
 dbseed = DbSeeder(flask_app, kernel_registry)
 shell = Shell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
@@ -39,6 +44,7 @@ method and uses it to encode the object if found.
 
 
 def _default(self, obj):
+    print("in default func for init")
     if isinstance(obj, datetime):
         return obj.isoformat()
     if isinstance(obj, Decimal):
@@ -54,5 +60,6 @@ JSONEncoder.default = _default  # replacement
 JSONEncoder2.default = _default  # replacement
 
 def render_without_request(template_name, **template_vars):
+    print("render witout  reques override in init")
     template = flask_app.jinja_env.get_template(template_name)
     return template.render(**template_vars)

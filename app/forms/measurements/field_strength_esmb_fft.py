@@ -16,15 +16,18 @@ labels = TypeLabelMap('field_strength_esmb_fft')
 @kernel.service_decorator('field_strength_esmb_fft_form_factory')
 class FieldStrengthESMBFFTFormFactory():
     def create_form(self, data=None):
+        print("esmb fft form creating")
         return FieldStrengthESMBFFTForm(data=data)
 
 
 def antennas():
+    print("antennas for esmb fft")
     # return measure.equipment_db.antennas.all()
     return measure.equipment_db.antennas
 
 
 class FieldStrengthESMBFFTForm(BaseMeasureForm):
+    print("esmb fft form")
     antenna = QuerySelectField(label=labels.get_label('antenna'), validators=[DataRequired('Antenna type is required.')],
                                query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
     frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=75000)
@@ -34,9 +37,8 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
     ], default='LINEAR')
     span_f = SelectField(labels.get_label('span_f'), validators=[DataRequired('FFT bandwidth is required.')], choices=[
         (1, '1'), (2, '2'), (5, '5'), (10, '10'), (20, '20'), (50, '50'),
-        (100, '100'), (200, '200'), (500, '500'), (1000, '1000'), (2000, '2000'),
-        (5000, '5000'), (10000, '10000')
-    ], coerce=int, default=500)
+        (100, '100'), (200, '200')
+    ], coerce=int, default=50)
     window_f = SelectField(labels.get_label('window_f'), validators=[DataRequired('FFT window function is required')], choices=[
         ('HANNING', 'HANNING'), ('RECT', 'RECT'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')

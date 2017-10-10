@@ -16,15 +16,18 @@ labels = TypeLabelMap('field_strength_hp')
 @kernel.service_decorator('field_strength_hp_form_factory')
 class FieldStrengthHPFormFactory():
     def create_form(self, data=None):
+        print("creating hp field strength form")
         return FieldStrengthHPForm(data=data)
 
 
 def antennas():
+    print("antennas for field strength hp")
     # return measure.equipment_db.antennas.all()
     return measure.equipment_db.antennas
 
 
 class FieldStrengthHPForm(BaseMeasureForm):
+    print("hp field strength form")
     center_f = IntegerField(labels.get_label('center_f'), validators=[
         DataRequired('Center frequency is required.'),
         NumberRange(min=10000, max=30000000, message='Center frequency must be between 10kHz and 30MHz.')

@@ -18,6 +18,7 @@ class LoginForm(Form):
     )
 
     def validate(self):
+        print("validating login form")
         check_validate = super(LoginForm, self).validate()
 
         if not check_validate:

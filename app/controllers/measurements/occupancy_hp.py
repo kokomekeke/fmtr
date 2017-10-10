@@ -17,6 +17,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/occupancy_hp/create")
 def create_get():
+    print("create get occupancy hp")
     measure = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP
     sched_form = SchedulerForm()
 
@@ -34,6 +35,7 @@ def create_get():
 
 @blueprint.route("/measurements/occupancy_hp/validate", methods=['POST'])
 def validate():
+    print("validate occupancy hp")
     form = OccupancyHPForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
@@ -43,6 +45,7 @@ def validate():
 
 @blueprint.route("/measurements/occupancy_hp", methods=['POST'])
 def store():
+    print("store occupancy hp")
     form = OccupancyHPForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
@@ -71,6 +74,7 @@ def store():
 
 @blueprint.route("/measurements/occupancy_hp/schedule", methods=['POST'])
 def schedule():
+    print("schedule occupancy hp")
     measure_service = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP
     sched_form = SchedulerForm()
     if not sched_form.validate():

@@ -8,15 +8,19 @@ from sqlalchemy.ext.compiler import compiles
 
 @compiles(DropTable, "postgresql")
 def _compile_drop_table(element, compiler, **kwargs):
+    print("compile droptable")
     return compiler.visit_drop_table(element) + " CASCADE"
 
 class DbSeeder(Kernel):
+    print("dbseeder class")
     def run(self, environment, workstation):
+        print("dbseeder running")
         self.kernel_registry.set_current_kernel(self)
         super().run(environment)
         self.seed()
 
     def seed(self):
+        print("seeding the dabase,why not migrating")
         from app.models import Workstation, Equipment, Antenna
         db = self.service('db')  # type: SQLAlchemy
 

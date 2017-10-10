@@ -2,6 +2,7 @@ from wtforms.validators import ValidationError
 
 
 class GreaterThan(object):
+    print("greater than validator")
     """
     Compares the values of two fields.
 
@@ -13,11 +14,13 @@ class GreaterThan(object):
         more helpful error.
     """
     def __init__(self, fieldname, allow_equal=False, message=None):
+        print("initing greater than validator")
         self.fieldname = fieldname
         self.message = message
         self.allow_equal = allow_equal
 
     def __call__(self, form, field):
+        print("calling greater than validator")
         try:
             other = form[self.fieldname]
         except KeyError:
@@ -45,11 +48,13 @@ class GreaterThanValue(object):
         more helpful error.
     """
     def __init__(self, value, allow_equal=False, message=None):
+        print("initin greater than value validator")
         self.value = value
         self.message = message
         self.allow_equal = allow_equal
 
     def __call__(self, form, field):
+        print("calling greter than value operator")
         if field.data < self.value or (not self.allow_equal and field.data == self.value):
             d = {
                 'value': self.value

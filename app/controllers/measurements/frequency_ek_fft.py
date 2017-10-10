@@ -22,6 +22,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/frequency_ek_fft/create")
 def create_get():
+    print("create get ek fft")
     ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
 
     if ek_measure.is_working:
@@ -49,6 +50,7 @@ def create_get():
 
 @blueprint.route("/measurements/frequency_ek_fft/validate", methods=['POST'])
 def validate():
+    print("validate ek fft")
     form = FrequencyEKFFTForm(prefix='fft_')
     if not form.validate():
         return jsonify({"errors": form.errors})
@@ -58,6 +60,7 @@ def validate():
 
 @blueprint.route("/measurements/frequency_ek_fft", methods=['POST'])
 def store():
+    print("store ek fft")
     fft_form = FrequencyEKFFTForm(prefix='fft_')
     ek_form = FieldStrengthEKForm(prefix='ek_')
     if not fft_form.validate() or not ek_form.validate():
@@ -101,6 +104,7 @@ def store():
 
 @blueprint.route("/measurements/frequency_ek_fft/schedule", methods=['POST'])
 def schedule():
+    print("schedule ek fft")
     fft_measure_service = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
     ek_measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
     sched_form = SchedulerForm()

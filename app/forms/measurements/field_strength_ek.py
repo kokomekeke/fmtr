@@ -15,15 +15,18 @@ labels = TypeLabelMap('field_strength_ek')
 @kernel.service_decorator('field_strength_ek_form_factory')
 class FieldStrengthEKFormFactory():
     def create_form(self, data=None):
+        print("creating field strength ek form factory")
         return FieldStrengthEKForm(data=data)
 
 
 def antennas():
+    print("field strength ek antennas")
     # return measure.equipment_db.antennas.all()
     return measure.equipment_db.antennas
 
 
 class FieldStrengthEKForm(BaseMeasureForm):
+    print("field strength ek measure form")
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
         GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')

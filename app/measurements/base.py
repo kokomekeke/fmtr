@@ -17,6 +17,7 @@ kernel = app.kernel()
 
 
 class Measure:
+    print("measure class")
     labels_for_chart = None
     equipment = None
     equipment_db = None
@@ -33,6 +34,7 @@ class Measure:
     is_working = False
 
     def __init__(self):
+        print("initing measure class with",self)
         for x in kernel.workstation.equipments:
             if x.slug == self.name:
                 self.equipment_db = x
@@ -40,18 +42,22 @@ class Measure:
         # self.equipment_db = kernel.workstation.equipments.filter(EquipmentModel.slug==self.name).first()
 
     def set_measure(self, measure: MeasureModel):
+        print("setting measure in emasure calss")
         self.measure = measure
 
     def get_equipment(self):
+        print("getting equipment in measure class")
         if self.equipment is None:
             importlib.import_module('equipments.'+kernel.environment+'.'+self.name)
             self.equipment = kernel.service(self.name + '_eq')  # type: Equipment
         return self.equipment
 
     def get_is_working(self):
+        print("getting is working attribute in measure class")
         return self.is_working
 
     def set_working(self, status):
+        print("set working and getting it into the db ,in emaure class")
         # print("set working start")
         self.is_working = self.equipment_db.is_working = status
         # print("set working 1")
@@ -61,6 +67,7 @@ class Measure:
         # print("set working 3")
 
     def config_equipment(self, parameters):
+        print("configigin egqipment in measure class")
         if self.get_is_working():
             raise MeasureException('Equipment is busy.')
         self.set_working(True)
@@ -73,9 +80,11 @@ class Measure:
         self.set_working(False)
 
     def get_label_value_map(self):
+        print("getting label value map,in measure class")
         return LabelMap.get_label_value_map(self.equipment_db.slug, jsonpickle.decode(self.measure.config))
 
     def calculate_chunk_len(self, data_len):
+        print("calculating chunk length in measure class")
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
             self.config['step'] = round(
                 (float(self.config['stop_f']) - float(self.config['start_f'])) / data_len, 4)
@@ -86,6 +95,7 @@ class Measure:
                 self.config['data_chunks_len'] = ceil(data_len / self.data_target_len)
 
     def get_labels_for_chart(self):
+        print("getting labels fro charts in emasure class")
         if self.labels_for_chart is None:
             data_len = self.config['no_val_f']
             if data_len < self.data_target_len * 2:
@@ -100,19 +110,23 @@ class Measure:
         return self.labels_for_chart
 
     def chunks(self, l, n):
+        print("yiealding chunks")
         """Yield successive n-sized chunks from l."""
         for i in range(0, len(l), n):
             yield l[i:i + n]
 
     @staticmethod
     def get_additional_calculation(data):
+        print("get additional calulation in measure class")
         raise NotImplemented('This method must be implemented!')
 
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
+        print("doing calucations in emasure class")
         return round(shift_number + float(k_factor) + float(value), 2)
 
     def save_result(self, data, chart_data):
+        print("saving result in measure class")
         mr = MeasureResult()
         mr.created_at = datetime.now()
         mr.results = jsonpickle.encode(data)
@@ -124,6 +138,7 @@ class Measure:
         # db_session.flush()
 
     def save_measure_run(self):
+        print("saving the measure run to the database in measure class")
         run = MeasureRun()
         run.start_at = datetime.now()
         run.measure_id = self.measure.id
@@ -134,7 +149,7 @@ class Measure:
         self.measure_run = run
 
     def update_measure_config(self, config):
-
+        print("updating measure config in measure class with ",config)
         measure_config = jsonpickle.decode(self.measure.config)
 
         for key in config:
@@ -146,6 +161,7 @@ class Measure:
         db_session.commit()
 
     def do_measure(self):
+        print("doing emasure in measure class")
         # print("do meas inside pre")
         if self.get_is_working():
             # print("is working excp")
@@ -160,6 +176,7 @@ class Measure:
         self.set_working(False)
 
     def export(self,to_zip=True):
+        print("exportin in measure class")
         if 'auto_export' not in self.config:
             self.config['auto_export'] = False
             print("now in export base.py")

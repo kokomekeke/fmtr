@@ -7,7 +7,7 @@ from app.label_map import LabelMap
 from app.models import Equipment
 
 app = kernel().app
-
+print("utils py,some overrids for template filtsr and context processors")
 
 def redirect_url(default='home.index'):
     return request.args.get('next') or \
@@ -17,6 +17,7 @@ def redirect_url(default='home.index'):
 
 @app.template_filter('datetime')
 def _datetime(s, format='%Y-%m-%d %H:%M:%S'):
+    print("datetiem")
     s = s.timestamp() if isinstance(s, datetime) else s
 
     return datetime.fromtimestamp(s).strftime(format)
@@ -24,11 +25,13 @@ def _datetime(s, format='%Y-%m-%d %H:%M:%S'):
 
 @app.template_filter('bool2text')
 def bool_to_text(bool):
+    print("bool to text")
     return "On" if bool else "Off"
 
 
 @app.template_filter('hertz')
 def hertz(value):
+    print("hertzing")
     value = float(value)
     if value < 1000:
         return "%.2f Hz" % value
@@ -40,27 +43,32 @@ def hertz(value):
 
 @app.template_filter('choices')
 def choices(key, choices):
+    print("choices")
     l = [y for x, y in choices if x == key]
     return ", ".join(l)
 
 
 @app.template_filter('from_json')
 def from_json(string):
+    print("from json jsonpickle decode")
     return jsonpickle.decode(string)
 
 
 @app.template_filter('to_json')
 def to_json(data):
+    print("to json jsonpikcle encode")
     return jsonpickle.encode(data)
 
 
 @app.context_processor
 def inject_label_map():
+    print("inject label map")
     return dict(label_map=LabelMap)
 
 
 @app.context_processor
 def inject_url_for_other_page():
+    print("inject url for other page")
     def url_for_other_page(page):
         args = request.view_args.copy()
         args['page'] = page
@@ -70,7 +78,7 @@ def inject_url_for_other_page():
 
 @app.context_processor
 def inject_equipments():
-
+    print("injecting eq s")
     def get_equipments():
         return Equipment.query.all()
 
@@ -79,7 +87,7 @@ def inject_equipments():
 
 @app.context_processor
 def inject_try_url_for():
-
+    print("injecting url fors")
     def try_url_for(endpoint, **values):
         try:
             return url_for(endpoint, **values)
@@ -90,7 +98,7 @@ def inject_try_url_for():
 
 @app.context_processor
 def inject_now():
-
+    print("injecting now")
     def now():
         return datetime.now()
 

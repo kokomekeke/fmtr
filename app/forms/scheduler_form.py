@@ -8,6 +8,7 @@ from datetime import datetime
 
 class SchedulerForm(FlaskForm):
     def validate_type(self, field):
+        print("validating type in scheduler form with ",field)
         now = datetime.now()
 
         if field.data == 'interval':

@@ -9,6 +9,7 @@ from app import render_without_request
 
 @kernel.service_decorator('field_strength_esmb')
 class MeasureFieldStrengthESMB(Measure):
+    print("esmb measure")
     SHIFT_NUMBER = 0
     name = 'field_strength_esmb'
     measure_results = []
@@ -17,6 +18,7 @@ class MeasureFieldStrengthESMB(Measure):
     equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
 
     def config_equipment(self, config):
+        print("configin eq in esmb")
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
@@ -26,6 +28,7 @@ class MeasureFieldStrengthESMB(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
+        print("optimizing data for chart in esmb")
         data = row['result'].strip("\r\n\t")
 
         return dict(
@@ -34,11 +37,13 @@ class MeasureFieldStrengthESMB(Measure):
         )
 
     def get_labels_for_chart(self):
+        print("getting labels for chart in esmb")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
     @staticmethod
     def get_additional_calculation(data):
+        print("doing addtiional calculations in esmb")
         values = [d['y'] for d in data]
 
         min_value = min(values)
@@ -54,6 +59,7 @@ class MeasureFieldStrengthESMB(Measure):
         return calculation
 
     def run(self):
+        print("esmb running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
         socket = app.kernel().socketio

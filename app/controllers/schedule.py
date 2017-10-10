@@ -24,6 +24,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/schedule", methods=['GET'])
 def index():
+    print("schedules index rendering")
     schedules = Schedule.query.outerjoin(Schedule.job).order_by(ScheduledJob.next_run_time.desc()).all()
 
     return render_template('schedules/index.html', schedules=schedules, now=datetime.datetime.now())
@@ -31,6 +32,7 @@ def index():
 
 @blueprint.route("/schedule/<id>/status", methods=['POST'])
 def status(id):
+    print("nowin status for schedule with ",id)
     schedule = Schedule.query.get(int(id))
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
     if int(request.form['status']) == 1:
@@ -49,6 +51,7 @@ def status(id):
 
 @blueprint.route("/schedule/<int:id>", methods=['GET'])
 def show(id):
+    print("now showing with ",id)
     schedule = Schedule.query.get(id)
 
     if not schedule:
@@ -76,6 +79,7 @@ def show(id):
 
 @blueprint.route("/schedule/<id>", methods=['DELETE'])
 def delete(id):
+    print("now deleting ",id)
     schedule = Schedule.query.get(int(id))
 
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
@@ -96,6 +100,7 @@ def delete(id):
 @blueprint.route("/schedule/<int:schedule_id>/results/<int:run_id>", defaults={'page': 1}, methods=['GET'])
 @blueprint.route("/schedule/<int:schedule_id>/results/<int:run_id>/page/<int:page>", methods=['GET'])
 def detail(schedule_id, run_id, page):
+    print("now showing detail for ",schedule_id," ",run_id)
     global PER_PAGE
 
     schedule = Schedule.query.get(schedule_id)
@@ -137,6 +142,7 @@ def detail(schedule_id, run_id, page):
 
 @blueprint.route("/measure-details/<int:id>/export", methods=['POST'])
 def export(id,isZip = False):
+    print("exporting in measuremnet base")
     measure = MeasureRun.query.get(id)
     measure_result_ids = request.form.getlist('export')
     measure_result_ids = [int(id) for id in measure_result_ids] if len(measure_result_ids) else None
@@ -149,6 +155,7 @@ def export(id,isZip = False):
 
 @blueprint.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
 def download_export(run_id, file_name):
+    print("downloeading export in meas base")
     file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
 
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
