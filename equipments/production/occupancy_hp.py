@@ -59,7 +59,7 @@ class EquipmentOccupancyHP(Equipment):
 
         self.write_instance('MEASOFF')
 
-        buff=self.query_instance('TRA?')
+        buff=(self.query_instance("TRA?"))
 
         # time.sleep(5)  # this delay is neccesary to restart the sweeping measure method
 

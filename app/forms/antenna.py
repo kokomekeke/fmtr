@@ -5,6 +5,7 @@ from wtforms.validators import DataRequired,InputRequired
 from app.models import Equipment
 
 
+
 def equipments():
     print("returning equipment lis for antenna")
     return Equipment.query.all()
@@ -16,3 +17,6 @@ class AntennaForm(FlaskForm):
     k_factor = IntegerField('K factor', validators=[InputRequired('K factor field is required')])
     equipments = QuerySelectMultipleField('Equipments', validators=[],
                                query_factory=equipments, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
+
+
+

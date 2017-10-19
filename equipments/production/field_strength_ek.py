@@ -17,7 +17,7 @@ class EquipmentFieldStrengthEK(Equipment):
 
         # communication config
         # port='ASRL3'
-        baud_rate = 2400
+        baud_rate = 300
         parity_value = 'odd'
         data_bits = 7
 
@@ -58,6 +58,8 @@ class EquipmentFieldStrengthEK(Equipment):
         if dem == "USB":
             self.instance.write('A00l20000')
 
+        self.instance.write('A00R5') #set the MGC
+
         # start the measurement
         self.instance.write('A00STC')
         self.instance.write('ACO')
@@ -69,7 +71,7 @@ class EquipmentFieldStrengthEK(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        baud_rate = 2400
+        baud_rate = 9600
         parity_value = 'odd'
         data_bits = 7
 

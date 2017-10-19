@@ -1,18 +1,42 @@
 {% extends "layout.html" %}
 
 
-{% block title %}Measurements - {{ equipment.name }}{% endblock %}
+{% block title %}Mérések - {{ equipment.name }}{% endblock %}
+
 
 {% block body %}
 
-    <h1>{{ equipment.name }} <small>Measurements</small></h1>
+
+    <h1>
+    {% if equipment.slug == 'occupancy_hp' %}
+         HP sávfoglaltsági
+
+    {% elif equipment.slug == 'narda' %}
+        Narda
+
+    {% elif equipment.slug == 'field_strength_hp' %}
+         HP térerősség
+
+    {% elif equipment.slug == 'field_strength_esmb' %}
+        ESMB térerősség
+
+    {% elif equipment.slug == 'field_strength_esmb_fft' %}
+         ESMB+FFT térerősség
+
+
+    {% elif equipment.slug == 'frequency_ek_fft' %}
+         EK895+FFT frekvencia
+
+    {% endif %}
+        <small>Mérések</small>
+    </h1>
     <div id="alerts">
         {% include 'partials/flashes.html' %}
     </div>
 
     <div class="well well-sm text-right">
         {% if try_url_for('measurements.' + equipment.slug + '.create_get') %}
-            <a href="{{ url_for('measurements.' + equipment.slug + '.create_get') }}" class="btn btn-primary">Create New</a>
+            <a href="{{ url_for('measurements.' + equipment.slug + '.create_get') }}" class="btn btn-primary">Új fevétele</a>
         {% endif %}
     </div>
 

@@ -36,7 +36,10 @@ def store():
         return render_template('workstation_settings/equipment/create.html', equipment=equipment, form=form)
 
     form.populate_obj(equipment)
+
     equipment.slug = slugify(equipment.name, separator='_')
+
+
 
     db_session.add(equipment)
     db_session.commit()
@@ -82,6 +85,7 @@ def update(id):
 
     form.populate_obj(equipment)
     equipment.slug = slugify(equipment.name, separator='_')
+
 
     db_session.commit()
     db_session.flush()

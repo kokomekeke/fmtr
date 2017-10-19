@@ -81,7 +81,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb = Equipment()
         eq_field_strength_esmb.workstation_id = ws_tarnok.id
         eq_field_strength_esmb.slug = 'field_strength_esmb'
-        eq_field_strength_esmb.name = 'Field Strength ESMB'
+        eq_field_strength_esmb.name = 'Field Strength ESMB123'
         eq_field_strength_esmb.ip_addr = '10.0.2.10'
         eq_field_strength_esmb.port = 5555
         eq_field_strength_esmb.antennas.append(ant_rohde)

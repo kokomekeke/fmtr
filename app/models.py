@@ -59,6 +59,27 @@ class Equipment(db.Model, ModelJsonable):
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
+    print(name)
+    print(slug)
+
+    if slug=='narda':
+        name_hun='Narda sávfoglaltsági'
+    elif slug=='occupancy_hp':
+        name_hun='HP sávfoglaltsági'
+    elif slug=='field_strength_hp':
+        name_hun='HP térerősség'
+    elif slug=='field_strength_esmb':
+        name_hun='ESMB térerősség'
+    elif slug=='field_strength_esmb_fft':
+        name_hun='ESMB+FFT térerősség'
+    elif slug=='frequency_ek_fft':
+        name_hun='EK895+FFT frekvencia'
+    else:
+        name_hun=str('kismacska')
+
+
+
+
     is_working = db.Column(Boolean(), default=False)
     ip_addr = db.Column(db.String(32))
     port = db.Column(db.String(10))

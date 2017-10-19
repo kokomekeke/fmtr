@@ -4,11 +4,11 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb_fft.js') }}"></script>
 {% endblock %}
 
-{% block title %} Field strength measurement ESMB+FFT {% endblock %}
+{% block title %} ESMB+FFT Térerősség mérés {% endblock %}
 
 {% block body %}
 
-    <h1>Field strength measurement ESMB+FFT</h1>
+    <h1>ESMB+FFT Térerősség mérés</h1>
 
     <div id="alerts"></div>
 
@@ -118,12 +118,12 @@
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-12">
-                            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Save</button>
+                            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
                             <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
                                 <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
-                                Save and Start
+                                Mentés és indítás
                             </button>
-                            <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Save and Schedule</button>
+                            <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Mentés és időzítés</button>
                         </div>
                     </div>
                 </form>

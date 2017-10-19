@@ -4,7 +4,7 @@
 {% block title %} View Measure Results {% endblock %}
 
 {% block body %}
-    <h1>Measure Results</h1>
+    <h1>Measure Result</h1>
 
     <div class="well well-sm text-right">
 {#        <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default">Back</a>#}
@@ -61,7 +61,7 @@
                 <table class="table table-striped table-hover">
                 <tbody>
                 <tr>
-                    <th>Equipment</th>
+                    <th>Műszer</th>
                     <td>{{ measure.equipment.name }}</td>
                 </tr>
                     {% if measure.equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure %}

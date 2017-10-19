@@ -72,13 +72,37 @@ class EquipmentNarda(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
+
             if detector == 'OFF':
                 det = 'SPECTRUM? ' + tracemode
             else:
                 det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
+
             results = self.query_instance(det)
+            #print(det)
             measurement = results.split("\r")
+            #print(measurement[1])
+
+            if (str(measurement[1]))== str('401'):
+                while(1):
+                    time.sleep(0.2)
+                    if detector == 'OFF':
+                        det = 'SPECTRUM? ' + tracemode
+
+                    else:
+                        det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
+
+
+                    results = self.query_instance(det)
+                    measurement = results.split("\r")
+                    #print(measurement[1])
+                    time.sleep(1)
+
+
+            #print(measurement[3])
+
             if len(measurement) < 4:
+
                 raise MeasureException('No result.')
 
             yield dict(time=start_time, result=measurement[3].rstrip(',').strip("\r\n\t").split(','))
