@@ -24,7 +24,8 @@ def index(equipment_slug):
     print("index with",equipment_slug)
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
 
-    print(str(equipment.id)+'ez az id')
+    #print(str(equipment.id)+'ez az id')
+
     measures = Measure.query.join(Equipment).filter(Equipment.id == equipment.id).all()
 
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':

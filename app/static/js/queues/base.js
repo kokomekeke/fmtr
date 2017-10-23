@@ -9,13 +9,13 @@ class QueueWidget {
         this.template =
                         /*<th>Schedule Time</th>*/
             `<div class="queue-widget panel panel-default">
-                  <div class="panel-heading">Queue</div>
+                  <div class="panel-heading">Mérési sor</div>
                     <table class="table table-striped table-hover">
                         <thead>
-                        <th>Priority</th>
-                        <th>Measure Name</th>
-                        <th>Run Type</th>
-                        <th>Status</th>
+                        <th>Prioritás</th>
+                        <th>Mérés neve</th>
+                        <th>Futás típusa</th>
+                        <th>Aktuális státusz</th>
                         </thead>
                         <tbody>
                         </tbody>

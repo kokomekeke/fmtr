@@ -26,6 +26,8 @@
 
     {% elif equipment.slug == 'frequency_ek_fft' %}
          EK895+FFT frekvencia
+    {% elif equipment.slug == 'fft_frequency_corr' %}
+         FFT frekvencia korrekció
 
     {% endif %}
         <small>Mérések</small>
@@ -136,7 +138,7 @@
         </div>
         <div class="col-sm-5">
             <div class="panel panel-default">
-                <div class="panel-heading">Currently running chart</div>
+                <div class="panel-heading">Aktuális mérés</div>
                 <div class="panel-body">
                     <canvas id="chart" width="500" height="300"></canvas>
                 </div>
