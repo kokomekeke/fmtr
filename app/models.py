@@ -108,6 +108,19 @@ class Antenna(db.Model, ModelJsonable):
     def __str__(self):
         return str(self.name)
 
+class Globals(db.Model, ModelJsonable):
+    __tablename__ = 'global_variables'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
+    name = db.Column(db.String(255))
+    k_factor = db.Column(db.Float(precision=11))
+
+    workstation = relationship('Workstation')
+
+    def __str__(self):
+        return str(self.name)
+
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'

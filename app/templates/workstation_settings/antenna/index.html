@@ -4,7 +4,7 @@
 
 {% block body %}
 
-    <h1>Antennas</h1>
+    <h1>Antennák</h1>
 
     <div id="alerts">
         {% include 'partials/flashes.html' %}
@@ -17,10 +17,10 @@
     <table class="table table-striped table-hover">
     <thead>
     <tr>
-        <th>Name</th>
-        <th>K Factor</th>
-        <th>Equipments</th>
-        <th class="text-right">Actions</th>
+        <th>Név</th>
+        <th>K Faktor</th>
+        <th>Hozzárendelt eszközök</th>
+        <th class="text-right">Opciók</th>
     </tr>
     </thead>
     <tbody>
@@ -31,10 +31,10 @@
             <td>{{ antenna.equipments|map(attribute='name')|join(', ') }}</td>
             <td class="text-right">
                 <form action="{{ url_for('workstation_settings.antenna.delete', id=antenna.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
-                    <a href="{{ url_for('workstation_settings.antenna.show', id=antenna.id) }}" class="btn btn-default btn-sm">View</a>
+                    <a href="{{ url_for('workstation_settings.antenna.show', id=antenna.id) }}" class="btn btn-default btn-sm">Részletek</a>
                     <input type="hidden" name="_method" value="DELETE" />
-                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                    <a href="{{ url_for('workstation_settings.antenna.edit', id=antenna.id) }}" class="btn btn-primary btn-sm">Edit</a>
+                    <button type="submit" class="btn btn-danger btn-sm">Törlés</button>
+                    <a href="{{ url_for('workstation_settings.antenna.edit', id=antenna.id) }}" class="btn btn-primary btn-sm">Szerkesztés</a>
                 </form>
             </td>
         </tr>

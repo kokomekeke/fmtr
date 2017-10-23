@@ -133,7 +133,8 @@ labels = {
         'obw': 'OBW',
         'seek_freq': 'Csúcs frekvencia',
         'seek_level': 'Csúcsérték',
-        'amp_k_fact': 'AMP K FACT'
+        'amp_k_fact': 'AMP K FACT',
+        'freq_error': 'Frekvencia error'
     },
     'narda_export': {
     'start_f': 'Start frequency',

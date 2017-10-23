@@ -99,7 +99,7 @@ def store():
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 
-    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved.'})
+    return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 
 @blueprint.route("/measurements/frequency_ek_fft/schedule", methods=['POST'])

@@ -1,17 +1,16 @@
-import eventlet
-import werkzeug
 import logging
-from werkzeug.serving import run_with_reloader
-from werkzeug.debug import DebuggedApplication
+
+import eventlet
+from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
+from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
+from apscheduler.schedulers.background import BackgroundScheduler
 from flask_script import Command, Shell as FlaskShell, Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
-from app.middlewares import MethodMiddleware
-from apscheduler.schedulers.background import BackgroundScheduler
-from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
-from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
 from pytz import utc
-import time
+
+from app.middlewares import MethodMiddleware
+
 
 class Kernel(Command):
     print("kernel class derived from the command class")
@@ -28,19 +27,19 @@ class Kernel(Command):
     )
 
     def __init__(self, app, kernel_registry):
-        print("initing the kernel")
+
         self.app = app
         self.kernel_registry = kernel_registry
 
         super().__init__()
 
     def init_workstation(self, workstation):
-        print("initing workstation")
+
         from app.models import Workstation
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
 
     def run(self, environment):
-        print("running workstation")
+
         self.environment = environment
         self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
         db = SQLAlchemy(self.app)
@@ -62,7 +61,7 @@ class Kernel(Command):
         return self.service_instances[name]
 
     def service_decorator(self, name, **options):
-        print("service decorator")
+
         def decorator(f):
             self.register_service(name, f())
             return f
@@ -76,7 +75,7 @@ class Server(Kernel, Command):
 
 
     def init_queues(self):
-        print("initinq the queus")
+
         from app.queuehandler import QueueHandler
         for measurement in self.app.config['MEASUREMENTS']:
             queue_handler = QueueHandler(measurement)
@@ -84,7 +83,7 @@ class Server(Kernel, Command):
             self.register_service('queue_handler_'+measurement, queue_handler)
 
     def run_scheduler(self):
-        print("running scheduler")
+
         db = self.service('db')  # type: SQLAlchemy
         jobstores = {
             'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
@@ -106,7 +105,7 @@ class Server(Kernel, Command):
 
 
     def run(self, environment, workstation):
-        print("running the server kernel")
+
         self.kernel_registry.set_current_kernel(self)
         super().run(environment)
         self.init_workstation(workstation)
@@ -136,7 +135,9 @@ class Server(Kernel, Command):
         from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
+        from app.controllers.measurements.fft_frequency_corr import blueprint as fft_frequency_corr_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
+        from app.controllers.workstation_settings.globals import blueprint as ws_globals_blueprint
         from app.controllers.workstation_settings.equipment import blueprint as ws_equipment_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
         from app.controllers.measurements.measurements import blueprint as measurements_blueprint
@@ -149,7 +150,9 @@ class Server(Kernel, Command):
         self.app.register_blueprint(field_strength_esmb_blueprint)
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
         self.app.register_blueprint(frequency_ek_fft_blueprint)
+        self.app.register_blueprint(fft_frequency_corr_blueprint)
         self.app.register_blueprint(ws_antenna_blueprint)
+        self.app.register_blueprint(ws_globals_blueprint)
         self.app.register_blueprint(ws_equipment_blueprint)
         self.app.register_blueprint(schedule_blueprint)
 

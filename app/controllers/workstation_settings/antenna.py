@@ -3,18 +3,26 @@ from app.models import db_session, Antenna
 from app.forms.antenna import AntennaForm
 from app import kernel
 
+
 blueprint = Blueprint(
     'workstation_settings.antenna',
     __name__,
     template_folder='../templates'
 )
 
-
 @blueprint.route("/workstation-settings/antenna", methods=['GET'])
 def index():
     antennas = Antenna.query.all()
-
+    print(">>some_other_method_name()")
     return render_template('workstation_settings/antenna/index.html', antennas=antennas)
+
+@blueprint.route('/workstation-settings/globals/main.html', methods=['GET', 'POST'])
+def globals_main():
+    print(">>some_other_method_name()")
+    return render_template('workstation_settings/globals/main.html')
+
+
+
 
 
 @blueprint.route("/workstation-settings/antenna/create", methods=['GET'])

@@ -1,0 +1,148 @@
+from datetime import datetime
+import time
+from copy import deepcopy
+from datetime import timedelta
+from app.forms.measurements.fft_frequency_corr import FrequencyEKFFTForm
+from flask import render_template, Blueprint, jsonify, request
+import app
+from app.exceptions import *
+from app.forms.measurements.field_strength_ek import FieldStrengthEKForm
+from app.forms.scheduler_form import SchedulerForm
+from app.measurements.factory import MeasureFactory
+from app.measurements.field_strength_ek import MeasureFieldStrengthEK
+
+from app.measurements.fft_frequency_corr import MeasureFFTfrequencycorrection
+from app.scheduler import Scheduler
+
+blueprint = Blueprint(
+    'measurements.fft_frequency_corr',
+    __name__,
+    template_folder='../../templates'
+)
+
+
+@blueprint.route("/measurements/fft_frequency_corr/create")
+def create_get():
+    print("create get ek fft")
+    ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+
+    if ek_measure.is_working:
+        ek_form = FieldStrengthEKForm(**ek_measure.config, prefix='ek_')
+    else:
+        ek_form = FieldStrengthEKForm(prefix='ek_')
+
+    fft_measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFFTfrequencycorrection
+    sched_form = SchedulerForm()
+
+    if fft_measure.is_working:
+        fft_form = FrequencyEKFFTForm(**fft_measure.config, prefix='fft_')
+    else:
+        fft_form = FrequencyEKFFTForm(prefix='fft_')
+
+    return render_template("measurements/fft_frequency_corr/index.html",
+                           sched_form=sched_form,
+                           fft_form=fft_form,
+                           ek_form=ek_form,
+                           fft_measure=fft_measure,
+                           measure=fft_measure,  # schedule modal miatt
+                           ek_measure=ek_measure
+                           )
+
+
+@blueprint.route("/measurements/fft_frequency_corr/validate", methods=['POST'])
+def validate():
+    print("validate ek fft")
+    form = FrequencyEKFFTForm(prefix='fft_')
+    if not form.validate():
+        return jsonify({"errors": form.errors})
+
+    return jsonify({"status": 1})
+
+
+@blueprint.route("/measurements/fft_frequency_corr", methods=['POST'])
+def store():
+    print("store ek fft")
+    fft_form = FrequencyEKFFTForm(prefix='fft_')
+    ek_form = FieldStrengthEKForm(prefix='ek_')
+    if not fft_form.validate() or not ek_form.validate():
+        errors = {}
+        errors.update(fft_form.errors)
+        errors.update(ek_form.errors)
+        return jsonify({"errors": errors})
+
+    ek_measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    fft_measure_service = app.kernel().service('fft_frequency_corr')  # type: MeasureFrequencyEKFFT
+
+    ek_measure = MeasureFactory.create_and_save(fft_form.data['name'], ek_form.data, ek_measure_service.equipment_db.id, int(ek_form.data['interval']) + 5)
+    d = fft_form.data
+    d['ek_id'] = ek_measure.id
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
+
+    if request.form['action'] == 'start':
+        # ha azonnal el kell indítani akkor
+        # beidőzítjük az aktuális dátum idővel
+        ek_scheduler = Scheduler()
+        ek_scheduler.set_measure(ek_measure)
+        ek_scheduler.set_measure_time(ek_measure.run_time)
+        ek_scheduler.set_immediate_run_type()
+        ek_scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
+
+        fft_scheduler = Scheduler()
+        fft_scheduler.set_measure(fft_measure)
+        fft_scheduler.set_measure_time(fft_measure.run_time)
+        fft_scheduler.set_immediate_run_type()
+        fft_scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
+
+        try:
+            ek_scheduler.schedule()
+            time.sleep(2)
+            fft_scheduler.schedule()
+        except MeasureException as e:
+            return jsonify({"errors": {'global': e.args[0]}})
+
+    return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
+
+
+@blueprint.route("/measurements/fft_frequency_fft/schedule", methods=['POST'])
+def schedule():
+    print("fft frequency corr")
+    fft_measure_service = app.kernel().service('fft_frequency_corr')  # type: MeasureFrequencyEKFFT
+    ek_measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    sched_form = SchedulerForm()
+    fft_sched_form = deepcopy(sched_form)
+    if not sched_form.validate():
+        return jsonify({"errors": sched_form.errors})
+
+    fft_form = FrequencyEKFFTForm(prefix='chart_data_fft_')
+    ek_form = FieldStrengthEKForm(prefix='chart_data_ek_')
+
+    ek_measure = MeasureFactory.create_and_save(fft_form.data['name'], ek_form.data, ek_measure_service.equipment_db.id, int(ek_form.data['interval'])+5)
+    d = fft_form.data
+    d['ek_id'] = ek_measure.id
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f'])+5)
+
+    ek_scheduler = Scheduler()
+    ek_scheduler.set_measure(ek_measure)
+    ek_scheduler.set_measure_time(ek_measure.run_time)  # TODO mérés időtartamának számítása / becslése
+    ek_scheduler.set_schedule_data(sched_form.data)
+
+    if sched_form.type.data == 'interval':
+        fft_sched_form.start_date.data = sched_form.start_date.data + timedelta(seconds=2)
+    else:
+        fft_sched_form.run_date.data = sched_form.run_date.data + timedelta(seconds=2)
+
+    fft_scheduler = Scheduler()
+    fft_scheduler.set_measure(fft_measure)
+    fft_scheduler.set_measure_time(fft_measure.run_time)  # TODO mérés időtartamának számítása / becslése
+    fft_scheduler.set_schedule_data(fft_sched_form.data)
+
+    if not fft_scheduler.validate() or not ek_scheduler.validate():
+        errors = {}
+        errors.update(fft_scheduler.errors)
+        errors.update(ek_scheduler.errors)
+        return jsonify({"errors": errors})
+
+    ek_scheduler.schedule()
+    fft_scheduler.schedule()
+
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved and scheduled.'})
