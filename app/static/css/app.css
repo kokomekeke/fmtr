@@ -80,6 +80,7 @@ form .loader.hidden {
 
 .measurement-filters .form-group .meas-input {
   padding-left: 5px;
+  display:inline;
 }
 
 .form-control-static {
