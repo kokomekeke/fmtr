@@ -13,7 +13,7 @@ import jsonpickle
 import json
 from app.exporters.base_measurement import BaseMeasurementExport
 
-PER_PAGE = 10
+PER_PAGE = 20
 
 blueprint = Blueprint(
     'schedule',
@@ -27,8 +27,19 @@ def index(page):
     print("schedules index rendering")
     schedules = Schedule.query.outerjoin(Schedule.job).order_by(ScheduledJob.next_run_time.desc()).all()
     total_count = len(schedules)
+    print(total_count,"  ",page,"THIS IS THE LEN OF THE SCHEDULE AND A PAGE")
     pagination = Pagination(total_count,page,PER_PAGE)
+    if pagination.is_valid:
+        offset = (page - 1) * PER_PAGE
+        schedules = Schedule.query.outerjoin(Schedule.job).order_by(ScheduledJob.next_run_time.desc()).limit(PER_PAGE).offset(offset).all()
+
+
+
+
+
+
     return render_template('schedules/index.html', schedules=schedules, now=datetime.datetime.now(),pagination=pagination)
+
 
 
 @blueprint.route("/schedule/<id>/status", methods=['POST'])
