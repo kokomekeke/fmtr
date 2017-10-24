@@ -14,6 +14,7 @@ from app.label_map import LabelMap
 import jsonpickle
 
 
+
 db = app.kernel().service('db')  # type: SQLAlchemy
 # import logging
 # logging.basicConfig()
@@ -27,6 +28,13 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
     db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
+'''
+db_session = DbHandler(app.kernel().app)
+equipment_globals = db.Table('equipment_globals', db.metadata,
+    db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
+    db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
+)
+'''
 
 
 class ModelJsonable():
@@ -87,6 +95,12 @@ class Equipment(db.Model, ModelJsonable):
         "Antenna",
         secondary=equipment_antennas,
         back_populates="equipments", lazy='joined')
+    '''
+    globals = relationship(
+        "Globals",
+        secondary=equipment_globals,
+        back_populates="equipments", lazy='joined')
+    '''
 
     def __str__(self):
         return str(self.name)
@@ -108,19 +122,41 @@ class Antenna(db.Model, ModelJsonable):
     def __str__(self):
         return str(self.name)
 
+class Userek(db.Model, ModelJsonable):
+    __tablename__ = 'userek'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), unique=True)
+    email = db.Column(db.String(120), unique=True)
+    print('mukodik a db keszites')
+    def __init__(self, name=None, email=None):
+        self.name = name
+        self.email = email
+
+    def __repr__(self):
+        return '<User %r>' % (self.name)
+
+
+
+
+
 class Globals(db.Model, ModelJsonable):
-    __tablename__ = 'global_variables'
+    __tablename__ = 'globals'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     k_factor = db.Column(db.Float(precision=11))
+    '''
+    equipments = relationship(
+        "Equipment",
+        secondary=equipment_globals,
+        back_populates="globals")
 
     workstation = relationship('Workstation')
 
     def __str__(self):
         return str(self.name)
-
+    '''
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
@@ -263,3 +299,14 @@ class User(db.Model, UserMixin, ModelJsonable):
 
     def __repr__(self):
         return '<User {}>'.format(self.username)
+
+'''
+glob_freq_error = Globals()
+glob_freq_error.name = 'Frekvencia korr'
+glob_freq_error.k_factor = 200
+glob_freq_error.equipments='EK895'
+
+db.session.add(glob_freq_error)
+db.session.commit()
+'''
+

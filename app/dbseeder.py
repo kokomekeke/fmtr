@@ -21,7 +21,7 @@ class DbSeeder(Kernel):
 
     def seed(self):
         print("seeding the dabase,why not migrating")
-        from app.models import Workstation, Equipment, Antenna
+        from app.models import Workstation, Equipment, Antenna, Globals, Userek
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()
@@ -37,6 +37,16 @@ class DbSeeder(Kernel):
         db.session.add(ws_tarnok)
         db.session.commit()
 
+        user_eszes = Userek()
+        user_eszes.name = 'eszesandras'
+        user_eszes.id=88
+        user_eszes.email='eszes.andras@kvk.uni-obuda.hu'
+
+        db.session.add(user_eszes)
+        db.session.commit()
+
+
+
         ant_rohde = Antenna()
         ant_rohde.name = 'RohdeSchwarz'
         ant_rohde.k_factor = 10
@@ -44,6 +54,16 @@ class DbSeeder(Kernel):
 
         db.session.add(ant_rohde)
         db.session.commit()
+
+        glob_freq_error = Globals()
+        glob_freq_error.name = 'Frekvencia error'
+        glob_freq_error.k_factor = 200
+        glob_freq_error.workstation = ws_tarnok
+
+        db.session.add(glob_freq_error)
+        db.session.commit()
+
+        db.create_all()
 
         eq_narda = Equipment()
         eq_narda.workstation_id = ws_tarnok.id

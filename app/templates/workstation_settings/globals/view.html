@@ -1,16 +1,16 @@
 {% extends "layout.html" %}
 
-{% block title %} Antennas {% endblock %}
+{% block title %} Globális változók {% endblock %}
 
 {% block body %}
-    <h1>{{ antenna.name }}</h1>
+    <h1>{{ globals.name }}</h1>
 
     <div class="well well-sm text-right">
-        <form action="{{ url_for('workstation_settings.globals.delete', id=antenna.id) }}" class="inline" method="POST" onsubmit="return confirm('Are you sure?')">
+        <form action="{{ url_for('workstation_settings.globals.delete', id=globals.id) }}" class="inline" method="POST" onsubmit="return confirm('Are you sure?')">
             <a href="{{ url_for('workstation_settings.globals.index') }}" class="btn btn-default">Back</a>
             <input type="hidden" name="_method" value="DELETE" />
             <button type="submit" class="btn btn-danger">Delete</button>
-            <a href="{{ url_for('workstation_settings.globals.edit', id=antenna.id) }}" class="btn btn-primary">Edit</a>
+            <a href="{{ url_for('workstation_settings.globals.edit', id=globals.id) }}" class="btn btn-primary">Edit</a>
         </form>
     </div>
 
@@ -18,16 +18,16 @@
         <div class="col-sm-12">
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <h3 class="panel-title">Antenna settings</h3>
+                    <h3 class="panel-title">Global settings</h3>
                 </div>
                 <div class="panel-body">
                     <dl class="dl-horizontal">
                         <dt>Name</dt>
-                        <dd>{{ antenna.name }}</dd>
+                        <dd>{{ globals.name }}</dd>
                         <dt>K Factor</dt>
-                        <dd>{{ antenna.k_factor }}</dd>
+                        <dd>{{ globals.k_factor }}</dd>
                         <dt>Equipments</dt>
-                        <dd>{{ antenna.equipments|map(attribute='name')|join(', ') }}</dd>
+                        <dd>{{ globals.equipments|map(attribute='name')|join(', ') }}</dd>
                     </dl>
                 </div>
             </div>

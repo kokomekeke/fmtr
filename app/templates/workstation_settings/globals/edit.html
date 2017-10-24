@@ -1,16 +1,16 @@
 {% extends "layout.html" %}
 
-{% block title %} Antennas {% endblock %}
+{% block title %} Globális Változók {% endblock %}
 
 {% block body %}
-    <h1>Edit {{ antenna.name }}</h1>
+    <h1>Edit {{ globals.name }}</h1>
 
     <div id="alerts">
         {% include 'partials/form_errors.html' %}
     </div>
 
     <div class="row">
-        <form id="form" method="post" action="{{ url_for('workstation_settings.globals.update', id=antenna.id) }}">
+        <form id="form" method="post" action="{{ url_for('workstation_settings.globals.update', id=globals.id) }}">
             {% include 'workstation_settings/globals/_fields.html' %}
         </form>
     </div>

@@ -103,7 +103,9 @@ class MeasureFFTfrequencycorrection(Measure):
 
         try:
             for row in equipment.measure(self.equipment_params):
+
                 chart_data = self.optimize_data_for_chart(row['result'])
+
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)
                 chart_data = dict(
@@ -120,7 +122,8 @@ class MeasureFFTfrequencycorrection(Measure):
                         'freq_error': row['freq_error']
                     }))
                 )
-                self.save_result(row, chart_data)
+                #self.globals_db
+                #self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
         except MeasureException as e:

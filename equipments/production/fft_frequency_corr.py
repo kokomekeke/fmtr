@@ -1,6 +1,9 @@
 from equipments.equipment_base import *
 from pyvisa import  constants
 import time
+import datetime
+from app.models import db_session, Globals, Userek, Antenna
+
 
 
 @kernel.service_decorator('fft_frequency_corr_eq')
@@ -145,7 +148,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            self.calc_frequency_error(spectrum)
+            self.freq_error=self.calc_frequency_error(spectrum)
 
             yield dict(freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
@@ -173,6 +176,8 @@ class EquipmentFrequencyEKFFT(Equipment):
         print('error:'+str(self.error_freq)+'step:'+str(freq_step))
         print(str(self.max_value)+'ez a maximum'+str(max_i))
         self.freq_error['freq_error']=(self.error_freq)
+
+        return self.freq_error
 
 
     def average_linear(self, spectrum):

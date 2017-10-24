@@ -1,6 +1,6 @@
 from flask import render_template, Blueprint, redirect, url_for, flash
-from app.models import db_session, Antenna
-from app.forms.antenna import AntennaForm
+from app.models import db_session, Globals, Userek, Antenna
+from app.forms.globals import GlobalsForm
 from app import kernel
 
 
@@ -12,9 +12,12 @@ blueprint = Blueprint(
 
 @blueprint.route("/workstation-settings/globals", methods=['GET'])
 def index():
-    antennas = Antenna.query.all()
+    globals = Globals.query.all()
     print(">>some_other_method_name()")
-    return render_template('workstation_settings/globals/index.html', antennas=antennas)
+
+
+    return render_template('workstation_settings/globals/index.html', globals=globals)
+
 
 @blueprint.route('/workstation-settings/globals/main.html', methods=['GET', 'POST'])
 def globals_main():
@@ -27,69 +30,69 @@ def globals_main():
 
 @blueprint.route("/workstation-settings/globals/create", methods=['GET'])
 def create_get():
-    antenna = Antenna()
-    antenna.workstation_id = kernel().workstation.id
-    form = AntennaForm(obj=antenna)
+    globals = Globals()
+    globals.workstation_id = kernel().workstation.id
+    form = GlobalsForm(obj=globals)
 
-    return render_template('workstation_settings/globals/create.html', antenna=antenna, form=form)
+    return render_template('workstation_settings/globals/create.html', globals=globals, form=form)
 
 
 @blueprint.route("/workstation-settings/globals/<int:id>/edit", methods=['GET'])
 def edit(id):
-    antenna = Antenna.query.get(id)
-    form = AntennaForm(obj=antenna)
+    globals = Globals.query.get(id)
+    form = GlobalsForm(obj=globals)
 
-    return render_template('workstation_settings/globals/edit.html', antenna=antenna, form=form)
+    return render_template('workstation_settings/globals/edit.html', globals=globals, form=form)
 
 
 @blueprint.route("/workstation-settings/globals", methods=['POST'])
 def store():
-    antenna = Antenna()
-    antenna.workstation_id = kernel().workstation.id
+    globals = Globals()
+    globals.workstation_id = kernel().workstation.id
 
-    form = AntennaForm()
+    form = GlobalsForm()
 
     if not form.validate():
-        return render_template('workstation_settings/globals/create.html', antenna=antenna, form=form)
+        return render_template('workstation_settings/globals/create.html', globals=globals, form=form)
 
-    form.populate_obj(antenna)
-    db_session.add(antenna)
+    form.populate_obj(globals)
+    db_session.add(globals)
     db_session.commit()
 
-    flash('Antenna was saved successfully', 'success')
+    flash('Global was saved successfully', 'success')
 
     return redirect(url_for('workstation_settings.globals.index'))
 
 
 @blueprint.route("/workstation-settings/globals/<int:id>", methods=['POST'])
 def update(id):
-    antenna = Antenna.query.get(id)
-    form = AntennaForm()
+    globals = Globals.query.get(id)
+    form = GlobalsForm()
 
     if not form.validate():
-        return render_template('workstation_settings/globals/edit.html', antenna=antenna, form=form)
+        return render_template('workstation_settings/globals/edit.html', globals=globals, form=form)
 
-    form.populate_obj(antenna)
+    form.populate_obj(globals)
     db_session.commit()
 
-    flash('Antenna was saved successfully', 'success')
+    flash('Global was saved successfully', 'success')
 
     return redirect(url_for('workstation_settings.globals.index'))
 
 
 @blueprint.route("/workstation-settings/globals/<int:id>", methods=['GET'])
 def show(id):
-    antenna = Antenna.query.get(id)
+    globals = Globals.query.get(id)
 
-    return render_template('workstation_settings/globals/view.html', antenna=antenna)
+    return render_template('workstation_settings/globals/view.html', globals=globals)
 
 
 @blueprint.route("/workstation-settings/globals/<int:id>", methods=['DELETE'])
 def delete(id):
-    antenna = Antenna.query.get(id)
-    db_session.delete(antenna)
+    globals =Globals.query.get(id)
+    db_session.delete(globals)
     db_session.commit()
 
-    flash('Antenna was deleted successfully', 'success')
+    flash('Global was deleted successfully', 'success')
 
     return redirect(url_for('workstation_settings.globals.index'))
