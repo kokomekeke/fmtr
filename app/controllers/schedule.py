@@ -21,13 +21,14 @@ blueprint = Blueprint(
     template_folder='../templates'
 )
 
-
-@blueprint.route("/schedule", methods=['GET'])
-def index():
+@blueprint.route('/schedules/', defaults={'page': 1})
+@blueprint.route("/schedule/page/<int:page>", methods=['GET'])
+def index(page):
     print("schedules index rendering")
     schedules = Schedule.query.outerjoin(Schedule.job).order_by(ScheduledJob.next_run_time.desc()).all()
-
-    return render_template('schedules/index.html', schedules=schedules, now=datetime.datetime.now())
+    total_count = len(schedules)
+    pagination = Pagination(total_count,page,PER_PAGE)
+    return render_template('schedules/index.html', schedules=schedules, now=datetime.datetime.now(),pagination=pagination)
 
 
 @blueprint.route("/schedule/<id>/status", methods=['POST'])

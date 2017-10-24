@@ -117,7 +117,7 @@ class Measure:
 
     @staticmethod
     def get_additional_calculation(data):
-        print("get additional calulation in measure class")
+        print("get additional calulation in measure class with data :",data)
         raise NotImplemented('This method must be implemented!')
 
     @staticmethod
