@@ -146,35 +146,29 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             # obw számítás, polinomiálás
             self.calculate_obw()
-            self.calculate_highest_level()
+            interpolated_freq=self.calculate_highest_level()
 
-            self.freq_error=self.calc_frequency_error(spectrum)
+            self.freq_error=self.calc_frequency_error(spectrum, interpolated_freq)
 
             yield dict(freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
-    def calc_frequency_error(self, spectrum):
+    def calc_frequency_error(self, spectrum, interpolated):
         self.max_value = -200
-        max_i = 0
-        ref_i=200
+        ref_freq=0
+        ref_i=400
         error_i=0
         error_freq=0
+
         freq_step=((float(self.stop_freq)-float(self.start_freq))/float(len(spectrum)))
-        for i, v in enumerate(spectrum):
 
-            if float(self.values[i])>float(self.max_value):
-                self.max_value=float(self.values[i])
-                max_i=i
-            else:
-                self.max_value=float(self.max_value)
-                max_i=max_i
-        self.error_i=int(ref_i)-int(max_i)
-        self.error_freq=float(self.error_i)*float(freq_step)
 
-        print('full trac'+str(800*freq_step))
-        print('error index:'+str(self.error_i))
+        print('ez a center'+str(401*freq_step)+'ez a stop'+str(self.stop_freq)+'ez a start'+str(self.start_freq))
+        print('ez az interpolated'+str(interpolated))
+        self.error_freq=self.center_freq-(interpolated)
+        #self.error_freq = self.start_freq+(401*freq_step) - (interpolated)
 
         print('error:'+str(self.error_freq)+'step:'+str(freq_step))
-        print(str(self.max_value)+'ez a maximum'+str(max_i))
+
         self.freq_error['freq_error']=(self.error_freq)
 
         return self.freq_error
@@ -334,7 +328,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.highest['seek_freq'] = seek_freq
         # print(seek_level)
         # print(seek_freq)
-
+        return float(seek_freq)
         # interpolation end
 
        

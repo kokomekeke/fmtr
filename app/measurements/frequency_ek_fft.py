@@ -33,6 +33,8 @@ class MeasureFrequencyEKFFT(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
+        #self.globalis = self.gl.k_factor
+        #print('get correction'+str(self.globalis))
         print("optimizng data for charts in ek fft")
         data = row
         data_len = len(data)
@@ -48,7 +50,7 @@ class MeasureFrequencyEKFFT(Measure):
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step*index)),
+                    x=(start + (step*index)), #here we need to add the ek895's receiver frequency
                     y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1

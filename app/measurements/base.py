@@ -5,7 +5,7 @@ from datetime import datetime
 import importlib
 from app.exporters.base_measurement import BaseMeasurementExport
 from equipments.equipment_base import Equipment
-from app.models import db_session, MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel
+from app.models import db_session, MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel, Globals
 import jsonpickle
 import threading
 from math import ceil, floor
@@ -136,6 +136,35 @@ class Measure:
         # m2.measure_results.append(mr)
         db_session.commit()
         # db_session.flush()
+
+    def save_globals(self, globals):
+        print("saving globals in measure class")
+
+        gl = Globals.query.get(1)
+        #gl=Globals()
+        #gl.name=self.measure_run.id
+
+
+
+        korr= jsonpickle.encode(globals)
+        korrection=korr.split(" ")
+        korrection=korrection[1]
+        korrection=float(korrection.replace("}",""))
+        #gl.id=1
+        #korrection=112
+        #gl.name="frekvencia korrekció [Hz]"
+        gl.k_factor=float(korrection)
+        #gl.date=str(datetime.now())
+
+
+        print('succes db modify'+str(korrection))
+        #db_session.add(gl)
+        db_session.commit()
+        gl = Globals.query.get(1)
+        seged=str(gl.k_factor)
+        print('ez a db-be elmentett'+seged)
+        db_session.close()
+
 
     def save_measure_run(self):
         print("saving the measure run to the database in measure class")

@@ -16,8 +16,8 @@ class EquipmentFieldStrengthEK(Equipment):
         dem = str(parameters['dem_f'])
 
         # communication config
-        # port='ASRL3'
-        baud_rate = 300
+        port='ASRLCOM2'
+        baud_rate = 9600
         parity_value = 'odd'
         data_bits = 7
 
@@ -39,6 +39,11 @@ class EquipmentFieldStrengthEK(Equipment):
         if parity_value == "even":
             self.instance.parity = constants.Parity.even
 
+
+        #set to AGC to setup the measured level
+        self.write_instance('A00R0')
+        #print('erre atall'+str(self.query_instance('A00R?')))
+
         self.write_instance('A00F'+str(frequency))
         # try:
         #     print('eq freq', self.query_instance(('A00F?')))
@@ -47,6 +52,9 @@ class EquipmentFieldStrengthEK(Equipment):
         self.write_instance('A00W' + str(bw/1000))
         self.write_instance('A00R0')
         self.write_instance('A00DWC' + str(meas_time))
+        self.write_instance(" ")
+
+
 
         # set demodulation mode
         if dem == "AM":
@@ -58,11 +66,33 @@ class EquipmentFieldStrengthEK(Equipment):
         if dem == "USB":
             self.instance.write('A00l20000')
 
-        self.instance.write('A00R5') #set the MGC
+        self.instance.write('A00R0') #set the receiver to AGC
 
         # start the measurement
-        self.instance.write('A00STC')
-        self.instance.write('ACO')
+        self.write_instance('A00STC')
+        self.write_instance('ACO')
+
+        while (1):
+            try:
+                self.compensation_level=(self.query_instance('A00L?'))
+                print(self.compensation_level)
+                if self.compensation_level=='P0':
+                    self.compensation_level = (self.query_instance('A00L?'))
+                elif self.compensation_level=='P1':
+                    self.compensation_level = (self.query_instance('A00L?'))
+                else:
+                    break
+            except UnicodeDecodeError:
+                print('error a rendszerben')
+            time.sleep(1)
+        measurement = str(self.compensation_level).strip('\nLP')
+        print('ez a dgc szintje'+measurement)
+
+        measurement=10
+        self.instance.write('A00R0') #set to DGC
+        self.instance.write('A00D'+str(measurement))
+
+        print('erosites'+str(self.query_instance('A00D?')))
 
     def measure(self, parameters):
         self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f", "interval", "period"], parameters)

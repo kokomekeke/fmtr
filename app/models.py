@@ -12,6 +12,7 @@ import app
 from app.dbhandler import DbHandler
 from app.label_map import LabelMap
 import jsonpickle
+from datetime import datetime
 
 
 
@@ -145,7 +146,9 @@ class Globals(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
+    #k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
+    #date = db.Column((db.String(255)))
     '''
     equipments = relationship(
         "Equipment",
@@ -301,12 +304,16 @@ class User(db.Model, UserMixin, ModelJsonable):
         return '<User {}>'.format(self.username)
 
 '''
-glob_freq_error = Globals()
-glob_freq_error.name = 'Frekvencia korr'
-glob_freq_error.k_factor = 200
-glob_freq_error.equipments='EK895'
+gl = Globals()
+#gl.name=self.measure_run.id
 
-db.session.add(glob_freq_error)
-db.session.commit()
+#gl.k_factor = jsonpickle.encode(globals)
+gl.id=4
+gl.name="K factir frekvencia"
+gl.k_factor=202
+gl.date=str(202)
+
+
+db_session.add(gl)
+db_session.commit()
 '''
-

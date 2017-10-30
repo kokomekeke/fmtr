@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+
+{% block head_scripts %}
+    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.js') }}"></script>
+{% endblock %}
+
+{% block title %} ESMB Térerősség mérés {% endblock %}
+
+{% block body %}
+
+    <h1>ESMB Térerősség mérés</h1>
+
+    <div id="alerts"></div>
+
+    <div class="row">
+        <div class="col-sm-3">
+            <div>
+                <form id="form" method="post"
+                      data-validate-action="{{ url_for('measurements.gps_request.validate') }}"
+                      action="{{ url_for('measurements.gps_request.store') }}">
+                    <div class="well well-sm measurement-filters">
+                        <div class="row">
+                            {% include 'measurements/gps_request/config_form.html' %}
+                        </div>
+                    </div>
+                    <div class="well well-sm measurement-filters">
+                        <div class="row">
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ esmb_form.name.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ esmb_form.name(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ esmb_form.auto_export.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                        {{ esmb_form.auto_export() }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-12">
+                            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
+                            <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
+                                <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
+                                Mentés és indítás
+                            </button>
+                            <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Mentés és időzítés</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-sm-9">
+            <canvas id="chart" width="500" height="300"></canvas>
+            <div class="row">
+                <div class="col-sm-6">
+                    <ul class="nav nav-tabs nav-justified" role="tablist">
+                        <li><a href="#parameters" data-toggle="tab">Paraméterek</a></li>
+                        <li class="active"><a href="#results" data-toggle="tab">Eredmények</a></li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane panel panel-default" id="parameters">
+                            <table class="table table-striped table-hover">
+                            <tbody>
+                            {% if measure.get_is_working() %}
+                                {% with measure_config=measure.get_label_value_map() %}
+                                    {% include 'measurements/'+measure.name+'/config_form_static.html' ignore missing %}
+                                {% endwith %}
+                            {% endif %}
+                            </tbody>
+                            </table>
+                        </div>
+
+                        <div class="tab-pane active panel panel-default" id="results">
+                            <table class="table table-striped table-hover">
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div id="esmb_queue" class="col-sm-6"></div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script type="text/javascript">
+        let queue = new QueueWidget('gps_request', '#esmb_queue', socket);
+        queue.init();
+
+        let chart = new FieldStrengthESMBMeasureHandler('gps_request', 'chart', '#form', '#results', socket);
+        chart.init();
+
+        {% if measure.get_is_working() %}
+            chart.setStatus(true);
+        {% endif %}
+    </script>
+{% endblock %}
+
+{% block modals %}
+    {% include 'partials/schedule_modal.html' %}
+{% endblock %}

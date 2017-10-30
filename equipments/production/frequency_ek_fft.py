@@ -18,6 +18,7 @@ class EquipmentFrequencyEKFFT(Equipment):
     freqs = []
     obw_data = dict()
     highest = dict()
+    ek_frequency=0
 
     def config(self, parameters):
         self.count = 0
@@ -174,7 +175,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             obw[i] = level_dbm
             self.freqs[i] = act_freq
             self.trac[i] = level_dbuv + self.k_fact
-            act_freq = act_freq + self.freq_step
+            act_freq = act_freq + self.freq_step+12500000
 
         obw_sum = 0
         for i, v in enumerate(self.values):

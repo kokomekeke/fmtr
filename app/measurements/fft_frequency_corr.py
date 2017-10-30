@@ -122,10 +122,14 @@ class MeasureFFTfrequencycorrection(Measure):
                         'freq_error': row['freq_error']
                     }))
                 )
-                #self.globals_db
-                #self.save_result(row, chart_data)
+                frequency_error_forward=(row['freq_error'])
+                print('ez a freki error'+str(frequency_error_forward))
+
+                self.save_result(row, chart_data)
+
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
+                self.save_globals(frequency_error_forward)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 

@@ -101,9 +101,20 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb = Equipment()
         eq_field_strength_esmb.workstation_id = ws_tarnok.id
         eq_field_strength_esmb.slug = 'field_strength_esmb'
-        eq_field_strength_esmb.name = 'Field Strength ESMB123'
+        eq_field_strength_esmb.name = 'Field Strength ESMB'
         eq_field_strength_esmb.ip_addr = '10.0.2.10'
         eq_field_strength_esmb.port = 5555
+        eq_field_strength_esmb.antennas.append(ant_rohde)
+
+        db.session.add(eq_field_strength_esmb)
+        db.session.commit()
+
+        eq_field_strength_esmb = Equipment()
+        eq_field_strength_esmb.workstation_id = ws_tarnok.id
+        eq_field_strength_esmb.slug = 'gps_request'
+        eq_field_strength_esmb.name = 'GPS request'
+        eq_field_strength_esmb.ip_addr = '10.0.2.18'
+        eq_field_strength_esmb.port = 1234
         eq_field_strength_esmb.antennas.append(ant_rohde)
 
         db.session.add(eq_field_strength_esmb)
