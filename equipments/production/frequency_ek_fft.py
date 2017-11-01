@@ -1,6 +1,7 @@
 from equipments.equipment_base import *
 from pyvisa import  constants
 import time
+import eth_gpib
 
 
 @kernel.service_decorator('frequency_ek_fft_eq')
