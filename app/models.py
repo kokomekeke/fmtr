@@ -29,13 +29,13 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
     db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
-'''
-db_session = DbHandler(app.kernel().app)
+
+
 equipment_globals = db.Table('equipment_globals', db.metadata,
     db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
-'''
+
 
 
 class ModelJsonable():
@@ -96,12 +96,12 @@ class Equipment(db.Model, ModelJsonable):
         "Antenna",
         secondary=equipment_antennas,
         back_populates="equipments", lazy='joined')
-    '''
+
     globals = relationship(
         "Globals",
         secondary=equipment_globals,
         back_populates="equipments", lazy='joined')
-    '''
+    
 
     def __str__(self):
         return str(self.name)
@@ -149,7 +149,7 @@ class Globals(db.Model, ModelJsonable):
     #k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
     #date = db.Column((db.String(255)))
-    '''
+
     equipments = relationship(
         "Equipment",
         secondary=equipment_globals,
@@ -159,7 +159,7 @@ class Globals(db.Model, ModelJsonable):
 
     def __str__(self):
         return str(self.name)
-    '''
+
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
