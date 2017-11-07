@@ -6,7 +6,11 @@ import os
 import datetime
 from pyvisa import constants
 import enum
+import threading
 
+lock = threading.Lock()
+
+rm = visa.ResourceManager('@py')
 
 class ResourceManager(Thread):
     def __init__(self, backend):
@@ -155,7 +159,7 @@ class ResourceManager(Thread):
 
 
             else:
-
+                lock.acquire()
                 self.card = rm.open_resource('TCPIP::' + ip_addr + '::' + prt + '::SOCKET', write_termination='\n',
                                              read_termination='\n')
 
@@ -182,6 +186,8 @@ class ResourceManager(Thread):
                 self.addressing = '++addr ' + str(addr)
 
                 self.card.write(self.addressing)
+
+                lock.release()
 
         '''
         @property
@@ -328,16 +334,41 @@ class ResourceManager(Thread):
 
             else:
 
+                lock.acquire()
+
+                self.card.write('++auto 0')
+
+                self.card.write('++eos 3')
+                self.card.write('++eoi 1')
+                self.card.write('++read_tmo_ms 3000')
+
+                self.card.write('++addr 1')
+
+                self.card.write('++eot_enable 0')
+                self.card.write('++mode 1')
+
+                self.card.write('++read eoi')
+
+                self.addressing = str(self.addressing)
+
+                print(self.addressing)
+
+                self.card.write(str(self.addressing))
+                time.sleep(1)
+
                 # buff = self.card.query('++read eoi')
                 self.card.write('++auto 0')
 
                 self.card.write(string_wr)
 
+                lock.release()
+
             return 'succes'
 
-        def query(self, string_qr):
+        def query(self, string_qr, name):
             print(str(datetime.datetime.now()) + string_qr)
             # print(self.gpib_d)
+            self.name=name
 
 
             if (self.gpib_d == ('TCPIP')):
@@ -478,6 +509,34 @@ class ResourceManager(Thread):
             else:
                 # buff = self.card.query('++read eoi')
 
+                lock.acquire()
+                print('measure')
+                self.card = rm.open_resource('TCPIP::' + ip_addr + '::' + prt + '::SOCKET', write_termination='\n',
+                                             read_termination='\n')
+
+                #self.card.timeout = 30000
+                print(self.card)
+
+                self.card.write('++auto 0')
+
+                self.card.write('++eos 3')
+                self.card.write('++eoi 1')
+                self.card.write('++read_tmo_ms 3000')
+
+                self.card.write('++addr 1')
+
+                self.card.write('++eot_enable 0')
+                self.card.write('++mode 1')
+
+                self.card.write('++read eoi')
+
+                self.addressing =  str(self.name)
+
+                print(self.addressing)
+
+                self.card.write(str(self.addressing))
+                time.sleep(1)
+
                 self.card.write('++auto 0')
 
                 self.card.write(string_qr)
@@ -485,6 +544,9 @@ class ResourceManager(Thread):
                 self.card.write('++auto 1')
 
                 self.read_str = self.card.read()  # you can not interrupt this queu...
+
+                lock.release()
+
 
             return self.read_str
 
@@ -547,11 +609,35 @@ class ResourceManager(Thread):
 
             else:
                 # buff = self.card.query('++read eoi')
+                lock.acquire()
+
+                self.card.write('++auto 0')
+
+                self.card.write('++eos 3')
+                self.card.write('++eoi 1')
+                self.card.write('++read_tmo_ms 3000')
+
+                self.card.write('++addr 1')
+
+                self.card.write('++eot_enable 0')
+                self.card.write('++mode 1')
+
+                self.card.write('++read eoi')
+
+                self.addressing =str(self.addressing)
+
+                print(self.addressing)
+
+                self.card.write(str(self.addressing))
+                time.sleep(1)
+
 
                 self.card.write('++auto 0')
 
                 self.card.write('++auto 1')
                 self.read_str = self.card.read()
+
+                lock.release()
 
             return self.read_str
 
@@ -565,6 +651,3 @@ class ResourceManager(Thread):
             mark = VI_ASRL_PAR_MARK
             space = VI_ASRL_PAR_SPACE
         '''
-
-
-
