@@ -9,7 +9,7 @@
         <label for="k_factor">
             {{ form.k_factor.label }}
         </label>
-        {{ form.k_factor(class='form-control', type='number', step='any') }}
+        {{ form.k_factor(class='form-control', type='number',min=-10000, max=30000000) }}
     </div>
 </div>
 <div class="col-sm-6">
@@ -23,7 +23,7 @@
 
 <div class="col-xs-12">
     <div class="well well-sm text-right">
-        <a href="{{ url_for('workstation_settings.globals.index') }}" class="btn btn-danger">Back</a>
-        <button type="submit" class="btn btn-success">Save</button>
+        <a href="{{ url_for('workstation_settings.globals.index') }}" class="btn btn-danger">Vissza</a>
+        <button type="submit" class="btn btn-success">Mentés</button>
     </div>
 </div>

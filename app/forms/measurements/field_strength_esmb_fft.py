@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField, RadioField, DecimalField, BooleanField
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, BooleanField ,StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 from app.forms.measurements.base import BaseMeasureForm
@@ -7,7 +7,7 @@ from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
-
+from datetime import datetime
 kernel = app.kernel()
 measure = kernel.service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
 labels = TypeLabelMap('field_strength_esmb_fft')
@@ -43,3 +43,4 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         ('HANNING', 'HANNING'), ('RECT', 'RECT'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')
     obw = DecimalField(labels.get_label('obw'), validators=[DataRequired('Performance bandwidth is required.')], default=99)
+    name = StringField(labels.get_label('name'), default="EK+FFTtérerrősség"+datetime.now().strftime("%Y%m%d"))
