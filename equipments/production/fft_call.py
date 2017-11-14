@@ -23,9 +23,11 @@ def worker(i):
 
         while(1):
             print('hp in')
-            #print('fft')
-            print(hp.query('TRA?','++addr 18'))
-            time.sleep(1)
+
+            print(hp.query('TRA?'))
+            time.sleep(0.1)
+            #hp.write('TRA')
+            #print(hp.read())
             
             
 
@@ -34,8 +36,10 @@ def worker(i):
 
         while(1):
             print('fft in')
-            print(fft.query('REQDT 2 2 2','++addr 8'))
-            time.sleep(1)
+            print(fft.query('REQDT 2 2 2'))
+            time.sleep(0.1)
+            #fft.write('REQDT 2 2 2')
+
 
     
 

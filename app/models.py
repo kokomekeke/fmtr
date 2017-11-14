@@ -30,12 +30,12 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
 
-
+'''
 equipment_globals = db.Table('equipment_globals', db.metadata,
     db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
-
+'''
 
 
 class ModelJsonable():
@@ -96,12 +96,12 @@ class Equipment(db.Model, ModelJsonable):
         "Antenna",
         secondary=equipment_antennas,
         back_populates="equipments", lazy='joined')
-
+    '''
     globals = relationship(
         "Globals",
         secondary=equipment_globals,
         back_populates="equipments", lazy='joined')
-    
+    '''
 
     def __str__(self):
         return str(self.name)
@@ -149,12 +149,12 @@ class Globals(db.Model, ModelJsonable):
     #k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
     #date = db.Column((db.String(255)))
-
+    '''
     equipments = relationship(
         "Equipment",
         secondary=equipment_globals,
         back_populates="globals")
-
+    '''
     workstation = relationship('Workstation')
 
     def __str__(self):
@@ -302,13 +302,12 @@ class User(db.Model, UserMixin, ModelJsonable):
 
     def __repr__(self):
         return '<User {}>'.format(self.username)
-
 '''
 gl = Globals()
 #gl.name=self.measure_run.id
 
 #gl.k_factor = jsonpickle.encode(globals)
-gl.id=4
+gl.id=444
 gl.name="K factir frekvencia"
 gl.k_factor=202
 gl.date=str(202)
@@ -316,4 +315,5 @@ gl.date=str(202)
 
 db_session.add(gl)
 db_session.commit()
+
 '''

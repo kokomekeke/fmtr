@@ -201,6 +201,8 @@ class ResourceManager(Thread):
 
             # print('ez az iras'+str(self.gpib_d))
             # print('ez a baud_rete:'+str(self.baud_rate))
+            self.name = self.addressing
+
 
             if (self.gpib_d == ('TCPIP')):
                 self.card.write(string_wr)
@@ -349,9 +351,10 @@ class ResourceManager(Thread):
 
                 self.card.write('++read eoi')
 
-                self.addressing = str(self.addressing)
+                self.addressing = str(self.name)
 
                 print(self.addressing)
+
 
                 self.card.write(str(self.addressing))
                 time.sleep(1)
@@ -360,15 +363,16 @@ class ResourceManager(Thread):
                 self.card.write('++auto 0')
 
                 self.card.write(string_wr)
+                print(str(string_wr))
 
                 lock.release()
 
             return 'succes'
 
-        def query(self, string_qr, name):
+        def query(self, string_qr):
             print(str(datetime.datetime.now()) + string_qr)
             # print(self.gpib_d)
-            self.name=name
+            self.name=self.addressing
 
 
             if (self.gpib_d == ('TCPIP')):
@@ -542,6 +546,7 @@ class ResourceManager(Thread):
                 self.card.write(string_qr)
 
                 self.card.write('++auto 1')
+                print(self.addressing)
 
                 self.read_str = self.card.read()  # you can not interrupt this queu...
 
@@ -551,6 +556,8 @@ class ResourceManager(Thread):
             return self.read_str
 
         def read(self):
+
+            self.name = self.addressing
 
             if (self.gpib_d == ('TCPIP')):
                 self.read_str = self.card.read()
@@ -624,9 +631,7 @@ class ResourceManager(Thread):
 
                 self.card.write('++read eoi')
 
-                self.addressing =str(self.addressing)
-
-                print(self.addressing)
+                self.addressing = str(self.name)
 
                 self.card.write(str(self.addressing))
                 time.sleep(1)
@@ -635,9 +640,11 @@ class ResourceManager(Thread):
                 self.card.write('++auto 0')
 
                 self.card.write('++auto 1')
+                print(self.addressing)
                 self.read_str = self.card.read()
 
                 lock.release()
+
 
             return self.read_str
 
