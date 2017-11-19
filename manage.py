@@ -1,3 +1,4 @@
+
 import flask_script
 import app
 import os
@@ -12,3 +13,5 @@ if __name__ == "__main__":
     with open("process.id", "w", encoding="utf-8") as id_container:
         id_container.write(str(os.getpid()) + "\n")
     manager.run()
+    
+

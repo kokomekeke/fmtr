@@ -14,7 +14,13 @@ blueprint = Blueprint(
 @blueprint.route("/")
 def index():
     print("home index render")
-    return render_template("home/index.html")
+    measure_narda = app.kernel().service('narda') # type: MeasureNarda
+    ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    ek_fft_measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFFTfrequencycorrection
+    measure_esmb = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    measure_hp = app.kernel().service('field_strength_hp')  # type: MeasureFieldStrengthHP
+    measure_oc_hp = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP
+    return render_template("home/index.html",ek_measure= ek_measure,measure_narda = measure_narda,measure_esmb = measure_esmb,measure_hp = measure_hp,measure_oc_hp = measure_oc_hp,ek_fft_measure = ek_fft_measure)
 
 
 @blueprint.route("/login", methods=["GET", "POST"])

@@ -2,5 +2,75 @@
 
 {% block title %} Index oldal {% endblock %}
 
-{% block body %} <h1>Index</h1> {% endblock %}
+{% block body %}
+
+    <h1>Index</h1>
+    <div class="table-resposive">
+    <table class="table table-bordered">
+    <th>Műszerek Státusza</th>
+    <tr>
+         {% if measure_narda.get_is_working() %}
+        <td class="succes-fmeter">
+        Narda <span class="glyphicon glyphicon-signal"></span>
+        </td>
+        {% else %}
+        <td>Narda</td>
+        {%  endif %}
+    {% if measure_oc_hp.get_is_working() %}
+    <td class="succes-fmeter">
+        HP Sávfoglaltság <span class="glyphicon glyphicon-signal"></span>
+    </td>
+    {% else %}
+    <td>
+        HP sávfoglaltság
+    </td>
+    {% endif %}
+       {% if  measure_hp.get_is_working() %}
+    <td class="succes-fmeter">
+        HP Térerősség <span class="glyphicon glyphicon-signal"></span>
+
+    </td>
+    {% else %}
+        <td >
+        HP Térerősség
+
+    </td>
+    {% endif %}
+
+
+</tr>
+        <tr>
+            {% if measure_esmb.get_is_working()%}
+    <td class="succes-fmeter">
+   ESMB Térerősség <span class="glyphicon glyphicon-signal"></span>
+    </td>
+            {% else %}
+                <td>
+   ESMB Térerősség
+    </td>
+            {% endif %}
+        {% if ek_fft_measure.get_is_working() %}
+            <td class="succes-fmeter">
+            EK-FFT Műszer <span class="glyphicon glyphicon-signal"></span>
+            </td>
+            {% else %}<td>
+            EK-FFT műszer
+        </td>
+            {% endif %}
+            {% if ek_measure.get_is_working() %}
+                <td class="succes-fmeter">
+                EK műszer <span class="glyphicon glyphicon-signal"></span>
+
+            </td>
+        {% else %}
+                        <td>
+                EK műszer
+
+            </td>
+        {% endif %}
+    </tr>
+
+</table>
+    </div>
+{% endblock %}
 

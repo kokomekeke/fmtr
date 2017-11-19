@@ -140,11 +140,13 @@ class BaseMeasurementExport:
                     result['result'] = [result['result']]
                 raw_values = [str(self.calculate_result(raw_result, measure_config['k_factor'])) for raw_result in
                               result['result']]
-
-                results.append([
-                    datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
-                    ", ".join(raw_values)
-                ])
+                if "frequency_ek_fft" != self.measure_run.measure.equipment.slug:
+                    results.append([
+                        datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
+                        ", ".join(raw_values)
+                    ])
+                else:
+                    results.append(raw_values)
 
         return results
 
