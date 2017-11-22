@@ -38,7 +38,7 @@ class Kernel(Command):
         from app.models import Workstation
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
 
-    def run(self, environment):
+    def run(self, environment="production"):
 
         self.environment = environment
         self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
@@ -104,7 +104,7 @@ class Server(Kernel, Command):
 
 
 
-    def run(self, environment, workstation):
+    def run(self, environment="production", workstation="tarnok"):
 
         self.kernel_registry.set_current_kernel(self)
         super().run(environment)
