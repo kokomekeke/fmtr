@@ -120,7 +120,7 @@ class Server(Kernel, Command):
         werkzeug_logger.setLevel(logging.INFO)
         self.init_queues()
         print("got this far so good")
-        self.socketio.run(self.app)
+        self.socketio.run(self.app,host='0.0.0.0')
         from app.extensions import login_manager
         login_manager.init_app(self.app)
 

@@ -1,5 +1,5 @@
 from flask import render_template, Blueprint, redirect, url_for, flash
-from app.models import db_session, Globals, Userek, Antenna
+from app.models import db_session, Global, Userek, Antenna
 from app.forms.globals import GlobalsForm
 from app import kernel
 
@@ -12,7 +12,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/workstation-settings/globals", methods=['GET'])
 def index():
-    globals = Globals.query.all()
+    globals = Global.query.all()
     print(">>some_other_method_name()")
 
 

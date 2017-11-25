@@ -31,10 +31,10 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 )
 
 
-equipment_globals = db.Table('equipment_globals', db.metadata,
-    db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
-    db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
-)
+# equipment_globals = db.Table('equipment_globals', db.metadata,
+#     db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
+#     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
+# )
 
 
 
@@ -73,7 +73,7 @@ class Equipment(db.Model, ModelJsonable):
     is_working = db.Column(Boolean(), default=False)
     ip_addr = db.Column(db.String(32))
     port = db.Column(db.String(10))
-    globals = relationship("globals")
+    globals = relationship("Global")
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,
@@ -122,7 +122,7 @@ class Userek(db.Model, ModelJsonable):
 
 
 
-class Globals(db.Model, ModelJsonable):
+class Global(db.Model, ModelJsonable):
     __tablename__ = 'globals'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
@@ -134,7 +134,7 @@ class Globals(db.Model, ModelJsonable):
     equipment_id = db.Column(db.Integer,db.ForeignKey('equipments.id'))
     equipments = relationship(
         "Equipment",
-        secondary=equipment_globals,
+        # secondary=equipment_globals,
         back_populates="globals")
 
     #workstation = relationship('Workstation')
