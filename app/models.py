@@ -30,12 +30,12 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
 
-'''
+
 equipment_globals = db.Table('equipment_globals', db.metadata,
     db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
-'''
+
 
 
 class ModelJsonable():
@@ -70,28 +70,10 @@ class Equipment(db.Model, ModelJsonable):
     slug = db.Column(db.String(255))
     print(name)
     print(slug)
-
-    if slug=='narda':
-        name_hun='Narda sávfoglaltsági'
-    elif slug=='occupancy_hp':
-        name_hun='HP sávfoglaltsági'
-    elif slug=='field_strength_hp':
-        name_hun='HP térerősség'
-    elif slug=='field_strength_esmb':
-        name_hun='ESMB térerősség'
-    elif slug=='field_strength_esmb_fft':
-        name_hun='ESMB+FFT térerősség'
-    elif slug=='frequency_ek_fft':
-        name_hun='EK895+FFT frekvencia'
-    else:
-        name_hun=str('kismacska')
-
-
-
-
     is_working = db.Column(Boolean(), default=False)
     ip_addr = db.Column(db.String(32))
     port = db.Column(db.String(10))
+    globals = relationship("globals")
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,
@@ -144,18 +126,18 @@ class Globals(db.Model, ModelJsonable):
     __tablename__ = 'globals'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
+    #workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     #k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
     #date = db.Column((db.String(255)))
-    '''
+    equipment_id = db.Column(db.Integer,db.ForeignKey('equipments.id'))
     equipments = relationship(
         "Equipment",
         secondary=equipment_globals,
         back_populates="globals")
-    '''
-    workstation = relationship('Workstation')
+
+    #workstation = relationship('Workstation')
 
     def __str__(self):
         return str(self.name)
@@ -302,18 +284,5 @@ class User(db.Model, UserMixin, ModelJsonable):
 
     def __repr__(self):
         return '<User {}>'.format(self.username)
-'''
-gl = Globals()
-#gl.name=self.measure_run.id
-
-#gl.k_factor = jsonpickle.encode(globals)
-gl.id=444
-gl.name="K factir frekvencia"
-gl.k_factor=202
-gl.date=str(202)
 
 
-db_session.add(gl)
-db_session.commit()
-
-'''
