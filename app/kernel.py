@@ -8,7 +8,6 @@ from flask_script import Command, Shell as FlaskShell, Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
-
 from app.middlewares import MethodMiddleware
 
 

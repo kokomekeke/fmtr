@@ -21,7 +21,7 @@ class DbSeeder(Kernel):
 
     def seed(self):
         print("seeding the dabase,why not migrating")
-        from app.models import Workstation, Equipment, Antenna, Globals, Userek
+        from app.models import Workstation, Equipment, Antenna, Global, Userek
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()

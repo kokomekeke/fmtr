@@ -72,5 +72,71 @@
 
 </table>
     </div>
+    <div id="1" class="sgxWaterfall" style="background-color: white">
+    IS it working
+
+    </div>
+    <script>
+    $("#1").sgxWaterfall(
+  {
+    width: 640,
+    height: 400,
+    datasource: {
+      type: "ajax",
+        id: <13>
+    },
+    controllers: {
+      gain: {
+        display: true,
+        min: 0,
+        max: 5,
+        step: 0.1,
+        value: 1
+      },
+      offset: {
+        display: true,
+        min: -100,
+        max: 100,
+        step: 1,
+        value: -75,
+      },
+      resize: {
+        display: true
+      },
+      scales: {
+        horizontal: {
+          display: true,
+          enabled: true,
+          fit: true,
+          divider: {
+            minor: 5000,
+            major: 50000
+          }
+        },
+        vertical: {
+          display: true,
+          enabled: true,
+          fit: true,
+          divider: {
+            minor: 60,
+            major: 600
+          }
+        }
+      },
+      waterfall: {
+        pixel: {
+          width: 1,
+          height: 1
+        }
+      }
+    },
+    running: true
+  });
+
+
+
+
+    </script>
+
 {% endblock %}
 
