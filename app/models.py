@@ -78,12 +78,7 @@ class Equipment(db.Model, ModelJsonable):
         "Antenna",
         secondary=equipment_antennas,
         back_populates="equipments", lazy='joined')
-    '''
-    globals = relationship(
-        "Globals",
-        secondary=equipment_globals,
-        back_populates="equipments", lazy='joined')
-    '''
+
 
     def __str__(self):
         return str(self.name)

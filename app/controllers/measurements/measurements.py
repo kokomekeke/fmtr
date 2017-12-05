@@ -53,6 +53,7 @@ def results(equipment_slug, run_id, page):
 
     exporter = BaseMeasurementExport(measure_run)
     exports = exporter.get_exports_list()
+    json_conf = measure_run.measure.config
 
     total_count = db_session.query(func.count(MeasureResult.id)).filter(MeasureResult.measure_run_id == measure_run.id).scalar()
     pagination = Pagination(total_count, page, PER_PAGE)
@@ -83,7 +84,9 @@ def results(equipment_slug, run_id, page):
         measure_config=LabelMap.get_label_value_map(equipment.slug, jsonpickle.decode(measure_run.measure.config)),
         measure_results=measure_results,
         pagination=pagination,
-        exports=exports
+        exports=exports,
+        json_conf = json_conf,
+
     )
 
 
@@ -163,5 +166,40 @@ def schedule_measurement_now(measurement_id):
 def measurement_schedules(measurement_id):
     print("queryiing schedules with ",measurement_id)
     schedules = Schedule.query.filter(Schedule.measure_id == measurement_id).all()
-
     return jsonify({'schedules': schedules})
+
+
+@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_conf",  methods=['GET'])
+def get_conf(equipment_slug,run_id):
+    measure_run = MeasureRun.query.get(run_id)
+    json_conf = measure_run.measure.config
+    return jsonify(json_conf)
+
+@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_keys", methods=['GET'])
+def get_keys(equipment_slug,run_id):
+    measure_run = MeasureRun.query.get(run_id)
+    measure_keys = db_session.query(MeasureResult).filter(MeasureResult.measure_run_id == measure_run.id).all()
+    return jsonify(measure_keys)
+
+
+@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_size",  methods=['GET'])
+def get_size(equipment_slug,run_id):
+    measure_run = MeasureRun.query.get(run_id)
+    total_count = db_session.query(func.count(MeasureResult.id)).filter(MeasureResult.measure_run_id == measure_run.id).scalar()
+    return jsonify(total_count)
+
+
+
+
+@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_result/<int:begin>/<int:end>", methods=['GET'])
+def get_result(equipment_slug,run_id,begin,end):
+    measure_run = MeasureRun.query.get(run_id)
+    limit = end - begin
+    measure_query = db_session.query(MeasureResult) \
+        .filter(MeasureResult.measure_run_id == measure_run.id) \
+        .order_by(desc(MeasureResult.created_at)) \
+        .limit(limit).offset(begin)
+
+    measure_results = measure_query.all()
+    measure_results
+    return jsonify(measure_results)
