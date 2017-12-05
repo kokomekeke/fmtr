@@ -39,6 +39,8 @@ def index(equipment_slug):
                 if 'ek_id' in conf:
                     x.ek_measure = Measure.query.get(conf['ek_id'])
 
+
+
     return render_template('measurements/index.html', equipment=equipment, measures=measures, sched_form = SchedulerForm())
 
 

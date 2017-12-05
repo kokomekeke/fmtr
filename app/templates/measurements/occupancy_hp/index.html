@@ -112,7 +112,10 @@
                                 <div class="row">
                                     {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 col-sm-offset-4 meas-input">
-                                        {{ form.ref_level_f(class='form-control input-sm') }}
+                                       <div class="input-group input-group-sm">
+                                            {{ form.ref_level_f(class='form-control input-sm') }}
+                                            <span class="input-group-addon">dBuV/m</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

@@ -1,13 +1,13 @@
 {% from '_helpers.html' import render_pagination with context %}
 {% extends "layout.html" %}
 
-{% block title %} Üzemezés {% endblock %}
+{% block title %} Ütemezés {% endblock %}
 
 {% block body %}
     <h1>Mérés paraméterei</h1>
 
     <div class="well well-sm text-right">
-        <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default">Back</a>
+        <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default">Vissza</a>
     </div>
 
     <div id="alerts">
@@ -18,7 +18,7 @@
         <div class="col-sm-6">
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <h3 class="panel-title">Schedule Settings</h3>
+                    <h3 class="panel-title">Ütemezés beállítások</h3>
                 </div>
                 <div class="panel-body">
                     <dl class="dl-horizontal">
@@ -92,7 +92,7 @@
                 <div class="col-sm-3">
                     {% if not measure_results %}
                         <div class="alert alert-warning">
-                            <i class="glyphicon glyphicon-warning-sign"></i> There are no results yet.
+                            <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen eredmény.
                         </div>
                     {% else %}
                        <form method="post" action="{{ url_for('schedule.export', id=measure_run.id,isZip=False) }}">

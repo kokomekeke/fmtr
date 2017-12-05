@@ -34,7 +34,7 @@ class DbHandler:
             return getattr(self.sessions[thread_id], item)
 
     def make_new_session(self):
-        print("make new session for db in dbhandler")
+        print("MAKING NEW SESSION")
         thread_id = threading.get_ident()
         session_factory = sessionmaker(
             # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
@@ -42,6 +42,7 @@ class DbHandler:
             expire_on_commit=False,
             autocommit=False, autoflush=True)
         sess = scoped_session(session_factory)
+        print("RETURNING SESSION")
         return sess
 
     def act_sess(self):

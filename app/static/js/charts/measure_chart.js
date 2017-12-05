@@ -167,7 +167,7 @@ const esmb_fft_initiable = {
 
                 }, {
                     type: 'line',
-                    label: 'Seek Level',
+                    label: 'Interpolált érték',
                     fill: false,
                     lineTension: 0,
                     pointRadius: 5,

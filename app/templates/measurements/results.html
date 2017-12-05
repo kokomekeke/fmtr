@@ -18,7 +18,7 @@
         <div class="col-sm-6">
 {#            <div class="panel panel-default">#}
 {#                <div class="panel-heading">#}
-{#                    <h3 class="panel-title">Schedule Settings</h3>#}
+{#                    <h3 class="panel-title">Ütemezés beállítások</h3>#}
 {#                </div>#}
 {#                <div class="panel-body">#}
 {#                    <dl class="dl-horizontal">#}
@@ -93,7 +93,7 @@
                 <div class="col-sm-3">
                     {% if not measure_results %}
                         <div class="alert alert-warning">
-                            <i class="glyphicon glyphicon-warning-sign"></i> There are no results yet.
+                            <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
                         </div>
                     {% else %}
                         <form method="post" action="{{ url_for('measurements.measurements.export', equipment_slug=measure.equipment.slug, run_id=measure_run.id, to_zip=False) }}">

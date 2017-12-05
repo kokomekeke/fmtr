@@ -29,7 +29,8 @@ class MeasureFieldStrengthEK(Measure):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+            y=self.do_calculation(data, 0, self.SHIFT_NUMBER)
+            #y = self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
         )
 
     def get_labels_for_chart(self):

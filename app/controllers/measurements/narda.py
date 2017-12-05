@@ -63,6 +63,7 @@ def store():
         scheduler.set_immediate_run_type()
         scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
 
+
         try:
             scheduler.schedule()
         except MeasureException as e:
@@ -74,6 +75,7 @@ def store():
 @blueprint.route("/measurements/narda/schedule", methods=['POST'])
 def schedule():
     print("schedule narda")
+
     measure_service = app.kernel().service('narda')  # type: MeasureNarda
     sched_form = SchedulerForm()
     if not sched_form.validate():
@@ -82,8 +84,10 @@ def schedule():
     meausure_form = NardaForm(prefix='chart_data_')
     measure = MeasureFactory.create_and_save(meausure_form.data['name'], meausure_form.data, measure_service.equipment_db.id, meausure_form.data['interval'] + 5)
 
+
     scheduler = Scheduler()
     scheduler.set_measure(measure)
+    #scheduler.get_schedule(measure)
     scheduler.set_measure_time(measure.run_time)
     scheduler.set_schedule_data(sched_form.data)
 

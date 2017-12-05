@@ -49,6 +49,8 @@ class EquipmentOccupancyHP(Equipment):
 
         time.sleep(0.5)  # kell?
 
+        print('hp reference level'+str(reference_level))
+
         self.write_instance('RL ' + reference_level)
         self.write_instance('DET ' + det)
 

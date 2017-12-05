@@ -121,6 +121,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             first_run = False
 
+            print('data number'+str(self.query_instance('REQDTN')))
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT 2 2 2')
             trac = trac.split(' ')
@@ -175,7 +176,8 @@ class EquipmentFrequencyEKFFT(Equipment):
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + self.k_fact
+            #self.trac[i] = level_dbuv + self.k_fact
+            self.trac[i] = level_dbuv
             act_freq = act_freq + self.freq_step+12500000
 
         obw_sum = 0

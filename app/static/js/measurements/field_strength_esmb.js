@@ -1,7 +1,7 @@
 class FieldStrengthESMBMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
-        this.dataset_label = 'Field Strength';
+        this.dataset_label = 'Térerősség [dBuV/m]';
     }
 
     calibrateChart(data) {

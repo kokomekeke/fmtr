@@ -82,8 +82,8 @@ class NardaForm(BaseMeasureForm):
     ], default='ACT')
 
     ref_level_f = SelectField(labels.get_label('ref_level_f'), validators=[DataRequired('Reference level is required.')], choices=[
-        ('-20', '-20'), ('-10', '-10'), ('0', '0'), ('10', '10'), ('20', '20')
-    ], default='0')
+        ('-20', '87'), ('-10', '97'), ('0', '107'), ('10', '117'), ('0', '127')
+    ], default='107')
 
     avg_time_f = IntegerField(labels.get_label('avg_time_f'), validators=[DataRequired('AVG time is required.')], default=60)
 

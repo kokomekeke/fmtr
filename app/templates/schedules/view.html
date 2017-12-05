@@ -7,7 +7,7 @@
     <h1>Ütemezett mérés</h1>
 
     <div class="well well-sm text-right">
-        <a href="{{ url_for('schedule.index') }}" class="btn btn-default">Back</a>
+        <a href="{{ url_for('schedule.index') }}" class="btn btn-default">Vissza</a>
         {% if schedule.job and schedule.job.next_run_time %}
         <form action="{{ url_for('schedule.status', id=schedule.id) }}" class="inline-form ajax-form" method="POST" onsubmit="return confirm('Are you sure?')">
             {% if schedule.status %}

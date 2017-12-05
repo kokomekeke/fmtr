@@ -40,8 +40,40 @@ class MeasureFrequencyEKFFT(Measure):
         data_len = len(data)
         self.calculate_chunk_len(data_len)
 
-        start = float(self.config['start_f'])
+        ek_id = ((self.config['ek_id']))
+        # TODO emsb frekijét ki kell venni a db-ből
+        self.ek_conf = (self.get_ek_config(ek_id))
+
+        ek_conf_n = self.ek_conf.replace('null', 'None')
+        ek_conf_f = ek_conf_n.replace('false', 'False')
+        string = (ek_conf_f.replace('true', 'True'))
+
+        print('ek freki elott' + str(string))
+
+        # occur problem when unparsing json thus make a solution instead of json
+        string = str(string)
+        freq = string.split("frequency_f")
+        print(freq[1])
+
+        seek_freq = freq[1].split(',')
+        without_comma = (seek_freq[0]).split(':')
+        norm_form = without_comma[1]
+        ##end of the calculation result is norm_form in Hz
+
+
+
+        print('konfig' + str(self.config))
+
+
+        self.ek_freq = int(norm_form)
+
+        print('ek freki' + str(self.ek_freq))
+
+        start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
+
+        #start = float(self.config['start_f'])
+        #step = float(float(self.config['span_f']) / data_len)
 
         # TODO hogyan számoljuk ki a frekvenciatartományt?
 
@@ -51,7 +83,8 @@ class MeasureFrequencyEKFFT(Measure):
             for v in data:
                 chart_data.append(dict(
                     x=(start + (step*index)), #here we need to add the ek895's receiver frequency
-                    y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, 0, self.SHIFT_NUMBER)
+                    #y = self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER) #original
                 ))
                 index += 1
         else:
@@ -100,9 +133,10 @@ class MeasureFrequencyEKFFT(Measure):
             status='start',
             max=edges['max'],
             min=edges['min'],
-            config=render_without_request('measurements/' + self.name + '/config_form_together.html',
-                                          fft_measure=self.measure, ek_measure=ek_measure.measure)
+            #config=render_without_request('measurements/' + self.name + '/config_form_together.html',fft_measure=self.measure, ek_measure=ek_measure.measure)
+            #this is controll the ek895
         ))
+
 
         equipment = self.get_equipment()  # type: Equipment
 
@@ -110,7 +144,9 @@ class MeasureFrequencyEKFFT(Measure):
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
-                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)
+                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
+                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
+                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
                 chart_data = dict(
                     seek_level=row['highest'],
                     obw_data=row['obw_data'],

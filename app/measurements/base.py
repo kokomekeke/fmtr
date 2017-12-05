@@ -5,7 +5,7 @@ from datetime import datetime
 import importlib
 from app.exporters.base_measurement import BaseMeasurementExport
 from equipments.equipment_base import Equipment
-from app.models import db_session, MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel, Global
+from app.models import db_session, MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel, Global, Schedule
 import jsonpickle
 import threading
 from math import ceil, floor
@@ -44,6 +44,14 @@ class Measure:
     def set_measure(self, measure: MeasureModel):
         print("setting measure in emasure calss")
         self.measure = measure
+        print('ez az id'+str(self.measure.id))
+
+
+        #sch = Schedule.query.get(self.measure.id)
+        #print("ez az indulas"+str(sch.start_date))
+
+
+
 
     def get_equipment(self):
         print("getting equipment in measure class")
@@ -78,6 +86,37 @@ class Measure:
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.set_working(False)
+
+
+
+    def get_schedule(self):
+
+        print('id sch'+str(self.measure.id))
+        sch = Schedule.query.get((self.measure.id)-2)
+        start=str(sch.start_date)
+        return start
+
+    def get_sch_type(self):
+        print('id sch' + str(self.measure.id))
+        sch = Schedule.query.get((self.measure.id) - 2)
+        type = str(sch.run_type)
+        return type
+
+    def get_esmb_config(self, esmb_id):
+        self.esmb_id=esmb_id
+        conf_row = MeasureModel.query.get((self.esmb_id))
+        conf_res = (conf_row.config)
+
+        return conf_res
+
+    def get_ek_config(self, ek_id):
+        self.ek_id=ek_id
+        conf_row = MeasureModel.query.get((self.ek_id))
+        conf_res = (conf_row.config)
+
+        return conf_res
+
+
 
     def get_label_value_map(self):
         print("getting label value map,in measure class")
@@ -127,6 +166,7 @@ class Measure:
 
     def save_result(self, data, chart_data):
         print("saving result in measure class")
+        
         mr = MeasureResult()
         mr.created_at = datetime.now()
         mr.results = jsonpickle.encode(data)
@@ -164,6 +204,8 @@ class Measure:
         seged=str(gl.k_factor)
         print('ez a db-be elmentett'+seged)
         db_session.close()
+
+
 
 
     def save_measure_run(self):

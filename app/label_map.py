@@ -60,7 +60,7 @@ labels = {
         'divider_f': 'ESMB bemeneti osztó',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
-        'obw': 'Megszált sáv',
+        'obw': 'OBW',
         'k_factor': 'K factor',
         'no_val_f': 'Pontszám',
         'stop_f': 'Stop frekvencia',
