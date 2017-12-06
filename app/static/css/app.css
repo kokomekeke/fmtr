@@ -48,6 +48,11 @@ form .loader.hidden {
   vertical-align: middle;
 }
 
+form .help-block {
+  font-size: 11px;
+  margin-bottom: 0;
+}
+
 @media (min-width: 768px ) {
   .measurement-filters {
     max-height: 510px;

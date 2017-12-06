@@ -51,7 +51,10 @@
     <div class="row">
         {{ ek_form.bw_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            {{ ek_form.bw_f(class='form-control input-sm') }}
+            <div class="input-group input-group-sm">
+                {{ ek_form.bw_f(class='form-control input-sm') }}
+                <span class="input-group-addon">Hz</span>
+            </div>
         </div>
     </div>
 </div>
