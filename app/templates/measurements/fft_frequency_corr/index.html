@@ -9,9 +9,7 @@
 {% block body %}
 
     <h1>Frekvencia korrekciós mérés</h1>
-
     <div id="alerts"></div>
-
     <div class="row">
         <div class="col-sm-3">
             <div>
@@ -30,7 +28,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ fft_form.frequency_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
                                             {{ fft_form.frequency_f(class='form-control', type='number', min=10000, max=30000000) }}
                                             <span class="input-group-addon">Hz</span>
@@ -41,7 +39,7 @@
                             <div class="form-group col-sm-12" id="field_avg_time_f">
                                 <div class="row">
                                     {{ fft_form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
                                             {{ fft_form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
@@ -53,7 +51,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ fft_form.avg_mode_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ fft_form.avg_mode_f(class='list-unstyled') }}
                                     </div>
                                 </div>
@@ -61,7 +59,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ fft_form.span_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ fft_form.span_f(class='form-control input-sm') }}
                                     </div>
                                 </div>
@@ -69,7 +67,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ fft_form.window_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ fft_form.window_f(class='form-control input-sm') }}
                                     </div>
                                 </div>
@@ -77,7 +75,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ fft_form.obw.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
                                             {{ fft_form.obw(class='form-control input-sm', type='number', min=0.1, max=99.9, step=0.1) }}
                                             <span class="input-group-addon">%</span>
@@ -88,7 +86,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ fft_form.antenna.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ fft_form.antenna(class='form-control input-sm') }}
                                     </div>
                                 </div>
@@ -100,13 +98,11 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ fft_form.name.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ fft_form.name(class='form-control input-sm') }}
                                     </div>
                                 </div>
                             </div>
-
-
                         </div>
                     </div>
                     <div class="row">

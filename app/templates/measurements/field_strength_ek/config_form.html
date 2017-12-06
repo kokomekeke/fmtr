@@ -1,7 +1,7 @@
 <div class="form-group col-sm-12">
     <div class="row">
         {{ ek_form.frequency_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 col-sm-offset-4 meas-input">
+        <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 {{ ek_form.frequency_f(class='form-control', type='number', min=10000, max=30000000) }}
                 <span class="input-group-addon">Hz</span>
@@ -12,7 +12,7 @@
 <div class="form-group col-sm-12">
     <div class="row">
         {{ ek_form.interval.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 col-sm-offset-4 meas-input">
+        <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 {{ ek_form.interval(class='form-control input-sm', type='number', min=1, max=900) }}
                 <span class="input-group-addon">sec</span>
@@ -23,7 +23,7 @@
 <div class="form-group col-sm-12">
     <div class="row">
         {{ ek_form.period.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 col-sm-offset-4 meas-input">
+        <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 {{ ek_form.period(class='form-control input-sm', type='number', min=1, max=60) }}
                 <span class="input-group-addon">sec</span>
@@ -34,7 +34,7 @@
 <div class="form-group col-sm-12">
     <div class="row">
         {{ ek_form.antenna.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 col-sm-offset-4 meas-input">
+        <div class="col-sm-8 meas-input">
             {{ ek_form.antenna(class='form-control input-sm') }}
         </div>
     </div>
@@ -42,7 +42,7 @@
 <div class="form-group col-sm-12">
     <div class="row">
         {{ ek_form.dem_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 col-sm-offset-4 meas-input">
+        <div class="col-sm-8 meas-input">
             {{ ek_form.dem_f(class='form-control input-sm') }}
         </div>
     </div>
@@ -50,7 +50,7 @@
 <div class="form-group col-sm-12">
     <div class="row">
         {{ ek_form.bw_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 col-sm-offset-4 meas-input">
+        <div class="col-sm-8 meas-input">
             {{ ek_form.bw_f(class='form-control input-sm') }}
         </div>
     </div>
@@ -58,7 +58,7 @@
 <div class="form-group col-sm-12">
     <div class="row">
         {{ ek_form.meas_time_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 col-sm-offset-4 meas-input">
+        <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 {{ ek_form.meas_time_f(class='form-control', type='number', min=200, max=10000, step=10) }}
                 <span class="input-group-addon">millisec</span>

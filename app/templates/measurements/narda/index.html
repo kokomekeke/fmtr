@@ -5,10 +5,7 @@
 {% block body %}
 
     <h1>Narda sávfoglaltsági vizsgálat</h1>
-
-
     <div id="alerts"></div>
-
     <div class="row">
         <div class="col-sm-3">
             <div>
@@ -20,7 +17,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.start_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm" onkeyup="format(this)">
 
                                             {{ form.start_f(class='form-control', type='number', min=10000, max=30000000) }}
@@ -33,7 +30,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.stop_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
                                             {{ form.stop_f(class='form-control', type='number', min=10000, max=30000000) }}
                                             <span class="input-group-addon">Hz</span>
@@ -44,7 +41,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.rbw_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.rbw_f(class='form-control input-sm') }}
                                     </div>
                                 </div>
@@ -52,7 +49,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.vbw_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.vbw_f(class='form-control input-sm') }}
                                     </div>
                                 </div>
@@ -60,7 +57,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.vbw_mode_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.vbw_mode_f(class='list-unstyled') }}
                                     </div>
                                 </div>
@@ -68,7 +65,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.det_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.det_f(class='form-control input-sm') }}
                                     </div>
                                 </div>
@@ -76,7 +73,7 @@
                             <div class="form-group col-sm-12" id="field_no_val_f" style="display: none;">
                                 <div class="row">
                                     {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.no_val_f(class='form-control input-sm', type='number', min=21, max=632891) }}
                                     </div>
                                 </div>
@@ -84,7 +81,7 @@
                             <div class="form-group col-sm-12" id="field_no_val_f_auto" style="display: none;">
                                 <div class="row">
                                     {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         <p class="form-control-static input-sm">Auto</p>
                                     </div>
                                 </div>
@@ -92,7 +89,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.interval.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
                                             {{ form.interval(class='form-control input-sm', type='number', min=1, max=86400) }}
                                             <span class="input-group-addon">sec</span>
@@ -103,7 +100,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.period.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
                                             {{ form.period(class='form-control input-sm', type='number') }}
                                             <span class="input-group-addon">sec</span>
@@ -114,7 +111,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.antenna(class='form-control input-sm') }}
                                     </div>
                                 </div>
@@ -122,7 +119,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.tracemode_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.tracemode_f(class='form-control input-sm') }}
                                     </div>
                                 </div>
@@ -130,18 +127,15 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
-                                        <div class="input-group input-group-sm">
-                                            {{ form.ref_level_f(class='form-control input-sm') }}
-                                            <span class="input-group-addon">dBuV/m</span>
-                                        </div>
+                                    <div class="col-sm-8 meas-input">
+                                        {{ form.ref_level_f(class='form-control input-sm') }}
                                     </div>
                                 </div>
                             </div>
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.avg_mode_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.avg_mode_f(class='list-unstyled') }}
                                     </div>
                                 </div>
@@ -149,7 +143,7 @@
                             <div class="form-group col-sm-12" id="field_avg_time_f" style="display: none;">
                                 <div class="row">
                                     {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
                                             {{ form.avg_time_f(class='form-control', type='number', min=60, max=1800, step=60) }}
                                             <span class="input-group-addon">sec</span>
@@ -160,7 +154,7 @@
                             <div class="form-group col-sm-12" id="field_avg_f" style="display: none;">
                                 <div class="row">
                                     {{ form.avg_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.avg_f(class='form-control input-sm') }}
                                     </div>
                                 </div>
@@ -171,7 +165,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.name.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.name(class='form-control input-sm') }}
                                     </div>
                                 </div>
@@ -179,7 +173,7 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.auto_export.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 col-sm-offset-4 meas-input">
+                                    <div class="col-sm-8 meas-input">
                                         {{ form.auto_export() }}
                                     </div>
                                 </div>
