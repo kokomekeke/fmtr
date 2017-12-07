@@ -3,7 +3,7 @@
 {% block title %} Globális változók {% endblock %}
 
 {% block body %}
-    <h1>{{ globals.name }}</h1>
+    <h2 class="title" >{{ globals.name }}</h2>
 
     <div class="well well-sm text-right">
         <form action="{{ url_for('workstation_settings.globals.delete', id=globals.id) }}" class="inline" method="POST" onsubmit="return confirm('Are you sure?')">

@@ -53,6 +53,15 @@ form .help-block {
   margin-bottom: 0;
 }
 
+h2 /*.title*/{
+  margin-top: 0;
+  font-size: 22px;
+}
+ 
+.navbar {
+  margin-bottom: 10px;
+}
+
 @media (min-width: 768px ) {
   .measurement-filters {
     max-height: 510px;

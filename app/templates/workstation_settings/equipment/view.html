@@ -3,7 +3,7 @@
 {% block title %} Eszközök {% endblock %}
 
 {% block body %}
-    <h1>{{ equipment.name }}</h1>
+    <h2 class="title" >{{ equipment.name }}</h2>
 
     <div class="well well-sm text-right">
         <form action="{{ url_for('workstation_settings.equipment.delete', id=equipment.id) }}" class="inline" method="POST" onsubmit="return confirm('Are you sure?')">
