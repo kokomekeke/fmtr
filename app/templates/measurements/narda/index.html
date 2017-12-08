@@ -3,6 +3,7 @@
 {% block title %} Narda sávfoglaltsági vizsgálat {% endblock %}
 
 {% block body %}
+
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.narda.validate') }}"
             action="{{ url_for('measurements.narda.store') }}">
         <div id="alerts-preceding-top" class="row">
