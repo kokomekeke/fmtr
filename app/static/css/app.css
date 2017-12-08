@@ -63,6 +63,13 @@ h2 /*.title*/{
 }
 
 @media (min-width: 768px ) {
+
+  #form-buttons .btn-block {
+    display: inline;
+    width: auto;
+    margin-top: 0;
+  }
+
   .measurement-filters {
     max-height: 510px;
     overflow-y: auto;
