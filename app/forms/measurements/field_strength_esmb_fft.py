@@ -43,4 +43,4 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         ('HANNING', 'HANNING'), ('RECT', 'RECT'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')
     ], default='HANNING')
     obw = DecimalField(labels.get_label('obw'), validators=[DataRequired('Performance bandwidth is required.')], default=99)
-    name = StringField(labels.get_label('name'), default="EK+FFTtérerrősség"+datetime.now().strftime("%Y%m%d"))
+    name = StringField(labels.get_label('name'), default="ESMB+FFTtérerrősség"+datetime.now().strftime("%Y%m%d"))
