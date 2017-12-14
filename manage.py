@@ -2,7 +2,7 @@
 import flask_script
 import app
 import os
-from flask_migrate import  Migrate,MigrateCommand
+#from flask_migrate import  Migrate,MigrateCommand
 from app import kernel
 manager = flask_script.Manager(app.flask_app)
 
