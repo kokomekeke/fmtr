@@ -130,6 +130,19 @@ class EquipmentFrequencyEKFFT(Equipment):
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
             spectrum = spectrum.split(",")
+
+            '''
+            i=0
+            while(1):
+                try:
+                    data=spectrum[i]
+                    print(str(data)+'index:'+str(i))
+                except IndexError:
+                    print('ennyi az fft pont:'+str(i))
+                    break
+                i=i+1
+            '''
+
             # print('s2', spectrum)
             # print('len spectrum', len(spectrum))
 
