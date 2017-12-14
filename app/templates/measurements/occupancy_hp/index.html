@@ -4,13 +4,28 @@
 
 {% block body %}
 
-    <h2 class="title" >HP Sávfoglaltsági vizsgálat</h2>
-
-    <div id="alerts"></div>
+    <form id="form" method="post" data-validate-action="{{ url_for('measurements.occupancy_hp.validate') }}"
+            action="{{ url_for('measurements.occupancy_hp.store') }}">
+        <div class="row">
+            <div class="col-sm-6">
+                <h2 class="title" >HP Sávfoglaltsági vizsgálat</h2>
+            </div>
+            <div id="form-buttons-top" class="col-sm-6 text-right">
+                <div id="form-buttons" class="form-group">
+                    <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
+                    <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
+                        <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
+                        Mentés és indítás
+                    </button>
+                    <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Mentés és időzítés</button>
+            </div>
+        </div>
+    </div>
 
     <div class="row">
         <div class="col-sm-9">
             <canvas id="chart" width="500" height="300"></canvas>
+
             <div class="row">
                 <div class="col-sm-6">
                     <ul class="nav nav-tabs nav-justified" role="tablist">
@@ -43,19 +58,11 @@
         </div>
         <div class="col-sm-3">
             <div>
-                <form id="form" method="post"
-                      data-validate-action="{{ url_for('measurements.occupancy_hp.validate') }}"
-                      action="{{ url_for('measurements.occupancy_hp.store') }}">
+                
                     <div class="row">
-                        <div class="form-group col-sm-12">
-                            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
-                            <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
-                                <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
-                                Mentés és indítás
-                            </button>
-                            <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Mentés és időzítés</button>
-                        </div>
+                            <div id="form-buttons-bottom" class="col-sm-12"></div>                        
                     </div>
+                    <div id="alerts"></div>
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             <div class="form-group col-sm-12">
@@ -191,11 +198,12 @@
                             </div>
                         </div>
                     </div>
-                </form>
+                </div>
             </div>
         </div>
-    </div>
+    </form>
 {% endblock %}
+
 
 {% block scripts %}
     <script type="text/javascript">
@@ -209,7 +217,7 @@
             chart.setStatus(true);
         {% endif %}
     </script>
-{% endblock %}
+    <script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>    {% endblock %}
 
 {% block modals %}
     {% include 'partials/schedule_modal.html' %}
