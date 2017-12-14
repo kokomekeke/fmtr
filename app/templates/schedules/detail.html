@@ -98,8 +98,8 @@
                        <form method="post" action="{{ url_for('schedule.export', id=measure_run.id,isZip=False) }}">
                             <div class="panel panel-default">
                                 <div class="panel-heading text-right">
-                                    <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Export all</button>
-                                    <input type="checkbox" name="to_zip" value="True">Export Zipped<br>
+                                    <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Mindet exportál</button>
+                                    <input type="checkbox" name="to_zip" value="True">Zippelve exportál<br>
 
 
                                 </div>
@@ -116,7 +116,7 @@
                                                     </a>
                                                 </div>
                                                 <div class="col-xs-4 no-padding-hz">
-                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Show result</small></a>
+                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Eredmények mutatása</small></a>
                                                 </div>
                                                 <div class="col-xs-1 no-padding-hz text-right">
                                                     <input type="checkbox" name="export" value="{{ result.id }}" title="Select to to export">
@@ -145,7 +145,7 @@
                             <canvas id="chart" width="500" height="300"></canvas>
                         </div>
                         <table id="results" class="table table-striped table-bordered" style="display:none;">
-                            <thead><tr><th colspan="2">Results</th></tr></thead>
+                            <thead><tr><th colspan="2">Eredmények</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>

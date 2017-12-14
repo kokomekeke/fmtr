@@ -4,7 +4,7 @@
 {% block title %} View Measure Results {% endblock %}
 
 {% block body %}
-    <h2 class="title" >Measure Result</h2>
+    <h2 class="title" >Mérés Eredmény</h2>
 
     <div class="well well-sm text-right">
 {#        <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default">Back</a>#}
@@ -56,7 +56,7 @@
         <div class="col-sm-6">
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <h3 class="panel-title">Measure Settings</h3>
+                    <h3 class="panel-title">Mérés beállítások</h3>
                 </div>
                 <table class="table table-striped table-hover">
                 <tbody>
@@ -86,7 +86,7 @@
 
     <div class="panel panel-default measure-result-chart">
         <div class="panel-heading clearfix">
-            <h3 class="panel-title">Measure results</h3>
+            <h3 class="panel-title">Mérés eredmények</h3>
         </div>
         <div class="panel-body">
             <div class="row">
@@ -100,8 +100,8 @@
                             <div class="panel panel-default">
                                 <div class="panel-heading text-right">
 
-                                    <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Export all</button>
-                                    <input type="checkbox" name="to_zip" value="True">Export Zipped<br>
+                                    <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Mindet exportál</button>
+                                    <input type="checkbox" name="to_zip" value="True">Zippelve exportál<br>
                                 </div>
                                 <ul class="list-group">
                                     {% for result in measure_results %}
@@ -116,7 +116,7 @@
                                                     </a>
                                                 </div>
                                                 <div class="col-xs-4 no-padding-hz">
-                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Show result</small></a>
+                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Eredmény mutatása</small></a>
                                                 </div>
                                                 <div class="col-xs-1 no-padding-hz text-right">
                                                     <input type="checkbox" name="export" value="{{ result.id }}" title="Select to to export">
@@ -144,7 +144,7 @@
                             <canvas id="chart" width="500" height="300"></canvas>
                         </div>
                         <table id="results" class="table table-striped table-bordered" style="display:none;">
-                            <thead><tr><th colspan="2">Results</th></tr></thead>
+                            <thead><tr><th colspan="2">Eredmények</th></tr></thead>
                             <tbody></tbody>
                         </table>
                     </div>
