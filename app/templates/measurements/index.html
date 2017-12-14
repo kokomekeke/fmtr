@@ -8,29 +8,31 @@
 
 
     <h2 class="title" >
-    {% if equipment.slug == 'occupancy_hp' %}
-         HP sávfoglaltsági
+    <small>
+        {% if equipment.slug == 'occupancy_hp' %}
+            HP sávfoglaltsági
 
-    {% elif equipment.slug == 'narda' %}
-        Narda
+        {% elif equipment.slug == 'narda' %}
+            Narda
 
-    {% elif equipment.slug == 'field_strength_hp' %}
-         HP térerősség
+        {% elif equipment.slug == 'field_strength_hp' %}
+            HP térerősség
 
-    {% elif equipment.slug == 'field_strength_esmb' %}
-        ESMB térerősség
+        {% elif equipment.slug == 'field_strength_esmb' %}
+            ESMB térerősség
 
-    {% elif equipment.slug == 'field_strength_esmb_fft' %}
-         ESMB+FFT térerősség
+        {% elif equipment.slug == 'field_strength_esmb_fft' %}
+            ESMB+FFT térerősség
 
 
-    {% elif equipment.slug == 'frequency_ek_fft' %}
-         EK895+FFT frekvencia
-    {% elif equipment.slug == 'fft_frequency_corr' %}
-         FFT frekvencia korrekció
+        {% elif equipment.slug == 'frequency_ek_fft' %}
+            EK895+FFT frekvencia
+        {% elif equipment.slug == 'fft_frequency_corr' %}
+            FFT frekvencia korrekció
 
-    {% endif %}
-        <small>Mérések</small>
+        {% endif %}
+        mérések
+    </small>
     </h2>
     <div id="alerts">
         {% include 'partials/flashes.html' %}
