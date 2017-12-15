@@ -1,7 +1,6 @@
 {
   "name": "fmeter_static",
   "version": "1.0.0",
-  "description": "",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -12,8 +11,13 @@
     "bootstrap": "^3.3.7",
     "c3": "^0.4.12",
     "chart.js": "^2.6.0",
+    "datatables.net": "^1.10.16",
+    "datatables.net-dt": "^1.10.16",
     "jquery": "^3.2.1",
     "jquery-ui": "^1.12.1",
     "socket.io-client": "^2.0.1"
-  }
+  },
+  "devDependencies": {},
+  "keywords": [],
+  "description": ""
 }
