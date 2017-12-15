@@ -16,12 +16,12 @@ class EquipmentFieldStrengthEK(Equipment):
         dem = str(parameters['dem_f'])
 
         # communication config
-        port='ASRLCOM2'
+        port='ASRL/dev/ttyS2::INSTR'
         baud_rate = 9600
         parity_value = 'odd'
         data_bits = 7
 
-        self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r\n')
+        self.instance = self.resource_manager.open_resource('ASRL/dev/ttyS1::INSTR', read_termination='\r', write_termination='\r\n')
 
         # basic config for communication
         self.instance.baud_rate = baud_rate
@@ -68,6 +68,8 @@ class EquipmentFieldStrengthEK(Equipment):
 
         self.instance.write('A00R0') #set the receiver to AGC
 
+
+        print('ez az ek frek')
         # start the measurement
         self.write_instance('A00STC')
         self.write_instance('ACO')
@@ -85,14 +87,17 @@ class EquipmentFieldStrengthEK(Equipment):
             except UnicodeDecodeError:
                 print('error a rendszerben')
             time.sleep(1)
+
+
+        print('measures level ek'+str(self.compensation_level))
         measurement = str(self.compensation_level).strip('\nLP')
         print('ez a dgc szintje'+measurement)
 
         measurement=10
-        self.instance.write('A00R0') #set to DGC
+        self.instance.write('A00R1') #set to DGC
         self.instance.write('A00D'+str(measurement))
 
-        print('erosites'+str(self.query_instance('A00D?')))
+        print('erosites' + str(self.query_instance('A00D?')))
 
     def measure(self, parameters):
         self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f", "interval", "period"], parameters)
