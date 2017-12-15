@@ -45,7 +45,7 @@ class BaseMeasurementExport:
 
         for result in results:
             result[1] = result[1].split(",")
-            self.file.write("%s:%s\n" % (
+            self.file.write("%s,%s\n" % (
             result[0], self.multi_replacer(str([int(float(separate_value)) for separate_value in result[1]]))))
 
         self._close_file()

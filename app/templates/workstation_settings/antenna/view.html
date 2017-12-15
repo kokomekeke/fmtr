@@ -3,7 +3,7 @@
 {% block title %} Antennas {% endblock %}
 
 {% block body %}
-    <h1>{{ antenna.name }}</h1>
+    <h2 class="title" >{{ antenna.name }}</h2>
 
     <div class="well well-sm text-right">
         <form action="{{ url_for('workstation_settings.antenna.delete', id=antenna.id) }}" class="inline" method="POST" onsubmit="return confirm('Are you sure?')">
