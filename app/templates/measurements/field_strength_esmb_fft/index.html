@@ -97,67 +97,71 @@
                                         <p class="help-block">Ugyanannyi lesz mint az ESMB mérési ideje</p>
                                     </div>
                                 </div>
-                                <div class="form-group col-sm-12">
-                                    <div class="row">
-                                        {{ fft_form.avg_mode_f.label(class="col-sm-4 text-right meas-label") }}
-                                        <div class="col-sm-8 meas-input ">
-                                            {{ fft_form.avg_mode_f(class='list-inline') }}
-                                        </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ fft_form.avg_mode_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input ">
+                                        {{ fft_form.avg_mode_f(class='list-inline') }}
                                     </div>
                                 </div>
-                                <div class="form-group col-sm-12">
-                                    <div class="row">
-                                        {{ fft_form.span_f.label(class="col-sm-4 text-right meas-label") }}
-                                        <div class="col-sm-8 meas-input">
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ fft_form.span_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input">
+                                        <div class="input-group input-group-sm">
                                             {{ fft_form.span_f(class='form-control input-sm') }}
+                                            <span class="input-group-addon">Hz</span>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="form-group col-sm-12">
-                                    <div class="row">
-                                        {{ fft_form.window_f.label(class="col-sm-4 text-right meas-label") }}
-                                        <div class="col-sm-8 meas-input">
-                                            {{ fft_form.window_f(class='form-control input-sm') }}
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ fft_form.window_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input">
+                                        {{ fft_form.window_f(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ fft_form.obw.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input">
+                                        <div class="input-group input-group-sm">
+                                            {{ fft_form.obw(class='form-control input-sm', type='number', min=0.1, max=99.9, step=0.1) }}
+                                            <span class="input-group-addon">%</span>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="form-group col-sm-12">
-                                    <div class="row">
-                                        {{ fft_form.obw.label(class="col-sm-4 text-right meas-label") }}
-                                        <div class="col-sm-8 meas-input">
-                                            <div class="input-group input-group-sm">
-                                                {{ fft_form.obw(class='form-control input-sm', type='number', min=0.1, max=99.9, step=0.1) }}
-                                                <span class="input-group-addon">%</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="form-group col-sm-12">
-                                    <div class="row">
-                                        {{ fft_form.antenna.label(class="col-sm-4 text-right meas-label") }}
-                                        <div class="col-sm-8 meas-input">
-                                            {{ fft_form.antenna(class='form-control input-sm') }}
-                                        </div>
+                            </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ fft_form.antenna.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input">
+                                        {{ fft_form.antenna(class='form-control input-sm') }}
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                <div class="well well-sm measurement-filters">
-                    <div class="row">
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ fft_form.name.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ fft_form.name(class='form-control input-sm') }}
+                    <div class="well well-sm measurement-filters">
+                        <div class="row">
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ fft_form.name.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input">
+                                        {{ fft_form.name(class='form-control input-sm') }}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ fft_form.auto_export.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ fft_form.auto_export() }}
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ fft_form.auto_export.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input">
+                                        {{ fft_form.auto_export() }}
+                                    </div>
                                 </div>
                             </div>
                         </div>

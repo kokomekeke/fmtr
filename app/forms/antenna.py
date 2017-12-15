@@ -14,7 +14,7 @@ def equipments():
 class AntennaForm(FlaskForm):
     print("antenna form")
     name = StringField('Name', validators=[DataRequired('Name field is required')])
-    k_factor = IntegerField('K factor', validators=[InputRequired('K factor field is required')])
+    k_factor = StringField('K factor', validators=[InputRequired('K factor field is required')])
     equipments = QuerySelectMultipleField('Equipments', validators=[],
                                query_factory=equipments, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
