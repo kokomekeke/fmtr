@@ -2,6 +2,9 @@
 import flask_script
 import app
 import os
+
+from flask_migrate import  Migrate,MigrateCommand
+from app import kernel
 from flask_migrate import  Migrate,MigrateCommand
 from flask_sqlalchemy import SQLAlchemy
 manager = flask_script.Manager(app.flask_app)

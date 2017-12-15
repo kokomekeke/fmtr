@@ -6,7 +6,9 @@ import os
 import datetime
 from pyvisa import constants
 import enum
+import threading
 
+lock = threading.Lock()
 
 class ResourceManager(Thread):
     def __init__(self, backend):
@@ -65,6 +67,49 @@ class ResourceManager(Thread):
                 self.card = rm.open_resource(addr, read_termination=read_termination,
                                              write_termination=read_termination)
                 self.card.timeout = 200000
+            elif (self.gpib_d == ('ASRL/dev/ttyS0')):
+                self.card = rm.open_resource(addr, read_termination=read_termination,
+                                             write_termination=read_termination)
+                self.card.timeout = 200000
+            elif (self.gpib_d == ('ASRL/dev/ttyS1')):
+                self.card = rm.open_resource(addr, read_termination=read_termination,
+                                             write_termination=read_termination)
+                self.card.timeout = 200000
+            elif (self.gpib_d == ('ASRL/dev/ttyS2')):
+                self.card = rm.open_resource(addr, read_termination=read_termination,
+                                             write_termination=read_termination)
+                self.card.timeout = 200000
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS3')):
+                self.card = rm.open_resource(addr, read_termination=read_termination,
+                                             write_termination=read_termination)
+                self.card.timeout = 200000
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS4')):
+                self.card = rm.open_resource(addr, read_termination=read_termination,
+                                             write_termination=read_termination)
+                self.card.timeout = 200000
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS5')):
+                self.card = rm.open_resource(addr, read_termination=read_termination,
+                                             write_termination=read_termination)
+                self.card.timeout = 200000
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS6')):
+                self.card = rm.open_resource(addr, read_termination=read_termination,
+                                             write_termination=read_termination)
+                self.card.timeout = 200000
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS7')):
+                self.card = rm.open_resource(addr, read_termination=read_termination,
+                                             write_termination=read_termination)
+                self.card.timeout = 200000
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS8')):
+                self.card = rm.open_resource(addr, read_termination=read_termination,
+                                             write_termination=read_termination)
+                self.card.timeout = 200000
+
             elif (self.gpib_d == ('ASRLCOM0')):
                 self.card = rm.open_resource(addr, read_termination=read_termination,
                                              write_termination=read_termination)
@@ -156,6 +201,7 @@ class ResourceManager(Thread):
 
             else:
 
+                lock.acquire()
                 self.card = rm.open_resource('TCPIP::' + ip_addr + '::' + prt + '::SOCKET', write_termination='\n',
                                              read_termination='\n')
 
@@ -182,7 +228,7 @@ class ResourceManager(Thread):
                 self.addressing = '++addr ' + str(addr)
 
                 self.card.write(self.addressing)
-
+                lock.release()
         '''
         @property
         def baud_rate_config(self):
@@ -203,6 +249,69 @@ class ResourceManager(Thread):
             elif (self.gpib_d == ('TCPIP1')):
                 self.card.write(string_wr)
 
+            elif (self.gpib_d == ('ASRL/dev/ttyS0')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.card.write(string_wr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS1')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.card.write(string_wr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS2')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.card.write(string_wr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS3')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.card.write(string_wr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS4')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.card.write(string_wr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS5')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.card.write(string_wr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS6')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.card.write(string_wr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS7')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.card.write(string_wr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS8')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.card.write(string_wr)
+
             elif (self.gpib_d == ('ASRL0')):
                 self.card.baud_rate = int(self.baud_rate)
                 self.card.timeout = 200000
@@ -327,16 +436,18 @@ class ResourceManager(Thread):
 
 
             else:
-
+                lock.acquire()
                 # buff = self.card.query('++read eoi')
                 self.card.write('++auto 0')
 
                 self.card.write(string_wr)
 
+                lock.release()
+
             return 'succes'
 
         def query(self, string_qr):
-            print(str(datetime.datetime.now()) + string_qr)
+            print(str(datetime.datetime.now()) + ' '+string_qr)
             # print(self.gpib_d)
 
 
@@ -349,6 +460,70 @@ class ResourceManager(Thread):
             elif (self.gpib_d == ('TCPIP1')):
                 self.read_str = self.card.query(string_qr)
 
+            elif (self.gpib_d == ('ASRL/dev/ttyS0')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.query(string_qr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS1')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.query(string_qr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS2')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.query(string_qr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS3')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.query(string_qr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS4')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.query(string_qr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS5')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.query(string_qr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS6')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.query(string_qr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS7')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.query(string_qr)
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS8')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                sself.read_str = self.card.query(string_qr)
+
+
             elif (self.gpib_d == ('ASRL0')):
                 self.card.baud_rate = int(self.baud_rate)
                 self.card.timeout = 200000
@@ -477,6 +652,7 @@ class ResourceManager(Thread):
 
             else:
                 # buff = self.card.query('++read eoi')
+                lock.acquire()
 
                 self.card.write('++auto 0')
 
@@ -485,6 +661,10 @@ class ResourceManager(Thread):
                 self.card.write('++auto 1')
 
                 self.read_str = self.card.read()  # you can not interrupt this queu...
+
+                lock.release()
+
+                print(str(datetime.datetime.now()) + ' ' + str(self.read_str))
 
             return self.read_str
 
@@ -497,6 +677,72 @@ class ResourceManager(Thread):
 
             elif (self.gpib_d == ('TCPIP1')):
                 self.read_str = self.card.read()
+
+
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS0')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str=self.card.read()
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS1')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.read()
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS2')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.read()
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS3')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.read()
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS4')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.read()
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS5')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.read()
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS6')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.read()
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS7')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.read()
+
+            elif (self.gpib_d == ('ASRL/dev/ttyS8')):
+                self.card.baud_rate = int(self.baud_rate)
+                self.card.timeout = 200000
+                self.card.data_bits = self.data_bits
+                self.card.parity = self.parity
+                self.read_str = self.card.read()
+
             elif (self.gpib_d == ('ASRLCOM0')):
                 self.read_str = self.card.read()
 
@@ -548,10 +794,14 @@ class ResourceManager(Thread):
             else:
                 # buff = self.card.query('++read eoi')
 
+                lock.acquire()
+
                 self.card.write('++auto 0')
 
                 self.card.write('++auto 1')
                 self.read_str = self.card.read()
+
+                lock.release()
 
             return self.read_str
 

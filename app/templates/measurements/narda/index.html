@@ -6,7 +6,7 @@
 
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.narda.validate') }}"
             action="{{ url_for('measurements.narda.store') }}">
-        <div id="alerts-preceding-top" class="row">
+        <div class="row">
             <div class="col-sm-6">
                 <h2 class="title" >Narda sávfoglaltsági vizsgálat</h2>
             </div>
@@ -21,7 +21,7 @@
                 </div>
             </div>
         </div>
-        <div id="alerts"></div>
+        
         <div class="row">
             <div class="col-sm-9">
                 <canvas id="chart" width="500" height="300"></canvas>
@@ -58,9 +58,10 @@
             </div>
             <div class="col-sm-3">
                 <div>
-                    <div id="alerts-preceding-bottom" class="row">
+                    <div class="row">
                         <div id="form-buttons-bottom" class="col-sm-12"></div>
                     </div>
+                    <div id="alerts"></div>
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             <div class="form-group col-sm-12">

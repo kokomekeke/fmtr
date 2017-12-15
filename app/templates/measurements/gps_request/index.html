@@ -10,7 +10,7 @@
 
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.gps_request.validate') }}"
             action="{{ url_for('measurements.gps_request.store') }}">
-        <div id="alerts-preceding-top" class="row">
+        <div class="row">
             <div class="col-sm-6">
                 <h2 class="title" >ESMB Térerősség mérés</h2 class="title" >
             </div>
@@ -25,7 +25,7 @@
                 </div>
             </div>
         </div>
-        <div id="alerts"></div>
+
         <div class="row">
             <div class="col-sm-9">
                 <canvas id="chart" width="500" height="300"></canvas>
@@ -61,7 +61,11 @@
                 </div>
             </div>
             <div class="col-sm-3">
-                <div>                    
+                <div>
+                    <div class="row">
+                        <div id="form-buttons-bottom" class="col-sm-12"></div>
+                    </div>
+                    <div id="alerts"></div>                    
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             {% include 'measurements/gps_request/config_form.html' %}
