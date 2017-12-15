@@ -34,7 +34,8 @@
 
     {% block head_scripts %}{% endblock %}
 </head>
-<body>
+<body style='background-image:url({{ url_for("static",filename="images/waves_full_hd.jpg") }});background-repeat: no-repeat;'>
+
     <!-- Static navbar -->
     <nav class="navbar navbar-default navbar-static-top">
       <div class="container">
@@ -89,6 +90,7 @@
     {% block scripts %}{% endblock %}
 
     {% block modals %}{%  endblock %}
+
 
 </body>
 </html>
