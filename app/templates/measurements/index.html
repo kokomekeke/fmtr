@@ -1,3 +1,4 @@
+{% from '_helpers.html' import render_pagination with context %}
 {% extends "layout.html" %}
 
 
@@ -137,6 +138,9 @@
             {% endfor %}
             </tbody>
             </table>
+            {% if pagination.pages > 1 %}
+                <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
+            {% endif %}
         </div>
         <div class="col-sm-5">
             <div class="panel panel-default">
