@@ -68,7 +68,7 @@ FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez 
 
 DBeaver - Adatbáziskezelő
 
-Letöltés és telepítési információ: `https://dbeaver.jkiss.org/download/`
+Letöltés és telepítési információ: https://dbeaver.jkiss.org/download/
 Java futtatókörnyezet szükséges hozzá.
 
 # Kapcsolók
