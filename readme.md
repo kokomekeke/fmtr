@@ -64,6 +64,13 @@ Amennyiben változik az adatbázis schema-ja (`app/models.py`-ban bármelyik mod
 
 FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
 
+## Hasznos program
+
+DBeaver - Adatbáziskezelő
+
+Letöltés és telepítési információ: `https://dbeaver.jkiss.org/download/`
+Java futtatókörnyezet szükséges hozzá.
+
 # Kapcsolók
 A program futtatásakor több kapcsolót is meg lehet adni az alábbiak szerint:
 
