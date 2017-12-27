@@ -197,3 +197,7 @@ table tr td:last-child.text-right{
 .succes-fmeter{
     background-color: lightgreen;
 }
+.table{
+
+  background-color: white;
+}
