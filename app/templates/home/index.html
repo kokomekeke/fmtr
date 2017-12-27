@@ -12,42 +12,9 @@
     <h2 class="title" >Index</h2>
     <div class="table-responsive">
     <table class="table table-bordered" style="background-color: transparent">
-    <th>Műszerek Státusza</th>
-    <tr>
-        <td>Narda</td>
+    <th id="table-head">Műszerek Státusza</th>
+        <tr id="table-row"></tr>
 
-    <td>
-        HP sávfoglaltság
-    </td>
-
-        <td >
-        HP Térerősség
-
-    </td>
-
-
-
-</tr>
-        <tr>
-
-     <td>
-   ESMB Térerősség
-    </td>
-            <td>
-            EK-FFT műszer
-        </td>
-
-                <td class="succes-fmeter">
-                EK műszer <span class="glyphicon glyphicon-signal"></span>
-
-            </td>
-
-                        <td>
-                EK műszer
-
-            </td>
-
-    </tr>
 
 </table>
     </div>
@@ -117,6 +84,26 @@
 
 
     </script>
+
+  <script type=text/javascript>
+  $(function() {
+      $.getJSON('localhost:5000' + '/get_is_working', function(data) {
+        $.each(data,function(key,value){
+         if(value == true) {
+             ("<td>"+key.stringify()+"</td>").appendTo($("#table-row"))
+         }else{
+             ("<td>"+key.stringify()+" is not running</td>").appendTo($("#table-row"))
+         }
+        });
+
+        });
+
+      });
+
+
+
+</script>
+
 
 {% endblock %}
 
