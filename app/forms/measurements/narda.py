@@ -65,14 +65,14 @@ class NardaForm(BaseMeasureForm):
     no_val_f = IntegerField(labels.get_label('no_val_f'), validators=[
         DataRequired('Number of values is required'),
         NumberRange(min=21, max=632891, message='Number of values must be between 21 and 632891.'),
-    ], default=20001)
+    ], default=2001)
 
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
         # GreaterThan('period', allow_equal=True, message='Measurement length must be greater or equal to Sampling period.')
     ], default=10)
 
-    period = StringField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default='1')
+    period = StringField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default='10')
 
     antenna = QuerySelectField(label=labels.get_label('antenna'), validators=[DataRequired('Antenna type is required.')],
                                query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)

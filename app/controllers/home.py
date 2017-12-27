@@ -2,7 +2,7 @@ from flask import render_template, Blueprint, redirect, flash, request, url_for
 from flask_login import login_user, logout_user, login_required
 import app.forms.login_form
 from app.models import User
-
+from flask import jsonify
 
 blueprint = Blueprint(
     'home',
@@ -14,13 +14,20 @@ blueprint = Blueprint(
 @blueprint.route("/")
 def index():
     print("home index render")
-    measure_narda = app.kernel().service('narda') # type: MeasureNarda
-    ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
-    ek_fft_measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFFTfrequencycorrection
-    measure_esmb = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
-    measure_hp = app.kernel().service('field_strength_hp')  # type: MeasureFieldStrengthHP
-    measure_oc_hp = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP
-    return render_template("home/index.html",ek_measure= ek_measure,measure_narda = measure_narda,measure_esmb = measure_esmb,measure_hp = measure_hp,measure_oc_hp = measure_oc_hp,ek_fft_measure = ek_fft_measure)
+
+    return render_template("home/index.html")
+
+
+
+@blueprint.route("/get_is_working")
+def get_is_working():
+    measure_list = ['narda','field_strength_ek','frequency_ek_fft','field_strength_esmb','field_strength_esmb_fft','field_strength_hp','occupancy_hp'] # TODO:GPS request is missing
+    measure_dict = {}
+    for meas_name in measure_list:
+        measure_dict[meas_name] = app.kernel().service(meas_name).get_is_working()
+
+    return jsonify(measure_dict)
+
 
 
 @blueprint.route("/login", methods=["GET", "POST"])
