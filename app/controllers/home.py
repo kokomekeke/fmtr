@@ -3,7 +3,8 @@ from flask_login import login_user, logout_user, login_required
 import app.forms.login_form
 from app.models import User
 from flask import jsonify
-
+import os
+import datetime
 blueprint = Blueprint(
     'home',
     __name__,
@@ -18,6 +19,9 @@ def index():
     return render_template("home/index.html")
 
 
+@blueprint.route("/get_version")
+def get_version():
+    return jsonify(datetime.datetime.fromtimestamp(int(os.stat('.git/FETCH_HEAD').st_mtime)).strftime('%Y-%m-%d %H:%M'))
 
 @blueprint.route("/get_is_working")
 def get_is_working():

@@ -1,5 +1,16 @@
 let socket = io.connect('http://127.0.0.1:5000');
+$(function(){
+    $.getJSON($SCRIPT_ROOT + '/get_version', function (data) {
+        $("#version").html("Legutóbbi frissítés Dátuma : "+ data)
 
+
+
+
+    });
+
+
+
+});
 $(function() {
     var init = function() {
     $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
