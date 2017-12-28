@@ -18,15 +18,22 @@ blueprint = Blueprint(
     template_folder='../../templates'
 )
 
-
-@blueprint.route("/measurements/<string:equipment_slug>", methods=['GET'])
-def index(equipment_slug):
+@blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1}, methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/<int:page>", methods=['GET'])
+def index(equipment_slug, page):
     print("index with",equipment_slug)
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
 
-    #print(str(equipment.id)+'ez az id')
+    total_count = db_session.query(func.count(Measure.id)).join(Equipment).filter(Equipment.id == equipment.id).scalar()
+    pagination = Pagination(total_count, page, PER_PAGE)
+    if pagination.is_valid:
+        offset = (page - 1) * PER_PAGE
+        measure_query = db_session.query(Measure).join(Equipment).filter(Equipment.id == equipment.id) \
+            .order_by(desc(Measure.created_at)).limit(PER_PAGE).offset(offset)
 
-    measures = Measure.query.join(Equipment).filter(Equipment.id == equipment.id).all()
+        measures = measure_query.all()
+    else:
+        measures = None
 
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:
@@ -41,7 +48,7 @@ def index(equipment_slug):
 
 
 
-    return render_template('measurements/index.html', equipment=equipment, measures=measures, sched_form = SchedulerForm())
+    return render_template('measurements/index.html', equipment=equipment, measures=measures, sched_form = SchedulerForm(), pagination=pagination)
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>", defaults={'page': 1}, methods=['GET'])
