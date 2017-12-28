@@ -39,6 +39,14 @@
   }
 }
 
+@media (min-width: 768px ) {
+  .logo {
+    padding-top: 10px !important;
+    padding-left: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
+
 form .loader.hidden {
   display: none;
 }
