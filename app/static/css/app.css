@@ -209,3 +209,15 @@ table tr td:last-child.text-right{
 
   background-color: white;
 }
+  @keyframes keyframes_rotate {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .rotate {
+                animation: 1.5s linear keyframes_rotate infinite;
+            }

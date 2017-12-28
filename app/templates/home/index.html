@@ -3,18 +3,17 @@
 {% block title %} Index oldal {% endblock %}
 
 {% block body %}
-<script>
 
-
-
-
-</script>
     <h2 class="title" >Index</h2>
     <div class="table-responsive">
-    <table class="table table-bordered" style="background-color: transparent">
-    <th id="table-head">Műszerek Státusza</th>
-        <tr id="table-row"></tr>
+    <table class="table" style="background-color: transparent">
+        <tr>
+        <th id="table-head" colspan="" >Mérések Státusza</th>
+        </tr>
+        <tr id="table-row">
 
+
+</tr>
 
 </table>
     </div>
@@ -83,26 +82,6 @@
 
 
 
-    </script>
-
-  <script type=text/javascript>
-  $(function() {
-      $.getJSON('localhost:5000' + '/get_is_working', function(data) {
-        $.each(data,function(key,value){
-         if(value == true) {
-             ("<td>"+key.stringify()+"</td>").appendTo($("#table-row"))
-         }else{
-             ("<td>"+key.stringify()+" is not running</td>").appendTo($("#table-row"))
-         }
-        });
-
-        });
-
-      });
-
-
-
-</script>
 
 
 {% endblock %}
