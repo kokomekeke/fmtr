@@ -5,6 +5,7 @@ from app.models import User
 from flask import jsonify
 import os
 import datetime
+import git
 blueprint = Blueprint(
     'home',
     __name__,
@@ -15,13 +16,13 @@ blueprint = Blueprint(
 @blueprint.route("/")
 def index():
     print("home index render")
-
     return render_template("home/index.html")
 
 
 @blueprint.route("/get_version")
 def get_version():
-    return jsonify(datetime.datetime.fromtimestamp(int(os.stat('.git/FETCH_HEAD').st_mtime)).strftime('%Y-%m-%d %H:%M'))
+    version = git.Git().describe()
+    return jsonify({'version':version,'time':datetime.datetime.fromtimestamp(int(os.stat('.git/FETCH_HEAD').st_mtime)).strftime('%Y-%m-%d %H:%M')})
 
 @blueprint.route("/get_is_working")
 def get_is_working():
