@@ -94,7 +94,7 @@
                                             {{ fft_form.avg_time_f(class='form-control', type='number', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
-                                        <p class="help-block">Ugyanannyi lesz mint az ESMB mintavételezési ideje</p>
+                                        <p class="help-block">Ugyanannyi lesz mint az ESMB mintavételezési idejének fele</p>
                                     </div>
                                 </div>
                             </div>
@@ -179,7 +179,7 @@
         queue.init();
 
         $('#esmb_period').bind('keyup mouseup change', function() {
-            $('#fft_avg_time_f').val(String(parseInt(Number($(this).val())/2)));
+            $('#fft_avg_time_f').val(String(parseInt(Number($(this).val())/2)+1));
         });
         $('#esmb_period').change();
 
