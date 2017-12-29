@@ -61,7 +61,7 @@ def store():
         scheduler.set_measure(measure)
         scheduler.set_measure_time(measure.run_time)
         scheduler.set_immediate_run_type()
-        scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
+        scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
 
 
         try:

@@ -85,13 +85,13 @@ def store():
         esmb_scheduler.set_measure(esmb_measure)
         esmb_scheduler.set_measure_time(esmb_measure.run_time)
         esmb_scheduler.set_immediate_run_type()
-        esmb_scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
+        esmb_scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
 
         fft_scheduler = Scheduler()
         fft_scheduler.set_measure(fft_measure)
         fft_scheduler.set_measure_time(fft_measure.run_time)
         fft_scheduler.set_immediate_run_type()
-        fft_scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
+        fft_scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
 
         try:
             esmb_scheduler.schedule()

@@ -7,7 +7,7 @@ from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
 from app.measurements.field_strength_hp import MeasureFieldStrengthHP
 from app.scheduler import Scheduler
-
+import time
 blueprint = Blueprint(
     'measurements.field_strength_hp',
     __name__,
@@ -61,7 +61,7 @@ def store():
         scheduler.set_measure(measure)
         scheduler.set_measure_time(measure.run_time)
         scheduler.set_immediate_run_type()
-        scheduler.set_schedule_data({'run_date': datetime.now(), 'type': 'date'})
+        scheduler.set_schedule_data({'run_date':  datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
 
         try:
             scheduler.schedule()
