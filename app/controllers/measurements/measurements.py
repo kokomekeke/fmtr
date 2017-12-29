@@ -160,7 +160,7 @@ def schedule_measurement_now(measurement_id):
     scheduler = Scheduler()
     scheduler.set_measure(measure)
     scheduler.set_measure_time(measure.run_time)
-    data = {'type': 'date', 'run_date': datetime.datetime.now(), 'start_date': None, 'end_date': None, 'period_value': 1, 'period_unit': 'days'}
+    data = {'type': 'date', 'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'start_date': None, 'end_date': None, 'period_value': 1, 'period_unit': 'days'}
     scheduler.set_schedule_data(data)
 
 
