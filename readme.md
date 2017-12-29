@@ -25,12 +25,14 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 5. `npm install` - a frontend assetek telepítése
 6. `cd ../..` - vissza kell lépni a project gyökerébe
 7. `virtualenv venv` - létrehozza a python packegek telepítéséhez szükséges könyvtárat, amibe bemásolja a megfelelő python verziót is.
+7. /a a venv python 3 'virtualenv -p python3 venv'
 8. `source venv/bin/activate` - activálja a virtuális környezetet. Mindig aktívnak kell lennie fejlesztés és szoftver futtatás közben. Ez a parancs Windowson másképp néz ki. További információ: https://virtualenv.pypa.io/en/stable/userguide/
 9. `python -V` - kiírja a jelenlegi python verziót. Minimum 3.5-nek kell lennie.
 10. `pip -V` - kiírja a pip verzióját, illetve hogy melyik pythonnal fut. Minimum 3.5-nek kell lennie a python verziónak.
 11. `pip install -r requirements.txt` - python packagek telepítése
 12. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
 13. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokáslis webservert a `http://127.0.0.1:5000/` címen. Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
+13. /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
 
 #PostgreSQL
 

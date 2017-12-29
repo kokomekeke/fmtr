@@ -89,10 +89,10 @@
                                     {{ fft_form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
-                                            {{ fft_form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
+                                            {{ fft_form.avg_time_f(class='form-control', type='number', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
-                                        <p class="help-block">Megegyezik az EK mérési idejével.</p>
+                                        <p class="help-block">Megegyezik az EK mintavételezési idejének felével.</p>
                                     </div>
                                 </div>
                             </div>
@@ -171,10 +171,10 @@
         let queue = new QueueWidget('frequency_ek_fft', '#ek_fft_queue', socket);
         queue.init();
 
-        $('#ek_interval').bind('keyup mouseup change', function() {
-            $('#fft_avg_time_f').val($(this).val());
+        $('#ek_period').bind('keyup mouseup change', function() {
+            $('#fft_avg_time_f').val(String(parseInt(Number($(this).val())/2)+1));
         });
-        $('#ek_interval').change();
+        $('#ek_period').change();
 
         let chart = new FieldStrengthESMBFFTMeasureHandler('frequency_ek_fft', 'chart', '#form', '#results', socket);
         chart.init();
