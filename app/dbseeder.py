@@ -69,7 +69,7 @@ class DbSeeder(Kernel):
         eq_narda.workstation_id = ws_tarnok.id
         eq_narda.slug = 'narda'
         eq_narda.name = 'Narda'
-        eq_narda.ip_addr = '10.0.2.6'
+        eq_narda.ip_addr = '10.0.1.7'
         eq_narda.port = '55555'
         eq_narda.antennas.append(ant_rohde)
 
