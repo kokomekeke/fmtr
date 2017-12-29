@@ -92,13 +92,13 @@ class Measure:
     def get_schedule(self):
 
         print('id sch'+str(self.measure.id))
-        sch = Schedule.query.get((self.measure.id)-2)
+        sch = Schedule.query.get((self.measure.id))
         start=str(sch.start_date)
         return start
 
     def get_sch_type(self):
         print('id sch' + str(self.measure.id))
-        sch = Schedule.query.get((self.measure.id) - 2)
+        sch = Schedule.query.get((self.measure.id))
         type = str(sch.run_type)
         return type
 
