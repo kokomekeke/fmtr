@@ -28,30 +28,7 @@
     {% for schedule in schedules %}
         <tr>
             <td>
-                {% if schedule.equipment.slug == 'occupancy_hp' %}
-                    HP sávfoglaltsági
-
-                {% elif schedule.equipment.slug == 'narda' %}
-                    Narda
-
-                {% elif schedule.equipment.slug == 'field_strength_hp' %}
-                     HP térerősség
-
-                {% elif schedule.equipment.slug == 'field_strength_esmb' %}
-                    ESMB térerősség
-
-                {% elif schedule.equipment.slug == 'field_strength_esmb_fft' %}
-                     ESMB+FFT térerősség
-
-
-                {% elif schedule.equipment.slug == 'frequency_ek_fft' %}
-                     EK895+FFT frekvencia
-                {% elif schedule.equipment.slug == 'field_strength_ek' %}
-                     EK895 térerősség
-                {% elif schedule.equipment.slug == 'fft_frequency_corr' %}
-                     FFT frekvencia korrekció
-
-                {% endif %}
+                {{ schedule.equipment.slug|to_name }}
             </td>
             <td>{{ schedule.start_date }}</td>
             <td>{{ schedule.end_date }}</td>

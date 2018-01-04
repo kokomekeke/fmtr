@@ -4,7 +4,7 @@
 
 {% block body %}
 
-    <h2 class="title" >Ütemezett mérés</h2>
+    <h2 class="title" >{{ measure.equipment.slug|to_name }}</h2>
 
     <div class="well well-sm text-right">
         <a href="{{ url_for('schedule.index') }}" class="btn btn-default">Vissza</a>
@@ -29,6 +29,45 @@
 
     <div id="alerts">
         {% include 'partials/flashes.html' %}
+    </div>
+
+    <div class="row">        
+        <div class="col-sm-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">Mérés kész</h3>
+                </div>
+
+                {% if not schedule.measure.measure_runs %}
+                    <div class="panel-body">
+                        <div class="alert alert-warning">
+                            <i class="glyphicon glyphicon-warning-sign"></i> This measure hasn't run yet.
+                        </div>
+                    </div>
+                {% else %}
+                    <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Időpont</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for measure_run in schedule.measure.measure_runs %}
+                        <tr>
+                            <td>{{ measure_run.id }}</td>
+                            <td>{{ measure_run.start_at }}</td>
+                            <td>
+                                <a class="btn btn-default btn-sml" href="{{ url_for('schedule.detail', schedule_id=schedule.id, run_id=measure_run.id) }}" role="button">Részletek</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                    </table>
+                {% endif %}
+            </div>
+        </div>
     </div>
 
     <div class="row">
@@ -76,42 +115,6 @@
                 </table>
             </div>
         </div>
-
-        <div class="col-sm-12">
-            <div class="panel panel-default">
-                <div class="panel-heading">
-                    <h3 class="panel-title">Mérés kész</h3>
-                </div>
-
-                {% if not schedule.measure.measure_runs %}
-                    <div class="panel-body">
-                        <div class="alert alert-warning">
-                            <i class="glyphicon glyphicon-warning-sign"></i> This measure hasn't run yet.
-                        </div>
-                    </div>
-                {% else %}
-                    <table class="table table-striped table-hover">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Időpont</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    {% for measure_run in schedule.measure.measure_runs %}
-                        <tr>
-                            <td>{{ measure_run.id }}</td>
-                            <td>{{ measure_run.start_at }}</td>
-                            <td>
-                                <a class="btn btn-default btn-sml" href="{{ url_for('schedule.detail', schedule_id=schedule.id, run_id=measure_run.id) }}" role="button">Részletek</a>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                    </table>
-                {% endif %}
-            </div>
-        </div>
     </div>
+
 {% endblock %}
