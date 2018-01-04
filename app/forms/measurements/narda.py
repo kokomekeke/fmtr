@@ -72,7 +72,7 @@ class NardaForm(BaseMeasureForm):
         # GreaterThan('period', allow_equal=True, message='Measurement length must be greater or equal to Sampling period.')
     ], default=10)
 
-    period = StringField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default='10')
+    period = StringField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default='1')
 
     antenna = QuerySelectField(label=labels.get_label('antenna'), validators=[DataRequired('Antenna type is required.')],
                                query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
