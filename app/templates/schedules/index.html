@@ -20,7 +20,7 @@
         <th  style="cursor: pointer">Ütemezés típusa</th>
         <th  style="cursor: pointer">Futás típusa</th>
         <th  style="cursor: pointer">Aktuális státusz</th>
-        <th  style="cursor: pointer">Mentés időpontja</th>
+        <th  style="cursor: pointer">Mérés neve</th>
         <th class="text-right">Mérés</th>
     </tr>
     </thead>
@@ -44,7 +44,7 @@
                 {{ schedule.get_run_type() }}
             </td>
             <td>{{ 'Enabled' if schedule.status else 'Disabled' }}</td>
-            <td nowrap="nowrap">{% print(schedule.created_at.strftime('%Y-%m-%d %H:%M:%S')) %}</td>
+            <td>{{ schedule.measure.name }}</td>
             <td class="text-right">
                 <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default btn-sm">Részletek</a>
 
