@@ -13,6 +13,8 @@ blueprint = Blueprint(
 )
 
 
+
+
 @blueprint.route("/")
 def index():
     print("home index render")
