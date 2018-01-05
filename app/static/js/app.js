@@ -1,4 +1,4 @@
-let socket = io.connect('http://127.0.0.1:5000');
+let socket = io.connect('http://' + document.domain + ':' + location.port);
 $(function(){
     $.getJSON($SCRIPT_ROOT + '/get_version', function (data) {
         $("#version").html("Verzió : "+data["version"]+"<br>"+"Legutóbbi frissítés Dátuma : "+ data["time"])
