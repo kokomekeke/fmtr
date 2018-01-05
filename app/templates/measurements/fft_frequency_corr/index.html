@@ -54,6 +54,11 @@
                         <div id="form-buttons-bottom" class="col-sm-12"></div>
                     </div>
                     <div id="alerts"></div>
+
+                    {% with form=fft_form %}
+                        {% include 'partials/measurements/create/export.html' %}
+                    {% endwith %}
+
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             <div class="col-sm-12">
@@ -126,18 +131,6 @@
                                     {{ fft_form.antenna.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
                                         {{ fft_form.antenna(class='form-control input-sm') }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="well well-sm measurement-filters">
-                        <div class="row">
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ fft_form.name.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ fft_form.name(class='form-control input-sm') }}
                                     </div>
                                 </div>
                             </div>
