@@ -9,21 +9,10 @@
 {% block body %}
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.fft_frequency_corr.validate') }}"
             action="{{ url_for('measurements.fft_frequency_corr.store') }}">
-        <div class="row">
-            <div class="col-sm-6">
-                <h2 class="title" >Frekvencia korrekciós mérés</h2>
-            </div>
-            <div id="form-buttons-top" class="col-sm-6 text-right">
-                <div id="form-buttons" class="form-group">
-                    <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
-                    <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
-                        <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
-                        Mentés és indítás
-                    </button>
-                    <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Mentés és időzítés</button>
-                </div>
-            </div>
-        </div>
+
+        {% with title="FFT Frekvencia korrekció mérés" %}
+            {% include 'partials/measurements/create/header.html' %}
+        {% endwith %}
        
         <div class="row">
             <div class="col-sm-9">
