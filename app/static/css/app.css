@@ -79,7 +79,6 @@ h2 /*.title*/{
   }
 
   .measurement-filters {
-    max-height: 510px;
     overflow-y: auto;
     overflow-x: hidden;
   }
