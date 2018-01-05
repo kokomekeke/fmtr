@@ -59,13 +59,19 @@
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             <div class="form-group col-sm-12">
+                                    <div class="row">
+                                        {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
+                                        <div class="col-sm-8 meas-input">
+                                            {{ form.antenna(class='form-control input-sm') }}
+                                        </div>
+                                    </div>
+                                </div>
+                            <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.start_f.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm" onkeyup="format(this)">
-
                                             {{ form.start_f(class='form-control', type='number', min=10000, max=30000000) }}
-
                                             <span class="input-group-addon ">Hz</span>
                                         </div>
                                     </div>
@@ -149,14 +155,6 @@
                                             {{ form.period(class='form-control input-sm', type='number') }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ form.antenna(class='form-control input-sm') }}
                                     </div>
                                 </div>
                             </div>
