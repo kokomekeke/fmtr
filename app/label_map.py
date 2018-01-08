@@ -137,8 +137,8 @@ labels = {
         'freq_error': 'Frekvencia error'
     },
     'narda_export': {
-    'start_f': 'Start frequency',
-    'stop_f': 'Stop frequency',
+    'start_f': 'FreqStart',
+    'stop_f': 'FreqStop',
     'antenna': 'Antenna type',
     'rbw_f': 'RBW',
     'no_val_f': 'No of values',

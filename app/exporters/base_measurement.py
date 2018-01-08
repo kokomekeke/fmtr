@@ -73,8 +73,8 @@ class BaseMeasurementExport:
             # print(map)
 
             label_values = {
-                'start_f': 'Start frequency',
-                'stop_f': 'Stop frequency',
+                'start_f': 'FreqStart',
+                'stop_f': 'FreqStop',
                 'rbw_f': 'FilterBandwith',
                 'antenna': 'Antenna type',
                 'no_val_f': 'Number of values',
@@ -105,19 +105,14 @@ class BaseMeasurementExport:
                         print('label_value1')
 
                         print(label_value)
-                        if (label_value['label'] == 'FreqStart'):
-                            print('label_value2'+str(i))
-                            meta.append((label_value['label'], str(int(label_value['value'] / 1000))))
-                            #conversion of frequenciesto KHz
-                        elif (label_value['label'] == 'FreqStop'):
-                            print('label_value8'+str(i))
-                            meta.append((label_value['label'], str(int(label_value['value'] / 1000))))
-                        elif (label_value['label'] == 'Start frequency' and i==0):
+						
+                        if (label_value['label'] == 'FreqStart' and i==0):
                             print('label_value9'+','+str(i))
                             meta.append((label_value['label'], str(int(label_value['value']))))
-                        elif (label_value['label'] == 'Stop frequency' and i==1):
+                        elif (label_value['label'] == 'FreqStop' and i==1):
                             print('label_value10'+','+str(i))
                             meta.append((label_value['label'], str(int(label_value['value']))))
+
 
                         elif (label_value['label'] == 'Detector' and i==6):
                             print('label_value11' + ',' + str(i))
