@@ -166,6 +166,7 @@ def export(id,isZip = False):
         return export.download_response_zipped()
     return export.download_response()
 
+
 @blueprint.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
 def download_export(run_id, file_name):
     print("downloeading export in meas base")
