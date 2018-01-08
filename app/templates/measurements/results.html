@@ -13,7 +13,6 @@
     <div id="alerts">
         {% include 'partials/flashes.html' %}
     </div>
-
     <div class="panel panel-default measure-result-chart">
         <div class="panel-heading clearfix">
             <h3 class="panel-title">Mérés eredmények</h3>
@@ -33,7 +32,7 @@
                             <tbody></tbody>
                         </table>
                     </div>
-                </div>                
+                </div>
                 <div class="col-sm-3">
                     {% if not measure_results %}
                         <div class="alert alert-warning">
@@ -43,7 +42,6 @@
                         <form method="post" action="{{ url_for('measurements.measurements.export', equipment_slug=measure.equipment.slug, run_id=measure_run.id, to_zip=False) }}">
                             <div class="panel panel-default">
                                 <div class="panel-heading text-right">
-
                                     <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Mindet exportál</button>
                                     <input type="checkbox" name="to_zip" value="True">Zippelve exportál<br>
                                 </div>

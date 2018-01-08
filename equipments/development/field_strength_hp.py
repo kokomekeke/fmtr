@@ -23,7 +23,7 @@ class EquipmentFieldStrengthHP(Equipment):
 
             yield dict(
                 time=start_time,
-                result=str(random.randint(-140, 0)),
+                result=str(random.randint(-120, -80)),
                 sweep_time=random.randint(0, 100)
             )
 

@@ -9,22 +9,11 @@
 {% block body %}
 
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.field_strength_esmb_fft.validate') }}"
-        action="{{ url_for('measurements.field_strength_esmb_fft.store') }}">
-        <div class="row">
-            <div class="col-sm-6">
-                <h2 class="title" >ESMB+FFT Térerősség mérés</h2>
-            </div>
-            <div id="form-buttons-top" class="col-sm-6 text-right">
-                <div id="form-buttons" class="form-group">
-                    <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
-                    <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
-                        <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
-                        Mentés és indítás
-                    </button>
-                    <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Mentés és időzítés</button>
-                </div>
-            </div>
-        </div>
+            action="{{ url_for('measurements.field_strength_esmb_fft.store') }}">
+        
+        {% with title="ESMB+FFT Térerősség mérés" %}
+            {% include 'partials/measurements/create/header.html' %}
+        {% endwith %}
 
         <div class="row">
             <div class="col-sm-9">
@@ -66,6 +55,11 @@
                         <div id="form-buttons-bottom" class="col-sm-12"></div>
                     </div>
                     <div id="alerts"></div>
+
+                    {% with form=fft_form %}
+                        {% include 'partials/measurements/create/export.html' %}
+                    {% endwith %}
+
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             <div class="col-sm-12">
@@ -133,34 +127,6 @@
                                             {{ fft_form.obw(class='form-control input-sm', type='number', min=0.1, max=99.9, step=0.1) }}
                                             <span class="input-group-addon">%</span>
                                         </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ fft_form.antenna.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ fft_form.antenna(class='form-control input-sm') }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="well well-sm measurement-filters">
-                        <div class="row">
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ fft_form.name.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ fft_form.name(class='form-control input-sm') }}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ fft_form.auto_export.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ fft_form.auto_export() }}
                                     </div>
                                 </div>
                             </div>

@@ -6,21 +6,10 @@
 
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.occupancy_hp.validate') }}"
             action="{{ url_for('measurements.occupancy_hp.store') }}">
-        <div class="row">
-            <div class="col-sm-6">
-                <h2 class="title" >HP Sávfoglaltsági vizsgálat</h2>
-            </div>
-            <div id="form-buttons-top" class="col-sm-6 text-right">
-                <div id="form-buttons" class="form-group">
-                    <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
-                    <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
-                        <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
-                        Mentés és indítás
-                    </button>
-                    <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Mentés és időzítés</button>
-            </div>
-        </div>
-    </div>
+        
+        {% with title="HP Sávfoglaltsági vizsgálat" %}
+            {% include 'partials/measurements/create/header.html' %}
+        {% endwith %}
 
     <div class="row">
         <div class="col-sm-9">
@@ -63,8 +52,21 @@
                             <div id="form-buttons-bottom" class="col-sm-12"></div>                        
                     </div>
                     <div id="alerts"></div>
+
+                    {% with form=form %}
+                        {% include 'partials/measurements/create/export.html' %}
+                    {% endwith %}
+
                     <div class="well well-sm measurement-filters">
                         <div class="row">
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input">
+                                        {{ form.antenna(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.start_f.label(class="col-sm-4 text-right meas-label") }}
@@ -143,14 +145,6 @@
                             </div>
                             <div class="form-group col-sm-12">
                                 <div class="row">
-                                    {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ form.antenna(class='form-control input-sm') }}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="form-group col-sm-12">
-                                <div class="row">
                                     {{ form.tracemode_f.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
                                         {{ form.tracemode_f(class='form-control input-sm') }}
@@ -177,27 +171,7 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="well well-sm measurement-filters">
-                        <div class="row">
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ form.name.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ form.name(class='form-control input-sm') }}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ form.auto_export.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ form.auto_export() }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    </div>                    
                 </div>
             </div>
         </div>

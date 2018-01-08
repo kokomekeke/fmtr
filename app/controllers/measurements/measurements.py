@@ -26,14 +26,15 @@ def index(equipment_slug, page):
 
     total_count = db_session.query(func.count(Measure.id)).join(Equipment).filter(Equipment.id == equipment.id).scalar()
     pagination = Pagination(total_count, page, PER_PAGE)
-    if pagination.is_valid:
-        offset = (page - 1) * PER_PAGE
-        measure_query = db_session.query(Measure).join(Equipment).filter(Equipment.id == equipment.id) \
-            .order_by(desc(Measure.created_at)).limit(PER_PAGE).offset(offset)
+    if not pagination.is_valid:
+        page=1
 
-        measures = measure_query.all()
-    else:
-        measures = None
+    offset = (page - 1) * PER_PAGE
+    measure_query = db_session.query(Measure).join(Equipment).filter(Equipment.id == equipment.id) \
+        .order_by(desc(Measure.created_at)).limit(PER_PAGE).offset(offset)
+
+    measures = measure_query.all()
+    
 
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:

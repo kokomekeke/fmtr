@@ -31,13 +31,13 @@ class OccupancyHPForm(BaseMeasureForm):
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start is required.'),
         NumberRange(min=10000, max=30000000, message='Start frequency must be between 10kHz and 30MHz.')
-    ], default=10000)
+    ], default=12400000)
 
     stop_f = IntegerField(labels.get_label('stop_f'), validators=[
         DataRequired('Stop frequency is required.'),
         NumberRange(min=10000, max=30000000, message='Stop frequency must be between 10kHz and 30MHz.'),
         GreaterThan('start_f', message='Stop frequency bust be larger than Start frequency.')
-    ], default=20000)
+    ], default=12600000)
 
     rbw_f = SelectField(labels.get_label('rbw_f'), validators=[DataRequired('RBW is required.')], default=1000, choices=[
         ('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
@@ -68,10 +68,10 @@ class OccupancyHPForm(BaseMeasureForm):
 
     rbw_vbw_f = SelectField(labels.get_label('rbw_vbw_f'), validators=[DataRequired('VBW/RBW rate is required.')], choices=[
         ('-1', 'AUTO'), ('0.1', '0.1'), ('0.3', '0.3'), ('1', '1'), ('3', '3'), ('10', '10')
-    ], default='0.1')
+    ], default='3')
 
     ref_level_f = SelectField(labels.get_label('ref_level_f'), validators=[DataRequired('Reference level is required.')], choices=[
-        ('-20', '87'), ('-10', '97'), ('0', '107'), ('10', '117'), ('0', '127')
+        ('-40', '67'), ('-30', '77'),('-20', '87'), ('-10', '97'), ('0', '107'), ('10', '117'), ('20', '127')
     ], default='107')
 
     inp_att_f = SelectField(labels.get_label('inp_att_f'), validators=[DataRequired('Input damping is required.')], choices=[

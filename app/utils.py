@@ -59,6 +59,27 @@ def to_json(data):
     print("to json jsonpikcle encode")
     return jsonpickle.encode(data)
 
+@app.template_filter('to_name')
+def to_name(equipment_slug):
+    if equipment_slug == 'occupancy_hp':
+        return 'HP sávfoglaltsági'
+    elif equipment_slug == 'narda':
+        return 'Narda'
+    elif equipment_slug == 'field_strength_hp':
+        return 'HP térerősség'
+    elif equipment_slug == 'field_strength_esmb':
+        return 'ESMB térerősség'
+    elif equipment_slug == 'field_strength_esmb_fft':
+        return 'ESMB+FFT térerősség'
+    elif equipment_slug == 'frequency_ek_fft':
+        return 'EK895+FFT frekvencia'
+    elif equipment_slug == 'field_strength_ek':
+        return 'EK895 térerősség'
+    elif equipment_slug == 'fft_frequency_corr':
+        return 'FFT frekvencia korrekció'
+    else:
+        return equipment_slug
+
 
 @app.context_processor
 def inject_label_map():
