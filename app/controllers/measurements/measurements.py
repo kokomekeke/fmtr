@@ -51,10 +51,14 @@ def index(equipment_slug, page):
     return render_template('measurements/index.html', equipment=equipment, measures=measures, sched_form = SchedulerForm(), pagination=pagination)
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>", defaults={'page': 1}, methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/page/<int:page>", methods=['GET'])
+@blueprint.route(
+    "/measurements/<string:equipment_slug>/results/<int:run_id>",
+    defaults={'page': 1}, methods=['GET'])
+@blueprint.route(
+    "/measurements/<string:equipment_slug>/results/<int:run_id>/page/<int:page>",
+    methods=['GET'])
 def results(equipment_slug, run_id, page):
-    print("in results with ",equipment_slug)
+    print("in results with ", equipment_slug)
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
 
@@ -62,7 +66,8 @@ def results(equipment_slug, run_id, page):
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
 
-    total_count = db_session.query(func.count(MeasureResult.id)).filter(MeasureResult.measure_run_id == measure_run.id).scalar()
+    total_count = db_session.query(func.count(MeasureResult.id)) \
+        .filter(MeasureResult.measure_run_id == measure_run.id).scalar()
     pagination = Pagination(total_count, page, PER_PAGE)
     if pagination.is_valid:
         offset = (page - 1) * PER_PAGE
@@ -88,11 +93,13 @@ def results(equipment_slug, run_id, page):
         'measurements/results.html',
         measure_run=measure_run,
         measure=measure_run.measure,
-        measure_config=LabelMap.get_label_value_map(equipment.slug, jsonpickle.decode(measure_run.measure.config)),
+        measure_config=LabelMap.get_label_value_map(
+            equipment.slug, jsonpickle.decode(measure_run.measure.config)),
         measure_results=measure_results,
         pagination=pagination,
         exports=exports,
-        json_conf = json_conf,
+        json_conf=json_conf,
+        origin=url_for('measurements.measurements.index', equipment_slug=equipment_slug)
 
     )
 
@@ -118,6 +125,7 @@ def download_export(equipment_slug, run_id, file_name):
     print("normal")
     file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
+
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download_zipped/<string:file_name>", methods=['GET'])
 def download_export_zipped(equipment_slug, run_id, file_name):
     print("downloading zipped")

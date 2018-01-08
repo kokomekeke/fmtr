@@ -1,13 +1,13 @@
 {% from '_helpers.html' import render_pagination with context %}
 {% extends "layout.html" %}
 
-{% block title %} View Measure Results {% endblock %}
+{% block title %} Mérés Eredmény {% endblock %}
 
 {% block body %}
     <h2 class="title" >Mérés Eredmény</h2>
 
     <div class="well well-sm text-right">
-{#        <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default">Back</a>#}
+        <a href="{{ origin }}" class="btn btn-default">Vissza</a>
     </div>
 
     <div id="alerts">
@@ -16,18 +16,20 @@
 
     <div class="row">
         <div class="col-sm-6">
-{#            <div class="panel panel-default">#}
-{#                <div class="panel-heading">#}
-{#                    <h3 class="panel-title">Ütemezés beállítások</h3>#}
-{#                </div>#}
-{#                <div class="panel-body">#}
-{#                    <dl class="dl-horizontal">#}
-{#                        <dt>{{ sched_form.type.label }}</dt>#}
-{#                        <dd>{{ sched_form.type.data }}</dd>#}
-{#                        {% include 'partials/schedule_form_static/'+sched_form.type.data+'.html' ignore missing %}#}
-{#                    </dl>#}
-{#                </div>#}
-{#            </div>#}
+            {% if sched_form is defined  %}
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Ütemezés beállítások</h3>
+                    </div>
+                    <div class="panel-body">
+                        <dl class="dl-horizontal">
+                            <dt>{{ sched_form.type.label }}</dt>
+                            <dd>{{ sched_form.type.data }}</dd>
+                            {% include 'partials/schedule_form_static/'+sched_form.type.data+'.html' ignore missing %}
+                        </dl>
+                    </div>
+                </div>
+            {% endif %}
 
             <div class="panel panel-default measure-exports">
                 <div class="panel-heading">
@@ -38,9 +40,10 @@
                         <li class="list-group-item clearfix">
                             {{ export['stat']['st_ctime']|datetime }}
                             <span class="label label-default">{{ (export['stat']['st_size'] / 1000000)|round(precision=2) }} MB</span>
-
-                            <a href="{{ url_for('measurements.measurements.download_export', equipment_slug=measure.equipment.slug, run_id=measure_run.id, file_name=export['name']) }}" class="btn btn-xs btn-primary pull-right">Letöltés</a>
-                            <a href="{{ url_for('measurements.measurements.download_export_zipped', equipment_slug=measure.equipment.slug, run_id=measure_run.id, file_name=export['name']) }}" class="btn btn-xs btn-primary pull-right">Letöltés Zipként</a>
+                            <span class="pull-right">
+                                <a href="{{ url_for('measurements.measurements.download_export', equipment_slug=measure.equipment.slug, run_id=measure_run.id, file_name=export['name']) }}" class="btn btn-xs btn-primary">Letöltés</a>
+                                <a href="{{ url_for('measurements.measurements.download_export_zipped', equipment_slug=measure.equipment.slug, run_id=measure_run.id, file_name=export['name']) }}" class="btn btn-xs btn-primary">Letöltés Zipként</a>
+                            </span>
                         </li>
                     {% else %}
                         <div class="panel-body">
@@ -116,7 +119,7 @@
                                                     </a>
                                                 </div>
                                                 <div class="col-xs-4 no-padding-hz">
-                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Eredmény mutatása</small></a>
+                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Eredmények mutatása</small></a>
                                                 </div>
                                                 <div class="col-xs-1 no-padding-hz text-right">
                                                     <input type="checkbox" name="export" value="{{ result.id }}" title="Select to to export">
@@ -166,5 +169,4 @@
             new BaseMeasureResult('chart');
         {% endif %}
     </script>
-
 {% endblock %}
