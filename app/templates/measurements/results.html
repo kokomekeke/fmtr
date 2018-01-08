@@ -14,6 +14,75 @@
         {% include 'partials/flashes.html' %}
     </div>
 
+    <div class="panel panel-default measure-result-chart">
+        <div class="panel-heading clearfix">
+            <h3 class="panel-title">Mérés eredmények</h3>
+        </div>
+        <div class="panel-body">
+            <div class="row">
+                <div class="col-sm-9">
+                    <div class="panel panel-default">
+                        <div class="panel-heading text-right">
+                            <a href="#" class="btn btn-primary btn-xs chart-exporter" target="_blank">Letöltés képként</a>
+                        </div>
+                        <div class="panel-body">
+                            <canvas id="chart" width="500" height="300"></canvas>
+                        </div>
+                        <table id="results" class="table table-striped table-bordered" style="display:none;">
+                            <thead><tr><th colspan="2">Eredmények</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>                
+                <div class="col-sm-3">
+                    {% if not measure_results %}
+                        <div class="alert alert-warning">
+                            <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
+                        </div>
+                    {% else %}
+                        <form method="post" action="{{ url_for('measurements.measurements.export', equipment_slug=measure.equipment.slug, run_id=measure_run.id, to_zip=False) }}">
+                            <div class="panel panel-default">
+                                <div class="panel-heading text-right">
+
+                                    <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Mindet exportál</button>
+                                    <input type="checkbox" name="to_zip" value="True">Zippelve exportál<br>
+                                </div>
+                                <ul class="list-group">
+                                    {% for result in measure_results %}
+                                        <li class="list-group-item {{ "active" if loop.first }}">
+                                            <div class="clearfix">
+                                                <div class="col-xs-7 no-padding-hz">
+                                                    <a href="#" class="chart-data-loader"
+                                                        data-chart-data="{{ result.chart_data }}"
+                                                        data-result-title="{{ "%s_%s" % (measure.equipment.slug, result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}"
+                                                    >
+                                                        <small>{{ result.created_at.timestamp()|datetime }}</small>
+                                                    </a>
+                                                </div>
+                                                <div class="col-xs-4 no-padding-hz">
+                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Eredmények mutatása</small></a>
+                                                </div>
+                                                <div class="col-xs-1 no-padding-hz text-right">
+                                                    <input type="checkbox" name="export" value="{{ result.id }}" title="Select to to export">
+                                                </div>
+                                            </div>
+                                            <div id="collapse-{{ result.id }}" class="collapse well well-sm raw-result">
+                                                {{ result.results }}
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                                {% if pagination.pages > 1 %}
+                                    <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
+                                {% endif %}
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
         <div class="col-sm-6">
             {% if sched_form is defined  %}
@@ -86,75 +155,6 @@
         </div>
     </div>
 
-
-    <div class="panel panel-default measure-result-chart">
-        <div class="panel-heading clearfix">
-            <h3 class="panel-title">Mérés eredmények</h3>
-        </div>
-        <div class="panel-body">
-            <div class="row">
-                <div class="col-sm-3">
-                    {% if not measure_results %}
-                        <div class="alert alert-warning">
-                            <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
-                        </div>
-                    {% else %}
-                        <form method="post" action="{{ url_for('measurements.measurements.export', equipment_slug=measure.equipment.slug, run_id=measure_run.id, to_zip=False) }}">
-                            <div class="panel panel-default">
-                                <div class="panel-heading text-right">
-
-                                    <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Mindet exportál</button>
-                                    <input type="checkbox" name="to_zip" value="True">Zippelve exportál<br>
-                                </div>
-                                <ul class="list-group">
-                                    {% for result in measure_results %}
-                                        <li class="list-group-item {{ "active" if loop.first }}">
-                                            <div class="clearfix">
-                                                <div class="col-xs-7 no-padding-hz">
-                                                    <a href="#" class="chart-data-loader"
-                                                        data-chart-data="{{ result.chart_data }}"
-                                                        data-result-title="{{ "%s_%s" % (measure.equipment.slug, result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}"
-                                                    >
-                                                        <small>{{ result.created_at.timestamp()|datetime }}</small>
-                                                    </a>
-                                                </div>
-                                                <div class="col-xs-4 no-padding-hz">
-                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Eredmények mutatása</small></a>
-                                                </div>
-                                                <div class="col-xs-1 no-padding-hz text-right">
-                                                    <input type="checkbox" name="export" value="{{ result.id }}" title="Select to to export">
-                                                </div>
-                                            </div>
-                                            <div id="collapse-{{ result.id }}" class="collapse well well-sm raw-result">
-                                                {{ result.results }}
-                                            </div>
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                                {% if pagination.pages > 1 %}
-                                    <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
-                                {% endif %}
-                            </div>
-                        </form>
-                    {% endif %}
-                </div>
-                <div class="col-sm-9">
-                    <div class="panel panel-default">
-                        <div class="panel-heading text-right">
-                            <a href="#" class="btn btn-primary btn-xs chart-exporter" target="_blank">Letöltés képként</a>
-                        </div>
-                        <div class="panel-body">
-                            <canvas id="chart" width="500" height="300"></canvas>
-                        </div>
-                        <table id="results" class="table table-striped table-bordered" style="display:none;">
-                            <thead><tr><th colspan="2">Eredmények</th></tr></thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 {% endblock %}
 
 {% block scripts %}
