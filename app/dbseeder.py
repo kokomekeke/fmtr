@@ -49,7 +49,7 @@ class DbSeeder(Kernel):
 
         ant_rohde = Antenna()
         ant_rohde.name = 'Rohde & Schwarz HFH2-Z1'
-        ant_rohde.k_factor = 10
+        ant_rohde.k_factor = 20.9
         ant_rohde.workstation = ws_tarnok
 
         db.session.add(ant_rohde)
