@@ -1,18 +1,18 @@
 {% extends "layout.html" %}
 
 {% block head_scripts %}
-    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.') }}"></script>
 {% endblock %}
 
-{% block title %} ESMB Térerősség mérés {% endblock %}
+{% block title %} GPS koordináta lekérdezés {% endblock %}
 
 {% block body %}
 
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.gps_request.validate') }}"
             action="{{ url_for('measurements.gps_request.store') }}">
-        <div class="row">
+        <div id="alerts-preceding-top" class="row">
             <div class="col-sm-6">
-                <h2 class="title" >ESMB Térerősség mérés</h2 class="title" >
+                <h2 class="title" >GPS</h2>
             </div>
             <div id="form-buttons-top" class="col-sm-6 text-right">
                 <div id="form-buttons" class="form-group">
@@ -28,8 +28,8 @@
 
         <div class="row">
             <div class="col-sm-9">
-                <canvas id="chart" width="500" height="300"></canvas>
-                
+                <canvas id="chart" width="300" height="100"></canvas>
+
                 <div class="row">
                     <div class="col-sm-6">
                         <ul class="nav nav-tabs nav-justified" role="tablist">
@@ -57,7 +57,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="esmb_queue" class="col-sm-6"></div>
+                    <div id="gps_queue" class="col-sm-6"></div>
                 </div>
             </div>
             <div class="col-sm-3">
@@ -65,7 +65,7 @@
                     <div class="row">
                         <div id="form-buttons-bottom" class="col-sm-12"></div>
                     </div>
-                    <div id="alerts"></div>                    
+                    <div id="alerts"></div>
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             {% include 'measurements/gps_request/config_form.html' %}
@@ -75,17 +75,17 @@
                         <div class="row">
                             <div class="form-group col-sm-12">
                                 <div class="row">
-                                    {{ esmb_form.name.label(class="col-sm-4 text-right meas-label") }}
+                                    {{ gps_form.name.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
-                                        {{ esmb_form.name(class='form-control input-sm') }}
+                                        {{ gps_form.name(class='form-control input-sm') }}
                                     </div>
                                 </div>
                             </div>
                             <div class="form-group col-sm-12">
                                 <div class="row">
-                                    {{ esmb_form.auto_export.label(class="col-sm-4 text-right meas-label") }}
+                                    {{ gps_form.auto_export.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
-                                        {{ esmb_form.auto_export() }}
+                                        {{ gps_form.auto_export() }}
                                     </div>
                                 </div>
                             </div>
@@ -100,10 +100,10 @@
 
 {% block scripts %}
     <script type="text/javascript">
-        let queue = new QueueWidget('gps_request', '#esmb_queue', socket);
+        let queue = new QueueWidget('field_strength_gps', '#gps_queue', socket);
         queue.init();
 
-        let chart = new FieldStrengthESMBMeasureHandler('gps_request', 'chart', '#form', '#results', socket);
+        let chart = new GPSRequestMeasureHandler('gps_request', 'chart', '#form', '#results', socket);
         chart.init();
 
         {% if measure.get_is_working() %}

@@ -18,7 +18,7 @@ class EquipmentFieldStrengthESMB(Equipment):
         det = str(parameters['det_f'])
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
                                                             write_termination='\n', read_termination='\n')
-
+        print('addressing' + str(ip_addr))
         self.write_instance('FREQ ' + str(frequency) + ' HZ')
         self.write_instance('BAND ' + str(bw) + ' Hz')
         self.write_instance('INP:ATT:MODE AUTO')

@@ -78,10 +78,12 @@ class MeasureOccupancyHP(Measure):
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
+                print('sweep' + str(row['sweep_time']))
                 chart_data = dict(
                     data=chart_data,
                     labels=self.get_labels_for_chart(),
                     sweep_time=row['sweep_time']*1000,
+
                     max=edges['max'],
                     min=edges['min']
                 )

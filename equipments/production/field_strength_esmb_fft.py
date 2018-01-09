@@ -60,6 +60,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print(float(self.start_stat))
 
         self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
+
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
         print(float(self.stop_stat))
@@ -92,6 +93,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.write_instance('START')  # it will start the averaging method
 
+
+
     def init_results(self, no_val):
         self.no_val = no_val
         self.freq_step = self.span / no_val
@@ -100,6 +103,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.sums = [0] * no_val
 
     def measure(self, parameters, esmb_measure):
+
+
         self.esmb_measure = esmb_measure
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor'], parameters)
@@ -113,7 +118,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         start = datetime.datetime.now().timestamp()
         first_run = True
+
+        self.stop_req = (self.query_instance('REQDTN'))  # request the stop frequency
+        print('stop freki' + str(self.stop_req))
+
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
+
+
+
             if first_run:
                 self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
                 self.init_results(self.no_val)
@@ -126,10 +138,13 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             print('data number'+str(self.query_instance('REQDTN')))
 
 
+
+
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT 2 1 1')
             trac = trac.split(' ')
             # print('trac', trac)
+            print('eredmeny'+str(trac))
 
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)

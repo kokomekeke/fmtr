@@ -242,6 +242,7 @@ class Measure:
         self.set_working(True)
         # print("do meas inside ppost")
         self.run()
+
         self.export()
         self.measure = None
         self.set_working(False)

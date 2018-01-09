@@ -23,11 +23,24 @@ class EquipmentOccupancyHP(Equipment):
 
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
         self.instance.timeout=2000000
+
+        print('query instance')
+        print(self.query_instance('FA?'))
+        print(self.query_instance('ST?'))
+        print(self.query_instance('TRA?'))
+        print(self.query_instance('MKA?'))
+
+
+
         start_freq = start_freq / 1000  # start freq in kHz
         if start_freq < 1000:
             self.write_instance('FA ' + str(start_freq) + ' KHZ')
         else:
             self.write_instance('FA ' + str(start_freq / 1000) + ' MHZ')
+
+
+
+
 
         stop_freq = stop_freq / 1000  # stop freq in kHz
         if stop_freq < 1000:
@@ -42,10 +55,13 @@ class EquipmentOccupancyHP(Equipment):
 
         self.write_instance('VBR ' + vbw_rbw)
 
+
+
         if inp_att != "-1":
             self.write_instance('AT ' + inp_att)
         else:
             self.write_instance('AT AUTO')
+
 
         time.sleep(0.5)  # kell?
 
@@ -54,6 +70,8 @@ class EquipmentOccupancyHP(Equipment):
         self.write_instance('RL ' + reference_level)
         self.write_instance('DET ' + det)
 
+
+
         if mode == "MH":
             self.write_instance('MXMH TRA')
         else:
@@ -61,7 +79,11 @@ class EquipmentOccupancyHP(Equipment):
 
         self.write_instance('MEASOFF')
 
-        buff=(self.query_instance("TRA?"))
+        buff = (self.query_instance('TRA?'))
+
+        print('eredmeny'+str(buff))
+
+
 
         # time.sleep(5)  # this delay is neccesary to restart the sweeping measure method
 
@@ -70,6 +92,12 @@ class EquipmentOccupancyHP(Equipment):
         # input impedance config to 50 OHm
         self.write_instance('INZ 50')
 
+        print('query instance1a')
+        print(self.query_instance('FA?'))
+        print(self.query_instance('ST?'))
+        print(self.query_instance('TRA?'))
+        print(self.query_instance('MKA?'))
+
     def measure(self, parameters):
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
 
@@ -77,15 +105,36 @@ class EquipmentOccupancyHP(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
+        print('query instance2')
+        print(self.query_instance('FA?'))
+        print(self.query_instance('ST?'))
+        print(self.query_instance('TRA?'))
+        print(self.query_instance('MKA?'))
+
+
+
         if self.instance is None:
+
             self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            sweep_time = self.query_instance("ST?")
-            result = self.query_instance("TRA?")
+
+
+            #print('marker' + str(self.query_instance("MKA?")))
+
+            #print('also'+str(self.query_instance('FA?')))
+            sweep_time = self.instance.query('ST?')
+
+            print('sweep ido'+str(sweep_time))
+
+
+
+            result = self.instance.query('TRA?')
+
+            print('eredmeny'+str(result))
 
             yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=float(sweep_time))
 
