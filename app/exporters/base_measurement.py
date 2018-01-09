@@ -77,14 +77,17 @@ class BaseMeasurementExport:
                 'stop_f': 'FreqStop',
                 'rbw_f': 'FilterBandwith',
                 'antenna': 'Antenna type',
-                'no_val_f': 'Number of values',
+                'no_val_f': 'DataPoints',
                 'period': 'Sampling period',
                 'det_f': 'Detector',
-				
+                'sweep_time': 'ScanTime',
+                'period': 'ScanTime',
+
+
             }
             static_data = {
                 'Date': (self.measure_run.start_at.strftime("%Y-%m-%d")),
-                'LevelUnits': "dBuV/m",
+                'LevelUnits': "dbuV/m",
             }
             # print("altering metadata")
             # print(map.values(),"VALUES OF MAP")
@@ -98,33 +101,34 @@ class BaseMeasurementExport:
                         # print(map[labels])
                         temp_dict[labels] = map[labels]
                         # print(temp_dict,"TEMPORARY")
-            print('label values'+str(len(temp_dict.values())))	
-						
+            print('included'+str(temp_dict.values()))
+            print('label values'+str(len(temp_dict.values())))
+
             for i in range(0, len(temp_dict.values())):
                 for label_value in temp_dict.values():
                         print('label_value1')
 
                         print(label_value)
-						
+
+
                         if (label_value['label'] == 'FreqStart' and i==0):
                             print('label_value9'+','+str(i))
-                            meta.append((label_value['label'], str(int(label_value['value']))))
+                            meta.append((label_value['label'], str(int(label_value['value']/1000))))
                         elif (label_value['label'] == 'FreqStop' and i==1):
                             print('label_value10'+','+str(i))
-                            meta.append((label_value['label'], str(int(label_value['value']))))
-
+                            meta.append((label_value['label'], str(int(label_value['value']/1000))))
 
                         elif (label_value['label'] == 'Detector' and i==6):
                             print('label_value11' + ',' + str(i))
                             meta.append((label_value['label'], str((label_value['value']))))
 
-                        elif (label_value['label'] == 'No of values' and i==4):
+                        elif (label_value['label'] == 'DataPoints' and i==4):
                             print('label_value12' + ',' + str(i))
                             meta.append((label_value['label'], str(int(label_value['value']))))
 
-                        elif (label_value['label'] == 'Measure time' and i==5):
+                        elif (label_value['label'] == 'ScanTime' and i==5):
                             print('label_value13' + ',' + str(i))
-                            meta.append((label_value['label'], str(int(label_value['value']))))
+                            meta.append(("ScanTime", str(label_value['value'])))
 
 
                         elif (label_value['label'] == "RBW" and i==3):
@@ -132,7 +136,7 @@ class BaseMeasurementExport:
                             rbw_level = str(label_value['value'])
                             meta.append(("FilterBandwith", rbw_level))
                                 #needed to be able to pass static data in the rigth order
-                            meta.append(('LevelUnits', "dBuV/m"))
+                            meta.append(('LevelUnits', "dbuV/m"))
                             meta.append(('Date', (self.measure_run.start_at.strftime("%Y-%m-%d"))))
 
                         elif (label_value['label'] == 'Antenna type' and i==2):
@@ -140,11 +144,6 @@ class BaseMeasurementExport:
 
                             #rbw_level = str(label_value['RBW'])
                             meta.append((label_value['label'], str(label_value['value'])))
-
-
-                        elif (label_value['label'] == 'Sampling period' ):
-                            print('label_value5')
-                            meta.append(("ScanTime", str(label_value['value'])))
 
                         else:
                             print('label_value6'+str(i))
@@ -162,7 +161,7 @@ class BaseMeasurementExport:
             print("altering metadata")
 
             return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
-						
+
     def get_results(self, ids_to_include):
         results = []
         measure_config = jsonpickle.decode(self.measure_run.measure.config)
