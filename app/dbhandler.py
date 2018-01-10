@@ -16,7 +16,7 @@ class DbHandler:
         self.app = app
 
     def __getattr__(self, item):
-        print("getting attr in dbhandler")
+        print("getting attr in dbhandler", item)
         thread_id = threading.get_ident()
         if thread_id not in self.dbs:
             self.dbs[thread_id] = SQLAlchemy(self.app)
@@ -39,7 +39,7 @@ class DbHandler:
         session_factory = sessionmaker(
             # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
             bind=self.dbs[thread_id].engine.execution_options(echo=True, echo_pool=True),
-            expire_on_commit=False,
+            expire_on_commit=True,
             autocommit=False, autoflush=True)
         sess = scoped_session(session_factory)
         print("RETURNING SESSION")
