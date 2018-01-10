@@ -167,9 +167,9 @@ class Shell(FlaskShell, Kernel):
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
-    def run(self, no_ipython=True, no_bpython=True, environment="production", workstation="tarnok"):
+    def run(self, no_ipython=True, no_bpython=True, environment="production", workstation="tarnok", no_ptipython=True, no_ptpython=True ):
         print("running the flask shell")
         self.kernel_registry.set_current_kernel(self)
         Shell.__bases__[1].run(self, environment)
         self.init_workstation(workstation)
-        Shell.__bases__[0].run(self, no_ipython, no_bpython)
+        Shell.__bases__[0].run(self, no_ipython, no_bpython, no_ptipython, no_ptpython)
