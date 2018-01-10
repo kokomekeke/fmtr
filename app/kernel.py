@@ -162,7 +162,7 @@ class Server(Kernel, Command):
 
 class Shell(FlaskShell, Kernel):
 
-    def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
+    def __init__(self, app,kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
         print("initing the flask shell")
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
