@@ -59,7 +59,7 @@
                         <tr>
                             <td>{{ measure_run.id }}</td>
                             <td>{{ measure_run.start_at|datetime }}</td>
-                            <td>{{ measure_run.measure.equipment.slug|to_name }}</td>
+                            <td>{{ measure_run.measure.name }}</td>
                             <td>
                                 <a class="btn btn-default btn-sml" href="{{ url_for('schedule.detail', schedule_id=schedule.id, run_id=measure_run.id) }}" role="button">Részletek</a>
                             </td>
