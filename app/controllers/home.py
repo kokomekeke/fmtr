@@ -26,7 +26,7 @@ def index():
 @blueprint.route("/get_version")
 def get_version():
     version = git.Git().describe()
-    return jsonify({'version':version,'time':datetime.datetime.fromtimestamp(int(os.stat('.git/FETCH_HEAD').st_mtime)).strftime('%Y-%m-%d %H:%M')})
+    return jsonify({'version':version,'time':datetime.datetime.fromtimestamp(int(os.stat('.git/FETCH_HEAD').st_mtime)).strftime('%Y-%m-%d %H:%M:%S')})
 
 @blueprint.route("/get_is_working")
 def get_is_working():

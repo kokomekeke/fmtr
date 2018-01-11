@@ -73,13 +73,17 @@ class BaseMeasurementExport:
             # print(map)
 
             label_values = {
-                'start_f': 'Start frequency',
-                'stop_f': 'Stop frequency',
+                'start_f': 'FreqStart',
+                'stop_f': 'FreqStop',
                 'rbw_f': 'FilterBandwith',
                 'antenna': 'Antenna type',
-                'no_val_f': 'Number of values',
+                'no_val_f': 'DataPoints',
                 'period': 'Sampling period',
                 'det_f': 'Detector',
+                'sweep_time': 'ScanTime',
+                'period': 'ScanTime',
+
+
             }
             static_data = {
                 'Date': (self.measure_run.start_at.strftime("%Y-%m-%d")),
@@ -97,27 +101,59 @@ class BaseMeasurementExport:
                         # print(map[labels])
                         temp_dict[labels] = map[labels]
                         # print(temp_dict,"TEMPORARY")
-            for label_value in temp_dict.values():
-                # print(label_value)
-                if label_value['label'] == 'FreqStart' or label_value['label'] == 'FreqStop':
-                    meta.append((label_value['label'], str(int(label_value['value'] / 1000))))
-                    #conversion of frequenciesto Mhz
-                elif label_value['label'] == "RBW":
-                      rbw_level = str(label_value['value'])
-                        #needed to be able to pass static data in the rigth order
-                elif label_value['label'] == 'AntennaType':
+            print('included'+str(temp_dict.values()))
+            print('label values'+str(len(temp_dict.values())))
 
-                    meta.append((label_value['label'], str(label_value['value'])))
-                    meta.append(("FilterBandwith", rbw_level))
-                    meta.append(('LevelUnits', "dbuV/m"))
-                    meta.append(('Date', (self.measure_run.start_at.strftime("%Y-%m-%d"))))
-                elif label_value['label'] == 'Sampling period':
-                    meta.append(("ScanTime", str(label_value['value'])))
+            for i in range(0, len(temp_dict.values())):
+                for label_value in temp_dict.values():
+                        print('label_value1')
 
-                else:
-                    meta.append((label_value['label'], str(label_value['value'])))
+                        print(label_value)
+
+
+                        if (label_value['label'] == 'FreqStart' and i==0):
+                            print('label_value9'+','+str(i))
+                            meta.append((label_value['label'], str(int(label_value['value']/1000))))
+                        elif (label_value['label'] == 'FreqStop' and i==1):
+                            print('label_value10'+','+str(i))
+                            meta.append((label_value['label'], str(int(label_value['value']/1000))))
+
+                        elif (label_value['label'] == 'Detector' and i==6):
+                            print('label_value11' + ',' + str(i))
+                            meta.append((label_value['label'], str((label_value['value']))))
+
+                        elif (label_value['label'] == 'DataPoints' and i==4):
+                            print('label_value12' + ',' + str(i))
+                            meta.append((label_value['label'], str(int(label_value['value']))))
+
+                        elif (label_value['label'] == 'ScanTime' and i==5):
+                            print('label_value13' + ',' + str(i))
+                            meta.append(("ScanTime", str(label_value['value'])))
+
+
+                        elif (label_value['label'] == "RBW" and i==3):
+                            print('label_value3'+str(i))
+                            rbw_level = str(label_value['value'])
+                            meta.append(("FilterBandwith", rbw_level))
+                                #needed to be able to pass static data in the rigth order
+                            meta.append(('LevelUnits', "dbuV/m"))
+                            meta.append(('Date', (self.measure_run.start_at.strftime("%Y-%m-%d"))))
+
+                        elif (label_value['label'] == 'Antenna type' and i==2):
+                            print('label_value4'+str(i))
+
+                            #rbw_level = str(label_value['RBW'])
+                            meta.append((label_value['label'], str(label_value['value'])))
+
+                        else:
+                            print('label_value6'+str(i))
+                            #meta.append((label_value['label'], str(label_value['value'])))
+
             print(meta, "META FINAL")
             print("altering meta")
+            #make into sequence the meta data
+
+
             return meta
         else:
             map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug,
@@ -138,6 +174,7 @@ class BaseMeasurementExport:
 
                 if type(result['result']) is str:
                     result['result'] = [result['result']]
+
                 raw_values = [str(self.calculate_result(raw_result, measure_config['k_factor'])) for raw_result in
                               result['result']]
                 if "frequency_ek_fft" != self.measure_run.measure.equipment.slug:

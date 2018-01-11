@@ -123,6 +123,21 @@ labels = {
         'period_value': 'Periódus érték',
         'period_unit': 'Periódus mérték',
     },
+    'gps_request': {
+        'det_f': 'Detektor',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételezés',
+        'antenna': 'Antenna típus',
+        'frequency_f': 'Vételi frekvencia',
+        'dem_f': 'Demodulációs mód',
+        'bw_f': 'Sávszélesség',
+        'divider_f': 'Bemeneti osztó',
+        'meas_time_f': 'Detektor időállandó',
+        'ip_addr_f': 'IP cím',
+        'port_f': 'Port szám',
+        'k_factor': 'K factor',
+        'auto_export': 'Export ha kész',
+    },
     'additional_calculations': {
         'min': 'Min',
         'max': 'Max',
@@ -137,13 +152,15 @@ labels = {
         'freq_error': 'Frekvencia error'
     },
     'narda_export': {
-    'start_f': 'Start frequency',
-    'stop_f': 'Stop frequency',
+    'start_f': 'FreqStart',
+    'stop_f': 'FreqStop',
     'antenna': 'Antenna type',
     'rbw_f': 'RBW',
-    'no_val_f': 'No of values',
-    'period': 'Measure time',
+    'no_val_f': 'DataPoints',
+    'period': 'Sampling period',
     'det_f': 'Detector',
+    #'sweep_time': 'ScanTime',
+    'period': 'ScanTime',
 }
 }
 

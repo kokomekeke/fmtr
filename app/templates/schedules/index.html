@@ -13,20 +13,21 @@
 
     <thead>
     <tr>
-        <th  style="cursor: pointer">Eszköz</th>
-        <th  style="cursor: pointer">Indítás időpont</th>
-        <th  style="cursor: pointer">Befejezés időpont</th>
-        <th  style="cursor: pointer">Következő futás</th>
-        <th  style="cursor: pointer">Ütemezés típusa</th>
-        <th  style="cursor: pointer">Futás típusa</th>
-        <th  style="cursor: pointer">Aktuális státusz</th>
-        <th  style="cursor: pointer">Mérés neve</th>
+        <th  style="cursor: pointer; width: 20%">Mérés neve</th>
+        <th  style="cursor: pointer; width: 10%">Mérés típus</th>
+        <th  style="cursor: pointer; width: 10%">Indítás időpont</th>
+        <th  style="cursor: pointer; width: 10%">Befejezés időpont</th>
+        <th  style="cursor: pointer; width: 10%">Következő futás</th>
+        <th  style="cursor: pointer; width: 10%">Ütemezés típusa</th>
+        <th  style="cursor: pointer; width: 10%">Futás típusa</th>
+        <th  style="cursor: pointer; width: 10%">Aktuális státusz</th>
         <th class="text-right">Mérés</th>
     </tr>
     </thead>
     <tbody>
     {% for schedule in schedules %}
         <tr>
+            <td>{{ schedule.measure.name }}</td>
             <td>
                 {{ schedule.equipment.slug|to_name }}
             </td>
@@ -44,7 +45,6 @@
                 {{ schedule.get_run_type() }}
             </td>
             <td>{{ 'Enabled' if schedule.status else 'Disabled' }}</td>
-            <td>{{ schedule.measure.name }}</td>
             <td class="text-right">
                 <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default btn-sm">Részletek</a>
 
