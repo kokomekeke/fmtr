@@ -42,8 +42,21 @@
                         <form method="post" action="{{ url_for('measurements.measurements.export', equipment_slug=measure.equipment.slug, run_id=measure_run.id, to_zip=False) }}">
                             <div class="panel panel-default">
                                 <div class="panel-heading text-right">
-                                    <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Mindet exportál</button>
-                                    <input type="checkbox" name="to_zip" value="True">Zippelve exportál<br>
+                                    <div>
+                                        <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Mindet exportál</button>
+                                        <input type="checkbox" name="to_zip" value="True">Zippelve exportál<br>
+                                    </div>
+                                    <div>
+                                        <input id="time-filter_from_time" class="form-control datetimepicker"
+                                            style="width: 49%; display: inline-block"
+                                            name="from_time" type="text" value="{{ from_time }}">
+                                        <input id="time-filter_to_time" class="form-control datetimepicker" 
+                                            style="width: 49%; display: inline-block"
+                                            name="to_time" type="text" value="{{ to_time }}">
+                                    </div>
+                                    <div>
+                                        <button id="time-filter_filter" type="button" class="btn btn-primary" >Szűrés</button>
+                                    </div>
                                 </div>
                                 <ul class="list-group">
                                     {% for result in measure_results %}
@@ -166,5 +179,18 @@
         {% else %}
             new BaseMeasureResult('chart');
         {% endif %}
+
+        $(function() {
+            $("#time-filter_filter").on('click', function() {
+                from = $("#time-filter_from_time").val().replace(' ', '_');
+                to = $("#time-filter_to_time").val().replace(' ', '_');
+                url='{{ url_for('.results',
+                    equipment_slug=measure.equipment.slug ,
+                    run_id=measure_run.id, from_str='FROM', to_str='TO') }}';
+                url = url.replace('FROM', from).replace('TO', to);
+                window.location.href=url;
+            });
+        });
+
     </script>
 {% endblock %}
