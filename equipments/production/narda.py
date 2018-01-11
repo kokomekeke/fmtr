@@ -94,8 +94,8 @@ class EquipmentNarda(Equipment):
         #sch_start_time
         sch_i=0
         while (act>sch_epoch):
-            sch_epoch=sch_epoch+(sch_i*10)
             sch_sl=sch_epoch-act
+			sch_epoch=sch_epoch+(sch_i*10)
             sch_i=sch_i+1
 
         if sch_type!='immediate':
