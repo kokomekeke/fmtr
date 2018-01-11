@@ -12,7 +12,9 @@ blueprint = Blueprint(
     template_folder='../templates'
 )
 
-
+# @app.errorhandler(500)
+# def internal_error(e):
+#     return render_template('500.html',e),500
 
 
 @blueprint.route("/")
