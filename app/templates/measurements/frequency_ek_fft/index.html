@@ -141,6 +141,7 @@
     </form>
 {% endblock %}
 
+
 {% block scripts %}
     <script type="text/javascript">
         let queue = new QueueWidget('frequency_ek_fft', '#ek_fft_queue', socket);
@@ -157,9 +158,14 @@
         {% if measure.get_is_working() %}
             chart.setStatus(true);
         {% endif %}
+
+        $(function() {
+            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.'+measure.name+'.schedule') }}');
+        });
     </script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>
 {% endblock %}
+
 
 {% block modals %}
     {% include 'partials/schedule_modal.html' %}
