@@ -46,6 +46,16 @@
     </div>
 
     <div class="row">
+        <div class="col-sm-5">
+            <div class="panel panel-default">
+                <div class="panel-heading">Aktuális mérés</div>
+                <div class="panel-body">
+                    <canvas id="chart" width="500" height="300"></canvas>
+                </div>
+            </div>
+
+            <div id="live-queue"></div>
+        </div>
         <div class="col-sm-7">
             <table class="table table-bordered">
             <thead>
@@ -141,16 +151,6 @@
             {% if pagination.pages > 1 %}
                 <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
             {% endif %}
-        </div>
-        <div class="col-sm-5">
-            <div class="panel panel-default">
-                <div class="panel-heading">Aktuális mérés</div>
-                <div class="panel-body">
-                    <canvas id="chart" width="500" height="300"></canvas>
-                </div>
-            </div>
-
-            <div id="live-queue"></div>
         </div>
     </div>
 {% endblock %}

@@ -1,14 +1,32 @@
-let socket = io.connect('http://127.0.0.1:5000');
+let socket = io.connect('http://' + document.domain + ':' + location.port);
 $(function(){
     $.getJSON($SCRIPT_ROOT + '/get_version', function (data) {
-        $("#version").html("Verzió : "+data["version"]+"<br>"+"Legutóbbi frissítés Dátuma : "+ data["time"])
+        $("#version").html("Verzió : "+data["version"]+"<br>"+"Legutóbbi frissítés : "+ data["time"])
 
 
 
 
     });
 
+$( document ).ready(function() {
+   setInterval(function startTime() {
+    var today = new Date();
+    var y = today.getFullYear();
+    var mon = today.getMonth()+1;
+    var day = today.getDate();
+    var h = today.getHours();
+    var m = today.getMinutes();
+    var s = today.getSeconds();
+    m = checkTime(m);
+    s = checkTime(s);
+    $("#date").html ("Rendszeridő : "+ y + "/"+ mon+"/"+day+" "+ h + ":" + m + ":" + s);
 
+},500);
+function checkTime(i) {
+    if (i < 10) {i = "0" + i};  // add zero in front of numbers < 10
+    return i;
+}
+});
 
 });
 $(function() {

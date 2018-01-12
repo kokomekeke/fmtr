@@ -23,7 +23,7 @@ class EquipmentOccupancyHP(Equipment):
 
             yield dict(
                 time=start_time,
-                result=(', '.join([str(random.randint(-140, 0)) for k in range(no_of_values)]).strip("\r\n\t").split(',')),
+                result=(', '.join([str(random.randint(-120, -80)) for k in range(no_of_values)]).strip("\r\n\t").split(',')),
                 sweep_time=random.randint(0, 100)
             )
 

@@ -100,10 +100,15 @@ class EquipmentNarda(Equipment):
         #calendar.timegm(time.strptime('Jul 9, 2009 @ 20:02:58 UTC', '%b %d, %Y @ %H:%M:%S UTC'))
         #sch_start_time
         sch_i=0
+<<<<<<< HEAD
         print('seek')
         while (act>=sch_epoch):
             sch_epoch=sch_epoch+(sch_i*10)
+=======
+        while (act>sch_epoch):
+>>>>>>> 0ab43ea8a3e7592c76df69fbd929a4a9e1834433
             sch_sl=sch_epoch-act
+			sch_epoch=sch_epoch+(sch_i*10)
             sch_i=sch_i+1
 
 

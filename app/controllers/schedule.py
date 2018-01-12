@@ -25,21 +25,13 @@ blueprint = Blueprint(
 @blueprint.route("/schedule/page/<int:page>", methods=['GET'])
 def index(page):
     print("schedules index rendering")
-    schedules = Schedule.query.outerjoin(Schedule.job).order_by(ScheduledJob.next_run_time.desc()).all()
+    schedules = Schedule.query.outerjoin(Schedule.job) \
+        .outerjoin(Schedule.measure) \
+        .order_by(ScheduledJob.next_run_time.desc()).all()
     total_count = len(schedules)
-    print(total_count,"  ",page,"THIS IS THE LEN OF THE SCHEDULE AND A PAGE")
-    # pagination = Pagination(total_count,page,PER_PAGE)
-    # if pagination.is_valid:
-    #     offset = (page - 1) * PER_PAGE
-    #     schedules = Schedule.query.outerjoin(Schedule.job).order_by(ScheduledJob.next_run_time.desc()).limit(PER_PAGE).offset(offset).all()
-
-
-
-
-
-
-    return render_template('schedules/index.html', schedules=schedules, now=datetime.datetime.now())
-
+    
+    return render_template('schedules/index.html', schedules=schedules,
+                            now=datetime.datetime.now())
 
 
 @blueprint.route("/schedule/<id>/status", methods=['POST'])
@@ -109,21 +101,28 @@ def delete(id):
     return redirect(redirect_url())
 
 
-@blueprint.route("/schedule/<int:schedule_id>/results/<int:run_id>", defaults={'page': 1}, methods=['GET'])
-@blueprint.route("/schedule/<int:schedule_id>/results/<int:run_id>/page/<int:page>", methods=['GET'])
+@blueprint.route(
+    "/schedule/<int:schedule_id>/results/<int:run_id>",
+    defaults={'page': 1}, methods=['GET'])
+@blueprint.route(
+    "/schedule/<int:schedule_id>/results/<int:run_id>/page/<int:page>",
+    methods=['GET'])
 def detail(schedule_id, run_id, page):
-    print("now showing detail for ",schedule_id," ",run_id)
+    print("now showing detail for ", schedule_id, " ", run_id)
     global PER_PAGE
 
     schedule = Schedule.query.get(schedule_id)
     measure_run = MeasureRun.query.get(run_id)
     measure = schedule.measure
 
-    measure_config = LabelMap.get_label_value_map(measure.equipment.slug, jsonpickle.decode(measure.config))
+    measure_config = LabelMap.get_label_value_map(
+        measure.equipment.slug,
+        jsonpickle.decode(measure.config))
 
     sched_form = SchedulerForm(obj=schedule)
 
-    total_count = db_session.query(func.count(MeasureResult.id)).filter(MeasureResult.measure_run_id == run_id).scalar()
+    total_count = db_session.query(func.count(MeasureResult.id)) \
+        .filter(MeasureResult.measure_run_id == run_id).scalar()
     pagination = Pagination(total_count, page, PER_PAGE)
     if pagination.is_valid:
         offset = (page - 1) * PER_PAGE
@@ -140,7 +139,7 @@ def detail(schedule_id, run_id, page):
     exports = exporter.get_exports_list()
 
     return render_template(
-        'schedules/detail.html',
+        'measurements/results.html',
         schedule=schedule,
         sched_form=sched_form,
         measure=measure,
@@ -148,7 +147,9 @@ def detail(schedule_id, run_id, page):
         measure_config=measure_config,
         measure_results=measure_results,
         pagination=pagination,
-        exports=exports
+        exports=exports,
+        origin=url_for('schedule.show', id=schedule.id)
+        
     )
 
 
@@ -164,6 +165,7 @@ def export(id,isZip = False):
     if isZip:
         return export.download_response_zipped()
     return export.download_response()
+
 
 @blueprint.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
 def download_export(run_id, file_name):

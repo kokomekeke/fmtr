@@ -1,5 +1,6 @@
 import os
 import jsonpickle
+from datetime import datetime, timedelta
 from sqlalchemy import func, desc
 from flask import render_template, Blueprint, request, flash, redirect, url_for, send_file, jsonify
 from app.exporters.base_measurement import BaseMeasurementExport
@@ -8,9 +9,9 @@ from app.label_map import LabelMap
 from app.models import db_session, Measure, Equipment, MeasureRun, MeasureResult, Schedule
 from app.pagination import Pagination
 from app.scheduler import Scheduler
+from app.utils import _datetime
 import zipfile
 PER_PAGE = 10
-import datetime
 
 blueprint = Blueprint(
     'measurements.measurements',
@@ -26,14 +27,15 @@ def index(equipment_slug, page):
 
     total_count = db_session.query(func.count(Measure.id)).join(Equipment).filter(Equipment.id == equipment.id).scalar()
     pagination = Pagination(total_count, page, PER_PAGE)
-    if pagination.is_valid:
-        offset = (page - 1) * PER_PAGE
-        measure_query = db_session.query(Measure).join(Equipment).filter(Equipment.id == equipment.id) \
-            .order_by(desc(Measure.created_at)).limit(PER_PAGE).offset(offset)
+    if not pagination.is_valid:
+        page=1
 
-        measures = measure_query.all()
-    else:
-        measures = None
+    offset = (page - 1) * PER_PAGE
+    measure_query = db_session.query(Measure).join(Equipment).filter(Equipment.id == equipment.id) \
+        .order_by(desc(Measure.created_at)).limit(PER_PAGE).offset(offset)
+
+    measures = measure_query.all()
+    
 
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:
@@ -51,10 +53,17 @@ def index(equipment_slug, page):
     return render_template('measurements/index.html', equipment=equipment, measures=measures, sched_form = SchedulerForm(), pagination=pagination)
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>", defaults={'page': 1}, methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/page/<int:page>", methods=['GET'])
-def results(equipment_slug, run_id, page):
-    print("in results with ",equipment_slug)
+@blueprint.route(
+    "/measurements/<string:equipment_slug>/results/<int:run_id>",
+    defaults={'from_str': None, 'to_str': None, 'page': 1}, methods=['GET'])
+@blueprint.route(
+    "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>",
+    defaults={'page': 1}, methods=['GET'])
+@blueprint.route(
+    "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>/page/<int:page>",
+    methods=['GET'])
+def results(equipment_slug, run_id, from_str, to_str, page):
+    print("in results with ", equipment_slug)
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
 
@@ -62,12 +71,32 @@ def results(equipment_slug, run_id, page):
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
 
-    total_count = db_session.query(func.count(MeasureResult.id)).filter(MeasureResult.measure_run_id == measure_run.id).scalar()
+    from_time = __str2time(from_str)
+    to_time = __str2time(to_str)
+    if to_time is None or from_time is None:
+        min_time = db_session.query(func.min(MeasureResult.created_at)) \
+            .filter(MeasureResult.measure_run_id == measure_run.id).scalar()
+        from_time = min_time
+        to_time = min_time + timedelta(hours=24)
+        from_param = _datetime(from_time, '%Y-%m-%d_%H:%M:%S')
+        to_param = _datetime(to_time, '%Y-%m-%d_%H:%M:%S')
+        return redirect(url_for('.results', \
+            equipment_slug=equipment.slug, run_id=measure_run.id, \
+            from_str=from_param, to_str=to_param))
+
+    query_filter = [
+        MeasureResult.measure_run_id == measure_run.id,
+        MeasureResult.created_at > from_time,
+        MeasureResult.created_at < to_time
+    ]
+    total_count = db_session.query(func.count(MeasureResult.id)) \
+        .filter(*query_filter).scalar()
+
     pagination = Pagination(total_count, page, PER_PAGE)
     if pagination.is_valid:
         offset = (page - 1) * PER_PAGE
         measure_query = db_session.query(MeasureResult) \
-            .filter(MeasureResult.measure_run_id == measure_run.id) \
+            .filter(*query_filter) \
             .order_by(desc(MeasureResult.created_at)) \
             .limit(PER_PAGE).offset(offset)
 
@@ -88,11 +117,15 @@ def results(equipment_slug, run_id, page):
         'measurements/results.html',
         measure_run=measure_run,
         measure=measure_run.measure,
-        measure_config=LabelMap.get_label_value_map(equipment.slug, jsonpickle.decode(measure_run.measure.config)),
+        measure_config=LabelMap.get_label_value_map(
+            equipment.slug, jsonpickle.decode(measure_run.measure.config)),
         measure_results=measure_results,
         pagination=pagination,
         exports=exports,
-        json_conf = json_conf,
+        json_conf=json_conf,
+        origin=url_for('measurements.measurements.index', equipment_slug=equipment_slug),
+        from_time=from_time,
+        to_time=to_time
 
     )
 
@@ -118,6 +151,7 @@ def download_export(equipment_slug, run_id, file_name):
     print("normal")
     file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
+
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download_zipped/<string:file_name>", methods=['GET'])
 def download_export_zipped(equipment_slug, run_id, file_name):
     print("downloading zipped")
@@ -210,3 +244,13 @@ def get_result(equipment_slug,run_id,begin,end):
     measure_results = measure_query.all()
     measure_results
     return jsonify(measure_results)
+
+def __str2time(string, format='%Y-%m-%d_%H:%M:%S'):
+    if string is None:
+        string = ''
+    try:
+        time = datetime.strptime(string, format)
+    except ValueError:
+        time = None
+
+    return time
