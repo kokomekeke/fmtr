@@ -8,13 +8,14 @@ class EquipmentOccupancyHP(Equipment):
 
     def config(self, parameters):
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
-                                "tracemode_f", "inp_att_f"], parameters)
+                                "tracemode_f", "inp_att_f", "sweep_time"], parameters)
 
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
         gpib_addr = str(parameters['gpib_addr_f'])
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
+        print('sweep_from_lab'+str((parameters['sweep_time'])))
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
@@ -128,7 +129,7 @@ class EquipmentOccupancyHP(Equipment):
             #print('also'+str(self.query_instance('FA?')))
             sweep_time = self.instance.query('ST?')
 
-            print('sweep ido'+str(sweep_time))
+
 
 
 

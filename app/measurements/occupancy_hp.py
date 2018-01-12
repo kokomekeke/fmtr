@@ -11,7 +11,7 @@ class MeasureOccupancyHP(Measure):
     name = 'occupancy_hp'
     print("occupancy hp measure")
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'no_val_f', 'interval', 'period',
-                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
+                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f', 'sweep_time']
 
     def config_equipment(self, config):
         print("configing eq in occupancy hp")
@@ -75,10 +75,14 @@ class MeasureOccupancyHP(Measure):
 
         equipment = self.get_equipment()  # type: Equipment
 
+
+
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweep' + str(row['sweep_time']))
+                self.config['sweep_time']=(row['sweep_time'])
+                print('sweep after req'+str(self.config['sweep_time']))
                 chart_data = dict(
                     data=chart_data,
                     labels=self.get_labels_for_chart(),

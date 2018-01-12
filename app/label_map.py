@@ -156,11 +156,11 @@ labels = {
     'stop_f': 'FreqStop',
     'antenna': 'Antenna type',
     'rbw_f': 'RBW',
-    'no_val_f': 'No of values',
+    'no_val_f': 'DataPoints',
     'period': 'Sampling period',
     'det_f': 'Detector',
-    'tracemode_f': 'ScanTime',
-
+    #'sweep_time': 'ScanTime',
+    'period': 'ScanTime',
 }
 }
 

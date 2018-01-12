@@ -62,6 +62,7 @@ class MeasureNarda(Measure):
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         edges = {'max': result_max, 'min': result_max-140}
 
+
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
@@ -76,6 +77,7 @@ class MeasureNarda(Measure):
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
+                print('sweepeles_nra'+str(row['sweep_time']))
                 chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'])
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)

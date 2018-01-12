@@ -94,18 +94,24 @@ class EquipmentNarda(Equipment):
         #calendar.timegm(time.gmtime())
         start=calendar.timegm(time.strptime(first_sch, '%Y-%m-%d  %H:%M:%S'))
         sch_epoch=float(str(start))
-        print(sch_epoch)
+        print('start date'+str(sch_epoch))
+        print('actual date'+str(act))
 
         #calendar.timegm(time.strptime('Jul 9, 2009 @ 20:02:58 UTC', '%b %d, %Y @ %H:%M:%S UTC'))
         #sch_start_time
         sch_i=0
-        while (act>sch_epoch):
+        print('seek')
+        while (act>=sch_epoch):
             sch_epoch=sch_epoch+(sch_i*10)
             sch_sl=sch_epoch-act
             sch_i=sch_i+1
 
+
+        print('diff' + str(sch_sl))
         if sch_type!='immediate':
             time.sleep(sch_sl) #wait for the schedule
+
+
 
         start_time=time.time()
         for x in range(0, int(interval / period)):
@@ -120,7 +126,7 @@ class EquipmentNarda(Equipment):
 
             results = self.query_instance(det)
             print('narda_res'+str(results))
-            #print(det)
+            print(det)
             measurement = results.split("\r")
             print(measurement[2])
 
@@ -147,7 +153,13 @@ class EquipmentNarda(Equipment):
 
                 raise MeasureException('No result.')
 
-            yield dict(time=start_time, result=measurement[3].rstrip(',').strip("\r\n\t").split(','))
+            sweep_req = self.query_instance('SWEEP_STATE?')
+            print('sweep_stat'+str(sweep_req))
+            sweep=sweep_req.split(',')
+            sweep_time = int(sweep[1])
+
+            yield dict(time=start_time, result=measurement[3].rstrip(',').strip("\r\n\t").split(','), sweep_time=float(sweep_time))
+
 
 
             end_time = time.time()

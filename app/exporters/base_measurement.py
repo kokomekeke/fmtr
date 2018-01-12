@@ -77,10 +77,11 @@ class BaseMeasurementExport:
                 'stop_f': 'FreqStop',
                 'rbw_f': 'FilterBandwith',
                 'antenna': 'Antenna type',
-                'no_val_f': 'Number of values',
+                'no_val_f': 'DataPoints',
                 'period': 'Sampling period',
                 'det_f': 'Detector',
-                'tracemode_f': 'ScanTime',
+                'sweep_time': 'ScanTime',
+                'period': 'ScanTime',
 
 
             }
@@ -121,7 +122,7 @@ class BaseMeasurementExport:
                             print('label_value11' + ',' + str(i))
                             meta.append((label_value['label'], str((label_value['value']))))
 
-                        elif (label_value['label'] == 'No of values' and i==4):
+                        elif (label_value['label'] == 'DataPoints' and i==4):
                             print('label_value12' + ',' + str(i))
                             meta.append((label_value['label'], str(int(label_value['value']))))
 
