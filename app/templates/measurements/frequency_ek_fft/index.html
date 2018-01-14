@@ -10,7 +10,7 @@
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.frequency_ek_fft.validate') }}"
             action="{{ url_for('measurements.frequency_ek_fft.store') }}">
 
-        {% with title="EK+FFT Frekvencia mérés" %}
+        {% with title=query_eq(measure.name).name %}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}
 

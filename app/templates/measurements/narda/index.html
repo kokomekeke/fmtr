@@ -1,13 +1,13 @@
 {% extends "layout.html" %}
 
-{% block title %} {{ measure.equipment.name }} {% endblock %}
+{% block title %}  {% endblock %}
 
 {% block body %}
 
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.narda.validate') }}"
             action="{{ url_for('measurements.narda.store') }}">
         
-        {% with title="Narda sávfoglaltsági vizsgálat" %}
+        {% with title= query_eq(measure.name).name %}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}    
         

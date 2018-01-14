@@ -12,7 +12,7 @@
             action="{{ url_for('measurements.gps_request.store') }}">
         <div id="alerts-preceding-top" class="row">
             <div class="col-sm-6">
-                <h2 class="title" >GPS</h2>
+                <h2 class="title" >{{  query_eq(measure.name).name}}</h2>
             </div>
             <div id="form-buttons-top" class="col-sm-6 text-right">
                 <div id="form-buttons" class="form-group">

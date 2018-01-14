@@ -10,7 +10,7 @@
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.fft_frequency_corr.validate') }}"
             action="{{ url_for('measurements.fft_frequency_corr.store') }}">
 
-        {% with title="FFT Frekvencia korrekció mérés" %}
+        {% with title=query_eq(measure.name).name %}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}
        
