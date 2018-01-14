@@ -71,11 +71,9 @@ class OccupancyHPForm(BaseMeasureForm):
     ], default='3')
 
     ref_level_f = SelectField(labels.get_label('ref_level_f'), validators=[DataRequired('Reference level is required.')], choices=[
-<<<<<<< HEAD
+
         ('-40', '67'), ('-30', '77'),('-20', '87'), ('-10', '97'), ('0', '107'), ('10', '117'), ('0', '127')
-=======
-        ('-40', '67'), ('-30', '77'),('-20', '87'), ('-10', '97'), ('0', '107'), ('10', '117'), ('20', '127')
->>>>>>> 0ab43ea8a3e7592c76df69fbd929a4a9e1834433
+
     ], default='107')
 
 
