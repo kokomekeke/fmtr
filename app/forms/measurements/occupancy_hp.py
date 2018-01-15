@@ -70,9 +70,12 @@ class OccupancyHPForm(BaseMeasureForm):
         ('-1', 'AUTO'), ('0.1', '0.1'), ('0.3', '0.3'), ('1', '1'), ('3', '3'), ('10', '10')
     ], default='3')
 
-    ref_level_f = SelectField(labels.get_label('ref_level_f'), validators=[DataRequired('Reference level is required.')], choices=[
-        ('-40', '67'), ('-30', '77'),('-20', '87'), ('-10', '97'), ('0', '107'), ('10', '117'), ('20', '127')
-    ], default='107')
+    ref_level_f = SelectField(
+        labels.get_label('ref_level_f'),
+        validators=[DataRequired('Reference level is required.')], choices=[
+            ('-40', '67'), ('-30', '77'),('-20', '87'), ('-10', '97'),
+            ('0', '107'), ('10', '117'), ('0', '127')
+        ], default='-10')
 
     inp_att_f = SelectField(labels.get_label('inp_att_f'), validators=[DataRequired('Input damping is required.')], choices=[
         ('-1 (AUTO)', '-1 (AUTO)'), ('0', '0'), ('10', '10'), ('20', '20'), ('30', '30'), ('40', '40')
