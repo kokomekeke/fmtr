@@ -10,29 +10,7 @@
 
     <h2 class="title" >
     <small>
-        {% if equipment.slug == 'occupancy_hp' %}
-            HP sávfoglaltsági
-
-        {% elif equipment.slug == 'narda' %}
-            Narda
-
-        {% elif equipment.slug == 'field_strength_hp' %}
-            HP térerősség
-
-        {% elif equipment.slug == 'field_strength_esmb' %}
-            ESMB térerősség
-
-        {% elif equipment.slug == 'field_strength_esmb_fft' %}
-            ESMB+FFT térerősség
-
-
-        {% elif equipment.slug == 'frequency_ek_fft' %}
-            EK895+FFT frekvencia
-        {% elif equipment.slug == 'fft_frequency_corr' %}
-            FFT frekvencia korrekció
-
-        {% endif %}
-        mérések
+        {{ equipment.name }}
     </small>
     </h2>
     <div id="alerts">
@@ -105,12 +83,12 @@
                                     <table class="table table-striped table-hover table-condensed table-bordered">
                                         <thead>
                                         <tr>
-                                            <th>Kezdés dátuma</th>
-                                            <th>Befelyezés dátuma</th>
+                                            <th>{{ sched_form.run_date.label }}</th>
+                                            <th>{{ sched_form.end_date.label }}</th>
                                             <th>Következő futás</th>
-                                            <th>Típus</th>
+                                            <th>{{ sched_form.type.label }}</th>
                                             <th>Futás típusa</th>
-                                            <th>Státusz</th>
+                                            <th>Aktuális státusz</th>
                                             <th class="text-right">Műveletek</th>
                                         </tr>
                                         </thead>

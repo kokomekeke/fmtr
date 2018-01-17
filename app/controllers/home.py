@@ -1,11 +1,12 @@
 from flask import render_template, Blueprint, redirect, flash, request, url_for
 from flask_login import login_user, logout_user, login_required
 import app.forms.login_form
-from app.models import User
+from app.models import User,Equipment
 from flask import jsonify
 import os
 import datetime
 import git
+import logging
 blueprint = Blueprint(
     'home',
     __name__,
@@ -52,3 +53,14 @@ def login():
         return redirect(request.args.get("next") or url_for(".home"))
 
     return render_template("home/login.html", form=form)
+
+@app.flask_app.errorhandler(500)
+def page_not_found(e):
+    logging.getLogger('app').error(e)
+    return render_template('500.html'), 500
+
+@app.flask_app.errorhandler(404)
+def page_not_found(e):
+    logging.getLogger('app').error("404 error")
+    return render_template('404.html'), 404
+

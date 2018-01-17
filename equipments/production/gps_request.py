@@ -22,9 +22,9 @@ class EquipmentGPSRequest(Equipment):
 
     def measure(self, parameters):
         print('gps during measure')
-        '''
-        self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
 
+        self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
+        '''
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
         interval = int(parameters["interval"])

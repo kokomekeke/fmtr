@@ -98,6 +98,18 @@ labels = {
         'obw': 'Megszállt sávszélesség',
         'auto_export': 'Export ha kész',
     },
+    'fft_frequency_corr': {
+        'antenna': 'Antenna típus',
+        'frequency_f': 'Vételi frekvencia',
+        'avg_time_f': 'Átlagolási idő',
+        'avg_mode_f': 'Átlagolási mód',
+        'dem_f': 'Demoduláció mód',
+        'bw_f': 'EK sávszélesség',
+        'span_f': 'FFT Sávszélesség',
+        'window_f': 'FFT ablakozási függvény',
+        'obw': 'Megszállt sávszélesség',
+        'auto_export': 'Export ha kész',
+    },
     'occupancy_hp': {
         'start_f': 'Start frekvencia',
         'stop_f': 'Stop frekvencia',
@@ -159,8 +171,8 @@ labels = {
     'no_val_f': 'DataPoints',
     'period': 'Sampling period',
     'det_f': 'Detector',
-    #'sweep_time': 'ScanTime',
-    'period': 'ScanTime',
+    'sweep_time': 'ScanTime',
+    #'period': 'ScanTime',
 }
 }
 

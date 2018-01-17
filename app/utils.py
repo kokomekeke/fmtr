@@ -5,7 +5,6 @@ from app import kernel
 from datetime import datetime
 from app.label_map import LabelMap
 from app.models import Equipment
-
 app = kernel().app
 print("utils py,some overrids for template filtsr and context processors")
 
@@ -104,7 +103,12 @@ def inject_equipments():
         return Equipment.query.all()
 
     return dict(get_equipments=get_equipments)
-
+@app.context_processor
+def query_equipment():
+    def query_eq(slug):
+        equipment = Equipment.query.filter(Equipment.slug == slug).first()
+        return equipment
+    return dict(query_eq=query_eq)
 
 @app.context_processor
 def inject_try_url_for():
