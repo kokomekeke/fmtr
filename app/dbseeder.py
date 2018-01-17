@@ -156,7 +156,7 @@ class DbSeeder(Kernel):
         eq_field_strength_ek = Equipment()
         eq_field_strength_ek.workstation_id = ws_tarnok.id
         eq_field_strength_ek.slug = 'field_strength_ek'
-        eq_field_strength_ek.name = 'EK895-REC Térerősség mérés'
+        eq_field_strength_ek.name = 'EK895REC Térerősség mérés'
         eq_field_strength_ek.ip_addr = None
         eq_field_strength_ek.port = 'ASRL3'
         eq_field_strength_ek.antennas.append(ant_rohde)
