@@ -11,7 +11,7 @@ import threading
 from math import ceil, floor
 from sqlalchemy import inspect
 from app.label_map import LabelMap
-
+import logging
 
 kernel = app.kernel()
 
@@ -62,11 +62,13 @@ class Measure:
         return self.equipment
 
     def get_is_working(self):
-        print("getting is working attribute in measure class")
+
         return self.is_working
 
     def set_working(self, status):
-        print("set working and getting it into the db ,in emaure class")
+
+
+        logging.getLogger('app').warning("now setting work status of: %s to :%s",self.name,status)
         # print("set working start")
         self.is_working = self.equipment_db.is_working = status
         # print("set working 1")

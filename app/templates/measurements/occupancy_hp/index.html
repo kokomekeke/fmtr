@@ -1,13 +1,13 @@
 {% extends "layout.html" %}
 
-{% block title %} HP Sávfoglaltsági vizsgálat {% endblock %}
+{% block title %} {{ measure.equipment.name }} {% endblock %}
 
 {% block body %}
 
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.occupancy_hp.validate') }}"
             action="{{ url_for('measurements.occupancy_hp.store') }}">
         
-        {% with title="HP Sávfoglaltsági vizsgálat" %}
+        {% with title=query_eq(measure.name).name %}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}
 

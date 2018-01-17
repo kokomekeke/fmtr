@@ -20,7 +20,6 @@ def create_get():
     print("create get narda")
     measure = app.kernel().service('narda')  # type: MeasureNarda
     sched_form = SchedulerForm()
-
     if measure.get_is_working():
         form = NardaForm(**measure.config)
     else:
