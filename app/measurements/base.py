@@ -24,6 +24,7 @@ class Measure:
     name = None
     measure = None
     measure_run = None
+    measure_results=None
     # script_config = 'config.py'  # TODO elvileg már nem kell
     # script_measure = 'measure.py'  # TODO elvileg már nem kell
     config = None
@@ -178,10 +179,10 @@ class Measure:
         # db_session.flush()
 
     def save_globals(self, globals):
-        print("saving globals in measure class")
+        print("saving global in measure class")
 
-        gl = Globals.query.get(1)
-        #gl=Globals()
+        gl = Global.query.get(1)
+        #gl=Global()
         #gl.name=self.measure_run.id
 
 
@@ -200,7 +201,7 @@ class Measure:
         print('succes db modify'+str(korrection))
         #db_session.add(gl)
         db_session.commit()
-        gl = Globals.query.get(1)
+        gl = Global.query.get(1)
         seged=str(gl.k_factor)
         print('ez a db-be elmentett'+seged)
         db_session.close()
@@ -254,6 +255,7 @@ class Measure:
             print("now in export base.py")
         if self.config['auto_export']:
 
+            print('available export')
             export = BaseMeasurementExport(self.measure_run)
             export.export_in_thread(None,to_zip)
 

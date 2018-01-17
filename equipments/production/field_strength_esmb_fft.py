@@ -21,6 +21,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     esmb_measure = None
 
     def config(self, parameters):
+        print('fft conf start')
         self.count = 0
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
@@ -92,7 +93,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         #print(self.read_instance(),"throwin away data")
 
         # self.write_instance('START')  # it will start the averaging method
-
+        print('fft conf end')
 
 
     def init_results(self, no_val):
@@ -124,7 +125,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
 
-
+            print('fft start')
 
             if first_run:
                 self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
@@ -142,6 +143,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT 2 1 1')
+            print('fft trac'+str(trac))
             trac = trac.split(' ')
             # print('trac', trac)
             print('eredmeny'+str(trac))

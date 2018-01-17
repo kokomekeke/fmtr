@@ -31,7 +31,7 @@ class FieldStrengthHPForm(BaseMeasureForm):
     center_f = IntegerField(labels.get_label('center_f'), validators=[
         DataRequired('Center frequency is required.'),
         NumberRange(min=10000, max=30000000, message='Center frequency must be between 10kHz and 30MHz.')
-    ], default=10000)
+    ], default=12500000)
 
     rbw_f = SelectField(labels.get_label('rbw_f'), validators=[DataRequired('RBW is required.')], default=1000, choices=[
         ('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
@@ -57,7 +57,7 @@ class FieldStrengthHPForm(BaseMeasureForm):
 
     rbw_vbw_f = SelectField(labels.get_label('rbw_vbw_f'), validators=[DataRequired('VBW/RBW rate is required.')], choices=[
         ('-1', 'AUTO'), ('0.1', '0.1'), ('0.3', '0.3'), ('1', '1'), ('3', '3'), ('10', '10')
-    ], default='0.1')
+    ], default='3')
 
     ref_level_f = SelectField(labels.get_label('ref_level_f'), validators=[DataRequired('Reference level is required.')], choices=[
         ('-20', '87'), ('-10', '97'), ('0', '107'), ('10', '117'), ('0', '127')
@@ -66,4 +66,4 @@ class FieldStrengthHPForm(BaseMeasureForm):
     inp_att_f = SelectField(labels.get_label('inp_att_f'), validators=[DataRequired('Input damping is required.')], choices=[
         ('-1 (AUTO)', '-1 (AUTO)'), ('0', '0'), ('10', '10'), ('20', '20'), ('30', '30'), ('40', '40')
     ], default='0')
-    name = StringField(labels.get_label('name'), default="HPTérerrősség"+datetime.now().strftime("%Y%m%d"))
+    name = StringField(labels.get_label('name'), default=""+datetime.now().strftime("%Y%m%d"))

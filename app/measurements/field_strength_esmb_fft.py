@@ -18,11 +18,12 @@ class MeasureFieldStrengthESMBFFT(Measure):
     FREQ_FFT = 75000
     NO_VAL = 801
     esmb_measure = None
+    print('begin the fft config in param')
 
     equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
     def config_equipment(self, config):
-        print("configin eq in esmb fft")
+        print("configin eq in esmb_fft")
         self.config = config
         self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
@@ -30,10 +31,13 @@ class MeasureFieldStrengthESMBFFT(Measure):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        #self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['k_factor'] = 20.9
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
+        print('during the esmb_fft conf')
         super().config_equipment(self.equipment_params)
+        print('finished the esmb_fft conf')
 
     def optimize_data_for_chart(self, row):
         print("optimizng data for charts in esmb fft")
@@ -90,7 +94,10 @@ class MeasureFieldStrengthESMBFFT(Measure):
             for v in data:
                 chart_data.append(dict(
                     x=(start + (step*index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
+                    #y=self.do_calculation(v, self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, 20.9 + self.esmb_measure.amp_k_fact,
+                                          self.SHIFT_NUMBER)
+
                 ))
                 index += 1
         else:
@@ -98,7 +105,11 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 # print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
                     x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
+                    #y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
+                    y=self.do_calculation(max([float(i) for i in chunk]),
+                                          20.9 + self.esmb_measure.amp_k_fact,
+                                          self.SHIFT_NUMBER)
+
                 ))
                 index += 1
 
@@ -131,7 +142,9 @@ class MeasureFieldStrengthESMBFFT(Measure):
         print("esmb fft running in emasure class")
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor) + self.esmb_measure.amp_k_fact
+        #result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor) + self.esmb_measure.amp_k_fact
+        result_max = self.SHIFT_NUMBER + float(20.9 + self.esmb_measure.amp_k_fact)
+
         edges = {'max': result_max, 'min': 0}
 
         socket = app.kernel().socketio

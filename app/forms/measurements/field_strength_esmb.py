@@ -43,7 +43,7 @@ class FieldStrengthESMBForm(BaseMeasureForm):
                                validators=[DataRequired('Antenna type is required.')],
                                query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
-    frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=10000)
+    frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=12500000)
 
     dem_f = SelectField(labels.get_label('dem_f'), validators=[DataRequired('Demodulation mode is required.')], choices=[
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')
@@ -59,4 +59,4 @@ class FieldStrengthESMBForm(BaseMeasureForm):
     ], default='NORMAL')
 
     meas_time_f = IntegerField(labels.get_label('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
-    name = StringField(labels.get_label('name'), default="ESMBtérerősség"+datetime.now().strftime("%Y%m%d"))
+    name = StringField(labels.get_label('name'), default=""+datetime.now().strftime("%Y%m%d"))
