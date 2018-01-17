@@ -1,4 +1,4 @@
-# Szükséges programok/komponensek
+﻿# Szükséges programok/komponensek
 1. git - verziókövető rendszer
 2. python 3.5
 3. pip - python csomagkezelő
@@ -33,6 +33,8 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 12. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
 13. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokáslis webservert a `http://127.0.0.1:5000/` címen. Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
 13. /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
+14. /b ha a szimulacios back-endet hasznaljuk a default.yaml t ide kell masolni: lib -> pythonx.x -> site_packages -> pyvisa-sim (nalam: C:\Program Files\Anaconda3\Lib\site-packages\pyvisa-sim\default.yaml)
+
 
 #PostgreSQL
 
