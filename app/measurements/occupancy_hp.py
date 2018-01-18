@@ -62,13 +62,14 @@ class MeasureOccupancyHP(Measure):
     def run(self):
         print("occupancy hp measure run")
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        edges = {'max': result_max, 'min': result_max - 140}
+        edges = {'max': result_max, 'min': result_max - 120}
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             max=edges['max'],
             min=edges['min'],
+
             config=render_without_request('measurements/' + self.name + '/config_form_static.html',
                                           measure_config=self.get_label_value_map())
         ))
@@ -83,14 +84,18 @@ class MeasureOccupancyHP(Measure):
                 print('sweep' + str(row['sweep_time']))
                 self.config['sweep_time']=(row['sweep_time'])
                 print('sweep after req'+str(self.config['sweep_time']))
+                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'], sweep_time=row['sweep_time'])
+                '''
                 chart_data = dict(
                     data=chart_data,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time']*1000,
+                    sweep_time=row['sweep_time'],
 
                     max=edges['max'],
                     min=edges['min']
                 )
+                self.save_result(row, chart_data)
+                '''
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

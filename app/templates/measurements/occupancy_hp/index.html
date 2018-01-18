@@ -1,13 +1,13 @@
 {% extends "layout.html" %}
 
-{% block title %} HP Sávfoglaltsági vizsgálat {% endblock %}
+{% block title %} {{ measure.equipment.name }} {% endblock %}
 
 {% block body %}
 
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.occupancy_hp.validate') }}"
             action="{{ url_for('measurements.occupancy_hp.store') }}">
         
-        {% with title="HP Sávfoglaltsági vizsgálat" %}
+        {% with title=query_eq(measure.name).name %}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}
 
@@ -173,8 +173,8 @@
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ form.sweep_time.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input" aria-readonly="true">
-                                         {{ form.sweep_time(class='form-control input-sm') }}
+                                    <div class="col-sm-8 meas-input" readonly="true">
+                                         {{ form.sweep_time(class='form-control input-sm', disabled=True) }}
                                     </div>
                                 </div>
                             </div>

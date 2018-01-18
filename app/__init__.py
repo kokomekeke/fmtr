@@ -7,7 +7,7 @@ from datetime import datetime
 from decimal import Decimal
 import logging
 from werkzeug.debug import DebuggedApplication
-logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
+
 class KernelRegistry:
     print("kernel registry class")
     commands = {}
@@ -18,14 +18,13 @@ class KernelRegistry:
         self.current_kernel = _kernel
 
     def get_current_kernel(self):
-        print("getting current kernel")
+        #logging.getLogger('app').info("getting current kernel")
         return self.current_kernel
 
 kernel_registry = KernelRegistry()
 
 
 def kernel():
-    print("kernel method")
     global kernel_registry
     return kernel_registry.get_current_kernel()
 

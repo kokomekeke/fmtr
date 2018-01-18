@@ -25,6 +25,7 @@ class Equipment:
     logging_enabled = False
 
     def config(self, parameters):
+
         pass
 
     def measure(self, parameters):

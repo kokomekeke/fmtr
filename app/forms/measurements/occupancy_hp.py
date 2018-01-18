@@ -81,7 +81,7 @@ class OccupancyHPForm(BaseMeasureForm):
 
 
 
-    name = StringField(labels.get_label('name'), default="HPSávfoglaltság" + datetime.now().strftime("%Y%m%d"))
+    name = StringField(labels.get_label('name'), default="" + datetime.now().strftime("%Y%m%d"))
 
-    sweep_time = IntegerField(labels.get_label('sweep_time'), validators=[DataRequired('SWE')], default=100)
+    sweep_time = IntegerField(labels.get_label('sweep_time'), default=100)
 

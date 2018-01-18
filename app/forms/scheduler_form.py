@@ -1,9 +1,9 @@
+from datetime import datetime
 from flask_wtf import FlaskForm
 from wtforms import SelectField, DateTimeField, IntegerField
-from wtforms.validators import DataRequired, InputRequired, Optional
+from wtforms.validators import DataRequired
 from app.models import Schedule
 from app.forms.validators import GreaterThan, GreaterThanValue
-from datetime import datetime
 
 
 class SchedulerForm(FlaskForm):
@@ -23,13 +23,13 @@ class SchedulerForm(FlaskForm):
             self.run_date.validators.append(DataRequired('Run Date is required.'))
             self.run_date.validators.append(GreaterThanValue(now, message='Run Date must be in the future.'))
 
-    type = SelectField('Type', validators=[DataRequired('Type is required.')],
-                       choices=Schedule.TYPES,
-                       default='date')
+    type = SelectField(
+        'Ütemezés típusa', validators=[DataRequired('Type is required.')],
+        choices=Schedule.TYPES, default='date')
 
-    run_date = DateTimeField('Run Date')
+    run_date = DateTimeField('Indítás időpontja')
     start_date = DateTimeField('Start Date')
-    end_date = DateTimeField('End Date')
+    end_date = DateTimeField('Befejezés időpontja')
 
     period_value = IntegerField('Period Value', default=1)
     period_unit = SelectField('Period Unit', choices=[

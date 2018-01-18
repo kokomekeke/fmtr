@@ -30,7 +30,7 @@ class FieldStrengthEKForm(BaseMeasureForm):
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
         GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')
-    ], default=60)
+    ], default=10)
 
     period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
 
@@ -49,4 +49,4 @@ class FieldStrengthEKForm(BaseMeasureForm):
     ], default=8000, coerce=int)
 
     meas_time_f = IntegerField(labels.get_label('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
-    name = StringField(labels.get_label('name'), default="EKTérerősség"+datetime.now().strftime("%Y%m%d"))
+    name = StringField(labels.get_label('name'), default=""+datetime.now().strftime("%Y%m%d"))

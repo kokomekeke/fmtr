@@ -1,6 +1,7 @@
 from equipments.equipment_base import *
 import time
 import sys
+import jsonpickle
 
 
 @kernel.service_decorator('occupancy_hp_eq')
@@ -127,7 +128,7 @@ class EquipmentOccupancyHP(Equipment):
             #print('marker' + str(self.query_instance("MKA?")))
 
             #print('also'+str(self.query_instance('FA?')))
-            sweep_time = self.instance.query('ST?')
+            sweep_time = int(self.instance.query('ST?'))
 
 
 
@@ -137,7 +138,7 @@ class EquipmentOccupancyHP(Equipment):
 
             print('eredmeny'+str(result))
 
-            yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=float(sweep_time))
+            yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=sweep_time)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

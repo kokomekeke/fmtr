@@ -54,7 +54,8 @@ class MeasureNarda(Measure):
                     y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
-
+        print('narda k fact'+str(self.config['antenna'].k_factor))
+        print('narda data'+str(chart_data))
         return chart_data
 
     def run(self):
@@ -78,7 +79,7 @@ class MeasureNarda(Measure):
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweepeles_nra'+str(row['sweep_time']))
-                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'])
+                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'], sweep_time=row['sweep_time'])
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

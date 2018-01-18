@@ -1,16 +1,14 @@
 import os.path
+import datetime
+import jsonpickle
 from flask import render_template, Blueprint, request, flash, redirect, url_for, send_file
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
 from app.models import Schedule, ScheduledJob, db_session, Measure, MeasureRun, MeasureResult
-from apscheduler.schedulers.background import BackgroundScheduler
 from app.utils import redirect_url
-import datetime
 import app
 from app.pagination import Pagination
 from app.forms.scheduler_form import SchedulerForm
-import jsonpickle
-import json
 from app.exporters.base_measurement import BaseMeasurementExport
 
 PER_PAGE = 20
@@ -28,10 +26,9 @@ def index(page):
     schedules = Schedule.query.outerjoin(Schedule.job) \
         .outerjoin(Schedule.measure) \
         .order_by(ScheduledJob.next_run_time.desc()).all()
-    total_count = len(schedules)
-    
-    return render_template('schedules/index.html', schedules=schedules,
-                            now=datetime.datetime.now())
+
+    return render_template('schedules/index.html', sched_form=SchedulerForm(),
+                           schedules=schedules, now=datetime.datetime.now())
 
 
 @blueprint.route("/schedule/<id>/status", methods=['POST'])
@@ -134,7 +131,7 @@ def detail(schedule_id, run_id, page):
         measure_results = measure_query.all()
     else:
         measure_results = None
-
+    print('available to get id')
     exporter = BaseMeasurementExport(measure_run)
     exports = exporter.get_exports_list()
 

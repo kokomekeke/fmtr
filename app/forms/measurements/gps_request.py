@@ -32,4 +32,4 @@ class GPSRequestForm(BaseMeasureForm):
     period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
 
 
-    name = StringField(labels.get_label('name'), default="GPS_request"+datetime.now().strftime("%Y%m%d"))
+    name = StringField(labels.get_label('name'), default=""+datetime.now().strftime("%Y%m%d"))

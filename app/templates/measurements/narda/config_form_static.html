@@ -32,10 +32,13 @@
 <td>{{ measure_config.tracemode_f.value }}</td></tr>
 
 <tr><th>{{ measure_config.ref_level_f.label }}</th>
-<td>{{ measure_config.ref_level_f.value }} </td></tr>
+<td>{{ measure_config.ref_level_f.value }} dBuV/m</td></tr>
 
 <tr><th>{{ measure_config.avg_mode_f.label }}</th>
 <td>{{ measure_config.avg_mode_f.value }}</td></tr>
+
+<tr><th>{{ measure_config.sweep_time.label }}</th>
+<td>{{ measure_config.sweep_time.value }}</td></tr>
 
 {% if measure_config.avg_mode_f.value == 'TIME' %}
     <tr><th>{{ measure_config.avg_time_f.label }}</th>

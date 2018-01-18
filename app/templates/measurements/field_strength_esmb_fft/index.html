@@ -11,7 +11,7 @@
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.field_strength_esmb_fft.validate') }}"
             action="{{ url_for('measurements.field_strength_esmb_fft.store') }}">
         
-        {% with title="ESMB+FFT Térerősség mérés" %}
+        {% with title=query_eq(measure.name).name%}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}
 
