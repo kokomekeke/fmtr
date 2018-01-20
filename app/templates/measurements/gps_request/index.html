@@ -4,7 +4,7 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.') }}"></script>
 {% endblock %}
 
-{% block title %} GPS koordináta lekérdezés {% endblock %}
+{% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
 
 {% block body %}
 
