@@ -128,7 +128,7 @@ class EquipmentOccupancyHP(Equipment):
             #print('marker' + str(self.query_instance("MKA?")))
 
             #print('also'+str(self.query_instance('FA?')))
-            st_num = int(self.instance.query('ST?'))
+            st_num = float(self.instance.query('ST?'))
 
             sweep_time = float(('%f' % st_num))
             print('st'+str(sweep_time))
