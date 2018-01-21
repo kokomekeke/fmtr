@@ -4,7 +4,7 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_hp.js') }}"></script>
 {% endblock %}
 
-{% block title %} HP Térerősség mérés {% endblock %}
+{% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
 
 {% block body %}
 
