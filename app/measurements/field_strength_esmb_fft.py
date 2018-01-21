@@ -152,8 +152,8 @@ class MeasureFieldStrengthESMBFFT(Measure):
             status='start',
             max=edges['max'],
             min=edges['min'],
-            config=render_without_request('measurements/'+self.measure.equipment.slug+'/config_form_together.html',
-                                          fft_measure=self.measure, esmb_measure=self.esmb_measure.measure)
+            #config=render_without_request('measurements/'+self.measure.equipment.slug+'/config_form_together.html', fft_measure=self.measure, esmb_measure=self.esmb_measure.measure)
+            #TODO it is wrong
         ))
 
         equipment = self.get_equipment()  # type: Equipment

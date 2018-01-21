@@ -134,7 +134,7 @@ class MeasureFrequencyEKFFT(Measure):
             max=edges['max'],
             min=edges['min'],
             #config=render_without_request('measurements/' + self.name + '/config_form_together.html',fft_measure=self.measure, ek_measure=ek_measure.measure)
-            #this is controll the ek895
+            #TODO this is controll the ek895?, why went wrong the controll
         ))
 
 
