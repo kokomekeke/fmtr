@@ -18,7 +18,11 @@ PER_PAGE = 20
 blueprint = Blueprint(
     'schedule',
     __name__,
+<<<<<<< HEAD:app/controllers/schedule.py
     template_folder='../templates'
+=======
+    template_folder='../templates',
+>>>>>>> f88a98c... #257: Standard logging:fmeter/app/controllers/schedule.py
 )
 
 @event.listens_for(Schedule,'after_update')
