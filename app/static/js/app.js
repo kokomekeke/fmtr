@@ -4,7 +4,7 @@ let socket = io.connect('http://' + document.domain + ':' + location.port);
 $( document ).ready(function() {
     $(function(){
     $.getJSON($SCRIPT_ROOT + '/get_version', function (data) {
-        $("#version").html("Verzió : "+data["version"]+"<br>"+"Utolsó frissítés : "+ data["time"]+"\n")
+        $("#version").html("Verzió : -"+data["version"]+"<br>"+"Frissítve : "+ data["time"]+"\n")
 
 
 
@@ -18,7 +18,10 @@ $( document ).ready(function() {
     var h = today.getHours();
     var m = today.getMinutes();
     var s = today.getSeconds();
-    m = checkTime(m);
+    mon = checkTime(mon);
+	day = checkTime(day);
+	h = checkTime(h);
+	m = checkTime(m);
     s = checkTime(s);
     $("#date").html("Rendszeridő : "+ y + "-"+ mon+"-"+day+" "+ h + ":" + m + ":" + s);
 
