@@ -100,6 +100,14 @@ class EquipmentOccupancyHP(Equipment):
         print(self.query_instance('TRA?'))
         print(self.query_instance('MKA?'))
 
+    '''
+    def sch(self, schedule):
+        self.schedule_start = str(schedule["start_sch_time"])
+        self.schedule_type = str(schedule["sch_type"])
+        print('start of sch'+str(self.schedule_start))
+        print('sc type'+str(self.schedule_type))
+    '''
+
     def measure(self, parameters):
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
 
@@ -107,18 +115,39 @@ class EquipmentOccupancyHP(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
+        '''
+        sch_start_time = float(parameters['start_time'])
+        print('indulas' + str(sch_start_time))
+        sch_type = str(parameters['schedule_type'])
+
         print('query instance2')
         print(self.query_instance('FA?'))
         print(self.query_instance('ST?'))
         print(self.query_instance('TRA?'))
         print(self.query_instance('MKA?'))
-
+        '''
 
 
         if self.instance is None:
 
             self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
+        '''
+        act = time.time()
+
+        sch_epoch = sch_start_time
+        sch_i = 0
+        while (act > sch_epoch):
+            sch_epoch = sch_epoch + (sch_i * 10)
+            sch_sl = sch_epoch - act
+            sch_i = sch_i + 1
+
+        if sch_type != 'immediate':
+            time.sleep(sch_sl)  # wait for the schedule
+        start_time = time.time()
+        '''
+        print('hp begin the meas')
+
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
@@ -136,7 +165,7 @@ class EquipmentOccupancyHP(Equipment):
 
             result = self.instance.query('TRA?')
 
-            print('eredmeny'+str(result))
+
 
             yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=sweep_time)
 

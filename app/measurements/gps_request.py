@@ -9,7 +9,7 @@ from app import render_without_request
 
 @kernel.service_decorator('gps_request')
 class MeasureGPSRequest(Measure):
-    print("esmb measure")
+    print("gps measure")
     SHIFT_NUMBER = 0
     name = 'gps_request'
     measure_results = []
@@ -29,7 +29,7 @@ class MeasureGPSRequest(Measure):
 
     def optimize_data_for_chart(self, row):
         print("optimizing data for chart in gps")
-        data = row['result'].strip("\r\n\t")
+        data = row['result_n'].strip("\r\n\t")
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
@@ -74,15 +74,12 @@ class MeasureGPSRequest(Measure):
 
         equipment = self.get_equipment()  # type: Equipment
 
-        '''
         try:
             for row in equipment.measure(self.equipment_params):
-
                 self.measure_results.append(self.optimize_data_for_chart(row))
                 chart_data = dict(
                     data=self.measure_results,
-                    labels=self.get_labels_for_chart(),
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
+
                 )
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
@@ -90,8 +87,3 @@ class MeasureGPSRequest(Measure):
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
-        '''
-        row={'result': '6', 'time': 1515175788.8393712, 'amp_k_fact': 30}
-        chart_data={'additional_calculation': {'min': {'label': 'Min', 'value': '77.00 dBuV/m'}, 'max': {'label': 'Max', 'value': '77.00 dBuV/m'}, 'range': {'label': 'Range', 'value': '0.00 dBuV/m'}, 'median': {'label': 'Median', 'value': '77.00 dBuV/m'}}, 'data': [{'x': '2018-01-05 18:09:48', 'y': 77.0}], 'labels': []}
-        self.save_result(row, chart_data)
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))

@@ -72,10 +72,12 @@ class EquipmentNarda(Equipment):
 
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
-        sch_start_time = str(parameters['start_time'])
-        print('indulas' + sch_start_time)
+        #sch_start_time = float(parameters['start_time'])
+        '''
+        print('indulas' + str(sch_start_time))
         sch_type=str(parameters['schedule_type'])
         print('ez a sch tip'+sch_type)
+        '''
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('TCPIP0::' + ip_addr + '::' + port + '::SOCKET',
@@ -84,21 +86,23 @@ class EquipmentNarda(Equipment):
 
 
         act=time.time()
-
+        '''
         print('act time:'+str(act))
         print(sch_start_time)
 
         sch_split=sch_start_time.split('.')
         first_sch=sch_split[0]
-
+        
         #calendar.timegm(time.gmtime())
         start=calendar.timegm(time.strptime(first_sch, '%Y-%m-%d  %H:%M:%S'))
         sch_epoch=float(str(start))
         print('start date'+str(sch_epoch))
         print('actual date'+str(act))
-
+        '''
         #calendar.timegm(time.strptime('Jul 9, 2009 @ 20:02:58 UTC', '%b %d, %Y @ %H:%M:%S UTC'))
         #sch_start_time
+        '''
+        sch_epoch=sch_start_time
         sch_i=0
         while (act > sch_epoch):
             sch_epoch = sch_epoch + (sch_i * 10)
@@ -108,8 +112,9 @@ class EquipmentNarda(Equipment):
         if sch_type != 'immediate':
             time.sleep(sch_sl)  # wait for the schedule
         start_time = time.time()
-
+        '''
         print('begin the meas')
+
         start_time=time.time()
         for x in range(0, int(interval / period)):
 
