@@ -118,7 +118,7 @@ class Measure:
 
                 print('meresi start' + str(measure_keys[i].start_date))
 
-                start_time = str(measure_keys[1].start_date)
+                start_time = str(measure_keys[i].start_date)
                 start = calendar.timegm(time.strptime(start_time, '%Y-%m-%d  %H:%M:%S'))
                 start_relative = float(str(start))
                 print('relative start:'+str(start_relative))
@@ -131,7 +131,7 @@ class Measure:
                 if diff_time<=sch_diff and diff_time>=0:
                     sch_diff=diff_time
                     start_sch=start_relative
-                    time_norm = str(measure_keys[1].start_date)
+                    time_norm = str(measure_keys[i].start_date)
 
                 #print('measure sch id:' + str(self.measure_schedule.id))
                 print('sch difference' + str(diff_time))
@@ -158,7 +158,7 @@ class Measure:
         time_sch=int(2786639943335452)
 
 
-        time_sch = time_norm
+        #time_sch = time_norm
 
 
         print('act_time:' + str(time_sch))
