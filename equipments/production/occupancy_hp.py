@@ -8,8 +8,13 @@ import jsonpickle
 class EquipmentOccupancyHP(Equipment):
 
     def config(self, parameters):
+
+        print('hp actual parameters:' + str(parameters))
+
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
                                 "tracemode_f", "inp_att_f", "sweep_time"], parameters)
+
+
 
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
