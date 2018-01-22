@@ -4,10 +4,9 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb.js') }}"></script>
 {% endblock %}
 
-{% block title %} GPS {% endblock %}
+{% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
 
 {% block body %}
-
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.gps_request.validate') }}"
             action="{{ url_for('measurements.gps_request.store') }}">
         <div id="alerts-preceding-top" class="row">

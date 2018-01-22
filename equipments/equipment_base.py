@@ -14,10 +14,10 @@ class Equipment:
     #resource_manager = visa.ResourceManager('@ni') if kernel.environment == 'production' else None #original
 
     #resource_manager = eth_gpib3.ResourceManager('@ni','10.0.2.4','1234') if kernel.environment == 'production' else None #own visa gpib
-    #resource_manager = eth_gpib.ResourceManager('@py') if kernel.environment == 'production' else None #own visa gpib
-    #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
+    resource_manager = eth_gpib.ResourceManager('@py') if kernel.environment == 'production' else None #own visa gpib
+    eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
     #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1, ip_address='10.0.2.4', port='1234') #provide for the gpib-eth adapter the pipe
-    resource_manager = visa.ResourceManager('@sim') if kernel.environment == 'production' else None  # own visa gpib
+    #resource_manager = visa.ResourceManager('@sim') if kernel.environment == 'production' else None  # own visa gpib
     #resource_manager = visa.ResourceManager('@sim') if kernel.environment == 'production' else None  # own visa gpib
 
 
