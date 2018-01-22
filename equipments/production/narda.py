@@ -36,12 +36,15 @@ class EquipmentNarda(Equipment):
         config = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
         'ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
 
-        self.query_instance(config)
+
+        print(config)
+        print('narda finished')
+        print(self.query_instance(config))
 
         # time.sleep(0.5)  # requered by the instrument
 
         config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
-        self.query_instance(config)
+        print(self.query_instance(config))
 
         # self.instance.close()
 
@@ -52,12 +55,15 @@ class EquipmentNarda(Equipment):
             swe_stat = int(stat.strip('\r\n\t')[0])
             max_query -= 1
 
+        print('minta spektr'+str(self.query_instance('SPECTRUM? ACT')))
+
         # time.sleep(0.5)
 
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "tracemode_f", "det_f", "no_val_f", "interval", "period"],
                               parameters)
 
+        print('narda meres')
         no_of_values = str(parameters['no_val_f'])
         detector = str(parameters['det_f'])
         tracemode = str(parameters['tracemode_f'])
@@ -88,18 +94,22 @@ class EquipmentNarda(Equipment):
         #calendar.timegm(time.gmtime())
         start=calendar.timegm(time.strptime(first_sch, '%Y-%m-%d  %H:%M:%S'))
         sch_epoch=float(str(start))
-        print(sch_epoch)
+        print('start date'+str(sch_epoch))
+        print('actual date'+str(act))
 
         #calendar.timegm(time.strptime('Jul 9, 2009 @ 20:02:58 UTC', '%b %d, %Y @ %H:%M:%S UTC'))
         #sch_start_time
         sch_i=0
-        while (act>sch_epoch):
-            sch_sl=sch_epoch-act
-			sch_epoch=sch_epoch+(sch_i*10)
-            sch_i=sch_i+1
+        while (act > sch_epoch):
+            sch_epoch = sch_epoch + (sch_i * 10)
+            sch_sl = sch_epoch - act
+            sch_i = sch_i + 1
 
-        if sch_type!='immediate':
-            time.sleep(sch_sl) #wait for the schedule
+        if sch_type != 'immediate':
+            time.sleep(sch_sl)  # wait for the schedule
+        start_time = time.time()
+
+        print('begin the meas')
         start_time=time.time()
         for x in range(0, int(interval / period)):
 
@@ -112,9 +122,12 @@ class EquipmentNarda(Equipment):
                 det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
             results = self.query_instance(det)
-            #print(det)
+            print('narda_res'+str(results))
+            print(det)
             measurement = results.split("\r")
-            #print(measurement[1])
+            print(measurement[2])
+
+
 
             if (str(measurement[1]))== str('401'):
                 while(1):
@@ -132,13 +145,23 @@ class EquipmentNarda(Equipment):
                     time.sleep(1)
 
 
-            #print(measurement[3])
 
             if len(measurement) < 4:
 
                 raise MeasureException('No result.')
 
-            yield dict(time=start_time, result=measurement[3].rstrip(',').strip("\r\n\t").split(','))
+
+            sweep_req = self.query_instance('SWEEP_STATE?')
+            print('sweep_stat'+str(sweep_req))
+            sweep=sweep_req.split(',')
+
+            sweep_time = int(sweep[1])
+
+            print('meas_results'+str(measurement[3]))
+
+            yield dict(time=start_time, result=measurement[3].rstrip(',').strip("\r\n\t").split(','), sweep_time=float(sweep_time))
+
+
 
             end_time = time.time()
             sl = period - (end_time - start_time)

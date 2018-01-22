@@ -35,6 +35,7 @@ class DbHandler:
 
     def make_new_session(self):
         print("MAKING NEW SESSION")
+        logging.getLogger('app').debug("making new dbsession")
         thread_id = threading.get_ident()
         session_factory = sessionmaker(
             # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),

@@ -131,7 +131,7 @@ def detail(schedule_id, run_id, page):
         measure_results = measure_query.all()
     else:
         measure_results = None
-
+    print('available to get id')
     exporter = BaseMeasurementExport(measure_run)
     exports = exporter.get_exports_list()
 

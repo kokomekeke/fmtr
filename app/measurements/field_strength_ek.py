@@ -21,7 +21,9 @@ class MeasureFieldStrengthEK(Measure):
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
 
+        print('after ek parameter')
         super().config_equipment(self.equipment_params)
+        print('ek success config')
 
     def optimize_data_for_chart(self, row):
         print("optimizing data for chart in ek")

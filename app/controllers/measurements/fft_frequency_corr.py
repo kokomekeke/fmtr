@@ -31,7 +31,7 @@ def create_get():
     else:
         ek_form = FieldStrengthEKForm(prefix='ek_')
 
-    fft_measure = app.kernel().service('frequency_ek_fft')  # type: MeasureFFTfrequencycorrection
+    fft_measure = app.kernel().service('fft_frequency_corr')  # type: MeasureFFTfrequencycorrection
     sched_form = SchedulerForm()
 
     if fft_measure.is_working:

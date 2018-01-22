@@ -11,7 +11,7 @@ class MeasureOccupancyHP(Measure):
     name = 'occupancy_hp'
     print("occupancy hp measure")
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'no_val_f', 'interval', 'period',
-                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
+                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f', 'sweep_time']
 
     def config_equipment(self, config):
         print("configing eq in occupancy hp")
@@ -62,29 +62,40 @@ class MeasureOccupancyHP(Measure):
     def run(self):
         print("occupancy hp measure run")
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        edges = {'max': result_max, 'min': result_max - 140}
+        edges = {'max': result_max, 'min': result_max - 120}
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             max=edges['max'],
             min=edges['min'],
+
             config=render_without_request('measurements/' + self.name + '/config_form_static.html',
                                           measure_config=self.get_label_value_map())
         ))
 
         equipment = self.get_equipment()  # type: Equipment
 
+
+
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
+                print('sweep' + str(row['sweep_time']))
+                self.config['sweep_time']=(row['sweep_time'])
+                print('sweep after req'+str(self.config['sweep_time']))
+                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'], sweep_time=row['sweep_time'])
+                '''
                 chart_data = dict(
                     data=chart_data,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time']*1000,
+                    sweep_time=row['sweep_time'],
+
                     max=edges['max'],
                     min=edges['min']
                 )
+                self.save_result(row, chart_data)
+                '''
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

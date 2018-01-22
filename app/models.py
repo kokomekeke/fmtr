@@ -176,6 +176,9 @@ class MeasureResult(db.Model, ModelJsonable):
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
 
+    def get_chart_data(self):
+        return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))
+
 
 class ScheduledJob(db.Model, ModelJsonable):
     __tablename__ = 'scheduled_jobs'

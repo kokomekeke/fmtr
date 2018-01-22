@@ -20,8 +20,9 @@ class EquipmentFieldStrengthEK(Equipment):
         baud_rate = 9600
         parity_value = 'odd'
         data_bits = 7
+        port='ASRL/dev/ttyS1'
 
-        self.instance = self.resource_manager.open_resource('ASRL/dev/ttyS1::INSTR', read_termination='\r', write_termination='\r\n')
+        self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r')
 
         # basic config for communication
         self.instance.baud_rate = baud_rate
@@ -100,11 +101,16 @@ class EquipmentFieldStrengthEK(Equipment):
         print('erosites' + str(self.query_instance('A00D?')))
 
     def measure(self, parameters):
+
+        print('begin ek measure')
+
         self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f", "interval", "period"], parameters)
 
+        print('begin ek measure after check')
         port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
+        port='ASRL/dev/ttyS1'
 
         baud_rate = 9600
         parity_value = 'odd'

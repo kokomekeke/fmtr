@@ -6,10 +6,13 @@ from datetime import datetime
 from mimetypes import MimeTypes
 import jsonpickle
 from flask import send_file
+from app.models import db_session, MeasureResult, MeasureRun, Measure
 import app
 from app.label_map import LabelMap
 from app.measurements import base as measurements_base
 from app.models import MeasureResult
+
+
 
 kernel = app.kernel()
 workstation = kernel.workstation
@@ -71,7 +74,27 @@ class BaseMeasurementExport:
         if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
             map = LabelMap.get_label_value_map('narda_export',
                                                jsonpickle.decode(self.measure_run.measure.config))
-            # print(map)
+            actual_id=(((self.measure_run.id)))
+            print('ac id' + str(actual_id))
+
+
+
+            measure_results_data = MeasureResult.query.get(actual_id).measure_run_id
+            #measure_results_data = self.measure_run.results #we need choose a to connect to db
+            print('db data' + str(measure_results_data))
+
+            measure_run = MeasureRun.query.get(actual_id)
+            measure_keys = db_session.query(MeasureResult).filter_by(measure_run_id=actual_id).first()
+
+            last_res=(jsonpickle.decode(measure_keys.results))
+            print('meresi id' + str(measure_keys.id))
+
+            swe=LabelMap.get_label_value_map('narda_export',
+                                         jsonpickle.decode(measure_keys.results))
+            print('sweep map'+str(swe))
+
+
+            #print('result from'+str((self.measure_results.created_at)))
 
             label_values = {
                 'start_f': 'FreqStart',
@@ -82,7 +105,7 @@ class BaseMeasurementExport:
                 'period': 'Sampling period',
                 'det_f': 'Detector',
                 'sweep_time': 'ScanTime',
-                'period': 'ScanTime',
+                #'period': 'ScanTime',
 
 
             }
@@ -90,24 +113,48 @@ class BaseMeasurementExport:
                 'Date': (self.measure_run.start_at.strftime("%Y-%m-%d")),
                 'LevelUnits': "dbuV/m",
             }
+            '''
+            sweep_time=OccupancyHPForm.sweep_time
+            print('requested_swe'+str(sweep_time))
+            '''
             # print("altering metadata")
             # print(map.values(),"VALUES OF MAP")
             # print(map.keys(),"KEYS OF MAP")
             # print(type(meta))
             temp_dict = {}
+            temp_sweep={}
+
+            print('map'+str(map))
             # print(label_values.values(),"SELECTED LABELS")
             for labels in label_values.keys():
                 for label_value in map.keys():
                     if label_value == labels:
                         # print(map[labels])
-                        temp_dict[labels] = map[labels]
+                        print('matrica'+str(label_value))
+                        if label_value == 'sweep_time':
+                            temp_dict[labels] = swe[labels]
+                        else:
+
+                            temp_dict[labels] = map[labels]
+
+
+            for labels in label_values.keys():
+                for label_value in swe.keys():
+                    if label_value == labels:
+                        # print(map[labels])
+                        temp_sweep[labels] = swe[labels]
                         # print(temp_dict,"TEMPORARY")
+
+
+            print('sweep temp'+str(temp_sweep))
+
             print('included'+str(temp_dict.values()))
             print('label values'+str(len(temp_dict.values())))
 
             for i in range(0, len(temp_dict.values())):
                 for label_value in temp_dict.values():
                         print('label_value1')
+                        sweep_value=temp_sweep.values()
 
                         print(label_value)
 
@@ -261,7 +308,10 @@ class BaseMeasurementExport:
         return coordinates
 
     def _get_meta(self):
+        print('meta sum get')
+        print('act exp slug'+str(self.measure_run.measure.equipment.slug))
         if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
+            print('get meta nra and hp')
             meta = [
                 ('Filetype', 'BANDSCAN'),
                 ('LocationName', workstation.name),
@@ -269,8 +319,10 @@ class BaseMeasurementExport:
                 ('Longitude', self.multi_replacer(str(self.floating_converter(workstation.longitude))).replace(",",".") + "E"),
 
             ]
-        else:
 
+
+        else:
+            print('get meta except nra and hp')
             meta = [
                 ('LocationName', workstation.name),
                 ('Latitude', self.multi_replacer(str(self.floating_converter(workstation.latitude))) + "N"),

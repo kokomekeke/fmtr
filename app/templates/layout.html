@@ -57,15 +57,10 @@
             <li><a href="{{ url_for('schedule.index')}}">Ütemezések (Schedules)</a></li>
             <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Mérések (Measurements)</a>
                 <ul class="dropdown-menu">
-                    <li><a href="{{ url_for('measurements.measurements.index', equipment_slug='narda') }}">Narda Sávfoglaltsági vizsgálat</a></li>
-                    <li><a href="{{ url_for('measurements.measurements.index', equipment_slug='occupancy_hp') }}">HP Sávfoglaltsági vizsgálat</a></li>
-                    <li><a href="{{ url_for('measurements.measurements.index', equipment_slug='field_strength_hp') }}">HP Térerősség mérés</a></li>
-                    <li><a href="{{ url_for('measurements.measurements.index', equipment_slug='field_strength_esmb') }}">ESMB Térerősség mérés</a></li>
-                    <li><a href="{{ url_for('measurements.measurements.index', equipment_slug='field_strength_esmb_fft') }}">ESMB+FFT Térerősség mérés</a></li>
-                    <li><a href="{{ url_for('measurements.measurements.index', equipment_slug='frequency_ek_fft') }}">EK+FFT Frekvencia mérés</a></li>
-                    <li><a href="{{ url_for('measurements.measurements.index', equipment_slug='fft_frequency_corr') }}">FFT Frekvencia korrekciós mérés</a></li>
-                    <li><a href="{{ url_for('measurements.measurements.index', equipment_slug='gps_request') }}">GPS koordináták periodikus lekérdezése</a></li>
-
+                    {% for get_equipment in get_equipments() %}
+                    <li><a href="{{ url_for('measurements.measurements.index', equipment_slug=get_equipment.slug) }}">{{ get_equipment.name }}</a></li>
+                    {% endfor %}
+                    
                 </ul>
             </li>
             <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Beállítások (Settings)</a>
@@ -81,7 +76,8 @@
             </li>
 
           </ul>
-            <p id="version" style="text-align: right ;font-size:10px"></p>
+            <div id="version" style="text-align: right ;font-size:10px"></div><div id="date" style="text-align: right ;font-size:10px"></div>
+
         </div><!--/.nav-collapse -->
       </div>
     </nav>

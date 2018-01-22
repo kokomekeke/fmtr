@@ -11,7 +11,7 @@ import threading
 from math import ceil, floor
 from sqlalchemy import inspect
 from app.label_map import LabelMap
-
+import logging
 
 kernel = app.kernel()
 
@@ -24,6 +24,7 @@ class Measure:
     name = None
     measure = None
     measure_run = None
+    measure_results=None
     # script_config = 'config.py'  # TODO elvileg már nem kell
     # script_measure = 'measure.py'  # TODO elvileg már nem kell
     config = None
@@ -61,11 +62,13 @@ class Measure:
         return self.equipment
 
     def get_is_working(self):
-        print("getting is working attribute in measure class")
+
         return self.is_working
 
     def set_working(self, status):
-        print("set working and getting it into the db ,in emaure class")
+
+
+        logging.getLogger('app').warning("now setting work status of: %s to :%s",self.name,status)
         # print("set working start")
         self.is_working = self.equipment_db.is_working = status
         # print("set working 1")
@@ -178,10 +181,10 @@ class Measure:
         # db_session.flush()
 
     def save_globals(self, globals):
-        print("saving globals in measure class")
+        print("saving global in measure class")
 
-        gl = Globals.query.get(1)
-        #gl=Globals()
+        gl = Global.query.get(1)
+        #gl=Global()
         #gl.name=self.measure_run.id
 
 
@@ -200,7 +203,7 @@ class Measure:
         print('succes db modify'+str(korrection))
         #db_session.add(gl)
         db_session.commit()
-        gl = Globals.query.get(1)
+        gl = Global.query.get(1)
         seged=str(gl.k_factor)
         print('ez a db-be elmentett'+seged)
         db_session.close()
@@ -242,6 +245,7 @@ class Measure:
         self.set_working(True)
         # print("do meas inside ppost")
         self.run()
+
         self.export()
         self.measure = None
         self.set_working(False)
@@ -253,6 +257,7 @@ class Measure:
             print("now in export base.py")
         if self.config['auto_export']:
 
+            print('available export')
             export = BaseMeasurementExport(self.measure_run)
             export.export_in_thread(None,to_zip)
 

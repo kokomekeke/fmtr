@@ -66,7 +66,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     print("in results with ", equipment_slug)
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
-
+    print('available to get the id')
     exporter = BaseMeasurementExport(measure_run)
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
@@ -136,6 +136,7 @@ def export(equipment_slug,run_id,to_zip=False): #
     measure_result_ids = request.form.getlist('export')
     measure_result_ids = [
         int(id) for id in measure_result_ids] if measure_result_ids else None
+    print('measure_results_id'+str(measure_result_ids))
     to_zip = request.form.get("to_zip")
     to_zip = bool(to_zip)
     from_time = __str2time(request.form.get('from_time'), '%Y-%m-%d %H:%M:%S')
