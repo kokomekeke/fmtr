@@ -14,7 +14,7 @@ class Equipment:
     #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
     #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1, ip_address='10.0.2.4', port='1234') #provide for the gpib-eth adapter the pipe
     if kernel.environment == 'development':
-        resource_manager = visa.ResourceManager('@sim')
+        resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
     elif kernel.environment == 'production':
         resource_manager = eth_gpib.ResourceManager('@py')  # own visa gpib
     else:
