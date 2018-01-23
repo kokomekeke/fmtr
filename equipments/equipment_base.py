@@ -13,9 +13,8 @@ class Equipment:
     logging.getLogger('app').info('now in eq')
     #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
     #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1, ip_address='10.0.2.4', port='1234') #provide for the gpib-eth adapter the pipe
-    if kernel.environment in ['development', 'emulation']:
+    if kernel.environment == 'development':
         resource_manager = visa.ResourceManager('@sim')
-        # TODO development random values without pyvisa-sim
     elif kernel.environment == 'production':
         resource_manager = eth_gpib.ResourceManager('@py')  # own visa gpib
     else:
