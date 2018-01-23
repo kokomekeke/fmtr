@@ -77,7 +77,8 @@ def show(id):
                            schedule=schedule,
                            measure=measure,
                            measure_config=measure_config,
-                           now=datetime.datetime.now()
+                           now=datetime.datetime.now(),
+                           sched_form = SchedulerForm()
                            )
 
 
