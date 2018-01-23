@@ -13,7 +13,6 @@ class BaseMeasureResult{
 
     initVariables(element) {
         this.element = element;
-        this.dataset_label = 'dBuV/m';
     }
 
     changeData(result){
@@ -110,7 +109,7 @@ Object.assign(BaseMeasureResult.prototype, base_initiable);
 class FieldStrengthHPMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         this.element = element;
-        this.dataset_label = 'Field strength';
+        this.default_options.data.datasets[0].label = 'Field strength';
     }
 }
 
@@ -121,7 +120,7 @@ Object.assign(FieldStrengthHPMeasureResult.prototype, hp_initable);
 class FieldStrengthESMBMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         this.element = element;
-        this.dataset_label = 'Field strength';
+        this.default_options.data.datasets[0].label = 'Field strength';
     }
 }
 
@@ -131,7 +130,7 @@ Object.assign(FieldStrengthESMBMeasureResult.prototype, esmb_initiable);
 class FieldStrengthESMBFFTMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         this.element = element;
-        this.dataset_label = 'Field strength';
+        this.default_options.data.datasets[0].label = 'Field strength';
     }
 
     changeData(data){
