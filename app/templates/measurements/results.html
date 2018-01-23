@@ -90,6 +90,7 @@
                                                     <a href="#" class="chart-data-loader"
                                                         data-chart-data="{{ result.chart_data }}"
                                                         data-result-title="{{ "%s_%s" % (measure.equipment.slug, result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}"
+                                                        data-time="{{ result.created_at.timestamp()|datetime('%Y.%m.%d %H:%M:%S') }}"
                                                     >
                                                         <small>{{ result.created_at.timestamp()|datetime }}</small>
                                                     </a>
@@ -195,14 +196,18 @@
 {% block scripts %}
     <script type="text/javascript">
         {% if measure.equipment.slug == 'field_strength_hp' %}
-            new FieldStrengthHPMeasureResult('chart');
+            measure_result = new FieldStrengthHPMeasureResult();
         {% elif measure.equipment.slug == 'field_strength_esmb' %}
-            new FieldStrengthESMBMeasureResult('chart');
+            measure_result = new FieldStrengthESMBMeasureResult();
         {% elif measure.equipment.slug == 'field_strength_esmb_fft' or measure.equipment.slug == 'frequency_ek_fft' %}
-            new FieldStrengthESMBFFTMeasureResult('chart');
+            measure_result = new FieldStrengthESMBFFTMeasureResult();
         {% else %}
-            new BaseMeasureResult('chart');
+            measure_result = new BaseMeasureResult();
         {% endif %}
+
+        measure_result.equipment_type = '{{ measure.equipment.name }}'
+        measure_result.name = '{{ measure.name }}'
+        measure_result.init('chart');
 
         $(function() {
             $("#time-filter_filter").on('click', function() {

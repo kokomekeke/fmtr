@@ -1,21 +1,26 @@
 class BaseMeasureResult{
-    constructor(element) {
+    constructor() {
         this.activeResult = null;
+    }
 
+    init(element){
         this.initVariables(element);
         this.initChart();
         this.initEventListeners();
 
         this.updateActiveData();
-        this.changeData(this.activeResult.result);
+        this.changeChart(this.activeResult);
         this.changeCalculations(this.activeResult.result);
     }
 
     initVariables(element) {
         this.element = element;
+        this.title_text =
+            'Név: ' + this.name + '  Tipus: ' + this.equipment_type;
     }
 
-    changeData(result){
+    changeChart(data){
+        let result = data.result;
         if (typeof result.min !== 'undefined') {
             this.chart.options.scales.yAxes[0].ticks.min = result.min;
         }
@@ -27,6 +32,7 @@ class BaseMeasureResult{
         }
 
         this.chart.data.datasets[0].data = result.data;
+        this.chart.options.title.text = this.title_text + '  Idő: ' + data.time;
         this.chart.update();
     }
 
@@ -50,7 +56,7 @@ class BaseMeasureResult{
             let rows = [];
 
             for (let key in calculations) {
-                rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>')
+                rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>');
             }
 
             results_element.show();
@@ -66,8 +72,9 @@ class BaseMeasureResult{
         if(activeItem){
             this.activeResult = {
                 title: activeItem.data('result-title'),
-                result: activeItem.data('chart-data')
-            }
+                result: activeItem.data('chart-data'),
+                time: activeItem.data('time')
+            };
         }else{
             this.activeResult = null;
         }
@@ -75,7 +82,7 @@ class BaseMeasureResult{
 
     setActive(element){
         $('.measure-result-chart .list-group-item.active').removeClass('active');
-        element.closest('.list-group-item').addClass('active')
+        element.closest('.list-group-item').addClass('active');
     }
 
     initEventListeners() {
@@ -83,7 +90,7 @@ class BaseMeasureResult{
         $('.chart-data-loader').on('click', function(){
             that.setActive($(this));
             that.updateActiveData();
-            that.changeData(that.activeResult.result);
+            that.changeChart(that.activeResult);
             that.changeCalculations(that.activeResult.result);
 
             return false;
@@ -108,7 +115,7 @@ Object.assign(BaseMeasureResult.prototype, base_initiable);
 
 class FieldStrengthHPMeasureResult extends BaseMeasureResult{
     initVariables(element) {
-        this.element = element;
+        super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 }
@@ -119,7 +126,7 @@ Object.assign(FieldStrengthHPMeasureResult.prototype, hp_initable);
 
 class FieldStrengthESMBMeasureResult extends BaseMeasureResult{
     initVariables(element) {
-        this.element = element;
+        super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 }
@@ -129,11 +136,11 @@ Object.assign(FieldStrengthESMBMeasureResult.prototype, esmb_initiable);
 
 class FieldStrengthESMBFFTMeasureResult extends BaseMeasureResult{
     initVariables(element) {
-        this.element = element;
+        super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
-    changeData(data){
+    changeChart(data){
         if (typeof data.min !== 'undefined') {
             this.chart.options.scales.yAxes[0].ticks.min = data.min;
         }
@@ -152,7 +159,7 @@ class FieldStrengthESMBFFTMeasureResult extends BaseMeasureResult{
                     x: data.seek_level.seek_freq,
                     y: data.seek_level.seek_level
                 }
-            ]
+            ];
         }
 
         if (typeof data.obw_data !== 'undefined') {

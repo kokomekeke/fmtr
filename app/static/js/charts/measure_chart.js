@@ -31,7 +31,7 @@ const general_chartable = {
             },
             title: {
                 display: true,
-                text: ['Név: ' + '  Idő: ' + '  Tipus: ' ]
+                text: ''
             },
             legend: { display: false },
             animation: {
@@ -72,7 +72,6 @@ const general_chartable = {
                 ctx.fillRect(0, 0, chartInstance.chart.width, chartInstance.chart.height);
             }
         });
-        console.log(options);
         return new Chart(context, options);
     },
 };
