@@ -1,4 +1,4 @@
-from equipments.equipment_base import *
+from equipments.equipment_base import Equipment, kernel
 import time
 from pyvisa import constants
 import random
