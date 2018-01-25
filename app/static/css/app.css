@@ -177,6 +177,12 @@ table tr td:last-child.text-right{
   background: rgba(255, 0, 0, 0.3);
 }
 
+.toolbar-right-control {
+    text-align: right;
+    font-size: 14px;
+}
+
+#stationControllerStateInidicator.status-running,
 .queue-widget .status-running {
   display: inline-block;
   width: 10px;
@@ -186,6 +192,7 @@ table tr td:last-child.text-right{
   border: 1px #4cae4c solid;
 }
 
+#stationControllerStateInidicator.status-pending,
 .queue-widget .status-pending {
   display: inline-block;
   width: 10px;
