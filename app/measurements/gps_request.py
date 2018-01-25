@@ -29,7 +29,10 @@ class MeasureGPSRequest(Measure):
 
     def optimize_data_for_chart(self, row):
         print("optimizing data for chart in gps")
-        data = row['result_n'].strip("\r\n\t")
+        #data = row['result_n'].strip("\r\n\t")
+        data=row
+
+        print('gps data'+str(data))
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),

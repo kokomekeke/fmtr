@@ -49,13 +49,13 @@ class EquipmentGPSRequest(Equipment):
 
             gps_coordinates=self.query_instance('CCGPQ,RMC')
             measure_splitted = gps_coordinates.split(',')
-            measure_result_n = measure_splitted[3]
-            measure_result_e = measure_splitted[5]
+            measure_result_n = float((measure_splitted[3]))
+            measure_result_e = float((measure_splitted[5]))
 
-            print('coordinate' + str(measure_result_n))
-            print('coordinate' + str(measure_result_e))
+            print('coordinate' +str(measure_result_n/100))
+            print('coordinate' + str(measure_result_e/100))
 
-            yield dict(time=start_time, result_n=str(measure_result_n), result_e=str(measure_result_e))
+            yield dict(time=start_time, result_n=str(measure_result_n/100), result_e=str(measure_result_e/100))
 
 
             end_time = time.time()

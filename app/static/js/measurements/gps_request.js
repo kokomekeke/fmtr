@@ -1,7 +1,7 @@
 class GPSRequestMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
-        this.dataset_label = 'Térerősség [dBuV/m]';
+        this.dataset_label = 'Koordináta';
     }
 
     calibrateChart(data) {
@@ -12,6 +12,7 @@ class GPSRequestMeasureHandler extends MeasureHandler {
             let end = new Date(start.getTime() + parseInt($('#interval').val()) * 1000 + 1000);
             this.chart.options.scales.xAxes[0].time.min = start;
             this.chart.options.scales.xAxes[0].time.max = end;
+
         }
         if (typeof data.min !== 'undefined') {
             this.chart.options.scales.yAxes[0].ticks.min = data.min;
@@ -24,10 +25,14 @@ class GPSRequestMeasureHandler extends MeasureHandler {
             $('#parameters tbody').html(data.config);
         }
 
+
+
+
+
         this.chart.update();
     }
 }
 
 Object.assign(GPSRequestMeasureHandler.prototype, general_chartable);
-Object.assign(GPSRequestMeasureHandler.prototype, esmb_initiable);
+Object.assign(GPSRequestMeasureHandler.prototype, gps_initiable);
 

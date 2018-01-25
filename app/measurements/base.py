@@ -154,11 +154,9 @@ class Measure:
         first_sch = sch_split[0]
         print('scheduler beginning'+str(first_sch))
 
-        start_s=int(first_sch)
-        time_sch=int(2786639943335452)
-
 
         #time_sch = time_norm
+        time_sch=start_relative
 
 
         print('act_time:' + str(time_sch))

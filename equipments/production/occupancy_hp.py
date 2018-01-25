@@ -28,6 +28,8 @@ class EquipmentOccupancyHP(Equipment):
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
+
+
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
         self.instance.timeout=2000000
 
@@ -105,13 +107,12 @@ class EquipmentOccupancyHP(Equipment):
         print(self.query_instance('TRA?'))
         print(self.query_instance('MKA?'))
 
-    '''
-    def sch(self, schedule):
-        self.schedule_start = str(schedule["start_sch_time"])
-        self.schedule_type = str(schedule["sch_type"])
-        print('start of sch'+str(self.schedule_start))
-        print('sc type'+str(self.schedule_type))
-    '''
+    def measure_schedule(self, sch_star, sch_typ):
+        print('sch type in dev:' + str(sch_star))
+        print('sch type in dev:' + str(sch_typ))
+        self.sch_star=sch_star
+        self.sch_typ=sch_typ
+
 
     def measure(self, parameters):
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
@@ -120,24 +121,23 @@ class EquipmentOccupancyHP(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        '''
-        sch_start_time = float(parameters['start_time'])
+        sch_start_time = float(self.sch_star)
         print('indulas' + str(sch_start_time))
-        sch_type = str(parameters['schedule_type'])
+        sch_type = str(self.sch_typ)
 
         print('query instance2')
         print(self.query_instance('FA?'))
         print(self.query_instance('ST?'))
         print(self.query_instance('TRA?'))
         print(self.query_instance('MKA?'))
-        '''
+
 
 
         if self.instance is None:
 
             self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
-        '''
+
         act = time.time()
 
         sch_epoch = sch_start_time
@@ -150,8 +150,8 @@ class EquipmentOccupancyHP(Equipment):
         if sch_type != 'immediate':
             time.sleep(sch_sl)  # wait for the schedule
         start_time = time.time()
-        '''
-        print('hp begin the meas')
+
+        print('hp begin the meas +sleep:'+str(sch_sl))
 
 
         for x in range(0, int(interval / period)):

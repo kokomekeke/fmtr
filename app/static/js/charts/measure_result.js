@@ -128,6 +128,18 @@ class FieldStrengthESMBMeasureResult extends BaseMeasureResult{
 Object.assign(FieldStrengthESMBMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthESMBMeasureResult.prototype, esmb_initiable);
 
+
+class GPSRequestMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        this.element = element;
+        this.dataset_label = 'GPS request';
+    }
+}
+
+Object.assign(GPSRequestMeasureResult.prototype, general_chartable);
+Object.assign(GPSRequestMeasureResult.prototype, esmb_initiable);
+
+
 class FieldStrengthESMBFFTMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         this.element = element;
