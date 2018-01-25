@@ -23,11 +23,21 @@ def index():
     print("home index render")
     return render_template("home/index.html")
 
+STATION_CONTROLLER_STATES = {
+    'running': 'Fut',
+    'error': 'Hiba',
+    'pending': 'Initicializálás'
+}
+
 @blueprint.route("/is_running")
 def is_running():
+    station_controller_state = 'running'
+    # station_controller_state = 'error'
+    # station_controller_state = 'pending'
+
     return jsonify({
-        'state': 'running',
-        'message': 'Fut'
+        'state': station_controller_state,
+        'message': STATION_CONTROLLER_STATES[station_controller_state]
     })
 
 @blueprint.route("/get_version")
