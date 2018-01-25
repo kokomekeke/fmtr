@@ -75,6 +75,12 @@ class MeasureNarda(Measure):
 
         equipment = self.get_equipment()  # type: Equipment
 
+        self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
+        self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+
+        equipment.measure_schedule(self.sch_start, self.sch_type)
+
+
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])

@@ -16,9 +16,14 @@ labels = TypeLabelMap('gps_request')
 @kernel.service_decorator('gps_request_form_factory')
 class GPSRequestFormFactory():
     def create_form(self, data=None):
-
+        print("creating gps form")
         return GPSRequestForm(data=data)
 
+
+def antennas():
+    print("antennas for gps")
+    # return measure.equipment_db.antennas.all()
+    return measure.equipment_db.antennas
 
 
 class GPSRequestForm(BaseMeasureForm):
@@ -30,6 +35,7 @@ class GPSRequestForm(BaseMeasureForm):
     ], default=10)
 
     period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
+
 
 
     name = StringField(labels.get_label('name'), default=""+datetime.now().strftime("%Y%m%d"))

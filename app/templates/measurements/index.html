@@ -154,6 +154,8 @@
             let chart = new FieldStrengthHPMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'field_strength_esmb' %}
             let chart = new FieldStrengthESMBMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% elif equipment.slug == 'gps_request' %}
+            let chart = new GPSRequestMeasureHandlerMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'field_strength_esmb_fft' or equipment.slug == 'frequency_ek_fft' %}
             let chart = new FieldStrengthESMBFFTMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% else %}

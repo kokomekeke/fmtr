@@ -16,7 +16,8 @@ class Equipment:
     if kernel.environment == 'development':
         resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
     elif kernel.environment == 'production':
-        resource_manager = eth_gpib.ResourceManager('@py')  # own visa gpib
+        resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
+        #resource_manager = eth_gpib.ResourceManager('@py')  # own visa gpib
     else:
         resource_manager = None
 

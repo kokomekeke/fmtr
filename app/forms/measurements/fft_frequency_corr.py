@@ -31,7 +31,7 @@ class FrequencyEKFFTForm(BaseMeasureForm):
     antenna = QuerySelectField(label=labels.get_label('antenna'), validators=[DataRequired('Antenna type is required.')],
                                query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
     frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=12000)
-    avg_time_f = IntegerField(labels.get_label('avg_time_f'), validators=[DataRequired('AVG time is required.')], default=60)
+    avg_time_f = IntegerField(labels.get_label('avg_time_f'), validators=[DataRequired('AVG time is required.')], default=10)
     avg_mode_f = RadioField(labels.get_label('avg_mode_f'), validators=[DataRequired('AVG mode is required.')], choices=[
         ('LINEAR', 'LINEAR'), ('MAXHOLD', 'MAXHOLD')
     ], default='LINEAR')
