@@ -23,6 +23,12 @@ def index():
     print("home index render")
     return render_template("home/index.html")
 
+@blueprint.route("/is_running")
+def is_running():
+    return jsonify({
+        'state': 'running',
+        'message': 'Fut'
+    })
 
 @blueprint.route("/get_version")
 def get_version():
