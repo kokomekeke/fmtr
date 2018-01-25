@@ -2,7 +2,9 @@ import eth_gpib_locked_1
 import time
 import threading
 
-rm=eth_gpib_locked_1.ResourceManager('@py')
+from flask import current_app
+
+rm=eth_gpib_locked_1.ResourceManager(current_app.config.VISA_BACKEND)
 
 eth_gpib_locked_1.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
 print(rm.list_resources())

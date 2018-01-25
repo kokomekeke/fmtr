@@ -1,5 +1,6 @@
 import visa
 #import eth_gpib_thread
+from flask import current_app
 from pyvisa.resources import Resource
 import datetime
 import app
@@ -11,16 +12,7 @@ kernel = app.kernel()
 
 class Equipment:
     logging.getLogger('app').info('now in eq')
-    #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
-    #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1, ip_address='10.0.2.4', port='1234') #provide for the gpib-eth adapter the pipe
-    if kernel.environment == 'development':
-        resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
-    elif kernel.environment == 'production':
-        resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
-        #resource_manager = eth_gpib.ResourceManager('@py')  # own visa gpib
-    else:
-        resource_manager = None
-
+    resource_manager = visa.ResourceManager(current_app.config.VISA_BACKEND)
 
     instance = None  # type: Resource
     logging_enabled = False

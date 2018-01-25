@@ -15,6 +15,7 @@ class Config(object):
         'fft_frequency_corr',
         'gps_request'
     ]
+    VISA_BACKEND = '@py'
 
 
 

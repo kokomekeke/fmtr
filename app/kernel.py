@@ -19,10 +19,12 @@ class Kernel(Command):
     service_instances = {}
     environment = None
     workstation = None
+    visa_backend = None
 
     option_list = (
         Option('--env', '-e', dest='environment', default='development'),
         Option('--workstation', '-w', dest='workstation', default='tarnok'),
+        Option('--visa_backend', '-b', dest='visa_backend', default='@py')
     )
 
     def __init__(self, app, kernel_registry):
@@ -105,7 +107,7 @@ class Server(Kernel, Command):
 
 
 
-    def run(self, environment="production", workstation="tarnok"):
+    def run(self, environment="production", workstation="tarnok", visa_backend=None):
         applogger = logging.getLogger('app')
         applogger.setLevel('DEBUG')
         rfh = logging.handlers.TimedRotatingFileHandler(filename='logs/app.log', when='D', backupCount=14)
@@ -114,13 +116,23 @@ class Server(Kernel, Command):
         rfh.setLevel('DEBUG')
         applogger.addHandler(rfh)
         self.kernel_registry.set_current_kernel(self)
+
+
+        if visa_backend is not None:
+            self.app.config.VISA_BACKEND = visa_backend
+            self.app.logger.warning('Change VISA backend to %s' % self.app.config.VISA_BACKEND)
+
         super().run(environment)
+
         self.init_workstation(workstation)
+
         eventlet.monkey_patch()
         self.socketio = SocketIO()
         self.socketio.init_app(self.app)
         self.register_blueprints()
         self.register_middlewares()
+
+
         self.run_scheduler()
         print("got this far")
         werkzeug_logger = logging.getLogger('werkzeug')
