@@ -48,12 +48,12 @@ class MeasureFrequencyEKFFT(Measure):
         ek_conf_f = ek_conf_n.replace('false', 'False')
         string = (ek_conf_f.replace('true', 'True'))
 
-        print('ek freki elott' + str(string))
+        #print('ek freki elott' + str(string))
 
         # occur problem when unparsing json thus make a solution instead of json
         string = str(string)
         freq = string.split("frequency_f")
-        print(freq[1])
+        print('frequ string: ', freq[1])
 
         seek_freq = freq[1].split(',')
         without_comma = (seek_freq[0]).split(':')
@@ -62,12 +62,12 @@ class MeasureFrequencyEKFFT(Measure):
 
 
 
-        print('konfig' + str(self.config))
+        #print('konfig' + str(self.config))
 
 
         self.ek_freq = int(norm_form)
 
-        print('ek freki' + str(self.ek_freq))
+        print('ek freki: ' + str(self.ek_freq))
 
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
@@ -134,7 +134,7 @@ class MeasureFrequencyEKFFT(Measure):
             max=edges['max'],
             min=edges['min'],
             #config=render_without_request('measurements/' + self.name + '/config_form_together.html',fft_measure=self.measure, ek_measure=ek_measure.measure)
-            #this is controll the ek895
+            #TODO this is controll the ek895?, why went wrong the controll
         ))
 
 

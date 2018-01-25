@@ -83,12 +83,12 @@
                                     <table class="table table-striped table-hover table-condensed table-bordered">
                                         <thead>
                                         <tr>
-                                            <th>Kezdés dátuma</th>
-                                            <th>Befelyezés dátuma</th>
+                                            <th>{{ sched_form.run_date.label }}</th>
+                                            <th>{{ sched_form.end_date.label }}</th>
                                             <th>Következő futás</th>
-                                            <th>Típus</th>
+                                            <th>{{ sched_form.type.label }}</th>
                                             <th>Futás típusa</th>
-                                            <th>Státusz</th>
+                                            <th>Aktuális státusz</th>
                                             <th class="text-right">Műveletek</th>
                                         </tr>
                                         </thead>
@@ -154,6 +154,8 @@
             let chart = new FieldStrengthHPMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'field_strength_esmb' %}
             let chart = new FieldStrengthESMBMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% elif equipment.slug == 'gps_request' %}
+            let chart = new GPSRequestMeasureHandlerMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'field_strength_esmb_fft' or equipment.slug == 'frequency_ek_fft' %}
             let chart = new FieldStrengthESMBFFTMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% else %}
@@ -161,11 +163,6 @@
         {% endif %}
         chart.init();
 
-        let measureList = new MeasurementList(
-            '.measure-record',
-            '{{ url_for('measurements.measurements.measurement_schedules', measurement_id='__id__') }}',
-            `{% with schedule = None %}{% include 'partials/measurements/list/schedule_row.html' %}{% endwith %}`
-        );
     </script>
 {% endblock %}
 
@@ -176,10 +173,7 @@
             function(button, modal, form){
                 return button.data('schedule-action');
             }
-        ).on('ajax_success', function(data){
-            let measureId = data.lastEventOrigin.closest('.measure-record').data('measure-id');
-            measureList.updateScheduleList(measureId);
-        });
+        )
     " %}
     {% with modal_scripts=modal_scripts %}
         {% include 'partials/schedule_modal.html' %}

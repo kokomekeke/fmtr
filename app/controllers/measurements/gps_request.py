@@ -17,7 +17,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/gps_request/create")
 def create_get():
-
+    print("create get gps")
     measure = app.kernel().service('gps_request')  # type: MeasureGPSRequest
     sched_form = SchedulerForm()
 
@@ -35,7 +35,7 @@ def create_get():
 
 @blueprint.route("/measurements/gps_request/validate", methods=['POST'])
 def validate():
-
+    print("validate gps")
     form = GPSRequestForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
@@ -45,8 +45,8 @@ def validate():
 
 @blueprint.route("/measurements/gps_request", methods=['POST'])
 def store():
-
-    form =GPSRequestForm()
+    print("store gps")
+    form = GPSRequestForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
 
@@ -73,7 +73,7 @@ def store():
 
 @blueprint.route("/measurements/gps_request/schedule", methods=['POST'])
 def schedule():
-
+    print("schedule gps")
     measure_service = app.kernel().service('gps_request')  # type: MeasureGPSRequest
     sched_form = SchedulerForm()
     if not sched_form.validate():

@@ -109,21 +109,21 @@ class DbSeeder(Kernel):
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
-        eq_field_strength_esmb = Equipment()
-        eq_field_strength_esmb.workstation_id = ws_tarnok.id
-        eq_field_strength_esmb.slug = 'gps_request'
-        eq_field_strength_esmb.name = 'GPSNMEA Koordináta lekérdezés'
-        eq_field_strength_esmb.ip_addr = '10.0.2.18'
-        eq_field_strength_esmb.port = 1234
-        eq_field_strength_esmb.antennas.append(ant_rohde)
+        eq_field_strength_ek = Equipment()
+        eq_field_strength_ek.workstation_id = ws_tarnok.id
+        eq_field_strength_ek.slug = 'field_strength_ek'
+        eq_field_strength_ek.name = 'EK895REC Térerősség mérés'
+        eq_field_strength_ek.ip_addr = None
+        eq_field_strength_ek.port = 'ASRL3'
+        eq_field_strength_ek.antennas.append(ant_rohde)
 
-        db.session.add(eq_field_strength_esmb)
+        db.session.add(eq_field_strength_ek)
         db.session.commit()
 
         eq_field_strength_esmb_fft = Equipment()
         eq_field_strength_esmb_fft.workstation_id = ws_tarnok.id
         eq_field_strength_esmb_fft.slug = 'field_strength_esmb_fft'
-        eq_field_strength_esmb_fft.name = 'ESMB+FFT Térerősség mérés'
+        eq_field_strength_esmb_fft.name = 'ESMBFFT Térerősség mérés'
         eq_field_strength_esmb_fft.ip_addr = '8'
         eq_field_strength_esmb_fft.port = None
         eq_field_strength_esmb_fft.antennas.append(ant_rohde)
@@ -153,17 +153,17 @@ class DbSeeder(Kernel):
         db.session.add(eq_fft_frequency_corr)
         db.session.commit()
 
-        eq_field_strength_ek = Equipment()
-        eq_field_strength_ek.workstation_id = ws_tarnok.id
-        eq_field_strength_ek.slug = 'field_strength_ek'
-        eq_field_strength_ek.name = 'EK895-REC Térerősség mérés'
-        eq_field_strength_ek.ip_addr = None
-        eq_field_strength_ek.port = 'ASRL3'
-        eq_field_strength_ek.antennas.append(ant_rohde)
+        eq_field_strength_esmb = Equipment()
+        eq_field_strength_esmb.workstation_id = ws_tarnok.id
+        eq_field_strength_esmb.slug = 'gps_request'
+        eq_field_strength_esmb.name = 'GPSNMEA Koordináta lekérdezés'
+        eq_field_strength_esmb.ip_addr = '10.0.2.18'
+        eq_field_strength_esmb.port = 1234
+        eq_field_strength_esmb.antennas.append(ant_rohde)
 
-        db.session.add(eq_field_strength_ek)
+        db.session.add(eq_field_strength_esmb)
         db.session.commit()
-
+		
         """
         Correction for 
         """

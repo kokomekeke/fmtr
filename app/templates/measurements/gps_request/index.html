@@ -1,34 +1,22 @@
 {% extends "layout.html" %}
 
 {% block head_scripts %}
-    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.js') }}"></script>
 {% endblock %}
 
 {% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
 
 {% block body %}
-
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.gps_request.validate') }}"
             action="{{ url_for('measurements.gps_request.store') }}">
-        <div id="alerts-preceding-top" class="row">
-            <div class="col-sm-6">
-                <h2 class="title" >{{  query_eq(measure.name).name}}</h2>
-            </div>
-            <div id="form-buttons-top" class="col-sm-6 text-right">
-                <div id="form-buttons" class="form-group">
-                    <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
-                    <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
-                        <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
-                        Mentés és indítás
-                    </button>
-                    <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Mentés és időzítés</button>
-                </div>
-            </div>
-        </div>
+
+        {% with title=query_eq(measure.name).name %}
+            {% include 'partials/measurements/create/header.html' %}
+        {% endwith %}
 
         <div class="row">
             <div class="col-sm-9">
-                <canvas id="chart" width="300" height="100"></canvas>
+                <canvas id="chart" width="500" height="300"></canvas>
 
                 <div class="row">
                     <div class="col-sm-6">
@@ -66,29 +54,14 @@
                         <div id="form-buttons-bottom" class="col-sm-12"></div>
                     </div>
                     <div id="alerts"></div>
+
+                    {% with form=gps_form %}
+                        {% include 'partials/measurements/create/export.html' %}
+                    {% endwith %}
+
                     <div class="well well-sm measurement-filters">
                         <div class="row">
                             {% include 'measurements/gps_request/config_form.html' %}
-                        </div>
-                    </div>
-                    <div class="well well-sm measurement-filters">
-                        <div class="row">
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ gps_form.name.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ gps_form.name(class='form-control input-sm') }}
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ gps_form.auto_export.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ gps_form.auto_export() }}
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -100,7 +73,7 @@
 
 {% block scripts %}
     <script type="text/javascript">
-        let queue = new QueueWidget('field_strength_gps', '#gps_queue', socket);
+        let queue = new QueueWidget('gps_request', '#gps_queue', socket);
         queue.init();
 
         let chart = new GPSRequestMeasureHandler('gps_request', 'chart', '#form', '#results', socket);

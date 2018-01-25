@@ -1,14 +1,20 @@
 from equipments.equipment_base import *
 import time
 import sys
+import jsonpickle
 
 
 @kernel.service_decorator('occupancy_hp_eq')
 class EquipmentOccupancyHP(Equipment):
 
     def config(self, parameters):
+
+        print('hp actual parameters:' + str(parameters))
+
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
                                 "tracemode_f", "inp_att_f", "sweep_time"], parameters)
+
+
 
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
@@ -21,6 +27,8 @@ class EquipmentOccupancyHP(Equipment):
         vbw_rbw = str(parameters['rbw_vbw_f'])
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
+
+
 
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
         self.instance.timeout=2000000
@@ -99,12 +107,23 @@ class EquipmentOccupancyHP(Equipment):
         print(self.query_instance('TRA?'))
         print(self.query_instance('MKA?'))
 
+    def measure_schedule(self, sch_star, sch_typ):
+        print('sch type in dev:' + str(sch_star))
+        print('sch type in dev:' + str(sch_typ))
+        self.sch_star=sch_star
+        self.sch_typ=sch_typ
+
+
     def measure(self, parameters):
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
 
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
+
+        sch_start_time = float(self.sch_star)
+        print('indulas' + str(sch_start_time))
+        sch_type = str(self.sch_typ)
 
         print('query instance2')
         print(self.query_instance('FA?'))
@@ -119,6 +138,22 @@ class EquipmentOccupancyHP(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
+        act = time.time()
+
+        sch_epoch = sch_start_time
+        sch_i = 0
+        while (act > sch_epoch):
+            sch_epoch = sch_epoch + (sch_i * 10)
+            sch_sl = sch_epoch - act
+            sch_i = sch_i + 1
+
+        if sch_type != 'immediate':
+            time.sleep(sch_sl)  # wait for the schedule
+        start_time = time.time()
+
+        print('hp begin the meas +sleep:'+str(sch_sl))
+
+
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
@@ -127,17 +162,21 @@ class EquipmentOccupancyHP(Equipment):
             #print('marker' + str(self.query_instance("MKA?")))
 
             #print('also'+str(self.query_instance('FA?')))
-            sweep_time = self.instance.query('ST?')
+            st_num = float(self.instance.query('ST?'))
 
+            sweep_time = float(('%f' % st_num))
+            print('st'+str(sweep_time))
+            sweep_time=str(sweep_time)
 
-
-
-
+			
+			
+			
+			
             result = self.instance.query('TRA?')
 
-            print('eredmeny'+str(result))
 
-            yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=float(sweep_time))
+
+            yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=sweep_time)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

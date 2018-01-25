@@ -13,13 +13,25 @@ class MeasureOccupancyHP(Measure):
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'no_val_f', 'interval', 'period',
                             'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f', 'sweep_time']
 
+    equipment_sch=['start_time_sch', 'sch_type']
+
+
     def config_equipment(self, config):
-        print("configing eq in occupancy hp")
+        print("configing eq in occupancy hp:"+str(config))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
+        '''
+        #self.equipment_params['start_time_sch']=str(time.time())
+        self.equipment_params['start_time_sch'] = str(self.get_schedule()) #TODO 2 nd case parameter not accepted
+        self.equipment_params['sch_type'] = str(self.get_sch_type()) #TODO 2nd case parameter not accepted
+        print('asserted:' + str(self.equipment_params['start_time_sch']))
+        print('asserted type:' + str(self.equipment_params['sch_type']))
+
+        print('hp params:'+str(self.equipment_params))
+        '''
 
         if int(self.config['no_val_f']) < self.data_target_len * 2:
             self.config['data_chunks_len'] = 1
@@ -27,6 +39,19 @@ class MeasureOccupancyHP(Measure):
             self.config['data_chunks_len'] = ceil(int(self.config['no_val_f'])/self.data_target_len)
 
         super().config_equipment(self.equipment_params)
+
+    def give_schedule(self, sch):
+        print("configing sch in hp")
+        self.sch = sch
+        self.equipment_sch['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
+        self.equipment_sch['sch_type'] = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+
+        print('asserted:' + str(self.equipment_sch['start_time_sch']))
+        print('asserted type:' + str(self.equipment_sch['sch_type']))
+
+        print('hp eq sch:' + str(self.equipment_sch))
+
+        super().give_schedule(self.equipment_sch)
 
     def optimize_data_for_chart(self, row):
         print("optimizng data for charts in occupancy hp")
@@ -62,18 +87,24 @@ class MeasureOccupancyHP(Measure):
     def run(self):
         print("occupancy hp measure run")
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        edges = {'max': result_max, 'min': result_max - 140}
+        edges = {'max': result_max, 'min': result_max - 120}
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             max=edges['max'],
             min=edges['min'],
+
             config=render_without_request('measurements/' + self.name + '/config_form_static.html',
                                           measure_config=self.get_label_value_map())
         ))
 
         equipment = self.get_equipment()  # type: Equipment
+
+        self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
+        self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+
+        equipment.measure_schedule(self.sch_start, self.sch_type)
 
 
 
@@ -83,14 +114,18 @@ class MeasureOccupancyHP(Measure):
                 print('sweep' + str(row['sweep_time']))
                 self.config['sweep_time']=(row['sweep_time'])
                 print('sweep after req'+str(self.config['sweep_time']))
+                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'], sweep_time=row['sweep_time'])
+                '''
                 chart_data = dict(
                     data=chart_data,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time']*1000,
+                    sweep_time=row['sweep_time'],
 
                     max=edges['max'],
                     min=edges['min']
                 )
+                self.save_result(row, chart_data)
+                '''
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

@@ -164,7 +164,7 @@ class MeasureRun(db.Model, ModelJsonable):
     start_at = db.Column(db.DateTime(timezone=False))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure')
-    results = relationship('MeasureResult', backref='measure')
+    results = relationship('MeasureResult', backref='measure', lazy='dynamic')
 
 
 class MeasureResult(db.Model, ModelJsonable):
@@ -175,6 +175,9 @@ class MeasureResult(db.Model, ModelJsonable):
     results = db.Column(db.TEXT(convert_unicode=True))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
+
+    def get_chart_data(self):
+        return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))
 
 
 class ScheduledJob(db.Model, ModelJsonable):
