@@ -50,7 +50,12 @@ $(function() {
   }
   init()
       setInterval((function () {
-          console.log("lol")
+          console.log("lol");
+          $.getJSON($SCRIPT_ROOT + '/is_running', function (data) {
+            console.debug('Station Controller State', data);
+            $("#stationControllerStateInidicatorLabel").text(data.message);
+            $("#stationControllerStateInidicator").attr('class', 'status-' + data.state);
+          });
 
           $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
               console.log(data)
