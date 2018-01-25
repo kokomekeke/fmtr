@@ -119,10 +119,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         start = datetime.datetime.now().timestamp()
         first_run = True
-
-        self.stop_req = (self.query_instance('REQDTN'))  # request the stop frequency
-        print('stop freki' + str(self.stop_req))
-
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
 
             print('fft start')

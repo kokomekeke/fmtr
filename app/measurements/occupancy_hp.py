@@ -13,13 +13,25 @@ class MeasureOccupancyHP(Measure):
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'no_val_f', 'interval', 'period',
                             'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f', 'sweep_time']
 
+    equipment_sch=['start_time_sch', 'sch_type']
+
+
     def config_equipment(self, config):
-        print("configing eq in occupancy hp")
+        print("configing eq in occupancy hp:"+str(config))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
+        '''
+        #self.equipment_params['start_time_sch']=str(time.time())
+        self.equipment_params['start_time_sch'] = str(self.get_schedule()) #TODO 2 nd case parameter not accepted
+        self.equipment_params['sch_type'] = str(self.get_sch_type()) #TODO 2nd case parameter not accepted
+        print('asserted:' + str(self.equipment_params['start_time_sch']))
+        print('asserted type:' + str(self.equipment_params['sch_type']))
+
+        print('hp params:'+str(self.equipment_params))
+        '''
 
         if int(self.config['no_val_f']) < self.data_target_len * 2:
             self.config['data_chunks_len'] = 1
@@ -27,6 +39,19 @@ class MeasureOccupancyHP(Measure):
             self.config['data_chunks_len'] = ceil(int(self.config['no_val_f'])/self.data_target_len)
 
         super().config_equipment(self.equipment_params)
+
+    def give_schedule(self, sch):
+        print("configing sch in hp")
+        self.sch = sch
+        self.equipment_sch['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
+        self.equipment_sch['sch_type'] = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+
+        print('asserted:' + str(self.equipment_sch['start_time_sch']))
+        print('asserted type:' + str(self.equipment_sch['sch_type']))
+
+        print('hp eq sch:' + str(self.equipment_sch))
+
+        super().give_schedule(self.equipment_sch)
 
     def optimize_data_for_chart(self, row):
         print("optimizng data for charts in occupancy hp")
@@ -75,6 +100,11 @@ class MeasureOccupancyHP(Measure):
         ))
 
         equipment = self.get_equipment()  # type: Equipment
+
+        self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
+        self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+
+        equipment.measure_schedule(self.sch_start, self.sch_type)
 
 
 

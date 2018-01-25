@@ -4,7 +4,7 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb_fft.js') }}"></script>
 {% endblock %}
 
-{% block title %} FFT Frekvencia korrekció mérés {% endblock %}
+{% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
 
 {% block body %}
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.fft_frequency_corr.validate') }}"

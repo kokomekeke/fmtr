@@ -1,6 +1,7 @@
 import os.path
 import glob
 import threading
+import zipfile
 from datetime import datetime
 from mimetypes import MimeTypes
 import jsonpickle
@@ -9,7 +10,7 @@ from app.models import db_session, MeasureResult, MeasureRun, Measure
 import app
 from app.label_map import LabelMap
 from app.measurements import base as measurements_base
-import zipfile
+from app.models import MeasureResult
 
 
 
@@ -20,12 +21,10 @@ workstation = kernel.workstation
 class BaseMeasurementExport:
     EXPORT_FOLDER = 'exports'
 
-    def __init__(self, measure_run):
-
-
-
+    def __init__(self, measure_run, from_time=None, to_time=None):
         self.measure_run = measure_run
-        print('measure starts'+str(measure_run))
+        self.from_time = from_time
+        self.to_time = to_time
         self.file = None
 
     def multi_replacer(self, replaceable_string, replacer_list=("[", "]", " "), replaceable=""):
@@ -112,7 +111,7 @@ class BaseMeasurementExport:
             }
             static_data = {
                 'Date': (self.measure_run.start_at.strftime("%Y-%m-%d")),
-                'LevelUnits': "dbuV/m",
+                'LevelUnits': "dBuV/m",
             }
             '''
             sweep_time=OccupancyHPForm.sweep_time
@@ -214,18 +213,25 @@ class BaseMeasurementExport:
     def get_results(self, ids_to_include):
         results = []
         measure_config = jsonpickle.decode(self.measure_run.measure.config)
-        # print(measure_config)
-        for measure_result in self.measure_run.results:
+        if self.from_time and self.to_time:
+            measure_run_results = self.measure_run.results.filter(
+                MeasureResult.created_at > self.from_time,
+                MeasureResult.created_at < self.to_time)
+        else:
+            measure_run_results = self.measure_run.results
 
+        for measure_result in measure_run_results:
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
-                #print(result)
 
                 if type(result['result']) is str:
                     result['result'] = [result['result']]
 
-                raw_values = [str(self.calculate_result(raw_result, measure_config['k_factor'])) for raw_result in
-                              result['result']]
+                raw_values = [
+                    str(self.calculate_result(raw_result,
+                                              measure_config['k_factor']))
+                    for raw_result in result['result']
+                ]
                 if "frequency_ek_fft" != self.measure_run.measure.equipment.slug:
                     results.append([
                         datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),

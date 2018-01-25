@@ -46,35 +46,37 @@
                                             run_id=measure_run.id, to_zip=False) }}"
                             >
                             <div class="panel panel-default">
-                                <div class="panel-heading">
+                                <div class="panel-heading measurement-filters">
                                     <div class="row">
                                         <div class="form-group col-sm-12">
                                             <div class="row">
-                                                <div class="col-sm-8" style="padding-right: 5px; top: 50%; left: 0">
-                                                    <input id="time-filter_from_time" class="form-control" name="from_time" type="text" value="{{ from_time }}">
+                                                <div class="col-sm-8 left">
+                                                    <input id="time-filter_from_time" type="text" class="form-control" name="from_time" value="{{ from_time }}">
                                                 </div>
                                                 <div class="col-sm-4"></div>
                                             </div>
                                         </div>
                                         <div class="form-group col-sm-12">
                                             <div class="row">
-                                                <div class="col-sm-8" style="padding-right: 5px; top: 50%; left: 0">
-                                                    <input id="time-filter_to_time" class="form-control datetimepicker" name="to_time" type="text" value="{{ to_time }}">
+                                                <div class="col-sm-8 left">
+                                                    <input id="time-filter_to_time" type="text" class="form-control datetimepicker" name="to_time" value="{{ to_time }}">
                                                 </div>
-                                                <div class="col-sm-4 text-right" style="padding-left: 5px; display:inline">
+                                                <div class="col-sm-4 text-right right">
                                                     <button id="time-filter_filter" type="button" class="btn btn-primary">Szűrés</button>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="form-group col-sm-12">
                                             <div class="row">
-                                                <div class="col-sm-7 text-left" style="padding-right: 5px; top: 50%; left: 0">
-                                                    <label style="font-weight: normal; font-size: 12px; vertical-align: middle">
-                                                        <input name="to_zip" value="True" type="checkbox">Zippelve exportál
+                                                <div class="col-sm-6 text-left left">
+                                                    <label style="font-weight: normal; vertical-align: middle">
+                                                        <input type="checkbox" name="to_zip" value="True"
+                                                                style="vertical-align: text-bottom">Zippelve exportál
                                                     </label>
                                                 </div>
-                                                <div class="col-sm-5 text-right" style="margin-right: -5px; padding-left: 5px; display:inline">
-                                                    <button style="margin-right: -5px" type="submit" class="btn btn-primary btn-xs export" data-label-all="Export all" data-label-selected="Export selected">Mindet exportál</button>
+                                                <div class="col-sm-6 text-right right">
+                                                    <button type="submit" class="btn btn-primary btn-xs export" 
+                                                            data-label-all="Mindet exportál" data-label-selected="Kiválasztottat exportál">Mindet exportál</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -88,12 +90,13 @@
                                                     <a href="#" class="chart-data-loader"
                                                         data-chart-data="{{ result.chart_data }}"
                                                         data-result-title="{{ "%s_%s" % (measure.equipment.slug, result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}"
+                                                        data-time="{{ result.created_at.timestamp()|datetime('%Y.%m.%d %H:%M:%S') }}"
                                                     >
                                                         <small>{{ result.created_at.timestamp()|datetime }}</small>
                                                     </a>
                                                 </div>
                                                 <div class="col-xs-4 no-padding-hz">
-                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Eredmények mutatása</small></a>
+                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Részletek</small></a>
                                                 </div>
                                                 <div class="col-xs-1 no-padding-hz text-right">
                                                     <input type="checkbox" name="export" value="{{ result.id }}" title="Select to to export">
@@ -193,14 +196,18 @@
 {% block scripts %}
     <script type="text/javascript">
         {% if measure.equipment.slug == 'field_strength_hp' %}
-            new FieldStrengthHPMeasureResult('chart');
+            measure_result = new FieldStrengthHPMeasureResult();
         {% elif measure.equipment.slug == 'field_strength_esmb' %}
-            new FieldStrengthESMBMeasureResult('chart');
+            measure_result = new FieldStrengthESMBMeasureResult();
         {% elif measure.equipment.slug == 'field_strength_esmb_fft' or measure.equipment.slug == 'frequency_ek_fft' %}
-            new FieldStrengthESMBFFTMeasureResult('chart');
+            measure_result = new FieldStrengthESMBFFTMeasureResult();
         {% else %}
-            new BaseMeasureResult('chart');
+            measure_result = new BaseMeasureResult();
         {% endif %}
+
+        measure_result.equipment_type = '{{ measure.equipment.name }}'
+        measure_result.name = '{{ measure.name }}'
+        measure_result.init('chart');
 
         $(function() {
             $("#time-filter_filter").on('click', function() {

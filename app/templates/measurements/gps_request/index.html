@@ -1,31 +1,18 @@
 {% extends "layout.html" %}
 
 {% block head_scripts %}
-    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.js') }}"></script>
 {% endblock %}
 
-{% block title %} GPS {% endblock %}
+{% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
 
 {% block body %}
-
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.gps_request.validate') }}"
             action="{{ url_for('measurements.gps_request.store') }}">
-        <div id="alerts-preceding-top" class="row">
-            <div class="col-sm-6">
-                <h2 class="title" >{{  query_eq(measure.name).name}}</h2>
-            </div>
-            <div id="form-buttons-top" class="col-sm-6 text-right">
-                <div id="form-buttons" class="form-group">
-                    <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
-                    <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start">
-                        <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
-                        Mentés és indítás
-                    </button>
-                    <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Mentés és időzítés</button>
-                </div>
-            </div>
-        </div>
 
+        {% with title=query_eq(measure.name).name %}
+            {% include 'partials/measurements/create/header.html' %}
+        {% endwith %}
 
         <div class="row">
             <div class="col-sm-9">
@@ -58,7 +45,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="esmb_queue" class="col-sm-6"></div>
+                    <div id="gps_queue" class="col-sm-6"></div>
                 </div>
             </div>
             <div class="col-sm-3">

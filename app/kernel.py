@@ -39,6 +39,10 @@ class Kernel(Command):
 
     def run(self, environment="production"):
         self.environment = environment
+        if environment not in ["development", "production"]:
+            message = "{} környezet nem létezik.".format(environment)
+            logging.getLogger('app').error(message)
+            raise ValueError(message)
         self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
         db = SQLAlchemy(self.app)
         self.register_service('db', db)
