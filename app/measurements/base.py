@@ -16,6 +16,8 @@ import time
 import calendar
 
 
+
+
 kernel = app.kernel()
 
 
@@ -107,11 +109,10 @@ class Measure:
 
         i=0
 
-        time_norm = "2018-01-19 12:57:00"
+        act = time.time()
 
         while(1):
             try:
-                act = time.time()
 
                 print('act time:' + str(act))
                 print('meresi id' + str(measure_keys[i].id))
@@ -134,29 +135,20 @@ class Measure:
                     time_norm = str(measure_keys[i].start_date)
 
                 #print('measure sch id:' + str(self.measure_schedule.id))
-                print('sch difference' + str(diff_time))
-                print('sch difference'+str(sch_diff))
-                print('sch start' + str(start_relative))
-                print('sch start norm' + str(time_norm))
+
 
             except(IndexError):
                 print('get out')
                 break
             i=i+1
 
-        print('final sch start' + str(start_relative))
-        print('final sch start norm' + str(time_norm))
-
-        print('return with sch start')
-
-        start_sch=str(start_sch)
-        sch_split = start_sch.split('.')
-        first_sch = sch_split[0]
-        print('scheduler beginning'+str(first_sch))
+        print('sch difference final' + str(diff_time))
+        print('sch difference final' + str(sch_diff))
+        print('sch start final' + str(start_relative))
+        print('sch start norm final' + str(time_norm))
 
 
-        #time_sch = time_norm
-        time_sch=start_relative
+        time_sch=str(time_norm)
 
 
         print('act_time:' + str(time_sch))
