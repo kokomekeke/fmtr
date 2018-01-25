@@ -149,7 +149,7 @@ class EquipmentOccupancyHP(Equipment):
         print('actual date' + str(act))
 
 
-
+        sch_sl=0
         sch_i = 0
         while (act > sch_epoch):
             sch_epoch = sch_epoch + (sch_i * 10)
