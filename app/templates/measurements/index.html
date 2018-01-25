@@ -163,11 +163,6 @@
         {% endif %}
         chart.init();
 
-        let measureList = new MeasurementList(
-            '.measure-record',
-            '{{ url_for('measurements.measurements.measurement_schedules', measurement_id='__id__') }}',
-            `{% with schedule = None %}{% include 'partials/measurements/list/schedule_row.html' %}{% endwith %}`
-        );
     </script>
 {% endblock %}
 
@@ -178,10 +173,7 @@
             function(button, modal, form){
                 return button.data('schedule-action');
             }
-        ).on('ajax_success', function(data){
-            let measureId = data.lastEventOrigin.closest('.measure-record').data('measure-id');
-            measureList.updateScheduleList(measureId);
-        });
+        )
     " %}
     {% with modal_scripts=modal_scripts %}
         {% include 'partials/schedule_modal.html' %}

@@ -164,7 +164,7 @@ class MeasureRun(db.Model, ModelJsonable):
     start_at = db.Column(db.DateTime(timezone=False))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure')
-    results = relationship('MeasureResult', backref='measure')
+    results = relationship('MeasureResult', backref='measure', lazy='dynamic')
 
 
 class MeasureResult(db.Model, ModelJsonable):
