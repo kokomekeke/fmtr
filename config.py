@@ -1,3 +1,6 @@
+import os
+
+
 class Config(object):
     print('NORMAL CONFIG')
     SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
@@ -15,7 +18,6 @@ class Config(object):
         'fft_frequency_corr',
         'gps_request'
     ]
-
 
 
 class ProdConfig(Config):
@@ -36,4 +38,16 @@ class DevConfig(Config):
     DEBUG = False
 
 
+# Issue #224 teszt konfig
+class DynamicDatabaseConfig(Config):
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
+    SQLALCHEMY_POOL_SIZE = 80
+    SQLALCHEMY_POOL_TIMEOUT = 60
+    SQLALCHEMY_MAX_OVERFLOW = 80
+    DEVELOPMENT = True
+    DEBUG = True
 
+    @staticmethod
+    def apply(app, database_name):
+        app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
+        app.logger.warning('FMeter configuration changed to database %s' % database_name)

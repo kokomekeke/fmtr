@@ -4,6 +4,7 @@ import eventlet
 from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.background import BackgroundScheduler
+from flask import current_app
 from flask_script import Command, Shell as FlaskShell, Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
@@ -23,6 +24,7 @@ class Kernel(Command):
     option_list = (
         Option('--env', '-e', dest='environment', default='development'),
         Option('--workstation', '-w', dest='workstation', default='tarnok'),
+        Option('--db_name', '-d', dest='db_name', default='fmeter'),
     )
 
     def __init__(self, app, kernel_registry):
@@ -37,13 +39,18 @@ class Kernel(Command):
         from app.models import Workstation
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
 
-    def run(self, environment="production"):
+    def run(self, db_name="fmeter", environment="production"):
         self.environment = environment
-        if environment not in ["development", "production"]:
+        if environment not in ["development", "production", "dynamicdb"]:
             message = "{} környezet nem létezik.".format(environment)
-            logging.getLogger('app').error(message)
+            current_app.logger.error(message)
             raise ValueError(message)
-        self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
+        self.app.config.from_object("config.DevConfig" if environment == 'development' else 'config.DynamicDatabaseConfig' if environment == 'dynamicdb' else "config.ProdConfig")
+        if environment == 'dynamicdb':
+            from config import DynamicDatabaseConfig
+            DynamicDatabaseConfig.apply(self.app, db_name)
+        current_app.logger.info('Environment configuration is %s, connected to database %s' % (environment, db_name))
+
         db = SQLAlchemy(self.app)
         self.register_service('db', db)
 
@@ -105,7 +112,7 @@ class Server(Kernel, Command):
 
 
 
-    def run(self, environment="production", workstation="tarnok"):
+    def run(self, db_name='fmeter', environment="production", workstation="tarnok"):
         applogger = logging.getLogger('app')
         applogger.setLevel('DEBUG')
         rfh = logging.handlers.TimedRotatingFileHandler(filename='logs/app.log', when='D', backupCount=14)
@@ -114,7 +121,7 @@ class Server(Kernel, Command):
         rfh.setLevel('DEBUG')
         applogger.addHandler(rfh)
         self.kernel_registry.set_current_kernel(self)
-        super().run(environment)
+        super().run(db_name, environment)
         self.init_workstation(workstation)
         eventlet.monkey_patch()
         self.socketio = SocketIO()
