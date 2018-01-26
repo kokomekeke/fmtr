@@ -1,34 +1,27 @@
 import datetime
 from datetime import timedelta
-from apscheduler.schedulers.background import BackgroundScheduler
+import pytz
+import jsonpickle
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
-import jsonpickle
 import app
-from app.models import Schedule, db, db_session
-import pytz
-from sqlalchemy import or_
-from app.queuehandler import QueueHandler
-
-
-# class ScheduleData:
-#     def __init__(self):
+from app.models import Schedule, db_session
 
 
 class Scheduler:
-    print("scheduler class")
+
     measure = None
     measure_data = None
     measure_time = 0
     schedule_data = None
-    scheduler = None
+    bg_scheduler = None
     errors = None
     run_type = Schedule.RUN_TYPE_SCHEDULED
 
     def __init__(self) -> None:
         print("initing the scheduler")
         super().__init__()
-        self.scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
+        self.bg_scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
         self.errors = {}
 
     def set_immediate_run_type(self):
@@ -49,38 +42,43 @@ class Scheduler:
         self.schedule_data = schedule_data
 
     def schedule(self):
-        print("doing th scheduling witha  function")
+        """Schedule a new measurement job."""
         schedule_db = Schedule()
-
-        if self.schedule_data['type'] == 'interval':
-            schedule_db.start_date = self.schedule_data['start_date']
-            schedule_db.end_date = self.schedule_data['end_date']
-        else:
-            schedule_db.start_date = self.schedule_data['run_date']
-            schedule_db.end_date = self.schedule_data['run_date'] + timedelta(seconds=self.measure_time)
-
+        self.__configure_sched_model_common(schedule_db)
         schedule_db.measure_id = self.measure.id
         schedule_db.equipment_id = self.measure.equipment_id
         schedule_db.measure_time = self.measure_time
         schedule_db.run_type = self.run_type
-        schedule_db.created_at = datetime.datetime.now()
         schedule_db.status = True
-        schedule_db.trigger_metadata = jsonpickle.encode(self.schedule_data)
-        schedule_db.type = self.schedule_data['type']
-
         db_session.add(schedule_db)
         db_session.commit()
-        # db_session.flush()
-        # db_session.refresh(schedule_db)
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
-            trigger = self.get_trigger(schedule_db.start_date, schedule_db.end_date)
-            job = self.scheduler.add_job(self.queue_job, coalesce=True, trigger=trigger, id=str(schedule_db.id),
-                                         args=[schedule_db.id, self.measure.equipment.slug, self.measure.name, self.measure_data, self.run_type])
+            trigger = self.get_trigger(schedule_db.start_date,
+                                       schedule_db.end_date)
+            job = self.bg_scheduler.add_job(
+                self.queue_job, coalesce=True, trigger=trigger,
+                id=str(schedule_db.id), args=[schedule_db.id,
+                                           self.measure.equipment.slug,
+                                           self.measure.name,
+                                           self.measure_data, self.run_type]
+            )
             schedule_db.job_id = job.id
             db_session.commit()
         else:
-            self.queue_job(schedule_db.id, self.measure.equipment.slug, self.measure.name, self.measure_data, self.run_type)
+            self.queue_job(schedule_db.id, self.measure.equipment.slug,
+                           self.measure.name, self.measure_data, self.run_type)
+
+    def reschedule(self, schedule_id):
+        """Reschedule an existing measurement job.
+
+        It modifies only the job's trigger and the Schedule model.
+        """
+        trigger = self.get_trigger(schedule.start_date, schedule.end_date)
+        self.bg_scheduler.reschedule_job(schedule.job_id, trigger)
+        schedule = Schedule.query.get(int(schedule_id))
+        self.__configure_sched_model_common(schedule)
+        db_session.commit()
 
     def get_trigger(self, start_date, end_date=None):
         print("getting triggers in scheduler calss")
@@ -123,7 +121,7 @@ class Scheduler:
 
         self.errors['sched_date_run_date'] = []
         for schedule in equipment_schedules:
-            job = self.scheduler.get_job(schedule.job_id)
+            job = self.bg_scheduler.get_job(schedule.job_id)
             if job is None:
                 # ha nincs job és mégis beleesik a start-end datebe, akkor jelenleg fut
                 run_start = schedule.start_date.replace(tzinfo=pytz.UTC)
@@ -190,7 +188,7 @@ class Scheduler:
             for schedule in equipment_schedules:
                 if schedule.id in self.errors['sched_date_run_date']:
                     break
-                job = self.scheduler.get_job(schedule.job_id)
+                job = self.bg_scheduler.get_job(schedule.job_id)
                 runtimes = job._get_run_times(current_job_end)
 
                 for run_start in runtimes:
@@ -225,6 +223,18 @@ class Scheduler:
             self.validate_periodical_overlap()
 
         return self.errors.__len__() <= 0
+
+    def __configure_sched_model_common(self, schedule):
+        if self.schedule_data['type'] == 'interval':
+            schedule.start_date = self.schedule_data['start_date']
+            schedule.end_date = self.schedule_data['end_date']
+        else:
+            schedule.start_date = self.schedule_data['run_date']
+            schedule.end_date = self.schedule_data['run_date'] \
+                                 + timedelta(seconds=self.measure_time)
+        schedule.created_at = datetime.datetime.now()
+        schedule.trigger_metadata = jsonpickle.encode(self.schedule_data)
+        schedule.type = self.schedule_data['type']
 
     @staticmethod
     def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type):

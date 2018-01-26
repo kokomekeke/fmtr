@@ -1,16 +1,16 @@
 import os.path
-from flask import render_template, Blueprint, request, flash, redirect, url_for, send_file
+import datetime
+import jsonpickle
+from flask import render_template, Blueprint, request, flash, redirect, \
+                  url_for, send_file, jsonify
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
 from app.models import Schedule, ScheduledJob, db_session, Measure, MeasureRun, MeasureResult
-from apscheduler.schedulers.background import BackgroundScheduler
 from app.utils import redirect_url
-import datetime
 import app
 from app.pagination import Pagination
+from app.scheduler import Scheduler
 from app.forms.scheduler_form import SchedulerForm
-import jsonpickle
-import json
 from app.exporters.base_measurement import BaseMeasurementExport
 
 PER_PAGE = 20
@@ -100,6 +100,18 @@ def delete(id):
     flash('Schedule was deleted successfully', 'success')
 
     return redirect(redirect_url())
+
+
+@blueprint.route("/schedule/<schedule_id>", methods=['POST'])
+def edit(schedule_id):
+    sched_form = SchedulerForm()
+    if not sched_form.validate():
+        return jsonify({"errors": sched_form.errors})
+
+    scheduler = Scheduler()
+    scheduler.set_schedule_data(sched_form.data)
+    scheduler.reschedule(schedule_id)
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
 
 
 @blueprint.route(
