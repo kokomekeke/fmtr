@@ -28,10 +28,9 @@ def index(page):
     schedules = Schedule.query.outerjoin(Schedule.job) \
         .outerjoin(Schedule.measure) \
         .order_by(ScheduledJob.next_run_time.desc()).all()
-    total_count = len(schedules)
-    
-    return render_template('schedules/index.html', schedules=schedules,
-                            now=datetime.datetime.now())
+
+    return render_template('schedules/index.html', sched_form=SchedulerForm(),
+                           schedules=schedules, now=datetime.datetime.now())
 
 
 @blueprint.route("/schedule/<id>/status", methods=['POST'])
@@ -147,7 +146,7 @@ def detail(schedule_id, run_id, page):
         measure_results = measure_query.all()
     else:
         measure_results = None
-
+    print('available to get id')
     exporter = BaseMeasurementExport(measure_run)
     exports = exporter.get_exports_list()
 

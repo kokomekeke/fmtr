@@ -7,7 +7,7 @@ from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
 from app.measurements.occupancy_hp import MeasureOccupancyHP
 from app.scheduler import Scheduler
-
+import logging
 blueprint = Blueprint(
     'measurements.occupancy_hp',
     __name__,
@@ -67,7 +67,6 @@ def store():
             scheduler.schedule()
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
-
     return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 

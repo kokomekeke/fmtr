@@ -4,21 +4,20 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.js') }}"></script>
 {% endblock %}
 
-{% block title %} ESMB Térerősség mérés {% endblock %}
+{% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
 
 {% block body %}
-
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.gps_request.validate') }}"
             action="{{ url_for('measurements.gps_request.store') }}">
-        
-        {% with title="ESMB Térerősség mérés" %}
+
+        {% with title=query_eq(measure.name).name %}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}
 
         <div class="row">
             <div class="col-sm-9">
                 <canvas id="chart" width="500" height="300"></canvas>
-                
+
                 <div class="row">
                     <div class="col-sm-6">
                         <ul class="nav nav-tabs nav-justified" role="tablist">
@@ -46,7 +45,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="esmb_queue" class="col-sm-6"></div>
+                    <div id="gps_queue" class="col-sm-6"></div>
                 </div>
             </div>
             <div class="col-sm-3">
@@ -54,9 +53,9 @@
                     <div class="row">
                         <div id="form-buttons-bottom" class="col-sm-12"></div>
                     </div>
-                    <div id="alerts"></div>  
-                    
-                    {% with form=esmb_form %}
+                    <div id="alerts"></div>
+
+                    {% with form=gps_form %}
                         {% include 'partials/measurements/create/export.html' %}
                     {% endwith %}
 
@@ -74,10 +73,10 @@
 
 {% block scripts %}
     <script type="text/javascript">
-        let queue = new QueueWidget('gps_request', '#esmb_queue', socket);
+        let queue = new QueueWidget('gps_request', '#gps_queue', socket);
         queue.init();
 
-        let chart = new FieldStrengthESMBMeasureHandler('gps_request', 'chart', '#form', '#results', socket);
+        let chart = new GPSRequestMeasureHandler('gps_request', 'chart', '#form', '#results', socket);
         chart.init();
 
         {% if measure.get_is_working() %}

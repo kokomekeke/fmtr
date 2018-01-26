@@ -66,7 +66,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     print("in results with ", equipment_slug)
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
-
+    print('available to get the id')
     exporter = BaseMeasurementExport(measure_run)
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
@@ -134,16 +134,19 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 def export(equipment_slug,run_id,to_zip=False): #
     measure_run = MeasureRun.query.get(run_id)
     measure_result_ids = request.form.getlist('export')
-    measure_result_ids = [int(id) for id in measure_result_ids] if len(measure_result_ids) else None
-    to_zip=request.form.get("to_zip")
+    measure_result_ids = [
+        int(id) for id in measure_result_ids] if measure_result_ids else None
+    print('measure_results_id'+str(measure_result_ids))
+    to_zip = request.form.get("to_zip")
     to_zip = bool(to_zip)
-    print(to_zip)
-    export = BaseMeasurementExport(measure_run)
-    export.export_in_thread(measure_result_ids)
+    from_time = __str2time(request.form.get('from_time'), '%Y-%m-%d %H:%M:%S')
+    to_time = __str2time(request.form.get('to_time'), '%Y-%m-%d %H:%M:%S')
+    meas_export = BaseMeasurementExport(measure_run, from_time, to_time)
+    meas_export.export_in_thread(measure_result_ids)
     if to_zip:
-        return export.download_response_zipped()
+        return meas_export.download_response_zipped()
     else:
-        return export.download_response()
+        return meas_export.download_response()
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>", methods=['GET'])
@@ -151,6 +154,7 @@ def download_export(equipment_slug, run_id, file_name):
     print("normal")
     file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
+
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download_zipped/<string:file_name>", methods=['GET'])
 def download_export_zipped(equipment_slug, run_id, file_name):
@@ -162,6 +166,7 @@ def download_export_zipped(equipment_slug, run_id, file_name):
     #zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
     #zip_name.write(file_path, file_name)
     return send_file(os.path.realpath(zip_file_name), mimetype='text/plain', as_attachment=True)
+
 
 @blueprint.route("/measurements/<int:measurement_id>/schedule", methods=['POST'])
 def schedule_measurement(measurement_id):
@@ -184,6 +189,7 @@ def schedule_measurement(measurement_id):
     scheduler.schedule()
 
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
+
 
 @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
 def schedule_measurement_now(measurement_id):
@@ -216,6 +222,7 @@ def get_conf(equipment_slug,run_id):
     json_conf = measure_run.measure.config
     return jsonify(json_conf)
 
+
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_keys", methods=['GET'])
 def get_keys(equipment_slug,run_id):
     measure_run = MeasureRun.query.get(run_id)
@@ -228,8 +235,6 @@ def get_size(equipment_slug,run_id):
     measure_run = MeasureRun.query.get(run_id)
     total_count = db_session.query(func.count(MeasureResult.id)).filter(MeasureResult.measure_run_id == measure_run.id).scalar()
     return jsonify(total_count)
-
-
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_result/<int:begin>/<int:end>", methods=['GET'])
@@ -245,11 +250,11 @@ def get_result(equipment_slug,run_id,begin,end):
     measure_results
     return jsonify(measure_results)
 
-def __str2time(string, format='%Y-%m-%d_%H:%M:%S'):
+def __str2time(string, time_format='%Y-%m-%d_%H:%M:%S'):
     if string is None:
         string = ''
     try:
-        time = datetime.strptime(string, format)
+        time = datetime.strptime(string, time_format)
     except ValueError:
         time = None
 

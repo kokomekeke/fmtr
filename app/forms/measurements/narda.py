@@ -81,9 +81,12 @@ class NardaForm(BaseMeasureForm):
         ('ACT', 'ACT'), ('AVG', 'AVG'), ('MAX', 'MAX'), ('MAX_AVG', 'MAX_AVG'), ('MIN', 'MIN'), ('MIN_AVG', 'MIN_AVG')
     ], default='ACT')
 
-    ref_level_f = SelectField(labels.get_label('ref_level_f'), validators=[DataRequired('Reference level is required.')], choices=[
-        ('-20', '87'), ('-10', '97'), ('0', '107'), ('10', '117'), ('0', '127')
-    ], default='107')
+    ref_level_f = SelectField(
+        labels.get_label('ref_level_f'), 
+        validators=[DataRequired('Reference level is required.')], choices=[
+            ('-20', '87'), ('-10', '97'), ('0', '107'), ('10', '117'),
+            ('0', '127')
+        ], default='-10')
 
     avg_time_f = IntegerField(labels.get_label('avg_time_f'), validators=[DataRequired('AVG time is required.')], default=60)
 
@@ -94,4 +97,6 @@ class NardaForm(BaseMeasureForm):
     avg_mode_f = RadioField(labels.get_label('avg_mode_f'), validators=[DataRequired('AVG mode is required.')], default='NUMBER', choices=[
         ('NUMBER', 'NUMBER'), ('TIME', 'TIME')
     ])
-    name = StringField(labels.get_label('name'), default="Narda" + datetime.now().strftime("%Y%m%d"))
+    name = StringField(labels.get_label('name'), default="" + datetime.now().strftime("%Y%m%d"))
+
+    sweep_time = IntegerField(labels.get_label('sweep_time'), default=100)

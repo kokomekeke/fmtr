@@ -1,5 +1,5 @@
 import logging
-
+import logging.handlers
 import eventlet
 from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
@@ -38,14 +38,17 @@ class Kernel(Command):
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
 
     def run(self, environment="production"):
-
         self.environment = environment
+        if environment not in ["development", "production"]:
+            message = "{} környezet nem létezik.".format(environment)
+            logging.getLogger('app').error(message)
+            raise ValueError(message)
         self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
         db = SQLAlchemy(self.app)
         self.register_service('db', db)
 
     def register_service(self, name, service):
-        print("registering service with name: ",name)
+
         if isinstance(service, object):
             self.service_instances[name] = service
             self.services[name] = service.__class__
@@ -53,7 +56,6 @@ class Kernel(Command):
             self.services[name] = service
 
     def service(self, name):
-        print("service function with ",name)
         if name not in self.service_instances:
             self.service_instances[name] = self.services[name]()
 
@@ -104,7 +106,13 @@ class Server(Kernel, Command):
 
 
     def run(self, environment="production", workstation="tarnok"):
-
+        applogger = logging.getLogger('app')
+        applogger.setLevel('DEBUG')
+        rfh = logging.handlers.TimedRotatingFileHandler(filename='logs/app.log', when='D', backupCount=14)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s -in file: %(filename)s -in function: %(funcName)s -on line: %(lineno)d -on thread: %(threadName)s')
+        rfh.setFormatter(formatter)
+        rfh.setLevel('DEBUG')
+        applogger.addHandler(rfh)
         self.kernel_registry.set_current_kernel(self)
         super().run(environment)
         self.init_workstation(workstation)
@@ -119,7 +127,9 @@ class Server(Kernel, Command):
         werkzeug_logger.setLevel(logging.INFO)
         self.init_queues()
         print("got this far so good")
+        logging.getLogger('app').debug("starting app")
         self.socketio.run(self.app,host='0.0.0.0')
+
         from app.extensions import login_manager
         login_manager.init_app(self.app)
 
@@ -135,6 +145,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
         from app.controllers.measurements.fft_frequency_corr import blueprint as fft_frequency_corr_blueprint
+        from app.controllers.measurements.gps_request import blueprint as gps_request_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
         from app.controllers.workstation_settings.globals import blueprint as ws_globals_blueprint
         from app.controllers.workstation_settings.equipment import blueprint as ws_equipment_blueprint
@@ -150,6 +161,7 @@ class Server(Kernel, Command):
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
         self.app.register_blueprint(frequency_ek_fft_blueprint)
         self.app.register_blueprint(fft_frequency_corr_blueprint)
+        self.app.register_blueprint(gps_request_blueprint)
         self.app.register_blueprint(ws_antenna_blueprint)
         self.app.register_blueprint(ws_globals_blueprint)
         self.app.register_blueprint(ws_equipment_blueprint)

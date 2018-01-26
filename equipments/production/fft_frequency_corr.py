@@ -2,7 +2,7 @@ from equipments.equipment_base import *
 from pyvisa import  constants
 import time
 import datetime
-from app.models import db_session, Globals, Userek, Antenna
+from app.models import db_session, Global, Userek, Antenna
 
 
 
@@ -46,8 +46,8 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.obw = float(parameters['obw'])
 
         self.init_results(self.no_val)
-
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+        print('fft addr' + str(gpib_addr))
+        self.instance = self.resource_manager.open_resource('GPIB0::8::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 

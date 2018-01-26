@@ -11,6 +11,9 @@ import threading
 from math import ceil, floor
 from sqlalchemy import inspect
 from app.label_map import LabelMap
+import logging
+import time
+import calendar
 
 
 kernel = app.kernel()
@@ -24,6 +27,8 @@ class Measure:
     name = None
     measure = None
     measure_run = None
+    measure_schedule=None
+    measure_results=None
     # script_config = 'config.py'  # TODO elvileg már nem kell
     # script_measure = 'measure.py'  # TODO elvileg már nem kell
     config = None
@@ -44,6 +49,7 @@ class Measure:
     def set_measure(self, measure: MeasureModel):
         print("setting measure in emasure calss")
         self.measure = measure
+
         print('ez az id'+str(self.measure.id))
 
 
@@ -61,11 +67,13 @@ class Measure:
         return self.equipment
 
     def get_is_working(self):
-        print("getting is working attribute in measure class")
+
         return self.is_working
 
     def set_working(self, status):
-        print("set working and getting it into the db ,in emaure class")
+
+
+        logging.getLogger('app').warning("now setting work status of: %s to :%s",self.name,status)
         # print("set working start")
         self.is_working = self.equipment_db.is_working = status
         # print("set working 1")
@@ -92,15 +100,121 @@ class Measure:
     def get_schedule(self):
 
         print('id sch'+str(self.measure.id))
-        sch = Schedule.query.get((self.measure.id))
-        start=str(sch.start_date)
-        return start
+        #sch = Schedule.query.get((self.measure.id))
+        #start=str(sch.start_date)
+
+        measure_keys = db_session.query(Schedule).filter_by(measure_id=self.measure.id).all()
+
+        i=0
+
+        time_norm = "2018-01-19 12:57:00"
+
+        while(1):
+            try:
+                act = time.time()
+
+                print('act time:' + str(act))
+                print('meresi id' + str(measure_keys[i].id))
+
+                print('meresi start' + str(measure_keys[i].start_date))
+
+                start_time = str(measure_keys[i].start_date)
+                start = calendar.timegm(time.strptime(start_time, '%Y-%m-%d  %H:%M:%S'))
+                start_relative = float(str(start))
+                print('relative start:'+str(start_relative))
+                diff_time=act-start_relative
+                if i==0:
+                    sch_diff=diff_time
+                    start_sch=start_relative
+                    time_norm = str(measure_keys[i].start_date)
+
+                if diff_time<=sch_diff and diff_time>=0:
+                    sch_diff=diff_time
+                    start_sch=start_relative
+                    time_norm = str(measure_keys[i].start_date)
+
+                #print('measure sch id:' + str(self.measure_schedule.id))
+                print('sch difference' + str(diff_time))
+                print('sch difference'+str(sch_diff))
+                print('sch start' + str(start_relative))
+                print('sch start norm' + str(time_norm))
+
+            except(IndexError):
+                print('get out')
+                break
+            i=i+1
+
+        print('final sch start' + str(start_relative))
+        print('final sch start norm' + str(time_norm))
+
+        print('return with sch start')
+
+        start_sch=str(start_sch)
+        sch_split = start_sch.split('.')
+        first_sch = sch_split[0]
+        print('scheduler beginning'+str(first_sch))
+
+
+        #time_sch = time_norm
+        time_sch=start_relative
+
+
+        print('act_time:' + str(time_sch))
+
+        return time_sch
 
     def get_sch_type(self):
         print('id sch' + str(self.measure.id))
-        sch = Schedule.query.get((self.measure.id))
-        type = str(sch.run_type)
-        return type
+        # sch = Schedule.query.get((self.measure.id))
+        # start=str(sch.start_date)
+
+        measure_keys = db_session.query(Schedule).filter_by(measure_id=self.measure.id).all()
+
+        i = 0
+        while (1):
+            try:
+                act = time.time()
+
+                print('act time:' + str(act))
+                print('meresi id' + str(measure_keys[i].id))
+
+                print('meresi start' + str(measure_keys[i].start_date))
+
+                start_time = str(measure_keys[i].start_date)
+                start = calendar.timegm(time.strptime(start_time, '%Y-%m-%d  %H:%M:%S'))
+                start_relative = float(str(start))
+                print('relative start:' + str(start_relative))
+                diff_time = act - start_relative
+                if i == 0:
+                    sch_diff = diff_time
+                    start_sch = start_relative
+                    time_norm = start_time
+                    run_type=str(measure_keys[i].run_type)
+
+                if diff_time <= sch_diff and diff_time >= 0:
+                    sch_diff = diff_time
+                    time_norm = start_time
+                    run_type=str(measure_keys[i].run_type)
+
+                # print('measure sch id:' + str(self.measure_schedule.id))
+                print('sch difference' + str(diff_time))
+                print('sch difference' + str(sch_diff))
+                print('sch start' + str(start_relative))
+                print('sch start norm' + str(time_norm))
+
+            except(IndexError):
+                print('get out')
+                break
+            i = i + 1
+
+        print('final sch start' + str(start_relative))
+        print('final sch start norm' + str(time_norm))
+        print('type:'+str(run_type))
+
+        print('return with sch type')
+
+
+        return run_type
 
     def get_esmb_config(self, esmb_id):
         self.esmb_id=esmb_id
@@ -172,16 +286,17 @@ class Measure:
         mr.results = jsonpickle.encode(data)
         mr.chart_data = jsonpickle.encode(chart_data)
         mr.measure_run_id = self.measure_run.id
+        print('measure run id:'+str(mr.measure_run_id))
         db_session.add(mr)
         # m2.measure_results.append(mr)
         db_session.commit()
         # db_session.flush()
 
     def save_globals(self, globals):
-        print("saving globals in measure class")
+        print("saving global in measure class")
 
-        gl = Globals.query.get(1)
-        #gl=Globals()
+        gl = Global.query.get(1)
+        #gl=Global()
         #gl.name=self.measure_run.id
 
 
@@ -200,7 +315,7 @@ class Measure:
         print('succes db modify'+str(korrection))
         #db_session.add(gl)
         db_session.commit()
-        gl = Globals.query.get(1)
+        gl = Global.query.get(1)
         seged=str(gl.k_factor)
         print('ez a db-be elmentett'+seged)
         db_session.close()
@@ -242,6 +357,7 @@ class Measure:
         self.set_working(True)
         # print("do meas inside ppost")
         self.run()
+
         self.export()
         self.measure = None
         self.set_working(False)
@@ -253,6 +369,7 @@ class Measure:
             print("now in export base.py")
         if self.config['auto_export']:
 
+            print('available export')
             export = BaseMeasurementExport(self.measure_run)
             export.export_in_thread(None,to_zip)
 
