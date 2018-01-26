@@ -13,10 +13,10 @@ def _compile_drop_table(element, compiler, **kwargs):
 
 class DbSeeder(Kernel):
     print("dbseeder class")
-    def run(self, environment, workstation):
+    def run(self, environment, workstation, visa_backend=None):
         print("dbseeder running")
         self.kernel_registry.set_current_kernel(self)
-        super().run(environment)
+        super().run(environment, visa_backend)
         self.seed()
 
     def seed(self):
