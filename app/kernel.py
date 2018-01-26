@@ -39,13 +39,18 @@ class Kernel(Command):
         from app.models import Workstation
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
 
-    def run(self, environment="production"):
+    def run(self, environment="production", visa_backend=None):
         self.environment = environment
         if environment not in ["development", "production"]:
-            message = "{} kÃ¶rnyezet nem lÃ©tezik.".format(environment)
+            message = "{} környezet nem létezik.".format(environment)
             logging.getLogger('app').error(message)
             raise ValueError(message)
         self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
+        
+        if visa_backend is not None:
+            self.app.config.VISA_BACKEND = visa_backend
+            self.app.logger.warning('Change VISA backend to %s' % self.app.config.VISA_BACKEND)
+        
         db = SQLAlchemy(self.app)
         self.register_service('db', db)
 
@@ -118,11 +123,9 @@ class Server(Kernel, Command):
         self.kernel_registry.set_current_kernel(self)
 
 
-        if visa_backend is not None:
-            self.app.config.VISA_BACKEND = visa_backend
-            self.app.logger.warning('Change VISA backend to %s' % self.app.config.VISA_BACKEND)
+        
 
-        super().run(environment)
+        super().run(environment, visa_backend)
 
         self.init_workstation(workstation)
 
