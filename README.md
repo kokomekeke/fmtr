@@ -3,10 +3,10 @@
 2. python 3.5
 3. pip - python csomagkezelő
 4. virtualenv - python virtuális környezet, hogy a csomagokat lokálisan lehessen telepíteni a project könyvtárába. A virtualenv telepítésekor figyelni kell rá, hogy a python 3.5-ös verziójához tartozó pip-el telepítsük.
-5. node és npm - Node Package Manager. Az alkalmazás frontendjének beüzemeléséhez van szükség rá. A legújabb verzió hazsnálata ajánlott!
+5. node és npm - Node Package Manager. Az alkalmazás frontendjének beüzemeléséhez van szükség rá. A legújabb verzió használata ajánlott!
 6. postgre sql - az adatok tárolására szolgáló adatbázis
 7. pyvisa - a műszerekkel való kommunikációt végzi
-8. Windows rendszeren érdemes a git-tel együtt a git bash-t is feltelepíteni. Git bash értelmezni tudja a linux-os parancsokat is. A git bash-t célszerű Rendszergazdaként futtatni, hogy minden jogosultsághoz kötött parancsot el leheseen érni, és le lehessen futtatni.
+8. Windows rendszeren érdemes a git-tel együtt a git bash-t is feltelepíteni. Git bash értelmezni tudja a linux-os parancsokat is. A git bash-t célszerű Rendszergazdaként futtatni, hogy minden jogosultsághoz kötött parancsot el lehessen érni, és le lehessen futtatni.
 9. Amennyiben a forráskódot módosítani kell, szükség lesz egy python programozására alkalmas IDE-re. (pl: pycharm)
 
 # Telepítés
@@ -31,10 +31,8 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 10. `pip -V` - kiírja a pip verzióját, illetve hogy melyik pythonnal fut. Minimum 3.5-nek kell lennie a python verziónak.
 11. `pip install -r requirements.txt` - python packagek telepítése
 12. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
-13. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokáslis webservert a `http://127.0.0.1:5000/` címen. Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
-13. /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
-14. /b ha a szimulacios back-endet hasznaljuk a default.yaml t ide kell masolni: lib -> pythonx.x -> site_packages -> pyvisa-sim (nalam: C:\Program Files\Anaconda3\Lib\site-packages\pyvisa-sim\default.yaml)
-
+13. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
+   /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
 
 #PostgreSQL
 
@@ -48,7 +46,8 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
     * `ALTER USER fmeter WITH PASSWORD 'qwe123';`
     * `\q`
 5. `createdb fmeter --owner=fmeter`
-6. `exit`
+6. `createdb fmeter.dev --owner=fmeter`
+7. `exit`
 
 ## Adatbázis törlése
 Az alábbi parancsok törlik az adatbázist az összes mentett adattal együtt!
@@ -57,9 +56,9 @@ Az alábbi parancsok törlik az adatbázist az összes mentett adattal együtt!
 2. `dropdb fmeter`
 
 ## Adatbázis migrációja
-Az első indítás előtt mindneképpen szükséges lefuttatni.
+Az első indítás előtt mindenképpen szükséges lefuttatni.
 
-Futtatása a következő parancssal történik: 
+Futtatása a következő paranccsal történik:
 `python manage.py dbseed --env=[environment]`
 
 A futás közben az `app/dbseeder.py`-ban található rekordok insertálásra kerülnek, így az adatbázis tartalmazni fog egy minimális rekord szettet amivel már el tud indulni. 
@@ -87,7 +86,7 @@ A program futtatásakor több kapcsolót is meg lehet adni az alábbiak szerint:
 
 Az előző pontban kifejtett `environment` kapcsolónak megfelelően többféle konfiguráció is megadható. A konfigurációk a `config.py`-ban találhatók. 
 
-Ez a file tartalmazza az adabázis kapcsolódásához szükséges beállításokat.
+Ez a file tartalmazza az adatbázis kapcsolódásához szükséges beállításokat.
 
 -------
 

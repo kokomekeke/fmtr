@@ -111,7 +111,7 @@ class BaseMeasurementExport:
             }
             static_data = {
                 'Date': (self.measure_run.start_at.strftime("%Y-%m-%d")),
-                'LevelUnits': "dbuV/m",
+                'LevelUnits': "dBuV/m",
             }
             '''
             sweep_time=OccupancyHPForm.sweep_time

@@ -104,6 +104,62 @@ const esmb_initiable = {
     }
 };
 
+
+const gps_initiable = {
+    initChart(){
+        let ctx = this.getCanvasContext(this.element);
+
+        this.chart = this.createChart(ctx, {
+            type: 'line',
+            data: {
+                datasets: [{
+                    label: this.dataset_label,
+                    fill: false,
+                    lineTension: 0,
+                    pointRadius: 0,
+                    pointBorderWidth: 0,
+                    borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'transparent',
+                    borderColor: 'rgba(123, 100, 153, 0.9)',
+                    data: [70, 80],
+                }]
+            },
+            options: {
+                tooltips: {
+                    intersect: false,
+                    enabled: true,
+                    mode: 'nearest',
+                    callbacks: {
+                        label: function(tooltipItem, data) {
+                            return tooltipItem.yLabel + ' dBuV/m';
+                        }
+                    }
+                },
+                animation: {
+                    duration: 0
+                },
+                scales: {
+                    yAxes: [{
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'dBuV/m'
+                        },
+                    }],
+                    xAxes: [{
+                        type: 'time',
+                        ticks: {
+                            autoSkip: true,
+                            maxTicksLimit: 20
+                        }
+                    }]
+                }
+            }
+        });
+    }
+};
+
+
 const esmb_fft_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
