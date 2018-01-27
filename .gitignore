@@ -1,5 +1,7 @@
-.idea
-venv
+.idea/
+venv/
+exports/
+msgpack-c/
 
 *.py[cod]
 .*.swp
