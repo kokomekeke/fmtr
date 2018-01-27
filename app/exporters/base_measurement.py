@@ -71,7 +71,7 @@ class BaseMeasurementExport:
         print("sterted Thread")
 
     def alter_meta(self, meta):
-        # TODO: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
+        # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
         meas = db_session.query(Measure).get(self.measure_run.measure_id)
         if meas.equipment.slug == 'narda' or meas.equipment.slug == "occupancy_hp":
             map = LabelMap.get_label_value_map('narda_export',
@@ -206,15 +206,19 @@ class BaseMeasurementExport:
 
             return meta
         else:
-            map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug,
-                                               jsonpickle.decode(self.measure_run.measure.config))
+            # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
+            meas = db_session.query(Measure).get(self.measure_run.measure_id)
+            map = LabelMap.get_label_value_map(meas.equipment.slug,
+                                               jsonpickle.decode(meas.config))
             print("altering metadata")
 
             return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
 
     def get_results(self, ids_to_include):
         results = []
-        measure_config = jsonpickle.decode(self.measure_run.measure.config)
+        # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
+        meas = db_session.query(Measure).get(self.measure_run.measure_id)
+        measure_config = jsonpickle.decode(meas.config)
         if self.from_time and self.to_time:
             measure_run_results = self.measure_run.results.filter(
                 MeasureResult.created_at > self.from_time,
@@ -310,7 +314,7 @@ class BaseMeasurementExport:
         return coordinates
 
     def _get_meta(self):
-        # TODO: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
+        # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
         meas = db_session.query(Measure).get(self.measure_run.measure_id)
         print('meta sum get')
         print('act exp slug'+str(meas.equipment.slug))
