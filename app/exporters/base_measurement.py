@@ -71,7 +71,9 @@ class BaseMeasurementExport:
         print("sterted Thread")
 
     def alter_meta(self, meta):
-        if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
+        # TODO: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
+        meas = db_session.query(Measure).get(self.measure_run.measure_id)
+        if meas.equipment.slug == 'narda' or meas.equipment.slug == "occupancy_hp":
             map = LabelMap.get_label_value_map('narda_export',
                                                jsonpickle.decode(self.measure_run.measure.config))
             actual_id=(((self.measure_run.id)))
@@ -308,9 +310,11 @@ class BaseMeasurementExport:
         return coordinates
 
     def _get_meta(self):
+        # TODO: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
+        meas = db_session.query(Measure).get(self.measure_run.measure_id)
         print('meta sum get')
-        print('act exp slug'+str(self.measure_run.measure.equipment.slug))
-        if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
+        print('act exp slug'+str(meas.equipment.slug))
+        if meas.equipment.slug == 'narda' or meas.equipment.slug == "occupancy_hp":
             print('get meta nra and hp')
             meta = [
                 ('Filetype', 'BANDSCAN'),
