@@ -2,6 +2,7 @@
 venv/
 exports/
 msgpack-c/
+app/static/node_modules/
 
 *.py[cod]
 .*.swp
