@@ -1,6 +1,7 @@
 const general_chartable = {
     default_options: {
         type: 'line',
+
         data: {
             datasets: [{
                 label: 'dBuV/m',
@@ -106,56 +107,58 @@ const esmb_initiable = {
 
 
 const gps_initiable = {
-    initChart(){
+    initChart() {
         let ctx = this.getCanvasContext(this.element);
+        this.default_options.data.datasets[0].type = 'line';
+        /*
+        this.default_options.options: {
+        scales: {
+                yAxes: [{
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'dBuV/m'
+                    },
+                }],
+                };
+        */
 
-        this.chart = this.createChart(ctx, {
-            type: 'line',
-            data: {
-                datasets: [{
-                    label: this.dataset_label,
+        this.default_options.data.datasets =
+            this.default_options.data.datasets.concat(
+                [{
+                    axisX:{
+                        valueFormatString: "hh:mm:ss" ,
+                        labelAngle: -50
+                    },
+                    type: 'line',
+                    label: 'width',
                     fill: false,
                     lineTension: 0,
-                    pointRadius: 0,
+                    pointRadius: 5,
                     pointBorderWidth: 0,
+                    pointHoverRadius: 5,
                     borderWidth: 1,
                     pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'transparent',
-                    borderColor: 'rgba(123, 100, 153, 0.9)',
-                    data: [70, 80],
-                }]
-            },
-            options: {
-                tooltips: {
-                    intersect: false,
-                    enabled: true,
-                    mode: 'nearest',
-                    callbacks: {
-                        label: function(tooltipItem, data) {
-                            return tooltipItem.yLabel + ' dBuV/m';
-                        }
-                    }
-                },
-                animation: {
-                    duration: 0
-                },
-                scales: {
-                    yAxes: [{
-                        scaleLabel: {
-                            display: true,
-                            labelString: 'dBuV/m'
-                        },
-                    }],
-                    xAxes: [{
-                        type: 'time',
-                        ticks: {
-                            autoSkip: true,
-                            maxTicksLimit: 20
-                        }
-                    }]
-                }
-            }
-        });
+                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    data: [],
+                    xValueType: "dateTime"
+                }, {
+                    type: 'line',
+                    label: 'height',
+                    fill: false,
+                    lineTension: 0,
+                    pointRadius: 5,
+                    pointBorderWidth: 0,
+                    pointHoverRadius: 5,
+                    borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'rgba(22, 50, 30, 0.9)',
+                    backgroundColor: 'rgba(20, 50, 30, 0.9)',
+                    data: [],
+                    xValueType: "dateTime"
+                }]);
+        delete this.default_options.options.type;
+        this.chart = this.createChart(ctx, this.default_options);
     }
 };
 

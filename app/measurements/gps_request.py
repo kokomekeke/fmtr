@@ -5,6 +5,7 @@ import datetime
 from statistics import median
 from equipments.equipment_base import Equipment
 from app import render_without_request
+import jsonpickle
 
 
 @kernel.service_decorator('gps_request')
@@ -80,8 +81,14 @@ class MeasureGPSRequest(Measure):
         try:
             for row in equipment.measure(self.equipment_params):
                 self.measure_results.append(self.optimize_data_for_chart(row))
+                print('gps res'+str(self.measure_results))
                 chart_data = dict(
                     data=self.measure_results,
+                    coor_e=row['result_e'],
+                    coor_n=row['result_n'],
+                    labels=self.measure_results,
+                    max=self.measure_results,
+                    min=self.measure_results,
 
                 )
                 self.save_result(row, chart_data)
@@ -89,4 +96,5 @@ class MeasureGPSRequest(Measure):
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+        socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
