@@ -177,12 +177,6 @@ table tr td:last-child.text-right{
   background: rgba(255, 0, 0, 0.3);
 }
 
-.toolbar-right-control {
-    text-align: right;
-    font-size: 14px;
-}
-
-#stationControllerStateInidicator.status-running,
 .queue-widget .status-running {
   display: inline-block;
   width: 10px;
@@ -192,7 +186,6 @@ table tr td:last-child.text-right{
   border: 1px #4cae4c solid;
 }
 
-#stationControllerStateInidicator.status-pending,
 .queue-widget .status-pending {
   display: inline-block;
   width: 10px;
@@ -201,14 +194,52 @@ table tr td:last-child.text-right{
   background: #337ab7;
   border: 1px #2e6da4 solid;
 }
-#stationControllerStateInidicator.status-error {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background-color: red;
-  border: 1px #2e6da4 solid;
+
+.toolbar-right-control {
+    text-align: right;
+    font-size:10px;
 }
+
+.horizontal-list {
+    float:right;
+    font-size:10px;
+}
+.horizontal-item {
+    float:right;
+    margin-left: 4px;
+    list-style: none;
+}
+
+#stationControllerStateInidicator {
+  display: inline-block;
+}
+#stationControllerStateInidicator.status-running {
+  color: green;
+  display: inline-block;
+}
+
+#stationControllerStateInidicator.status-pending {
+    display: none;
+}
+
+#stationControllerStateInidicator.status-error {
+  color: red;
+  display: inline-block;
+}
+
+#stationControllerStateInidicatorLabel.status-running {
+  padding: 2px;
+  background-color: lightgreen;
+}
+#stationControllerStateInidicatorLabel.status-pending {
+  padding: 2px;
+  background-color: yellow;
+}
+#stationControllerStateInidicatorLabel.status-error {
+  padding: 2px;
+  background-color: red;
+}
+
 .index-table {
 
 

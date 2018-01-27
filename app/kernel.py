@@ -37,6 +37,10 @@ class Kernel(Command):
         from app.models import Workstation
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
 
+    @property
+    def state(self):
+        return 'running'
+
     def run(self, environment="production"):
         self.environment = environment
         if environment not in ["development", "production"]:

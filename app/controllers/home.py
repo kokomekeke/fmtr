@@ -29,12 +29,13 @@ STATION_CONTROLLER_STATES = {
     'pending': 'Initicializálás'
 }
 
-@blueprint.route("/is_running")
-def is_running():
-    station_controller_state = 'running'
-    # station_controller_state = 'error'
-    # station_controller_state = 'pending'
-
+@blueprint.route("/station_controller_state")
+def station_controller_state():
+    """
+    Current state of the station contoller
+    :return:
+    """
+    station_controller_state = app.kernel().state
     return jsonify({
         'state': station_controller_state,
         'message': STATION_CONTROLLER_STATES[station_controller_state]
