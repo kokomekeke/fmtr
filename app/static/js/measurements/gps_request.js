@@ -46,7 +46,7 @@ class GPSRequestMeasureHandler extends MeasureHandler {
                     },
                     */
                     {
-                        x: 50,
+                        x: '2018-01-28 20:49:34',
                         y: parseFloat(d.coor_n)
                     }
                     /*
@@ -64,7 +64,7 @@ class GPSRequestMeasureHandler extends MeasureHandler {
                     },
                     */
                     {
-                        x: 50,
+                        x: '2018-01-28 20:49:34',
                         y: parseFloat(d.coor_e)
                     }
                     /*

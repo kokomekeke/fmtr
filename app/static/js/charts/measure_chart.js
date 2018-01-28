@@ -117,7 +117,6 @@ const gps_initiable = {
                 labelString: 'Coordinates'
             }
         }];
-        /*
         this.default_options.options.scales.xAxes = [{
 
             scaleLabel: {
@@ -125,16 +124,20 @@ const gps_initiable = {
                 labelString: 'Time'
             }
         }];
-        */
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+
 
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
-                    axisX:{
-                        valueFormatString: "hh:mm:ss" ,
-                        labelAngle: -50
-                    },
-                    type: 'line',
+
+                    //type: 'line',
                     label: 'width',
                     fill: false,
                     lineTension: 0,
@@ -148,7 +151,7 @@ const gps_initiable = {
                     data: [],
                     xValueType: "dateTime"
                 }, {
-                    type: 'line',
+                    //type: 'line',
                     label: 'height',
                     fill: false,
                     lineTension: 0,

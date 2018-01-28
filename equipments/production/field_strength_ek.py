@@ -16,7 +16,7 @@ class EquipmentFieldStrengthEK(Equipment):
         dem = str(parameters['dem_f'])
 
         # communication config
-        port='ASRL/dev/ttyS2::INSTR'
+
         baud_rate = 9600
         parity_value = 'odd'
         data_bits = 7
