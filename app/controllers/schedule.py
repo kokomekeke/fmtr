@@ -18,11 +18,8 @@ PER_PAGE = 20
 blueprint = Blueprint(
     'schedule',
     __name__,
-<<<<<<< HEAD:app/controllers/schedule.py
-    template_folder='../templates'
-=======
     template_folder='../templates',
->>>>>>> f88a98c... #257: Standard logging:fmeter/app/controllers/schedule.py
+
 )
 
 @event.listens_for(Schedule,'after_update')
@@ -32,7 +29,6 @@ def receive_(mapper,connection,target):
 @blueprint.route('/schedules/', defaults={'page': 1})
 @blueprint.route("/schedule/page/<int:page>", methods=['GET'])
 def index(page):
-    print("schedules index rendering")
     schedules = Schedule.query.outerjoin(Schedule.job) \
         .outerjoin(Schedule.measure) \
         .order_by(ScheduledJob.next_run_time.desc()).all()

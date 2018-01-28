@@ -128,7 +128,7 @@ class Server(Kernel, Command):
         # print("got this far")
         # TODO: Ez miért van itt? Nem használjuk és nem látható
         werkzeug_logger = logging.getLogger('werkzeug')
-        werkzeug_logger.setLevel(logging.INFO)
+        werkzeug_logger.setLevel(logging.ERROR)
         self.init_queues()
         self.socketio.run(self.app,host='0.0.0.0')
 

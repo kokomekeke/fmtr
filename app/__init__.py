@@ -19,7 +19,7 @@ class KernelRegistry:
     current_kernel = None
 
     def set_current_kernel(self, _kernel):
-        print("setting curent kernel", _kernel)
+
         self.current_kernel = _kernel
 
     def get_current_kernel(self):
@@ -28,7 +28,6 @@ class KernelRegistry:
 
         # TODO: csak szemeteli a logot, maximum külön file-ba, a debug log csatorna is használható.
 
-        flask_app.logger.debug("getting current kernel")
 
         return self.current_kernel
 
@@ -37,7 +36,6 @@ kernel_registry = KernelRegistry()
 
 
 def kernel():
-    flask_app.logger.debug("kernel method")
     global kernel_registry
     return kernel_registry.get_current_kernel()
 
@@ -45,7 +43,7 @@ def kernel():
 # Add main logger file, from debug log.
 flask_app = Flask(__name__)
 from logging.handlers import RotatingFileHandler
-file_handler = RotatingFileHandler('python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
+file_handler = RotatingFileHandler('logs/python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
 file_handler.setLevel(logging.DEBUG)
 flask_app.logger.setLevel(logging.DEBUG)
 flask_app.logger.addHandler(file_handler)
@@ -69,7 +67,6 @@ method and uses it to encode the object if found.
 
 
 def _default(self, obj):
-    print("in default func for init")
     if isinstance(obj, datetime):
         return obj.isoformat()
     if isinstance(obj, Decimal):
@@ -87,6 +84,5 @@ JSONEncoder2.default = _default  # replacement
 
 
 def render_without_request(template_name, **template_vars):
-    print("render witout  reques override in init")
     template = flask_app.jinja_env.get_template(template_name)
     return template.render(**template_vars)
