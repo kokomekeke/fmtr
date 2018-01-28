@@ -110,16 +110,21 @@ const gps_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
         this.default_options.data.datasets[0].type = 'line';
+        this.default_options.options.scales.yAxes = [{
+
+            scaleLabel: {
+                display: true,
+                labelString: 'Coordinates'
+            }
+        }];
         /*
-        this.default_options.options: {
-        scales: {
-                yAxes: [{
-                    scaleLabel: {
-                        display: true,
-                        labelString: 'dBuV/m'
-                    },
-                }],
-                };
+        this.default_options.options.scales.xAxes = [{
+
+            scaleLabel: {
+                display: true,
+                labelString: 'Time'
+            }
+        }];
         */
 
         this.default_options.data.datasets =
