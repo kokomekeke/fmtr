@@ -11,6 +11,7 @@ from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.utils import _datetime
 import zipfile
+from app.exceptions import MeasureException
 PER_PAGE = 10
 
 blueprint = Blueprint(
@@ -190,7 +191,7 @@ def schedule_measurement(measurement_id):
 
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
 
-
+#TODO: ezt a részt újraírni+ kideírteni hogy a kliens oldalon hogyan fut le az egész,megkeresni a pontos kódot,bemásolni/post request írása kliens oldalon
 @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
 def schedule_measurement_now(measurement_id):
     print("scheduling now",measurement_id)
@@ -200,14 +201,17 @@ def schedule_measurement_now(measurement_id):
     scheduler = Scheduler()
     scheduler.set_measure(measure)
     scheduler.set_measure_time(measure.run_time)
-    data = {'type': 'date', 'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'start_date': None, 'end_date': None, 'period_value': 1, 'period_unit': 'days'}
-    scheduler.set_schedule_data(data)
+    scheduler.set_immediate_run_type()
+    scheduler.set_schedule_data(
+        {'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S'),
+         'type': 'date'})
 
+    try:
+        scheduler.schedule()
+    except MeasureException as e:
+        return jsonify({"errors": {'global': e.args[0]}})
 
-    scheduler.schedule()
-
-    return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
-
+    return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 @blueprint.route("/measurements/<measurement_id>/schedule", methods=['GET'])
 def measurement_schedules(measurement_id):

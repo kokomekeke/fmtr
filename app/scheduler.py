@@ -70,6 +70,7 @@ class Scheduler:
 
         db_session.add(schedule_db)
         db_session.commit()
+        # TODO: IDE KELL RAKNI AZ EMIT FUNCTIONT A COMMIT UTÁN(ha megvan acommit,akkor emittálj,egy kérést a frissítésre->kliens oldal frissíts)
         # db_session.flush()
         # db_session.refresh(schedule_db)
 

@@ -10,7 +10,9 @@ import app
 from app.pagination import Pagination
 from app.forms.scheduler_form import SchedulerForm
 from app.exporters.base_measurement import BaseMeasurementExport
-
+from flask_sqlalchemy import event
+from flask_sqlalchemy import SQLAlchemy
+from app.models import Schedule
 PER_PAGE = 20
 
 blueprint = Blueprint(
@@ -18,6 +20,10 @@ blueprint = Blueprint(
     __name__,
     template_folder='../templates'
 )
+
+@event.listens_for(Schedule,'after_update')
+def receive_(mapper,connection,target):
+    print("listens for after update")
 
 @blueprint.route('/schedules/', defaults={'page': 1})
 @blueprint.route("/schedule/page/<int:page>", methods=['GET'])

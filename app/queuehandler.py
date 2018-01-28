@@ -5,8 +5,7 @@ import app
 from app.models import db_session, Schedule
 from app.exceptions import MeasureException
 import logging
-logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
-logging.basicConfig(filename='qeueu.log', level=logging.DEBUG)
+
 class QueueHandler:
     print("quehandler class")
     queue = None
