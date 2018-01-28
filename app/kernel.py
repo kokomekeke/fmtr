@@ -4,6 +4,7 @@ import eventlet
 from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.background import BackgroundScheduler
+from flask import current_app
 from flask_script import Command, Shell as FlaskShell, Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
@@ -12,7 +13,8 @@ from app.middlewares import MethodMiddleware
 
 
 class Kernel(Command):
-    print("kernel class derived from the command class")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("kernel class derived from the command class")
     app = None
     kernel_registry = None
     services = {}
@@ -36,19 +38,18 @@ class Kernel(Command):
 
         from app.models import Workstation
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
+        self.app.logger.info('Initialize workstation: %s' % workstation)
 
     def run(self, environment="production"):
         self.environment = environment
-        if environment not in ["development", "production"]:
-            message = "{} környezet nem létezik.".format(environment)
-            logging.getLogger('app').error(message)
-            raise ValueError(message)
+        self.visa = 'default.yaml@sim'
+        self.app.logger.info('Using VISA backend: %s' % self.visa)
         self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
         db = SQLAlchemy(self.app)
         self.register_service('db', db)
 
     def register_service(self, name, service):
-
+        self.app.logger.info("registering service with name: %s" % name)
         if isinstance(service, object):
             self.service_instances[name] = service
             self.services[name] = service.__class__
@@ -70,7 +71,8 @@ class Kernel(Command):
 
 
 class Server(Kernel, Command):
-    print("server class derived from kernel and command classes")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("server class derived from kernel and command classes")
     socketio = None
 
 
@@ -122,12 +124,12 @@ class Server(Kernel, Command):
         self.register_blueprints()
         self.register_middlewares()
         self.run_scheduler()
-        print("got this far")
+        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+        # print("got this far")
+        # TODO: Ez miért van itt? Nem használjuk és nem látható
         werkzeug_logger = logging.getLogger('werkzeug')
-        werkzeug_logger.setLevel(logging.INFO)
+        werkzeug_logger.setLevel(logging.ERROR)
         self.init_queues()
-        print("got this far so good")
-        logging.getLogger('app').debug("starting app")
         self.socketio.run(self.app,host='0.0.0.0')
 
         from app.extensions import login_manager
@@ -136,7 +138,7 @@ class Server(Kernel, Command):
 
 
     def register_blueprints(self):
-        print("registreing all the blueprints")
+        current_app.logger.info("Registering blueprints ...")
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.measurements.narda import blueprint as narda_blueprint
         from app.controllers.measurements.occupancy_hp import blueprint as occupancy_hp_blueprint
@@ -153,6 +155,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.measurements import blueprint as measurements_blueprint
 
         self.app.register_blueprint(home_blueprint)
+        current_app.logger.info("- %s" % home_blueprint)
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
@@ -168,14 +171,15 @@ class Server(Kernel, Command):
         self.app.register_blueprint(schedule_blueprint)
 
     def register_middlewares(self):
-        print("registering the middlewares")
+        self.app.logger.info("registering the middlewares")
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
 
 class Shell(FlaskShell, Kernel):
 
-    def __init__(self, app,kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
-        print("initing the flask shell")
+    def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
+        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+        # print("initing the flask shell")
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 

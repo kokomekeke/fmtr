@@ -180,12 +180,14 @@ labels = {
 class LabelMap:
     @staticmethod
     def get_labels(type):
-        print("getting labels")
+        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+        # print("getting labels")
         return labels[type] if type in labels else []
 
     @staticmethod
     def get_label(type, key, default=None):
-        print("getting a singla label for type: ",type)
+        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+        # print("getting a singla label for type: ",type)
         labels = LabelMap.get_labels(type)
         if key in labels:
             return labels[key]
@@ -196,7 +198,8 @@ class LabelMap:
 
     @staticmethod
     def get_label_value_map(type, key_values):
-        print("getting label value maps")
+        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+        # print("getting label value maps")
         label_value_map = {}
 
         for key, value in key_values.items():

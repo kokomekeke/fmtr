@@ -100,7 +100,9 @@ $(document).ready(function() {
         }
     } );
 } );
-
+socket.on("message",function () {
+    location.reload();
+})
 
 
 
