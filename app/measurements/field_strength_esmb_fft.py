@@ -23,15 +23,16 @@ class MeasureFieldStrengthESMBFFT(Measure):
     equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
     def config_equipment(self, config):
-        print("configin eq in esmb_fft")
+        print("configin eq in esmb_fft" + str(config))
         self.config = config
+        print("configin eq in esmb_fft" + str(self.config))
         self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
-        print('ffts antenna:'+str(config['antenna']))
+
 
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         #self.equipment_params['k_factor'] = 20.9

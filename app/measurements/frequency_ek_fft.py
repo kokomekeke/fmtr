@@ -19,8 +19,9 @@ class MeasureFrequencyEKFFT(Measure):
     equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
     def config_equipment(self, config):
-        print("configing eq in ek fft:"+str(config))
+
         self.config = config
+        print("configing eq in ek fft:" + str(self.config))
         self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
