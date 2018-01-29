@@ -8,7 +8,8 @@ labels = TypeLabelMap('base_measure')
 
 
 class BaseMeasureForm(FlaskForm):
-    print("base measure form")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("base measure form")
 
 
     auto_export = BooleanField(labels.get_label('auto_export'), default=True)

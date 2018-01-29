@@ -1,3 +1,5 @@
+from flask import current_app
+
 from app.kernel import Kernel
 from flask_sqlalchemy import SQLAlchemy
 import logging
@@ -12,9 +14,10 @@ def _compile_drop_table(element, compiler, **kwargs):
     return compiler.visit_drop_table(element) + " CASCADE"
 
 class DbSeeder(Kernel):
-    print("dbseeder class")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("dbseeder class")
     def run(self, environment, workstation):
-        print("dbseeder running")
+        current_app.logger.info("dbseeder running")
         self.kernel_registry.set_current_kernel(self)
         super().run(environment)
         self.seed()
