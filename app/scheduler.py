@@ -79,9 +79,9 @@ class Scheduler:
 
         It modifies only the job's trigger and the Schedule model.
         """
+        schedule = Schedule.query.get(int(schedule_id))
         trigger = self.get_trigger(schedule.start_date, schedule.end_date)
         self.bg_scheduler.reschedule_job(schedule.job_id, trigger)
-        schedule = Schedule.query.get(int(schedule_id))
         self.__configure_sched_model_common(schedule)
         db_session.commit()
 
