@@ -22,7 +22,8 @@ kernel = app.kernel()
 
 
 class Measure:
-    print("measure class")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("measure class")
     labels_for_chart = None
     equipment = None
     equipment_db = None

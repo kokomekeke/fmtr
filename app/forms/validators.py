@@ -1,8 +1,10 @@
+from flask import current_app
 from wtforms.validators import ValidationError
 
 
 class GreaterThan(object):
-    print("greater than validator")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("greater than validator")
     """
     Compares the values of two fields.
 
@@ -14,7 +16,7 @@ class GreaterThan(object):
         more helpful error.
     """
     def __init__(self, fieldname, allow_equal=False, message=None):
-        print("initing greater than validator")
+        current_app.logger.info("initing greater than validator")
         self.fieldname = fieldname
         self.message = message
         self.allow_equal = allow_equal

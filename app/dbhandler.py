@@ -1,4 +1,6 @@
 import threading
+
+from flask import current_app
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import scoped_session
 from sqlalchemy.orm import sessionmaker
@@ -6,14 +8,15 @@ import logging
 logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
 
 class DbHandler:
-    print("dbhandler class")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("dbhandler class")
     sessions = {}
     dbs = {}
     app = None
 
     def __init__(self, app):
-        print("initing dbhandler")
         self.app = app
+        self.app.logger.info("initing dbhandler")
 
     def __getattr__(self, item):
         print("getting attr in dbhandler")
@@ -34,8 +37,6 @@ class DbHandler:
             return getattr(self.sessions[thread_id], item)
 
     def make_new_session(self):
-        print("MAKING NEW SESSION")
-        logging.getLogger('app').debug("making new dbsession")
         thread_id = threading.get_ident()
         session_factory = sessionmaker(
             # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
@@ -43,27 +44,28 @@ class DbHandler:
             expire_on_commit=False,
             autocommit=False, autoflush=True)
         sess = scoped_session(session_factory)
-        print("RETURNING SESSION")
+        current_app.logger.info("Making new session %s" % sess)
         return sess
 
     def act_sess(self):
-        print("acting session in dbhandler")
         thread_id = threading.get_ident()
         if thread_id not in self.dbs:
             self.dbs[thread_id] = SQLAlchemy(self.app)
             self.sessions[thread_id] = self.make_new_session()
+            current_app.logger.info("Get acting session %s" % self.sessions[thread_id])
 
         return self.sessions[thread_id]
 
     def query_property(self):
-        print("quering property with the qeuery class")
+        current_app.logger.info("quering property with the qeuery class")
         return Query()
 
 
 class Query:
-    print("query class")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("query class")
     def __get__(self, instance, owner):
-        print("__get__ in query class")
+        current_app.logger.info("%s get query %s" % (owner, instance))
         from app.models import db_session
         query = db_session.act_sess().query_property()
         owner.query = query
