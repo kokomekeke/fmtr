@@ -52,6 +52,11 @@ class Scheduler:
         schedule_db.status = True
         db_session.add(schedule_db)
         db_session.commit()
+        app.kernel().socketio.send({'change':True})
+
+        # TODO: IDE KELL RAKNI AZ EMIT FUNCTIONT A COMMIT UTÁN(ha megvan acommit,akkor emittálj,egy kérést a frissítésre->kliens oldal frissíts)
+        # db_session.flush()
+        # db_session.refresh(schedule_db)
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(schedule_db.start_date,

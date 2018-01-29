@@ -1,4 +1,6 @@
 import datetime
+
+from flask import current_app
 from sqlalchemy.orm import relationship
 from sqlalchemy.orm import scoped_session
 from sqlalchemy.orm import sessionmaker
@@ -39,13 +41,15 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 
 
 class ModelJsonable():
-    print("modeljasonable")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("modeljasonable")
     def to_json(self):
-        print("modeljsonable in to_json")
+        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+        # print("modeljsonable in to_json")
         result = {}
         for key in self.__mapper__.c.keys():
             result[key] = getattr(self, key)
-
+        current_app.logger.debug('Convert %s to json: %s' % (self, result))
         return result
 
 
@@ -105,7 +109,8 @@ class Userek(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), unique=True)
     email = db.Column(db.String(120), unique=True)
-    print('mukodik a db keszites')
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print('mukodik a db keszites')
     def __init__(self, name=None, email=None):
         self.name = name
         self.email = email

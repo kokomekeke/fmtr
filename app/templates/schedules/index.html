@@ -13,7 +13,7 @@
     <thead>
         <tr>
             <th  style="cursor: pointer; width: 20%">Mérés neve</th>
-            <th  style="cursor: pointer; width: 10%">Mérés típus</th>
+            <th  style="cursor: pointer; width: 10%">Mérés típusa</th>
             <th  style="cursor: pointer; width: 10%">{{ sched_form.run_date.label }}</th>
             <th  style="cursor: pointer; width: 10%">{{ sched_form.end_date.label }}</th>
             <th  style="cursor: pointer; width: 10%">Következő futás</th>
@@ -100,7 +100,9 @@ $(document).ready(function() {
         }
     } );
 } );
-
+socket.on("message",function () {
+    location.reload();
+})
 
 
 
