@@ -7,7 +7,7 @@
     <h2 class="title" >{{ measure.equipment.name }}</h2>
 
     <div class="well well-sm text-right">
-        <a href="{{ url_for('schedule.index') }}" class="btn btn-default">Vissza</a>
+        <a href="{{ url_for('schedule.index') }}" class="btn btn-default btn-sm">Vissza</a>
         {% if schedule.job and schedule.job.next_run_time %}
         <form action="{{ url_for('schedule.status', id=schedule.id) }}" class="inline-form ajax-form" method="POST" onsubmit="return confirm('Are you sure?')">
             {% if schedule.status %}

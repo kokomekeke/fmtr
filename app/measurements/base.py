@@ -67,7 +67,6 @@ class Measure:
         return self.equipment
 
     def get_is_working(self):
-
         return self.is_working
 
     def set_working(self, status):

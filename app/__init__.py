@@ -18,7 +18,6 @@ class KernelRegistry:
         self.current_kernel = _kernel
 
     def get_current_kernel(self):
-        #logging.getLogger('app').info("getting current kernel")
         return self.current_kernel
 
 kernel_registry = KernelRegistry()
