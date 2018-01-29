@@ -7,24 +7,14 @@
     <h2 class="title" >{{ measure.equipment.name }}</h2>
 
     <div class="well well-sm text-right">
-        <a href="{{ url_for('schedule.index') }}" class="btn btn-default btn-sm">Vissza</a>
-        {% if schedule.job and schedule.job.next_run_time %}
-        <form action="{{ url_for('schedule.status', id=schedule.id) }}" class="inline-form ajax-form" method="POST" onsubmit="return confirm('Are you sure?')">
-            {% if schedule.status %}
-                <input type="hidden" name="status" value="0">
-                <button type="submit" class="btn btn-danger btn-sm">Tiltás</button>
-            {% else %}
-                <input type="hidden" name="status" value="1">
-                <button type="submit" class="btn btn-success btn-sm">Engedélyezés</button>
-            {% endif %}
-        </form>
-        {% endif %}
         {% if schedule.start_date.timestamp() > now.timestamp() %}
         <form action="{{ url_for('schedule.delete', id=schedule.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
             <input type="hidden" name="_method" value="DELETE" />
             <button type="submit" class="btn btn-danger btn-sm">Törlés</button>
         </form>
         {% endif %}
+        
+        <a href="{{ url_for('schedule.index') }}" class="btn btn-default btn-sm">Vissza</a>
     </div>
 
     <div id="alerts">

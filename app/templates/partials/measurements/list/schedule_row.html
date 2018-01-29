@@ -18,15 +18,6 @@
     <td>{{ values.run_type }}</td>
     <td>{{ values.status }}</td>
     <td class="text-right">
-        <form action="{{ url_for('schedule.status', id=values.id) }}" class="inline-form ajax-form status {{ '' if (schedule and schedule.job and schedule.job.next_run_time) else 'hidden' }}" method="POST" onsubmit="return confirm('Are you sure?')">
-            {% if schedule.status %}
-                <input type="hidden" name="status" value="0">
-                <button type="submit" class="btn btn-danger btn-sm">Disable</button>
-            {% else %}
-                <input type="hidden" name="status" value="1">
-                <button type="submit" class="btn btn-success btn-sm">Enable</button>
-            {% endif %}
-        </form>
         <form action="{{ url_for('schedule.delete', id=values.id) }}" class="inline-form delete {{ '' if (schedule and schedule.start_date.timestamp() > now().timestamp()) else 'hidden' }}" method="POST" onsubmit="return confirm('Are you sure?')">
             <input type="hidden" name="_method" value="DELETE" />
             <button type="submit" class="btn btn-danger btn-sm">Delete</button>
