@@ -637,6 +637,7 @@ resources:
   ASRLCOM1::INSTR:
     device: device 5
 
+
   TCPIP::10.0.1.4::1001::SOCKET:
     device: device 6
   TCPIP0::10.0.1.4::1001::SOCKET:

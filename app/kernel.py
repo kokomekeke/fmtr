@@ -141,6 +141,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.narda import blueprint as narda_blueprint
         from app.controllers.measurements.occupancy_hp import blueprint as occupancy_hp_blueprint
         from app.controllers.measurements.field_strength_hp import blueprint as field_strength_hp_blueprint
+        from app.controllers.measurements.field_strength_ek import blueprint as field_strength_ek_blueprint
         from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
@@ -157,6 +158,7 @@ class Server(Kernel, Command):
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
         self.app.register_blueprint(field_strength_hp_blueprint)
+        self.app.register_blueprint(field_strength_ek_blueprint)
         self.app.register_blueprint(field_strength_esmb_blueprint)
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
         self.app.register_blueprint(frequency_ek_fft_blueprint)
