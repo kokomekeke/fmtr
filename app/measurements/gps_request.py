@@ -28,10 +28,27 @@ class MeasureGPSRequest(Measure):
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, row):
+    def optimize_data_for_width_chart(self, row):
         print("optimizing data for chart in gps")
-        #data = row['result_n'].strip("\r\n\t")
-        data=row
+        data = row['result_n'].strip("\r\n\t")
+        #data=row
+
+        print('gps data'+str(data))
+
+        return dict(
+            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=data
+        )
+
+    def get_labels_for_chart(self):
+        print("getting labels for chart in gps")
+        # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
+        return []
+
+    def optimize_data_for_height_chart(self, row):
+        print("optimizing data for chart in gps")
+        data = row['result_e'].strip("\r\n\t")
+        #data=row
 
         print('gps data'+str(data))
 
@@ -74,23 +91,27 @@ class MeasureGPSRequest(Measure):
                                         measure_config=self.get_label_value_map())
         ))
 
-        self.measure_results = []
+        self.measure_results_width = []
+        self.measure_results_height = []
 
         equipment = self.get_equipment()  # type: Equipment
 
         try:
             for row in equipment.measure(self.equipment_params):
-                self.measure_results.append(self.optimize_data_for_chart(row))
-                print('gps res'+str(self.measure_results))
+                self.measure_results_width.append(self.optimize_data_for_width_chart(row))
+                self.measure_results_height.append(self.optimize_data_for_height_chart(row))
+                print('gps res h'+str(self.measure_results_height))
+                print('gps res w' + str(self.measure_results_width))
                 chart_data = dict(
-                    data=self.measure_results,
-                    coor_e=row['result_e'],
-                    coor_n=row['result_n'],
+                    data=self.measure_results_width,
+                    data_h=self.measure_results_height,
+                    time_point=row['time'],
                     labels=self.measure_results,
                     max=self.measure_results,
                     min=self.measure_results,
 
                 )
+                print('gps chart data'+str(chart_data))
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

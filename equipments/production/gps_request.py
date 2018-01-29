@@ -37,8 +37,8 @@ class EquipmentGPSRequest(Equipment):
         print('read from gps')
         ip_addr='10.0.1.4'
         port='1001'
-        interval=10
-        period=1
+        interval = int(parameters["interval"])
+        period = int(parameters["period"])
 
 
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
