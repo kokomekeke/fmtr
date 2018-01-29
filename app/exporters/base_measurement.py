@@ -223,20 +223,66 @@ class BaseMeasurementExport:
         for measure_result in measure_run_results:
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
+                print('results to zip gps results'+str(result))
 
-                if type(result['result']) is str:
+                if "gps_request" == self.measure_run.measure.equipment.slug:
+                    result['result_n'] = [result['result_n']]
+                    result['result_e'] = [result['result_e']]
+                elif type(result['result']) is str:
                     result['result'] = [result['result']]
 
-                raw_values = [
-                    str(self.calculate_result(raw_result,
-                                              measure_config['k_factor']))
-                    for raw_result in result['result']
-                ]
-                if "frequency_ek_fft" != self.measure_run.measure.equipment.slug:
+                if "gps_request" != self.measure_run.measure.equipment.slug:
+                    raw_values = [
+                        str(self.calculate_result(raw_result,
+                                                  measure_config['k_factor']))
+                        for raw_result in result['result']
+                    ]
+                else:
+                    raw_values = [
+                        str(raw_result)
+
+                        for raw_result in result['result_e']
+                    ]
+
+                    raw_values_2 = [
+                        str(raw_result_2)
+
+                        for raw_result_2 in result['result_n']
+                    ]
+                    print('gps save e'+str(raw_values))
+                    print('gps save n' + str(raw_values_2))
+
+
+
+                if "frequency_ek_fft" != self.measure_run.measure.equipment.slug and "gps_request" != self.measure_run.measure.equipment.slug:
                     results.append([
                         datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
                         ", ".join(raw_values)
                     ])
+                    print('do the general')
+                elif "gps_request" ==self.measure_run.measure.equipment.slug:
+
+
+                    #result_save=[datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'), raw_values]
+                    #results.append((result_save.join(",")))
+                    print('save vals'+str(dict(zip(raw_values, raw_values_2))))
+                    results.append([
+                        datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
+                        ",".join(raw_values)
+
+                    ]
+                    #join the other
+
+                    )
+
+                    results.append([
+                        datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
+                        ",".join(raw_values_2)
+                    ]
+                    )
+
+
+
                 else:
                     results.append(raw_values)
 

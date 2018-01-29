@@ -109,6 +109,7 @@ class MeasureGPSRequest(Measure):
                     labels=self.measure_results,
                     max=self.measure_results,
                     min=self.measure_results,
+                    results=row,
 
                 )
                 print('gps chart data'+str(chart_data))

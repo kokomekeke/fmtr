@@ -109,12 +109,36 @@ const esmb_initiable = {
 const gps_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
+
+
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' N koordináta';
+            }
+        };
+
+
+        /*
+        this.default_options.options.tooltips[0].callbacks={
+                    title: function (tooltipItems, data) {
+                        return formatHertz(tooltipItems[0].xLabel);
+                    },
+                    label: function (tooltipItem, data) {
+                        return tooltipItem.yLabel + ' dBuV/m';
+                    }
+
+        };
+        */
+
+
+
+
         this.default_options.data.datasets[0].type = 'line';
         this.default_options.options.scales.yAxes = [{
 
             scaleLabel: {
                 display: true,
-                labelString: 'Coordinates'
+                labelString: 'Fok'
             }
         }];
         this.default_options.options.scales.xAxes = [{

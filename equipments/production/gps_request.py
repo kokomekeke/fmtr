@@ -55,6 +55,7 @@ class EquipmentGPSRequest(Equipment):
             res_n=str((measure_result_n/100))
             res_e=str((measure_result_e/100))
 
+
             yield dict(time=start_time, result_n=res_n,  result_e=res_e )
 
 
