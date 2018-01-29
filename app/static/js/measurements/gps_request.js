@@ -26,11 +26,6 @@ class GPSRequestMeasureHandler extends MeasureHandler {
             //t.chart.data.datasets[0].data = d.data;
 
 
-            /*
-            t.chart.options.scales.xAxes.min = d.time_stamp;
-            t.chart.options.scales.xAxes.max = d.time_stamp;
-            */
-
 
             if (typeof d.data !== 'undefined') {
                 //let chart_min = t.chart.scales['y-axis-0'].min;

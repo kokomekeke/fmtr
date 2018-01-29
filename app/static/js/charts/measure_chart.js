@@ -110,25 +110,38 @@ const gps_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
 
-
+        /*
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' N koordináta';
             }
         };
-
-
+        */
         /*
-        this.default_options.options.tooltips[0].callbacks={
+        this.default_options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
-                        return formatHertz(tooltipItems[0].xLabel);
+                        return (tooltipItems[0].xLabel);
                     },
                     label: function (tooltipItem, data) {
-                        return tooltipItem.yLabel + ' dBuV/m';
+                        return tooltipItem.yLabel + ' '+data.datasets[2].label +  ' koordináta';
                     }
 
         };
         */
+
+
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    label : function(tooltipItem, data) {
+                    let label = data.datasets[tooltipItem.datasetIndex].label;
+                    //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
+                    return [label + ':' + tooltipItem.yLabel];
+                    }
+
+        };
+
 
 
 
