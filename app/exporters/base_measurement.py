@@ -19,7 +19,7 @@ workstation = kernel.workstation
 
 
 class BaseMeasurementExport:
-    EXPORT_FOLDER = 'exports'
+    EXPORT_FOLDER = 'exports.new'
 
     def __init__(self, measure_run, from_time=None, to_time=None):
         self.measure_run = measure_run
