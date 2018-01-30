@@ -287,7 +287,7 @@ devices:
 
         setter:
           q: "ST?"
-          r: "480"
+          r: "20"
 
 
 
