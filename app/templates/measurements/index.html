@@ -99,8 +99,9 @@
                                         </tbody>
                                     </table>
                                     <button type="button" class="btn btn-primary btn-xs pull-right" data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">Ütemezés hozzáadása</button>
-                                   <a href="{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}"> <button type="button" class="btn btn-primary btn-xs pull-right" >Indítás most</button></a>
-                                </div>
+                                    <form action="{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}" method="post" class="inline" id="now">
+                                    <button type="submit" class="btn btn-primary btn-xs pull-right">Indítás most</button>
+                               </form> </div>
 
                                 <div class="tab-pane results" id="results-{{ measure.id }}">
                                     <table class="table table-striped table-hover table-condensed table-bordered">
@@ -163,6 +164,7 @@
         {% endif %}
         chart.init();
 
+
     </script>
 {% endblock %}
 
@@ -177,6 +179,22 @@
     " %}
     {% with modal_scripts=modal_scripts %}
         {% include 'partials/schedule_modal.html' %}
-    {% endwith %}
+    {% endwith %}        let queue = new QueueWidget('{{ equipment.slug }}', '#live-queue', socket);
+        queue.init();
+
+        {% if equipment.slug == 'field_strength_hp' %}
+            let chart = new FieldStrengthHPMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% elif equipment.slug == 'field_strength_esmb' %}
+            let chart = new FieldStrengthESMBMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% elif equipment.slug == 'gps_request' %}
+            let chart = new GPSRequestMeasureHandlerMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% elif equipment.slug == 'field_strength_esmb_fft' or equipment.slug == 'frequency_ek_fft' %}
+            let chart = new FieldStrengthESMBFFTMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% else %}
+            let chart = new MeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+        {% endif %}
+        chart.init();
+
+
 
 {% endblock %}

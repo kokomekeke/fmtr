@@ -104,19 +104,6 @@ class Antenna(db.Model, ModelJsonable):
     def __str__(self):
         return str(self.name)
 
-class Userek(db.Model, ModelJsonable):
-    __tablename__ = 'userek'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(50), unique=True)
-    email = db.Column(db.String(120), unique=True)
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print('mukodik a db keszites')
-    def __init__(self, name=None, email=None):
-        self.name = name
-        self.email = email
-
-    def __repr__(self):
-        return '<User %r>' % (self.name)
 
 
 
@@ -138,6 +125,19 @@ class Global(db.Model, ModelJsonable):
         back_populates="globals")
 
     #workstation = relationship('Workstation')
+class Userek(db.Model, ModelJsonable):
+    __tablename__ = 'userek'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), unique=True)
+    email = db.Column(db.String(120), unique=True)
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print('mukodik a db keszites')
+    def __init__(self, name=None, email=None):
+        self.name = name
+        self.email = email
+
+    def __repr__(self):
+        return '<User %r>' % (self.name)
 
     def __str__(self):
         return str(self.name)
@@ -272,7 +272,6 @@ class User(db.Model, UserMixin, ModelJsonable):
     username = db.Column(db.String(255), unique=True)
     password = db.Column(db.String(255))
     active = db.Column(db.Boolean())
-
     def set_password(self, password):
         self.password = generate_password_hash(password)
 
@@ -284,6 +283,7 @@ class User(db.Model, UserMixin, ModelJsonable):
 
     def get_id(self):
         return self.id
+
 
     def __repr__(self):
         return '<User {}>'.format(self.username)
