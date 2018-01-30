@@ -8,7 +8,7 @@ from app.utils import hertz as format_hertz
 from app import render_without_request
 
 
-@kernel.service_decorator('fft_frequency_corr')
+@kernel.service_decorator('esmb_fft_frequency_corr')
 class MeasureESMBFFTfrequencycorrection(Measure):
     print("frequency corr measure")
     SHIFT_NUMBER = 120
@@ -88,7 +88,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
         edges = {'max': result_max, 'min': result_max - 170}
 
-        ek_measure = app.kernel().service('field_strength_ek')
+        esmb_measure = app.kernel().service('field_strength_esmb')
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
@@ -96,7 +96,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
             max=edges['max'],
             min=edges['min'],
             config=render_without_request('measurements/' + self.name + '/config_form_together.html',
-                                          fft_measure=self.measure, ek_measure=ek_measure.measure)
+                                          fft_measure=self.measure, esmb_measure=esmb_measure.measure)
         ))
 
         equipment = self.get_equipment()  # type: Equipment

@@ -63,7 +63,7 @@
                                 <div class="tab-pane active panel panel-default parameters" id="parameters-{{ measure.id }}">
                                     <table class="table table-striped">
                                     <tbody>
-                                        {% if equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure %}
+                                        {% if (equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure or equipment.slug == 'esmb_fft_frequency_corr' and measure.esmb_measure) %}
                                             {% with fft_measure=measure, esmb_measure=measure.esmb_measure %}
                                                 {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore missing %}
                                             {% endwith %}

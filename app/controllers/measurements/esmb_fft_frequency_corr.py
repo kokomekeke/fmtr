@@ -2,11 +2,11 @@ from datetime import datetime
 import time
 from copy import deepcopy
 from datetime import timedelta
-from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
 from flask import render_template, Blueprint, jsonify, request
 import app
 from app.exceptions import *
-from app.forms.measurements.field_strength_esmb_fft import FieldStrengthESMBFFTForm
+from app.forms.measurements.esmb_fft_frequency_corr import FieldStrengthESMBFFTForm
+from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
 from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB

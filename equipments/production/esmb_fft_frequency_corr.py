@@ -105,6 +105,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def measure(self, parameters, esmb_measure):
 
+        print('meas the esmb fft freq corr')
 
         self.esmb_measure = esmb_measure
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
