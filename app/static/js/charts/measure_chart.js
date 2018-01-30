@@ -109,15 +109,51 @@ const esmb_initiable = {
 const gps_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
+
+        /*
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' N koordináta';
+            }
+        };
+        */
+        /*
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    label: function (tooltipItem, data) {
+                        return tooltipItem.yLabel + ' '+data.datasets[2].label +  ' koordináta';
+                    }
+
+        };
+        */
+
+
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    label : function(tooltipItem, data) {
+                    let label = data.datasets[tooltipItem.datasetIndex].label;
+                    //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
+                    return [label + ':' + tooltipItem.yLabel];
+                    }
+
+        };
+
+
+
+
+
         this.default_options.data.datasets[0].type = 'line';
         this.default_options.options.scales.yAxes = [{
 
             scaleLabel: {
                 display: true,
-                labelString: 'Coordinates'
+                labelString: 'Fok'
             }
         }];
-        /*
         this.default_options.options.scales.xAxes = [{
 
             scaleLabel: {
@@ -125,16 +161,20 @@ const gps_initiable = {
                 labelString: 'Time'
             }
         }];
-        */
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+
 
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
-                    axisX:{
-                        valueFormatString: "hh:mm:ss" ,
-                        labelAngle: -50
-                    },
-                    type: 'line',
+
+                    //type: 'line',
                     label: 'width',
                     fill: false,
                     lineTension: 0,
@@ -148,7 +188,7 @@ const gps_initiable = {
                     data: [],
                     xValueType: "dateTime"
                 }, {
-                    type: 'line',
+                    //type: 'line',
                     label: 'height',
                     fill: false,
                     lineTension: 0,

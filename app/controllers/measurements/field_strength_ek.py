@@ -1,0 +1,95 @@
+from datetime import datetime
+from flask import render_template, Blueprint, jsonify, request
+import app
+from app.exceptions import *
+from app.forms.measurements.field_strength_ek import FieldStrengthEKForm
+from app.forms.scheduler_form import SchedulerForm
+from app.measurements.factory import MeasureFactory
+from app.measurements.field_strength_ek import MeasureFieldStrengthEK
+from app.scheduler import Scheduler
+
+blueprint = Blueprint(
+    'measurements.field_strength_ek',
+    __name__,
+    template_folder='../../templates'
+)
+
+
+@blueprint.route("/measurements/field_strength_ek/create")
+def create_get():
+    print("create get ek")
+    measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    sched_form = SchedulerForm()
+
+    if measure.is_working:
+        ek_form = FieldStrengthEKForm(**measure.config)
+    else:
+        ek_form = FieldStrengthEKForm()
+
+    return render_template("measurements/field_strength_ek/index.html",
+                           sched_form=sched_form,
+                           ek_form=ek_form,
+                           measure=measure
+                           )
+
+
+@blueprint.route("/measurements/field_strength_ek/validate", methods=['POST'])
+def validate():
+    print("validate ee")
+    form = FieldStrengthEKForm()
+    if not form.validate():
+        return jsonify({"errors": form.errors})
+
+    return jsonify({"status": 1})
+
+
+@blueprint.route("/measurements/field_strength_ek", methods=['POST'])
+def store():
+    print("store ek")
+    form = FieldStrengthEKForm()
+    if not form.validate():
+        return jsonify({"errors": form.errors})
+
+    measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+
+    measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
+
+    if request.form['action'] == 'start':
+        # ha azonnal el kell indítani akkor
+        # beidőzítjük az aktuális dátum idővel
+        scheduler = Scheduler()
+        scheduler.set_measure(measure)
+        scheduler.set_measure_time(measure.run_time)
+        scheduler.set_immediate_run_type()
+        scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
+
+        try:
+            scheduler.schedule()
+        except MeasureException as e:
+            return jsonify({"errors": {'global': e.args[0]}})
+
+    return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
+
+
+@blueprint.route("/measurements/field_strength_ek/schedule", methods=['POST'])
+def schedule():
+    print("schedule ek")
+    measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    sched_form = SchedulerForm()
+    if not sched_form.validate():
+        return jsonify({"errors": sched_form.errors})
+
+    meausure_form = FieldStrengthEKForm(prefix='chart_data_')
+    measure = MeasureFactory.create_and_save(meausure_form.data['name'], meausure_form.data, measure_service.equipment_db.id, meausure_form.data['interval'] + 5)
+
+    scheduler = Scheduler()
+    scheduler.set_measure(measure)
+    scheduler.set_measure_time(measure.run_time)
+    scheduler.set_schedule_data(sched_form.data)
+
+    if not scheduler.validate():
+        return jsonify({"errors": scheduler.errors})
+
+    scheduler.schedule()
+
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved and scheduled.'})
