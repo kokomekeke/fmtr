@@ -12,7 +12,8 @@ def equipments():
 
 
 class AntennaForm(FlaskForm):
-    print("antenna form")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("antenna form")
     name = StringField('Name', validators=[DataRequired('Name field is required')])
     k_factor = StringField('K factor', validators=[InputRequired('K factor field is required')])
     equipments = QuerySelectMultipleField('Equipments', validators=[],

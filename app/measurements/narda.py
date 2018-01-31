@@ -8,10 +8,12 @@ from app import render_without_request
 @kernel.service_decorator('narda')
 class MeasureNarda(Measure):
     name = 'narda'
-    print("narda measure class")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("narda measure class")
+
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'vbw_f', 'vbw_mode_f', 'avg_f',
-                              'interval', 'period',
-                             'avg_mode_f', 'avg_f', 'avg_time_f', 'ref_level_f', 'tracemode_f', 'det_f', 'no_val_f']
+                            'interval', 'period',
+                            'avg_mode_f', 'avg_f', 'avg_time_f', 'ref_level_f', 'tracemode_f', 'det_f', 'no_val_f']
 
     def config_equipment(self, config):
         print("configin eq in narda")
@@ -20,8 +22,9 @@ class MeasureNarda(Measure):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
-        self.equipment_params['start_time']=self.get_schedule()
-        self.equipment_params['schedule_type']=self.get_sch_type()
+		
+        #self.equipment_params['start_time']=self.get_schedule()
+        #self.equipment_params['schedule_type']=self.get_sch_type()
         #print('ez a tipus'+str(self.get_sch_type()))
 
         super().config_equipment(self.equipment_params)
@@ -43,26 +46,26 @@ class MeasureNarda(Measure):
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step*index)),
+                    x=(start + (step * index)),
                     y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
-                    x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    x=(start + (step * index * self.config['data_chunks_len'])),
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor,
+                                          self.SHIFT_NUMBER)
                 ))
                 index += 1
-        print('narda k fact'+str(self.config['antenna'].k_factor))
-        print('narda data'+str(chart_data))
+        print('narda k fact' + str(self.config['antenna'].k_factor))
+        print('narda data' + str(chart_data))
         return chart_data
 
     def run(self):
         print("running narda")
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        edges = {'max': result_max, 'min': result_max-140}
-
+        edges = {'max': result_max, 'min': result_max - 140}
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
@@ -84,8 +87,9 @@ class MeasureNarda(Measure):
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
-                print('sweepeles_nra'+str(row['sweep_time']))
-                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'], sweep_time=row['sweep_time'])
+                print('sweepeles_nra' + str(row['sweep_time']))
+                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'],
+                                  min=edges['min'], sweep_time=row['sweep_time'])
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

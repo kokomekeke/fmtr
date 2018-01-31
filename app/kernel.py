@@ -13,7 +13,8 @@ from app.middlewares import MethodMiddleware
 
 
 class Kernel(Command):
-    print("kernel class derived from the command class")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("kernel class derived from the command class")
     app = None
     kernel_registry = None
     services = {}
@@ -38,6 +39,7 @@ class Kernel(Command):
 
         from app.models import Workstation
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
+        self.app.logger.info('Initialize workstation: %s' % workstation)
 
     def run(self, db_name="fmeter", environment="production"):
         self.environment = environment
@@ -55,7 +57,7 @@ class Kernel(Command):
         self.register_service('db', db)
 
     def register_service(self, name, service):
-
+        self.app.logger.info("registering service with name: %s" % name)
         if isinstance(service, object):
             self.service_instances[name] = service
             self.services[name] = service.__class__
@@ -77,7 +79,8 @@ class Kernel(Command):
 
 
 class Server(Kernel, Command):
-    print("server class derived from kernel and command classes")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("server class derived from kernel and command classes")
     socketio = None
 
 
@@ -129,12 +132,12 @@ class Server(Kernel, Command):
         self.register_blueprints()
         self.register_middlewares()
         self.run_scheduler()
-        print("got this far")
+        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+        # print("got this far")
+        # TODO: Ez miért van itt? Nem használjuk és nem látható
         werkzeug_logger = logging.getLogger('werkzeug')
-        werkzeug_logger.setLevel(logging.INFO)
+        werkzeug_logger.setLevel(logging.ERROR)
         self.init_queues()
-        print("got this far so good")
-        logging.getLogger('app').debug("starting app")
         self.socketio.run(self.app,host='0.0.0.0')
 
         from app.extensions import login_manager
@@ -143,11 +146,12 @@ class Server(Kernel, Command):
 
 
     def register_blueprints(self):
-        print("registreing all the blueprints")
+        current_app.logger.info("Registering blueprints ...")
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.measurements.narda import blueprint as narda_blueprint
         from app.controllers.measurements.occupancy_hp import blueprint as occupancy_hp_blueprint
         from app.controllers.measurements.field_strength_hp import blueprint as field_strength_hp_blueprint
+        from app.controllers.measurements.field_strength_ek import blueprint as field_strength_ek_blueprint
         from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
@@ -160,10 +164,12 @@ class Server(Kernel, Command):
         from app.controllers.measurements.measurements import blueprint as measurements_blueprint
 
         self.app.register_blueprint(home_blueprint)
+        current_app.logger.info("- %s" % home_blueprint)
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
         self.app.register_blueprint(field_strength_hp_blueprint)
+        self.app.register_blueprint(field_strength_ek_blueprint)
         self.app.register_blueprint(field_strength_esmb_blueprint)
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
         self.app.register_blueprint(frequency_ek_fft_blueprint)
@@ -175,14 +181,15 @@ class Server(Kernel, Command):
         self.app.register_blueprint(schedule_blueprint)
 
     def register_middlewares(self):
-        print("registering the middlewares")
+        self.app.logger.info("registering the middlewares")
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
 
 class Shell(FlaskShell, Kernel):
 
-    def __init__(self, app,kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
-        print("initing the flask shell")
+    def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
+        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+        # print("initing the flask shell")
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 

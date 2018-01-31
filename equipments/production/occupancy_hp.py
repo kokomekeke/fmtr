@@ -2,6 +2,7 @@ from equipments.equipment_base import *
 import time
 import sys
 import jsonpickle
+import calendar
 
 
 @kernel.service_decorator('occupancy_hp_eq')
@@ -121,7 +122,7 @@ class EquipmentOccupancyHP(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        sch_start_time = float(self.sch_star)
+        sch_start_time = str(self.sch_star)
         print('indulas' + str(sch_start_time))
         sch_type = str(self.sch_typ)
 
@@ -140,7 +141,15 @@ class EquipmentOccupancyHP(Equipment):
 
         act = time.time()
 
-        sch_epoch = sch_start_time
+        print('act time:' + str(act))
+
+        sch_epoch = float(calendar.timegm(time.strptime(str(sch_start_time), '%Y-%m-%d  %H:%M:%S')))
+
+        print('start date' + str(sch_epoch))
+        print('actual date' + str(act))
+
+
+        sch_sl=0
         sch_i = 0
         while (act > sch_epoch):
             sch_epoch = sch_epoch + (sch_i * 10)

@@ -1,6 +1,9 @@
 from flask import render_template, Blueprint, redirect, flash, request, url_for
 from flask_login import login_user, logout_user, login_required
+from werkzeug.local import LocalProxy
+
 import app.forms.login_form
+from app import flask_app
 from app.models import User,Equipment
 from flask import jsonify
 import os
@@ -13,14 +16,18 @@ blueprint = Blueprint(
     template_folder='../templates'
 )
 
+
 # @app.errorhandler(500)
 # def internal_error(e):
 #     return render_template('500.html',e),500
 
+# current_app.logger.setLevel(logging.DEBUG)
+
+# flask_app.logger.addHandler(logging.getLogger(__name__))
 
 @blueprint.route("/")
 def index():
-    print("home index render")
+    flask_app.logger.info("get index page")
     return render_template("home/index.html")
 
 
@@ -28,7 +35,9 @@ def index():
 def get_version():
     head_commit_time = git.Repo().head.commit.committed_datetime
     version = git.Git().describe()
-    return jsonify({'version':version,'time':head_commit_time.strftime('%Y-%m-%d %H:%M:%S')})
+    result = jsonify({'version':version,'time':head_commit_time.strftime('%Y-%m-%d %H:%M:%S')})
+    flask_app.logger.info("get version=%s" % result)
+    return result
 
 @blueprint.route("/get_is_working")
 def get_is_working():

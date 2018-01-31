@@ -9,7 +9,7 @@ from app.models import Schedule, db, db_session
 import pytz
 from sqlalchemy import or_
 from app.queuehandler import QueueHandler
-
+from flask_socketio import SocketIO
 
 # class ScheduleData:
 #     def __init__(self):
@@ -70,6 +70,9 @@ class Scheduler:
 
         db_session.add(schedule_db)
         db_session.commit()
+        app.kernel().socketio.send({'change':True})
+
+        # TODO: IDE KELL RAKNI AZ EMIT FUNCTIONT A COMMIT UTÁN(ha megvan acommit,akkor emittálj,egy kérést a frissítésre->kliens oldal frissíts)
         # db_session.flush()
         # db_session.refresh(schedule_db)
 

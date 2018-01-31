@@ -24,11 +24,11 @@ class EquipmentFieldStrengthESMB(Equipment):
             measure_result_n=measure_splitted[3]
             measure_result_e = measure_splitted[5]
 
-            print('coordinate' + str(measure_result_n))
-            print('coordinate' + str(measure_result_e))
+            res_n=str(random.randint(-1400, -800) / 10)
+            res_e=str(random.randint(-1400, -800) / 10)
 
 
-            yield dict(time=start_time, result_n=str(measure_result_n), result_e=str(measure_result_e))
+            yield dict(time=start_time, result_n=res_n, result_e=res_e)
 
 
             end_time = time.time()
