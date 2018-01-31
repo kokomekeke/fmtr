@@ -22,8 +22,8 @@ class NardaFormFactory():
 
 def antennas():
     print("returning antennas for narda")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+    return measure.equipment_db.
+
 
 
 class NardaForm(BaseMeasureForm):

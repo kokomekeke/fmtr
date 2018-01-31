@@ -33,7 +33,7 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 )
 
 
-# equipment_globals = db.Table('equipment_globals', db.metadata,
+# equipment_globals = db.Table('equipment_globals', db.metadatprint("returning antennas for narda")a,
 #     db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
 #     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 # )
@@ -43,9 +43,11 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 class ModelJsonable():
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print("modeljasonable")
-    def to_json(self):
+    def to_json(self):    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("measure class")
         # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("modeljsonable in to_json")
+        # print("modeljsonable in to_json")    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("measure class")
         result = {}
         for key in self.__mapper__.c.keys():
             result[key] = getattr(self, key)
@@ -71,7 +73,8 @@ class Equipment(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    slug = db.Column(db.String(255))
+    slug = db.Column(db.String(255))    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("measure class")
     print(name)
     print(slug)
     is_working = db.Column(Boolean(), default=False)
