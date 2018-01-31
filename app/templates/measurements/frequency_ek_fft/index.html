@@ -125,14 +125,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group col-sm-12">
-                                <div class="row">
-                                    {{ fft_form.antenna.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input">
-                                        {{ fft_form.antenna(class='form-control input-sm') }}
-                                    </div>
-                                </div>
-                            </div>
                         </div>
                     </div>           
                 </div>
@@ -140,6 +132,7 @@
         </div>
     </form>
 {% endblock %}
+
 
 {% block scripts %}
     <script type="text/javascript">
@@ -157,9 +150,14 @@
         {% if measure.get_is_working() %}
             chart.setStatus(true);
         {% endif %}
+
+        $(function() {
+            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.'+measure.name+'.schedule') }}');
+        });
     </script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>
 {% endblock %}
+
 
 {% block modals %}
     {% include 'partials/schedule_modal.html' %}
