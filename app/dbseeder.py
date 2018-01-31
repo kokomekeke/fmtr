@@ -1,3 +1,5 @@
+from flask import current_app
+
 from app.kernel import Kernel
 from flask_sqlalchemy import SQLAlchemy
 import logging
@@ -12,11 +14,19 @@ def _compile_drop_table(element, compiler, **kwargs):
     return compiler.visit_drop_table(element) + " CASCADE"
 
 class DbSeeder(Kernel):
-    print("dbseeder class")
-    def run(self, environment, workstation, visa_backend=None):
-        print("dbseeder running")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("dbseeder class")
+    def run(self, db_name, environment, workstation):
+        """
+        Main entry point of dbseeder
+        :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
+        :param environment: Startup parameter of system running mode
+        :param workstation: Startup parameter, which identifies the host of the system.
+        :return:
+        """
+        current_app.logger.info("dbseeder running")
         self.kernel_registry.set_current_kernel(self)
-        super().run(environment, visa_backend)
+        super().run(db_name, environment)
         self.seed()
 
     def seed(self):

@@ -4,6 +4,7 @@ import eventlet
 from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.background import BackgroundScheduler
+from flask import current_app
 from flask_script import Command, Shell as FlaskShell, Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
@@ -12,7 +13,8 @@ from app.middlewares import MethodMiddleware
 
 
 class Kernel(Command):
-    print("kernel class derived from the command class")
+    # TODO: csak szemeteli a logot, milyen infromci贸tartalma van?
+    # print("kernel class derived from the command class")
     app = None
     kernel_registry = None
     services = {}
@@ -24,6 +26,7 @@ class Kernel(Command):
     option_list = (
         Option('--env', '-e', dest='environment', default='development'),
         Option('--workstation', '-w', dest='workstation', default='tarnok'),
+        Option('--db_name', '-d', dest='db_name', default='fmeter'),
         Option('--visa_backend', '-b', dest='visa_backend', default='@py')
     )
 
@@ -38,13 +41,20 @@ class Kernel(Command):
 
         from app.models import Workstation
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
+        self.app.logger.info('Initialize workstation: %s' % workstation)
 
-    def run(self, environment="production", visa_backend=None):
+    def run(self, db_name="fmeter", environment="production"):
         self.environment = environment
-        if environment not in ["development", "production"]:
-            message = "{} k鰎nyezet nem l閠ezik.".format(environment)
-            logging.getLogger('app').error(message)
+        if environment not in ["development", "production", "dynamicdb"]:
+            message = "{} k枚rnyezet nem l茅tezik.".format(environment)
+            current_app.logger.error(message)
             raise ValueError(message)
+        self.app.config.from_object("config.DevConfig" if environment == 'development' else 'config.DynamicDatabaseConfig' if environment == 'dynamicdb' else "config.ProdConfig")
+        if environment == 'dynamicdb':
+            from config import DynamicDatabaseConfig
+            DynamicDatabaseConfig.apply(self.app, db_name)
+        current_app.logger.info('Environment configuration is %s, connected to database %s' % (environment, db_name))
+
         self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
         
         if visa_backend is not None:
@@ -55,7 +65,7 @@ class Kernel(Command):
         self.register_service('db', db)
 
     def register_service(self, name, service):
-
+        self.app.logger.info("registering service with name: %s" % name)
         if isinstance(service, object):
             self.service_instances[name] = service
             self.services[name] = service.__class__
@@ -77,7 +87,8 @@ class Kernel(Command):
 
 
 class Server(Kernel, Command):
-    print("server class derived from kernel and command classes")
+    # TODO: csak szemeteli a logot, milyen infromci贸tartalma van?
+    # print("server class derived from kernel and command classes")
     socketio = None
 
 
@@ -112,7 +123,14 @@ class Server(Kernel, Command):
 
 
 
-    def run(self, environment="production", workstation="tarnok", visa_backend=None):
+    def run(self, db_name='fmeter', environment="production", workstation="tarnok"):
+        """
+        Main entry point of kernel
+        :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
+        :param environment: Startup parameter of system running mode
+        :param workstation: Startup parameter, which identifies the host of the system.
+        :return:
+        """
         applogger = logging.getLogger('app')
         applogger.setLevel('DEBUG')
         rfh = logging.handlers.TimedRotatingFileHandler(filename='logs/app.log', when='D', backupCount=14)
@@ -121,6 +139,7 @@ class Server(Kernel, Command):
         rfh.setLevel('DEBUG')
         applogger.addHandler(rfh)
         self.kernel_registry.set_current_kernel(self)
+        super().run(db_name, environment)
 
 
         
@@ -137,12 +156,12 @@ class Server(Kernel, Command):
 
 
         self.run_scheduler()
-        print("got this far")
+        # TODO: csak szemeteli a logot, milyen infromci贸tartalma van?
+        # print("got this far")
+        # TODO: Ez mi茅rt van itt? Nem haszn谩ljuk 茅s nem l谩that贸
         werkzeug_logger = logging.getLogger('werkzeug')
-        werkzeug_logger.setLevel(logging.INFO)
+        werkzeug_logger.setLevel(logging.ERROR)
         self.init_queues()
-        print("got this far so good")
-        logging.getLogger('app').debug("starting app")
         self.socketio.run(self.app,host='0.0.0.0')
 
         from app.extensions import login_manager
@@ -151,11 +170,12 @@ class Server(Kernel, Command):
 
 
     def register_blueprints(self):
-        print("registreing all the blueprints")
+        current_app.logger.info("Registering blueprints ...")
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.measurements.narda import blueprint as narda_blueprint
         from app.controllers.measurements.occupancy_hp import blueprint as occupancy_hp_blueprint
         from app.controllers.measurements.field_strength_hp import blueprint as field_strength_hp_blueprint
+        from app.controllers.measurements.field_strength_ek import blueprint as field_strength_ek_blueprint
         from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
@@ -168,10 +188,12 @@ class Server(Kernel, Command):
         from app.controllers.measurements.measurements import blueprint as measurements_blueprint
 
         self.app.register_blueprint(home_blueprint)
+        current_app.logger.info("- %s" % home_blueprint)
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
         self.app.register_blueprint(field_strength_hp_blueprint)
+        self.app.register_blueprint(field_strength_ek_blueprint)
         self.app.register_blueprint(field_strength_esmb_blueprint)
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
         self.app.register_blueprint(frequency_ek_fft_blueprint)
@@ -183,20 +205,30 @@ class Server(Kernel, Command):
         self.app.register_blueprint(schedule_blueprint)
 
     def register_middlewares(self):
-        print("registering the middlewares")
+        self.app.logger.info("registering the middlewares")
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
 
 class Shell(FlaskShell, Kernel):
 
-    def __init__(self, app,kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
-        print("initing the flask shell")
+    def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
+        # TODO: csak szemeteli a logot, milyen infromci贸tartalma van?
+        # print("initing the flask shell")
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
-    def run(self, no_ipython=True, no_bpython=True, environment="production", workstation="tarnok"):
+    def run(self, db_name, no_ipython=True, no_bpython=True, environment="production", workstation="tarnok"):
+        """
+        Main entry point of shell
+        :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
+        :param environment: Startup parameter of system running mode
+        :param workstation: Startup parameter, which identifies the host of the system.
+        :param no_ipython: Startup parameter, flag to enable IPython
+        :param no_bpython: Startup parameter, flag to enable BPython
+        :return:
+        """
         print("running the flask shell")
         self.kernel_registry.set_current_kernel(self)
-        Shell.__bases__[1].run(self, environment)
+        Shell.__bases__[1].run(self, db_name, environment)
         self.init_workstation(workstation)
         Shell.__bases__[0].run(self, no_ipython, no_bpython)

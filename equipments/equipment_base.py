@@ -13,6 +13,14 @@ kernel = app.kernel()
 class Equipment:
     logging.getLogger('app').info('now in eq')
     resource_manager = visa.ResourceManager(current_app.config.VISA_BACKEND)
+    #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
+    #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1, ip_address='10.0.2.4', port='1234') #provide for the gpib-eth adapter the pipe
+    if kernel.environment == 'development' or kernel.environment == 'dynamicdb':
+        resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
+    elif kernel.environment == 'production':
+        resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
+    else:
+        resource_manager = None
 
     instance = None  # type: Resource
     logging_enabled = False
