@@ -1,20 +1,36 @@
 import visa
-#import eth_gpib_thread
+# import eth_gpib_thread
 from flask import current_app
 from pyvisa.resources import Resource
 import datetime
 import app
-from app.exceptions import MeasureException
+from app.exceptions import MeasureException, ApplicationException
 import eth_gpib
 import logging
+
 kernel = app.kernel()
 
 
+# TODO áthelyezni a kernelhez.
+def instantiate_resource_manager(backend):
+    """
+    Resource manager instantiation and exception handling forthe VISA subsystem.
+    :param backend:
+    :return:
+    """
+    try:
+        rm = visa.ResourceManager(backend)
+        logging.info('Instantiated VISA resource manager with backend %s' % backend)
+    except OSError as e:
+        raise ApplicationException(e, backend)
+    return rm
+
+
 class Equipment:
-    logging.getLogger('app').info('now in eq')
-    resource_manager = visa.ResourceManager(current_app.config.VISA_BACKEND)
-    #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
-    #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1, ip_address='10.0.2.4', port='1234') #provide for the gpib-eth adapter the pipe
+    resource_manager = instantiate_resource_manager(current_app.config.VISA_BACKEND)
+
+    # eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
+    # eth_gpib.ResourceManager.gpib_virtual_pipe(self=1, ip_address='10.0.2.4', port='1234') #provide for the gpib-eth adapter the pipe
     if kernel.environment == 'development' or kernel.environment == 'dynamicdb':
         resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
     elif kernel.environment == 'production':
@@ -34,7 +50,7 @@ class Equipment:
 
     def write_instance(self, command):
         if self.logging_enabled:
-            with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
+            with open('logs/equipment_calls_' + datetime.date.today().strftime('%Y_%m_%d') + '.log', 'a') as log:
                 log.write(str(dict(
                     equipment=self.__class__.__name__,
                     date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
@@ -43,10 +59,11 @@ class Equipment:
                 )) + "\n")
             log.close()
         self.instance.write(command)
+
     def read_instance(self):
         result = self.instance.read()
         if self.logging_enabled:
-            with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
+            with open('logs/equipment_calls_' + datetime.date.today().strftime('%Y_%m_%d') + '.log', 'a') as log:
                 log.write(str(dict(
                     equipment=self.__class__.__name__,
                     date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
@@ -57,11 +74,10 @@ class Equipment:
             log.close()
         return result
 
-
     def query_instance(self, command):
         result = self.instance.query(command)
         if self.logging_enabled:
-            with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
+            with open('logs/equipment_calls_' + datetime.date.today().strftime('%Y_%m_%d') + '.log', 'a') as log:
                 log.write(str(dict(
                     equipment=self.__class__.__name__,
                     date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),

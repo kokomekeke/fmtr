@@ -43,7 +43,7 @@ class Kernel(Command):
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
         self.app.logger.info('Initialize workstation: %s' % workstation)
 
-    def run(self, visa_backend='@py', db_name="fmeter", environment="production"):
+    def run(self, visa_backend=None, db_name="fmeter", environment="production"):
         self.environment = environment
         if environment not in ["development", "production", "dynamicdb"]:
             message = "{} környezet nem létezik.".format(environment)
@@ -118,7 +118,7 @@ class Server(Kernel, Command):
         scheduler.start()
         self.register_service('scheduler', scheduler)
 
-    def run(self, visa_backend='@py', db_name='fmeter', environment="production", workstation="tarnok"):
+    def run(self, visa_backend=None, db_name='fmeter', environment="production", workstation="tarnok"):
         """
         Main entry point of kernel
         :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
@@ -136,11 +136,13 @@ class Server(Kernel, Command):
         applogger.addHandler(rfh)
 
         self.kernel_registry.set_current_kernel(self)
-        self.init_workstation(workstation)
+
         super().run(
             db_name=db_name,
             environment=environment,
             visa_backend=visa_backend)
+
+        self.init_workstation(workstation)
 
         eventlet.monkey_patch()
         self.socketio = SocketIO()
@@ -208,7 +210,7 @@ class Shell(FlaskShell, Kernel):
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
-    def run(self, db_name, visa_backend='@py', no_ipython=True, no_bpython=True, environment="production",
+    def run(self, db_name, visa_backend=None, no_ipython=True, no_bpython=True, environment="production",
             workstation="tarnok"):
         """
         Main entry point of shell
@@ -224,8 +226,7 @@ class Shell(FlaskShell, Kernel):
         Shell.__bases__[1].run(
             db_name=db_name,
             environment=environment,
-            visa_backend=visa_backend,
-            workstation=workstation
+            visa_backend=visa_backend
         )
         self.init_workstation(workstation)
         Shell.__bases__[0].run(self, no_ipython, no_bpython)
