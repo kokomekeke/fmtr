@@ -18,7 +18,7 @@ class MeasureFieldStrengthESMB(Measure):
     equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
 
     def config_equipment(self, config):
-        print("configin eq in esmb")
+        print("configin eq in esmb"+str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr

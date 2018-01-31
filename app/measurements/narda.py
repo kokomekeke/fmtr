@@ -22,9 +22,10 @@ class MeasureNarda(Measure):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
-        self.equipment_params['start_time'] = self.get_schedule()
-        self.equipment_params['schedule_type'] = self.get_sch_type()
-        # print('ez a tipus'+str(self.get_sch_type()))
+		
+        #self.equipment_params['start_time']=self.get_schedule()
+        #self.equipment_params['schedule_type']=self.get_sch_type()
+        #print('ez a tipus'+str(self.get_sch_type()))
 
         super().config_equipment(self.equipment_params)
 

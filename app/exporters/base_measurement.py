@@ -42,15 +42,28 @@ class BaseMeasurementExport:
 
         results = self.get_results(ids_to_include)
 
+        print('result send for processing'+str(results))
+
         for value in meta:
+
             self.file.write("%s: %s\n" % (value[0], value[1]))
+
             # print(value)
         self.file.write("\n")
 
+        print('put the required resuts into db')
         for result in results:
-            result[1] = result[1].split(",")
-            self.file.write("%s,%s\n" % (
-            result[0], self.multi_replacer(str([int(float(separate_value)) for separate_value in result[1]]))))
+            if "gps_request" != self.measure_run.measure.equipment.slug:
+                result[1] = result[1].split(",")
+                self.file.write("%s,%s\n" % (
+                result[0], self.multi_replacer(str([int(float(separate_value)) for separate_value in result[1]]))))
+            else:
+                #result[1] = result[1].split(",")
+                #result[2] = result[2].split(",")
+                print('result of the second'+str(result[2]))
+                self.file.write("%s,%s,%s\n" % (str(result[0]), str(result[1]),str(result[2])))
+
+
 
         self._close_file()
         if to_zip:
@@ -223,23 +236,73 @@ class BaseMeasurementExport:
         for measure_result in measure_run_results:
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
+                print('results to zip gps results'+str(result))
 
-                if type(result['result']) is str:
+                if "gps_request" == self.measure_run.measure.equipment.slug:
+                    result['result_n'] = [result['result_n']]
+                    result['result_e'] = [result['result_e']]
+                elif type(result['result']) is str:
                     result['result'] = [result['result']]
 
-                raw_values = [
-                    str(self.calculate_result(raw_result,
-                                              measure_config['k_factor']))
-                    for raw_result in result['result']
-                ]
-                if "frequency_ek_fft" != self.measure_run.measure.equipment.slug:
+                if "gps_request" != self.measure_run.measure.equipment.slug:
+                    raw_values = [
+                        str(self.calculate_result(raw_result,
+                                                  measure_config['k_factor']))
+                        for raw_result in result['result']
+                    ]
+                else:
+                    raw_values = [
+                        str(raw_result)
+
+                        for raw_result in result['result_e']
+                    ]
+
+                    raw_values_2 = [
+                        str(raw_result_2)
+
+                        for raw_result_2 in result['result_n']
+                    ]
+                    print('gps save e'+str(raw_values))
+                    print('gps save n' + str(raw_values_2))
+
+
+
+                if "frequency_ek_fft" != self.measure_run.measure.equipment.slug and "gps_request" != self.measure_run.measure.equipment.slug:
                     results.append([
                         datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
                         ", ".join(raw_values)
                     ])
+                    print('do the general')
+                elif "gps_request" ==self.measure_run.measure.equipment.slug:
+
+
+                    #result_save=[datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'), raw_values]
+                    #results.append((result_save.join(",")))
+                    print('save vals'+str((raw_values)))
+                    results.append([
+                        datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
+                        ",".join(raw_values),",".join(raw_values_2)
+
+                    ]
+                    #join the other
+
+                    )
+                    '''
+                    results.append([
+                        datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
+                        ",".join(raw_values_2)
+                    ]
+                    )
+                    '''
+                    print('results to save: '+str(results))
+
+
+
+
                 else:
                     results.append(raw_values)
 
+        print('res send back'+str(results))
         return results
 
     def calculate_result(self, raw_result, k_factor):
