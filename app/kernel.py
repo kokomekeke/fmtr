@@ -173,6 +173,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
         from app.controllers.measurements.fft_frequency_corr import blueprint as fft_frequency_corr_blueprint
+        from app.controllers.measurements.esmb_fft_frequency_corr import blueprint as esmb_fft_frequency_corr_blueprint
         from app.controllers.measurements.gps_request import blueprint as gps_request_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
         from app.controllers.workstation_settings.globals import blueprint as ws_globals_blueprint
@@ -191,6 +192,7 @@ class Server(Kernel, Command):
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
         self.app.register_blueprint(frequency_ek_fft_blueprint)
         self.app.register_blueprint(fft_frequency_corr_blueprint)
+        self.app.register_blueprint(esmb_fft_frequency_corr_blueprint)
         self.app.register_blueprint(gps_request_blueprint)
         self.app.register_blueprint(ws_antenna_blueprint)
         self.app.register_blueprint(ws_globals_blueprint)
@@ -211,7 +213,7 @@ class Shell(FlaskShell, Kernel):
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
     def run(self, db_name, visa_backend=None, no_ipython=True, no_bpython=True, environment="production",
-            workstation="tarnok"):
+            workstation="tarnok", no_ptipython=True, no_ptpython=True):
         """
         Main entry point of shell
         :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
@@ -229,4 +231,4 @@ class Shell(FlaskShell, Kernel):
             visa_backend=visa_backend
         )
         self.init_workstation(workstation)
-        Shell.__bases__[0].run(self, no_ipython, no_bpython)
+        Shell.__bases__[0].run(self, no_ipython, no_bpython, no_ptipython, no_ptpython)

@@ -4,7 +4,9 @@
 {% block title %} Mérés Eredmény {% endblock %}
 
 {% block body %}
-    <h2 class="title" >Mérés Eredmény</h2>
+    <h2 class="title" >Mérés Eredmény
+        <small>Név: {{ measure.name }}  Típus: {{ measure.equipment.name }}</small>
+    </h2>
 
     <div class="well well-sm text-right">
         <a href="{{ origin }}" class="btn btn-default">Vissza</a>

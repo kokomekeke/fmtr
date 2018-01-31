@@ -75,6 +75,8 @@ def to_name(equipment_slug):
         return 'EK895 térerősség'
     elif equipment_slug == 'fft_frequency_corr':
         return 'FFT frekvencia korrekció'
+    elif equipment_slug == 'esmb_fft_frequency_corr':
+        return 'ESMBFFT frekvencia korrekció'
     else:
         return equipment_slug
 
