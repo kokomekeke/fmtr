@@ -3,20 +3,23 @@ from flask import current_app
 from app.kernel import Kernel
 from flask_sqlalchemy import SQLAlchemy
 import logging
+
 logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
 
 from sqlalchemy.schema import DropTable
 from sqlalchemy.ext.compiler import compiles
+
 
 @compiles(DropTable, "postgresql")
 def _compile_drop_table(element, compiler, **kwargs):
     print("compile droptable")
     return compiler.visit_drop_table(element) + " CASCADE"
 
+
 class DbSeeder(Kernel):
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print("dbseeder class")
-    def run(self, db_name, environment, workstation):
+    def run(self, visa_backend, db_name, environment, workstation):
         """
         Main entry point of dbseeder
         :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
@@ -26,7 +29,12 @@ class DbSeeder(Kernel):
         """
         current_app.logger.info("dbseeder running")
         self.kernel_registry.set_current_kernel(self)
-        super().run(db_name, environment)
+        super().run(
+            db_name=db_name,
+            environment=environment,
+            visa_backend=visa_backend,
+            workstation=workstation
+        )
         self.seed()
 
     def seed(self):
@@ -49,13 +57,11 @@ class DbSeeder(Kernel):
 
         user_eszes = Userek()
         user_eszes.name = 'tarnok'
-        user_eszes.id=88
-        user_eszes.email='tarnok@ahrt.hu'
+        user_eszes.id = 88
+        user_eszes.email = 'tarnok@ahrt.hu'
 
         db.session.add(user_eszes)
         db.session.commit()
-
-
 
         ant_rohde = Antenna()
         ant_rohde.name = 'Rohde & Schwarz HFH2-Z1'
@@ -173,7 +179,7 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
-		
+
         """
         Correction for 
         """

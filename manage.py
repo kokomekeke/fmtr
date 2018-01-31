@@ -1,5 +1,9 @@
+import logging
 from logging.config import dictConfig
 import coloredlogs
+from flask import current_app
+
+from app.exceptions import ApplicationException
 
 dictConfig({
     'version': 1,
@@ -40,4 +44,7 @@ manager.add_command("db", MigrateCommand)
 if __name__ == "__main__":
     with open("process.id", "w", encoding="utf-8") as id_container:
         id_container.write(str(os.getpid()) + "\n")
-    manager.run()
+        try:
+            manager.run()
+        except ApplicationException as e:
+            logging.fatal(str(e))

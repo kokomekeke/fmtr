@@ -1,11 +1,9 @@
-
-
-
+from flask import current_app
 from pyvisa import constants
 import visa
 
 
-rm=visa.ResourceManager('@py')
+rm=visa.ResourceManager(current_app.config.VISA_BACKEND)
 #print(rm.list_resources())
 
 #narda=rm.open_resource('TCPIP::10.0.2.6::55555::SOCKET', read_termination=';', write_termination=';')

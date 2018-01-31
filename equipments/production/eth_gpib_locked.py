@@ -1,5 +1,7 @@
 import visa
 import time
+
+from flask import current_app
 from pyvisa.resources import Resource
 from threading import *
 import os
@@ -117,7 +119,7 @@ class ResourceManager(Thread):
 
 
             lock.acquire()
-            rm=visa.ResourceManager('@py')
+            rm=visa.ResourceManager(current_app.config.VISA_BACKEND)
             self.card = rm.open_resource('TCPIP::' + ip_addr + '::' + prt + '::SOCKET', write_termination='\n',                                             read_termination='\n')
 
             self.card.timeout = 30000
