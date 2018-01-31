@@ -32,7 +32,7 @@ from flask_sqlalchemy import SQLAlchemy
 manager = flask_script.Manager(app.flask_app)
 app.flask_app.config['SQLALCHEMY_DATABASE_URI'] ='postgresql://fmeter:qwe123@localhost/fmeter'
 app.flask_app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] =False
-db = db = SQLAlchemy(app.flask_app)
+db  = SQLAlchemy(app.flask_app)
 migrate = Migrate(app.flask_app, db=db)
 manager.add_command("runserver", app.server)
 manager.add_command("shell", app.shell)
