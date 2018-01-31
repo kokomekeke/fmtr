@@ -22,7 +22,8 @@ kernel = app.kernel()
 
 
 class Measure:
-    print("measure class")
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("measure class")
     labels_for_chart = None
     equipment = None
     equipment_db = None
@@ -69,7 +70,6 @@ class Measure:
         return self.equipment
 
     def get_is_working(self):
-
         return self.is_working
 
     def set_working(self, status):

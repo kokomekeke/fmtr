@@ -1,5 +1,6 @@
 class Config(object):
-    print('NORMAL CONFIG')
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print('NORMAL CONFIG')
     SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     WORKSTATION_ID = 1
@@ -13,13 +14,15 @@ class Config(object):
         'frequency_ek_fft',
         'field_strength_ek',
         'fft_frequency_corr',
+        'esmb_fft_frequency_corr',
         'gps_request'
     ]
 
 
 
 class ProdConfig(Config):
-    print('PRODCONFIG')
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print('PRODCONFIG')
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
     SQLALCHEMY_POOL_SIZE = 80
     SQLALCHEMY_POOL_TIMEOUT = 60
@@ -28,7 +31,8 @@ class ProdConfig(Config):
 
 
 class DevConfig(Config):
-    print('DEVCONFIG')
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print('DEVCONFIG')
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter.dev'
     SQLALCHEMY_POOL_SIZE = 80
     SQLALCHEMY_POOL_TIMEOUT = 60

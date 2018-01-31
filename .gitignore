@@ -1,5 +1,13 @@
-.idea
-venv
+.idea/
+.vscode/
+
+venv/
+exports/
+msgpack-c/
+
+app/static/node_modules/
+.eslintrc.js
+process.id
 
 *.py[cod]
 .*.swp

@@ -1,28 +1,36 @@
 import os.path
 import datetime
 import jsonpickle
-from flask import render_template, Blueprint, request, flash, redirect, url_for, send_file
+from flask import render_template, Blueprint, request, flash, redirect, \
+                  url_for, send_file, jsonify
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
 from app.models import Schedule, ScheduledJob, db_session, Measure, MeasureRun, MeasureResult
 from app.utils import redirect_url
 import app
 from app.pagination import Pagination
+from app.scheduler import Scheduler
 from app.forms.scheduler_form import SchedulerForm
 from app.exporters.base_measurement import BaseMeasurementExport
-
+from flask_sqlalchemy import event
+from flask_sqlalchemy import SQLAlchemy
+from app.models import Schedule
 PER_PAGE = 20
 
 blueprint = Blueprint(
     'schedule',
     __name__,
-    template_folder='../templates'
+    template_folder='../templates',
+
 )
+
+@event.listens_for(Schedule,'after_update')
+def receive_(mapper,connection,target):
+    print("listens for after update")
 
 @blueprint.route('/schedules/', defaults={'page': 1})
 @blueprint.route("/schedule/page/<int:page>", methods=['GET'])
 def index(page):
-    print("schedules index rendering")
     schedules = Schedule.query.outerjoin(Schedule.job) \
         .outerjoin(Schedule.measure) \
         .order_by(ScheduledJob.next_run_time.desc()).all()
@@ -74,7 +82,8 @@ def show(id):
                            schedule=schedule,
                            measure=measure,
                            measure_config=measure_config,
-                           now=datetime.datetime.now()
+                           now=datetime.datetime.now(),
+                           sched_form = SchedulerForm()
                            )
 
 
@@ -96,6 +105,18 @@ def delete(id):
     flash('Schedule was deleted successfully', 'success')
 
     return redirect(redirect_url())
+
+
+@blueprint.route("/schedule/<schedule_id>", methods=['POST'])
+def edit(schedule_id):
+    sched_form = SchedulerForm()
+    if not sched_form.validate():
+        return jsonify({"errors": sched_form.errors})
+
+    scheduler = Scheduler()
+    scheduler.set_schedule_data(sched_form.data)
+    scheduler.reschedule(schedule_id)
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
 
 
 @blueprint.route(

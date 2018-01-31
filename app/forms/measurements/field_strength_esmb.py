@@ -1,13 +1,13 @@
-from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField, BooleanField ,StringField
+from datetime import datetime
+from wtforms import IntegerField, SelectField, StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired, NumberRange
+from wtforms.validators import DataRequired
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
-from datetime import datetime
+
 kernel = app.kernel()
 measure = kernel.service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
 labels = TypeLabelMap('field_strength_esmb')
@@ -49,14 +49,20 @@ class FieldStrengthESMBForm(BaseMeasureForm):
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')
     ], default='AM')
 
-    bw_f = SelectField(labels.get_label('bw_f'), validators=[DataRequired('KF bandwidth is required.')], choices=[
-        (150, '150'), (1500, '1500'), (2500, '2500'), (3000, '3000'), (4000, '4000'), (6000, '6000'),
-        (8000, '8000'), (9000, '9000')
-    ], default=9000, coerce=int)
+    bw_f = SelectField(
+        labels.get_label('bw_f'),
+        validators=[DataRequired('KF bandwidth is required.')], choices=[
+            (150, '150'), (1500, '1500'), (2500, '2500'), (3000, '3000'),
+            (4000, '4000'), (6000, '6000'), (8000, '8000'), (9000, '9000')
+        ], default=9000, coerce=int)
 
-    divider_f = SelectField(labels.get_label('divider_f'), validators=[DataRequired('Divider mode is required.')], choices=[
-        ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'), ('LOW DISTORSION', 'LOW DISTORSION')
-    ], default='NORMAL')
+    divider_f = SelectField(
+        labels.get_label('divider_f'),
+        validators=[DataRequired('Divider mode is required.')], choices=[
+            ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'),
+            ('LOW DISTORSION', 'LOW DISTORSION')
+        ], default='NORMAL')
 
-    meas_time_f = IntegerField(labels.get_label('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
-    name = StringField(labels.get_label('name'), default=""+datetime.now().strftime("%Y%m%d"))
+    meas_time_f = IntegerField(
+        labels.get_label('meas_time_f'),
+        validators=[DataRequired('Measurement time is required')], default=200)

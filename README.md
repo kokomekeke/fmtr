@@ -7,7 +7,7 @@
 6. postgre sql - az adatok tárolására szolgáló adatbázis
 7. pyvisa - a műszerekkel való kommunikációt végzi
 8. Windows rendszeren érdemes a git-tel együtt a git bash-t is feltelepíteni. Git bash értelmezni tudja a linux-os parancsokat is. A git bash-t célszerű Rendszergazdaként futtatni, hogy minden jogosultsághoz kötött parancsot el lehessen érni, és le lehessen futtatni.
-9. Amennyiben a forráskódot módosítani kell, szükség lesz egy python programozására alkalmas IDE-re. (pl: pycharm)
+9. Amennyiben a forráskódot módosítani kell, szükség lesz egy python programozására alkalmas IDE-re. (pl: PyCharm)
 
 # Telepítés
 A telepítéshez szükséges szoftverek/parancssori alkalmazások az előbbi pontban kerültek felsorolásra. Mivel ezek telepítése a célrendszertől függően (Windows, Linux, Mac) eltérnek, ezért arra ez a dokumentáció nem tér ki. Célszerű az egyes alkalmazások online dokumentációját felkeresni, és az ott leírtaknak megfelelően eljárni.
@@ -27,12 +27,14 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 7. `virtualenv venv` - létrehozza a python packegek telepítéséhez szükséges könyvtárat, amibe bemásolja a megfelelő python verziót is.
 7. /a a venv python 3 'virtualenv -p python3 venv'
 8. `source venv/bin/activate` - activálja a virtuális környezetet. Mindig aktívnak kell lennie fejlesztés és szoftver futtatás közben. Ez a parancs Windowson másképp néz ki. További információ: https://virtualenv.pypa.io/en/stable/userguide/
+8. /a nem felettlen kell a venv et hasznalni, ha minden fel van telepitve akkor valos kornyezetben is jol fut, en igy hasznalom - Bertalan
 9. `python -V` - kiírja a jelenlegi python verziót. Minimum 3.5-nek kell lennie.
 10. `pip -V` - kiírja a pip verzióját, illetve hogy melyik pythonnal fut. Minimum 3.5-nek kell lennie a python verziónak.
 11. `pip install -r requirements.txt` - python packagek telepítése
 12. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
-13. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
-   /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
+13. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
+    Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
+13. /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
 
 #PostgreSQL
 
