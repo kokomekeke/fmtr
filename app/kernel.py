@@ -116,6 +116,13 @@ class Server(Kernel, Command):
 
 
     def run(self, db_name='fmeter', environment="production", workstation="tarnok"):
+        """
+        Main entry point of kernel
+        :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
+        :param environment: Startup parameter of system running mode
+        :param workstation: Startup parameter, which identifies the host of the system.
+        :return:
+        """
         applogger = logging.getLogger('app')
         applogger.setLevel('DEBUG')
         rfh = logging.handlers.TimedRotatingFileHandler(filename='logs/app.log', when='D', backupCount=14)
@@ -193,9 +200,18 @@ class Shell(FlaskShell, Kernel):
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
-    def run(self, no_ipython=True, no_bpython=True, environment="production", workstation="tarnok"):
+    def run(self, db_name, no_ipython=True, no_bpython=True, environment="production", workstation="tarnok"):
+        """
+        Main entry point of shell
+        :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
+        :param environment: Startup parameter of system running mode
+        :param workstation: Startup parameter, which identifies the host of the system.
+        :param no_ipython: Startup parameter, flag to enable IPython
+        :param no_bpython: Startup parameter, flag to enable BPython
+        :return:
+        """
         print("running the flask shell")
         self.kernel_registry.set_current_kernel(self)
-        Shell.__bases__[1].run(self, environment)
+        Shell.__bases__[1].run(self, db_name, environment)
         self.init_workstation(workstation)
         Shell.__bases__[0].run(self, no_ipython, no_bpython)
