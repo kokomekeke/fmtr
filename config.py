@@ -17,6 +17,7 @@ class Config(object):
         'frequency_ek_fft',
         'field_strength_ek',
         'fft_frequency_corr',
+        'esmb_fft_frequency_corr',
         'gps_request'
     ]
 

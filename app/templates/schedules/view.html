@@ -7,24 +7,14 @@
     <h2 class="title" >{{ measure.equipment.name }}</h2>
 
     <div class="well well-sm text-right">
-        <a href="{{ url_for('schedule.index') }}" class="btn btn-default">Vissza</a>
-        {% if schedule.job and schedule.job.next_run_time %}
-        <form action="{{ url_for('schedule.status', id=schedule.id) }}" class="inline-form ajax-form" method="POST" onsubmit="return confirm('Are you sure?')">
-            {% if schedule.status %}
-                <input type="hidden" name="status" value="0">
-                <button type="submit" class="btn btn-danger btn-sm">Tiltás</button>
-            {% else %}
-                <input type="hidden" name="status" value="1">
-                <button type="submit" class="btn btn-success btn-sm">Engedélyezés</button>
-            {% endif %}
-        </form>
-        {% endif %}
         {% if schedule.start_date.timestamp() > now.timestamp() %}
         <form action="{{ url_for('schedule.delete', id=schedule.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
             <input type="hidden" name="_method" value="DELETE" />
             <button type="submit" class="btn btn-danger btn-sm">Törlés</button>
         </form>
         {% endif %}
+        
+        <a href="{{ url_for('schedule.index') }}" class="btn btn-default btn-sm">Vissza</a>
     </div>
 
     <div id="alerts">
@@ -76,7 +66,17 @@
         <div class="col-sm-6">
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <h3 class="panel-title">Ütemezés beállítások</h3>
+                    <div class="row">
+                        <div class="col-sm-6 col-xs-6">
+                            <h3 class="panel-title">Ütemezés beállítások</h3>
+                        </div>                        
+                        <div class="col-sm-6 col-xs-6 text-right">
+                            {% if schedule.job and schedule.job.next_run_time %}
+                                <button id="schedule-edit" type="submit"
+                                        class="btn btn-primary btn-xs">Módosítás</button>
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
                 <div class="panel-body">
                     <dl class="dl-horizontal">
@@ -119,4 +119,29 @@
         </div>
     </div>
 
+{% endblock %}
+
+
+{% block scripts %}
+    {{ super() }}
+
+    <script>
+        $(function() {
+            new ScheduleHandler(
+                $('#schedule-edit'), '#schedule-modal',
+                '#schedule-form',
+                function(button, modal, form){
+                    return button.data('schedule-action');
+                }
+            ).on('ajax_success', function(data){
+                let measureId = data.lastEventOrigin.closest('.measure-record')
+                    .data('measure-id');
+                measureList.updateScheduleList(measureId);
+            });
+        })
+    </script>
+{% endblock %}
+
+{% block modals %}
+    {% include 'partials/schedule_modal.html' %}
 {% endblock %}

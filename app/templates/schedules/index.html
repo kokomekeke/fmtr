@@ -46,20 +46,6 @@
             </td>
             <td>{{ 'Enabled' if schedule.status else 'Disabled' }}</td>
             <td class="text-right">
-                <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default btn-sm">Részletek</a>
-
-                {% if schedule.job and schedule.job.next_run_time %}
-                <form action="{{ url_for('schedule.status', id=schedule.id) }}" class="inline-form ajax-form" method="POST" onsubmit="return confirm('Are you sure?')">
-                    {% if schedule.status %}
-                        <input type="hidden" name="status" value="0">
-                        <button type="submit" class="btn btn-danger btn-sm">Tiltás</button>
-                    {% else %}
-                        <input type="hidden" name="status" value="1">
-                        <button type="submit" class="btn btn-success btn-sm">Engedélyezés</button>
-                    {% endif %}
-                </form>
-                {% endif %}
-
                 {% if schedule.start_date.timestamp() > now.timestamp() %}
                 <form action="{{ url_for('schedule.delete', id=schedule.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
                     <input type="hidden" name="_method" value="DELETE" />
@@ -67,6 +53,7 @@
                 </form>
                 {% endif %}
 
+                <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default btn-sm">Részletek</a>
             </td>
         </tr>
     {% endfor %}
