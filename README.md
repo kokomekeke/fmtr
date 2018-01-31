@@ -7,7 +7,7 @@
 6. postgre sql - az adatok tárolására szolgáló adatbázis
 7. pyvisa - a műszerekkel való kommunikációt végzi
 8. Windows rendszeren érdemes a git-tel együtt a git bash-t is feltelepíteni. Git bash értelmezni tudja a linux-os parancsokat is. A git bash-t célszerű Rendszergazdaként futtatni, hogy minden jogosultsághoz kötött parancsot el lehessen érni, és le lehessen futtatni.
-9. Amennyiben a forráskódot módosítani kell, szükség lesz egy python programozására alkalmas IDE-re. (pl: pycharm)
+9. Amennyiben a forráskódot módosítani kell, szükség lesz egy python programozására alkalmas IDE-re. (pl: PyCharm)
 
 # Telepítés
 A telepítéshez szükséges szoftverek/parancssori alkalmazások az előbbi pontban kerültek felsorolásra. Mivel ezek telepítése a célrendszertől függően (Windows, Linux, Mac) eltérnek, ezért arra ez a dokumentáció nem tér ki. Célszerű az egyes alkalmazások online dokumentációját felkeresni, és az ott leírtaknak megfelelően eljárni.
