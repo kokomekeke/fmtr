@@ -77,13 +77,11 @@ class OccupancyHPForm(BaseMeasureForm):
             ('0', '107'), ('10', '117'), ('0', '127')
         ], default='97')
 
-    inp_att_f = SelectField(labels.get_label('inp_att_f'), validators=[DataRequired('Input damping is required.')], choices=[
-        ('-1 (AUTO)', '-1 (AUTO)'), ('0', '0'), ('10', '10'), ('20', '20'), ('30', '30'), ('40', '40')
-    ], default='0')
-
-
-
-    name = StringField(labels.get_label('name'), default="" + datetime.now().strftime("%Y%m%d"))
+    inp_att_f = SelectField(
+        labels.get_label('inp_att_f'),
+        validators=[DataRequired('Input damping is required.')], choices=[
+            ('-1 (AUTO)', '-1 (AUTO)'), ('0', '0'), ('10', '10'), ('20', '20'),
+            ('30', '30'), ('40', '40')
+        ], default='0')
 
     sweep_time = IntegerField(labels.get_label('sweep_time'), default=100)
-
