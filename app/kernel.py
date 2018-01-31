@@ -43,24 +43,25 @@ class Kernel(Command):
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
         self.app.logger.info('Initialize workstation: %s' % workstation)
 
-    def run(self, db_name="fmeter", environment="production"):
+    def run(self, visa_backend='@py', db_name="fmeter", environment="production"):
         self.environment = environment
         if environment not in ["development", "production", "dynamicdb"]:
             message = "{} környezet nem létezik.".format(environment)
             current_app.logger.error(message)
             raise ValueError(message)
-        self.app.config.from_object("config.DevConfig" if environment == 'development' else 'config.DynamicDatabaseConfig' if environment == 'dynamicdb' else "config.ProdConfig")
+
+        self.app.config.from_object(
+            "config.DevConfig" if environment == 'development' else 'config.DynamicDatabaseConfig' if environment == 'dynamicdb' else "config.ProdConfig")
+
         if environment == 'dynamicdb':
             from config import DynamicDatabaseConfig
             DynamicDatabaseConfig.apply(self.app, db_name)
         current_app.logger.info('Environment configuration is %s, connected to database %s' % (environment, db_name))
 
-        self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
-        
         if visa_backend is not None:
             self.app.config.VISA_BACKEND = visa_backend
             self.app.logger.warning('Change VISA backend to %s' % self.app.config.VISA_BACKEND)
-        
+
         db = SQLAlchemy(self.app)
         self.register_service('db', db)
 
@@ -83,6 +84,7 @@ class Kernel(Command):
         def decorator(f):
             self.register_service(name, f())
             return f
+
         return decorator
 
 
@@ -91,18 +93,14 @@ class Server(Kernel, Command):
     # print("server class derived from kernel and command classes")
     socketio = None
 
-
-
     def init_queues(self):
-
         from app.queuehandler import QueueHandler
         for measurement in self.app.config['MEASUREMENTS']:
             queue_handler = QueueHandler(measurement)
             queue_handler.start_worker()
-            self.register_service('queue_handler_'+measurement, queue_handler)
+            self.register_service('queue_handler_' + measurement, queue_handler)
 
     def run_scheduler(self):
-
         db = self.service('db')  # type: SQLAlchemy
         jobstores = {
             'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
@@ -120,10 +118,7 @@ class Server(Kernel, Command):
         scheduler.start()
         self.register_service('scheduler', scheduler)
 
-
-
-
-    def run(self, db_name='fmeter', environment="production", workstation="tarnok"):
+    def run(self, visa_backend='@py', db_name='fmeter', environment="production", workstation="tarnok"):
         """
         Main entry point of kernel
         :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
@@ -134,26 +129,24 @@ class Server(Kernel, Command):
         applogger = logging.getLogger('app')
         applogger.setLevel('DEBUG')
         rfh = logging.handlers.TimedRotatingFileHandler(filename='logs/app.log', when='D', backupCount=14)
-        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s -in file: %(filename)s -in function: %(funcName)s -on line: %(lineno)d -on thread: %(threadName)s')
+        formatter = logging.Formatter(
+            '%(asctime)s - %(name)s - %(levelname)s - %(message)s -in file: %(filename)s -in function: %(funcName)s -on line: %(lineno)d -on thread: %(threadName)s')
         rfh.setFormatter(formatter)
         rfh.setLevel('DEBUG')
         applogger.addHandler(rfh)
+
         self.kernel_registry.set_current_kernel(self)
-        super().run(db_name, environment)
-
-
-        
-
-        super().run(environment, visa_backend)
-
         self.init_workstation(workstation)
+        super().run(
+            db_name=db_name,
+            environment=environment,
+            visa_backend=visa_backend)
 
         eventlet.monkey_patch()
         self.socketio = SocketIO()
         self.socketio.init_app(self.app)
         self.register_blueprints()
         self.register_middlewares()
-
 
         self.run_scheduler()
         # TODO: csak szemeteli a logot, milyen infromciótartalma van?
@@ -162,12 +155,10 @@ class Server(Kernel, Command):
         werkzeug_logger = logging.getLogger('werkzeug')
         werkzeug_logger.setLevel(logging.ERROR)
         self.init_queues()
-        self.socketio.run(self.app,host='0.0.0.0')
+        self.socketio.run(self.app, host='0.0.0.0')
 
         from app.extensions import login_manager
         login_manager.init_app(self.app)
-
-
 
     def register_blueprints(self):
         current_app.logger.info("Registering blueprints ...")
@@ -217,7 +208,8 @@ class Shell(FlaskShell, Kernel):
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
-    def run(self, db_name, no_ipython=True, no_bpython=True, environment="production", workstation="tarnok"):
+    def run(self, db_name, visa_backend='@py', no_ipython=True, no_bpython=True, environment="production",
+            workstation="tarnok"):
         """
         Main entry point of shell
         :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
@@ -229,6 +221,11 @@ class Shell(FlaskShell, Kernel):
         """
         print("running the flask shell")
         self.kernel_registry.set_current_kernel(self)
-        Shell.__bases__[1].run(self, db_name, environment)
+        Shell.__bases__[1].run(
+            db_name=db_name,
+            environment=environment,
+            visa_backend=visa_backend,
+            workstation=workstation
+        )
         self.init_workstation(workstation)
         Shell.__bases__[0].run(self, no_ipython, no_bpython)
