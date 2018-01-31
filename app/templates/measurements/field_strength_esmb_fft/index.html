@@ -4,21 +4,19 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb_fft.js') }}"></script>
 {% endblock %}
 
-{% block title %} {{ query_eq(measure.name).name  }}{% endblock %}
+{% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
 
 {% block body %}
-
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.field_strength_esmb_fft.validate') }}"
             action="{{ url_for('measurements.field_strength_esmb_fft.store') }}">
-        
-        {% with title=query_eq(measure.name).name%}
+
+        {% with title=query_eq(measure.name).name %}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}
 
         <div class="row">
             <div class="col-sm-9">
                 <canvas id="chart" width="500" height="300"></canvas>
-
                 <div class="row">
                     <div class="col-sm-6">
                         <ul class="nav nav-tabs nav-justified" role="tablist">
@@ -30,7 +28,7 @@
                             <div class="tab-pane panel panel-default" id="parameters">
                                 <table class="table table-striped table-hover">
                                 <tbody>
-                                {% if fft_measure.get_is_working() %}
+                                {% if fft_measure.get_is_working() and esmb_measure.get_is_working() %}
                                     {% with fft_measure=fft_measure.measure, esmb_measure=esmb_measure.measure %}
                                         {% include 'measurements/'+fft_measure.equipment.slug+'/config_form_together.html' ignore missing %}
                                     {% endwith %}
@@ -88,14 +86,14 @@
                                             {{ fft_form.avg_time_f(class='form-control', type='number', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
-                                        <p class="help-block">Ugyanannyi lesz mint az ESMB mintavételezési idejének fele</p>
+                                        <p class="help-block">Megegyezik az ESMB mintavételezési idejének felével.</p>
                                     </div>
                                 </div>
                             </div>
                             <div class="form-group col-sm-12">
                                 <div class="row">
                                     {{ fft_form.avg_mode_f.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input ">
+                                    <div class="col-sm-8 meas-input">
                                         {{ fft_form.avg_mode_f(class='list-inline') }}
                                     </div>
                                 </div>
@@ -104,10 +102,7 @@
                                 <div class="row">
                                     {{ fft_form.span_f.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
-                                        <div class="input-group input-group-sm">
-                                            {{ fft_form.span_f(class='form-control input-sm') }}
-                                            <span class="input-group-addon">Hz</span>
-                                        </div>
+                                        {{ fft_form.span_f(class='form-control input-sm') }}
                                     </div>
                                 </div>
                             </div>
@@ -146,7 +141,6 @@
     </form>
 {% endblock %}
 
-
 {% block scripts %}
     <script type="text/javascript">
         let queue = new QueueWidget('field_strength_esmb_fft', '#esmb_fft_queue', socket);
@@ -160,7 +154,7 @@
         let chart = new FieldStrengthESMBFFTMeasureHandler('field_strength_esmb_fft', 'chart', '#form', '#results', socket);
         chart.init();
 
-        {% if fft_measure.get_is_working() or esmb_measure.get_is_working() %}
+        {% if measure.get_is_working() %}
             chart.setStatus(true);
         {% endif %}
     </script>
@@ -170,3 +164,4 @@
 {% block modals %}
     {% include 'partials/schedule_modal.html' %}
 {% endblock %}
+
