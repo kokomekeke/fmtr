@@ -437,7 +437,7 @@ devices:
         r: "\n"
 
 
-    
+
     properties:
       data_request:
 
@@ -817,6 +817,8 @@ devices:
 
         setter:
          q: "MEAS:MODE {:}"
+
+
 
 resources:
 
