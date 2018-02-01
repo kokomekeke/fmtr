@@ -21,10 +21,11 @@ class NardaFormFactory():
 
 
 def antennas():
-    print("returning antennas for narda")
-    return measure.equipment_db.
+    print("narda antennas")
+    # return measure.equipment_db.antennas.all()
+    return measure.equipment_db.antennas
 
-
+#TODO: the antennas function is BROKEN,also the antenna name should be a uuid.
 
 class NardaForm(BaseMeasureForm):
     print("narda form")

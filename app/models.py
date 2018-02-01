@@ -144,7 +144,7 @@ class Userek(db.Model, ModelJsonable):
 
     def __str__(self):
         return str(self.name)
-
+#FIXME DLELETE THIS MOFO
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
