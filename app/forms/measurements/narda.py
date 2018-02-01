@@ -24,7 +24,7 @@ def antennas():
     antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
     return antennak
 
-#TODO: the antennas function is BROKEN,also the antenna name should be a uuid.
+#TODO: the antenna name should be a uuid.
 
 class NardaForm(BaseMeasureForm):
     print("narda form")
