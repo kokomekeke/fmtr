@@ -34,7 +34,7 @@ class MeasureNarda(Measure):
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = row
-        self.config['no_val_f'] = data_len = int(len(data))ession.query
+        self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 
         start = float(self.config['start_f'])
@@ -46,7 +46,7 @@ class MeasureNarda(Measure):
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step * index)),ession.query
+                    x=(start + (step * index)),
                     y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1

@@ -43,6 +43,7 @@ class Measure:
             if x.slug == self.name:
                 self.equipment_db = x
                 break
+
         # self.equipment_db = kernel.workstation.equipments.filter(EquipmentModel.slug==self.name).first()
 
     def set_measure(self, measure: MeasureModel):

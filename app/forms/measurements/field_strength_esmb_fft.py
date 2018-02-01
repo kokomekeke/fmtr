@@ -7,7 +7,7 @@ from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
-
+from app.models import Antenna
 kernel = app.kernel()
 measure = kernel.service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
 labels = TypeLabelMap('field_strength_esmb_fft')
@@ -21,9 +21,9 @@ class FieldStrengthESMBFFTFormFactory():
 
 
 def antennas():
-    print("antennas for esmb fft")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+    sess = kernel.service("db").session
+    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
+    return antennak
 
 
 class FieldStrengthESMBFFTForm(BaseMeasureForm):

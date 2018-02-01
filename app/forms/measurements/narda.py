@@ -11,8 +11,7 @@ from datetime import datetime
 kernel = app.kernel()
 measure = kernel.service('narda')  # type: MeasureNarda
 labels = TypeLabelMap('narda')
-
-
+from app.models import Antenna,equipment_antennas,Equipment
 @kernel.service_decorator('narda_form_factory')
 class NardaFormFactory():
     def create_form(self, data=None):
@@ -21,9 +20,9 @@ class NardaFormFactory():
 
 
 def antennas():
-    print("narda antennas")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+    sess = kernel.service("db").session
+    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
+    return antennak
 
 #TODO: the antennas function is BROKEN,also the antenna name should be a uuid.
 
