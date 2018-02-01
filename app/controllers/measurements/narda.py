@@ -24,7 +24,6 @@ def create_get():
         form = NardaForm(**measure.config)
     else:
         form = NardaForm()
-
     return render_template("measurements/narda/index.html",
                            sched_form=sched_form,
                            form=form,

@@ -76,7 +76,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
             'obw': format_hertz(data['obw_data']['band']),
             'seek_freq': format_hertz(data['seek_level']['seek_freq']),
             'seek_level': "%.2f dBuV/m" % data['seek_level']['seek_level'],
-            'freq_error': "%.2f Hz" % data['freq_error']['freq_error'],
+            #'freq_error': "%.2f Hz" % data['freq_error']['freq_error'],
 
         }
 
@@ -89,6 +89,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         edges = {'max': result_max, 'min': result_max - 170}
 
         esmb_measure = app.kernel().service('field_strength_esmb')
+        self.esmb_measure = app.kernel().service('field_strength_esmb')
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
@@ -100,9 +101,11 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         ))
 
         equipment = self.get_equipment()  # type: Equipment
+        print('corr equipments:'+str(equipment))
 
         try:
-            for row in equipment.measure(self.equipment_params):
+            for row in equipment.measure(self.equipment_params, self.esmb_measure):
+                print('esmb fft corr parameters'+str(self.equipment_params))
 
                 chart_data = self.optimize_data_for_chart(row['result'])
 
@@ -119,17 +122,17 @@ class MeasureESMBFFTfrequencycorrection(Measure):
                         'results': chart_data,
                         'obw_data': row['obw_data'],
                         'seek_level': row['highest'],
-                        'freq_error': row['freq_error']
+                        #'freq_error': row['freq_error']
                     }))
                 )
-                frequency_error_forward=(row['freq_error'])
-                print('ez a freki error'+str(frequency_error_forward))
+                #frequency_error_forward=(row['freq_error'])
+                #print('ez a freki error'+str(frequency_error_forward))
 
                 self.save_result(row, chart_data)
 
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
-                self.save_globals(frequency_error_forward)
+                #self.save_globals(frequency_error_forward)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 

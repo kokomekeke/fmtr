@@ -65,6 +65,7 @@ class MeasureFieldStrengthEK(Measure):
         current_app.logger.info("Run measurement '%s'" % self.name)
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
+
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',

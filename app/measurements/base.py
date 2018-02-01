@@ -24,8 +24,6 @@ kernel = app.kernel()
 
 
 class Measure:
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("measure class")
     labels_for_chart = None
     equipment = None
     equipment_db = None
@@ -34,8 +32,6 @@ class Measure:
     measure_run = None
     measure_schedule=None
     measure_results=None
-    # script_config = 'config.py'  # TODO elvileg már nem kell
-    # script_measure = 'measure.py'  # TODO elvileg már nem kell
     config = None
     equipment_params = None
     equipment_params_json = None
@@ -49,6 +45,7 @@ class Measure:
             if x.slug == self.name:
                 self.equipment_db = x
                 break
+
         # self.equipment_db = kernel.workstation.equipments.filter(EquipmentModel.slug==self.name).first()
 
     def set_measure(self, measure: MeasureModel):

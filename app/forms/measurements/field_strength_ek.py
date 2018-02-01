@@ -7,7 +7,7 @@ from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_ek import MeasureFieldStrengthEK
-
+from app.models import Antenna
 kernel = app.kernel()
 measure = kernel.service('field_strength_ek')  # type: MeasureFieldStrengthEK
 labels = TypeLabelMap('field_strength_ek')
@@ -20,9 +20,9 @@ class FieldStrengthEKFormFactory():
 
 
 def antennas():
-    print("field strength ek antennas")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+    sess = kernel.service("db").session
+    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
+    return antennak
 
 
 class FieldStrengthEKForm(BaseMeasureForm):
