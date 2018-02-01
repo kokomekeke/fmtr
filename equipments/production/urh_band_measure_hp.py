@@ -35,18 +35,14 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.instance.timeout=2000000
 
         print('query instance')
-        print(self.query_instance('FA?'))
-        print(self.query_instance('ST?'))
-        print(self.query_instance('TRA?'))
-        print(self.query_instance('MKA?'))
 
-
+        self.write_instance('CONF:SAN') #configure as an spectrum analyzer
 
         start_freq = start_freq / 1000  # start freq in kHz
         if start_freq < 1000:
-            self.write_instance('FA ' + str(start_freq) + ' KHZ')
+            self.write_instance(':FREQ:STAR ' + str(start_freq) + ' KHz')
         else:
-            self.write_instance('FA ' + str(start_freq / 1000) + ' MHZ')
+            self.write_instance(':FREQ:STAR ' + str(start_freq / 1000) + ' MHz')
 
 
 
@@ -54,59 +50,47 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         stop_freq = stop_freq / 1000  # stop freq in kHz
         if stop_freq < 1000:
-            self.write_instance('FB ' + str(stop_freq) + ' KHZ')
+            self.write_instance(':FREQ:STOP ' + str(stop_freq) + ' KHz')
         else:
-            self.write_instance('FB ' + str(stop_freq / 1000) + ' MHZ')
+            self.write_instance(':FREQ:STOP ' + str(stop_freq / 1000) + ' MHz')
 
         if resolution < 1000:
-            self.write_instance('RB ' + str(resolution) + ' HZ')
+            self.write_instance('BAND:RES ' + str(resolution) + ' Hz')
         else:
-            self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
+            self.write_instance('BAND:RES ' + str(resolution / 1000) + ' KHz')
 
-        self.write_instance('VBR ' + vbw_rbw)
+        vbw=int(resolution)*vbw_rbw
+
+        self.write_instance('BAND:VID ' + vbw+ ' Hz')
 
 
+        #TODO attenuator set to automatically so we need ommit this parameter
 
         if inp_att != "-1":
-            self.write_instance('AT ' + inp_att)
+            self.write_instance(':POW:ATT:AUTO ON')
         else:
-            self.write_instance('AT AUTO')
-
+            self.write_instance(':POW:ATT:AUTO OFF')
+            self.write_instance(':POW:ATT '+str(inp_att))
 
         time.sleep(0.5)  # kell?
 
-        print('hp reference level'+str(reference_level))
+        #TODO reference level set automatically so we need ommit this parameter
 
-        self.write_instance('RL ' + reference_level)
-        self.write_instance('DET ' + det)
+        self.write_instance(':DISPlay:WINDow:TRACe:Y:RLEVel '+str(reference_level))
+        self.write_instance(':SENS:DET ' + det)
 
 
 
-        if mode == "MH":
-            self.write_instance('MXMH TRA')
-        else:
-            self.write_instance('CLRW TRA')
 
-        self.write_instance('MEASOFF')
+        self.write_instance('MODE'+str(mode))
 
-        buff = (self.query_instance('TRA?'))
+        self.write_instance(':INIT:CONT 0') #TODO we need restart the scanning
+
+        buff = (self.query_instance('TRA?')) #to get empty buffer in the eth-gpib controller
 
         print('eredmeny'+str(buff))
 
-
-
-        # time.sleep(5)  # this delay is neccesary to restart the sweeping measure method
-
-        self.write_instance('CONTS')
-        self.write_instance('MKOFF ALL')
-        # input impedance config to 50 OHm
-        self.write_instance('INZ 50')
-
-        print('query instance1a')
-        print(self.query_instance('FA?'))
-        print(self.query_instance('ST?'))
-        print(self.query_instance('TRA?'))
-        print(self.query_instance('MKA?'))
+        self.write_instance('INITiate:REST')
 
     def measure_schedule(self, sch_star, sch_typ):
         print('sch type in dev:' + str(sch_star))
@@ -125,13 +109,6 @@ class EquipmentURHBandMeasureHP(Equipment):
         sch_start_time = str(self.sch_star)
         print('indulas' + str(sch_start_time))
         sch_type = str(self.sch_typ)
-
-        print('query instance2')
-        print(self.query_instance('FA?'))
-        print(self.query_instance('ST?'))
-        print(self.query_instance('TRA?'))
-        print(self.query_instance('MKA?'))
-
 
 
         if self.instance is None:
@@ -166,24 +143,14 @@ class EquipmentURHBandMeasureHP(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
+            st_num = float(self.instance.query(':SWE:TIME?'))
+            sweep_time=st_num.split[' ']
 
-
-            #print('marker' + str(self.query_instance("MKA?")))
-
-            #print('also'+str(self.query_instance('FA?')))
-            st_num = float(self.instance.query('ST?'))
-
-            sweep_time = float(('%f' % st_num))
+            sweep_time = float(('%f' % st_num[0]))
             print('st'+str(sweep_time))
             sweep_time=str(sweep_time)
-
 			
-			
-			
-			
-            result = self.instance.query('TRA?')
-
-
+            result = self.instance.query(":TRAC:DATA? TRACE1") #query the trace
 
             yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=sweep_time)
 
