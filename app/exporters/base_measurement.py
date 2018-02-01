@@ -20,6 +20,7 @@ class BaseMeasurementExport:
     EXPORT_FOLDER = 'exports'
 
     def __init__(self, measure_run_id, from_time=None, to_time=None):
+        current_app.logger.info('Start exporter from measure run[%s]' % measure_run_id)
         self.measure_run = db_session.query(MeasureRun).get(measure_run_id)
         self.from_time = from_time
         self.to_time = to_time
