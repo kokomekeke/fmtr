@@ -41,7 +41,7 @@ class EquipmentFieldStrengthEK(Equipment):
         if parity_value == "even":
             self.instance.parity = constants.Parity.even
 
-        print('ek id' + str(self.query_instance('*IDN?')))
+        
         #set to AGC to setup the measured level
         self.write_instance('A00R0')
         #print('erre atall'+str(self.query_instance('A00R?')))
