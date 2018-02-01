@@ -1,3 +1,7 @@
+from statistics import median
+
+from flask import current_app
+
 from app.measurements.base import *
 import app
 import eventlet
