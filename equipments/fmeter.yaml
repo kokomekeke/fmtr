@@ -437,14 +437,7 @@ devices:
         r: "\n"
 
 
-    dialogues:
-      - q: "*IDN?"
-        r: "RS_ESMB"
-    error:
-      error_queue:
-        - q: ':SYST:ERR?'
-          default: '0, No Error'
-          command_error: '1, Command error'
+    
     properties:
       data_request:
 
