@@ -23,12 +23,6 @@ class KernelRegistry:
         self.current_kernel = _kernel
 
     def get_current_kernel(self):
-
-        #logging.getLogger('app').info("getting current kernel")
-
-        # TODO: csak szemeteli a logot, maximum külön file-ba, a debug log csatorna is használható.
-
-
         return self.current_kernel
 
 

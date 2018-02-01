@@ -1,5 +1,5 @@
-from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField, BooleanField,StringField
+from datetime import datetime
+from wtforms import IntegerField, SelectField, StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 from app.forms.measurements.base import BaseMeasureForm
@@ -7,7 +7,7 @@ from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_ek import MeasureFieldStrengthEK
-from datetime import datetime
+
 kernel = app.kernel()
 measure = kernel.service('field_strength_ek')  # type: MeasureFieldStrengthEK
 labels = TypeLabelMap('field_strength_ek')
@@ -43,10 +43,14 @@ class FieldStrengthEKForm(BaseMeasureForm):
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')
     ], default='AM')
 
-    bw_f = SelectField(labels.get_label('bw_f'), validators=[DataRequired('KF bandwidth is required.')], choices=[
-        (150, '150'), (300, '300'), (600, '600'), (1000, '1000'), (1500, '1500'), (2400, '2400'), (2700, '2700'), (3100, '3100'),
-        (4000, '4000'), (4800, '4800'), (6000, '6000'), (8000, '8000')
-    ], default=8000, coerce=int)
+    bw_f = SelectField(
+        labels.get_label('bw_f'),
+        validators=[DataRequired('KF bandwidth is required.')], choices=[
+            (150, '150'), (300, '300'), (600, '600'), (1000, '1000'),
+            (1500, '1500'), (2400, '2400'), (2700, '2700'), (3100, '3100'),
+            (4000, '4000'), (4800, '4800'), (6000, '6000'), (8000, '8000')
+        ], default=8000, coerce=int)
 
-    meas_time_f = IntegerField(labels.get_label('meas_time_f'), validators=[DataRequired('Measurement time is required')], default=200)
-    name = StringField(labels.get_label('name'), default=""+datetime.now().strftime("%Y%m%d"))
+    meas_time_f = IntegerField(
+        labels.get_label('meas_time_f'),
+        validators=[DataRequired('Measurement time is required')], default=200)

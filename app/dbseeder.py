@@ -60,7 +60,7 @@ class DbSeeder(Kernel):
 
         glob_freq_error = Global()
         glob_freq_error.name = 'Frekvencia error'
-        glob_freq_error.k_factor = 200
+        glob_freq_error.k_factor = 20
         glob_freq_error.workstation = ws_tarnok
 
         db.session.add(glob_freq_error)
@@ -155,6 +155,19 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_fft_frequency_corr)
         db.session.commit()
+
+        eq_esmb_fft_frequency_corr = Equipment()
+        eq_esmb_fft_frequency_corr.workstation_id = ws_tarnok.id
+        eq_esmb_fft_frequency_corr.slug = 'esmb_fft_frequency_corr'
+        eq_esmb_fft_frequency_corr.name = 'ESMBFFT Frekvencia korrekció'
+        eq_esmb_fft_frequency_corr.ip_addr = '8'
+        eq_esmb_fft_frequency_corr.port = None
+        eq_esmb_fft_frequency_corr.antennas.append(ant_rohde)
+
+        db.session.add(eq_esmb_fft_frequency_corr)
+        db.session.commit()
+
+
 
         eq_field_strength_esmb = Equipment()
         eq_field_strength_esmb.workstation_id = ws_tarnok.id
