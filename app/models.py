@@ -79,7 +79,7 @@ class Equipment(db.Model, ModelJsonable):
     print(slug)
     is_working = db.Column(Boolean(), default=False)
     ip_addr = db.Column(db.String(32))
-    port = db.Column(db.String(10))
+    port = db.Column(db.String(20))
     globals = relationship("Global")
     antennas = relationship(
         "Antenna",

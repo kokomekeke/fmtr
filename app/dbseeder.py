@@ -179,6 +179,17 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
+
+        eq_urh_hp = Equipment()
+        eq_urh_hp.workstation_id = ws_tarnok.id
+        eq_urh_hp.slug = 'urh_band_measure_hp'
+        eq_urh_hp.name = 'HP-4402B URH sáv vizsgálat'
+        eq_urh_hp.ip_addr = '18'
+        eq_urh_hp.port = None
+        eq_urh_hp.antennas.append(ant_rohde)
+
+        db.session.add(eq_urh_hp)
+        db.session.commit()
 		
         """
         Correction for 
