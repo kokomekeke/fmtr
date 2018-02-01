@@ -277,7 +277,7 @@ class Measure:
         mr.created_at = datetime.now()
         mr.results = jsonpickle.encode(data)
         mr.chart_data = jsonpickle.encode(chart_data)
-        mr.measure_run_id = self.measure_run.id
+        mr.measure_run_id = db_session.query(MeasureRun).get(self.measure_run.id)
         print('measure run id:'+str(mr.measure_run_id))
         db_session.add(mr)
         # m2.measure_results.append(mr)
