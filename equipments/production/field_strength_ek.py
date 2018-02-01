@@ -23,7 +23,7 @@ class EquipmentFieldStrengthEK(Equipment):
         #port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
         #port='ASRL1'
 
-        self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r')
+        self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r\n')
 
         # basic config for communication
         self.instance.baud_rate = baud_rate
