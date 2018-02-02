@@ -54,7 +54,8 @@ class Scheduler:
         db_session.commit()
         app.kernel().socketio.send({'change':True})
 
-        # TODO: IDE KELL RAKNI AZ EMIT FUNCTIONT A COMMIT UTÁN(ha megvan acommit,akkor emittálj,egy kérést a frissítésre->kliens oldal frissíts)
+        #  sending socketio massege after commit
+
         # db_session.flush()
         # db_session.refresh(schedule_db)
 

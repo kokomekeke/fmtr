@@ -7,7 +7,7 @@ from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
 from app.measurements.frequency_ek_fft import MeasureFrequencyEKFFT
-
+from app.models import Antenna
 kernel = app.kernel()
 measure = kernel.service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
 labels = TypeLabelMap('frequency_ek_fft')
@@ -19,11 +19,10 @@ class FreqEKFFTFormFactory():
         print("creating ek fft form")
         return FrequencyEKFFTForm(data=data)
 
-
 def antennas():
-    print("ek fft antennas")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+    sess = kernel.service("db").session
+    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
+    return antennak
 
 
 class FrequencyEKFFTForm(BaseMeasureForm):

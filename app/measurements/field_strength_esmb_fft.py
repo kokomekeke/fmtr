@@ -157,6 +157,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         ))
 
         equipment = self.get_equipment()  # type: Equipment
+        print('field equipments:' + str(equipment))
 
         try:
             for row in equipment.measure(self.equipment_params, self.esmb_measure):
