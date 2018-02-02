@@ -45,7 +45,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
     ])
 
     det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='PEAK', choices=[
-        ('AVARAGE', 'AVARAGE'), ('PEAK', 'PEAK')
+        ('NEG', 'NEG'), ('POS', 'POS'), ('SAMP', 'SAMP')
     ])
 
     no_val_f = IntegerField(labels.get_label('no_val_f'), validators=[
@@ -64,7 +64,8 @@ class URHBandMeasureHPForm(BaseMeasureForm):
                                query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
     tracemode_f = SelectField(labels.get_label('tracemode_f'), validators=[DataRequired('Trace mode is required.')], choices=[
-        ('MH', 'MH'), ('OFF', 'OFF')], default='OFF')
+        ('WRIT', 'CLEAR/WRITE'), ('MAXH', 'MAXHOLD'), ('MINH', 'MINHOLD'), ('VIEW', 'VIEW'), ('BLAN', 'BLANK')], default='OFF')
+
 
     rbw_vbw_f = SelectField(labels.get_label('rbw_vbw_f'), validators=[DataRequired('VBW/RBW rate is required.')], choices=[
         ('-1', 'AUTO'), ('0.1', '0.1'), ('0.3', '0.3'), ('1', '1'), ('3', '3'), ('10', '10')

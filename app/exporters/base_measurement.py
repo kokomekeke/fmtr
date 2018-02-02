@@ -347,7 +347,7 @@ class BaseMeasurementExport:
 
     def _open_file(self, path, name, mode='w'):
         os.makedirs(path, exist_ok=True)
-        self.file = open(os.path.join(path, name), mode)
+        self.file = open(os.path.join(path, name), mode, encoding='utf-8')
 
     def _close_file(self):
         self.file.close()

@@ -190,6 +190,29 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_urh_hp)
         db.session.commit()
+
+        eq_sat_tand = Equipment()
+        eq_sat_tand.workstation_id = ws_tarnok.id
+        eq_sat_tand.slug = 'sat_tandberg'
+        eq_sat_tand.name = 'SAT-Tandberg vizsgálat'
+        eq_sat_tand.ip_addr = '10.10.10.7'
+        eq_sat_tand.port = 12345
+        eq_sat_tand.antennas.append(ant_rohde)
+
+        db.session.add(eq_sat_tand)
+        db.session.commit()
+
+        eq_duodem = Equipment()
+        eq_duodem.workstation_id = ws_tarnok.id
+        eq_duodem.slug = 'duodem'
+        eq_duodem.name = 'DUODEM Moduláció mérés'
+        eq_duodem.ip_addr = None
+        eq_duodem.port = 'ASRL2'
+        eq_duodem.antennas.append(ant_rohde)
+
+        db.session.add(eq_field_strength_ek)
+        db.session.commit()
+
 		
         """
         Correction for 
