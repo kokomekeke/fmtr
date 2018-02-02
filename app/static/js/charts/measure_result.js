@@ -160,8 +160,8 @@ class GPSRequestMeasureResult extends BaseMeasureResult{
         if (typeof data.seek_level !== 'undefined') {
             this.chart.data.datasets[2].data = [
                 {
-                    x: 0;
-                    y: data.seek_level.data.data;
+                    x: 0,
+                    y: data.seek_level.data.data
                 }
             ];
         }
@@ -218,8 +218,8 @@ class FieldStrengthESMBFFTMeasureResult extends BaseMeasureResult{
         if (typeof data.seek_level !== 'undefined') {
             this.chart.data.datasets[2].data = [
                 {
-                    x: 0;
-                    y: data.seek_level.data.data;
+                    x: 0,
+                    y: data.seek_level.data.data
                 }
             ];
         }
