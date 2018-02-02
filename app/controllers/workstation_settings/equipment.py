@@ -1,4 +1,4 @@
-from flask import render_template, Blueprint, redirect, url_for, flash
+from flask import render_template, Blueprint, redirect, url_for, flash, current_app
 from app.models import db_session, Equipment
 from app.forms.equipment import EquipmentForm
 from app import kernel
@@ -13,7 +13,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/workstation-settings/equipment", methods=['GET'])
 def index():
-    equipments = Equipment.query.all()
+    equipments = Equipment.query.filter_by(workstation_id = kernel().workstation.id)
     return render_template('workstation_settings/equipment/index.html', equipments=equipments)
 
 

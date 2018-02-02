@@ -12,7 +12,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/workstation-settings/antenna", methods=['GET'])
 def index():
-    antennas = Antenna.query.all()
+    antennas = Antenna.query.filter_by(workstation_id = kernel().workstation.id)
     print(">>some_other_method_name()")
     return render_template('workstation_settings/antenna/index.html', antennas=antennas)
 

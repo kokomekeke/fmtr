@@ -1,4 +1,4 @@
-from flask import render_template, Blueprint, redirect, url_for, flash
+from flask import render_template, Blueprint, redirect, url_for, flash, current_app
 from app.models import db_session, Global, Userek, Antenna
 from app.forms.globals import GlobalsForm
 from app import kernel
@@ -30,8 +30,7 @@ def globals_main():
 
 @blueprint.route("/workstation-settings/globals/create", methods=['GET'])
 def create_get():
-    globals = Globals()
-    globals.workstation_id = kernel().workstation.id
+    globals = Global()
     form = GlobalsForm(obj=globals)
 
     return render_template('workstation_settings/globals/create.html', globals=globals, form=form)
@@ -39,7 +38,7 @@ def create_get():
 
 @blueprint.route("/workstation-settings/globals/<int:id>/edit", methods=['GET'])
 def edit(id):
-    globals = Globals.query.get(id)
+    globals = Global.query.get(id)
     form = GlobalsForm(obj=globals)
 
     return render_template('workstation_settings/globals/edit.html', globals=globals, form=form)
@@ -47,9 +46,7 @@ def edit(id):
 
 @blueprint.route("/workstation-settings/globals", methods=['POST'])
 def store():
-    globals = Globals()
-    globals.workstation_id = kernel().workstation.id
-
+    globals = Global()
     form = GlobalsForm()
 
     if not form.validate():
@@ -66,7 +63,7 @@ def store():
 
 @blueprint.route("/workstation-settings/globals/<int:id>", methods=['POST'])
 def update(id):
-    globals = Globals.query.get(id)
+    globals = Global.query.get(id)
     form = GlobalsForm()
 
     if not form.validate():
@@ -82,14 +79,14 @@ def update(id):
 
 @blueprint.route("/workstation-settings/globals/<int:id>", methods=['GET'])
 def show(id):
-    globals = Globals.query.get(id)
+    globals = Global.query.get(id)
 
     return render_template('workstation_settings/globals/view.html', globals=globals)
 
 
 @blueprint.route("/workstation-settings/globals/<int:id>", methods=['DELETE'])
 def delete(id):
-    globals =Globals.query.get(id)
+    globals =Global.query.get(id)
     db_session.delete(globals)
     db_session.commit()
 
