@@ -11,7 +11,7 @@ from datetime import datetime
 kernel = app.kernel()
 measure = kernel.service('occupancy_hp')  # type: MeasureOccupancyHP
 labels = TypeLabelMap('occupancy_hp')
-
+from app.models import Antenna
 
 @kernel.service_decorator('occupancy_hp_form_factory')
 class OccupancyHPFormFactory():
@@ -21,9 +21,9 @@ class OccupancyHPFormFactory():
 
 
 def antennas():
-    print("getting antennas for occupancy hp")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+    sess = kernel.service("db").session
+    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
+    return antennak
 
 
 class OccupancyHPForm(BaseMeasureForm):

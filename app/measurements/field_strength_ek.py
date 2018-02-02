@@ -61,6 +61,7 @@ class MeasureFieldStrengthEK(Measure):
         print("ek 895 field strenght")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
+
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',

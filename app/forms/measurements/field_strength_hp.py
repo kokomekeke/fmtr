@@ -8,6 +8,7 @@ import app
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_hp import MeasureFieldStrengthHP
 from datetime import datetime
+from app.models import Antenna
 kernel = app.kernel()
 measure = kernel.service('field_strength_hp')  # type: MeasureFieldStrengthHP
 labels = TypeLabelMap('field_strength_hp')
@@ -21,9 +22,9 @@ class FieldStrengthHPFormFactory():
 
 
 def antennas():
-    print("antennas for field strength hp")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+    sess = kernel.service("db").session
+    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
+    return antennak
 
 
 class FieldStrengthHPForm(BaseMeasureForm):
