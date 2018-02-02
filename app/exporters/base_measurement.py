@@ -45,7 +45,6 @@ class BaseMeasurementExport:
         print('result send for processing'+str(results))
 
         for value in meta:
-
             self.file.write("%s: %s\n" % (value[0], value[1]))
 
             # print(value)
@@ -362,7 +361,7 @@ class BaseMeasurementExport:
 
     def _open_file(self, path, name, mode='w'):
         os.makedirs(path, exist_ok=True)
-        self.file = open(os.path.join(path, name), mode)
+        self.file = open(os.path.join(path, name), mode, encoding='utf-8')
 
     def _close_file(self):
         self.file.close()
