@@ -43,7 +43,7 @@ class Kernel(Command):
         self.workstation = Workstation.query.filter_by(slug=workstation).first()
         self.app.logger.info('Initialize workstation: %s' % workstation)
 
-    def run(self, visa_backend=None, db_name="fmeter", environment="production"):
+    def run(self, workstation, visa_backend=None, db_name="fmeter", environment="production"):
         self.environment = environment
         if environment not in ["development", "production", "dynamicdb"]:
             message = "{} környezet nem létezik.".format(environment)
