@@ -17,7 +17,8 @@ class DbSeeder(Kernel):
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print("dbseeder class")
     def run(self, environment, workstation):
-        current_app.logger.info("dbseeder running")
+        current_app.logger.info("dbseeder running ...")
+        current_app.logger.info("Databse URI: %s" % self.app.config['SQLALCHEMY_DATABASE_URI'])
         self.kernel_registry.set_current_kernel(self)
         super().run(environment)
         self.seed()
@@ -40,6 +41,16 @@ class DbSeeder(Kernel):
         db.session.add(ws_tarnok)
         db.session.commit()
 
+        ws_tarnok_urh = Workstation()
+        ws_tarnok_urh.name = 'Tárnok URH'
+        ws_tarnok_urh.slug = 'tarnok_urh'
+        ws_tarnok_urh.latitude = '49.4234234'
+        ws_tarnok_urh.longitude = '37.3423'
+
+        db.session.add(ws_tarnok_urh)
+        db.session.commit()
+
+
         user_sagax = User()
         user_sagax.name = 'Sagax'
         user_sagax.id=1
@@ -56,6 +67,22 @@ class DbSeeder(Kernel):
         ant_rohde.workstation = ws_tarnok
 
         db.session.add(ant_rohde)
+        db.session.commit()
+
+        ant_rohde_at_tarnok_urh = Antenna()
+        ant_rohde_at_tarnok_urh.name = 'Rohde & Schwarz HFH2-Z1 #1'
+        ant_rohde_at_tarnok_urh.k_factor = 20.9
+        ant_rohde_at_tarnok_urh.workstation = ws_tarnok_urh
+
+        db.session.add(ant_rohde_at_tarnok_urh)
+        db.session.commit()
+
+        ant2_rohde_at_tarnok_urh = Antenna()
+        ant2_rohde_at_tarnok_urh.name = 'Rohde & Schwarz HFH2-Z1 #2'
+        ant2_rohde_at_tarnok_urh.k_factor = 20.9
+        ant2_rohde_at_tarnok_urh.workstation = ws_tarnok_urh
+
+        db.session.add(ant_rohde_at_tarnok_urh)
         db.session.commit()
 
         glob_freq_error = Global()
@@ -213,6 +240,27 @@ class DbSeeder(Kernel):
         db.session.add(eq_field_strength_ek)
         db.session.commit()
 
+        eq_narda_at_tarnok_urh = Equipment()
+        eq_narda_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
+        eq_narda_at_tarnok_urh.slug = 'narda2'
+        eq_narda_at_tarnok_urh.name = 'NRA-3000 Sávfoglaltság vizsgálat #1'
+        eq_narda_at_tarnok_urh.ip_addr = '10.0.1.7'
+        eq_narda_at_tarnok_urh.port = '55555'
+        eq_narda_at_tarnok_urh.antennas.append(ant2_rohde_at_tarnok_urh)
+
+        db.session.add(eq_narda_at_tarnok_urh)
+        db.session.commit()
+
+        eq_occu_hp_at_tarnok_urh = Equipment()
+        eq_occu_hp_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
+        eq_occu_hp_at_tarnok_urh.slug = 'occupancy_hp2'
+        eq_occu_hp_at_tarnok_urh.name = 'HP-8594E Sávfoglaltság vizsgálat #1'
+        eq_occu_hp_at_tarnok_urh.ip_addr = '18'
+        eq_occu_hp_at_tarnok_urh.port = None
+        eq_occu_hp_at_tarnok_urh.antennas.append(ant_rohde_at_tarnok_urh)
+
+        db.session.add(eq_occu_hp)
+        db.session.commit()
 		
         """
         Correction for 
