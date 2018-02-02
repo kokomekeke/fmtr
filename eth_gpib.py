@@ -18,7 +18,6 @@ class ResourceManager(Thread):
         # ip_addr=ip_add
         rm = visa.ResourceManager(backend)
 
-        # self.card = rm.open_resource(port + '::INSTR', read_termination='\n', write_termination='\r\n')
 
     def list_resources(self):
         rm = visa.ResourceManager(be)
@@ -48,6 +47,8 @@ class ResourceManager(Thread):
             global gpib_d
             self.gpib_d =addr
 
+            print('first char of the addr:'+str(self.gpib_d[0]))
+
             if (self.gpib_d[0] == ('G')):
 
                 lock.acquire()
@@ -74,16 +75,22 @@ class ResourceManager(Thread):
             elif (self.gpib_d[0] == ('A')):
                 self.card = rm.open_resource(addr, read_termination=read_termination,
                                              write_termination=read_termination)
+                self.card = rm.open_resource(addr, read_termination=read_termination, write_termination=write_termination)
+
                 self.card.timeout = 200000
 
             else:
                 self.card = rm.open_resource(addr, read_termination=read_termination,
-                                             write_termination=read_termination)
+                                             write_termination=write_termination)
+
+
                 self.card.timeout = 200000
 
 
 
         def write(self, string_wr):
+
+            print('first char of the addr wr:' + str(self.gpib_d[0]))
 
             if (self.gpib_d[0] == ('G')):
                 lock.acquire()
@@ -108,7 +115,9 @@ class ResourceManager(Thread):
                 if self.parity == "Parity.even":
                     self.card.parity = constants.Parity.even
 
-
+                self.card.parity = constants.Parity.odd
+                #self.card.baud_rate = 9600
+                #self.card.data_bits = 7
                 self.card.write(string_wr)
 
             else:
@@ -119,7 +128,7 @@ class ResourceManager(Thread):
         def query(self, string_qr):
             print(str(datetime.datetime.now()) + ' '+string_qr)
             # print(self.gpib_d)
-
+            print('first char of the addr qr:' + str(self.gpib_d[0]))
 
             if (self.gpib_d[0] == ('G')):
 
@@ -140,18 +149,32 @@ class ResourceManager(Thread):
 
 
             elif (self.gpib_d[0] == ('A')):
+                print('serial initialisation:'+str(self.baud_rate)+','+str(self.data_bits))
+
+                #rm=visa.ResourceManager('@py')
+                #self.card = rm.open_resource('ASRL/dev/ttyS1::INSTR', read_termination='\r', write_termination='\r\n')
                 self.card.baud_rate = int(self.baud_rate)
                 self.card.timeout = 200000
                 self.card.data_bits = self.data_bits
-                if self.parity == "Patity.odd":
+                if self.parity == "Parity.odd":
                     self.card.parity = constants.Parity.odd
+                    print('the ins is in odd')
 
-                if self.parity== "Parity.none":
+                elif self.parity== "Parity.none":
                     self.card.parity = constants.Parity.none
 
-                if self.parity == "Parity.even":
+                elif self.parity == "Parity.even":
                     self.card.parity = constants.Parity.even
+                else:
+                    print('the inst has not get parity:'+str(self.parity))
+
+                self.card.parity = constants.Parity.odd
+                self.card.baud_rate = 9600
+                self.card.data_bits = 7
                 self.read_str = self.card.query(string_qr)
+
+                print('result from serial:'+str(self.read_str))
+
 
 
             else:
@@ -162,6 +185,8 @@ class ResourceManager(Thread):
             return self.read_str
 
         def read(self):
+
+            print('first char of the addr rd:' + str(self.gpib_d[0]))
 
             if (self.gpib_d[0] == ('G')):
 
