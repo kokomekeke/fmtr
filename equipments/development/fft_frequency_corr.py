@@ -1,12 +1,10 @@
 from equipments.equipment_base import *
-from pyvisa import  constants
+from pyvisa import constants
 import time
 import datetime
 from app.models import db_session, Global, Userek, Antenna
 
 
-
->>>>>>> Temporary merge branch 2
 @kernel.service_decorator('fft_frequency_corr_eq')
 class EquipmentFrequencyEKFFT(Equipment):
     count = 0
@@ -22,7 +20,7 @@ class EquipmentFrequencyEKFFT(Equipment):
     freqs = []
     obw_data = dict()
     highest = dict()
-    freq_error=dict()
+    freq_error = dict()
 
     def config(self, parameters):
         self.count = 0
@@ -41,7 +39,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
-        self.freq_error=dict()
+        self.freq_error = dict()
 
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
@@ -55,7 +53,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
 
-        #buffer restore
+        # buffer restore
         print(self.query_instance('REQDT 2 2 2'))
 
         self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 1\n' + window)
@@ -85,13 +83,12 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             # end of frequency req and set
 
-
-        #self.write_instance('STRFHZ ' + str(self.start_freq))
-        #self.write_instance('STPFHZ ' + str(self.stop_freq))
+        # self.write_instance('STRFHZ ' + str(self.start_freq))
+        # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
         self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
-        buff=self.query_instance('REQDT 2 2 2')
+        buff = self.query_instance('REQDT 2 2 2')
 
         # self.write_instance('START')  # it will start the averaging method
 
@@ -110,8 +107,8 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
-                                                            write_termination='\n',
-                                                            read_termination='\n')
+                                                                write_termination='\n',
+                                                                read_termination='\n')
 
         start = datetime.datetime.now().timestamp()
         first_run = True
@@ -133,6 +130,9 @@ class EquipmentFrequencyEKFFT(Equipment):
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
             spectrum = spectrum.split(",")
+
+            start_time = time.time()
+
             # print('s2', spectrum)
             # print('len spectrum', len(spectrum))
 
@@ -147,11 +147,17 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             # obw számítás, polinomiálás
             self.calculate_obw()
-            interpolated_freq=self.calculate_highest_level()
+            interpolated_freq = self.calculate_highest_level()
 
-            self.freq_error=self.calc_frequency_error(spectrum, interpolated_freq)
+            self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
 
-            yield dict(freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+            yield dict(
+                time=start_time,
+                freq_error=self.freq_error,
+                result=self.values,
+                freqs=self.freqs,
+                obw_data=self.obw_data,
+                highest=self.highest)
 
     def calc_frequency_error(self, spectrum, interpolated):
         self.max_value = -200
@@ -333,6 +339,3 @@ class EquipmentFrequencyEKFFT(Equipment):
         # print(seek_freq)
         return float(seek_freq)
         # interpolation end
-
-       
-
