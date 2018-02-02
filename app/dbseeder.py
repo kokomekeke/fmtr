@@ -201,6 +201,18 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_sat_tand)
         db.session.commit()
+
+        eq_duodem = Equipment()
+        eq_duodem.workstation_id = ws_tarnok.id
+        eq_duodem.slug = 'duodem'
+        eq_duodem.name = 'DUODEM Moduláció mérés'
+        eq_duodem.ip_addr = None
+        eq_duodem.port = 'ASRL2'
+        eq_duodem.antennas.append(ant_rohde)
+
+        db.session.add(eq_field_strength_ek)
+        db.session.commit()
+
 		
         """
         Correction for 
