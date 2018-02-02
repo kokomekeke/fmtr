@@ -45,7 +45,6 @@ class BaseMeasurementExport:
         print('result send for processing'+str(results))
 
         for value in meta:
-
             self.file.write("%s: %s\n" % (value[0], value[1]))
 
             # print(value)
@@ -84,7 +83,9 @@ class BaseMeasurementExport:
         print("sterted Thread")
 
     def alter_meta(self, meta):
-        if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
+        # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
+        meas = db_session.query(Measure).get(self.measure_run.measure_id)
+        if meas.equipment.slug == 'narda' or meas.equipment.slug == "occupancy_hp":
             map = LabelMap.get_label_value_map('narda_export',
                                                jsonpickle.decode(self.measure_run.measure.config))
             actual_id=(((self.measure_run.id)))
@@ -217,15 +218,19 @@ class BaseMeasurementExport:
 
             return meta
         else:
-            map = LabelMap.get_label_value_map(self.measure_run.measure.equipment.slug,
-                                               jsonpickle.decode(self.measure_run.measure.config))
+            # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
+            meas = db_session.query(Measure).get(self.measure_run.measure_id)
+            map = LabelMap.get_label_value_map(meas.equipment.slug,
+                                               jsonpickle.decode(meas.config))
             print("altering metadata")
 
             return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
 
     def get_results(self, ids_to_include):
         results = []
-        measure_config = jsonpickle.decode(self.measure_run.measure.config)
+        # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
+        meas = db_session.query(Measure).get(self.measure_run.measure_id)
+        measure_config = jsonpickle.decode(meas.config)
         if self.from_time and self.to_time:
             measure_run_results = self.measure_run.results.filter(
                 MeasureResult.created_at > self.from_time,
@@ -356,7 +361,7 @@ class BaseMeasurementExport:
 
     def _open_file(self, path, name, mode='w'):
         os.makedirs(path, exist_ok=True)
-        self.file = open(os.path.join(path, name), mode)
+        self.file = open(os.path.join(path, name), mode, encoding='utf-8')
 
     def _close_file(self):
         self.file.close()
@@ -371,9 +376,11 @@ class BaseMeasurementExport:
         return coordinates
 
     def _get_meta(self):
+        # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
+        meas = db_session.query(Measure).get(self.measure_run.measure_id)
         print('meta sum get')
-        print('act exp slug'+str(self.measure_run.measure.equipment.slug))
-        if self.measure_run.measure.equipment.slug == 'narda' or self.measure_run.measure.equipment.slug == "occupancy_hp":
+        print('act exp slug'+str(meas.equipment.slug))
+        if meas.equipment.slug == 'narda' or meas.equipment.slug == "occupancy_hp":
             print('get meta nra and hp')
             meta = [
                 ('Filetype', 'BANDSCAN'),

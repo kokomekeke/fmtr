@@ -31,7 +31,7 @@ class DbSeeder(Kernel):
 
     def seed(self):
         print("seeding the dabase,why not migrating")
-        from app.models import Workstation, Equipment, Antenna, Global, Userek
+        from app.models import Workstation, Equipment, Antenna, Global, User
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()
@@ -47,12 +47,12 @@ class DbSeeder(Kernel):
         db.session.add(ws_tarnok)
         db.session.commit()
 
-        user_eszes = Userek()
-        user_eszes.name = 'tarnok'
-        user_eszes.id=88
-        user_eszes.email='tarnok@ahrt.hu'
+        user_sagax = User()
+        user_sagax.name = 'Sagax'
+        user_sagax.id=1
 
-        db.session.add(user_eszes)
+
+        db.session.add(user_sagax)
         db.session.commit()
 
 
@@ -124,7 +124,7 @@ class DbSeeder(Kernel):
         eq_field_strength_ek.slug = 'field_strength_ek'
         eq_field_strength_ek.name = 'EK895REC Térerősség mérés'
         eq_field_strength_ek.ip_addr = None
-        eq_field_strength_ek.port = 'ASRL3'
+        eq_field_strength_ek.port = 'ASRL1'
         eq_field_strength_ek.antennas.append(ant_rohde)
 
         db.session.add(eq_field_strength_ek)
@@ -186,6 +186,40 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
+
+        eq_urh_hp = Equipment()
+        eq_urh_hp.workstation_id = ws_tarnok.id
+        eq_urh_hp.slug = 'urh_band_measure_hp'
+        eq_urh_hp.name = 'HP-4402B URH sáv vizsgálat'
+        eq_urh_hp.ip_addr = '18'
+        eq_urh_hp.port = None
+        eq_urh_hp.antennas.append(ant_rohde)
+
+        db.session.add(eq_urh_hp)
+        db.session.commit()
+
+        eq_sat_tand = Equipment()
+        eq_sat_tand.workstation_id = ws_tarnok.id
+        eq_sat_tand.slug = 'sat_tandberg'
+        eq_sat_tand.name = 'SAT-Tandberg vizsgálat'
+        eq_sat_tand.ip_addr = '10.10.10.7'
+        eq_sat_tand.port = 12345
+        eq_sat_tand.antennas.append(ant_rohde)
+
+        db.session.add(eq_sat_tand)
+        db.session.commit()
+
+        eq_duodem = Equipment()
+        eq_duodem.workstation_id = ws_tarnok.id
+        eq_duodem.slug = 'duodem'
+        eq_duodem.name = 'DUODEM Moduláció mérés'
+        eq_duodem.ip_addr = None
+        eq_duodem.port = 'ASRL2'
+        eq_duodem.antennas.append(ant_rohde)
+
+        db.session.add(eq_field_strength_ek)
+        db.session.commit()
+
 		
         """
         Correction for 

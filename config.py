@@ -18,14 +18,17 @@ class Config(object):
         'field_strength_ek',
         'fft_frequency_corr',
         'esmb_fft_frequency_corr',
-        'gps_request'
+        'gps_request',
+        'urh_band_measure_hp',
+        'sat_tandberg',
+        'duodem'
     ]
 
 
 class ProdConfig(Config):
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print('PRODCONFIG')
-    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter.dev'
     SQLALCHEMY_POOL_SIZE = 80
     SQLALCHEMY_POOL_TIMEOUT = 60
     SQLALCHEMY_MAX_OVERFLOW = 80

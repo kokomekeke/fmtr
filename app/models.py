@@ -33,7 +33,7 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 )
 
 
-# equipment_globals = db.Table('equipment_globals', db.metadata,
+# equipment_globals = db.Table('equipment_globals', db.metadatprint("returning antennas for narda")a,
 #     db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
 #     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 # )
@@ -43,9 +43,11 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 class ModelJsonable():
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print("modeljasonable")
-    def to_json(self):
+    def to_json(self):    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("measure class")
         # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("modeljsonable in to_json")
+        # print("modeljsonable in to_json")    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("measure class")
         result = {}
         for key in self.__mapper__.c.keys():
             result[key] = getattr(self, key)
@@ -71,12 +73,13 @@ class Equipment(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    slug = db.Column(db.String(255))
+    slug = db.Column(db.String(255))    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print("measure class")
     print(name)
     print(slug)
     is_working = db.Column(Boolean(), default=False)
     ip_addr = db.Column(db.String(32))
-    port = db.Column(db.String(10))
+    port = db.Column(db.String(20))
     globals = relationship("Global")
     antennas = relationship(
         "Antenna",
@@ -104,19 +107,6 @@ class Antenna(db.Model, ModelJsonable):
     def __str__(self):
         return str(self.name)
 
-class Userek(db.Model, ModelJsonable):
-    __tablename__ = 'userek'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(50), unique=True)
-    email = db.Column(db.String(120), unique=True)
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print('mukodik a db keszites')
-    def __init__(self, name=None, email=None):
-        self.name = name
-        self.email = email
-
-    def __repr__(self):
-        return '<User %r>' % (self.name)
 
 
 
@@ -138,10 +128,23 @@ class Global(db.Model, ModelJsonable):
         back_populates="globals")
 
     #workstation = relationship('Workstation')
+class Userek(db.Model, ModelJsonable):
+    __tablename__ = 'userek'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), unique=True)
+    email = db.Column(db.String(120), unique=True)
+    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    # print('mukodik a db keszites')
+    def __init__(self, name=None, email=None):
+        self.name = name
+        self.email = email
+
+    def __repr__(self):
+        return '<User %r>' % (self.name)
 
     def __str__(self):
         return str(self.name)
-
+#FIXME DLELETE THIS MOFO
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
@@ -272,7 +275,6 @@ class User(db.Model, UserMixin, ModelJsonable):
     username = db.Column(db.String(255), unique=True)
     password = db.Column(db.String(255))
     active = db.Column(db.Boolean())
-
     def set_password(self, password):
         self.password = generate_password_hash(password)
 
@@ -284,6 +286,7 @@ class User(db.Model, UserMixin, ModelJsonable):
 
     def get_id(self):
         return self.id
+
 
     def __repr__(self):
         return '<User {}>'.format(self.username)
