@@ -70,6 +70,10 @@ class ResourceManager(Thread):
                 self.addressing = '++addr ' + str(addr)
 
                 self.card.write(self.addressing)
+
+                buff = self.card.query('++read eoi')
+
+                print(buff)
                 lock.release()
 
             elif (self.gpib_d[0] == ('A')):
@@ -92,10 +96,16 @@ class ResourceManager(Thread):
 
             if (self.gpib_d[0] == ('G')):
                 lock.acquire()
-                # buff = self.card.query('++read eoi')
+
+                print('gpib write cmd:'+str(self.addressing))
+
+                self.card.write(self.addressing)
                 self.card.write('++auto 0')
 
+
                 self.card.write(string_wr)
+
+                self.card.write('++auto 1')
 
                 lock.release()
 
@@ -125,25 +135,24 @@ class ResourceManager(Thread):
 
         def query(self, string_qr):
             print(str(datetime.datetime.now()) + ' ' + string_qr)
-            # print(self.gpib_d)
+
+
+
             print('first char of the addr qr:' + str(self.gpib_d[0]))
 
             if (self.gpib_d[0] == ('G')):
 
-                # buff = self.card.query('++read eoi')
+                #buff = self.card.query('++read eoi')
+
                 lock.acquire()
-
-                self.card.write('++auto 0')
-
-                self.card.write(string_qr)
 
                 self.card.write('++auto 1')
 
-                self.read_str = self.card.read()  # you can not interrupt this queu...
+                self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
 
                 lock.release()
 
-                print(str(datetime.datetime.now()) + ' ' + str(self.read_str))
+                print(str('qr result') + ',' + str(self.read_str)+','+str(string_qr))
 
 
             elif (self.gpib_d[0] == ('A')):
@@ -172,13 +181,11 @@ class ResourceManager(Thread):
                 # self.card.data_bits = 7
                 self.read_str = self.card.query(string_qr)
 
-                print('result from serial:' + str(self.read_str))
-
-
 
             else:
 
                 self.read_str = self.card.query(string_qr)
+
 
             return self.read_str
 
@@ -228,5 +235,3 @@ class ResourceManager(Thread):
             mark = VI_ASRL_PAR_MARK
             space = VI_ASRL_PAR_SPACE
         '''
-
-
