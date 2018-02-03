@@ -50,8 +50,6 @@ def store():
     form.populate_obj(antenna)
     db_session.add(antenna)
     db_session.commit()
-    db_session.flush()
-    db_session.refresh(antenna)
     flash('Antenna was saved successfully', 'success')
 
     return redirect(url_for('workstation_settings.antenna.index'))
