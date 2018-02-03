@@ -7,10 +7,10 @@ class ApplicationException(Exception):
     """
     status_code = 501
 
-    def __init__(self, cause, backend):
+    def __init__(self, cause, message=None):
         Exception.__init__(self)
         self.cause = cause
-        self.message = str(cause) + backend
+        self.message = message if message is not None else str(cause)
 
     def to_dict(self):
         rv = dict()
