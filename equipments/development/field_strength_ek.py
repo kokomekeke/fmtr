@@ -94,7 +94,7 @@ class EquipmentFieldStrengthEK(Equipment):
 
             # measurement = self.query_instance('A00L?')
             # print(measurement)
-            yield dict(time=start_time, result=str(random.randint(-1400, -800) / 10))
+            yield dict(time=start_time, result=str(random.randint(-1400, -800) / 10), amp_k_fact=0)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

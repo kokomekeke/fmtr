@@ -68,7 +68,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
     print('available to get the id')
-    exporter = BaseMeasurementExport(measure_run)
+    exporter = BaseMeasurementExport(measure_run.id)
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
 
@@ -142,7 +142,7 @@ def export(equipment_slug,run_id,to_zip=False): #
     to_zip = bool(to_zip)
     from_time = __str2time(request.form.get('from_time'), '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request.form.get('to_time'), '%Y-%m-%d %H:%M:%S')
-    meas_export = BaseMeasurementExport(measure_run, from_time, to_time)
+    meas_export = BaseMeasurementExport(measure_run.id, from_time, to_time)
     meas_export.export_in_thread(measure_result_ids)
     if to_zip:
         return meas_export.download_response_zipped()

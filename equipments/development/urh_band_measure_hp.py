@@ -28,7 +28,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
-        no_of_values = 401
+        no_of_values = 500
 
 
         print('sch start in meas:'+str(self.sch_star))
