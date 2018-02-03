@@ -1,3 +1,7 @@
+from statistics import median
+
+from flask import current_app
+
 from app.measurements.base import *
 import app
 import eventlet
@@ -33,7 +37,7 @@ class MeasureFieldStrengthEK(Measure):
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
             y=self.do_calculation(data, 0, self.SHIFT_NUMBER)
-            #y = self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+            # y = self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
         )
 
     def get_labels_for_chart(self):
@@ -58,7 +62,7 @@ class MeasureFieldStrengthEK(Measure):
         return calculation
 
     def run(self):
-        print("ek 895 field strenght")
+        current_app.logger.info("Run measurement '%s'" % self.name)
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
 
@@ -67,7 +71,7 @@ class MeasureFieldStrengthEK(Measure):
             status='start',
             labels=self.get_labels_for_chart(),
             config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                        measure_config=self.get_label_value_map())
+                                          measure_config=self.get_label_value_map())
         ))
 
         self.measure_results = []
@@ -76,16 +80,17 @@ class MeasureFieldStrengthEK(Measure):
 
         try:
             for row in equipment.measure(self.equipment_params):
+                current_app.logger.info('%s: %s -> %s' % (self.name, self.equipment_params, row))
                 self.amp_k_fact = row['amp_k_fact']
                 self.measure_results.append(self.optimize_data_for_chart(row))
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    #additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
+                    # additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
                 )
                 self.save_result(row, chart_data)
-                print('data for'+str(row))
-                print(str(chart_data))
+                current_app.logger.debug('data for' + str(row))
+                current_app.logger.debug(str(chart_data))
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
         except MeasureException as e:

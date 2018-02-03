@@ -32,17 +32,17 @@ def store():
 
     form = EquipmentForm()
 
+    db_session.commit()
+    db_session.flush()
     if not form.validate():
         return render_template('workstation_settings/equipment/create.html', equipment=equipment, form=form)
 
     form.populate_obj(equipment)
 
-    equipment.slug = slugify(equipment.name, separator='_')
 
 
 
-    db_session.add(equipment)
-    db_session.commit()
+
 
     flash('Equipment was saved successfully', 'success')
 
@@ -84,7 +84,7 @@ def update(id):
         return render_template('workstation_settings/equipment/edit.html', equipment=equipment, form=form)
 
     form.populate_obj(equipment)
-    equipment.slug = slugify(equipment.name, separator='_')
+
 
 
     db_session.commit()

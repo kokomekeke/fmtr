@@ -6,7 +6,7 @@ from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
 from app.measurements.gps_request import MeasureGPSRequest
-
+from app.models import Antenna
 kernel = app.kernel()
 measure = kernel.service('gps_request')  # type: MeasureGPSRequest
 labels = TypeLabelMap('gps_request')
@@ -20,9 +20,9 @@ class GPSRequestFormFactory():
 
 
 def antennas():
-    print("antennas for gps")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+    sess = kernel.service("db").session
+    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
+    return antennak
 
 
 class GPSRequestForm(BaseMeasureForm):

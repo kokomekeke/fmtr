@@ -24,7 +24,7 @@ class DbSeeder(Kernel):
 
     def seed(self):
         print("seeding the dabase,why not migrating")
-        from app.models import Workstation, Equipment, Antenna, Global, Userek
+        from app.models import Workstation, Equipment, Antenna, Global, User
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()
@@ -40,12 +40,12 @@ class DbSeeder(Kernel):
         db.session.add(ws_tarnok)
         db.session.commit()
 
-        user_eszes = Userek()
-        user_eszes.name = 'tarnok'
-        user_eszes.id=88
-        user_eszes.email='tarnok@ahrt.hu'
+        user_sagax = User()
+        user_sagax.name = 'Sagax'
+        user_sagax.id=1
 
-        db.session.add(user_eszes)
+
+        db.session.add(user_sagax)
         db.session.commit()
 
 
@@ -117,7 +117,7 @@ class DbSeeder(Kernel):
         eq_field_strength_ek.slug = 'field_strength_ek'
         eq_field_strength_ek.name = 'EK895REC Térerősség mérés'
         eq_field_strength_ek.ip_addr = None
-        eq_field_strength_ek.port = 'ASRL3'
+        eq_field_strength_ek.port = 'ASRL1'
         eq_field_strength_ek.antennas.append(ant_rohde)
 
         db.session.add(eq_field_strength_ek)
@@ -184,7 +184,7 @@ class DbSeeder(Kernel):
         eq_urh_hp.workstation_id = ws_tarnok.id
         eq_urh_hp.slug = 'urh_band_measure_hp'
         eq_urh_hp.name = 'HP-4402B URH sáv vizsgálat'
-        eq_urh_hp.ip_addr = '18'
+        eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
         eq_urh_hp.antennas.append(ant_rohde)
 
