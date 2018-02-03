@@ -2,6 +2,9 @@ import logging
 from datetime import datetime
 from decimal import Decimal
 import logging
+from logging.config import dictConfig
+
+import coloredlogs
 from werkzeug.debug import DebuggedApplication
 from json import JSONEncoder as JSONEncoder2
 
@@ -32,7 +35,6 @@ kernel_registry = KernelRegistry()
 def kernel():
     global kernel_registry
     return kernel_registry.get_current_kernel()
-
 
 # Add main logger file, from debug log.
 flask_app = Flask(__name__)
