@@ -9,6 +9,8 @@ from flask_script import Command, Shell as FlaskShell, Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
+
+from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 
 
@@ -37,33 +39,104 @@ class Kernel(Command):
 
         super().__init__()
 
+    def run(self, **kwargs):
+        # Konfiguráció beállítása a config.py-ból
+        self.setup_configuration(**kwargs)
+        # Indítási paraméterek leképezése és beállítása
+        self.override_configuration_from_startup_parameters(kwargs)
+        # Adatbázis szervíz inicializálása
+        self.init_persistence()
+        # Állomásvezérlő beállítás
+        self.init_workstation(workstation=kwargs['workstation'])
+
+        # applogger = logging.getLogger('app')
+        # applogger.setLevel('DEBUG')
+        # rfh = logging.handlers.TimedRotatingFileHandler(filename='logs/app.log', when='D', backupCount=14)
+        # formatter = logging.Formatter(
+        #     '%(asctime)s - %(name)s - %(levelname)s - %(message)s -in file: %(filename)s -in function: %(funcName)s -on line: %(lineno)d -on thread: %(threadName)s')
+        # rfh.setFormatter(formatter)
+        # rfh.setLevel('DEBUG')
+        # applogger.addHandler(rfh)
+
+        self.kernel_registry.set_current_kernel(self)
+        #
+        # # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+        # # print("got this far")
+        # # TODO: Ez miért van itt? Nem használjuk és nem látható
+        # werkzeug_logger = logging.getLogger('werkzeug')
+        # werkzeug_logger.setLevel(logging.ERROR)
+
+        from app.extensions import login_manager
+        login_manager.init_app(self.app)
+
+    def _convert_underscore_to_camelcase(word):
+        """
+        A xx-xxx-xx forméban megadot sztringet XX_XXX_XX formájúvá konvertálja.
+        :return: Körnxezeti változóként elfogadható token
+        """
+        return ''.join(x.uppper() or '-' for x in word.split('-'))
+
+    def setup_configuration(self, **kwargs):
+        """
+        Konfiguráció beállítása
+        :param kwargs: Paraméter kulcs-érték párok
+        :return:
+        """
+        try:
+            self.environment = kwargs['environment']
+            self.app.logger.info('Environment set to %s' % self.environment)
+            current_configuration_name = 'config.%sConfig' % self.environment.title()
+            self.app.logger.error('Active configuration is %s' % current_configuration_name)
+            self.app.config.from_object(current_configuration_name)
+            self.app.logger.info('Setup %s configuration variables' % self.environment)
+            for configuration_key in self.app.config.keys():
+                self.app.logger.info('%s = %s' % (configuration_key, kwargs[configuration_key]))
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='%s environment not exists.' % self.environment)
+
+    def override_configuration_from_startup_parameters(self, **kwargs):
+        """
+        Konfiguráció felülírása indítási paraméterekkel
+        :param kwargs: Indítási paraméterek kulcs-érték párjai.
+        :return:
+        """
+        try:
+            self.app.logger.info('Override configuration variables from startup parameters')
+            for startup_parameter in kwargs.keys():
+                # A paramétert átkonvertáljuk környezeti változóvá a konfigurációhoz
+                configuration_key = self._convert_underscore_to_camelcase(startup_parameter)
+                self.app.logger.info('%s = %s' % (configuration_key, kwargs[startup_parameter]))
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Startup parameters initialization failed.')
+
+    def init_persistence(self):
+        """
+        Adatbáziskezelő szervíz elindítása
+        :return:
+        """
+        try:
+            db = SQLAlchemy(self.app)
+            self.register_service('db', db)
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Database initialization failed.')
+
     def init_workstation(self, workstation):
+        """
+        Állomásvezérlő felállítása, és kapcsolása az adatbázishoz
+        :param workstation: Állomásvezérlő neve
+        :return:
+        """
+        try:
 
-        from app.models import Workstation
-        self.workstation = Workstation.query.filter_by(slug=workstation).first()
-        self.app.logger.info('Initialize workstation: %s' % workstation)
-
-    def run(self, workstation, visa_backend=None, db_name="fmeter", environment="production"):
-        self.environment = environment
-        if environment not in ["development", "production", "dynamicdb"]:
-            message = "{} környezet nem létezik.".format(environment)
-            current_app.logger.error(message)
-            raise ValueError(message)
-
-        self.app.config.from_object(
-            "config.DevConfig" if environment == 'development' else 'config.DynamicDatabaseConfig' if environment == 'dynamicdb' else "config.ProdConfig")
-
-        if environment == 'dynamicdb':
-            from config import DynamicDatabaseConfig
-            DynamicDatabaseConfig.apply(self.app, db_name)
-        current_app.logger.info('Environment configuration is %s, connected to database %s' % (environment, db_name))
-
-        if visa_backend is not None:
-            self.app.config.VISA_BACKEND = visa_backend
-            self.app.logger.warning('Change VISA backend to %s' % self.app.config.VISA_BACKEND)
-
-        db = SQLAlchemy(self.app)
-        self.register_service('db', db)
+            from app.models import Workstation
+            self.workstation = Workstation.query.filter_by(slug=workstation).first()
+            self.app.logger.info('Initialize workstation: %s' % workstation)
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Workstation initialization failed')
 
     def register_service(self, name, service):
         self.app.logger.info("registering service with name: %s" % name)
@@ -93,32 +166,7 @@ class Server(Kernel, Command):
     # print("server class derived from kernel and command classes")
     socketio = None
 
-    def init_queues(self):
-        from app.queuehandler import QueueHandler
-        for measurement in self.app.config['MEASUREMENTS']:
-            queue_handler = QueueHandler(measurement)
-            queue_handler.start_worker()
-            self.register_service('queue_handler_' + measurement, queue_handler)
-
-    def run_scheduler(self):
-        db = self.service('db')  # type: SQLAlchemy
-        jobstores = {
-            'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
-        }
-        executors = {
-            'default': ThreadPoolExecutor(20),
-            'processpool': ProcessPoolExecutor(20)
-        }
-        job_defaults = {
-            'coalesce': True,
-            'max_instances': 30
-        }
-        scheduler = BackgroundScheduler(jobstores=jobstores, executors=executors, job_defaults=job_defaults,
-                                        timezone=utc)
-        scheduler.start()
-        self.register_service('scheduler', scheduler)
-
-    def run(self, visa_backend=None, db_name='fmeter', environment="production", workstation="tarnok"):
+    def run(self, **kwargs):
         """
         Main entry point of kernel
         :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
@@ -126,42 +174,61 @@ class Server(Kernel, Command):
         :param workstation: Startup parameter, which identifies the host of the system.
         :return:
         """
-        applogger = logging.getLogger('app')
-        applogger.setLevel('DEBUG')
-        rfh = logging.handlers.TimedRotatingFileHandler(filename='logs/app.log', when='D', backupCount=14)
-        formatter = logging.Formatter(
-            '%(asctime)s - %(name)s - %(levelname)s - %(message)s -in file: %(filename)s -in function: %(funcName)s -on line: %(lineno)d -on thread: %(threadName)s')
-        rfh.setFormatter(formatter)
-        rfh.setLevel('DEBUG')
-        applogger.addHandler(rfh)
 
-        self.kernel_registry.set_current_kernel(self)
+        super().run(**kwargs)
 
-        super().run(
-            db_name=db_name,
-            environment=environment,
-            visa_backend=visa_backend,
-            workstation=workstation)
+        self.init_socket_communication()
 
-        self.init_workstation(workstation)
-
-        eventlet.monkey_patch()
-        self.socketio = SocketIO()
-        self.socketio.init_app(self.app)
         self.register_blueprints()
         self.register_middlewares()
 
         self.run_scheduler()
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("got this far")
-        # TODO: Ez miért van itt? Nem használjuk és nem látható
-        werkzeug_logger = logging.getLogger('werkzeug')
-        werkzeug_logger.setLevel(logging.ERROR)
-        self.init_queues()
-        self.socketio.run(self.app, host='0.0.0.0')
 
-        from app.extensions import login_manager
-        login_manager.init_app(self.app)
+        self.init_queues()
+
+    def init_socket_communication(self):
+        try:
+            eventlet.monkey_patch()
+            self.socketio = SocketIO()
+            self.socketio.init_app(self.app)
+            self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Socket communication initialization failed')
+
+    def init_queues(self):
+        try:
+
+            from app.queuehandler import QueueHandler
+            for measurement in self.app.config['MEASUREMENTS']:
+                queue_handler = QueueHandler(measurement)
+                queue_handler.start_worker()
+                self.register_service('queue_handler_' + measurement, queue_handler)
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Measurement queues initialization failed')
+
+    def run_scheduler(self):
+        try:
+            db = self.service('db')  # type: SQLAlchemy
+            jobstores = {
+                'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
+            }
+            executors = {
+                'default': ThreadPoolExecutor(20),
+                'processpool': ProcessPoolExecutor(20)
+            }
+            job_defaults = {
+                'coalesce': True,
+                'max_instances': 30
+            }
+            scheduler = BackgroundScheduler(jobstores=jobstores, executors=executors, job_defaults=job_defaults,
+                                            timezone=utc)
+            scheduler.start()
+            self.register_service('scheduler', scheduler)
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Scheduler initialization failed')
 
     def register_blueprints(self):
         current_app.logger.info("Registering blueprints ...")
@@ -227,7 +294,7 @@ class Shell(FlaskShell, Kernel):
             environment="production",
             workstation="tarnok",
             no_ptipython=True,
-            no_ptpython=True):
+            no_ptpython=True, **kwargs):
         """
         Main entry point of shell
         :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
@@ -237,13 +304,5 @@ class Shell(FlaskShell, Kernel):
         :param no_bpython: Startup parameter, flag to enable BPython
         :return:
         """
-        print("running the flask shell")
-        self.kernel_registry.set_current_kernel(self)
-        Shell.__bases__[1].run(
-            db_name=db_name,
-            environment=environment,
-            visa_backend=visa_backend,
-            workstation=workstation
-        )
-        self.init_workstation(workstation)
+        Shell.__bases__[1].run(kwargs)
         Shell.__bases__[0].run(self, no_ipython, no_bpython, no_ptipython, no_ptpython)
