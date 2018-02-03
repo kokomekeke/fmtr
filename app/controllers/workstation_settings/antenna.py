@@ -13,15 +13,8 @@ blueprint = Blueprint(
 @blueprint.route("/workstation-settings/antenna", methods=['GET'])
 def index():
     antennas = Antenna.query.all()
-    print(">>some_other_method_name()")
+
     return render_template('workstation_settings/antenna/index.html', antennas=antennas)
-
-@blueprint.route('/workstation-settings/globals/main.html', methods=['GET', 'POST'])
-def globals_main():
-    print(">>some_other_method_name()")
-    return render_template('workstation_settings/globals/main.html')
-
-
 
 
 
@@ -39,7 +32,7 @@ def edit(id):
     antenna = Antenna.query.get(id)
     form = AntennaForm(obj=antenna)
     if  form.validate():
-        return render_templatecurrent_app('workstation_settings/antenna/create.html', antenna=antenna, form=form)
+        return render_template('workstation_settings/antenna/create.html', antenna=antenna, form=form)
 
     return render_template('workstation_settings/antenna/edit.html', antenna=antenna, form=form)
 
