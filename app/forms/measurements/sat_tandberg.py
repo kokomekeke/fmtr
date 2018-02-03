@@ -1,0 +1,68 @@
+from datetime import datetime
+from wtforms import IntegerField, SelectField, StringField
+from wtforms.ext.sqlalchemy.fields import QuerySelectField
+from wtforms.validators import DataRequired
+from app.forms.measurements.base import BaseMeasureForm
+from app.forms.validators import *
+import app
+from app.label_map import TypeLabelMap
+from app.measurements.sat_tandberg import MeasureSATTandberg
+
+kernel = app.kernel()
+measure = kernel.service('sat_tandberg')  # type: MeasureSATTandberg
+labels = TypeLabelMap('sat_tandberg')
+
+
+@kernel.service_decorator('sat_tandberg_form_factory')
+class SATTandbergFormFactory():
+    def create_form(self, data=None):
+        print("creating sat form")
+        return SATTandbergForm(data=data)
+
+
+def antennas():
+    print("antennas for tandberg")
+    # return measure.equipment_db.antennas.all()
+    return measure.equipment_db.antennas
+
+
+class SATTandbergForm(BaseMeasureForm):
+    print("sat form")
+    det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='SAMPLE', choices=[
+        ('PEAK', 'PEAK'), ('AVG', 'AVG'), ('FAST', 'FAST'), ('RMS', 'RMS')
+    ])
+
+    interval = IntegerField(labels.get_label('interval'), validators=[
+        DataRequired('Measurement length is required.'),
+        GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')
+    ], default=10)
+
+    period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
+
+    antenna = QuerySelectField(label=labels.get_label('antenna'),
+                               validators=[DataRequired('Antenna type is required.')],
+                               query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
+
+    frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=12500000)
+
+    dem_f = SelectField(labels.get_label('dem_f'), validators=[DataRequired('Demodulation mode is required.')], choices=[
+        ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')
+    ], default='AM')
+
+    bw_f = SelectField(
+        labels.get_label('bw_f'),
+        validators=[DataRequired('KF bandwidth is required.')], choices=[
+            (150, '150'), (1500, '1500'), (2500, '2500'), (3000, '3000'),
+            (4000, '4000'), (6000, '6000'), (8000, '8000'), (9000, '9000')
+        ], default=9000, coerce=int)
+
+    divider_f = SelectField(
+        labels.get_label('divider_f'),
+        validators=[DataRequired('Divider mode is required.')], choices=[
+            ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'),
+            ('LOW DISTORSION', 'LOW DISTORSION')
+        ], default='NORMAL')
+
+    meas_time_f = IntegerField(
+        labels.get_label('meas_time_f'),
+        validators=[DataRequired('Measurement time is required')], default=200)

@@ -1,3 +1,5 @@
+from flask import current_app
+
 import app
 import subprocess
 from app.exceptions import *
@@ -268,13 +270,13 @@ class Measure:
         return round(shift_number + float(k_factor) + float(value), 2)
 
     def save_result(self, data, chart_data):
-        print("saving result in measure class")
+        current_app.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
         
         mr = MeasureResult()
         mr.created_at = datetime.now()
         mr.results = jsonpickle.encode(data)
         mr.chart_data = jsonpickle.encode(chart_data)
-        mr.measure_run_id = self.measure_run.id
+        mr.measure_run_id = self.measure_run_id
         print('measure run id:'+str(mr.measure_run_id))
         db_session.add(mr)
         # m2.measure_results.append(mr)
@@ -313,7 +315,6 @@ class Measure:
 
 
     def save_measure_run(self):
-        print("saving the measure run to the database in measure class")
         run = MeasureRun()
         run.start_at = datetime.now()
         run.measure_id = self.measure.id
@@ -321,7 +322,8 @@ class Measure:
         db_session.add(run)
         db_session.commit()
 
-        self.measure_run = run
+        self.measure_run_id = run.id
+        current_app.logger.info("%s saving the measure run[%s]" % (self.name, self.measure_run_id))
 
     def update_measure_config(self, config):
         print("updating measure config in measure class with ",config)
@@ -359,7 +361,8 @@ class Measure:
         if self.config['auto_export']:
 
             print('available export')
-            export = BaseMeasurementExport(self.measure_run)
+
+            export = BaseMeasurementExport(self.measure_run_id)
             export.export_in_thread(None,to_zip)
 
 
