@@ -29,7 +29,7 @@ class Config(object):
 class ProdConfig(Config):
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print('PRODCONFIG')
-    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
     SQLALCHEMY_POOL_SIZE = 80
     SQLALCHEMY_POOL_TIMEOUT = 60
     SQLALCHEMY_MAX_OVERFLOW = 80
