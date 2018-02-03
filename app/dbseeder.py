@@ -58,10 +58,6 @@ class DbSeeder(Kernel):
         user_sagax = User()
         user_sagax.name = 'Sagax'
         user_sagax.id=1
-        user_eszes = Userek()
-        user_eszes.name = 'tarnok'
-        user_eszes.id = 88
-        user_eszes.email = 'tarnok@ahrt.hu'
 
 
         db.session.add(user_sagax)
