@@ -8,6 +8,7 @@ import threading
 
 lock = threading.Lock()
 
+
 class ResourceManager(Thread):
     def __init__(self, backend):
         global be
@@ -17,8 +18,6 @@ class ResourceManager(Thread):
         # global ip_add
         # ip_addr=ip_add
         rm = visa.ResourceManager(backend)
-
-        # self.card = rm.open_resource(port + '::INSTR', read_termination='\n', write_termination='\r\n')
 
     def list_resources(self):
         rm = visa.ResourceManager(be)
@@ -46,7 +45,9 @@ class ResourceManager(Thread):
 
             # print(gpib_dec)
             global gpib_d
-            self.gpib_d =addr
+            self.gpib_d = addr
+
+            print('first char of the addr:' + str(self.gpib_d[0]))
 
             if (self.gpib_d[0] == ('G')):
 
@@ -69,28 +70,42 @@ class ResourceManager(Thread):
                 self.addressing = '++addr ' + str(addr)
 
                 self.card.write(self.addressing)
+
+                buff = self.card.query('++read eoi')
+
+                print(buff)
                 lock.release()
 
             elif (self.gpib_d[0] == ('A')):
                 self.card = rm.open_resource(addr, read_termination=read_termination,
                                              write_termination=read_termination)
+                self.card = rm.open_resource(addr, read_termination=read_termination,
+                                             write_termination=write_termination)
+
                 self.card.timeout = 200000
 
             else:
                 self.card = rm.open_resource(addr, read_termination=read_termination,
-                                             write_termination=read_termination)
+                                             write_termination=write_termination)
+
                 self.card.timeout = 200000
-
-
 
         def write(self, string_wr):
 
+            print('first char of the addr wr:' + str(self.gpib_d[0]))
+
             if (self.gpib_d[0] == ('G')):
                 lock.acquire()
-                # buff = self.card.query('++read eoi')
+
+                print('gpib write cmd:'+str(self.addressing))
+
+                self.card.write(self.addressing)
                 self.card.write('++auto 0')
 
+
                 self.card.write(string_wr)
+
+                self.card.write('++auto 1')
 
                 lock.release()
 
@@ -102,13 +117,15 @@ class ResourceManager(Thread):
                 if self.parity == "Patity.odd":
                     self.card.parity = constants.Parity.odd
 
-                if self.parity== "Parity.none":
+                if self.parity == "Parity.none":
                     self.card.parity = constants.Parity.none
 
                 if self.parity == "Parity.even":
                     self.card.parity = constants.Parity.even
 
-
+                self.card.parity = constants.Parity.odd
+                # self.card.baud_rate = 9600
+                # self.card.data_bits = 7
                 self.card.write(string_wr)
 
             else:
@@ -117,40 +134,51 @@ class ResourceManager(Thread):
             return 'succes'
 
         def query(self, string_qr):
-            print(str(datetime.datetime.now()) + ' '+string_qr)
-            # print(self.gpib_d)
+            print(str(datetime.datetime.now()) + ' ' + string_qr)
 
+
+
+            print('first char of the addr qr:' + str(self.gpib_d[0]))
 
             if (self.gpib_d[0] == ('G')):
 
-                # buff = self.card.query('++read eoi')
+                #buff = self.card.query('++read eoi')
+
                 lock.acquire()
-
-                self.card.write('++auto 0')
-
-                self.card.write(string_qr)
 
                 self.card.write('++auto 1')
 
-                self.read_str = self.card.read()  # you can not interrupt this queu...
+                self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
 
                 lock.release()
 
-                print(str(datetime.datetime.now()) + ' ' + str(self.read_str))
+                print(str('qr result') + ',' + str(self.read_str)+','+str(string_qr))
 
 
             elif (self.gpib_d[0] == ('A')):
+                print(
+                    'serial initialisation:' + str(self.baud_rate) + ',' + str(self.data_bits) + ',' + str(self.parity))
+
+                # rm=visa.ResourceManager('@py')
+                # self.card = rm.open_resource('ASRL/dev/ttyS1::INSTR', read_termination='\r', write_termination='\r\n')
                 self.card.baud_rate = int(self.baud_rate)
                 self.card.timeout = 200000
                 self.card.data_bits = self.data_bits
-                if self.parity == "Patity.odd":
+                if self.parity == "odd":
                     self.card.parity = constants.Parity.odd
+                    print('the ins is in odd')
 
-                if self.parity== "Parity.none":
+                elif self.parity == "Parity.none":
                     self.card.parity = constants.Parity.none
 
-                if self.parity == "Parity.even":
+                elif self.parity == "Parity.even":
                     self.card.parity = constants.Parity.even
+                else:
+                    print('the inst has not get parity:' + str(self.parity))
+
+                self.card.parity = constants.Parity.odd
+                # self.card.baud_rate = 9600
+                # self.card.data_bits = 7
                 self.read_str = self.card.query(string_qr)
 
 
@@ -162,6 +190,8 @@ class ResourceManager(Thread):
             return self.read_str
 
         def read(self):
+
+            print('first char of the addr rd:' + str(self.gpib_d[0]))
 
             if (self.gpib_d[0] == ('G')):
 
@@ -183,12 +213,12 @@ class ResourceManager(Thread):
                 if self.parity == "Patity.odd":
                     self.card.parity = constants.Parity.odd
 
-                if self.parity== "Parity.none":
+                if self.parity == "Parity.none":
                     self.card.parity = constants.Parity.none
 
                 if self.parity == "Parity.even":
                     self.card.parity = constants.Parity.even
-                self.read_str=self.card.read()
+                self.read_str = self.card.read()
 
             else:
                 self.read_str = self.card.read()
@@ -205,6 +235,3 @@ class ResourceManager(Thread):
             mark = VI_ASRL_PAR_MARK
             space = VI_ASRL_PAR_SPACE
         '''
-
-
-

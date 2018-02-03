@@ -197,7 +197,7 @@ class DbSeeder(Kernel):
         eq_urh_hp.workstation_id = ws_tarnok.id
         eq_urh_hp.slug = 'urh_band_measure_hp'
         eq_urh_hp.name = 'HP-4402B URH sáv vizsgálat'
-        eq_urh_hp.ip_addr = '18'
+        eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
         eq_urh_hp.antennas.append(ant_rohde)
 
