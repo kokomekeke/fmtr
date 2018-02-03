@@ -43,7 +43,7 @@ class Kernel(Command):
         # Konfiguráció beállítása a config.py-ból
         self.setup_configuration(**kwargs)
         # Indítási paraméterek leképezése és beállítása
-        self.override_configuration_from_startup_parameters(kwargs)
+        self.override_configuration_from_startup_parameters(**kwargs)
         # Adatbázis szervíz inicializálása
         self.init_persistence()
         # Állomásvezérlő beállítás
@@ -86,12 +86,12 @@ class Kernel(Command):
             self.environment = kwargs['environment']
             self.app.logger.info('Environment set to %s' % self.environment)
             current_configuration_name = 'config.%sConfig' % self.environment.title()
-            self.app.logger.error('Active configuration is %s' % current_configuration_name)
             self.app.config.from_object(current_configuration_name)
             self.app.logger.info('Setup %s configuration variables' % self.environment)
-            for configuration_key in self.app.config.keys():
-                self.app.logger.info('%s = %s' % (configuration_key, kwargs[configuration_key]))
+            for configuration_key in sorted(self.app.config.keys()):
+                self.app.logger.debug('%s = %s' % (configuration_key, self.app.config[configuration_key]))
         except BaseException as ex:
+            self.app.logger.exception("message")
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='%s environment not exists.' % self.environment)
 
