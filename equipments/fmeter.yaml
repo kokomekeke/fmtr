@@ -443,7 +443,7 @@ devices:
 
         setter:
           q: "SENS:DATA?"
-          r: "67"
+          r: "60"
 
 
       att_state_request:
@@ -548,7 +548,7 @@ devices:
       level_req:
         setter:
           q: "A00L?"
-          r: "L56"
+          r: "L60"
       gain_set:
         setter:
           q: "A00D"
