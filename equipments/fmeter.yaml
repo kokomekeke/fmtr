@@ -503,7 +503,7 @@ devices:
 
 
       ASRL INSTR:
-        q: "\r"
+        q: "\r\n"
         r: "\r"
 
     dialogues:
@@ -862,6 +862,8 @@ resources:
   ASRL/dev/ttyS1::INSTR:
     device: device 5
   ASRL1::INSTR:
+    device: device 5
+  ASRL3::INSTR:
     device: device 5
   ASRLCOM1::INSTR:
     device: device 5
