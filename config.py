@@ -30,6 +30,11 @@ class Config(object):
     ETH_GPIB_HOST = '10.0.2.4'
     ETH_GPIB_PORT = '1234'
 
+    NO_IPYTHON = True
+    NO_BPYTHON = True
+    NO_PTIPYTHON = True
+    NO_PTPYTHON = True
+
 class ProductionConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
     SQLALCHEMY_POOL_SIZE = 80
