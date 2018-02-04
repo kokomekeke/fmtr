@@ -1,5 +1,5 @@
 from flask import render_template, Blueprint, redirect, url_for, flash, current_app
-from app.models import db_session, Equipment
+from app.models import Equipment, db_session
 from app.forms.equipment import EquipmentForm
 from app import kernel
 from slugify import slugify

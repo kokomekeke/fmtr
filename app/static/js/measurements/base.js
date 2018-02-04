@@ -37,8 +37,11 @@ class MeasureHandler {
         if (typeof data.config !== 'undefined') {
             $('#parameters tbody').html(data.config);
         }
-        document.getElementById("sweep_time").value = data.sweep_time;
-
+        try {
+            document.getElementById("sweep_time").value = data.sweep_time;
+        } catch (error) {
+            console.error(error);
+        }
 
         this.chart.update();
     }

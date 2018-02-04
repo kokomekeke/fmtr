@@ -1,15 +1,13 @@
-from flask import render_template, Blueprint, redirect, flash, request, url_for
-from flask_login import login_user, logout_user, login_required
-from werkzeug.local import LocalProxy
+import logging
+
+import git
+from flask import jsonify
+from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app
+from flask_login import login_user
 
 import app.forms.login_form
-from app import flask_app
-from app.models import User,Equipment
-from flask import jsonify
-import os
-import datetime
-import git
-import logging
+from app.models import User
+
 blueprint = Blueprint(
     'home',
     __name__,
@@ -27,7 +25,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/")
 def index():
-    flask_app.logger.info("get index page")
+    current_app.logger.info("get index page")
     return render_template("home/index.html")
 
 
@@ -36,7 +34,7 @@ def get_version():
     head_commit_time = git.Repo().head.commit.committed_datetime
     version = git.Git().describe()
     result = jsonify({'version':version,'time':head_commit_time.strftime('%Y-%m-%d %H:%M:%S')})
-    flask_app.logger.info("get version=%s" % result)
+    current_app.logger.info("get version=%s" % result)
     return result
 
 @blueprint.route("/get_is_working")

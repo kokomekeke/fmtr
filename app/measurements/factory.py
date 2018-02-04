@@ -1,7 +1,7 @@
 from datetime import datetime
 import jsonpickle
 import app
-from app.models import Measure, db, db_session
+from app.models import Measure, db_session
 
 kernel = app.kernel()
 workstation = kernel.workstation

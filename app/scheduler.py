@@ -7,7 +7,6 @@ from apscheduler.triggers.date import DateTrigger
 import app
 from app.models import Schedule, db_session
 
-
 class Scheduler:
 
     measure = None

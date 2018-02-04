@@ -6,7 +6,7 @@ from datetime import datetime
 from mimetypes import MimeTypes
 import jsonpickle
 from flask import send_file, current_app
-from app.models import db_session, MeasureResult, MeasureRun, Measure
+from app.models import MeasureResult, MeasureRun, Measure, db_session
 import app
 from app.label_map import LabelMap
 from app.measurements import base as measurements_base
@@ -230,7 +230,7 @@ class BaseMeasurementExport:
         for measure_result in measure_run_results:
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
-                current_app.logger.info('results to zip gps results' + str(result))
+                current_app.logger.debug('results to zip gps results' + str(result))
 
                 if "gps_request" == self.measure_run.measure.equipment.slug:
                     result['result_n'] = [result['result_n']]
@@ -264,7 +264,6 @@ class BaseMeasurementExport:
                         datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
                         ", ".join(raw_values)
                     ])
-                    print('do the general')
                 elif "gps_request" == self.measure_run.measure.equipment.slug:
 
                     # result_save=[datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'), raw_values]
@@ -362,7 +361,6 @@ class BaseMeasurementExport:
         return coordinates
 
     def _get_meta(self):
-        # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
         meas = db_session.query(Measure).get(self.measure_run.measure_id)
         print('meta sum get')
         print('act exp slug' + str(meas.equipment.slug))

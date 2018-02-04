@@ -50,10 +50,10 @@ $(function() {
   }
   init()
       setInterval((function () {
-          console.log("lol")
+//          console.log("lol")
 
           $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
-              console.log(data)
+//              console.log(data)
               $.each(data, function (key, value) {
                   if (value == true ) {
 

@@ -1,36 +1,28 @@
 import datetime
+from datetime import datetime
 
+import jsonpickle
 from flask import current_app
-from sqlalchemy.orm import relationship
-from sqlalchemy.orm import scoped_session
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
-from jsonpickle import decode, encode
-from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
+from flask_sqlalchemy import SQLAlchemy
+from jsonpickle import decode
+from sqlalchemy.orm import relationship
+from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
-import threading
+
 import app
 from app.dbhandler import DbHandler
 from app.label_map import LabelMap
-import jsonpickle
-from datetime import datetime
-
-
 
 db = app.kernel().service('db')  # type: SQLAlchemy
-# import logging
-# logging.basicConfig()
-# logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
-
-# from app.dbhandler import DbHandler
 db_session = DbHandler(app.kernel().app)
-
+# db = app.kernel().service('db')  # type: SQLAlchemy
+# db_session = DbHandler(kernel().app)
 
 equipment_antennas = db.Table('equipment_antennas', db.metadata,
-    db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
-    db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
-)
+                              db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
+                              db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
+                              )
 
 
 # equipment_globals = db.Table('equipment_globals', db.metadatprint("returning antennas for narda")a,
@@ -39,15 +31,14 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 # )
 
 
-
 class ModelJsonable():
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print("modeljasonable")
-    def to_json(self):    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("measure class")
+    def to_json(self):  # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+        # print("measure class")
         # TODO: csak szemeteli a logot, milyen infromciótartalma van?
         # print("modeljsonable in to_json")    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("measure class")
+        # print("measure class")
         result = {}
         for key in self.__mapper__.c.keys():
             result[key] = getattr(self, key)
@@ -73,7 +64,7 @@ class Equipment(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    slug = db.Column(db.String(255))    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
+    slug = db.Column(db.String(255))  # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print("measure class")
     print(name)
     print(slug)
@@ -85,7 +76,6 @@ class Equipment(db.Model, ModelJsonable):
         "Antenna",
         secondary=equipment_antennas,
         back_populates="equipments", lazy='joined')
-
 
     def __str__(self):
         return str(self.name)
@@ -108,31 +98,30 @@ class Antenna(db.Model, ModelJsonable):
         return str(self.name)
 
 
-
-
-
-
 class Global(db.Model, ModelJsonable):
     __tablename__ = 'globals'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    #workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
+    # workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    #k_factor = db.Column(db.Float(precision=11))
+    # k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
-    #date = db.Column((db.String(255)))
-    equipment_id = db.Column(db.Integer,db.ForeignKey('equipments.id'))
+    # date = db.Column((db.String(255)))
+    equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipments = relationship(
         "Equipment",
         # secondary=equipment_globals,
         back_populates="globals")
 
-    #workstation = relationship('Workstation')
+    # workstation = relationship('Workstation')
+
+
 class Userek(db.Model, ModelJsonable):
     __tablename__ = 'userek'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), unique=True)
     email = db.Column(db.String(120), unique=True)
+
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print('mukodik a db keszites')
     def __init__(self, name=None, email=None):
@@ -144,7 +133,9 @@ class Userek(db.Model, ModelJsonable):
 
     def __str__(self):
         return str(self.name)
-#FIXME DLELETE THIS MOFO
+
+
+# FIXME DLELETE THIS MOFO
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
@@ -200,7 +191,8 @@ class Schedule(db.Model, ModelJsonable):
     __tablename__ = 'schedules'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    job_id = db.Column(Unicode(191, _warn_on_bytestring=False), db.ForeignKey('scheduled_jobs.id', ondelete="SET NULL", onupdate="CASCADE"))
+    job_id = db.Column(Unicode(191, _warn_on_bytestring=False),
+                       db.ForeignKey('scheduled_jobs.id', ondelete="SET NULL", onupdate="CASCADE"))
     job = relationship('ScheduledJob', lazy='joined')
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
@@ -251,7 +243,8 @@ class Schedule(db.Model, ModelJsonable):
     def to_json(self):
         result = super().to_json()
 
-        result['next_run_time'] = datetime.datetime.fromtimestamp(self.job.next_run_time) if self.job and self.job.next_run_time else None
+        result['next_run_time'] = datetime.datetime.fromtimestamp(
+            self.job.next_run_time) if self.job and self.job.next_run_time else None
         result['statusable'] = result['next_run_time'] is not None
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
 
@@ -275,6 +268,7 @@ class User(db.Model, UserMixin, ModelJsonable):
     username = db.Column(db.String(255), unique=True)
     password = db.Column(db.String(255))
     active = db.Column(db.Boolean())
+
     def set_password(self, password):
         self.password = generate_password_hash(password)
 
@@ -287,8 +281,5 @@ class User(db.Model, UserMixin, ModelJsonable):
     def get_id(self):
         return self.id
 
-
     def __repr__(self):
         return '<User {}>'.format(self.username)
-
-
