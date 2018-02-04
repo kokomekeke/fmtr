@@ -5,6 +5,7 @@ from datetime import datetime
 from app.label_map import LabelMap
 from app.models import db_session, Equipment
 import app
+
 application = app.kernel().app
 print("utils py,some overrids for template filtsr and context processors")
 
@@ -94,7 +95,7 @@ def inject_url_for_other_page():
 @application.context_processor
 def inject_equipments():
     def get_equipments():
-        return Equipment.query.all()
+        return Equipment.query.filter_by(workstation_id=app.kernel().workstation.id)
 
     return dict(get_equipments=get_equipments)
 
@@ -102,7 +103,7 @@ def inject_equipments():
 @application.context_processor
 def query_equipment():
     def query_eq(slug):
-        equipment = Equipment.query.filter_by(slug=slug).first()
+        equipment = Equipment.query.filter_by(slug=slug, workstation_id=app.kernel().workstation.id).first()
         return equipment
 
     return dict(query_eq=query_eq)
