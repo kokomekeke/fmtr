@@ -1,12 +1,13 @@
+import datetime
+import logging
+
 import visa
 # import eth_gpib_thread
 from flask import current_app
 from pyvisa.resources import Resource
-import datetime
+
 import app
 from app.exceptions import MeasureException, ApplicationException
-import eth_gpib
-import logging
 
 kernel = app.kernel()
 
@@ -27,10 +28,12 @@ def instantiate_resource_manager(backend):
 
 
 class Equipment:
-    resource_manager = instantiate_resource_manager(current_app.config.VISA_BACKEND)
-
+    resource_manager = instantiate_resource_manager(current_app.config['VISA_BACKEND'])
     instance = None  # type: Resource
     logging_enabled = False
+
+    # def __init__(self):
+    #     self.resource_manager = instantiate_resource_manager(kernel.app.config.VISA_BACKEND)
 
     def config(self, parameters):
 
