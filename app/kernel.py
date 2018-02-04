@@ -1,3 +1,4 @@
+import base64
 import logging
 
 import coloredlogs
@@ -26,8 +27,8 @@ class Kernel(Command):
     visa_backend = None
 
     option_list = (
-        Option('--env', '-e', dest='environment', default='development'),
-        Option('--workstation', '-w', dest='workstation', default='tarnok'),
+        Option('--env', '-e', dest='environment', required=True),
+        Option('--workstation', '-w', dest='workstation', required=True),
         Option('--db-name', '-d', dest='db_name', default='fmeter'),
         Option('--visa-backend', '-b', dest='visa_backend', default='@py'),
         Option('--logging-level', '-l', dest='logging_level', default='INFO'),
@@ -44,9 +45,15 @@ class Kernel(Command):
         super().__init__()
 
     def run(self, **kwargs):
+
         self.initial_logging()
 
-        current_app.logger.warning("Run kernel ...")
+        if 'workstation' not in kwargs.keys():
+            raise ApplicationException(message='Parameter "workstation" is missing')
+        elif 'environment' not in kwargs.keys():
+            raise ApplicationException(message='Parameter "env" is missing')
+        else:
+            current_app.logger.warning("Run kernel[env=%s, workstation=%s]" % (kwargs['environment'], kwargs['workstation']))
 
         self.kernel_registry.set_current_kernel(self)
 
@@ -72,6 +79,8 @@ class Kernel(Command):
         login_manager = LoginManager(app=self.app)
         login_manager.login_view = "home.login"
 
+        # Principal(app)
+
         auth_logger = self.app.logger
 
         @login_manager.user_loader
@@ -79,6 +88,32 @@ class Kernel(Command):
             from app.models import User
             auth_logger.info('LoginManager load user[%s]' % user_id)
             return User.query.get(user_id)
+
+        @login_manager.request_loader
+        def load_user_from_request(request):
+
+            # first, try to login using the api_key url arg
+            api_key = request.args.get('api_key')
+            if api_key:
+                from app.models import User
+                user = User.query.filter_by(api_key=api_key).first()
+                if user:
+                    return user
+
+            # next, try to login using Basic Auth
+            api_key = request.headers.get('Authorization')
+            if api_key:
+                api_key = api_key.replace('Basic ', '', 1)
+                try:
+                    api_key = base64.b64decode(api_key)
+                except TypeError:
+                    pass
+                user = User.query.filter_by(api_key=api_key).first()
+                if user:
+                    return user
+
+            # finally, return None if both methods did not login the user
+            return None
 
     def initial_logging(self):
         coloredlogs.install(
@@ -336,6 +371,7 @@ class Server(Kernel, Command):
 
 
 class Shell(FlaskShell, Kernel):
+    option_list = Kernel.option_list
 
     def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
         # TODO: csak szemeteli a logot, milyen infromciótartalma van?
@@ -343,15 +379,7 @@ class Shell(FlaskShell, Kernel):
         Shell.__bases__[1].__init__(self, app, kernel_registry)
         Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
-    def run(self,
-            db_name,
-            visa_backend=None,
-            no_ipython=True,
-            no_bpython=True,
-            environment="production",
-            workstation="tarnok",
-            no_ptipython=True,
-            no_ptpython=True, **kwargs):
+    def run(self, **kwargs):
         """
         Main entry point of shell
         :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
@@ -362,8 +390,14 @@ class Shell(FlaskShell, Kernel):
         :return:
         """
         current_app.logger.warning("Run shell ...")
-        Shell.__bases__[1].run(kwargs)
-        Shell.__bases__[0].run(self, no_ipython, no_bpython, no_ptipython, no_ptpython)
+        Shell.__bases__[1].run(self, **kwargs)
+        Shell.__bases__[0].run(
+            self,
+            self.app.config['NO_IPYTHON'],
+            self.app.config['NO_BPYTHON'],
+            self.app.config['NO_PTIPYTHON'],
+            self.app.config['NO_PTPYTHON']
+        )
 
 
 class KernelRegistry:
