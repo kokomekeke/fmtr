@@ -3,7 +3,7 @@
     EK Paraméterek
 </th>
 </tr>
-{% with measure_config=esmb_measure.get_label_value_map() %}
+{% with measure_config=ek_measure.get_label_value_map() %}
     {% include 'measurements/'+ek_measure.equipment.slug+'/config_form_static.html' ignore missing %}
 {% endwith %}
 <tr>
