@@ -10,8 +10,8 @@
     </div>
 
     <div class="row">
-        <form id="form" method="post" action="{{ url_for('workstation_settings.globals.store') }}">
-            {% include 'workstation_settings/globals/_fields.html' %}
+        <form id="form" method="post" action="{{ url_for('workstation_settings.globalvar.store') }}">
+            {% include 'workstation_settings/globalvar/_fields.html' %}
         </form>
     </div>
 {% endblock %}

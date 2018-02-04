@@ -12,18 +12,11 @@
         {{ form.k_factor(class='form-control', type='number',min=-10000, max=30000000) }}
     </div>
 </div>
-<div class="col-sm-6">
-    <div class="form-group">
-        <label for="equipments">
-            {{ form.equipments.label }}
-        </label>
-        {{ form.equipments(class='form-control') }}
-    </div>
-</div>
+
 
 <div class="col-xs-12">
     <div class="well well-sm text-right">
-        <a href="{{ url_for('workstation_settings.globals.index') }}" class="btn btn-danger">Vissza</a>
+        <a href="{{ url_for('workstation_settings.globalvar.index') }}" class="btn btn-danger">Vissza</a>
         <button type="submit" class="btn btn-success">Mentés</button>
     </div>
 </div>
