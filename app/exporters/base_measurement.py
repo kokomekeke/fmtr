@@ -259,7 +259,7 @@ class BaseMeasurementExport:
                     print('gps save e' + str(raw_values))
                     print('gps save n' + str(raw_values_2))
 
-                if "frequency_ek_fft" != self.measure_run.measure.equipment.slug and "gps_request" != self.measure_run.measure.equipment.slug:
+                if "frequency_ek_fft" != self.measure_run.measure.equipment.slug and "gps_request" != self.measure_run.measure.equipment.slug and "fft_frequency_corr"!=self.measure_run.measure.equipment.slug and "esmb_fft_frequency_corr"!=self.measure_run.measure.equipment.slug:
                     results.append([
                         datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
                         ", ".join(raw_values)

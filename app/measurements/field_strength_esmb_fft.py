@@ -81,9 +81,9 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
 
         #esmb_freq=float(self.config['frequency_f'])
-        self.esmb_freq=int(norm_form)
+        print('esmb freki: ' + str(norm_form))
+        self.esmb_freq=int(str(norm_form))
         #self.esmb_freq = int(string)
-        print('esmb freki: '+str(self.esmb_freq))
 
         #start = float(self.config['start_f']) /the ffts start
         start=float(self.esmb_freq)-(float(self.config['span_f'])/2)
