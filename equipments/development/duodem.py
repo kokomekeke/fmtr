@@ -2,7 +2,7 @@ from equipments.equipment_base import Equipment, kernel
 import time
 import random
 
-@kernel.service_decorator('duodem')
+@kernel.service_decorator('duodem_eq')
 class EquipmentFieldStrengthESMB(Equipment):
 
     def config(self, parameters):
