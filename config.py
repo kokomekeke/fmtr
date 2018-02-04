@@ -1,3 +1,4 @@
+import logging
 import os
 
 
@@ -25,6 +26,7 @@ class Config(object):
     ]
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
+    LOGGING_LEVEL = logging.INFO
 
 
 class ProductionConfig(Config):
@@ -40,8 +42,8 @@ class DevelopmentConfig(Config):
     SQLALCHEMY_POOL_SIZE = 80
     SQLALCHEMY_POOL_TIMEOUT = 60
     SQLALCHEMY_MAX_OVERFLOW = 80
-    DEBUG = False
-
+    DEBUG = True
+    VISA_BACKEND = 'equipments/fmeter.yaml@sim'
 
 # Issue #224 teszt konfig
 class DynamicDatabaseConfig(Config):
