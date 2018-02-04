@@ -27,7 +27,8 @@ class Config(object):
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
     LOGGING_LEVEL = logging.INFO
-
+    ETH_GPIB_HOST = '10.0.2.4'
+    ETH_GPIB_PORT = '1234'
 
 class ProductionConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'

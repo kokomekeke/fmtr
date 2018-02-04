@@ -27,9 +27,12 @@ class Kernel(Command):
     option_list = (
         Option('--env', '-e', dest='environment', default='development'),
         Option('--workstation', '-w', dest='workstation', default='tarnok'),
-        Option('--db_name', '-d', dest='db_name', default='fmeter'),
-        Option('--visa_backend', '-b', dest='visa_backend', default='@py'),
+        Option('--db-name', '-d', dest='db_name', default='fmeter'),
+        Option('--visa-backend', '-b', dest='visa_backend', default='@py'),
         Option('--logging-level', '-l', dest='logging_level', default='INFO'),
+        Option('--socket-host', '-s', dest='socket_host', default='0.0.0.0'),
+        Option('--eth-gpib-host', '-eh', dest='eth_gpib_host', default='10.0.2.4'),
+        Option('--eth-gpib-port', '-ep', dest='eth_gpib_port', default='1234'),
     )
 
     def __init__(self, app, kernel_registry):
