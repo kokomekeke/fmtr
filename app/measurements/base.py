@@ -2,7 +2,7 @@ from flask import current_app
 
 import app
 import subprocess
-from app.exceptions import *
+from app.exceptions import MeasureException
 from datetime import datetime
 import importlib
 from app.exporters.base_measurement import BaseMeasurementExport
@@ -16,9 +16,6 @@ from app.label_map import LabelMap
 import logging
 import time
 import calendar
-
-
-
 
 kernel = app.kernel()
 
@@ -54,12 +51,8 @@ class Measure:
 
         print('ez az id'+str(self.measure.id))
 
-
         #sch = Schedule.query.get(self.measure.id)
         #print("ez az indulas"+str(sch.start_date))
-
-
-
 
     def get_equipment(self):
         print("getting equipment in measure class")
@@ -72,8 +65,6 @@ class Measure:
         return self.is_working
 
     def set_working(self, status):
-
-
         logging.getLogger('app').warning("now setting work status of: %s to :%s",self.name,status)
         # print("set working start")
         self.is_working = self.equipment_db.is_working = status
@@ -96,8 +87,6 @@ class Measure:
         equipment.config(parameters)
         self.set_working(False)
 
-
-
     def get_schedule(self):
 
         print('id sch'+str(self.measure.id))
@@ -110,7 +99,7 @@ class Measure:
 
         act = time.time()
 
-        while(1):
+        while True:
             try:
 
                 print('act time:' + str(act))
@@ -139,7 +128,7 @@ class Measure:
             except(IndexError):
                 print('get out')
                 break
-            i=i+1
+            i += 1
 
         print('sch difference final' + str(diff_time))
         print('sch difference final' + str(sch_diff))
@@ -162,7 +151,7 @@ class Measure:
         measure_keys = db_session.query(Schedule).filter_by(measure_id=self.measure.id).all()
 
         i = 0
-        while (1):
+        while True:
             try:
                 act = time.time()
 
@@ -204,7 +193,6 @@ class Measure:
 
         print('return with sch type')
 
-
         return run_type
 
     def get_esmb_config(self, esmb_id):
@@ -220,8 +208,6 @@ class Measure:
         conf_res = (conf_row.config)
 
         return conf_res
-
-
 
     def get_label_value_map(self):
         print("getting label value map,in measure class")
@@ -291,29 +277,23 @@ class Measure:
         #gl=Global()
         #gl.name=self.measure_run.id
 
-
-
-        korr= jsonpickle.encode(globals)
-        korrection=korr.split(" ")
-        korrection=korrection[1]
-        korrection=float(korrection.replace("}",""))
+        korr = jsonpickle.encode(globals)
+        korrection = korr.split(" ")
+        korrection = korrection[1]
+        korrection = float(korrection.replace("}",""))
         #gl.id=1
         #korrection=112
         #gl.name="frekvencia korrekció [Hz]"
-        gl.k_factor=float(korrection)
+        gl.k_factor = float(korrection)
         #gl.date=str(datetime.now())
-
 
         print('succes db modify'+str(korrection))
         #db_session.add(gl)
         db_session.commit()
         gl = Global.query.get(1)
-        seged=str(gl.k_factor)
+        seged = str(gl.k_factor)
         print('ez a db-be elmentett'+seged)
         db_session.close()
-
-
-
 
     def save_measure_run(self):
         run = MeasureRun()
