@@ -12,6 +12,12 @@ class EquipmentNarda(Equipment):
         print('succes config')
         time.sleep(1)
 
+    def measure_schedule(self, sch_star, sch_typ):
+        print('sch type in dev:' + str(sch_star))
+        print('sch type in dev:' + str(sch_typ))
+        self.sch_star=sch_star
+        self.sch_typ=sch_typ
+
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "tracemode_f", "det_f", "no_val_f", "interval", "period"],
                                       parameters)

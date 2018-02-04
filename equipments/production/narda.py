@@ -8,9 +8,20 @@ from app.exceptions import MeasureException
 class EquipmentNarda(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["start_f", "stop_f", "rbw_f", "vbw_f", "vbw_mode_f", "avg_f",
-                                     "ip_addr_f", "port_f",
-                                     "avg_mode_f", "avg_f", "avg_time_f", "ref_level_f"], parameters)
+        self.check_parameters([
+            "start_f",
+            "stop_f",
+            "rbw_f",
+            "vbw_f",
+            "vbw_mode_f",
+            "avg_f",
+            "ip_addr_f",
+            "port_f",
+            "avg_mode_f",
+            "avg_f",
+            "avg_time_f",
+            "ref_level_f"
+        ], parameters)
 
         rbw_f = str(parameters['rbw_f'])
         vbw = str(parameters['vbw_f'])
