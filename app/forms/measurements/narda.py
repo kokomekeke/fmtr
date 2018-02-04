@@ -31,13 +31,13 @@ class NardaForm(BaseMeasureForm):
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start frequency is required.'),
         NumberRange(min=10000, max=30000000, message='Start frequency must be between 10kHz and 30MHz.')
-    ], default=12400000)
+    ], default=800000)
 
     stop_f = IntegerField(labels.get_label('stop_f'), validators=[
         DataRequired('Stop frequency is required.'),
         NumberRange(min=10000, max=30000000, message='Stop frequency must be between 10kHz and 30MHz.'),
         GreaterThan('start_f', message='Stop frequency bust be larger than Start frequency.')
-    ], default=12600000)
+    ], default=1000000)
 
     rbw_f = SelectField(labels.get_label('rbw_f'), validators=[DataRequired('RBW is required.')], default=30, choices=[
         ('10', '10 Hz'), ('20', '20 Hz'), ('30', '30 Hz'), ('50', '50 Hz'), ('100', '100 Hz'), ('200', '200 Hz'),

@@ -303,7 +303,7 @@ devices:
 
         getter:
           q: "MKA?"
-          r: "-85.23"
+          r: "-47"
 
 
 
@@ -443,7 +443,7 @@ devices:
 
         setter:
           q: "SENS:DATA?"
-          r: "67"
+          r: "60"
 
 
       att_state_request:
@@ -503,7 +503,7 @@ devices:
 
 
       ASRL INSTR:
-        q: "\r"
+        q: "\r\n"
         r: "\r"
 
     dialogues:
@@ -548,7 +548,7 @@ devices:
       level_req:
         setter:
           q: "A00L?"
-          r: "L56"
+          r: "L60"
       gain_set:
         setter:
           q: "A00D"
@@ -862,6 +862,8 @@ resources:
   ASRL/dev/ttyS1::INSTR:
     device: device 5
   ASRL1::INSTR:
+    device: device 5
+  ASRL3::INSTR:
     device: device 5
   ASRLCOM1::INSTR:
     device: device 5

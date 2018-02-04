@@ -31,13 +31,13 @@ class OccupancyHPForm(BaseMeasureForm):
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start is required.'),
         NumberRange(min=10000, max=30000000, message='Start frequency must be between 10kHz and 30MHz.')
-    ], default=12400000)
+    ], default=800000)
 
     stop_f = IntegerField(labels.get_label('stop_f'), validators=[
         DataRequired('Stop frequency is required.'),
         NumberRange(min=10000, max=30000000, message='Stop frequency must be between 10kHz and 30MHz.'),
         GreaterThan('start_f', message='Stop frequency bust be larger than Start frequency.')
-    ], default=12600000)
+    ], default=1000000)
 
     rbw_f = SelectField(labels.get_label('rbw_f'), validators=[DataRequired('RBW is required.')], default=1000, choices=[
         ('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),
