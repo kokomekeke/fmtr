@@ -6,6 +6,7 @@ from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import current_app
+from flask_login import login_manager
 from flask_script import Command, Shell as FlaskShell, Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
@@ -63,6 +64,21 @@ class Kernel(Command):
         self.init_workstation(workstation=kwargs['workstation'])
 
         self.setup_application_logging()
+
+        self.initialize_access_protection()
+
+    def initialize_access_protection(self):
+        from flask_login import LoginManager
+        login_manager = LoginManager(app=self.app)
+        login_manager.login_view = "home.login"
+
+        auth_logger = self.app.logger
+
+        @login_manager.user_loader
+        def load_user(user_id):
+            from app.models import User
+            auth_logger.info('LoginManager load user[%s]' % user_id)
+            return User.query.get(user_id)
 
     def initial_logging(self):
         coloredlogs.install(
@@ -291,7 +307,6 @@ class Server(Kernel, Command):
 
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
-
 
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)

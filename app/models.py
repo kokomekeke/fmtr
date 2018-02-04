@@ -116,24 +116,6 @@ class Global(db.Model, ModelJsonable):
     # workstation = relationship('Workstation')
 
 
-class Userek(db.Model, ModelJsonable):
-    __tablename__ = 'userek'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(50), unique=True)
-    email = db.Column(db.String(120), unique=True)
-
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print('mukodik a db keszites')
-    def __init__(self, name=None, email=None):
-        self.name = name
-        self.email = email
-
-    def __repr__(self):
-        return '<User %r>' % (self.name)
-
-    def __str__(self):
-        return str(self.name)
-
 
 # FIXME DLELETE THIS MOFO
 

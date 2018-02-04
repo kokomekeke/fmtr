@@ -2,8 +2,8 @@ import logging
 
 import git
 from flask import jsonify
-from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app
-from flask_login import login_user
+from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort
+from flask_login import login_user, login_required, logout_user
 
 import app.forms.login_form
 from app.models import User
@@ -24,22 +24,27 @@ blueprint = Blueprint(
 # flask_app.logger.addHandler(logging.getLogger(__name__))
 
 @blueprint.route("/")
+@login_required
 def index():
     current_app.logger.info("get index page")
     return render_template("home/index.html")
 
 
 @blueprint.route("/get_version")
+@login_required
 def get_version():
     head_commit_time = git.Repo().head.commit.committed_datetime
     version = git.Git().describe()
-    result = jsonify({'version':version,'time':head_commit_time.strftime('%Y-%m-%d %H:%M:%S')})
+    result = jsonify({'version': version, 'time': head_commit_time.strftime('%Y-%m-%d %H:%M:%S')})
     current_app.logger.info("get version=%s" % result)
     return result
 
+
 @blueprint.route("/get_is_working")
+# @login_required
 def get_is_working():
-    measure_list = ['narda','field_strength_ek','frequency_ek_fft','field_strength_esmb','field_strength_esmb_fft','field_strength_hp','occupancy_hp'] # TODO:GPS request is missing
+    measure_list = ['narda', 'field_strength_ek', 'frequency_ek_fft', 'field_strength_esmb', 'field_strength_esmb_fft',
+                    'field_strength_hp', 'occupancy_hp']  # TODO:GPS request is missing
     measure_dict = {}
     for meas_name in measure_list:
         measure_dict[meas_name] = app.kernel().service(meas_name).get_is_working()
@@ -47,28 +52,43 @@ def get_is_working():
     return jsonify(measure_dict)
 
 
-
 @blueprint.route("/login", methods=["GET", "POST"])
 def login():
-    print("home login render")
     form = app.forms.login_form.LoginForm()
 
-    if form.validate_on_submit():
-        user = User.query.filter_by(username=form.username.data).one()
+    if request.method == 'POST':
+        if form.validate_on_submit():
+            current_app.logger.info("login submit validated")
+            user = User.query.filter_by(
+                username=form.username.data,
+                password=form.password.data
+            ).one()
+            login_user(user)
+            flash('Logged in successfully.')
+            next = request.args.get('next')
+            return redirect(next or url_for('home.index'))
+        else:
+            current_app.logger.info("login is not valid")
+            return render_template("home/login.html", form=form)
+    else:
+        current_app.logger.info("get login")
+        return render_template("home/login.html", form=form)
 
-        login_user(user)
-        flash("Logged in successfully.", "success")
-        return redirect(request.args.get("next") or url_for(".home"))
 
-    return render_template("home/login.html", form=form)
+@blueprint.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('home.index'))
+
 
 @app.flask_app.errorhandler(500)
 def page_not_found(e):
-    logging.getLogger('app').error(e)
+    current_app.logger.error(e)
     return render_template('500.html'), 500
+
 
 @app.flask_app.errorhandler(404)
 def page_not_found(e):
-    logging.getLogger('app').error("404 error")
+    current_app.logger.error("404 error")
     return render_template('404.html'), 404
-
