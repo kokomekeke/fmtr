@@ -59,7 +59,9 @@ class DbSeeder(Kernel):
 
 
         user_sagax = User()
-        user_sagax.name = 'Sagax'
+        user_sagax.username = 'Sagax'
+        user_sagax.password = 'qwe123'
+        user_sagax.active = True
         user_sagax.id=1
 
 
