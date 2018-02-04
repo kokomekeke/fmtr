@@ -59,7 +59,7 @@ JSONEncoder2.default = _default  # replacement
 
 def render_without_request(template_name, **template_vars):
     from app.models import Antenna, Equipment, Workstation, User, Measure, MeasureRun, MeasureResult, Schedule, ScheduleMeasure, ScheduledJob
-    template = current_app.jinja_env.get_template(template_name)
+    template = flask_app.jinja_env.get_template(template_name)
     return template.render(**template_vars)
 
 
