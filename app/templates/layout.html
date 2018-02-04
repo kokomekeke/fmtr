@@ -75,10 +75,11 @@
 
             </li>
 
+              {% if current_user.is_authenticated %}
               <li>
                   <a href="{{ url_for('home.logout') }}">Kijelentkezés ({{ current_user.username }})</a>
               </li>
-
+              {% endif %}
           </ul>
             <div id="version" style="text-align: right ;font-size:10px"></div><div id="date" style="text-align: right ;font-size:10px"></div>
 
