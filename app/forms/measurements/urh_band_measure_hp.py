@@ -50,8 +50,8 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     no_val_f = IntegerField(labels.get_label('no_val_f'), validators=[
         DataRequired('Number of values is required'),
-        NumberRange(min=500, max=500, message='Number of values must be between 500 and 500'),
-    ], default=500)
+        NumberRange(min=401, max=401, message='Number of values must be between 401 and 401'),
+    ], default=401)
 
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
