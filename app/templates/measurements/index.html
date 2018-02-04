@@ -135,6 +135,7 @@
 
 {% block head_scripts %}
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.js') }}"></script>
 
     {% if equipment.slug == 'field_strength_hp' %}
         <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_hp.js') }}"></script>
@@ -155,7 +156,7 @@
         {% elif equipment.slug == 'field_strength_esmb' %}
             let chart = new FieldStrengthESMBMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'gps_request' %}
-            let chart = new GPSRequestMeasureHandlerMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+            let chart = new GPSRequestMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'field_strength_esmb_fft' or equipment.slug == 'frequency_ek_fft' %}
             let chart = new FieldStrengthESMBFFTMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% else %}
