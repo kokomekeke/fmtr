@@ -71,7 +71,7 @@ class EquipmentFieldStrengthEK(Equipment):
         self.instance.write('A00R0') #set the receiver to AGC
 
 
-        print('ez az ek frek')
+        print('EK895REC: start the measurement')
         # start the measurement
         self.write_instance('A00STC')
         self.write_instance('ACO')
