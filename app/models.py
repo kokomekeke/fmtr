@@ -253,6 +253,7 @@ class User(db.Model, UserMixin, ModelJsonable):
     username = db.Column(db.String(255), unique=True)
     password = db.Column(db.String(255))
     authenticated = db.Column(db.Boolean(), default=False)
+    api_key = db.Column(db.String(), nullable=True, default=None)
     active = db.Column(db.Boolean())
 
     def set_password(self, password):
