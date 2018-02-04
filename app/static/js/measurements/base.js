@@ -12,6 +12,7 @@ class MeasureHandler {
         this.form = $(this.form_element);
         this.results_element = results_element ? $(results_element) : null;
         this.status = false;
+        console.debug('New MeasureHandler', this.name, this.dataset_label)
     }
 
     init() {
@@ -39,10 +40,8 @@ class MeasureHandler {
         if (typeof data.config !== 'undefined') {
             $('#parameters tbody').html(data.config);
         }
-        try {
+        if (typeof data.sweep_time !== 'undefined') {
             document.getElementById("sweep_time").value = data.sweep_time;
-        } catch (error) {
-            console.debug(error);
         }
 
         this.chart.update();

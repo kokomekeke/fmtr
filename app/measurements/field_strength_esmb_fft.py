@@ -181,8 +181,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
                         'obw_data': row['obw_data'],
                         'seek_level': row['highest'],
                         'amp_k_fact': self.esmb_measure.amp_k_fact
-                    })),
-                    sweep_time='0'
+                    }))
                 )
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
