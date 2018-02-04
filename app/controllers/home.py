@@ -3,10 +3,10 @@ import logging
 import git
 from flask import jsonify
 from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort
-from flask_login import login_user, login_required, logout_user
+from flask_login import login_user, login_required, logout_user, current_user
 
 import app.forms.login_form
-from app.models import User
+from app.models import User, db_session
 
 blueprint = Blueprint(
     'home',
@@ -63,6 +63,12 @@ def login():
                 username=form.username.data,
                 password=form.password.data
             ).one()
+
+            user.authenticated = True
+            db_session.merge(user)
+            # db_session.add(user)
+            db_session.commit()
+
             login_user(user)
             flash('Logged in successfully.')
             next = request.args.get('next')
@@ -78,6 +84,12 @@ def login():
 @blueprint.route("/logout")
 @login_required
 def logout():
+    """Logout the current user."""
+    user = current_user
+    user.authenticated = False
+    db_session.merge(user)
+    # db_session.add(user)
+    db_session.commit()
     logout_user()
     return redirect(url_for('home.index'))
 
