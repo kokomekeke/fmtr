@@ -37,7 +37,7 @@ class FieldStrengthEKForm(BaseMeasureForm):
     antenna = QuerySelectField(label=labels.get_label('antenna'), validators=[DataRequired('Antenna type is required.')],
                                query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
-    frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=12500000)
+    frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=873000)
 
     dem_f = SelectField(labels.get_label('dem_f'), validators=[DataRequired('Demodulation mode is required.')], choices=[
         ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')
