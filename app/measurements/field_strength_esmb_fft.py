@@ -163,7 +163,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
             for row in equipment.measure(self.equipment_params, self.esmb_measure):
 
 
-                print(row['obw_data']['right_freq'])
+                current_app.logger.debug(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)-((self.config['frequency_f'])-float(self.esmb_freq))
@@ -181,7 +181,8 @@ class MeasureFieldStrengthESMBFFT(Measure):
                         'obw_data': row['obw_data'],
                         'seek_level': row['highest'],
                         'amp_k_fact': self.esmb_measure.amp_k_fact
-                    }))
+                    })),
+                    sweep_time='0'
                 )
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
