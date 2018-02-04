@@ -1,9 +1,10 @@
 import jsonpickle
 from flask import request, url_for
+from flask_login import login_required, current_user
 from werkzeug.routing import BuildError
 from datetime import datetime
 from app.label_map import LabelMap
-from app.models import db_session, Equipment
+from app.models import db_session, Equipment, Role
 import app
 
 application = app.kernel().app
@@ -95,7 +96,26 @@ def inject_url_for_other_page():
 @application.context_processor
 def inject_equipments():
     def get_equipments():
-        return Equipment.query.filter_by(workstation_id=app.kernel().workstation.id)
+        user = current_user
+
+        # return User.query.filter_by(
+        #     id=user.id,
+        # ).join(User.roles).join(Role.equipents).filter_by(
+        #     workstation_id=app.kernel().workstation.id
+        # ).all()
+        equipments = Equipment.query.filter_by(
+            workstation_id=app.kernel().workstation.id
+        ).join(Equipment.roles).join(Role.users).filter_by(
+            id=user.id
+        ).all()
+
+        application.logger.info('Inject equipments on workstation[slug=%s] as user[username=%s], result count: %d' % (
+            app.kernel().workstation.slug,
+            current_user.username,
+            len(equipments)
+        ))
+
+        return equipments
 
     return dict(get_equipments=get_equipments)
 
@@ -103,7 +123,10 @@ def inject_equipments():
 @application.context_processor
 def query_equipment():
     def query_eq(slug):
-        equipment = Equipment.query.filter_by(slug=slug, workstation_id=app.kernel().workstation.id).first()
+        equipment = Equipment.query.filter_by(
+            slug=slug,
+            workstation_id=app.kernel().workstation.id
+        ).first()
         return equipment
 
     return dict(query_eq=query_eq)

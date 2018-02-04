@@ -77,6 +77,9 @@ class Equipment(db.Model, ModelJsonable):
         secondary=equipment_antennas,
         back_populates="equipments", lazy='joined')
 
+    # Relationships
+    roles = db.relationship('Role', secondary='equipment_roles')
+
     def __str__(self):
         return str(self.name)
 
@@ -249,6 +252,7 @@ class User(db.Model, UserMixin, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(255), unique=True)
     password = db.Column(db.String(255))
+    authenticated = db.Column(db.Boolean(), default=False)
     active = db.Column(db.Boolean())
 
     def set_password(self, password):
@@ -265,3 +269,29 @@ class User(db.Model, UserMixin, ModelJsonable):
 
     def __repr__(self):
         return '<User {}>'.format(self.username)
+
+    # Relationships
+    roles = db.relationship('Role', secondary='user_roles')
+
+# Define the Role data-model
+class Role(db.Model, ModelJsonable):
+    __tablename__ = 'roles'
+    id = db.Column(db.Integer(), primary_key=True)
+    name = db.Column(db.String(50), unique=True)
+
+    equipments = db.relationship('Equipment', secondary='equipment_roles')
+    users = db.relationship('User', secondary='user_roles')
+
+
+class EquipmentRoles(db.Model, ModelJsonable):
+    __tablename__ = 'equipment_roles'
+    id = db.Column(db.Integer(), primary_key=True)
+    role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))
+    equipment_id = db.Column(db.Integer(), db.ForeignKey('equipments.id', ondelete='CASCADE'))
+
+# Define the UserRoles association table
+class UserRoles(db.Model, ModelJsonable):
+    __tablename__ = 'user_roles'
+    id = db.Column(db.Integer(), primary_key=True)
+    user_id = db.Column(db.Integer(), db.ForeignKey('users.id', ondelete='CASCADE'))
+    role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))

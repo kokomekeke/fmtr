@@ -32,7 +32,7 @@ class DbSeeder(Kernel):
 
     def seed(self):
         print("seeding the dabase,why not migrating")
-        from app.models import Workstation, Equipment, Antenna, Global, User
+        from app.models import Workstation, Equipment, Antenna, Global, User, Role, EquipmentRoles, UserRoles
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()
@@ -58,15 +58,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
 
-        user_sagax = User()
-        user_sagax.username = 'Sagax'
-        user_sagax.password = 'qwe123'
-        user_sagax.active = True
-        user_sagax.id=1
 
-
-        db.session.add(user_sagax)
-        db.session.commit()
 
         ant_rohde = Antenna()
         ant_rohde.name = 'Rohde & Schwarz HFH2-Z1'
@@ -268,7 +260,116 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_occu_hp)
         db.session.commit()
-		
+
+        """
+        Define roles
+        """
+        admin_role = Role(name='Admin')
+        admin_role.equipments = [
+            eq_narda,
+            eq_esmb_fft_frequency_corr,
+            eq_narda_at_tarnok_urh,
+            eq_duodem,
+            eq_fft_frequency_corr,
+            eq_esmb_fft_frequency_corr,
+            eq_field_strength_ek,
+            eq_field_strength_esmb,
+            eq_field_strength_esmb_fft,
+            eq_frequency_ek_fft,
+            eq_occu_hp,
+            eq_occu_hp_at_tarnok_urh,
+            eq_urh_hp
+        ]
+        db.session.add(admin_role)
+        operator_role = Role(name='Operator')
+        operator_role.equipments = [
+            eq_narda,
+            eq_esmb_fft_frequency_corr,
+            eq_narda_at_tarnok_urh,
+            eq_duodem,
+            eq_fft_frequency_corr,
+            eq_esmb_fft_frequency_corr
+        ]
+        db.session.add(operator_role)
+        all_role = Role(name='All')
+        all_role.equipments = [
+            eq_narda,
+            eq_esmb_fft_frequency_corr,
+            eq_narda_at_tarnok_urh,
+            eq_duodem,
+            eq_fft_frequency_corr,
+            eq_esmb_fft_frequency_corr,
+            eq_field_strength_ek,
+            eq_field_strength_esmb,
+            eq_field_strength_esmb_fft,
+            eq_frequency_ek_fft,
+            eq_occu_hp,
+            eq_occu_hp_at_tarnok_urh,
+            eq_urh_hp
+        ]
+        db.session.add(all_role)
+        hp_role = Role(name='HP')
+        db.session.add(hp_role)
+        rowde_swartz_role = Role(name='RowdeShwartz')
+        db.session.add(rowde_swartz_role)
+        db.session.commit()
+
+        """
+        Define users
+        """
+        user_sagax = User()
+        user_sagax.username = 'Sagax'
+        user_sagax.password = 'qwe123'
+        user_sagax.active = True
+        user_sagax.roles = [
+            all_role,
+        ]
+        db.session.add(user_sagax)
+        user_admin = User()
+        user_admin.username = 'admin'
+        user_admin.password = 'qwe123'
+        user_admin.active = True
+        user_admin.roles = [
+            admin_role,
+        ]
+        db.session.add(user_admin)
+        user_operator = User()
+        user_operator.username = 'operator'
+        user_operator.password = 'qwe123'
+        user_operator.active = True
+        user_operator.roles = [
+            operator_role,
+        ]
+        db.session.add(user_operator)
+        user_operator_rs = User()
+        user_operator_rs.username = 'operator_rs'
+        user_operator_rs.password = 'qwe123'
+        user_operator_rs.active = True
+        user_operator_rs.roles = [
+            rowde_swartz_role,
+        ]
+        db.session.add(user_operator_rs)
+        user_operator_hp = User()
+        user_operator_hp.username = 'operator_hp'
+        user_operator_hp.password = 'qwe123'
+        user_operator_hp.active = True
+        user_operator_hp.roles = [
+            hp_role,
+        ]
+        db.session.add(user_operator_hp)
+        user_operator_inactive = User()
+        user_operator_inactive.username = 'user_inactive'
+        user_operator_inactive.password = 'qwe123'
+        user_operator_inactive.active = False
+        db.session.add(user_operator_inactive)
+        user_roleless = User()
+        user_roleless.username = 'user_roleless'
+        user_roleless.password = 'qwe123'
+        user_roleless.active = True
+        db.session.add(user_roleless)
+        db.session.commit()
+
+
         """
         Correction for 
         """
