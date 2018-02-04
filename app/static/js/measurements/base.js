@@ -42,7 +42,7 @@ class MeasureHandler {
         try {
             document.getElementById("sweep_time").value = data.sweep_time;
         } catch (error) {
-            console.error(error);
+            console.debug(error);
         }
 
         this.chart.update();
