@@ -1,63 +1,28 @@
 import logging
 from datetime import datetime
 from decimal import Decimal
-import logging
-from werkzeug.debug import DebuggedApplication
 from json import JSONEncoder as JSONEncoder2
 
-from flask import Flask
+from flask import current_app, Flask
 from simplejson import JSONEncoder
 
+import app
+from app.dbhandler import DbHandler
 from app.dbseeder import DbSeeder
-from app.kernel import Server, Shell
+from app.kernel import Server, Shell, KernelRegistry
 
 
-class KernelRegistry:
-    # TODO: csak szemeteli a logot, maximum külön file-ba, a debug log csatorna is használható.
-    # print("kernel registry class")
-    commands = {}
-    current_kernel = None
-
-    def set_current_kernel(self, _kernel):
-
-        self.current_kernel = _kernel
-
-    def get_current_kernel(self):
-        return self.current_kernel
-
-
-kernel_registry = KernelRegistry()
-
-
-def kernel():
-    global kernel_registry
-    return kernel_registry.get_current_kernel()
-
-
-# Add main logger file, from debug log.
-flask_app = Flask(__name__)
-from logging.handlers import RotatingFileHandler
-file_handler = RotatingFileHandler('logs/python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
-file_handler.setLevel(logging.DEBUG)
-flask_app.logger.setLevel(logging.DEBUG)
-flask_app.logger.addHandler(file_handler)
-
-# Fmeter package add to logging
-fmeter_logger = logging.getLogger('fmeter')
-fmeter_logger.setLevel(logging.DEBUG)
-flask_app.logger.addHandler(fmeter_logger)
-# SQL Alchemy logger add to logging
-flask_app.logger.addHandler(logging.getLogger('sqlalchemy'))
-
-flask_app.logger.info("initing flask app")
-server = Server(flask_app, kernel_registry)
-dbseed = DbSeeder(flask_app, kernel_registry)
-shell = Shell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
 
 """ Module that monkey-patches json module when it's imported so
 JSONEncoder.default() automatically checks for a special "to_json()"
 method and uses it to encode the object if found.
 """
+
+def kernel():
+    return kernel_registry.get_current_kernel()
+
+
+kernel_registry = KernelRegistry()
 
 
 def _default(self, obj):
@@ -71,6 +36,21 @@ def _default(self, obj):
     except Exception as e:
         return str(obj)
 
+# Add main logger file, from debug log.
+flask_app = Flask(__name__)
+# from logging.handlers import RotatingFileHandler
+#
+# file_handler = RotatingFileHandler('logs/python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
+# file_handler.setLevel(logging.DEBUG)
+# flask_app.logger.setLevel(logging.DEBUG)
+# flask_app.logger.addHandler(file_handler)
+
+# Fmeter package add to logging
+# fmeter_logger = logging.getLogger('fmeter')
+# fmeter_logger.setLevel(logging.DEBUG)
+# flask_app.logger.addHandler(fmeter_logger)
+# SQL Alchemy logger add to logging
+# flask_app.logger.addHandler(logging.getLogger('sqlalchemy'))
 
 _default.default = JSONEncoder.default  # Save unmodified default.
 JSONEncoder.default = _default  # replacement
@@ -78,5 +58,11 @@ JSONEncoder2.default = _default  # replacement
 
 
 def render_without_request(template_name, **template_vars):
-    template = flask_app.jinja_env.get_template(template_name)
+    from app.models import Antenna, Equipment, Workstation, User, Measure, MeasureRun, MeasureResult, Schedule, ScheduleMeasure, ScheduledJob
+    template = current_app.jinja_env.get_template(template_name)
     return template.render(**template_vars)
+
+
+server = Server(flask_app, kernel_registry)
+dbseed = DbSeeder(flask_app, kernel_registry)
+shell = Shell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))

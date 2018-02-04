@@ -5,7 +5,7 @@ from flask import render_template, Blueprint, request, flash, redirect, \
                   url_for, send_file, jsonify
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
-from app.models import Schedule, ScheduledJob, db_session, Measure, MeasureRun, MeasureResult
+from app.models import Schedule, ScheduledJob, Measure, MeasureRun, MeasureResult, db_session
 from app.utils import redirect_url
 import app
 from app.pagination import Pagination

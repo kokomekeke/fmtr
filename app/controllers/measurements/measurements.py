@@ -6,7 +6,7 @@ from flask import render_template, Blueprint, request, flash, redirect, url_for,
 from app.exporters.base_measurement import BaseMeasurementExport
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
-from app.models import db_session, Measure, Equipment, MeasureRun, MeasureResult, Schedule
+from app.models import Measure, Equipment, MeasureRun, MeasureResult, Schedule, db_session
 from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.utils import _datetime

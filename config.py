@@ -1,3 +1,4 @@
+import logging
 import os
 
 
@@ -24,11 +25,11 @@ class Config(object):
         'duodem'
     ]
     VISA_BACKEND = '@py'
+    SOCKET_HOST = '0.0.0.0'
+    LOGGING_LEVEL = logging.INFO
 
 
-class ProdConfig(Config):
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print('PRODCONFIG')
+class ProductionConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
     SQLALCHEMY_POOL_SIZE = 80
     SQLALCHEMY_POOL_TIMEOUT = 60
@@ -36,15 +37,13 @@ class ProdConfig(Config):
     DEBUG = False
 
 
-class DevConfig(Config):
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print('DEVCONFIG')
+class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     SQLALCHEMY_POOL_SIZE = 80
     SQLALCHEMY_POOL_TIMEOUT = 60
     SQLALCHEMY_MAX_OVERFLOW = 80
-    DEBUG = False
-
+    DEBUG = True
+    VISA_BACKEND = 'equipments/fmeter.yaml@sim'
 
 # Issue #224 teszt konfig
 class DynamicDatabaseConfig(Config):

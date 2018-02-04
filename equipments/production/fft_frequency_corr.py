@@ -2,7 +2,8 @@ from equipments.equipment_base import *
 from pyvisa import  constants
 import time
 import datetime
-from app.models import db_session, Global, Userek, Antenna
+from app.kernel import db_session
+from app.models import Global, Userek, Antenna
 
 
 

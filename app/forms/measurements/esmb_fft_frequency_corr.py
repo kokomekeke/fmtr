@@ -15,10 +15,10 @@ labels = TypeLabelMap('field_strength_esmb_fft')
 
 
 @kernel.service_decorator('field_strength_esmb_fft_form_factory')
-class FieldStrengthESMBFFTFormFactory():
+class FieldStrengthESMBFFTCorrFormFactory():
     def create_form(self, data=None):
         print("esmb fft form creating")
-        return FieldStrengthESMBFFTForm(data=data)
+        return FieldStrengthESMBFFTCorrForm(data=data)
 
 
 def antennas():
@@ -26,7 +26,7 @@ def antennas():
     antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
     return antennak
 
-class FieldStrengthESMBFFTForm(BaseMeasureForm):
+class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
     print("esmb fft form")
     antenna = QuerySelectField(label=labels.get_label('antenna'),validators=[DataRequired('Antenna type is required.')],query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
     frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=75000)
@@ -43,3 +43,4 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
     ], default='HANNING')
     obw = DecimalField(labels.get_label('obw'), validators=[DataRequired('Performance bandwidth is required.')], default=99)
     name = StringField(labels.get_label('name'), default=""+datetime.now().strftime("%Y%m%d"))
+    sweep_time = IntegerField(labels.get_label('sweep_time'), default=100)

@@ -1,5 +1,5 @@
 from flask import render_template, Blueprint, redirect, url_for, flash, current_app
-from app.models import db_session, Global, Userek, Antenna
+from app.models import Global, Userek, Antenna, db_session
 from app.forms.globals import GlobalsForm
 from app import kernel
 
