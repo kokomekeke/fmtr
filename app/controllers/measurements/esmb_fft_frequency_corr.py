@@ -5,7 +5,7 @@ from datetime import timedelta
 from flask import render_template, Blueprint, jsonify, request
 import app
 from app.exceptions import *
-from app.forms.measurements.esmb_fft_frequency_corr import FieldStrengthESMBFFTForm
+from app.forms.measurements.esmb_fft_frequency_corr import FieldStrengthESMBFFTCorrForm
 from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
@@ -36,9 +36,9 @@ def create_get():
     sched_form = SchedulerForm()
 
     if fft_measure.is_working:
-        fft_form = FieldStrengthESMBFFTForm(**fft_measure.config, prefix='fft_')
+        fft_form = FieldStrengthESMBFFTCorrForm(**fft_measure.config, prefix='fft_')
     else:
-        fft_form = FieldStrengthESMBFFTForm(prefix='fft_')
+        fft_form = FieldStrengthESMBFFTCorrForm(prefix='fft_')
 
     return render_template("measurements/esmb_fft_frequency_corr/index.html",
                            sched_form=sched_form,
@@ -53,7 +53,7 @@ def create_get():
 @blueprint.route("/measurements/esmb_fft_frequency_corr/validate", methods=['POST'])
 def validate():
     print("validate esmb fft")
-    form = FieldStrengthESMBFFTForm(prefix='fft_')
+    form = FieldStrengthESMBFFTCorrForm(prefix='fft_')
     if not form.validate():
         return jsonify({"errors": form.errors})
 
@@ -63,7 +63,7 @@ def validate():
 @blueprint.route("/measurements/esmb_fft_frequency_corr", methods=['POST'])
 def store():
     print("store esmb fft corr")
-    fft_form = FieldStrengthESMBFFTForm(prefix='fft_')
+    fft_form = FieldStrengthESMBFFTCorrForm(prefix='fft_')
     esmb_form = FieldStrengthESMBForm(prefix='esmb_')
     if not fft_form.validate() or not esmb_form.validate():
         errors = {}
@@ -114,7 +114,7 @@ def schedule():
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})
 
-    fft_form = FieldStrengthESMBFFTForm(prefix='chart_data_fft_')
+    fft_form = FieldStrengthESMBFFTCorrForm(prefix='chart_data_fft_')
     esmb_form = FieldStrengthESMBForm(prefix='chart_data_esmb_')
 
     esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id, int(esmb_form.data['interval'])+5)

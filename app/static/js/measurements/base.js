@@ -1,3 +1,5 @@
+
+
 class MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         this.dataset_label = 'Térerősség [dBuV/m]';
