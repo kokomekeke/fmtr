@@ -1,13 +1,9 @@
 from flask import current_app
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.schema import DropTable
 
 from app.kernel import Kernel
-from flask_sqlalchemy import SQLAlchemy
-import logging
-
-logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
-
-from sqlalchemy.schema import DropTable
-from sqlalchemy.ext.compiler import compiles
 
 
 @compiles(DropTable, "postgresql")
@@ -19,17 +15,20 @@ def _compile_drop_table(element, compiler, **kwargs):
 class DbSeeder(Kernel):
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print("dbseeder class")
-    def run(self, environment, workstation):
-        current_app.logger.info("dbseeder running ...")
-        current_app.logger.info("Databse URI: %s" % self.app.config['SQLALCHEMY_DATABASE_URI'])
+    def run(self, **kwargs):
+        current_app.logger.warning("Run dbseeder...")
         self.kernel_registry.set_current_kernel(self)
-        super().run(
-            db_name=db_name,
-            environment=environment,
-            visa_backend=visa_backend,
-            workstation=workstation
-        )
+        super().run(**kwargs)
         self.seed()
+
+
+    def init_workstation(self, workstation):
+        """
+        Állomásvezérlő felállítása, és kapcsolása az adatbázishoz
+        :param workstation: Állomásvezérlő neve (slug)
+        :return:
+        """
+        self.app.logger.info('Initialize workstation: %s' % workstation)
 
     def seed(self):
         print("seeding the dabase,why not migrating")
