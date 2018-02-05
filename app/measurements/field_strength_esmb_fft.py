@@ -72,7 +72,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
         seek_freq = freq[1].split(',')
         without_comma = (seek_freq[0]).split(':')
-        norm_form = without_comma[1]
+        norm_form = str(without_comma[1])
         ##end of the calculation result is norm_form in Hz
 
 
@@ -82,7 +82,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
         #esmb_freq=float(self.config['frequency_f'])
         print('esmb freki: ' + str(norm_form))
-        self.esmb_freq=int(str(norm_form))
+        self.esmb_freq=int(str(norm_form.strip()))
         #self.esmb_freq = int(string)
 
         #start = float(self.config['start_f']) /the ffts start

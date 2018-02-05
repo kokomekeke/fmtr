@@ -58,7 +58,7 @@ class MeasureFrequencyEKFFT(Measure):
 
         seek_freq = freq[1].split(',')
         without_comma = (seek_freq[0]).split(':')
-        norm_form = without_comma[1]
+        norm_form = str(without_comma[1])
         ##end of the calculation result is norm_form in Hz
 
 
@@ -66,7 +66,7 @@ class MeasureFrequencyEKFFT(Measure):
         #print('konfig' + str(self.config))
 
 
-        self.ek_freq = int(norm_form)
+        self.ek_freq = int(norm_form.strip())
 
         print('ek freki: ' + str(self.ek_freq))
 
