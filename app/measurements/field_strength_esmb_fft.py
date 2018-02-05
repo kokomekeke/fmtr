@@ -95,6 +95,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
+                print('esmb fft ant fact norm proc' + str(self.config['antenna'].k_factor)+','+str(self.esmb_measure.amp_k_fact)+','+str(self.SHIFT_NUMBER))
                 chart_data.append(dict(
                     x=(start + (step*index)),
                     y=self.do_calculation(v, self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
@@ -105,6 +106,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 # print(start, step, index, self.config['data_chunks_len'])
+                print('esmb fft ant fact'+str(self.config['antenna'].k_factor))
                 chart_data.append(dict(
                     x=(start + (step*index*self.config['data_chunks_len'])),
                     y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
@@ -165,6 +167,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
                 print(row['obw_data']['right_freq'])
                 chart_data = self.optimize_data_for_chart(row['result'])
+                print('optimized chart data'+str(row['result']))
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)-((self.config['frequency_f'])-float(self.esmb_freq))
                 row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.esmb_freq))
