@@ -60,7 +60,7 @@ class DbSeeder(Kernel):
         db.session.commit()		
 
         glob_freq_error = Global()
-        glob_freq_error.name = 'Frekvencia error'
+        glob_freq_error.name = 'FFT Frekvencia hiba'
         glob_freq_error.k_factor = 20
         glob_freq_error.workstation = ws_tarnok
         db.session.add(glob_freq_error)
@@ -75,6 +75,7 @@ class DbSeeder(Kernel):
         eq_narda.ip_addr = '10.0.1.7'
         eq_narda.port = '55555'
         eq_narda.antennas.append(ant_rohde)
+        eq_narda.antennas.append(ant_noant)
         db.session.add(eq_narda)
         db.session.commit()
 
@@ -85,6 +86,7 @@ class DbSeeder(Kernel):
         eq_occu_hp.ip_addr = '18'
         eq_occu_hp.port = None
         eq_occu_hp.antennas.append(ant_rohde)
+        eq_occu_hp.antennas.append(ant_noant)
         db.session.add(eq_occu_hp)
         db.session.commit()
 
@@ -95,6 +97,7 @@ class DbSeeder(Kernel):
         eq_field_strength_hp.ip_addr = '18'
         eq_field_strength_hp.port = None
         eq_field_strength_hp.antennas.append(ant_rohde)
+        eq_field_strength_hp.antennas.append(ant_noant)
         db.session.add(eq_field_strength_hp)
         db.session.commit()
 
@@ -105,6 +108,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb.ip_addr = '10.0.2.10'
         eq_field_strength_esmb.port = 5555
         eq_field_strength_esmb.antennas.append(ant_rohde)
+        eq_field_strength_esmb.antennas.append(ant_noant)
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
@@ -114,7 +118,8 @@ class DbSeeder(Kernel):
         eq_field_strength_ek.name = 'EK895REC Térerősség mérés'
         eq_field_strength_ek.ip_addr = None
         eq_field_strength_ek.port = 'ASRL1'
-        eq_field_strength_ek.antennas.append(ant_rohde)
+        eq_field_strength_esmb.antennas.append(ant_rohde)
+        eq_field_strength_esmb.antennas.append(ant_noant)
         db.session.add(eq_field_strength_ek)
         db.session.commit()
 
@@ -125,6 +130,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb_fft.ip_addr = '8'
         eq_field_strength_esmb_fft.port = None
         eq_field_strength_esmb_fft.antennas.append(ant_rohde)
+        eq_field_strength_esmb_fft.antennas.append(ant_noant)
         db.session.add(eq_field_strength_esmb_fft)
         db.session.commit()
 
@@ -135,6 +141,7 @@ class DbSeeder(Kernel):
         eq_frequency_ek_fft.ip_addr = '8'
         eq_frequency_ek_fft.port = None
         eq_frequency_ek_fft.antennas.append(ant_rohde)
+        eq_frequency_ek_fft.antennas.append(ant_noant)
         db.session.add(eq_frequency_ek_fft)
         db.session.commit()
 
@@ -145,6 +152,7 @@ class DbSeeder(Kernel):
         eq_esmb_fft_frequency_corr.ip_addr = '8'
         eq_esmb_fft_frequency_corr.port = None
         eq_esmb_fft_frequency_corr.antennas.append(ant_rohde)
+        eq_esmb_fft_frequency_corr.antennas.append(ant_noant)
         db.session.add(eq_esmb_fft_frequency_corr)
         db.session.commit()
 				
@@ -155,6 +163,7 @@ class DbSeeder(Kernel):
         eq_fft_frequency_corr.ip_addr = '8'
         eq_fft_frequency_corr.port = None
         eq_fft_frequency_corr.antennas.append(ant_rohde)
+        eq_fft_frequency_corr.antennas.append(ant_noant)
         db.session.add(eq_fft_frequency_corr)
         db.session.commit()
 
@@ -165,6 +174,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb.ip_addr = '10.0.2.18'
         eq_field_strength_esmb.port = 1234
         eq_field_strength_esmb.antennas.append(ant_rohde)
+        eq_field_strength_esmb.antennas.append(ant_noant)
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
@@ -175,6 +185,7 @@ class DbSeeder(Kernel):
         eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
         eq_urh_hp.antennas.append(ant_rohde)
+        eq_urh_hp.antennas.append(ant_noant)
         db.session.add(eq_urh_hp)
         db.session.commit()
 
@@ -185,6 +196,7 @@ class DbSeeder(Kernel):
         eq_sat_tand.ip_addr = '10.10.10.7'
         eq_sat_tand.port = 12345
         eq_sat_tand.antennas.append(ant_rohde)
+        eq_sat_tand.antennas.append(ant_noant)
         db.session.add(eq_sat_tand)
         db.session.commit()
 
@@ -195,7 +207,8 @@ class DbSeeder(Kernel):
         eq_duodem.ip_addr = None
         eq_duodem.port = 'ASRL2'
         eq_duodem.antennas.append(ant_rohde)
-        db.session.add(eq_field_strength_ek)
+        eq_duodem.antennas.append(ant_noant)
+        db.session.add(eq_duodem)
         db.session.commit()
 
 		
