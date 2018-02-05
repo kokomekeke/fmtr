@@ -52,7 +52,7 @@ def store():
 
     measure_service = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP
 
-    measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
+    measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
@@ -80,7 +80,7 @@ def schedule():
         return jsonify({"errors": sched_form.errors})
 
     measure_form = OccupancyHPForm(prefix='chart_data_')
-    measure = MeasureFactory.create_and_save(measure_form.data['name'], measure_form.data, measure_service.equipment_db.id, measure_form.data['interval'] + 5)
+    measure = MeasureFactory.create_and_save(measure_form.data['name'], measure_form.data, measure_service.equipment_db.id, measure_form.data['interval'] + 15)
 
     scheduler = Scheduler()
     scheduler.set_measure(measure)

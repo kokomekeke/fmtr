@@ -135,8 +135,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             print('data number'+str(self.query_instance('REQDTN')))
 
 
-
-
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT 2 1 1')
             print('fft trac'+str(trac))
@@ -164,7 +162,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest, amp_k_fact=self.esmb_measure.amp_k_fact)
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
@@ -318,7 +316,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.highest['seek_level'] = seek_level
         self.highest['seek_freq'] = seek_freq
-        # print(seek_level)
+        #print('esmb seek level'+str(seek_level))
         # print(seek_freq)
 
         # interpolation end

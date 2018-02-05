@@ -50,7 +50,7 @@ def store():
 
     measure_service = app.kernel().service('narda')  # type: MeasureNarda
 
-    measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
+    measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
@@ -80,7 +80,7 @@ def schedule():
         return jsonify({"errors": sched_form.errors})
 
     meausure_form = NardaForm(prefix='chart_data_')
-    measure = MeasureFactory.create_and_save(meausure_form.data['name'], meausure_form.data, measure_service.equipment_db.id, meausure_form.data['interval'] + 5)
+    measure = MeasureFactory.create_and_save(meausure_form.data['name'], meausure_form.data, measure_service.equipment_db.id, meausure_form.data['interval'] + 15)
 
 
     scheduler = Scheduler()

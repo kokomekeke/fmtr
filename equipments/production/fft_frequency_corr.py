@@ -124,6 +124,8 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             first_run = False
 
+            print('data number' + str(self.query_instance('REQDTN')))
+
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT 2 2 2')
             trac = trac.split(' ')
@@ -150,7 +152,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             self.freq_error=self.calc_frequency_error(spectrum, interpolated_freq)
 
-            yield dict(freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+            yield dict(time=time.time(),freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
     def calc_frequency_error(self, spectrum, interpolated):
         self.max_value = -200
