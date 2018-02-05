@@ -118,8 +118,8 @@ class DbSeeder(Kernel):
         eq_field_strength_ek.name = 'EK895REC Térerősség mérés'
         eq_field_strength_ek.ip_addr = None
         eq_field_strength_ek.port = 'ASRL1'
-        eq_field_strength_esmb.antennas.append(ant_rohde)
-        eq_field_strength_esmb.antennas.append(ant_noant)
+        eq_field_strength_ek.antennas.append(ant_rohde)
+        eq_field_strength_ek.antennas.append(ant_noant)
         db.session.add(eq_field_strength_ek)
         db.session.commit()
 
