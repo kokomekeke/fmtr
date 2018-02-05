@@ -159,7 +159,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+            yield dict(time=time.time(),result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
@@ -189,8 +189,8 @@ class EquipmentFrequencyEKFFT(Equipment):
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
-            #self.trac[i] = level_dbuv + self.k_fact
-            self.trac[i] = level_dbuv
+            self.trac[i] = level_dbuv + self.k_fact
+            #self.trac[i] = level_dbuv
             act_freq = act_freq + self.freq_step+12500000
 
         obw_sum = 0
@@ -314,7 +314,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.highest['seek_level'] = seek_level
         self.highest['seek_freq'] = seek_freq
-        # print(seek_level)
+        #print('ek seek level' + str(seek_level))
         # print(seek_freq)
 
         # interpolation end

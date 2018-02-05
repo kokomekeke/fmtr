@@ -49,7 +49,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
             for v in data:
                 chart_data.append(dict(
                     x=(start + (step*index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, self.config['antenna'].k_factor+self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
@@ -57,7 +57,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
                 # print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
                     x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor+self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
                 ))
                 index += 1
 
@@ -85,7 +85,8 @@ class MeasureESMBFFTfrequencycorrection(Measure):
     def run(self):
         print("running in esmb fft")
         # TODO hogyan számoljuk ki a várható min maxot
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        self.esmb_measure = app.kernel().service('field_strength_esmb')
+        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)+self.esmb_measure.amp_k_fact
         edges = {'max': result_max, 'min': result_max - 170}
 
         esmb_measure = app.kernel().service('field_strength_esmb')

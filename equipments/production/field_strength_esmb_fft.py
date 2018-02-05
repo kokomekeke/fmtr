@@ -318,7 +318,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.highest['seek_level'] = seek_level
         self.highest['seek_freq'] = seek_freq
-        # print(seek_level)
+        #print('esmb seek level'+str(seek_level))
         # print(seek_freq)
 
         # interpolation end
