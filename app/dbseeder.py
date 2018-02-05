@@ -23,7 +23,7 @@ class DbSeeder(Kernel):
         self.seed()
 
     def seed(self):
-        print("seeding the dabase,why not migrating")
+        print("seeding the dabase,why not migrating?")
         from app.models import Workstation, Equipment, Antenna, Global, User
         db = self.service('db')  # type: SQLAlchemy
 
@@ -36,37 +36,37 @@ class DbSeeder(Kernel):
         ws_tarnok.slug = 'tarnok'
         ws_tarnok.latitude = '49.4234234'
         ws_tarnok.longitude = '37.3423'
-
         db.session.add(ws_tarnok)
         db.session.commit()
 
         user_sagax = User()
         user_sagax.name = 'Sagax'
         user_sagax.id=1
-
-
         db.session.add(user_sagax)
         db.session.commit()
-
-
 
         ant_rohde = Antenna()
         ant_rohde.name = 'Rohde & Schwarz HFH2-Z1'
         ant_rohde.k_factor = 20.9
         ant_rohde.workstation = ws_tarnok
-
         db.session.add(ant_rohde)
         db.session.commit()
+		
+        ant_noant = Antenna()
+        ant_noant.name = 'No antenna at input'
+        ant_noant.k_factor = 0
+        ant_noant.workstation = ws_tarnok
+        db.session.add(ant_noant)
+        db.session.commit()		
 
         glob_freq_error = Global()
         glob_freq_error.name = 'Frekvencia error'
         glob_freq_error.k_factor = 20
         glob_freq_error.workstation = ws_tarnok
-
         db.session.add(glob_freq_error)
         db.session.commit()
 
-        db.create_all()
+        db.create_all() #TODO ez minek ide? van ilyen a 32 sorban is...
 
         eq_narda = Equipment()
         eq_narda.workstation_id = ws_tarnok.id
@@ -75,7 +75,6 @@ class DbSeeder(Kernel):
         eq_narda.ip_addr = '10.0.1.7'
         eq_narda.port = '55555'
         eq_narda.antennas.append(ant_rohde)
-
         db.session.add(eq_narda)
         db.session.commit()
 
@@ -86,7 +85,6 @@ class DbSeeder(Kernel):
         eq_occu_hp.ip_addr = '18'
         eq_occu_hp.port = None
         eq_occu_hp.antennas.append(ant_rohde)
-
         db.session.add(eq_occu_hp)
         db.session.commit()
 
@@ -97,7 +95,6 @@ class DbSeeder(Kernel):
         eq_field_strength_hp.ip_addr = '18'
         eq_field_strength_hp.port = None
         eq_field_strength_hp.antennas.append(ant_rohde)
-
         db.session.add(eq_field_strength_hp)
         db.session.commit()
 
@@ -108,7 +105,6 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb.ip_addr = '10.0.2.10'
         eq_field_strength_esmb.port = 5555
         eq_field_strength_esmb.antennas.append(ant_rohde)
-
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
@@ -119,7 +115,6 @@ class DbSeeder(Kernel):
         eq_field_strength_ek.ip_addr = None
         eq_field_strength_ek.port = 'ASRL1'
         eq_field_strength_ek.antennas.append(ant_rohde)
-
         db.session.add(eq_field_strength_ek)
         db.session.commit()
 
@@ -130,7 +125,6 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb_fft.ip_addr = '8'
         eq_field_strength_esmb_fft.port = None
         eq_field_strength_esmb_fft.antennas.append(ant_rohde)
-
         db.session.add(eq_field_strength_esmb_fft)
         db.session.commit()
 
@@ -141,19 +135,7 @@ class DbSeeder(Kernel):
         eq_frequency_ek_fft.ip_addr = '8'
         eq_frequency_ek_fft.port = None
         eq_frequency_ek_fft.antennas.append(ant_rohde)
-
         db.session.add(eq_frequency_ek_fft)
-        db.session.commit()
-
-        eq_fft_frequency_corr = Equipment()
-        eq_fft_frequency_corr.workstation_id = ws_tarnok.id
-        eq_fft_frequency_corr.slug = 'fft_frequency_corr'
-        eq_fft_frequency_corr.name = 'EK895FFT Frekvencia korrekció'
-        eq_fft_frequency_corr.ip_addr = '8'
-        eq_fft_frequency_corr.port = None
-        eq_fft_frequency_corr.antennas.append(ant_rohde)
-
-        db.session.add(eq_fft_frequency_corr)
         db.session.commit()
 
         eq_esmb_fft_frequency_corr = Equipment()
@@ -163,11 +145,18 @@ class DbSeeder(Kernel):
         eq_esmb_fft_frequency_corr.ip_addr = '8'
         eq_esmb_fft_frequency_corr.port = None
         eq_esmb_fft_frequency_corr.antennas.append(ant_rohde)
-
         db.session.add(eq_esmb_fft_frequency_corr)
         db.session.commit()
-
-
+				
+        eq_fft_frequency_corr = Equipment()
+        eq_fft_frequency_corr.workstation_id = ws_tarnok.id
+        eq_fft_frequency_corr.slug = 'fft_frequency_corr'
+        eq_fft_frequency_corr.name = 'EK895FFT Frekvencia korrekció'
+        eq_fft_frequency_corr.ip_addr = '8'
+        eq_fft_frequency_corr.port = None
+        eq_fft_frequency_corr.antennas.append(ant_rohde)
+        db.session.add(eq_fft_frequency_corr)
+        db.session.commit()
 
         eq_field_strength_esmb = Equipment()
         eq_field_strength_esmb.workstation_id = ws_tarnok.id
@@ -176,7 +165,6 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb.ip_addr = '10.0.2.18'
         eq_field_strength_esmb.port = 1234
         eq_field_strength_esmb.antennas.append(ant_rohde)
-
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
@@ -187,7 +175,6 @@ class DbSeeder(Kernel):
         eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
         eq_urh_hp.antennas.append(ant_rohde)
-
         db.session.add(eq_urh_hp)
         db.session.commit()
 
@@ -198,7 +185,6 @@ class DbSeeder(Kernel):
         eq_sat_tand.ip_addr = '10.10.10.7'
         eq_sat_tand.port = 12345
         eq_sat_tand.antennas.append(ant_rohde)
-
         db.session.add(eq_sat_tand)
         db.session.commit()
 
@@ -209,7 +195,6 @@ class DbSeeder(Kernel):
         eq_duodem.ip_addr = None
         eq_duodem.port = 'ASRL2'
         eq_duodem.antennas.append(ant_rohde)
-
         db.session.add(eq_field_strength_ek)
         db.session.commit()
 
