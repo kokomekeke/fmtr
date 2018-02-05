@@ -133,10 +133,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             first_run = False
 
-            print('data number'+str(self.query_instance('REQDTN')))
-
-
-
+            print('data number' + str(self.query_instance('REQDTN')))
 
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT 2 1 1')

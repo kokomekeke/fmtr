@@ -97,8 +97,8 @@ class MeasureESMBFFTfrequencycorrection(Measure):
             status='start',
             max=edges['max'],
             min=edges['min'],
-            config=render_without_request('measurements/' + self.name + '/config_form_together.html',
-                                          fft_measure=self.measure, esmb_measure=esmb_measure.measure)
+            #config=render_without_request('measurements/' + self.name + '/config_form_together.html', fft_measure=self.measure, esmb_measure=esmb_measure.measure)
+            #TODO this cause problem
         ))
 
         equipment = self.get_equipment()  # type: Equipment
