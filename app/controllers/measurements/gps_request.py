@@ -44,6 +44,7 @@ def validate():
 
 
 @blueprint.route("/measurements/gps_request", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store gps")
     form = GPSRequestForm()
@@ -72,7 +73,7 @@ def store():
 
 
 @blueprint.route("/measurements/gps_request/schedule", methods=['POST'])
-@app.all_schedule_permission.require
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule gps")
     measure_service = app.kernel().service('gps_request')  # type: MeasureGPSRequest

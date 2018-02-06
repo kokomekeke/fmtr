@@ -16,7 +16,6 @@ blueprint = Blueprint(
 
 
 @blueprint.route("/measurements/field_strength_ek/create")
-@app.all_schedule_permission.require
 def create_get():
     print("create get ek")
     measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
@@ -45,6 +44,7 @@ def validate():
 
 
 @blueprint.route("/measurements/field_strength_ek", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store ek")
     form = FieldStrengthEKForm()
@@ -73,6 +73,7 @@ def store():
 
 
 @blueprint.route("/measurements/field_strength_ek/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule ek")
     measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK

@@ -44,6 +44,7 @@ def validate():
 
 
 @blueprint.route("/measurements/occupancy_hp", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store occupancy hp")
     form = OccupancyHPForm()
@@ -72,7 +73,7 @@ def store():
 
 
 @blueprint.route("/measurements/occupancy_hp/schedule", methods=['POST'])
-@app.all_schedule_permission.require
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule occupancy hp")
     measure_service = app.kernel().service('occupancy_hp')  # type: MeasureOccupancyHP

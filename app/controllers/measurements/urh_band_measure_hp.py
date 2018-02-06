@@ -44,6 +44,7 @@ def validate():
 
 
 @blueprint.route("/measurements/urh_band_measure_hp", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store urh hp")
     form = URHBandMeasureHPForm()
@@ -72,7 +73,7 @@ def store():
 
 
 @blueprint.route("/measurements/urh_band_measure_hp/schedule", methods=['POST'])
-@app.all_schedule_permission.require
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule urh hp")
     measure_service = app.kernel().service('urh_band_measure_hp')  # type: MeasureURHBandMeasureHP

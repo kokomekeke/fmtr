@@ -42,6 +42,7 @@ def validate():
 
 
 @blueprint.route("/measurements/narda", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store narda")
     form = NardaForm()
@@ -71,7 +72,7 @@ def store():
 
 
 @blueprint.route("/measurements/narda/schedule", methods=['POST'])
-@app.all_schedule_permission.require
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule narda")
 

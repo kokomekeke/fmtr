@@ -16,7 +16,6 @@ blueprint = Blueprint(
 
 
 @blueprint.route("/measurements/field_strength_esmb/create")
-@app.all_schedule_permission.require
 def create_get():
     print("create get esmb")
     measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
@@ -45,6 +44,7 @@ def validate():
 
 
 @blueprint.route("/measurements/field_strength_esmb", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store esmb")
     form = FieldStrengthESMBForm()
@@ -73,6 +73,7 @@ def store():
 
 
 @blueprint.route("/measurements/field_strength_esmb/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule esmb")
     measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB

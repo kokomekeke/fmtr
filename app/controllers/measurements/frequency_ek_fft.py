@@ -59,6 +59,7 @@ def validate():
 
 
 @blueprint.route("/measurements/frequency_ek_fft", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store ek fft")
     fft_form = FrequencyEKFFTForm(prefix='fft_')
@@ -103,7 +104,7 @@ def store():
 
 
 @blueprint.route("/measurements/frequency_ek_fft/schedule", methods=['POST'])
-@app.all_schedule_permission.require
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule ek fft")
     fft_measure_service = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT

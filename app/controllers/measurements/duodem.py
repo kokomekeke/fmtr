@@ -44,6 +44,7 @@ def validate():
 
 
 @blueprint.route("/measurements/duodem", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store duodem")
     form = DuodemForm()
@@ -72,7 +73,7 @@ def store():
 
 
 @blueprint.route("/measurements/duodem/schedule", methods=['POST'])
-@app.all_schedule_permission.require
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule duodem")
     measure_service = app.kernel().service('duodem')  # type: MeasureDuodem

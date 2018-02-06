@@ -23,7 +23,6 @@ blueprint = Blueprint(
 
 
 @blueprint.route("/measurements/esmb_fft_frequency_corr/create")
-@app.all_schedule_permission.require
 def create_get():
     print("create get esmb fft")
     esmb_measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
@@ -62,6 +61,7 @@ def validate():
 
 
 @blueprint.route("/measurements/esmb_fft_frequency_corr", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store esmb fft corr")
     fft_form = FieldStrengthESMBFFTCorrForm(prefix='fft_')
@@ -106,6 +106,7 @@ def store():
 
 
 @blueprint.route("/measurements/esmb_fft_frequency_corr/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule esmb fft")
     fft_measure_service = app.kernel().service('esmb_fft_frequency_corr')  # type: MeasureFieldStrengthESMBFFT

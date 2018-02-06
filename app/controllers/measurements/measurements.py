@@ -172,7 +172,7 @@ def download_export_zipped(equipment_slug, run_id, file_name):
 
 
 @blueprint.route("/measurements/<int:measurement_id>/schedule", methods=['POST'])
-@app.all_schedule_permission.require
+@app.all_schedule_permission.require()
 def schedule_measurement(measurement_id):
     print("schedule meas with" ,measurement_id)
     sched_form = SchedulerForm()
@@ -216,7 +216,7 @@ def schedule_measurement(measurement_id):
 
 #TODO: ezt a részt újraírni+ kideírteni hogy a kliens oldalon hogyan fut le az egész,megkeresni a pontos kódot,bemásolni/post request írása kliens oldalon
 @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
-@app.all_schedule_permission.require
+@app.all_schedule_permission.require()
 def schedule_measurement_now(measurement_id):
     print("scheduling now",measurement_id)
     measure = Measure.query.get(measurement_id)
@@ -238,7 +238,7 @@ def schedule_measurement_now(measurement_id):
     return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 @blueprint.route("/measurements/<measurement_id>/schedule", methods=['GET'])
-@app.all_schedule_permission.require
+@app.all_schedule_permission.require()
 def measurement_schedules(measurement_id):
     print("queryiing schedules with ",measurement_id)
     schedules = Schedule.query.filter(Schedule.measure_id == measurement_id).all()
