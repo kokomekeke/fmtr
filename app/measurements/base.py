@@ -7,7 +7,7 @@ from datetime import datetime
 import importlib
 from app.exporters.base_measurement import BaseMeasurementExport
 from equipments.equipment_base import Equipment
-from app.models import db_session, MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel, Global, Schedule
+from app.models import db_session, MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel, GlobalVar, Schedule
 import jsonpickle
 import threading
 from math import ceil, floor
@@ -253,7 +253,7 @@ class Measure:
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
        #print("doing calucations in emasure class")
-        print('ek meas val:'+str(value))
+
         return round(shift_number + float(k_factor) + float(value), 2)
 
     def save_result(self, data, chart_data):
@@ -273,8 +273,8 @@ class Measure:
     def save_globals(self, globals):
         print("saving global in measure class")
 
-        gl = Global.query.get(1)
-        #gl=Global()
+        gl = GlobalVar.query.get(1)
+        #gl=GlobalVar()
         #gl.name=self.measure_run.id
 
         korr = jsonpickle.encode(globals)
@@ -290,8 +290,8 @@ class Measure:
         print('succes db modify'+str(korrection))
         #db_session.add(gl)
         db_session.commit()
-        gl = Global.query.get(1)
-        seged = str(gl.k_factor)
+        gl = GlobalVar.query.get(1)
+        seged=str(gl.k_factor)
         print('ez a db-be elmentett'+seged)
         db_session.close()
 

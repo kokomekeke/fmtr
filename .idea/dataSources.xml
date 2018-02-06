@@ -10,5 +10,17 @@
         <property name="ApplicationName" value="DataGrip" />
       </driver-properties>
     </data-source>
+    <data-source source="LOCAL" name="fmeter.dev@localhost" uuid="28f63333-9358-4ce2-969e-0268df6772d4">
+      <driver-ref>postgresql</driver-ref>
+      <synchronize>true</synchronize>
+      <jdbc-driver>org.postgresql.Driver</jdbc-driver>
+      <jdbc-url>jdbc:postgresql://localhost:5432/fmeter.dev</jdbc-url>
+    </data-source>
+    <data-source source="LOCAL" name="fmeter_dev@localhost" uuid="2d8d455d-b189-47af-8265-03f5af37666c">
+      <driver-ref>postgresql</driver-ref>
+      <synchronize>true</synchronize>
+      <jdbc-driver>org.postgresql.Driver</jdbc-driver>
+      <jdbc-url>jdbc:postgresql://localhost:5432/fmeter_dev</jdbc-url>
+    </data-source>
   </component>
 </project>

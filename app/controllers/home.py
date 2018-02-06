@@ -41,6 +41,7 @@ def get_version():
 
 @blueprint.route("/get_is_working")
 def get_is_working():
+    #TODO: hogy lehet h itt be vannak egetve meres nevek es nem az adatbazisbol veszi ki oket...
     measure_list = ['narda','field_strength_ek','frequency_ek_fft','field_strength_esmb','field_strength_esmb_fft','field_strength_hp','occupancy_hp'] # TODO:GPS request is missing
     measure_dict = {}
     for meas_name in measure_list:
