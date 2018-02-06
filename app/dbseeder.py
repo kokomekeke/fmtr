@@ -39,21 +39,50 @@ class DbSeeder(Kernel):
         db.create_all()
 
         ws_tarnok = Workstation()
-        ws_tarnok.name = 'TARNOK'
-        ws_tarnok.slug = 'tarnok'
+        ws_tarnok.name = 'Tárnok KHRH'
+        ws_tarnok.slug = 'hun_tarnok_khrh'
         ws_tarnok.latitude = '49.4234234'
         ws_tarnok.longitude = '37.3423'
-
         db.session.add(ws_tarnok)
+        self.app.logger.info('Create workstation "%s"' % ws_tarnok.name)
         db.session.commit()
 
         ws_tarnok_urh = Workstation()
         ws_tarnok_urh.name = 'Tárnok URH'
-        ws_tarnok_urh.slug = 'tarnok_urh'
+        ws_tarnok_urh.slug = 'hun_tarnok_urh'
         ws_tarnok_urh.latitude = '49.4234234'
         ws_tarnok_urh.longitude = '37.3423'
-
         db.session.add(ws_tarnok_urh)
+        self.app.logger.info('Create workstation "%s"' % ws_tarnok_urh.name)
+        db.session.commit()
+
+        hun_tarnok_data = Workstation()
+        hun_tarnok_data.name = 'atarnoki adatgyujto'
+        hun_tarnok_data.slug = 'hun_tarnok_data'
+        hun_tarnok_data.latitude = '49.4234234'
+        hun_tarnok_data.longitude = '37.3423'
+        db.session.add(hun_tarnok_data)
+        self.app.logger.info('Create workstation "%s"' % hun_tarnok_data.name)
+        db.session.commit()
+
+
+        hun_tarnok_data = Workstation()
+        hun_tarnok_data.name = 'nalunk levo allomas #1'
+        hun_tarnok_data.slug = 'hun_bud01_test01'
+        hun_tarnok_data.latitude = '49.4234234'
+        hun_tarnok_data.longitude = '37.3423'
+        db.session.add(hun_tarnok_data)
+        self.app.logger.info('Create workstation "%s"' % hun_tarnok_data.name)
+        db.session.commit()
+
+
+        hun_tarnok_data = Workstation()
+        hun_tarnok_data.name = 'nalunk levo allomas #2'
+        hun_tarnok_data.slug = 'hun_bud01_test02'
+        hun_tarnok_data.latitude = '49.4234234'
+        hun_tarnok_data.longitude = '37.3423'
+        db.session.add(hun_tarnok_data)
+        self.app.logger.info('Create workstation "%s"' % hun_tarnok_data.name)
         db.session.commit()
 
         ant_rohde = Antenna()
