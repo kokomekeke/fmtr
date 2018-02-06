@@ -48,7 +48,6 @@ def get_is_working():
     measure_dict = {}
     for eq in eq_list:
         measure_dict[eq.name] = app.kernel().service(eq.slug).get_is_working()
-    print(measure_dict)
     return jsonify(measure_dict)
 
 
