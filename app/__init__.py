@@ -87,6 +87,9 @@ operator_permission = Permission(
 all_view_permission = Permission(AllViewNeed())
 all_run_permission = Permission(AllRunNeed())
 all_schedule_permission = Permission(AllScheduleNeed())
+all_create_permission = Permission(AllCreateNeed())
+all_modify_permission = Permission(AllModifyNeed())
+all_delete_permission = Permission(AllDeleteNeed())
 
 # from logging.handlers import RotatingFileHandler
 #
