@@ -1,7 +1,7 @@
 from flask import render_template, Blueprint, redirect, flash, request, url_for
 from flask_login import login_user, logout_user, login_required
 from werkzeug.local import LocalProxy
-
+from app.models import Equipment
 import app.forms.login_form
 from app import flask_app
 from app.models import User,Equipment
@@ -41,11 +41,14 @@ def get_version():
 
 @blueprint.route("/get_is_working")
 def get_is_working():
-    measure_list = ['narda','field_strength_ek','frequency_ek_fft','field_strength_esmb','field_strength_esmb_fft','field_strength_hp','occupancy_hp'] # TODO:GPS request is missing
+    eq_list = Equipment.query.all()
+    measure_list_eq = []
+    for eq in eq_list:
+        measure_list_eq.append(eq.slug)
     measure_dict = {}
-    for meas_name in measure_list:
-        measure_dict[meas_name] = app.kernel().service(meas_name).get_is_working()
-
+    for eq in eq_list:
+        measure_dict[eq.name] = app.kernel().service(eq.slug).get_is_working()
+    print(measure_dict)
     return jsonify(measure_dict)
 
 
