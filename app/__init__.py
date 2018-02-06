@@ -42,14 +42,6 @@ def _default(self, obj):
 # Add main logger file, from debug log.
 flask_app = Flask(__name__)
 
-EquipmentNeed = namedtuple('equipment', ['method', 'value'])
-EquipmentViewNeed = partial(EquipmentNeed, 'view')
-EquipmentCreateNeed = partial(EquipmentNeed, 'create')
-EquipmentModifyNeed = partial(EquipmentNeed, 'modify')
-EquipmentDeleteNeed = partial(EquipmentNeed, 'delete')
-EquipmentRunNeed = partial(EquipmentNeed, 'run')
-EquipmentScheduleNeed = partial(EquipmentNeed, 'schedule')
-EquipmentExportNeed = partial(EquipmentNeed, 'export')
 AllNeed = namedtuple('all', ['method'])
 AllViewNeed = partial(AllNeed, 'view')
 AllCreateNeed = partial(AllNeed, 'create')
@@ -58,6 +50,15 @@ AllDeleteNeed = partial(AllNeed, 'delete')
 AllRunNeed = partial(AllNeed, 'run')
 AllScheduleNeed = partial(AllNeed, 'schedule')
 AllExportNeed = partial(AllNeed, 'export')
+
+EquipmentNeed = namedtuple('equipment', ['method', 'value'])
+EquipmentViewNeed = partial(EquipmentNeed, 'view')
+EquipmentCreateNeed = partial(EquipmentNeed, 'create')
+EquipmentModifyNeed = partial(EquipmentNeed, 'modify')
+EquipmentDeleteNeed = partial(EquipmentNeed, 'delete')
+EquipmentRunNeed = partial(EquipmentNeed, 'run')
+EquipmentScheduleNeed = partial(EquipmentNeed, 'schedule')
+EquipmentExportNeed = partial(EquipmentNeed, 'export')
 
 class EquipmentPermission(Permission):
     def __init__(self, equipment_id):
@@ -90,6 +91,7 @@ all_schedule_permission = Permission(AllScheduleNeed())
 all_create_permission = Permission(AllCreateNeed())
 all_modify_permission = Permission(AllModifyNeed())
 all_delete_permission = Permission(AllDeleteNeed())
+all_export_permission = Permission(AllExportNeed())
 
 # from logging.handlers import RotatingFileHandler
 #

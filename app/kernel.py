@@ -132,6 +132,7 @@ class Kernel(Command):
         def on_identity_loaded(sender, identity):
             # Identity felhasználó beállítása
             from flask_login import current_user
+            import app
             identity.user = current_user
 
             # UserNeed az identitinek
@@ -143,27 +144,27 @@ class Kernel(Command):
                 from app import EquipmentPermission
                 from app.models import User, EquipmentRoles, Role
                 for right in EquipmentRoles.query.join(Role).join(Role.users).filter_by(id=current_user.id):
-                    identity.provides.add(EquipmentPermission(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentNeed(method='equipment', value=str(right.equipment_id)))
 
             # Szerepkörök frissítése adatbázisból
             if hasattr(current_user, 'roles'):
                 from flask_principal import RoleNeed
-                from app import AllViewNeed, AllCreateNeed, AllModifyNeed, AllDeleteNeed, AllRunNeed, AllScheduleNeed, AllExportNeed
 
                 for role in current_user.roles:
                     identity.provides.add(RoleNeed(role.name))
 
                     if ('administrator' == role.name):
-                        identity.provides.add(AllCreateNeed)
-                        identity.provides.add(AllDeleteNeed)
-                        identity.provides.add(AllRunNeed)
-                        identity.provides.add(AllScheduleNeed)
+                        identity.provides.add(app.AllRunNeed)
+                        identity.provides.add(app.AllScheduleNeed)
                     if ('administrator' == role.name or 'operator' == role.name):
-                        identity.provides.add(AllViewNeed)
-                        identity.provides.add(AllModifyNeed)
-                        identity.provides.add(AllExportNeed)
+                        identity.provides.add(app.AllViewNeed())
+                        identity.provides.add(app.AllExportNeed())
+                        identity.provides.add(app.AllCreateNeed())
+                        identity.provides.add(app.AllModifyNeed())
+                        identity.provides.add(app.AllDeleteNeed())
 
-
+            # for need in identity.provides:
+            #     auth_logger.info('Permission %s added to identity' % str(need))
 
 
     def initial_logging(self):

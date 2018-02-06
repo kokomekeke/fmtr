@@ -18,12 +18,16 @@ blueprint = Blueprint(
 @login_required
 def index():
 
-
-    equipments = Equipment.query.filter_by(
-        workstation_id=app.kernel().workstation.id
-    ).join(Equipment.roles).join(Role.users).filter_by(
-        id=current_user.id
-    ).all()
+    if app.all_view_permission.can():
+        equipments = Equipment.query.filter_by(
+            workstation_id=app.kernel().workstation.id
+        ).all()
+    else:
+        equipments = Equipment.query.filter_by(
+            workstation_id=app.kernel().workstation.id
+        ).join(Equipment.roles).join(Role.users).filter_by(
+            id=current_user.id
+        ).all()
 
     kernel().app.logger.info('Index equipments on workstation[slug=%s] as user[username=%s], result count: %d' % (
         kernel().workstation.slug,

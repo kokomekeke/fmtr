@@ -7,7 +7,7 @@ from flask_login import login_user, login_required, logout_user, current_user
 from flask_principal import Identity, identity_changed
 
 import app.forms.login_form
-from app.models import User, db_session
+from app.models import User, db_session, Equipment, Role
 
 blueprint = Blueprint(
     'home',
@@ -44,11 +44,20 @@ def get_version():
 @blueprint.route("/get_is_working")
 @login_required
 def get_is_working():
-    measure_list = ['narda', 'field_strength_ek', 'frequency_ek_fft', 'field_strength_esmb', 'field_strength_esmb_fft',
-                    'field_strength_hp', 'occupancy_hp']  # TODO:GPS request is missing
+    if app.all_view_permission.can():
+        equipments = Equipment.query.filter_by(
+            workstation_id=app.kernel().workstation.id
+        ).all()
+    else:
+        equipments = Equipment.query.filter_by(
+            workstation_id=app.kernel().workstation.id
+        ).join(Equipment.roles).join(Role.users).filter_by(
+            id=current_user.id
+        ).all()
+
     measure_dict = {}
-    for meas_name in measure_list:
-        measure_dict[meas_name] = app.kernel().service(meas_name).get_is_working()
+    for meas in equipments:
+        measure_dict[meas.slug] = app.kernel().service(meas.slug).get_is_working()
 
     return jsonify(measure_dict)
 

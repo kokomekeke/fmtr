@@ -99,16 +99,16 @@ def inject_equipments():
         user = current_user
 
         if current_user.is_authenticated:
-            # return User.query.filter_by(
-            #     id=user.id,
-            # ).join(User.roles).join(Role.equipents).filter_by(
-            #     workstation_id=app.kernel().workstation.id
-            # ).all()
-            equipments = Equipment.query.filter_by(
-                workstation_id=app.kernel().workstation.id
-            ).join(Equipment.roles).join(Role.users).filter_by(
-                id=user.id
-            ).all()
+            if app.all_view_permission.can():
+                equipments = Equipment.query.filter_by(
+                    workstation_id=app.kernel().workstation.id
+                ).all()
+            else:
+                equipments = Equipment.query.filter_by(
+                    workstation_id=app.kernel().workstation.id
+                ).join(Equipment.roles).join(Role.users).filter_by(
+                    id=user.id
+                ).all()
 
             application.logger.info(
                 'Inject equipments on workstation[slug=%s] as user[username=%s], result count: %d' % (

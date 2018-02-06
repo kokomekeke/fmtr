@@ -258,13 +258,13 @@ class DbSeeder(Kernel):
         """
         Define roles
         """
-        admin_role = Role(name='Admin')
+        admin_role = Role(name='administrator')
         db.session.add(admin_role)
         self.app.logger.info('Create role "%s"' % admin_role.name)
-        operator_role = Role(name='Operator')
+        operator_role = Role(name='operator')
         db.session.add(operator_role)
         self.app.logger.info('Create role "%s"' % operator_role.name)
-        nmhh_role = Role(name='NMHH')
+        nmhh_role = Role(name='nmhh')
         db.session.add(nmhh_role)
         self.app.logger.info('Create role "%s"' % nmhh_role.name)
         db.session.commit()
