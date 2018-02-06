@@ -1,5 +1,7 @@
 import base64
 import logging
+from collections import namedtuple
+from functools import partial
 
 import coloredlogs
 import eventlet
@@ -76,23 +78,28 @@ class Kernel(Command):
 
     def initialize_access_protection(self):
         from flask_login import LoginManager
+        from flask_principal import Principal, Permission, RoleNeed, identity_loaded
+
+        # Flask-Login modul inicializálása
         login_manager = LoginManager(app=self.app)
+
+        # A saját felületünkre reagálunk
         login_manager.login_view = "home.login"
 
         # Principal(app)
-
         auth_logger = self.app.logger
 
+        # Felhasználók betöltése az adatbázisból
         @login_manager.user_loader
         def load_user(user_id):
             from app.models import User
-            auth_logger.info('LoginManager load user[%s]' % user_id)
             return User.query.get(user_id)
 
+        # API kulcs alapján fejlécből is beállítható authentikációs token.
         @login_manager.request_loader
         def load_user_from_request(request):
 
-            # first, try to login using the api_key url arg
+            # Először megpróbálunk api_key alapján url argból bejelentkezni
             api_key = request.args.get('api_key')
             if api_key:
                 from app.models import User
@@ -100,7 +107,7 @@ class Kernel(Command):
                 if user:
                     return user
 
-            # next, try to login using Basic Auth
+            # Ha nem iskerült, akkor megpróbáljuk HTTP authorizációs fejléc alapján
             api_key = request.headers.get('Authorization')
             if api_key:
                 api_key = api_key.replace('Basic ', '', 1)
@@ -112,8 +119,52 @@ class Kernel(Command):
                 if user:
                     return user
 
-            # finally, return None if both methods did not login the user
+            # None, ha minden erőfeszítésünket bukás kísérte
             return None
+
+        self.app.logger.info('Login management initialized, authentication working.')
+
+        principals = Principal(self.app)
+
+        self.app.logger.info('Access management initialized, authorization.')
+
+        @identity_loaded.connect_via(self.app)
+        def on_identity_loaded(sender, identity):
+            # Identity felhasználó beállítása
+            from flask_login import current_user
+            identity.user = current_user
+
+            # UserNeed az identitinek
+            if hasattr(current_user, 'id'):
+                from flask_principal import UserNeed
+                identity.provides.add(UserNeed(current_user.id))
+
+                # Eszköz szintű jogosultságok frissítése
+                from app import EquipmentPermission
+                from app.models import User, EquipmentRoles, Role
+                for right in EquipmentRoles.query.join(Role).join(Role.users).filter_by(id=current_user.id):
+                    identity.provides.add(EquipmentPermission(str(right.equipment_id)))
+
+            # Szerepkörök frissítése adatbázisból
+            if hasattr(current_user, 'roles'):
+                from flask_principal import RoleNeed
+                from app import AllViewNeed, AllCreateNeed, AllModifyNeed, AllDeleteNeed, AllRunNeed, AllScheduleNeed, AllExportNeed
+
+                for role in current_user.roles:
+                    identity.provides.add(RoleNeed(role.name))
+
+                    if ('administrator' == role.name):
+                        identity.provides.add(AllCreateNeed)
+                        identity.provides.add(AllDeleteNeed)
+                        identity.provides.add(AllRunNeed)
+                        identity.provides.add(AllScheduleNeed)
+                    if ('administrator' == role.name or 'operator' == role.name):
+                        identity.provides.add(AllViewNeed)
+                        identity.provides.add(AllModifyNeed)
+                        identity.provides.add(AllExportNeed)
+
+
+
 
     def initial_logging(self):
         coloredlogs.install(
