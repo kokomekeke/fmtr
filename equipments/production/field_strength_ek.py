@@ -9,6 +9,7 @@ class EquipmentFieldStrengthEK(Equipment):
     def config(self, parameters):
         self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f"], parameters)
 
+
         frequency = int(parameters['frequency_f'])
         port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
@@ -148,6 +149,7 @@ class EquipmentFieldStrengthEK(Equipment):
             measurement = str(measurement).strip('\nLP')
             print("ek measurement send to:"+str(measurement))
             yield dict(time=start_time, result=measurement, amp_k_fact=0)
+
 
             print('xxx', datetime.datetime.now() - _start)
 

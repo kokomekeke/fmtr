@@ -7,6 +7,8 @@ from equipments.equipment_base import Equipment
 from app import render_without_request
 
 
+
+
 @kernel.service_decorator('sat_tandberg')
 class MeasureSATTandberg(Measure):
     print("sat measure")
@@ -66,8 +68,7 @@ class MeasureSATTandberg(Measure):
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                        measure_config=self.get_label_value_map())
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html',measure_config=self.get_label_value_map())
         ))
 
         self.measure_results = []

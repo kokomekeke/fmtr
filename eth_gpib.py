@@ -45,14 +45,78 @@ class ResourceManager(Thread):
 
             # print(gpib_dec)
             global gpib_d
-            self.gpib_d = addr
+            gpib_first = addr.split('::')
+            self.gpib_d = gpib_first[0]
+
 
             print('first char of the addr:' + str(self.gpib_d[0]))
 
-            if (self.gpib_d[0] == ('G')):
+            if (self.gpib_d == ('GPIB0')):
 
                 lock.acquire()
                 self.card = rm.open_resource('TCPIP::' + ip_addr + '::' + prt + '::SOCKET', write_termination='\n',
+                                             read_termination='\n')
+
+                self.card.timeout = 30000
+                addr = addr.split('::')
+                addr = addr[1]
+
+                self.card.write('++auto 0')
+                self.card.write('++eos 3')
+                self.card.write('++eoi 1')
+                self.card.write('++read_tmo_ms 3000')
+                self.card.write('++addr 8')
+                self.card.write('++eot_enable 0')
+                self.card.write('++mode 1')
+                self.card.write('++read eoi')
+                self.addressing = '++addr ' + str(addr)
+
+                self.card.write(self.addressing)
+
+                buff = self.card.query('++read eoi')
+
+                print(buff)
+                lock.release()
+
+            elif (self.gpib_d == ('GPIB1')):
+
+                lock.acquire()
+                incremented_ip_addr_3=(int((ip_addr.slpit('.'))[3])+1)
+
+                incremented_ip_addr=str((ip_addr.slpit('.'))[0])+str((ip_addr.slpit('.'))[1])+str((ip_addr.slpit('.'))[2])+str(incremented_ip_addr_3)
+                self.card = rm.open_resource('TCPIP::' + incremented_ip_addr + '::' + prt + '::SOCKET', write_termination='\n',
+                                             read_termination='\n')
+
+                self.card.timeout = 30000
+                addr = addr.split('::')
+                addr = addr[1]
+
+                self.card.write('++auto 0')
+                self.card.write('++eos 3')
+                self.card.write('++eoi 1')
+                self.card.write('++read_tmo_ms 3000')
+                self.card.write('++addr 8')
+                self.card.write('++eot_enable 0')
+                self.card.write('++mode 1')
+                self.card.write('++read eoi')
+                self.addressing = '++addr ' + str(addr)
+
+                self.card.write(self.addressing)
+
+                buff = self.card.query('++read eoi')
+
+                print(buff)
+                lock.release()
+
+            elif (self.gpib_d == ('GPIB2')):
+
+                lock.acquire()
+                incremented_ip_addr_3 = (int((ip_addr.slpit('.'))[3]) + 2)
+
+                incremented_ip_addr = str((ip_addr.slpit('.'))[0]) + str((ip_addr.slpit('.'))[1]) + str(
+                    (ip_addr.slpit('.'))[2]) + str(incremented_ip_addr_3)
+                self.card = rm.open_resource('TCPIP::' + incremented_ip_addr + '::' + prt + '::SOCKET',
+                                             write_termination='\n',
                                              read_termination='\n')
 
                 self.card.timeout = 30000
@@ -92,7 +156,6 @@ class ResourceManager(Thread):
 
         def write(self, string_wr):
 
-            print('first char of the addr wr:' + str(self.gpib_d[0]))
 
             if (self.gpib_d[0] == ('G')):
                 lock.acquire()
@@ -135,10 +198,6 @@ class ResourceManager(Thread):
 
         def query(self, string_qr):
             print(str(datetime.datetime.now()) + ' ' + string_qr)
-
-
-
-            print('first char of the addr qr:' + str(self.gpib_d[0]))
 
             if (self.gpib_d[0] == ('G')):
 
