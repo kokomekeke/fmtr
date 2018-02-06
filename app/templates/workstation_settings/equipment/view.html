@@ -8,9 +8,11 @@
     <div class="well well-sm text-right">
         <form action="{{ url_for('workstation_settings.equipment.delete', id=equipment.id) }}" class="inline" method="POST" onsubmit="return confirm('Are you sure?')">
             <a href="{{ url_for('workstation_settings.equipment.index') }}" class="btn btn-default">Back</a>
+            {% if current_user.has_role(role='administrator') %}
             <input type="hidden" name="_method" value="DELETE" />
             <button type="submit" class="btn btn-danger">Delete</button>
             <a href="{{ url_for('workstation_settings.equipment.edit', id=equipment.id) }}" class="btn btn-primary">Edit</a>
+            {% endif %}
         </form>
     </div>
 

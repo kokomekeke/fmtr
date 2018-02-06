@@ -45,13 +45,13 @@ class EquipmentRoles(db.Model, ModelJsonable):
     role_id = db.Column(db.Integer(), db.ForeignKey('roles.id'), primary_key=True)
     equipment_id = db.Column(db.Integer(), db.ForeignKey('equipments.id'), primary_key=True)
 
-    can_view = db.Column(db.Boolean(), default=False)
-    can_create = db.Column(db.Boolean(), default=False)
-    can_modify = db.Column(db.Boolean(), default=False)
-    can_delete = db.Column(db.Boolean(), default=False)
-    can_run = db.Column(db.Boolean(), default=False)
-    can_schedule = db.Column(db.Boolean(), default=False)
-    can_export = db.Column(db.Boolean(), default=False)
+    can_view = db.Column(db.Boolean(), default=True)
+    can_create = db.Column(db.Boolean(), default=True)
+    can_modify = db.Column(db.Boolean(), default=True)
+    can_delete = db.Column(db.Boolean(), default=True)
+    can_run = db.Column(db.Boolean(), default=True)
+    can_schedule = db.Column(db.Boolean(), default=True)
+    can_export = db.Column(db.Boolean(), default=True)
 
 class Workstation(db.Model, ModelJsonable):
     __tablename__ = 'workstations'

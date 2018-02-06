@@ -42,14 +42,14 @@ def _default(self, obj):
 # Add main logger file, from debug log.
 flask_app = Flask(__name__)
 
-AllNeed = namedtuple('manage', ['method', 'value'])
-AllViewNeed = partial(AllNeed, 'view', 'all')
-AllCreateNeed = partial(AllNeed, 'create', 'all')
-AllModifyNeed = partial(AllNeed, 'modify', 'all')
-AllDeleteNeed = partial(AllNeed, 'delete', 'all')
-AllRunNeed = partial(AllNeed, 'run', 'all')
-AllScheduleNeed = partial(AllNeed, 'schedule', 'all')
-AllExportNeed = partial(AllNeed, 'export', 'all')
+EquipmentNeed = namedtuple('equipment', ['method', 'value'])
+AllViewNeed = partial(EquipmentNeed, 'view', 'all')
+AllCreateNeed = partial(EquipmentNeed, 'create', 'all')
+AllModifyNeed = partial(EquipmentNeed, 'modify', 'all')
+AllDeleteNeed = partial(EquipmentNeed, 'delete', 'all')
+AllRunNeed = partial(EquipmentNeed, 'run', 'all')
+AllScheduleNeed = partial(EquipmentNeed, 'schedule', 'all')
+AllExportNeed = partial(EquipmentNeed, 'export', 'all')
 
 EquipmentNeed = namedtuple('equipment', ['method', 'value'])
 EquipmentViewNeed = partial(EquipmentNeed, 'view')
@@ -66,6 +66,9 @@ class EquipmentPermission(Permission):
             EquipmentCreateNeed(str(equipment_id)),
             EquipmentRunNeed(str(equipment_id)),
             EquipmentScheduleNeed(str(equipment_id)),
+            EquipmentModifyNeed(str(equipment_id)),
+            EquipmentDeleteNeed(str(equipment_id)),
+            EquipmentExportNeed(str(equipment_id)),
         )
 
 administrator_permission = Permission(

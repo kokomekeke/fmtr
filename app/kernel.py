@@ -135,6 +135,15 @@ class Kernel(Command):
             import app
             identity.user = current_user
 
+            def has_equipment_permission(equipment_id):
+                return identity.can(EquipmentPermission(str(equipment_id)))
+
+            def has_role(role):
+                return identity.can(Permission(RoleNeed(role)))
+
+            identity.user.has_role = has_role
+            identity.user.has_equipment_permission = has_equipment_permission
+
             # UserNeed az identitinek
             if hasattr(current_user, 'id'):
                 from flask_principal import UserNeed
@@ -144,7 +153,12 @@ class Kernel(Command):
                 from app import EquipmentPermission
                 from app.models import User, EquipmentRoles, Role
                 for right in EquipmentRoles.query.join(Role).join(Role.users).filter_by(id=current_user.id):
-                    identity.provides.add(app.EquipmentNeed(method='equipment', value=str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentCreateNeed(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentModifyNeed(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentDeleteNeed(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentRunNeed(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentExportNeed(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentScheduleNeed(str(right.equipment_id)))
 
             # Szerepkörök frissítése adatbázisból
             if hasattr(current_user, 'roles'):
