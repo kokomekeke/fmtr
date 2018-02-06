@@ -1,9 +1,12 @@
 import logging
+from collections import namedtuple
 from datetime import datetime
 from decimal import Decimal
+from functools import partial
 from json import JSONEncoder as JSONEncoder2
 
 from flask import current_app, Flask
+from flask_principal import Permission, RoleNeed, UserNeed
 from simplejson import JSONEncoder
 
 import app
@@ -11,12 +14,11 @@ from app.dbhandler import DbHandler
 from app.dbseeder import DbSeeder
 from app.kernel import Server, Shell, KernelRegistry
 
-
-
 """ Module that monkey-patches json module when it's imported so
 JSONEncoder.default() automatically checks for a special "to_json()"
 method and uses it to encode the object if found.
 """
+
 
 def kernel():
     return kernel_registry.get_current_kernel()
@@ -36,8 +38,56 @@ def _default(self, obj):
     except Exception as e:
         return str(obj)
 
+
 # Add main logger file, from debug log.
 flask_app = Flask(__name__)
+
+EquipmentNeed = namedtuple('equipment', ['method', 'value'])
+EquipmentViewNeed = partial(EquipmentNeed, 'view')
+EquipmentCreateNeed = partial(EquipmentNeed, 'create')
+EquipmentModifyNeed = partial(EquipmentNeed, 'modify')
+EquipmentDeleteNeed = partial(EquipmentNeed, 'delete')
+EquipmentRunNeed = partial(EquipmentNeed, 'run')
+EquipmentScheduleNeed = partial(EquipmentNeed, 'schedule')
+EquipmentExportNeed = partial(EquipmentNeed, 'export')
+AllNeed = namedtuple('all', ['method'])
+AllViewNeed = partial(AllNeed, 'view')
+AllCreateNeed = partial(AllNeed, 'create')
+AllModifyNeed = partial(AllNeed, 'modify')
+AllDeleteNeed = partial(AllNeed, 'delete')
+AllRunNeed = partial(AllNeed, 'run')
+AllScheduleNeed = partial(AllNeed, 'schedule')
+AllExportNeed = partial(AllNeed, 'export')
+
+class EquipmentPermission(Permission):
+    def __init__(self, equipment_id):
+        super(EquipmentPermission, self).__init__(
+            EquipmentCreateNeed(str(equipment_id)),
+            EquipmentRunNeed(str(equipment_id)),
+            EquipmentScheduleNeed(str(equipment_id)),
+        )
+
+administrator_permission = Permission(
+    RoleNeed('administrator'),
+    AllViewNeed(),
+    AllCreateNeed(),
+    AllModifyNeed(),
+    AllDeleteNeed(),
+    AllRunNeed(),
+    AllScheduleNeed(),
+    AllExportNeed()
+)
+operator_permission = Permission(
+    RoleNeed('operator'),
+    AllViewNeed(),
+    AllRunNeed(),
+    AllScheduleNeed(),
+    AllExportNeed()
+)
+all_view_permission = Permission(AllViewNeed())
+all_run_permission = Permission(AllRunNeed())
+all_schedule_permission = Permission(AllScheduleNeed())
+
 # from logging.handlers import RotatingFileHandler
 #
 # file_handler = RotatingFileHandler('logs/python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
@@ -58,7 +108,8 @@ JSONEncoder2.default = _default  # replacement
 
 
 def render_without_request(template_name, **template_vars):
-    from app.models import Antenna, Equipment, Workstation, User, Measure, MeasureRun, MeasureResult, Schedule, ScheduleMeasure, ScheduledJob
+    from app.models import Antenna, Equipment, Workstation, User, Measure, MeasureRun, MeasureResult, Schedule, \
+        ScheduleMeasure, ScheduledJob
     template = flask_app.jinja_env.get_template(template_name)
     return template.render(**template_vars)
 
