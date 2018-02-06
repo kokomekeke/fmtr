@@ -179,7 +179,7 @@ class Kernel(Command):
 
             if hasattr(current_user, 'id'):
                 permissions = ",".join(str(p) for p in identity.provides)
-                auth_logger.info('Permissions of %s: %s' % (current_user.username, permissions))
+                auth_logger.debug('Permissions of %s: %s' % (current_user.username, permissions))
 
 
     def initial_logging(self):
