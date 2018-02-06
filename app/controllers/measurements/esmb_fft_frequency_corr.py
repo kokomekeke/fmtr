@@ -79,10 +79,10 @@ def store():
     d['esmb_id'] = esmb_measure.id
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
 
-    current_app.logger.info("'ESMB FFT frequency correction' inputs saved.")
+    current_app.logger.info("'ESMB FFT frequency correction' measurement inputs saved.")
 
     if not app.all_run_permission.can():
-        current_app.logger.info("Current user no permission to run 'ESMB FFT frequency correction'.")
+        current_app.logger.info("Current user no permission to run 'ESMB FFT frequency correction' measurement.")
         abort(403)
 
     if request.form['action'] == 'start':

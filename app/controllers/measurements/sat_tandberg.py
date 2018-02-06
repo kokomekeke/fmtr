@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify, request, abort, current_app
 import app
 from app.exceptions import *
 from app.forms.measurements.sat_tandberg import SATTandbergForm
@@ -55,7 +55,13 @@ def store():
 
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
 
-    if request.form['action'] == 'start' and app.all_run_permission.can():
+    current_app.logger.info("'Sat Tandberg' measurement inputs saved.")
+
+    if not app.all_run_permission.can():
+        current_app.logger.info("Current user no permission to run 'Sat Tandberg' measurement.")
+        abort(403)
+
+    if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         scheduler = Scheduler()
@@ -66,6 +72,7 @@ def store():
 
         try:
             scheduler.schedule()
+            current_app.logger.info("'Sat Tandberg' measurement scheduled.")
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 
