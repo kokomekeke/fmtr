@@ -30,6 +30,23 @@ def index():
     current_app.logger.info("get index page")
     return render_template("home/index.html")
 
+STATION_CONTROLLER_STATES = {
+    'running': 'Fut',
+    'error': 'Hiba',
+    'pending': 'Initicializálás'
+}
+
+@blueprint.route("/station_controller_state")
+def station_controller_state():
+    """
+    Current state of the station contoller
+    :return:
+    """
+    station_controller_state = app.kernel().state
+    return jsonify({
+        'state': station_controller_state,
+        'message': STATION_CONTROLLER_STATES[station_controller_state]
+    })
 
 @blueprint.route("/get_version")
 def get_version():
