@@ -46,6 +46,11 @@ class Kernel(Command):
 
         super().__init__()
 
+    @property
+    def state(self):
+        return 'running'
+
+
     def run(self, **kwargs):
 
         self.initial_logging()
@@ -56,11 +61,7 @@ class Kernel(Command):
             raise ApplicationException(message='Parameter "env" is missing')
         else:
             current_app.logger.warning("Run kernel[env=%s, workstation=%s]" % (kwargs['environment'], kwargs['workstation']))
-    @property
-    def state(self):
-        return 'running'
 
-    def run(self, environment="production"):
 
         self.kernel_registry.set_current_kernel(self)
 
