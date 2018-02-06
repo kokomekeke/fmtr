@@ -61,6 +61,7 @@ def validate():
 
 
 @blueprint.route("/measurements/esmb_fft_frequency_corr", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store esmb fft corr")
     fft_form = FieldStrengthESMBFFTCorrForm(prefix='fft_')
@@ -79,7 +80,7 @@ def store():
     d['esmb_id'] = esmb_measure.id
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
 
-    if request.form['action'] == 'start':
+    if request.form['action'] == 'start' and app.all_run_permission.can():
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         esmb_scheduler = Scheduler()
@@ -105,6 +106,7 @@ def store():
 
 
 @blueprint.route("/measurements/esmb_fft_frequency_corr/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule esmb fft")
     fft_measure_service = app.kernel().service('esmb_fft_frequency_corr')  # type: MeasureFieldStrengthESMBFFT

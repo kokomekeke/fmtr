@@ -1,7 +1,8 @@
 from flask import render_template, Blueprint, redirect, url_for, flash, current_app
-from flask_login import current_user
+from flask_login import current_user, login_required
 
-from app.models import Equipment, db_session, User, Role
+import app
+from app.models import Equipment, db_session, User, Role, EquipmentRoles
 from app.forms.equipment import EquipmentForm
 from app import kernel
 from slugify import slugify
@@ -14,19 +15,20 @@ blueprint = Blueprint(
 
 
 @blueprint.route("/workstation-settings/equipment", methods=['GET'])
+@login_required
 def index():
-    user = current_user
 
-    # equipments = User.query.filter_by(
-    #     id=user.id
-    # ).join(User.roles).join(Role.equipments).filter_by(
-    #     workstation_id=kernel().workstation.id
-    # ).all()
-    equipments = Equipment.query.filter_by(
-        workstation_id=kernel().workstation.id
-    ).join(Equipment.roles).join(Role.users).filter_by(
-        id=user.id
-    ).all()
+    if app.all_view_permission.can():
+        equipments = Equipment.query.filter_by(
+            workstation_id=app.kernel().workstation.id
+        ).all()
+    else:
+        equipments = Equipment.query.filter_by(
+            workstation_id=app.kernel().workstation.id
+        ).join(Equipment.roles).join(Role.users).filter_by(
+            id=current_user.id
+        ).all()
+
     kernel().app.logger.info('Index equipments on workstation[slug=%s] as user[username=%s], result count: %d' % (
         kernel().workstation.slug,
         current_user.username,

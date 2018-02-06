@@ -60,6 +60,7 @@ def validate():
 
 
 @blueprint.route("/measurements/fft_frequency_corr", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store ek fft")
     fft_form = FrequencyEKFFTForm(prefix='fft_')
@@ -78,7 +79,7 @@ def store():
     d['ek_id'] = ek_measure.id
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
 
-    if request.form['action'] == 'start':
+    if request.form['action'] == 'start' and app.all_run_permission.can():
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         ek_scheduler = Scheduler()
@@ -104,6 +105,7 @@ def store():
 
 
 @blueprint.route("/measurements/fft_frequency_fft/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule():
     print("fft frequency corr")
     fft_measure_service = app.kernel().service('fft_frequency_corr')  # type: MeasureFrequencyEKFFT

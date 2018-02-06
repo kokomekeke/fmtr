@@ -44,6 +44,7 @@ def validate():
 
 
 @blueprint.route("/measurements/sat_tandberg", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store sat")
     form = SATTandbergForm()
@@ -54,7 +55,7 @@ def store():
 
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
 
-    if request.form['action'] == 'start':
+    if request.form['action'] == 'start' and app.all_run_permission.can():
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         scheduler = Scheduler()
@@ -72,6 +73,7 @@ def store():
 
 
 @blueprint.route("/measurements/sat_tandberg/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule sat")
     measure_service = app.kernel().service('sat_tandberg')  # type: MeasureSATTandberg
