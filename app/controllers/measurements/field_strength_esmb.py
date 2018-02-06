@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify, request, abort, current_app
 import app
 from app.exceptions import *
 from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
@@ -46,7 +46,6 @@ def validate():
 @blueprint.route("/measurements/field_strength_esmb", methods=['POST'])
 @app.all_modify_permission.require()
 def store():
-    print("store esmb")
     form = FieldStrengthESMBForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
@@ -55,7 +54,13 @@ def store():
 
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
 
-    if request.form['action'] == 'start' and app.all_run_permission.can():
+    current_app.logger.info("'Field strength ESMB' measurement inputs saved.")
+
+    if not app.all_run_permission.can():
+        current_app.logger.warning("Current user no permission to run 'Field strength ESMB' measurement.")
+        abort(403)
+
+    if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         scheduler = Scheduler()
@@ -66,6 +71,7 @@ def store():
 
         try:
             scheduler.schedule()
+            current_app.logger.info("'Field strength ESMB' measurement scheduled.")
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 

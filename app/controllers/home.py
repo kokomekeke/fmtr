@@ -32,7 +32,6 @@ def index():
 
 
 @blueprint.route("/get_version")
-@login_required
 def get_version():
     head_commit_time = git.Repo().head.commit.committed_datetime
     version = git.Git().describe()
@@ -42,7 +41,6 @@ def get_version():
 
 
 @blueprint.route("/get_is_working")
-@login_required
 def get_is_working():
     if app.all_view_permission.can():
         equipments = Equipment.query.filter_by(

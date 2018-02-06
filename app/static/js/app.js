@@ -35,7 +35,7 @@ function checkTime(i) {
 });
 $(function() {
     var init = function() {
-    $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
+        $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
               console.log(data)
               var len = Object.keys(data).length;
               for (i = 0; i < len; i++) {
@@ -48,8 +48,8 @@ $(function() {
 
     });
   }
-  init()
-      setInterval((function () {
+  init();
+  setInterval((function () {
 //          console.log("lol")
 
           $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {

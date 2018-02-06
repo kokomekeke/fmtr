@@ -3,7 +3,7 @@ import time
 from copy import deepcopy
 from datetime import timedelta
 from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify, request, abort, current_app
 import app
 from app.exceptions import *
 from app.forms.measurements.field_strength_esmb_fft import FieldStrengthESMBFFTForm
@@ -62,7 +62,6 @@ def validate():
 @blueprint.route("/measurements/field_strength_esmb_fft", methods=['POST'])
 @app.all_modify_permission.require()
 def store():
-    print("store esmb fft")
     fft_form = FieldStrengthESMBFFTForm(prefix='fft_')
     esmb_form = FieldStrengthESMBForm(prefix='esmb_')
     if not fft_form.validate() or not esmb_form.validate():
@@ -79,7 +78,13 @@ def store():
     d['esmb_id'] = esmb_measure.id
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
 
-    if request.form['action'] == 'start' and app.all_run_permission.can():
+    current_app.logger.info("'Field strength ESMB FFT' measurement inputs saved.")
+
+    if not app.all_run_permission.can():
+        current_app.logger.warning("Current user no permission to run 'Field strength ESMB FFT' measurement.")
+        abort(403)
+
+    if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         esmb_scheduler = Scheduler()
@@ -95,9 +100,12 @@ def store():
         fft_scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
 
         try:
+            # FIXME: Ez biztos jó így?, nem az esmb_fft_frequency_corr-ból lett másolva?
             esmb_scheduler.schedule()
             time.sleep(2)
             fft_scheduler.schedule()
+
+            current_app.logger.info("'Field strength ESMB FFT' measurement scheduled.")
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 

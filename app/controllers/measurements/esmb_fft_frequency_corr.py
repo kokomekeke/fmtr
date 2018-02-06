@@ -2,7 +2,7 @@ from datetime import datetime
 import time
 from copy import deepcopy
 from datetime import timedelta
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify, request, abort, current_app
 import app
 from app.exceptions import *
 from app.forms.measurements.esmb_fft_frequency_corr import FieldStrengthESMBFFTCorrForm
@@ -63,7 +63,6 @@ def validate():
 @blueprint.route("/measurements/esmb_fft_frequency_corr", methods=['POST'])
 @app.all_modify_permission.require()
 def store():
-    print("store esmb fft corr")
     fft_form = FieldStrengthESMBFFTCorrForm(prefix='fft_')
     esmb_form = FieldStrengthESMBForm(prefix='esmb_')
     if not fft_form.validate() or not esmb_form.validate():
@@ -80,7 +79,13 @@ def store():
     d['esmb_id'] = esmb_measure.id
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
 
-    if request.form['action'] == 'start' and app.all_run_permission.can():
+    current_app.logger.info("'ESMB FFT frequency correction' measurement inputs saved.")
+
+    if not app.all_run_permission.can():
+        current_app.logger.info("Current user no permission to run 'ESMB FFT frequency correction' measurement.")
+        abort(403)
+
+    if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         esmb_scheduler = Scheduler()
@@ -99,6 +104,7 @@ def store():
             esmb_scheduler.schedule()
             time.sleep(2)
             fft_scheduler.schedule()
+            current_app.logger.info("'ESMB FFT frequency correction' measurement scheduled.")
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 
