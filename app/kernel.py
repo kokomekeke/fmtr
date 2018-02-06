@@ -154,8 +154,8 @@ class Kernel(Command):
                     identity.provides.add(RoleNeed(role.name))
 
                     if ('administrator' == role.name):
-                        identity.provides.add(app.AllRunNeed)
-                        identity.provides.add(app.AllScheduleNeed)
+                        identity.provides.add(app.AllRunNeed())
+                        identity.provides.add(app.AllScheduleNeed())
                     if ('administrator' == role.name or 'operator' == role.name):
                         identity.provides.add(app.AllViewNeed())
                         identity.provides.add(app.AllExportNeed())
@@ -163,8 +163,9 @@ class Kernel(Command):
                         identity.provides.add(app.AllModifyNeed())
                         identity.provides.add(app.AllDeleteNeed())
 
-            # for need in identity.provides:
-            #     auth_logger.info('Permission %s added to identity' % str(need))
+            if hasattr(current_user, 'id'):
+                permissions = ",".join(str(p) for p in identity.provides)
+                auth_logger.info('Permissions of %s: %s' % (current_user.username, permissions))
 
 
     def initial_logging(self):
@@ -309,7 +310,6 @@ class Server(Kernel, Command):
         self.init_queues()
         self.app.logger.info('Running sockets ...')
         self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
-        print('-------------------------------------')
 
     def init_workstation(self, workstation):
         """

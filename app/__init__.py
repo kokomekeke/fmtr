@@ -42,14 +42,14 @@ def _default(self, obj):
 # Add main logger file, from debug log.
 flask_app = Flask(__name__)
 
-AllNeed = namedtuple('all', ['method'])
-AllViewNeed = partial(AllNeed, 'view')
-AllCreateNeed = partial(AllNeed, 'create')
-AllModifyNeed = partial(AllNeed, 'modify')
-AllDeleteNeed = partial(AllNeed, 'delete')
-AllRunNeed = partial(AllNeed, 'run')
-AllScheduleNeed = partial(AllNeed, 'schedule')
-AllExportNeed = partial(AllNeed, 'export')
+AllNeed = namedtuple('manage', ['method', 'value'])
+AllViewNeed = partial(AllNeed, 'view', 'all')
+AllCreateNeed = partial(AllNeed, 'create', 'all')
+AllModifyNeed = partial(AllNeed, 'modify', 'all')
+AllDeleteNeed = partial(AllNeed, 'delete', 'all')
+AllRunNeed = partial(AllNeed, 'run', 'all')
+AllScheduleNeed = partial(AllNeed, 'schedule', 'all')
+AllExportNeed = partial(AllNeed, 'export', 'all')
 
 EquipmentNeed = namedtuple('equipment', ['method', 'value'])
 EquipmentViewNeed = partial(EquipmentNeed, 'view')
