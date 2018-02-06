@@ -4,6 +4,7 @@ import git
 from flask import jsonify
 from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort
 from flask_login import login_user, login_required, logout_user, current_user
+from flask_principal import Identity, identity_changed
 
 import app.forms.login_form
 from app.models import User, db_session
@@ -59,20 +60,31 @@ def login():
     if request.method == 'POST':
         if form.validate_on_submit():
             current_app.logger.info("login submit validated")
-            user = User.query.filter_by(
-                username=form.username.data,
-                password=form.password.data
-            ).one()
 
-            user.authenticated = True
-            db_session.merge(user)
-            # db_session.add(user)
-            db_session.commit()
-
-            login_user(user)
-            flash('Logged in successfully.')
             next = request.args.get('next')
-            return redirect(next or url_for('home.index'))
+
+            try:
+                user = User.query.filter_by(
+                    username=form.username.data,
+                    password=form.password.data
+                ).one()
+
+                user.authenticated = True
+                db_session.merge(user)
+                # db_session.add(user)
+                db_session.commit()
+
+                login_user(user)
+                flash('Logged in successfully.')
+
+                # Tell Flask-Principal the identity changed
+                identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
+            except Exception as e:
+                current_app.logger.warning(str(e))
+
+
+            finally:
+                return redirect(next or url_for('home.index'))
         else:
             current_app.logger.info("login is not valid")
             return render_template("home/login.html", form=form)
@@ -104,3 +116,10 @@ def page_not_found(e):
 def page_not_found(e):
     current_app.logger.error("404 error")
     return render_template('404.html'), 404
+
+
+@app.flask_app.errorhandler(403)
+def page_forbidden(e):
+    if hasattr(current_user, 'username'):
+        current_app.logger.error("Access forbidden for user %s" % current_user.username)
+    return render_template('403.html'), 403
