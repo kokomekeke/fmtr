@@ -105,7 +105,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb.workstation_id = ws_tarnok.id
         eq_field_strength_esmb.slug = 'field_strength_esmb'
         eq_field_strength_esmb.name = 'ESMB3000 Térerősség mérés'
-        eq_field_strength_esmb.ip_addr = '10.0.2.10'
+        eq_field_strength_esmb.ip_addr = '10.0.1.6'
         eq_field_strength_esmb.port = 5555
         eq_field_strength_esmb.antennas.append(ant_rohde)
         eq_field_strength_esmb.antennas.append(ant_noant)
@@ -117,7 +117,7 @@ class DbSeeder(Kernel):
         eq_field_strength_ek.slug = 'field_strength_ek'
         eq_field_strength_ek.name = 'EK895REC Térerősség mérés'
         eq_field_strength_ek.ip_addr = None
-        eq_field_strength_ek.port = 'ASRL1'
+        eq_field_strength_ek.port = 'ASRL/dev/ttyS1'
         eq_field_strength_ek.antennas.append(ant_rohde)
         eq_field_strength_ek.antennas.append(ant_noant)
         db.session.add(eq_field_strength_ek)

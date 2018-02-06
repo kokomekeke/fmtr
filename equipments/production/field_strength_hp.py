@@ -23,6 +23,8 @@ class EquipmentFieldStrengthHP(Equipment):
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
         self.instance.timeout = 2000000
 
+        self.write_instance('IP')
+
         start_freq = start_freq / 1000  # start freq in kHz
         if start_freq < 1000:
             self.write_instance('FA ' + str(start_freq) + ' KHZ')

@@ -44,7 +44,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.init_results(self.no_val)
 
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+        self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -105,7 +105,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
