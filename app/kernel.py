@@ -135,6 +135,11 @@ class Kernel(Command):
             import app
             identity.user = current_user
 
+            def has_role(role):
+                return identity.can(Permission(RoleNeed(role)))
+
+            identity.user.has_role = has_role
+
             # UserNeed az identitinek
             if hasattr(current_user, 'id'):
                 from flask_principal import UserNeed
