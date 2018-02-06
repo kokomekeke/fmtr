@@ -21,7 +21,6 @@ class DbSeeder(Kernel):
         super().run(**kwargs)
         self.seed()
 
-
     def init_workstation(self, workstation):
         """
         Állomásvezérlő felállítása, és kapcsolása az adatbázishoz
@@ -56,9 +55,6 @@ class DbSeeder(Kernel):
 
         db.session.add(ws_tarnok_urh)
         db.session.commit()
-
-
-
 
         ant_rohde = Antenna()
         ant_rohde.name = 'Rohde & Schwarz HFH2-Z1'
@@ -193,17 +189,15 @@ class DbSeeder(Kernel):
         db.session.add(eq_esmb_fft_frequency_corr)
         db.session.commit()
 
+        eq_gpsnmea = Equipment()
+        eq_gpsnmea.workstation_id = ws_tarnok.id
+        eq_gpsnmea.slug = 'gps_request'
+        eq_gpsnmea.name = 'GPSNMEA Koordináta lekérdezés'
+        eq_gpsnmea.ip_addr = '10.0.2.18'
+        eq_gpsnmea.port = 1234
+        eq_gpsnmea.antennas.append(ant_rohde)
 
-
-        eq_field_strength_esmb = Equipment()
-        eq_field_strength_esmb.workstation_id = ws_tarnok.id
-        eq_field_strength_esmb.slug = 'gps_request'
-        eq_field_strength_esmb.name = 'GPSNMEA Koordináta lekérdezés'
-        eq_field_strength_esmb.ip_addr = '10.0.2.18'
-        eq_field_strength_esmb.port = 1234
-        eq_field_strength_esmb.antennas.append(ant_rohde)
-
-        db.session.add(eq_field_strength_esmb)
+        db.session.add(eq_gpsnmea)
         db.session.commit()
 
         eq_urh_hp = Equipment()
@@ -265,66 +259,55 @@ class DbSeeder(Kernel):
         Define roles
         """
         admin_role = Role(name='Admin')
-        admin_role.equipments = [
-            eq_narda,
-            eq_esmb_fft_frequency_corr,
-            eq_narda_at_tarnok_urh,
-            eq_duodem,
-            eq_fft_frequency_corr,
-            eq_esmb_fft_frequency_corr,
-            eq_field_strength_ek,
-            eq_field_strength_esmb,
-            eq_field_strength_esmb_fft,
-            eq_frequency_ek_fft,
-            eq_occu_hp,
-            eq_occu_hp_at_tarnok_urh,
-            eq_urh_hp
-        ]
         db.session.add(admin_role)
+        self.app.logger.info('Create role "%s"' % admin_role.name)
         operator_role = Role(name='Operator')
-        operator_role.equipments = [
-            eq_narda,
-            eq_esmb_fft_frequency_corr,
-            eq_narda_at_tarnok_urh,
-            eq_duodem,
-            eq_fft_frequency_corr,
-            eq_esmb_fft_frequency_corr
-        ]
         db.session.add(operator_role)
-        all_role = Role(name='All')
-        all_role.equipments = [
-            eq_narda,
-            eq_esmb_fft_frequency_corr,
-            eq_narda_at_tarnok_urh,
-            eq_duodem,
-            eq_fft_frequency_corr,
-            eq_esmb_fft_frequency_corr,
-            eq_field_strength_ek,
-            eq_field_strength_esmb,
-            eq_field_strength_esmb_fft,
-            eq_frequency_ek_fft,
-            eq_occu_hp,
-            eq_occu_hp_at_tarnok_urh,
-            eq_urh_hp
-        ]
-        db.session.add(all_role)
-        hp_role = Role(name='HP')
-        db.session.add(hp_role)
-        rowde_swartz_role = Role(name='RowdeShwartz')
-        db.session.add(rowde_swartz_role)
+        self.app.logger.info('Create role "%s"' % operator_role.name)
+        nmhh_role = Role(name='NMHH')
+        db.session.add(nmhh_role)
+        self.app.logger.info('Create role "%s"' % nmhh_role.name)
+        db.session.commit()
+
+        """
+        Define permissions
+        """
+        nmhh_permissions = EquipmentRoles(
+            equipment_id=eq_field_strength_esmb.id,
+            role_id=nmhh_role.id,
+            can_view=True,
+            can_create=True,
+            can_modify=True,
+            can_delete=True,
+            can_run=True,
+            can_schedule=True,
+            can_export=True,
+        )
+        db.session.add(nmhh_permissions)
+        self.app.logger.info('Create nem permission between role %s measurement "%s"' % (nmhh_role.name, eq_field_strength_esmb.name))
         db.session.commit()
 
         """
         Define users
         """
         user_sagax = User()
-        user_sagax.username = 'Sagax'
+        user_sagax.username = 'sagax'
         user_sagax.password = 'qwe123'
         user_sagax.active = True
         user_sagax.roles = [
-            all_role,
+            admin_role,
         ]
         db.session.add(user_sagax)
+        self.app.logger.info('Create user "%s"' % user_sagax.username)
+        user_monitor = User()
+        user_monitor.username = 'monitor'
+        user_monitor.password = 'qwe123'
+        user_monitor.active = True
+        user_monitor.roles = [
+            operator_role,
+        ]
+        db.session.add(user_monitor)
+        self.app.logger.info('Create user "%s"' % user_monitor.username)
         user_admin = User()
         user_admin.username = 'admin'
         user_admin.password = 'qwe123'
@@ -333,42 +316,27 @@ class DbSeeder(Kernel):
             admin_role,
         ]
         db.session.add(user_admin)
+        self.app.logger.info('Create user "%s"' % user_admin.username)
         user_operator = User()
         user_operator.username = 'operator'
-        user_operator.password = 'qwe123'
+        user_operator.password = 'kiscica'
         user_operator.active = True
         user_operator.roles = [
             operator_role,
         ]
         db.session.add(user_operator)
-        user_operator_rs = User()
-        user_operator_rs.username = 'operator_rs'
-        user_operator_rs.password = 'qwe123'
-        user_operator_rs.active = True
-        user_operator_rs.roles = [
-            rowde_swartz_role,
+        self.app.logger.info('Create user "%s"' % user_operator.username)
+        user_nmhh = User()
+        user_nmhh.username = 'nmhh'
+        user_nmhh.password = 'kiskutya'
+        user_nmhh.active = True
+        user_nmhh.roles = [
+            nmhh_role,
         ]
-        db.session.add(user_operator_rs)
-        user_operator_hp = User()
-        user_operator_hp.username = 'operator_hp'
-        user_operator_hp.password = 'qwe123'
-        user_operator_hp.active = True
-        user_operator_hp.roles = [
-            hp_role,
-        ]
-        db.session.add(user_operator_hp)
-        user_operator_inactive = User()
-        user_operator_inactive.username = 'user_inactive'
-        user_operator_inactive.password = 'qwe123'
-        user_operator_inactive.active = False
-        db.session.add(user_operator_inactive)
-        user_roleless = User()
-        user_roleless.username = 'user_roleless'
-        user_roleless.password = 'qwe123'
-        user_roleless.active = True
-        db.session.add(user_roleless)
+        db.session.add(user_nmhh)
+        self.app.logger.info('Create user "%s"' % user_nmhh.username)
         db.session.commit()
-
+        self.app.logger.info('Users created')
 
         """
         Correction for 

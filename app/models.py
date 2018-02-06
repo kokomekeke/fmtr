@@ -32,19 +32,26 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 
 
 class ModelJsonable():
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("modeljasonable")
-    def to_json(self):  # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("measure class")
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("modeljsonable in to_json")    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("measure class")
+
+    def to_json(self):
         result = {}
         for key in self.__mapper__.c.keys():
             result[key] = getattr(self, key)
-        current_app.logger.debug('Convert %s to json: %s' % (self, result))
         return result
 
+class EquipmentRoles(db.Model, ModelJsonable):
+    __tablename__ = 'equipment_roles'
+    id = db.Column(db.Integer(), primary_key=True, autoincrement=True)
+    role_id = db.Column(db.Integer(), db.ForeignKey('roles.id'), primary_key=True)
+    equipment_id = db.Column(db.Integer(), db.ForeignKey('equipments.id'), primary_key=True)
+
+    can_view = db.Column(db.Boolean(), default=False)
+    can_create = db.Column(db.Boolean(), default=False)
+    can_modify = db.Column(db.Boolean(), default=False)
+    can_delete = db.Column(db.Boolean(), default=False)
+    can_run = db.Column(db.Boolean(), default=False)
+    can_schedule = db.Column(db.Boolean(), default=False)
+    can_export = db.Column(db.Boolean(), default=False)
 
 class Workstation(db.Model, ModelJsonable):
     __tablename__ = 'workstations'
@@ -64,10 +71,8 @@ class Equipment(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    slug = db.Column(db.String(255))  # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("measure class")
-    print(name)
-    print(slug)
+    slug = db.Column(db.String(255))
+    permissions = relationship('EquipmentRoles', backref='equiment', primaryjoin=id == EquipmentRoles.equipment_id)
     is_working = db.Column(Boolean(), default=False)
     ip_addr = db.Column(db.String(32))
     port = db.Column(db.String(20))
@@ -280,15 +285,9 @@ class Role(db.Model, ModelJsonable):
     id = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(50), unique=True)
 
-    equipments = db.relationship('Equipment', secondary='equipment_roles')
+    equipment_roles = relationship('EquipmentRoles', backref='role', primaryjoin=id == EquipmentRoles.role_id)
     users = db.relationship('User', secondary='user_roles')
 
-
-class EquipmentRoles(db.Model, ModelJsonable):
-    __tablename__ = 'equipment_roles'
-    id = db.Column(db.Integer(), primary_key=True)
-    role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))
-    equipment_id = db.Column(db.Integer(), db.ForeignKey('equipments.id', ondelete='CASCADE'))
 
 # Define the UserRoles association table
 class UserRoles(db.Model, ModelJsonable):
