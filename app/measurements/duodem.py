@@ -1,0 +1,122 @@
+from app.measurements.base import *
+import app
+import eventlet
+import datetime
+from statistics import median
+from equipments.equipment_base import Equipment
+from app import render_without_request
+import jsonpickle
+
+
+@kernel.service_decorator('duodem')
+class MeasureDuodem(Measure):
+    print("duodem measure")
+    SHIFT_NUMBER = 0
+    name = 'duodem'
+    measure_results = []
+    amp_k_fact = 0
+
+    equipment_param_keys = [ 'interval', 'period']
+
+    def config_equipment(self, config):
+        print("configin eq in duodem")
+        self.config = config
+        self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
+        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
+        self.equipment_params['port_f'] = self.equipment_db.port
+
+
+        super().config_equipment(self.equipment_params)
+
+    def optimize_data_for_width_chart(self, row):
+        print("optimizing data for chart in duodem")
+        data = row['result_n'].strip("\r\n\t")
+        #data=row
+
+        print('duodem data'+str(data))
+
+        return dict(
+            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=data
+        )
+
+    def get_labels_for_chart(self):
+        print("getting labels for chart in duodem")
+        # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
+        return []
+
+    def optimize_data_for_height_chart(self, row):
+        print("optimizing data for chart in duodem")
+        data = row['result_e'].strip("\r\n\t")
+        #data=row
+
+        print('duodem data'+str(data))
+
+        return dict(
+            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=data
+        )
+
+    def get_labels_for_chart(self):
+        print("getting labels for chart in duodem")
+        # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
+        return []
+
+    @staticmethod
+    def get_additional_calculation(data):
+        print("doing addtiional calculations in duodem")
+        values = [d['y'] for d in data]
+
+        min_value = min(values)
+        max_value = max(values)
+
+        calculation = {
+            'min': "%.2f dBuV/m" % min_value,
+            'max': "%.2f dBuV/m" % max_value,
+            'median': "%.2f dBuV/m" % median(values),
+            'range': "%.2f dBuV/m" % (max_value - min_value),
+        }
+
+        return calculation
+
+    def run(self):
+        print("duodem running measure")
+        # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
+
+        socket = app.kernel().socketio
+        socket.emit('m_' + self.name + '_status', dict(
+            status='start',
+            labels=self.get_labels_for_chart(),
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                        measure_config=self.get_label_value_map())
+        ))
+
+        self.measure_results_width = []
+        self.measure_results_height = []
+
+        equipment = self.get_equipment()  # type: Equipment
+
+        try:
+            for row in equipment.measure(self.equipment_params):
+                self.measure_results_width.append(self.optimize_data_for_width_chart(row))
+                self.measure_results_height.append(self.optimize_data_for_height_chart(row))
+                print('gps res h'+str(self.measure_results_height))
+                print('gps res w' + str(self.measure_results_width))
+                chart_data = dict(
+                    data=self.measure_results_width,
+                    data_h=self.measure_results_height,
+                    time_point=row['time'],
+                    labels=self.measure_results,
+                    max=self.measure_results,
+                    min=self.measure_results,
+                    results=row,
+
+                )
+                print('gps chart data'+str(chart_data))
+                self.save_result(row, chart_data)
+                socket.emit('m_' + self.name, chart_data)
+                eventlet.sleep(0.001)
+        except MeasureException as e:
+            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+

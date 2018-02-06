@@ -10,9 +10,11 @@
         {% include 'partials/flashes.html' %}
     </div>
 
+    {% if current_user.has_role(role='administrator') %}
     <div class="well well-sm text-right">
         <a href="{{ url_for('workstation_settings.equipment.create_get') }}" class="btn btn-primary">Új felvétele</a>
     </div>
+    {% endif %}
 
     <table class="table table-striped table-hover">
     <thead>
@@ -34,9 +36,11 @@
             <td class="text-right">
                 <form action="{{ url_for('workstation_settings.equipment.delete', id=equipment.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
                     <a href="{{ url_for('workstation_settings.equipment.show', id=equipment.id) }}" class="btn btn-default btn-sm">Részletek</a>
+                    {% if current_user.has_role(role='administrator') %}
                     <input type="hidden" name="_method" value="DELETE" />
                     <button type="submit" class="btn btn-danger btn-sm">Törlés</button>
                     <a href="{{ url_for('workstation_settings.equipment.edit', id=equipment.id) }}" class="btn btn-primary btn-sm">Szerkesztés</a>
+                    {% endif %}
                 </form>
             </td>
         </tr>

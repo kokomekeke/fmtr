@@ -1,10 +1,11 @@
-from flask_wtf import Form
+from flask import current_app
+from flask_wtf import FlaskForm
 from wtforms import PasswordField, StringField
 from wtforms import validators
 from app.models import User
 
 
-class LoginForm(Form):
+class LoginForm(FlaskForm):
     error_msg = 'Invalid username or password'
 
     username = StringField(
@@ -18,19 +19,21 @@ class LoginForm(Form):
     )
 
     def validate(self):
-        print("validating login form")
         check_validate = super(LoginForm, self).validate()
 
-        if not check_validate:
-            return False
+        user_authenticated = False
 
-        user = User.query.filter_by(username=self.username.data).first()
-        if not user:
-            self.username.errors.append(self.error_msg)
-            return False
+        if check_validate is True:
+            user = User.query.filter_by(username=self.username.data).first()
+            if not user:
+                self.username.errors.append(self.error_msg)
+                user_authenticated = False
+                current_app.logger.warning('User[username=%s] authentication failed: %s' % (self.username.data, self.error_msg))
+            else:
+                user_authenticated = True
+                current_app.logger.info('User[username=%s] authenticated successfully' % self.username.data)
+        else:
+            current_app.logging.warning('LoginForm validation failed')
 
-        if not user.check_password(self.password.data):
-            self.username.errors.append(self.error_msg)
-            return False
+        return check_validate and user_authenticated
 
-        return True

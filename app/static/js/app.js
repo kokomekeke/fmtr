@@ -35,7 +35,7 @@ function checkTime(i) {
 });
 $(function() {
     var init = function() {
-    $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
+        $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
               console.log(data)
               var len = Object.keys(data).length;
               for (i = 0; i < len; i++) {
@@ -48,9 +48,9 @@ $(function() {
 
     });
   }
-  init()
-      setInterval((function () {
-          console.log("lol");
+  init();
+  setInterval((function () {
+//          console.log("lol")
           $.getJSON($SCRIPT_ROOT + '/station_controller_state', function (data) {
             console.debug('Station Controller State', data);
             $("#stationControllerStateInidicatorLabel").text(data.message);
@@ -59,7 +59,7 @@ $(function() {
           });
 
           $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
-              console.log(data)
+////              console.log(data)
               $.each(data, function (key, value) {
                   if (value == true ) {
 

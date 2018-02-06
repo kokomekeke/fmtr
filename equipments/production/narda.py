@@ -8,9 +8,20 @@ from app.exceptions import MeasureException
 class EquipmentNarda(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["start_f", "stop_f", "rbw_f", "vbw_f", "vbw_mode_f", "avg_f",
-                                     "ip_addr_f", "port_f",
-                                     "avg_mode_f", "avg_f", "avg_time_f", "ref_level_f"], parameters)
+        self.check_parameters([
+            "start_f",
+            "stop_f",
+            "rbw_f",
+            "vbw_f",
+            "vbw_mode_f",
+            "avg_f",
+            "ip_addr_f",
+            "port_f",
+            "avg_mode_f",
+            "avg_f",
+            "avg_time_f",
+            "ref_level_f"
+        ], parameters)
 
         rbw_f = str(parameters['rbw_f'])
         vbw = str(parameters['vbw_f'])
@@ -80,7 +91,7 @@ class EquipmentNarda(Equipment):
         port = str(parameters['port_f'])
         #sch_start_time = float(parameters['start_time'])
 
-        sch_start_time = float(self.sch_star)
+        sch_start_time = str(self.sch_star)
         print('indulas' + str(sch_start_time))
         sch_type = str(self.sch_typ)
 
@@ -97,14 +108,17 @@ class EquipmentNarda(Equipment):
 
 
 
-        sch_epoch=float(sch_start_time)
+        sch_epoch= float(calendar.timegm(time.strptime(str(sch_start_time), '%Y-%m-%d  %H:%M:%S')))
+
         print('start date'+str(sch_epoch))
         print('actual date'+str(act))
 
         #calendar.timegm(time.strptime('Jul 9, 2009 @ 20:02:58 UTC', '%b %d, %Y @ %H:%M:%S UTC'))
         #sch_start_time
 
-        sch_epoch=sch_start_time
+        act_act= datetime.datetime.fromtimestamp(act)
+        print('norm act:'+str(act_act))
+
         sch_i=0
         sch_sl=0
         while (act > sch_epoch):

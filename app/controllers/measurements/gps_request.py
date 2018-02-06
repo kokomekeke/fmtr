@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify, request, current_app, abort
 import app
 from app.exceptions import *
 from app.forms.measurements.gps_request import GPSRequestForm
@@ -44,6 +44,7 @@ def validate():
 
 
 @blueprint.route("/measurements/gps_request", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store gps")
     form = GPSRequestForm()
@@ -53,6 +54,12 @@ def store():
     measure_service = app.kernel().service('gps_request')  # type: MeasureGPSRequest
 
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
+
+    current_app.logger.info("'GPS' measurement inputs saved.")
+
+    if not app.all_run_permission.can():
+        current_app.logger.warning("Current user no permission to run 'GPS' measurement.")
+        abort(403)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
@@ -65,6 +72,7 @@ def store():
 
         try:
             scheduler.schedule()
+            current_app.logger.info("'GPS' measurement scheduled.")
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 
@@ -72,6 +80,7 @@ def store():
 
 
 @blueprint.route("/measurements/gps_request/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule gps")
     measure_service = app.kernel().service('gps_request')  # type: MeasureGPSRequest

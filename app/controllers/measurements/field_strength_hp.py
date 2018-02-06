@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify, request, abort, current_app
 import app
 from app.exceptions import *
 from app.forms.measurements.field_strength_hp import FieldStrengthHPForm
@@ -44,6 +44,7 @@ def validate():
 
 
 @blueprint.route("/measurements/field_strength_hp", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store field strength hp")
     form = FieldStrengthHPForm()
@@ -53,6 +54,12 @@ def store():
     measure_service = app.kernel().service('field_strength_hp')  # type: MeasureFieldStrengthHP
 
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
+
+    current_app.logger.info("'Field strength HP' measurement inputs saved.")
+
+    if not app.all_run_permission.can():
+        current_app.logger.warning("Current user no permission to run 'Field strength HP' measurement.")
+        abort(403)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
@@ -65,6 +72,8 @@ def store():
 
         try:
             scheduler.schedule()
+
+            current_app.logger.info("'Field strength HP' measurement scheduled.")
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 
@@ -72,6 +81,7 @@ def store():
 
 
 @blueprint.route("/measurements/field_strength_hp/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule field strength hp")
     measure_service = app.kernel().service('field_strength_hp')  # type: MeasureFieldStrengthHP

@@ -16,13 +16,14 @@ class EquipmentFieldStrengthEK(Equipment):
         dem = str(parameters['dem_f'])
 
         # communication config
-        port='ASRL/dev/ttyS2::INSTR'
+
         baud_rate = 9600
         parity_value = 'odd'
         data_bits = 7
-        port='ASRL/dev/ttyS1'
+        #port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
+        #port='ASRL1'
 
-        self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r')
+        self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r\n')
 
         # basic config for communication
         self.instance.baud_rate = baud_rate
@@ -110,7 +111,8 @@ class EquipmentFieldStrengthEK(Equipment):
         port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
-        port='ASRL/dev/ttyS1'
+        print('ek measure port:'+str(port))
+        #port='ASRL1'
 
         baud_rate = 9600
         parity_value = 'odd'
@@ -140,10 +142,12 @@ class EquipmentFieldStrengthEK(Equipment):
             start_time = time.time()
             _start2 = datetime.datetime.now()
             measurement = self.query_instance('A00L?')
+            print('unstripped result:'+str(measurement))
             print('query_instance', datetime.datetime.now() - _start2)
             print(measurement)
             measurement = str(measurement).strip('\nLP')
-            yield dict(time=start_time, result=measurement)
+            print("ek measurement send to:"+str(measurement))
+            yield dict(time=start_time, result=measurement, amp_k_fact=0)
 
             print('xxx', datetime.datetime.now() - _start)
 

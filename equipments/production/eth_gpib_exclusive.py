@@ -4,6 +4,8 @@ import visa
 
 import time
 
+from flask import current_app
+
 lock = threading.Lock()
 
 class Fetch(threading.Thread):
@@ -26,7 +28,7 @@ class Fetch(threading.Thread):
             print(self.command)
             print(self.name_str)
 
-            rm=visa.ResourceManager('@py')
+            rm=visa.ResourceManager(current_app.config.VISA_BACKEND)
 
             self.card = rm.open_resource('TCPIP::10.0.2.4::1234::SOCKET', write_termination='\n',read_termination='\n')
             self.card.timeout=30000

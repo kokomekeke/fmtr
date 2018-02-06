@@ -3,14 +3,17 @@ import jsonpickle
 from datetime import datetime, timedelta
 from sqlalchemy import func, desc
 from flask import render_template, Blueprint, request, flash, redirect, url_for, send_file, jsonify
+
+import app
 from app.exporters.base_measurement import BaseMeasurementExport
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
-from app.models import db_session, Measure, Equipment, MeasureRun, MeasureResult, Schedule
+from app.models import Measure, Equipment, MeasureRun, MeasureResult, Schedule, db_session
 from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.utils import _datetime
 import zipfile
+from app.exceptions import MeasureException
 PER_PAGE = 10
 
 blueprint = Blueprint(
@@ -67,7 +70,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
     print('available to get the id')
-    exporter = BaseMeasurementExport(measure_run)
+    exporter = BaseMeasurementExport(measure_run.id)
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
 
@@ -141,7 +144,7 @@ def export(equipment_slug,run_id,to_zip=False): #
     to_zip = bool(to_zip)
     from_time = __str2time(request.form.get('from_time'), '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request.form.get('to_time'), '%Y-%m-%d %H:%M:%S')
-    meas_export = BaseMeasurementExport(measure_run, from_time, to_time)
+    meas_export = BaseMeasurementExport(measure_run.id, from_time, to_time)
     meas_export.export_in_thread(measure_result_ids)
     if to_zip:
         return meas_export.download_response_zipped()
@@ -169,6 +172,7 @@ def download_export_zipped(equipment_slug, run_id, file_name):
 
 
 @blueprint.route("/measurements/<int:measurement_id>/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule_measurement(measurement_id):
     print("schedule meas with" ,measurement_id)
     sched_form = SchedulerForm()
@@ -190,8 +194,29 @@ def schedule_measurement(measurement_id):
 
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
 
+# @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
+# def schedule_measurement_now(measurement_id):
+#     print("schedule meas with" ,measurement_id)
+#
+#     measure = Measure.query.get(measurement_id)
+#     measure_config = jsonpickle.decode(measure.config)
+#
+#     scheduler = Scheduler()
+#     scheduler.set_measure(measure)
+#     scheduler.set_measure_time(measure.run_time)
+#     scheduler.set_immediate_run_type()
+#     scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S')+timedelta(seconds=5),'type': 'date'})
+#     if not scheduler.validate():
+#         return jsonify({"errors": scheduler.errors})
+#
+#     scheduler.schedule()
+#
+#     return jsonify({'status': 1, 'message': 'ikeresen elmentve'})
 
+
+#TODO: ezt a részt újraírni+ kideírteni hogy a kliens oldalon hogyan fut le az egész,megkeresni a pontos kódot,bemásolni/post request írása kliens oldalon
 @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule_measurement_now(measurement_id):
     print("scheduling now",measurement_id)
     measure = Measure.query.get(measurement_id)
@@ -200,16 +225,20 @@ def schedule_measurement_now(measurement_id):
     scheduler = Scheduler()
     scheduler.set_measure(measure)
     scheduler.set_measure_time(measure.run_time)
-    data = {'type': 'date', 'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'start_date': None, 'end_date': None, 'period_value': 1, 'period_unit': 'days'}
-    scheduler.set_schedule_data(data)
+    scheduler.set_immediate_run_type()
+    scheduler.set_schedule_data(
+        {'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S')+timedelta(seconds=5),
+         'type': 'date'})
 
+    try:
+        scheduler.schedule()
+    except MeasureException as e:
+        return jsonify({"errors": {'global': e.args[0]}})
 
-    scheduler.schedule()
-
-    return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
-
+    return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 @blueprint.route("/measurements/<measurement_id>/schedule", methods=['GET'])
+@app.all_schedule_permission.require()
 def measurement_schedules(measurement_id):
     print("queryiing schedules with ",measurement_id)
     schedules = Schedule.query.filter(Schedule.measure_id == measurement_id).all()

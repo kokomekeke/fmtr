@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify, request, abort, current_app
 import app
 from app.exceptions import *
 from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
@@ -45,14 +45,25 @@ def validate():
 
 @blueprint.route("/measurements/field_strength_esmb", methods=['POST'])
 def store():
-    print("store esmb")
+
     form = FieldStrengthESMBForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
 
     measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
 
+    if not app.all_modify_permission.can() and not app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can():
+        current_app.logger.warning("Current user no permission to modify 'Field strength ESMB' measurement.")
+        abort(403)
+
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
+
+
+    current_app.logger.info("'Field strength ESMB' measurement inputs saved.")
+
+    if not (app.all_run_permission.can() or app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can()):
+        current_app.logger.warning("Current user no permission to run 'Field strength ESMB' measurement.")
+        abort(403)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
@@ -65,6 +76,7 @@ def store():
 
         try:
             scheduler.schedule()
+            current_app.logger.info("'Field strength ESMB' measurement scheduled.")
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 
@@ -73,8 +85,14 @@ def store():
 
 @blueprint.route("/measurements/field_strength_esmb/schedule", methods=['POST'])
 def schedule():
-    print("schedule esmb")
+
     measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+
+    if not app.all_schedule_permission.can() and not app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can():
+        current_app.logger.warning("Current user no permission to schedule 'Field strength ESMB' measurement.")
+        abort(403)
+
+
     sched_form = SchedulerForm()
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})

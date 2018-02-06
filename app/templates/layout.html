@@ -4,39 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.css') }}"/>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='node_modules/datatables.net-dt/css/jquery.dataTables.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/c3/c3.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-datetimepicker.min.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/sgx_waterfall.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/color.css') }}"/>
-    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/icon.css') }}"/>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/black/easyui.css') }}"/>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/jquery/dist/jquery.min.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/jquery_easyui/jquery.easyui.min.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/datatables.net/js/jquery.dataTables.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/bootstrap/dist/js/bootstrap.min.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/socket.io-client/dist/socket.io.slim.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/moment/min/moment.min.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='node_modules/chart.js/dist/Chart.bundle.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static', filename='js/bootstrap-datetimepicker.min.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/datatables.net-dt/css/jquery.dataTables.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/c3/c3.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-datetimepicker.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+ <!--   <link rel="stylesheet" href="{{ url_for('static', filename='css/sgx_waterfall.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/color.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/icon.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/black/easyui.css') }}" /> -->
+    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/jquery/dist/jquery.min.js') }}"></script>
+   <!-- <script type="text/javascript" src="{{ url_for('static', filename='node_modules/jquery_easyui/jquery.easyui.min.js') }}"></script> -->
+    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/datatables.net/js/jquery.dataTables.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/bootstrap/dist/js/bootstrap.min.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/socket.io-client/dist/socket.io.slim.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/moment/min/moment.min.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/chart.js/dist/Chart.bundle.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/bootstrap-datetimepicker.min.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_chart.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_result.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/base.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/schedulehandler.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/queues/base.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}"></script>
+   <!-- <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_fileinputstream.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_reader.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_reader.js') }}"></script> -->
     <script type="text/javascript" src="{{ url_for('static',filename='js/sgx_cwaterfall.js') }}"></script>
     <script type="text/javascript"
             src="{{ url_for('static',filename='js/sgx_cwaterfall_fileinputstream.js') }}"></script>
@@ -91,7 +85,12 @@
 
                 </li>
 
-            </ul>
+              {% if current_user.is_authenticated %}
+              <li>
+                  <a href="{{ url_for('home.logout') }}">Kijelentkezés ({{ current_user.username }})</a>
+              </li>
+              {% endif %}
+          </ul>
 
             <div id="version" style="text-align: right ;font-size:10px"></div>
             <ul class="horizontal-list">

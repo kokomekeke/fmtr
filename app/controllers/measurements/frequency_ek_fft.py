@@ -3,7 +3,7 @@ import time
 from copy import deepcopy
 from datetime import timedelta
 from app.forms.measurements.frequency_ek_fft import FrequencyEKFFTForm
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify, request, abort, current_app
 import app
 from app.exceptions import *
 from app.forms.measurements.field_strength_ek import FieldStrengthEKForm
@@ -59,6 +59,7 @@ def validate():
 
 
 @blueprint.route("/measurements/frequency_ek_fft", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store ek fft")
     fft_form = FrequencyEKFFTForm(prefix='fft_')
@@ -76,6 +77,12 @@ def store():
     d = fft_form.data
     d['ek_id'] = ek_measure.id
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
+
+    current_app.logger.info("'Field strength EK FFT' measurement inputs saved.")
+
+    if not app.all_run_permission.can():
+        current_app.logger.warning("Current user no permission to run 'Field strength EK FFT' measurement.")
+        abort(403)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
@@ -96,6 +103,7 @@ def store():
             ek_scheduler.schedule()
             time.sleep(2)
             fft_scheduler.schedule()
+            current_app.logger.info("'Field strength EK FFT' measurement scheduled.")
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 
@@ -103,6 +111,7 @@ def store():
 
 
 @blueprint.route("/measurements/frequency_ek_fft/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule ek fft")
     fft_measure_service = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT

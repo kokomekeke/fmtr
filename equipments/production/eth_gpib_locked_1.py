@@ -1,5 +1,7 @@
 import visa
 import time
+
+from flask import current_app
 from pyvisa.resources import Resource
 from threading import *
 import os
@@ -10,7 +12,7 @@ import threading
 
 lock = threading.Lock()
 
-rm = visa.ResourceManager('@py')
+rm = visa.ResourceManager(current_app.config.VISA_BACKEND)
 
 class ResourceManager(Thread):
     def __init__(self, backend):

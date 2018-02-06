@@ -1,3 +1,5 @@
+from flask import current_app
+
 import app
 import subprocess
 from app.exceptions import *
@@ -5,7 +7,8 @@ from datetime import datetime
 import importlib
 from app.exporters.base_measurement import BaseMeasurementExport
 from equipments.equipment_base import Equipment
-from app.models import db_session, MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel, Global, Schedule
+from app.models import MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel, Global, \
+    Schedule, db_session
 import jsonpickle
 import threading
 from math import ceil, floor
@@ -16,11 +19,12 @@ import time
 import calendar
 
 
+
+
 kernel = app.kernel()
 
 
 class Measure:
-    print("measure class")
     labels_for_chart = None
     equipment = None
     equipment_db = None
@@ -29,8 +33,6 @@ class Measure:
     measure_run = None
     measure_schedule=None
     measure_results=None
-    # script_config = 'config.py'  # TODO elvileg már nem kell
-    # script_measure = 'measure.py'  # TODO elvileg már nem kell
     config = None
     equipment_params = None
     equipment_params_json = None
@@ -44,6 +46,7 @@ class Measure:
             if x.slug == self.name:
                 self.equipment_db = x
                 break
+
         # self.equipment_db = kernel.workstation.equipments.filter(EquipmentModel.slug==self.name).first()
 
     def set_measure(self, measure: MeasureModel):
@@ -67,7 +70,6 @@ class Measure:
         return self.equipment
 
     def get_is_working(self):
-
         return self.is_working
 
     def set_working(self, status):
@@ -107,11 +109,10 @@ class Measure:
 
         i=0
 
-        time_norm = "2018-01-19 12:57:00"
+        act = time.time()
 
         while(1):
             try:
-                act = time.time()
 
                 print('act time:' + str(act))
                 print('meresi id' + str(measure_keys[i].id))
@@ -134,29 +135,20 @@ class Measure:
                     time_norm = str(measure_keys[i].start_date)
 
                 #print('measure sch id:' + str(self.measure_schedule.id))
-                print('sch difference' + str(diff_time))
-                print('sch difference'+str(sch_diff))
-                print('sch start' + str(start_relative))
-                print('sch start norm' + str(time_norm))
+
 
             except(IndexError):
                 print('get out')
                 break
             i=i+1
 
-        print('final sch start' + str(start_relative))
-        print('final sch start norm' + str(time_norm))
-
-        print('return with sch start')
-
-        start_sch=str(start_sch)
-        sch_split = start_sch.split('.')
-        first_sch = sch_split[0]
-        print('scheduler beginning'+str(first_sch))
+        print('sch difference final' + str(diff_time))
+        print('sch difference final' + str(sch_diff))
+        print('sch start final' + str(start_relative))
+        print('sch start norm final' + str(time_norm))
 
 
-        #time_sch = time_norm
-        time_sch=start_relative
+        time_sch=str(time_norm)
 
 
         print('act_time:' + str(time_sch))
@@ -279,13 +271,13 @@ class Measure:
         return round(shift_number + float(k_factor) + float(value), 2)
 
     def save_result(self, data, chart_data):
-        print("saving result in measure class")
+        current_app.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
         
         mr = MeasureResult()
         mr.created_at = datetime.now()
         mr.results = jsonpickle.encode(data)
         mr.chart_data = jsonpickle.encode(chart_data)
-        mr.measure_run_id = self.measure_run.id
+        mr.measure_run_id = self.measure_run_id
         print('measure run id:'+str(mr.measure_run_id))
         db_session.add(mr)
         # m2.measure_results.append(mr)
@@ -324,7 +316,6 @@ class Measure:
 
 
     def save_measure_run(self):
-        print("saving the measure run to the database in measure class")
         run = MeasureRun()
         run.start_at = datetime.now()
         run.measure_id = self.measure.id
@@ -332,7 +323,8 @@ class Measure:
         db_session.add(run)
         db_session.commit()
 
-        self.measure_run = run
+        self.measure_run_id = run.id
+        current_app.logger.info("%s saving the measure run[%s]" % (self.name, self.measure_run_id))
 
     def update_measure_config(self, config):
         print("updating measure config in measure class with ",config)
@@ -370,7 +362,8 @@ class Measure:
         if self.config['auto_export']:
 
             print('available export')
-            export = BaseMeasurementExport(self.measure_run)
+
+            export = BaseMeasurementExport(self.measure_run_id)
             export.export_in_thread(None,to_zip)
 
 

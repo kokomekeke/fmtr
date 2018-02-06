@@ -1,12 +1,13 @@
-from collections import deque
+import logging
 import threading
 import time
+from collections import deque
+
 import app
-from app.models import db_session, Schedule
 from app.exceptions import MeasureException
-import logging
-logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
-logging.basicConfig(filename='qeueu.log', level=logging.DEBUG)
+from app.models import Schedule
+
+
 class QueueHandler:
     print("quehandler class")
     queue = None
@@ -15,25 +16,25 @@ class QueueHandler:
     running_job = None
 
     def __init__(self, measure_name):
-        print("queu handler init")
+        app.kernel().app.logger.debug("Initialize queue %s" % measure_name)
         self.queue = deque()
         self.measure_name = measure_name
         self.measure = app.kernel().service(self.measure_name)
         self.emit_queue_change()
 
     def start_worker(self):
-        print("starting worker")
+        app.kernel().app.logger.debug("Starting worker for queue %s" % self.measure_name)
         self.create_worker_thread()
         pass
 
     def create_worker_thread(self):
-        print("creating worker thread")
+        app.kernel().app.logger.debug("Creating worker thread for queue %s" % self.measure_name)
         thread = threading.Thread(name='thread_worker_'+self.measure_name, target=self.work)
         thread.daemon = True
         thread.start()
 
     def work(self):
-        print("working th thread")
+        # current_app.logger.info("Execute worker for queue %s" % self.measure_name)
         while True:
             if len(self.queue):
                 # print(self.measure_name, len(self.queue), self.queue)
@@ -44,9 +45,10 @@ class QueueHandler:
 
             # DEBUG
             time.sleep(0.001) # todo Ez kell még, vagy csak debug miatt van bent?
+        app.kernel().app.logger.info("Finished worker for queue %s" % self.measure_name)
 
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None):
-        print("adding a job to the qeueu")
+        app.kernel().app.logger.debug("adding a job to the qeueu")
         schedule_db = Schedule.query.get(int(schedule_id))
         self.queue.appendleft({
             'measure_name': measure_name,
@@ -83,7 +85,7 @@ class QueueHandler:
                 pass
 
     def emit_queue_change(self):
-        print("emitting queu change")
+        # print("emitting queu change")
         socket = app.kernel().socketio
 
         emit_queue = list(self.queue)

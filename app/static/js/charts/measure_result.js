@@ -31,6 +31,7 @@ class BaseMeasureResult{
             this.chart.data.labels = result.labels;
         }
 
+
         this.chart.data.datasets[0].data = result.data;
         this.chart.options.title.text = this.title_text + '  Idő: ' + data.time;
         this.chart.update();
@@ -128,6 +129,7 @@ class FieldStrengthESMBMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
+
     }
 }
 
@@ -137,13 +139,61 @@ Object.assign(FieldStrengthESMBMeasureResult.prototype, esmb_initiable);
 
 class GPSRequestMeasureResult extends BaseMeasureResult{
     initVariables(element) {
-        this.element = element;
-        this.dataset_label = 'GPS request';
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+    }
+
+    changeChart(data){
+        if (typeof data.min !== 'undefined') {
+            this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        }
+        if (typeof data.max !== 'undefined') {
+            this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        }
+        if (typeof data.labels !== 'undefined') {
+            this.chart.data.labels = data.labels;
+        }
+
+        this.chart.data.datasets[0].data = data.data;
+
+
+        if (typeof data.seek_level !== 'undefined') {
+            this.chart.data.datasets[2].data = [
+                {
+                    x: 0,
+                    y: data.seek_level.data.data
+                }
+            ];
+        }
+
+        if (typeof data.obw_data !== 'undefined') {
+            this.chart.data.datasets[1].data = [
+                {
+                    x: parseFloat(data.obw_data.left_freq),
+                    y: data.min
+                },
+                {
+                    x: parseFloat(data.obw_data.left_freq),
+                    y: data.max
+                },
+                {
+                    x: parseFloat(data.obw_data.right_freq),
+                    y: data.max
+                },
+                {
+                    x: parseFloat(data.obw_data.right_freq),
+                    y: data.min
+                }
+            ];
+        }
+
+
+        this.chart.update();
     }
 }
 
 Object.assign(GPSRequestMeasureResult.prototype, general_chartable);
-Object.assign(GPSRequestMeasureResult.prototype, esmb_initiable);
+Object.assign(GPSRequestMeasureResult.prototype, gps_initiable);
 
 
 class FieldStrengthESMBFFTMeasureResult extends BaseMeasureResult{
@@ -168,8 +218,8 @@ class FieldStrengthESMBFFTMeasureResult extends BaseMeasureResult{
         if (typeof data.seek_level !== 'undefined') {
             this.chart.data.datasets[2].data = [
                 {
-                    x: data.seek_level.seek_freq,
-                    y: data.seek_level.seek_level
+                    x: 0,
+                    y: data.seek_level.data.data
                 }
             ];
         }

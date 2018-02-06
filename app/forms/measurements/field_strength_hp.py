@@ -8,6 +8,7 @@ import app
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_hp import MeasureFieldStrengthHP
 from datetime import datetime
+from app.models import Antenna
 kernel = app.kernel()
 measure = kernel.service('field_strength_hp')  # type: MeasureFieldStrengthHP
 labels = TypeLabelMap('field_strength_hp')
@@ -21,9 +22,9 @@ class FieldStrengthHPFormFactory():
 
 
 def antennas():
-    print("antennas for field strength hp")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+    sess = kernel.service("db").session
+    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
+    return antennak
 
 
 class FieldStrengthHPForm(BaseMeasureForm):
@@ -64,9 +65,11 @@ class FieldStrengthHPForm(BaseMeasureForm):
         validators=[DataRequired('Reference level is required.')], choices=[
             ('-20', '87'), ('-10', '97'), ('0', '107'), ('10', '117'),
             ('0', '127')
-    ], default='-10')
+        ], default='-10')
 
-    inp_att_f = SelectField(labels.get_label('inp_att_f'), validators=[DataRequired('Input damping is required.')], choices=[
-        ('-1 (AUTO)', '-1 (AUTO)'), ('0', '0'), ('10', '10'), ('20', '20'), ('30', '30'), ('40', '40')
-    ], default='0')
-    name = StringField(labels.get_label('name'), default=""+datetime.now().strftime("%Y%m%d"))
+    inp_att_f = SelectField(
+        labels.get_label('inp_att_f'),
+        validators=[DataRequired('Input damping is required.')], choices=[
+            ('-1 (AUTO)', '-1 (AUTO)'), ('0', '0'), ('10', '10'), ('20', '20'),
+            ('30', '30'), ('40', '40')
+        ], default='0')

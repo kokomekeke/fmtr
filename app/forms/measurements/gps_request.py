@@ -1,13 +1,12 @@
 from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField, BooleanField ,StringField
-from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired, NumberRange
+from wtforms import IntegerField
+from wtforms.validators import DataRequired
+import app
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
-import app
 from app.label_map import TypeLabelMap
 from app.measurements.gps_request import MeasureGPSRequest
-from datetime import datetime
+from app.models import Antenna
 kernel = app.kernel()
 measure = kernel.service('gps_request')  # type: MeasureGPSRequest
 labels = TypeLabelMap('gps_request')
@@ -21,13 +20,12 @@ class GPSRequestFormFactory():
 
 
 def antennas():
-    print("antennas for gps")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+    sess = kernel.service("db").session
+    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
+    return antennak
 
 
 class GPSRequestForm(BaseMeasureForm):
-
 
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
@@ -35,7 +33,3 @@ class GPSRequestForm(BaseMeasureForm):
     ], default=10)
 
     period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
-
-
-
-    name = StringField(labels.get_label('name'), default=""+datetime.now().strftime("%Y%m%d"))

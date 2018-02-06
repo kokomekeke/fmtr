@@ -1,8 +1,9 @@
 alembic==0.9.6
 appdirs==1.4.3
 APScheduler==3.4.0
-cefpython3==57.0
 click==6.7
+coloredlogs==9.0
+coverage==4.4.2
 decorator==4.1.2
 docopt==0.6.2
 enum-compat==0.0.2
@@ -10,6 +11,7 @@ eventlet==0.21.0
 Flask==0.12
 Flask-Login==0.4.0
 Flask-Migrate==2.1.1
+Flask-Principal==0.4.0
 Flask-Script==2.0.6
 Flask-SocketIO==2.9.2
 Flask-SQLAlchemy==2.2
@@ -17,6 +19,7 @@ Flask-WTF==0.14.2
 gitdb2==2.0.3
 GitPython==2.1.8
 greenlet==0.4.12
+humanfriendly==4.8
 ipython==6.2.1
 ipython-genutils==0.2.0
 itsdangerous==0.24
@@ -44,15 +47,17 @@ python-socketio==1.7.5
 pytz==2017.3
 PyVISA==1.8
 PyVISA-py==0.2
+PyVISA-sim==0.3
+PyYAML==3.12
 simplegeneric==0.8.1
 simplejson==3.12.0
 six==1.10.0
 smmap2==2.0.3
 SQLAlchemy==1.1.10
+stringparser==0.4.1
 traitlets==4.3.2
 tzlocal==1.4
 Unidecode==0.4.21
-uWSGI==2.0.15
 wcwidth==0.1.7
 Werkzeug==0.12.2
 WTForms==2.1
