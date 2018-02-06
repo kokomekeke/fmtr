@@ -72,6 +72,7 @@ def store():
 
 
 @blueprint.route("/measurements/field_strength_hp/schedule", methods=['POST'])
+@app.all_schedule_permission.require
 def schedule():
     print("schedule field strength hp")
     measure_service = app.kernel().service('field_strength_hp')  # type: MeasureFieldStrengthHP

@@ -71,6 +71,7 @@ def store():
 
 
 @blueprint.route("/measurements/narda/schedule", methods=['POST'])
+@app.all_schedule_permission.require
 def schedule():
     print("schedule narda")
 

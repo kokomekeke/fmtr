@@ -72,6 +72,7 @@ def store():
 
 
 @blueprint.route("/measurements/urh_band_measure_hp/schedule", methods=['POST'])
+@app.all_schedule_permission.require
 def schedule():
     print("schedule urh hp")
     measure_service = app.kernel().service('urh_band_measure_hp')  # type: MeasureURHBandMeasureHP

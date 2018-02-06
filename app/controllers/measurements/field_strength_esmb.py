@@ -16,6 +16,7 @@ blueprint = Blueprint(
 
 
 @blueprint.route("/measurements/field_strength_esmb/create")
+@app.all_schedule_permission.require
 def create_get():
     print("create get esmb")
     measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB

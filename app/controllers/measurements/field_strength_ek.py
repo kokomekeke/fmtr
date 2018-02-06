@@ -16,6 +16,7 @@ blueprint = Blueprint(
 
 
 @blueprint.route("/measurements/field_strength_ek/create")
+@app.all_schedule_permission.require
 def create_get():
     print("create get ek")
     measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK

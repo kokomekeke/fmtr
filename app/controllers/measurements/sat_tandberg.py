@@ -72,6 +72,7 @@ def store():
 
 
 @blueprint.route("/measurements/sat_tandberg/schedule", methods=['POST'])
+@app.all_schedule_permission.require
 def schedule():
     print("schedule sat")
     measure_service = app.kernel().service('sat_tandberg')  # type: MeasureSATTandberg

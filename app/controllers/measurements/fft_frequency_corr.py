@@ -104,6 +104,7 @@ def store():
 
 
 @blueprint.route("/measurements/fft_frequency_fft/schedule", methods=['POST'])
+@app.all_schedule_permission.require
 def schedule():
     print("fft frequency corr")
     fft_measure_service = app.kernel().service('fft_frequency_corr')  # type: MeasureFrequencyEKFFT

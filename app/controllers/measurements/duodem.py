@@ -72,6 +72,7 @@ def store():
 
 
 @blueprint.route("/measurements/duodem/schedule", methods=['POST'])
+@app.all_schedule_permission.require
 def schedule():
     print("schedule duodem")
     measure_service = app.kernel().service('duodem')  # type: MeasureDuodem

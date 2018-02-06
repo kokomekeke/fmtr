@@ -93,6 +93,7 @@ def show(id):
 
 @blueprint.route("/schedule/<id>", methods=['DELETE'])
 @login_required
+@app.all_schedule_permission.require
 def delete(id):
     print("now deleting ",id)
     schedule = Schedule.query.get(int(id))
@@ -114,6 +115,7 @@ def delete(id):
 
 @blueprint.route("/schedule/<schedule_id>", methods=['POST'])
 @login_required
+@app.all_schedule_permission.require
 def edit(schedule_id):
     sched_form = SchedulerForm()
     if not sched_form.validate():
