@@ -78,7 +78,7 @@ def store():
     d['ek_id'] = ek_measure.id
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
 
-    if request.form['action'] == 'start':
+    if request.form['action'] == 'start' and app.all_run_permission.can():
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel
         ek_scheduler = Scheduler()
