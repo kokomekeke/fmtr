@@ -17,7 +17,7 @@
         {% include 'partials/flashes.html' %}
     </div>
 
-    {% if current_user.has_role(role='administrator') %}
+    {% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
     <div class="well well-sm text-right">
         {% if try_url_for('measurements.' + equipment.slug + '.create_get') %}
             <a href="{{ url_for('measurements.' + equipment.slug + '.create_get') }}" class="btn btn-primary">Új fevétele</a>
