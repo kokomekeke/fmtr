@@ -5,7 +5,7 @@ from collections import deque
 
 import app
 from app.exceptions import MeasureException
-from app.models import Schedule
+from app.models import Schedule, db_session
 
 
 class QueueHandler:
@@ -49,7 +49,7 @@ class QueueHandler:
 
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None):
         app.kernel().app.logger.debug("adding a job to the qeueu")
-        schedule_db = Schedule.query.get(int(schedule_id))
+        schedule_db = db_session.query(Schedule).get(int(schedule_id))
         self.queue.appendleft({
             'measure_name': measure_name,
             'schedule_id': schedule_id,
@@ -78,9 +78,7 @@ class QueueHandler:
                 if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
                     raise e
                 else:
-                    # TODO log exception
-                    print(e)
-                    logging.error("an error occured %s" %e)
+                    app.kernel().logger.error("an error occured %s" % e)
 
                 pass
 

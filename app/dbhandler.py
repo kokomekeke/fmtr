@@ -24,10 +24,10 @@ class DbHandler:
 
 
         if thread_id not in self.dbs:
-            if threading.current_thread().getName() == 'MainThread':
-                self.dbs[thread_id] = app.kernel().service('db')
-            else:
-                self.dbs[thread_id] = SQLAlchemy(self.app)
+            # if threading.current_thread().getName() == 'MainThread':
+            #     self.dbs[thread_id] = app.kernel().service('db')
+            # else:
+            self.dbs[thread_id] = SQLAlchemy(self.app)
             # self.dbs[thread_id] = app.kernel().service('db')
             self.sessions[thread_id] = self.make_new_session()
 

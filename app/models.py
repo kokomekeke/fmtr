@@ -13,7 +13,7 @@ from app.dbhandler import DbHandler
 from app.label_map import LabelMap
 
 db = app.kernel().service('db')  # type: SQLAlchemy
-db_session = DbHandler(app.kernel().app)
+db_session = app.kernel().make_session()
 # db = app.kernel().service('db')  # type: SQLAlchemy
 # db_session = DbHandler(kernel().app)
 

@@ -15,6 +15,7 @@ from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
 
+from app import DbHandler
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 
@@ -140,6 +141,7 @@ class Kernel(Command):
             from flask_login import current_user
             import app
             identity.user = current_user
+
 
             def has_equipment_permission(equipment_id):
                 return identity.can(EquipmentPermission(str(equipment_id)))
@@ -304,6 +306,7 @@ class Server(Kernel, Command):
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print("server class derived from kernel and command classes")
     socketio = None
+    db_session = None
 
     def run(self, **kwargs):
         """
@@ -343,6 +346,7 @@ class Server(Kernel, Command):
         :return:
         """
         try:
+            self.make_session()
             self.app.logger.info('Set workstation: %s' % workstation)
             from app.models import Workstation, db_session
             self.workstation = db_session.query(Workstation).filter_by(slug=workstation).first()
@@ -352,6 +356,12 @@ class Server(Kernel, Command):
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Workstation initialization failed')
+
+    def make_session(self):
+        if self.db_session is None:
+            self.db_session = DbHandler(self.app)
+        else:
+            return self.db_session
 
     def init_socket_communication(self):
         try:

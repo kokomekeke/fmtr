@@ -58,6 +58,7 @@ def get_version():
 
 
 @blueprint.route("/get_is_working")
+@login_required
 def get_is_working():
 
     if app.all_view_permission.can():

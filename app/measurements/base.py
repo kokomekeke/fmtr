@@ -278,7 +278,7 @@ class Measure:
         gl.k_factor = float(korrection)
         # gl.date=str(datetime.now())
 
-        kernel.app.logger.info('Success db modify %s of measurement %s' + (korrection, self.name))
+        kernel.app.logger.info('Success db modify %s of measurement %s' % (korrection, self.name))
         # db_session.add(gl)
         db_session.commit()
         gl = GlobalVar.query.get(1)
@@ -299,7 +299,7 @@ class Measure:
 
     def update_measure_config(self, config):
         measure_config = jsonpickle.decode(self.measure.config)
-        kernel.app.logger.info("Updating measure config in measurement %s with %s", (self.name, measure_config))
+        kernel.app.logger.info("Updating measure config in measurement %s with %s" % (self.name, measure_config))
 
         for key in config:
             measure_config[key] = config[key]
