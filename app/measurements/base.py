@@ -7,7 +7,7 @@ from datetime import datetime
 import importlib
 from app.exporters.base_measurement import BaseMeasurementExport
 from equipments.equipment_base import Equipment
-from app.models import MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel, Global, \
+from app.models import MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel, GlobalVar, \
     Schedule, db_session
 import jsonpickle
 import threading

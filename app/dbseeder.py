@@ -31,7 +31,7 @@ class DbSeeder(Kernel):
 
     def seed(self):
         print("seeding the dabase,why not migrating")
-        from app.models import Workstation, Equipment, Antenna, Global, User, Role, EquipmentRoles, UserRoles
+        from app.models import Workstation, Equipment, Antenna, GlobalVar, User, Role, EquipmentRoles, UserRoles
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()
@@ -212,13 +212,6 @@ class DbSeeder(Kernel):
         db.session.add(eq_esmb_fft_frequency_corr)
         db.session.commit()
 
-        eq_gpsnmea = Equipment()
-        eq_gpsnmea.workstation_id = ws_tarnok.id
-        eq_gpsnmea.slug = 'gps_request'
-        eq_gpsnmea.name = 'GPSNMEA Koordináta lekérdezés'
-        eq_gpsnmea.ip_addr = '10.0.2.18'
-        eq_gpsnmea.port = 1234
-        eq_gpsnmea.antennas.append(ant_rohde)
         eq_fft_frequency_corr = Equipment()
         eq_fft_frequency_corr.workstation_id = ws_tarnok.id
         eq_fft_frequency_corr.slug = 'fft_frequency_corr'
@@ -230,6 +223,12 @@ class DbSeeder(Kernel):
         db.session.add(eq_fft_frequency_corr)
         db.session.commit()
 
+        eq_gpsnmea = Equipment()
+        eq_gpsnmea.workstation_id = ws_tarnok.id
+        eq_gpsnmea.slug = 'gps_request'
+        eq_gpsnmea.name = 'GPSNMEA Koordináta lekérdezés'
+        eq_gpsnmea.ip_addr = '10.0.2.18'
+        eq_gpsnmea.port = 1234
         db.session.add(eq_gpsnmea)
         eq_field_strength_esmb.antennas.append(ant_rohde)
         eq_field_strength_esmb.antennas.append(ant_noant)
