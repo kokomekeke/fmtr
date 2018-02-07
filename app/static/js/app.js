@@ -4,7 +4,7 @@ let socket = io.connect('http://' + document.domain + ':' + location.port);
 $( document ).ready(function() {
     $(function(){
     $.getJSON($SCRIPT_ROOT + '/get_version', function (data) {
-        $("#version").html("Verzió : -"+data["version"]+"<br>"+"Frissítve : "+ data["time"]+"\n")
+        $("#version").html("Verzió: "+data["version"]+"<br>"+"Frissítve : "+ data["time"]+"\n")
 
 
 
