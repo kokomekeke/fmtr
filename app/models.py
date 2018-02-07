@@ -13,21 +13,12 @@ from app.dbhandler import DbHandler
 from app.label_map import LabelMap
 
 db = app.kernel().service('db')  # type: SQLAlchemy
-db_session = app.kernel().make_session()
-# db = app.kernel().service('db')  # type: SQLAlchemy
-# db_session = DbHandler(kernel().app)
+db_session = DbHandler(app.kernel().app)
 
 equipment_antennas = db.Table('equipment_antennas', db.metadata,
                               db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
                               db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
                               )
-
-
-# equipment_globals = db.Table('equipment_globals', db.metadata,
-#     db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
-#     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
-# )
-
 
 class ModelJsonable():
 

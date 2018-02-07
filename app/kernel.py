@@ -346,7 +346,6 @@ class Server(Kernel, Command):
         :return:
         """
         try:
-            self.make_session()
             self.app.logger.info('Set workstation: %s' % workstation)
             from app.models import Workstation, db_session
             self.workstation = db_session.query(Workstation).filter_by(slug=workstation).first()
@@ -356,12 +355,6 @@ class Server(Kernel, Command):
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Workstation initialization failed')
-
-    def make_session(self):
-        if self.db_session is None:
-            self.db_session = DbHandler(self.app)
-        else:
-            return self.db_session
 
     def init_socket_communication(self):
         try:
