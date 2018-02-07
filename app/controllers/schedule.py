@@ -6,7 +6,7 @@ from flask import render_template, Blueprint, request, flash, redirect, \
 from flask_login import login_required
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
-from app.models import Schedule, ScheduledJob, Measure, MeasureRun, MeasureResult, db_session
+from app.models import Schedule, ScheduledJob, Measure, MeasureRun, MeasureResult, db_session, Equipment
 from app.utils import redirect_url
 import app
 from app.pagination import Pagination
@@ -130,12 +130,8 @@ def edit(schedule_id):
     return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
 
 
-@blueprint.route(
-    "/schedule/<int:schedule_id>/results/<int:run_id>",
-    defaults={'page': 1}, methods=['GET'])
-@blueprint.route(
-    "/schedule/<int:schedule_id>/results/<int:run_id>/page/<int:page>",
-    methods=['GET'])
+@blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>", defaults={'page': 1}, methods=['GET'])
+@blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>/page/<int:page>", methods=['GET'])
 @login_required
 def detail(schedule_id, run_id, page):
     print("now showing detail for ", schedule_id, " ", run_id)
@@ -170,17 +166,21 @@ def detail(schedule_id, run_id, page):
 
     return render_template(
         'measurements/results.html',
-        schedule=schedule,
-        sched_form=sched_form,
-        measure=measure,
+        schedule_id=schedule_id,
+        equipment_slug=measure_run.equipment_slug,
+        from_str=str(measure_run.start_at),
+        run_id=run_id,
+        to_str=str(measure_run.ended_at),
+        page=page,
         measure_run=measure_run,
         measure_config=measure_config,
         measure_results=measure_results,
         pagination=pagination,
         exports=exports,
-        origin=url_for('schedule.show', id=schedule.id)
-
+        measure=measure_run.measure,
+        origin=url_for('schedule.show', id=schedule_id),
     )
+
 
 
 @blueprint.route("/measure-details/<int:id>/export", methods=['POST'])

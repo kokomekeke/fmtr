@@ -215,7 +215,7 @@
             $("#time-filter_filter").on('click', function() {
                 from = $("#time-filter_from_time").val().replace(' ', '_');
                 to = $("#time-filter_to_time").val().replace(' ', '_');
-                url='{{ url_for('.results',
+                url='{{ url_for('measurements.measurements.results',
                     equipment_slug=measure.equipment.slug ,
                     run_id=measure_run.id, from_str='FROM', to_str='TO') }}';
                 url = url.replace('FROM', from).replace('TO', to);
