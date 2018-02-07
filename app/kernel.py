@@ -320,14 +320,19 @@ class Server(Kernel, Command):
         # login_manager.init_app(self.app)
         self.app.logger.info('Initialize socket communication')
         self.init_socket_communication()
+
         self.app.logger.info('Initialize blueprints')
         self.register_blueprints()
+
         self.app.logger.info('Initialize middlewares')
         self.register_middlewares()
+
         self.app.logger.info('Run scheduler')
         self.run_scheduler()
+
         self.app.logger.info('Initialize queues')
         self.init_queues()
+
         self.app.logger.info('Running sockets ...')
         self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
 
@@ -341,7 +346,7 @@ class Server(Kernel, Command):
             self.app.logger.info('Set workstation: %s' % workstation)
             from app.models import Workstation, db_session
             self.workstation = db_session.query(Workstation).filter_by(slug=workstation).first()
-            if self.workstation:
+            if self.workstation is None:
                 raise ApplicationException(message='No workstation found with name "%s"' % workstation)
 
         except BaseException as ex:
