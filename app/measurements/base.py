@@ -73,7 +73,7 @@ class Measure:
         # print("set working 3")
 
     def config_equipment(self, parameters):
-        kernel.app.logger.info("Configure equipment in measure %s: %s" % (self.name, jsonify(parameters)))
+        kernel.app.logger.info("Configure equipment in measure %s: %s" % (self.name, parameters))
         if self.get_is_working():
             raise MeasureException('Equipment %s is busy.' % self.name)
         self.set_working(True)
@@ -99,7 +99,7 @@ class Measure:
         while True:
             try:
 
-                kernel.app.logger.info('act time:' % act)
+                kernel.app.logger.info('act time: %s' % act)
                 kernel.app.logger.info('Measurement id: %s' % measure_keys[i].id)
                 kernel.app.logger.info('Measurement start %s' % measure_keys[i].start_date)
 
@@ -234,7 +234,7 @@ class Measure:
         return self.labels_for_chart
 
     def chunks(self, l, n):
-        kernel.app.logger.debug("Yielding chunks from measurement: %" % self.name)
+        kernel.app.logger.debug("Yielding chunks from measurement: %s" % self.name)
         """Yield successive n-sized chunks from l."""
         for i in range(0, len(l), n):
             yield l[i:i + n]
@@ -298,8 +298,8 @@ class Measure:
         kernel.app.logger.info("%s saving the measure run[%s]" % (self.name, self.measure_run_id))
 
     def update_measure_config(self, config):
-        kernel.app.logger.info("Updating measure config in measurement %s with %s", (self.name, config))
         measure_config = jsonpickle.decode(self.measure.config)
+        kernel.app.logger.info("Updating measure config in measurement %s with %s", (self.name, measure_config))
 
         for key in config:
             measure_config[key] = config[key]

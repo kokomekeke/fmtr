@@ -1,4 +1,4 @@
-
+import git
 from flask import jsonify
 from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort
 from flask_login import login_user, login_required, logout_user, current_user
@@ -59,21 +59,24 @@ def get_version():
 
 @blueprint.route("/get_is_working")
 def get_is_working():
+
     if app.all_view_permission.can():
-        equipments = Equipment.query.filter_by(
+        eq_list = Equipment.query.filter_by(
             workstation_id=app.kernel().workstation.id
         ).all()
     else:
-        equipments = Equipment.query.filter_by(
+        eq_list = Equipment.query.filter_by(
             workstation_id=app.kernel().workstation.id
         ).join(Equipment.roles).join(Role.users).filter_by(
             id=current_user.id
         ).all()
 
+    measure_list_eq = []
+    for eq in eq_list:
+        measure_list_eq.append(eq.slug)
     measure_dict = {}
-    for meas in equipments:
-        measure_dict[meas.slug] = app.kernel().service(meas.slug).get_is_working()
-
+    for eq in eq_list:
+        measure_dict[eq.name] = app.kernel().service(eq.slug).get_is_working()
     return jsonify(measure_dict)
 
 
