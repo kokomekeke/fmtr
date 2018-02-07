@@ -341,6 +341,8 @@ class Server(Kernel, Command):
             self.app.logger.info('Set workstation: %s' % workstation)
             from app.models import Workstation, db_session
             self.workstation = db_session.query(Workstation).filter_by(slug=workstation).first()
+            if self.workstation:
+                raise ApplicationException(message='No workstation found with name "%s"' % workstation)
 
         except BaseException as ex:
             self.app.logger.error(str(ex))
