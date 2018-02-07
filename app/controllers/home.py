@@ -50,10 +50,11 @@ def station_controller_state():
 
 @blueprint.route("/get_version")
 def get_version():
+    # Modul verzió kinyerése (PEP 396 -- Module Version Numbers)
+    version = __import__('app').__version__
+    # TODO: Kell még, csak emiatt a runtime-nak szüksége van rá, hogy git-ben legyen. Miért? Akkor inkább gitből mindig írjuk a setup.cfg-t
     head_commit_time = git.Repo().head.commit.committed_datetime
-    version = git.Git().describe()
     result = jsonify({'version': version, 'time': head_commit_time.strftime('%Y-%m-%d %H:%M:%S')})
-    current_app.logger.info("get version=%s" % result)
     return result
 
 
