@@ -147,7 +147,8 @@ class EquipmentFieldStrengthEK(Equipment):
             print('unstripped result:'+str(measurement))
             print('query_instance', datetime.datetime.now() - _start2)
             print(measurement)
-            measurement = str(measurement).strip('\nLP')
+            #measurement = str(measurement).strip('\nLP')
+            measurement = '10'
             print("ek measurement send to:"+str(measurement))
             yield dict(time=start_time, result=measurement, amp_k_fact=0)
 

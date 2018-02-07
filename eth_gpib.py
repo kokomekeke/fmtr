@@ -131,6 +131,8 @@ class ResourceManager(Thread):
                 self.card.timeout = 200000
 
             else:
+
+                print('actual general addr'+str(addr))
                 self.card = rm.open_resource(addr, read_termination=read_termination,
                                              write_termination=write_termination)
 
