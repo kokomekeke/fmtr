@@ -51,7 +51,7 @@ class FieldStrengthESMBForm(BaseMeasureForm):
     bw_f = SelectField(
         labels.get_label('bw_f'),
         validators=[DataRequired('KF bandwidth is required.')], choices=[
-            (150, '150'), (1500, '1500'), (2500, '2500'), (3000, '3000'),
+            (150, '150'),(300, '300'),(600, '600'),(1000, '1000'), (1500, '1500'), (2500, '2500'), (3000, '3000'),
             (4000, '4000'), (6000, '6000'), (8000, '8000'), (9000, '9000')
         ], default=9000, coerce=int)
 
