@@ -82,7 +82,7 @@ class DbSeeder(Kernel):
         eq_occu_hp = Equipment()
         eq_occu_hp.workstation_id = ws_tarnok.id
         eq_occu_hp.slug = 'occupancy_hp'
-        eq_occu_hp.name = 'HP-8594E Sávfoglaltság vizsgálat'
+        eq_occu_hp.name = 'HP-8591E Sávfoglaltság vizsgálat'
         eq_occu_hp.ip_addr = '18'
         eq_occu_hp.port = None
         eq_occu_hp.antennas.append(ant_rohde)
@@ -93,7 +93,7 @@ class DbSeeder(Kernel):
         eq_field_strength_hp = Equipment()
         eq_field_strength_hp.workstation_id = ws_tarnok.id
         eq_field_strength_hp.slug = 'field_strength_hp'
-        eq_field_strength_hp.name = 'HP-8594E Térerősség mérés'
+        eq_field_strength_hp.name = 'HP-8591E Térerősség mérés'
         eq_field_strength_hp.ip_addr = '18'
         eq_field_strength_hp.port = None
         eq_field_strength_hp.antennas.append(ant_rohde)
@@ -104,7 +104,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb = Equipment()
         eq_field_strength_esmb.workstation_id = ws_tarnok.id
         eq_field_strength_esmb.slug = 'field_strength_esmb'
-        eq_field_strength_esmb.name = 'ESMB3000 Térerősség mérés'
+        eq_field_strength_esmb.name = 'ESMB Térerősség mérés'
         eq_field_strength_esmb.ip_addr = '10.0.1.6'
         eq_field_strength_esmb.port = 5555
         eq_field_strength_esmb.antennas.append(ant_rohde)
@@ -112,10 +112,11 @@ class DbSeeder(Kernel):
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
+
         eq_field_strength_ek = Equipment()
         eq_field_strength_ek.workstation_id = ws_tarnok.id
         eq_field_strength_ek.slug = 'field_strength_ek'
-        eq_field_strength_ek.name = 'EK895REC Térerősség mérés'
+        eq_field_strength_ek.name = 'EK895 Térerősség mérés'
         eq_field_strength_ek.ip_addr = None
         eq_field_strength_ek.port = 'ASRL/dev/ttyS1'
         eq_field_strength_ek.antennas.append(ant_rohde)
@@ -123,10 +124,11 @@ class DbSeeder(Kernel):
         db.session.add(eq_field_strength_ek)
         db.session.commit()
 
+
         eq_field_strength_esmb_fft = Equipment()
         eq_field_strength_esmb_fft.workstation_id = ws_tarnok.id
         eq_field_strength_esmb_fft.slug = 'field_strength_esmb_fft'
-        eq_field_strength_esmb_fft.name = 'ESMBFFT Térerősség mérés'
+        eq_field_strength_esmb_fft.name = 'ESMB-FFT Térerősség mérés'
         eq_field_strength_esmb_fft.ip_addr = '8'
         eq_field_strength_esmb_fft.port = None
         eq_field_strength_esmb_fft.antennas.append(ant_rohde)
@@ -134,10 +136,11 @@ class DbSeeder(Kernel):
         db.session.add(eq_field_strength_esmb_fft)
         db.session.commit()
 
+
         eq_frequency_ek_fft = Equipment()
         eq_frequency_ek_fft.workstation_id = ws_tarnok.id
         eq_frequency_ek_fft.slug = 'frequency_ek_fft'
-        eq_frequency_ek_fft.name = 'EK895FFT Frekvencia mérés'
+        eq_frequency_ek_fft.name = 'EK895-FFT Frekvencia mérés'
         eq_frequency_ek_fft.ip_addr = '8'
         eq_frequency_ek_fft.port = None
         eq_frequency_ek_fft.antennas.append(ant_rohde)
@@ -148,7 +151,7 @@ class DbSeeder(Kernel):
         eq_esmb_fft_frequency_corr = Equipment()
         eq_esmb_fft_frequency_corr.workstation_id = ws_tarnok.id
         eq_esmb_fft_frequency_corr.slug = 'esmb_fft_frequency_corr'
-        eq_esmb_fft_frequency_corr.name = 'ESMBFFT Frekvencia korrekció'
+        eq_esmb_fft_frequency_corr.name = 'ESMB-FFT Frekvencia kalibrálás'
         eq_esmb_fft_frequency_corr.ip_addr = '8'
         eq_esmb_fft_frequency_corr.port = None
         eq_esmb_fft_frequency_corr.antennas.append(ant_rohde)
@@ -159,7 +162,7 @@ class DbSeeder(Kernel):
         eq_fft_frequency_corr = Equipment()
         eq_fft_frequency_corr.workstation_id = ws_tarnok.id
         eq_fft_frequency_corr.slug = 'fft_frequency_corr'
-        eq_fft_frequency_corr.name = 'EK895FFT Frekvencia korrekció'
+        eq_fft_frequency_corr.name = 'EK895-FFT Frekvencia kalibrálás'
         eq_fft_frequency_corr.ip_addr = '8'
         eq_fft_frequency_corr.port = None
         eq_fft_frequency_corr.antennas.append(ant_rohde)
@@ -170,7 +173,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb = Equipment()
         eq_field_strength_esmb.workstation_id = ws_tarnok.id
         eq_field_strength_esmb.slug = 'gps_request'
-        eq_field_strength_esmb.name = 'GPSNMEA Koordináta lekérdezés'
+        eq_field_strength_esmb.name = 'GPS státusz lekérdezés'
         eq_field_strength_esmb.ip_addr = '10.0.2.18'
         eq_field_strength_esmb.port = 1234
         eq_field_strength_esmb.antennas.append(ant_rohde)
@@ -178,6 +181,7 @@ class DbSeeder(Kernel):
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
+        '''
         eq_urh_hp = Equipment()
         eq_urh_hp.workstation_id = ws_tarnok.id
         eq_urh_hp.slug = 'urh_band_measure_hp'
@@ -210,6 +214,7 @@ class DbSeeder(Kernel):
         eq_duodem.antennas.append(ant_noant)
         db.session.add(eq_duodem)
         db.session.commit()
+        '''
 
 		
         """

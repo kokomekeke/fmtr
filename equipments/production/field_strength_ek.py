@@ -155,7 +155,6 @@ class EquipmentFieldStrengthEK(Equipment):
 
             print('xxx', datetime.datetime.now() - _start)
 
-
             end_time = time.time()
             sl = period - (end_time - start_time)
             print('ek period delay', sl)
