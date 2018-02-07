@@ -44,13 +44,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.init_results(self.no_val)
 
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+        self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
-        print(self.query_instance('REQDT 2 1 1'))
+
+        self.write_instance('FMT0') #ASCII mode
+        self.write_instance('HED1')  # header mode
+        print(self.instance.query('REQDTN'))
 
         self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 0\n' + window)
 
@@ -114,7 +117,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -136,7 +139,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             print('data number' + str(self.query_instance('REQDTN')))
 
             _start = datetime.datetime.now()
-            trac = self.query_instance('REQDT 2 1 1')
+            trac = self.query_instance('REQDT')
             print('fft trac'+str(trac))
             trac = trac.split(' ')
             # print('trac', trac)

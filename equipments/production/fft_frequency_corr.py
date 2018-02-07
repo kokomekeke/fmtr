@@ -2,7 +2,7 @@ from equipments.equipment_base import *
 from pyvisa import  constants
 import time
 import datetime
-from app.models import db_session, Global, Userek, Antenna
+from app.models import db_session, Userek, Antenna
 
 
 
@@ -47,15 +47,13 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.init_results(self.no_val)
         print('fft addr' + str(gpib_addr))
-        self.instance = self.resource_manager.open_resource('GPIB0::8::INSTR',
+        self.instance = self.resource_manager.open_resource('GPIB::'+str(gpib_addr)+'::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
 
-        #buffer restore
-        print(self.query_instance('REQDT 2 2 2'))
 
         self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 1\n' + window)
 
@@ -90,7 +88,6 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         # SRQ settings is required to get the status information from the instrument
         self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
-        buff=self.query_instance('REQDT 2 2 2')
 
         # self.write_instance('START')  # it will start the averaging method
 
@@ -108,7 +105,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -124,10 +121,9 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             first_run = False
 
-            print('data number' + str(self.query_instance('REQDTN')))
 
             _start = datetime.datetime.now()
-            trac = self.query_instance('REQDT 2 2 2')
+            trac = self.query_instance('REQDT')
             trac = trac.split(' ')
             # print('trac', trac)
 

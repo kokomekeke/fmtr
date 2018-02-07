@@ -253,8 +253,8 @@ class Measure:
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
        #print("doing calucations in emasure class")
-        print('ek meas val:'+str(value))
-        return round(shift_number + float(k_factor) + float(value), 2)
+
+            return round(shift_number + float(k_factor) + float(value), 2)
 
     def save_result(self, data, chart_data):
         current_app.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))

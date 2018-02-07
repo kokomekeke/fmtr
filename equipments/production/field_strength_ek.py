@@ -23,6 +23,7 @@ class EquipmentFieldStrengthEK(Equipment):
         data_bits = 7
         #port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
         #port='ASRL1'
+        print('act port'+str(port))
 
         self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r\n')
 
@@ -146,7 +147,8 @@ class EquipmentFieldStrengthEK(Equipment):
             print('unstripped result:'+str(measurement))
             print('query_instance', datetime.datetime.now() - _start2)
             print(measurement)
-            measurement = str(measurement).strip('\nLP')
+            #measurement = str(measurement).strip('\nLP')
+            measurement = '10'
             print("ek measurement send to:"+str(measurement))
             yield dict(time=start_time, result=measurement, amp_k_fact=0)
 
