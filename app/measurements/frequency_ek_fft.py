@@ -58,7 +58,7 @@ class MeasureFrequencyEKFFT(Measure):
 
         seek_freq = freq[1].split(',')
         without_comma = (seek_freq[0]).split(':')
-        norm_form = without_comma[1]
+        norm_form = str(without_comma[1])
         ##end of the calculation result is norm_form in Hz
 
 
@@ -66,7 +66,7 @@ class MeasureFrequencyEKFFT(Measure):
         #print('konfig' + str(self.config))
 
 
-        self.ek_freq = int(norm_form)
+        self.ek_freq = int(norm_form.strip())
 
         print('ek freki: ' + str(self.ek_freq))
 
@@ -84,7 +84,7 @@ class MeasureFrequencyEKFFT(Measure):
             for v in data:
                 chart_data.append(dict(
                     x=(start + (step*index)), #here we need to add the ek895's receiver frequency
-                    y=self.do_calculation(v, 0, self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
                     #y = self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER) #original
                 ))
                 index += 1
@@ -144,6 +144,7 @@ class MeasureFrequencyEKFFT(Measure):
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
+                print('data in ek_fft:'+str(chart_data))
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
                 row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))

@@ -48,7 +48,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.init_results(self.no_val)
         print('fft addr' + str(gpib_addr))
-        self.instance = self.resource_manager.open_resource('GPIB0::8::INSTR',
+        self.instance = self.resource_manager.open_resource('GPIB2::'+str(gpib_addr)+'::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -109,7 +109,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -124,6 +124,8 @@ class EquipmentFrequencyEKFFT(Equipment):
                 time.sleep(fft_delay)
 
             first_run = False
+
+            print('data number' + str(self.query_instance('REQDTN')))
 
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT 2 2 2')
@@ -151,7 +153,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             self.freq_error=self.calc_frequency_error(spectrum, interpolated_freq)
 
-            yield dict(freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+            yield dict(time=time.time(),freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
     def calc_frequency_error(self, spectrum, interpolated):
         self.max_value = -200

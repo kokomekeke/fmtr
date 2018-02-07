@@ -408,7 +408,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.sat_tandberg import blueprint as sat_tandberg_blueprint
         from app.controllers.measurements.duodem import blueprint as duodem_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
-        from app.controllers.workstation_settings.globals import blueprint as ws_globals_blueprint
+        from app.controllers.workstation_settings.globalvar import blueprint as ws_globals_blueprint
         from app.controllers.workstation_settings.equipment import blueprint as ws_equipment_blueprint
         from app.controllers.measurements.measurements import blueprint as measurements_blueprint
 

@@ -32,7 +32,7 @@ class FieldStrengthHPForm(BaseMeasureForm):
     center_f = IntegerField(labels.get_label('center_f'), validators=[
         DataRequired('Center frequency is required.'),
         NumberRange(min=10000, max=30000000, message='Center frequency must be between 10kHz and 30MHz.')
-    ], default=12500000)
+    ], default=873000)
 
     rbw_f = SelectField(labels.get_label('rbw_f'), validators=[DataRequired('RBW is required.')], default=1000, choices=[
         ('1000', '1 kHz'), ('3000', '3 kHz'), ('10000', '10 kHz'), ('30000', '30 kHz'),

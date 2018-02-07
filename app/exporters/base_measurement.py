@@ -12,6 +12,7 @@ from app.label_map import LabelMap
 from app.measurements import base as measurements_base
 from app.models import MeasureResult
 
+
 kernel = app.kernel()
 workstation = kernel.workstation
 
@@ -46,13 +47,14 @@ class BaseMeasurementExport:
         for value in meta:
             self.file.write("%s: %s\n" % (value[0], value[1]))
 
-            # print(value)
+            print('load into file'+str(value))
         self.file.write("\n")
 
-        print('put the required resuts into db')
+
         for result in results:
             if "gps_request" != self.measure_run.measure.equipment.slug:
                 result[1] = result[1].split(",")
+                print('result of the chart' + str(result[1]))
                 self.file.write("%s,%s\n" % (
                     result[0], self.multi_replacer(str([int(float(separate_value)) for separate_value in result[1]]))))
             else:
@@ -220,6 +222,7 @@ class BaseMeasurementExport:
         # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
         meas = db_session.query(Measure).get(self.measure_run.measure_id)
         measure_config = jsonpickle.decode(meas.config)
+
         if self.from_time and self.to_time:
             measure_run_results = self.measure_run.results.filter(
                 MeasureResult.created_at > self.from_time,
@@ -237,13 +240,37 @@ class BaseMeasurementExport:
                     result['result_e'] = [result['result_e']]
                 elif type(result['result']) is str:
                     result['result'] = [result['result']]
+                    #result['amp_k_fact']=[result['amp_k_fact']]
 
-                if "gps_request" != self.measure_run.measure.equipment.slug:
+
+                if ("field_strength_esmb_fft"==self.measure_run.measure.equipment.slug or "esmb_fft_frequency_corr"==self.measure_run.measure.equipment.slug):
+                    print('atttenuation from esmb'+str(result['amp_k_fact']))
+                    print('actual k fact'+str(measure_config['k_factor']))
+                    print('data result esmb_fft:' + str(result))
+                    raw_values = [
+                        str(self.calculate_result(raw_result,
+                                                  measure_config['k_factor'])+result['amp_k_fact']+13) #TODO 13 complement 107 thus shift number 120
+                        for raw_result in result['result']
+                    ]
+                    print('result after calculation:'+str(raw_values))
+
+                elif ("frequency_ek_fft"==self.measure_run.measure.equipment.slug or "fft_frequency_corr"==self.measure_run.measure.equipment.slug):
+
+                    print('actual k fact'+str(measure_config['k_factor']))
+                    print('data result fft:' + str(result))
+                    raw_values = [
+                        str(self.calculate_result(raw_result,
+                                                  measure_config['k_factor'])+13) #TODO 13 complement 107 thus shift number 120
+                        for raw_result in result['result']
+                    ]
+                    print('result after calculation:'+str(raw_values))
+                elif "gps_request" != self.measure_run.measure.equipment.slug:
                     raw_values = [
                         str(self.calculate_result(raw_result,
                                                   measure_config['k_factor']))
                         for raw_result in result['result']
                     ]
+
                 else:
                     raw_values = [
                         str(raw_result)
@@ -259,7 +286,7 @@ class BaseMeasurementExport:
                     print('gps save e' + str(raw_values))
                     print('gps save n' + str(raw_values_2))
 
-                if "frequency_ek_fft" != self.measure_run.measure.equipment.slug and "gps_request" != self.measure_run.measure.equipment.slug:
+                if "gps_request" != self.measure_run.measure.equipment.slug:
                     results.append([
                         datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
                         ", ".join(raw_values)
@@ -301,6 +328,9 @@ class BaseMeasurementExport:
             do all the necessary calculations on the raw data
             before writing it into the export
         """
+
+        print('act measure shift number:'+str(measurements_base.Measure))
+
         return measurements_base.Measure.do_calculation(raw_result, k_factor, measurements_base.Measure.SHIFT_NUMBER)
 
     def download_response(self):

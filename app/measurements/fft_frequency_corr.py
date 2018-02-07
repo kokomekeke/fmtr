@@ -95,8 +95,8 @@ class MeasureFFTfrequencycorrection(Measure):
             status='start',
             max=edges['max'],
             min=edges['min'],
-            config=render_without_request('measurements/' + self.name + '/config_form_together.html',
-                                          fft_measure=self.measure, ek_measure=ek_measure.measure)
+            #config=render_without_request('measurements/' + self.name + '/config_form_together.html', fft_measure=self.measure, ek_measure=ek_measure.measure)
+            #TODO this cause problem
         ))
 
         equipment = self.get_equipment()  # type: Equipment

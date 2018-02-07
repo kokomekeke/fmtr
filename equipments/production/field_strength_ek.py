@@ -9,6 +9,7 @@ class EquipmentFieldStrengthEK(Equipment):
     def config(self, parameters):
         self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f"], parameters)
 
+
         frequency = int(parameters['frequency_f'])
         port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
@@ -22,6 +23,7 @@ class EquipmentFieldStrengthEK(Equipment):
         data_bits = 7
         #port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
         #port='ASRL1'
+        print('act port'+str(port))
 
         self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r\n')
 
@@ -71,7 +73,7 @@ class EquipmentFieldStrengthEK(Equipment):
         self.instance.write('A00R0') #set the receiver to AGC
 
 
-        print('ez az ek frek')
+        print('EK895REC: start the measurement')
         # start the measurement
         self.write_instance('A00STC')
         self.write_instance('ACO')
@@ -148,6 +150,7 @@ class EquipmentFieldStrengthEK(Equipment):
             measurement = str(measurement).strip('\nLP')
             print("ek measurement send to:"+str(measurement))
             yield dict(time=start_time, result=measurement, amp_k_fact=0)
+
 
             print('xxx', datetime.datetime.now() - _start)
 

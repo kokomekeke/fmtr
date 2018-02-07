@@ -25,7 +25,7 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
                               )
 
 
-# equipment_globals = db.Table('equipment_globals', db.metadatprint("returning antennas for narda")a,
+# equipment_globals = db.Table('equipment_globals', db.metadata,
 #     db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
 #     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 # )
@@ -76,7 +76,6 @@ class Equipment(db.Model, ModelJsonable):
     is_working = db.Column(Boolean(), default=False)
     ip_addr = db.Column(db.String(32))
     port = db.Column(db.String(20))
-    globals = relationship("Global")
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,
@@ -106,20 +105,19 @@ class Antenna(db.Model, ModelJsonable):
         return str(self.name)
 
 
-class Global(db.Model, ModelJsonable):
-    __tablename__ = 'globals'
+
+
+
+
+class GlobalVar(db.Model, ModelJsonable):
+    __tablename__ = 'globalvars'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     # workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     # k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
-    # date = db.Column((db.String(255)))
-    equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
-    equipments = relationship(
-        "Equipment",
-        # secondary=equipment_globals,
-        back_populates="globals")
+    #date = db.Column((db.String(255)))
 
     # workstation = relationship('Workstation')
 

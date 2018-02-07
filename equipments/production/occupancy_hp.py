@@ -35,11 +35,8 @@ class EquipmentOccupancyHP(Equipment):
         self.instance.timeout=2000000
 
         print('query instance')
-        print(self.query_instance('FA?'))
-        print(self.query_instance('ST?'))
-        print(self.query_instance('TRA?'))
-        print(self.query_instance('MKA?'))
 
+        self.write_instance('IP')
 
 
         start_freq = start_freq / 1000  # start freq in kHz
@@ -102,11 +99,7 @@ class EquipmentOccupancyHP(Equipment):
         # input impedance config to 50 OHm
         self.write_instance('INZ 50')
 
-        print('query instance1a')
-        print(self.query_instance('FA?'))
-        print(self.query_instance('ST?'))
-        print(self.query_instance('TRA?'))
-        print(self.query_instance('MKA?'))
+
 
     def measure_schedule(self, sch_star, sch_typ):
         print('sch type in dev:' + str(sch_star))
@@ -125,13 +118,6 @@ class EquipmentOccupancyHP(Equipment):
         sch_start_time = str(self.sch_star)
         print('indulas' + str(sch_start_time))
         sch_type = str(self.sch_typ)
-
-        print('query instance2')
-        print(self.query_instance('FA?'))
-        print(self.query_instance('ST?'))
-        print(self.query_instance('TRA?'))
-        print(self.query_instance('MKA?'))
-
 
 
         if self.instance is None:
@@ -166,11 +152,19 @@ class EquipmentOccupancyHP(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
+            self.write_instance('MKPK HI')
+
+            mk_lev=int(round(float(self.query_instance("MKA?")),0))
+
+            print('act mk lev:'+str(mk_lev))
+
+            self.write_instance('MKOFF ALL')
+
+            self.write_instance('RL '+str(mk_lev+20))   #set the required reference level
 
 
-            #print('marker' + str(self.query_instance("MKA?")))
+            print('act ref level:'+str(self.instance.query('RL?')))
 
-            #print('also'+str(self.query_instance('FA?')))
             st_num = float(self.instance.query('ST?'))
 
             sweep_time = float(('%f' % st_num))

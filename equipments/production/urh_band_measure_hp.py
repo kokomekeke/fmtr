@@ -71,12 +71,18 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         time.sleep(0.5)  # kell?
 
+        buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
+
+        print('eredmeny' + str(buff))
+
         # TODO reference level set automatically so we need ommit this parameter
 
         self.write_instance(':DISPlay:WINDow:TRACe:Y:RLEVel ' + str(reference_level))
+
         self.write_instance(':SENS:DET ' + det)
 
-        self.write_instance('MODE' + str(mode))
+        self.write_instance('MODE ' + str(mode))
+
 
         self.write_instance(':INIT:CONT ON')  # TODO we need restart the scanning
 

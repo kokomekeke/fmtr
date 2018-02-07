@@ -36,7 +36,8 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
     ], default='LINEAR')
     span_f = SelectField(labels.get_label('span_f'), validators=[DataRequired('FFT bandwidth is required.')], choices=[
         (1, '1'), (2, '2'), (5, '5'), (10, '10'), (20, '20'), (50, '50'),
-        (100, '100'), (200, '200')
+        (100, '100'), (200, '200'), (500, '500'), (1000, '1000'), (2000, '2000'),
+        (5000, '5000'), (10000, '10000')
     ], coerce=int, default=200)
     window_f = SelectField(labels.get_label('window_f'), validators=[DataRequired('FFT window function is required')], choices=[
         ('HANNING', 'HANNING'), ('RECT', 'RECT'), ('FLATPASS', 'FLATPASS'), ('MINIMUM', 'MINIMUM')

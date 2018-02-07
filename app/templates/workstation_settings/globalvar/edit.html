@@ -3,15 +3,15 @@
 {% block title %} Globális Változók {% endblock %}
 
 {% block body %}
-    <h2 class="title" >Edit {{ globals.name }}</h2>
+    <h2 class="title" >Edit {{ globalvar.name }}</h2>
 
     <div id="alerts">
         {% include 'partials/form_errors.html' %}
     </div>
 
     <div class="row">
-        <form id="form" method="post" action="{{ url_for('workstation_settings.globals.update', id=globals.id) }}">
-            {% include 'workstation_settings/globals/_fields.html' %}
+        <form id="form" method="post" action="{{ url_for('workstation_settings.globalvar.update', id=globalvar.id) }}">
+            {% include 'workstation_settings/globalvar/_fields.html' %}
         </form>
     </div>
 {% endblock %}
