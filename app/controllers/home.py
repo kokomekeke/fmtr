@@ -1,4 +1,4 @@
-from flask import render_template, Blueprint, redirect, flash, request, url_for
+from flask import render_template, Blueprint, redirect, flash, request, url_for,current_app
 from flask_login import login_user, logout_user, login_required
 from werkzeug.local import LocalProxy
 from app.models import Equipment
@@ -68,11 +68,11 @@ def login():
 
 @app.flask_app.errorhandler(500)
 def page_not_found(e):
-    logging.getLogger('app').error(e)
-    return render_template('500.html'), 500
+    current_app.logger.error("500 internal server error: ",e)
+    return render_template('500.html' ,e=e), 500
 
 @app.flask_app.errorhandler(404)
 def page_not_found(e):
-    logging.getLogger('app').error("404 error")
-    return render_template('404.html'), 404
+    current_app.logger.error("404 page not found error",e)
+    return render_template('404.html', e=e), 404
 
