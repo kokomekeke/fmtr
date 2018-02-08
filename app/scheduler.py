@@ -1,3 +1,6 @@
+
+print('IMPORT APP.SCHEDULER')
+
 import datetime
 from datetime import timedelta
 import pytz
@@ -6,6 +9,7 @@ from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
 import app
 from app.models import Schedule, db_session
+
 
 class Scheduler:
 

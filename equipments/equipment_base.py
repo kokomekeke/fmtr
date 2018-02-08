@@ -1,3 +1,5 @@
+print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
+
 import datetime
 import logging
 

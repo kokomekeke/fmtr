@@ -1,3 +1,5 @@
+print('IMPORT APP.MODEL')
+
 import datetime
 import jsonpickle
 from flask import current_app
@@ -11,6 +13,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import app
 from app.dbhandler import DbHandler
 from app.label_map import LabelMap
+
 
 db = app.kernel().service('db')  # type: SQLAlchemy
 db_session = DbHandler(app.kernel().app)

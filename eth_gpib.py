@@ -1,12 +1,11 @@
-import visa
-import time
-from pyvisa.resources import Resource
-from threading import *
-import datetime
-from visa import constants
-import threading
-import serial
+print('IMPORT ETH_GPIB')
 
+import datetime
+import threading
+from threading import *
+
+import visa
+from visa import constants
 
 lock = threading.Lock()
 

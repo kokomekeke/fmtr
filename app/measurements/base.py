@@ -1,22 +1,24 @@
-from flask import current_app, jsonify
+print('IMPORT APP.MEASUREMENTS.BASE')
+
+import calendar
+import importlib
+import time
+from datetime import datetime
+from math import ceil
+
+import jsonpickle
 
 import app
-import subprocess
 from app.exceptions import MeasureException
-from datetime import datetime
-import importlib
 from app.exporters.base_measurement import BaseMeasurementExport
-from equipments.equipment_base import Equipment
-from app.models import MeasureResult, MeasureRun, Measure as MeasureModel, Equipment as EquipmentModel, GlobalVar, \
-    Schedule, db_session
-import jsonpickle
-import threading
-from math import ceil, floor
-from sqlalchemy import inspect
 from app.label_map import LabelMap
-import logging
-import time
-import calendar
+from app.models import MeasureResult
+from app.models import MeasureRun
+from app.models import Measure as MeasureModel
+from app.models import GlobalVar
+from app.models import Schedule
+from app.models import db_session
+from equipments.equipment_base import Equipment
 
 kernel = app.kernel()
 

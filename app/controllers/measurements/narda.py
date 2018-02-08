@@ -1,3 +1,5 @@
+print('IMPORT APP.CONTROLLERS.MEASUREMENTS.NARDA')
+
 from datetime import datetime
 from flask import render_template, Blueprint, jsonify, request, abort, current_app
 import app

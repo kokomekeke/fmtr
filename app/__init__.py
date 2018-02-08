@@ -1,17 +1,16 @@
 __version__ = '0.9.0'
+print('IMPORT APP')
 
-import logging
 from collections import namedtuple
 from datetime import datetime
 from decimal import Decimal
 from functools import partial
 from json import JSONEncoder as JSONEncoder2
 
-from flask import current_app, Flask
-from flask_principal import Permission, RoleNeed, UserNeed
+from flask import Flask
+from flask_principal import Permission, RoleNeed
 from simplejson import JSONEncoder
 
-import app
 from app.dbhandler import DbHandler
 from app.dbseeder import DbSeeder
 from app.kernel import Server, Shell, KernelRegistry
@@ -20,6 +19,7 @@ from app.kernel import Server, Shell, KernelRegistry
 JSONEncoder.default() automatically checks for a special "to_json()"
 method and uses it to encode the object if found.
 """
+
 
 
 def kernel():
