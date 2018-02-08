@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import render_template, Blueprint, jsonify, request,current_app,redirect,flash
+from flask import render_template, Blueprint, jsonify, request,current_app,redirect,flash,current_app,redirect,flash
 import app
 from app.exceptions import MeasureException
 from app.forms.measurements.narda import NardaForm
@@ -18,10 +18,11 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/narda/edit/<int:measure_id>", methods=['GET', 'POST'])
 def edit(measure_id):
-    cur_measure_id = app.kernel().service('narda').measure.id
-    if measure_id is cur_measure_id:
-        flash("Nem szerkeszthető olyan mérés ami fut")
-        return redirect(redirect_url('measurements.narda'))
+    if app.kernel().service('narda').get_is_working():
+        cur_measure_id = app.kernel().service('narda').measure.id
+        if measure_id is cur_measure_id:
+            flash("Nem szerkeszthető olyan mérés ami fut")
+            return redirect(redirect_url('measurements.narda'))
     measure = Measure.query.get(measure_id)
     measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
 
@@ -37,32 +38,6 @@ def edit(measure_id):
                            measure=measure,
                            isEdit=edit_switch
                            )
-
-
-@blueprint.route("/measurements/narda/create")
-def create_get():
-    print("create get narda")
-    measure = app.kernel().service('narda')  # type: MeasureNarda
-    print(measure)
-
-    sched_form = SchedulerForm()
-    form = NardaForm()
-    return render_template("measurements/narda/index.html",
-                           sched_form=sched_form,
-                           form=form,
-                           measure=measure
-                           )
-
-
-@blueprint.route("/measurements/narda/validate", methods=['POST'])
-def validate():
-    print("validate narda")
-    form = NardaForm()
-    if not form.validate():
-        return jsonify({"errors": form.errors})
-
-    return jsonify({"status": 1})
-
 @blueprint.route("/measurements/narda/store_edit/<int:id>", methods=['POST'])
 def store_edit(id):
     print("store narda in edit")
@@ -90,6 +65,32 @@ def store_edit(id):
             return jsonify({"errors": {'global': e.args[0]}})
 
     return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
+
+
+@blueprint.route("/measurements/narda/create")
+def create_get():
+    print("create get narda")
+    measure = app.kernel().service('narda')  # type: MeasureNarda
+    print(measure)
+
+    sched_form = SchedulerForm()
+    form = NardaForm()
+    return render_template("measurements/narda/index.html",
+                           sched_form=sched_form,
+                           form=form,
+                           measure=measure
+                           )
+
+
+@blueprint.route("/measurements/narda/validate", methods=['POST'])
+def validate():
+    print("validate narda")
+    form = NardaForm()
+    if not form.validate():
+        return jsonify({"errors": form.errors})
+
+    return jsonify({"status": 1})
+
 
 @blueprint.route("/measurements/narda", methods=['POST'])
 def store():
