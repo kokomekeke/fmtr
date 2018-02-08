@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import render_template, Blueprint, jsonify, request,current_app
+from flask import render_template, Blueprint, jsonify, request,current_app,redirect,flash
 import app
 from app.exceptions import MeasureException
 from app.forms.measurements.narda import NardaForm
@@ -8,6 +8,7 @@ from app.measurements.factory import MeasureFactory
 from app.measurements.narda import MeasureNarda
 from app.scheduler import Scheduler
 from app.models import Measure
+from app.utils import redirect_url
 import jsonpickle
 blueprint = Blueprint(
     'measurements.narda',
@@ -17,8 +18,13 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/narda/edit/<int:measure_id>", methods=['GET', 'POST'])
 def edit(measure_id):
+    cur_measure_id = app.kernel().service('narda').measure.id
+    if measure_id is cur_measure_id:
+        flash("Nem szerkeszthető olyan mérés ami fut")
+        return redirect(redirect_url('measurements.narda'))
     measure = Measure.query.get(measure_id)
     measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
+
 
 
     sched_form = SchedulerForm()
