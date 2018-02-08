@@ -47,12 +47,13 @@ class MeasureFactory:
 
     @staticmethod
     def create_and_save(name, config, equipment_id, run_time,id = -1):
-        if not id == -1:
+        if id == -1:
             print("creating and saving in measure factory")
             measurement = MeasureFactory.create(name, config, equipment_id, run_time)
             db_session.add(measurement)
+
         else:
-            measurement = MeasureFactory.edit(name,config,equipment_id,run_time,id) 
+            measurement = MeasureFactory.edit(name,config,equipment_id,run_time,id)
             print("HEY")
 
         print("HO")
