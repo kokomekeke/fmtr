@@ -49,7 +49,7 @@
                             <div class="col-xs-12">
                                 <a href="#measure-data-{{ measure.id }}" class="btn btn-default btn-xs" data-toggle="collapse">+</a>
                                 {{ measure.name }}
-                                 <a href="{{ url_for('measurements.' + measure.equipment.slug + '.edit',measure_id=measure.id) }}">Edit</a>
+                                 <a href="{{ url_for('measurements.' + measure.equipment.slug + '.edit',measure_id=measure.id) }}">Szerkesztés</a>
                             </div>
                         </div>
                         <div id="measure-data-{{ measure.id }}" class="collapse">

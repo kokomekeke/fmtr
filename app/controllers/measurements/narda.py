@@ -20,6 +20,7 @@ def edit(measure_id):
     measure = Measure.query.get(measure_id)
     measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
 
+
     sched_form = SchedulerForm()
     form = NardaForm(**jsonpickle.decode(measure.config))
 
@@ -28,8 +29,7 @@ def edit(measure_id):
                            sched_form=sched_form,
                            form=form,
                            measure=measure,
-                           isEdit=edit_switch,
-                           id=measure_id
+                           isEdit=edit_switch
                            )
 
 
@@ -40,11 +40,7 @@ def create_get():
     print(measure)
 
     sched_form = SchedulerForm()
-    if measure.get_is_working():
-        current_app.logger.error("MEASURE CONFIG",measure.config)
-        form = NardaForm(measure.config)
-    else:
-        form = NardaForm()
+    form = NardaForm()
     return render_template("measurements/narda/index.html",
                            sched_form=sched_form,
                            form=form,

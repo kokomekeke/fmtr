@@ -35,7 +35,6 @@ class MeasureFactory:
 
         # print('create meas', name)
         measure = Measure.query.get(measure_id)
-        measure.name = name
         measure.config = jsonpickle.encode(config)
         measure.run_time = run_time
         measure.equipment_id = equipment_id
