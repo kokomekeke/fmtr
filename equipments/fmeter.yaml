@@ -213,6 +213,12 @@ devices:
         setter:
           q: "XSCLFTKHZ10"
 
+      mode_request:
+
+        setter:
+          q: "MEAS?"
+          r: "1"
+
 
       resolution_right:
 
