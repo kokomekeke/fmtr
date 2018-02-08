@@ -3,8 +3,10 @@ import time
 from pyvisa.resources import Resource
 from threading import *
 import datetime
-from pyvisa import constants
+from visa import constants
 import threading
+import serial
+
 
 lock = threading.Lock()
 
@@ -135,6 +137,8 @@ class ResourceManager(Thread):
                 self.card.timeout = 200000
 
             else:
+
+                print('actual general addr'+str(addr))
                 self.card = rm.open_resource(addr, read_termination=read_termination,
                                              write_termination=write_termination)
 
@@ -192,7 +196,14 @@ class ResourceManager(Thread):
                 if self.parity == "Parity.even":
                     self.card.parity = constants.Parity.even
 
+<<<<<<< HEAD
                 constants.
+=======
+                constants.VI_ATTR_ASRL_FLOW_CNTRL
+                #constants.VI_ATTR_ASRL_XOFF_CHAR
+                #constants.VI_ATTR_ASRL_RTS_CTS
+
+>>>>>>> master
 
                 self.card.parity = constants.Parity.odd
                 # self.card.baud_rate = 9600

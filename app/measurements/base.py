@@ -254,7 +254,7 @@ class Measure:
     def do_calculation(value, k_factor, shift_number):
        #print("doing calucations in emasure class")
 
-        return round(shift_number + float(k_factor) + float(value), 2)
+            return round(shift_number + float(k_factor) + float(value), 2)
 
     def save_result(self, data, chart_data):
         current_app.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))

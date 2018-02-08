@@ -132,7 +132,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.init_results(self.no_val)
                 fft_delay = self.no_val / self.span
                 print('fft_delay', fft_delay)
-                time.sleep(fft_delay)
+                time.sleep(fft_delay+5)
 
             first_run = False
 

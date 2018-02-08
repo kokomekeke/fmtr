@@ -203,7 +203,7 @@ labels = {
         'obw_right': 'OBW felső frekvencia',
         'obw': 'OBW sávszélesség',
         'seek_freq': 'Csúcs frekvencia',
-        'seek_level': 'Csúcs érték',
+        'seek_level': 'Interpolált mért érték',
         'amp_k_fact': 'Bemenei osztó',
         'freq_error': 'Frekvencia hiba'
     },
