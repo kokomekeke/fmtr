@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify, request,current_app
 import app
 from app.exceptions import MeasureException
 from app.forms.measurements.narda import NardaForm
@@ -7,21 +7,43 @@ from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
 from app.measurements.narda import MeasureNarda
 from app.scheduler import Scheduler
-
+from app.models import Measure
+import jsonpickle
 blueprint = Blueprint(
     'measurements.narda',
     __name__,
     template_folder='../../templates'
 )
 
+@blueprint.route("/measurements/narda/edit/<int:measure_id>", methods=['GET', 'POST'])
+def edit(measure_id):
+    measure = Measure.query.get(measure_id)
+    measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
+
+    sched_form = SchedulerForm()
+    # print(jsonpickle.decode(measure.config))
+    form = NardaForm(**jsonpickle.decode(measure.config))
+
+    edit_switch = True
+    return render_template("measurements/narda/edit.html",
+                           sched_form=sched_form,
+                           form=form,
+                           measure=measure_obj,
+                           isEdit=edit_switch,
+                           id=measure_id
+                           )
+
 
 @blueprint.route("/measurements/narda/create")
 def create_get():
     print("create get narda")
     measure = app.kernel().service('narda')  # type: MeasureNarda
+    print(measure)
+
     sched_form = SchedulerForm()
     if measure.get_is_working():
-        form = NardaForm(**measure.config)
+        current_app.logger.error("MEASURE CONFIG",measure.config)
+        form = NardaForm(measure.config)
     else:
         form = NardaForm()
     return render_template("measurements/narda/index.html",
@@ -40,6 +62,34 @@ def validate():
 
     return jsonify({"status": 1})
 
+@blueprint.route("/measurements/narda/store_edit/<int:id>", methods=['POST'])
+def store_edit(id):
+    print("store narda in edit")
+    form = NardaForm()
+    if not form.validate():
+        return jsonify({"errors": form.errors})
+    measure_service = app.kernel().service('narda')  # type: MeasureNarda
+    measure = Measure.query.get(id)
+    measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
+    if request.form['action'] == 'start2' or request.form['action'] == 'save2':
+        measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15,edit=True,measureobj=measure)
+
+    if request.form['action'] == 'start2':
+        # ha azonnal el kell indítani akkor
+        # beidőzítjük az aktuális dátum idővel
+        scheduler = Scheduler()
+        scheduler.set_measure(measure)
+        scheduler.set_measure_time(measure.run_time)
+        scheduler.set_immediate_run_type()
+        scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
+
+
+        try:
+            scheduler.schedule()
+        except MeasureException as e:
+            return jsonify({"errors": {'global': e.args[0]}})
+
+    return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 @blueprint.route("/measurements/narda", methods=['POST'])
 def store():
@@ -47,11 +97,14 @@ def store():
     form = NardaForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
-
+    print(request.form['action'],"ACTION NAME")
     measure_service = app.kernel().service('narda')  # type: MeasureNarda
-
-    measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15)
-
+    if request.form['action'] == 'start2' or request.form['action'] == 'save2':
+        measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15)
+        print("RIGTH HERE RIGTH NOW")
+    else:
+        measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id,
+                                                 form.data['interval'] + 15)
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
         # beidőzítjük az aktuális dátum idővel

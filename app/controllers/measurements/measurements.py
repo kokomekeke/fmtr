@@ -20,6 +20,9 @@ blueprint = Blueprint(
     template_folder='../../templates'
 )
 
+
+
+
 @blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1}, methods=['GET'])
 @blueprint.route("/measurements/<string:equipment_slug>/<int:page>", methods=['GET'])
 def index(equipment_slug, page):

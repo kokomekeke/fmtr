@@ -2,6 +2,7 @@
   <div class="col-sm-6">
       <h2 class="title" >{{ title }}</h2>
   </div>
+    {% if not isEdit %}
   <div id="form-buttons-top" class="col-sm-6 text-right">
       <div id="form-buttons" class="form-group">
           <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
@@ -12,4 +13,16 @@
           <button type="button" class="schedule btn btn-primary btn-sm btn-block" name="action" value="schedule">Mentés és időzítés</button>
       </div>
   </div>
+    {% else %}
+      <div id="form-buttons-top" class="col-sm-6 text-right">
+      <div id="form-buttons" class="form-group">
+          <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save2">Mentés</button>
+          <button type="submit" class="start btn btn-primary btn-sm btn-block" name="action" value="start2">
+              <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
+              Mentés és indítás
+          </button>
+
+      </div>
+  </div>
+    {% endif %}
 </div>

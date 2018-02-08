@@ -29,11 +29,15 @@ class MeasureFactory:
         return measure
 
     @staticmethod
-    def create_and_save(name, config, equipment_id, run_time):
-        print("creating and saving in measure factory")
-        measurement = MeasureFactory.create(name, config, equipment_id, run_time)
+    def create_and_save(name, config, equipment_id, run_time,edit=False,measureobj = None):
 
-        db_session.add(measurement)
+        if not edit:
+            print("creating and saving in measure factory")
+            measurement = MeasureFactory.create(name, config, equipment_id, run_time)
+
+            db_session.add(measurement)
+        else:
+            measurement = measureobj
         db_session.commit()
 
         return measurement
