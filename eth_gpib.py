@@ -196,14 +196,10 @@ class ResourceManager(Thread):
                 if self.parity == "Parity.even":
                     self.card.parity = constants.Parity.even
 
-<<<<<<< HEAD
-                constants.
-=======
-                constants.VI_ATTR_ASRL_FLOW_CNTRL
-                #constants.VI_ATTR_ASRL_XOFF_CHAR
-                #constants.VI_ATTR_ASRL_RTS_CTS
 
->>>>>>> master
+                constants.VI_ATTR_ASRL_FLOW_CNTRL
+                constants.VI_ASRL_FLOW_RTS_CTS
+
 
                 self.card.parity = constants.Parity.odd
                 # self.card.baud_rate = 9600
