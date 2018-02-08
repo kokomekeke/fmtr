@@ -21,14 +21,13 @@ def edit(measure_id):
     measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
 
     sched_form = SchedulerForm()
-    # print(jsonpickle.decode(measure.config))
     form = NardaForm(**jsonpickle.decode(measure.config))
 
     edit_switch = True
     return render_template("measurements/narda/edit.html",
                            sched_form=sched_form,
                            form=form,
-                           measure=measure_obj,
+                           measure=measure,
                            isEdit=edit_switch,
                            id=measure_id
                            )
@@ -70,9 +69,8 @@ def store_edit(id):
         return jsonify({"errors": form.errors})
     measure_service = app.kernel().service('narda')  # type: MeasureNarda
     measure = Measure.query.get(id)
-    measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
     if request.form['action'] == 'start2' or request.form['action'] == 'save2':
-        measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15,edit=True,measureobj=measure)
+        measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15,id=id)
 
     if request.form['action'] == 'start2':
         # ha azonnal el kell indítani akkor

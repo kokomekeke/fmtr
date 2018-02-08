@@ -5,7 +5,7 @@
 {% block body %}
 
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.narda.validate') }}"
-            action="{{ url_for('measurements.narda.store_edit',id=id) }}">
+            action="{{ url_for('measurements.narda.store_edit',id=measure.id) }}">
         
         {% with title= measure.name %}
             {% include 'partials/measurements/create/header.html' %}
