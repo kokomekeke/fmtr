@@ -329,6 +329,15 @@ class DbSeeder(Kernel):
         """
         Define users
         """
+        user_rendszergazda = User()
+        user_rendszergazda.username = 'sagax'
+        user_rendszergazda.password = 'qwe123'
+        user_rendszergazda.active = True
+        user_rendszergazda.roles = [
+            admin_role,
+        ]
+        db.session.add(user_rendszergazda)
+        self.app.logger.info('Create user "%s"' % user_rendszergazda.username)
         user_sagax = User()
         user_sagax.username = 'sagax'
         user_sagax.password = 'qwe123'
