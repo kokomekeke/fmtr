@@ -24,7 +24,7 @@ class DbSeeder(Kernel):
 
     def seed(self):
         print("seeding the dabase,why not migrating")
-        from app.models import Workstation, Equipment, Antenna, GlobalVar, User
+        from app.models import Workstation, Equipment, Antenna, GlobalVar, User, Mixer
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()
@@ -57,6 +57,13 @@ class DbSeeder(Kernel):
         ant_noant.k_factor = 0
         ant_noant.workstation = ws_tarnok
         db.session.add(ant_noant)
+        db.session.commit()
+
+        esmb_fft_mixer = Mixer()
+        esmb_fft_mixer.name = 'GENERAL MIXER'
+        esmb_fft_mixer.k_factor = 0
+        esmb_fft_mixer.workstation = ws_tarnok
+        db.session.add(esmb_fft_mixer)
         db.session.commit()
 
         glob_freq_error = GlobalVar()
