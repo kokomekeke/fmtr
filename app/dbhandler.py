@@ -28,12 +28,14 @@ class DbHandler:
 
 
         if thread_id not in self.dbs:
-            if threading.current_thread().getName() == 'MainThread':
-                self.dbs[thread_id] = app.kernel().service('db')
-            else:
-                self.dbs[thread_id] = SQLAlchemy(self.app)
-            # self.dbs[thread_id] = app.kernel().service('db')
+            self.dbs[thread_id] = app.kernel().service('db')
             self.sessions[thread_id] = self.make_new_session()
+            # if threading.current_thread().getName() == 'MainThread':
+            #     self.dbs[thread_id] = app.kernel().service('db')
+            # else:
+            #     self.dbs[thread_id] = SQLAlchemy(self.app)
+            # # self.dbs[thread_id] = app.kernel().service('db')
+            # self.sessions[thread_id] = self.make_new_session()
 
         def handle(*args, **kwargs):
             print("handle in dbhandle")
@@ -61,15 +63,16 @@ class DbHandler:
     def act_sess(self):
         thread_id = threading.get_ident()
         if thread_id not in self.dbs:
-            self.app.logger.warning("Accessing from worker thread %s" % threading.current_thread().getName())
-            # raise ApplicationException(cause=None, message='Current thread has no acting session')
-            if threading.current_thread().getName() == 'MainThread':
-                self.dbs[thread_id] = app.kernel().service('db')
-            else:
-                self.dbs[thread_id] = SQLAlchemy(self.app)
-            # self.dbs[thread_id] = app.kernel().service('db')
+            self.dbs[thread_id] = app.kernel().service('db')
             self.sessions[thread_id] = self.make_new_session()
-            self.app.logger.info("Get acting session %s" % self.sessions[thread_id])
+
+            # self.app.logger.warning("Accessing from worker thread %s" % threading.current_thread().getName())
+            # if threading.current_thread().getName() == 'MainThread':
+            #     self.dbs[thread_id] = app.kernel().service('db')
+            # else:
+            #     self.dbs[thread_id] = SQLAlchemy(self.app)
+            # self.sessions[thread_id] = self.make_new_session()
+            # self.app.logger.info("Get acting session %s" % self.sessions[thread_id])
 
         return self.sessions[thread_id]
 

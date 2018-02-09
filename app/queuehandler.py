@@ -1,14 +1,13 @@
 
 print('IMPORT APP.QUEUEHANDLER')
 
-import logging
 import threading
 import time
 from collections import deque
 
 import app
 from app.exceptions import MeasureException
-from app.models import Schedule, db_session
+
 
 class QueueHandler:
     print("quehandler class")
@@ -50,6 +49,7 @@ class QueueHandler:
         app.kernel().app.logger.info("Finished worker for queue %s" % self.measure_name)
 
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None):
+        from app.models import Schedule, db_session
         app.kernel().app.logger.debug("adding a job to the qeueu")
         schedule_db = db_session.query(Schedule).get(int(schedule_id))
         self.queue.appendleft({
