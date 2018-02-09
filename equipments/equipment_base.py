@@ -9,6 +9,7 @@ import logging
 kernel = app.kernel()
 
 
+
 class Equipment:
     logging.getLogger('app').info('now in eq')
     #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')

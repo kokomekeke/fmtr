@@ -6,6 +6,7 @@ from statistics import median
 from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
 from app import render_without_request
+import json
 
 
 @kernel.service_decorator('frequency_ek_fft')
@@ -45,25 +46,12 @@ class MeasureFrequencyEKFFT(Measure):
         # TODO emsb frekijét ki kell venni a db-ből
         self.ek_conf = (self.get_ek_config(ek_id))
 
-        ek_conf_n = self.ek_conf.replace('null', 'None')
-        ek_conf_f = ek_conf_n.replace('false', 'False')
-        string = (ek_conf_f.replace('true', 'True'))
 
-        #print('ek freki elott' + str(string))
-
-        # occur problem when unparsing json thus make a solution instead of json
-        string = str(string)
-        freq = string.split("frequency_f")
-        print('frequ string: ', freq[1])
-
-        seek_freq = freq[1].split(',')
-        without_comma = (seek_freq[0]).split(':')
-        norm_form = str(without_comma[1])
-        ##end of the calculation result is norm_form in Hz
+        obj = json.JSONDecoder().decode(self.ek_conf)
+        print('act freq'+str(obj))
 
 
-
-        #print('konfig' + str(self.config))
+        norm_form=int((obj['frequency_f']))
 
 
         self.ek_freq = int(norm_form)
