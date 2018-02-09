@@ -18,7 +18,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/measurements/narda/edit/<int:measure_id>", methods=['GET', 'POST'])
 def edit(measure_id):
-    if app.kernel().service('narda').get_is_working():
+    if app.kernel().service('narda').measure is not None:
         cur_measure_id = app.kernel().service('narda').measure.id
         if measure_id is cur_measure_id:
             flash("Nem szerkeszthető olyan mérés ami fut")
