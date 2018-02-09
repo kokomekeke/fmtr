@@ -1,3 +1,4 @@
+print('IMPORT APP.CONTROLLERS.SCHEDULE')
 import os.path
 import datetime
 import jsonpickle

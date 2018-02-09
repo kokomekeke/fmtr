@@ -1,3 +1,6 @@
+
+print('IMPORT APP.QUEUEHANDLER')
+
 import logging
 import threading
 import time
@@ -6,7 +9,6 @@ from collections import deque
 import app
 from app.exceptions import MeasureException
 from app.models import Schedule, db_session
-
 
 class QueueHandler:
     print("quehandler class")

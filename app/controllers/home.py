@@ -8,11 +8,15 @@ from app.models import Equipment
 import app.forms.login_form
 from app.models import User, db_session, Equipment, Role
 
+print('IMPORT APP.CONTROLLERS.HOME')
+
 blueprint = Blueprint(
     'home',
     __name__,
     template_folder='../templates'
 )
+
+
 
 
 # @app.errorhandler(500)

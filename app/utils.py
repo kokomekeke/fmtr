@@ -1,11 +1,14 @@
+print('IMPORT APP.UTILS')
+from datetime import datetime
+
 import jsonpickle
 from flask import request, url_for
-from flask_login import login_required, current_user
+from flask_login import current_user
 from werkzeug.routing import BuildError
-from datetime import datetime
-from app.label_map import LabelMap
-from app.models import db_session, Equipment, Role
+
 import app
+from app.label_map import LabelMap
+from app.models import Equipment, Role
 
 application = app.kernel().app
 print("utils py,some overrids for template filtsr and context processors")

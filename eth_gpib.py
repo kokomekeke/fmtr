@@ -1,12 +1,11 @@
-import visa
-import time
-from pyvisa.resources import Resource
-from threading import *
-import datetime
-from visa import constants
-import threading
-import serial
+print('IMPORT ETH_GPIB')
 
+import datetime
+import threading
+from threading import *
+
+import visa
+from visa import constants
 
 lock = threading.Lock()
 
@@ -130,6 +129,10 @@ class ResourceManager(Thread):
                 self.card = rm.open_resource(addr, read_termination=read_termination,
                                              write_termination=write_termination)
 
+                if self.gpib_d=='ASRL/dev/ttyS1': #for ek instrument
+                    constants.VI_ATTR_ASRL_FLOW_CNTRL
+                    constants.VI_ASRL_FLOW_RTS_CTS
+
                 self.card.timeout = 200000
 
             else:
@@ -192,9 +195,9 @@ class ResourceManager(Thread):
                 if self.parity == "Parity.even":
                     self.card.parity = constants.Parity.even
 
+
                 constants.VI_ATTR_ASRL_FLOW_CNTRL
-                #constants.VI_ATTR_ASRL_XOFF_CHAR
-                #constants.VI_ATTR_ASRL_RTS_CTS
+                constants.VI_ASRL_FLOW_RTS_CTS
 
 
                 self.card.parity = constants.Parity.odd

@@ -1,17 +1,20 @@
-from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField, RadioField, BooleanField, StringField
+print('IMPORT APP.FORMS.MEASUREMENTS.NARDA')
+from wtforms import IntegerField, SelectField, RadioField, StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
+
+import app
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
-import app
 from app.label_map import TypeLabelMap
 from app.measurements.narda import MeasureNarda
-from datetime import datetime
+
 kernel = app.kernel()
 measure = kernel.service('narda')  # type: MeasureNarda
 labels = TypeLabelMap('narda')
-from app.models import Antenna,equipment_antennas,Equipment
+from app.models import Antenna
+
+
 @kernel.service_decorator('narda_form_factory')
 class NardaFormFactory():
     def create_form(self, data=None):

@@ -1,6 +1,8 @@
+print('IMPORT CONFIG')
+
+
 import logging
 import os
-
 
 class Config(object):
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?

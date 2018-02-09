@@ -1,21 +1,23 @@
-import base64
 import logging
-from collections import namedtuple
-from functools import partial
+
+print('IMPORT APP.KERNEL')
+
+import base64
 
 import coloredlogs
 import eventlet
-from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
+from apscheduler.executors.pool import ProcessPoolExecutor
+from apscheduler.executors.pool import ThreadPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import current_app
-from flask_login import login_manager
-from flask_script import Command, Shell as FlaskShell, Option
+from flask_script import Command
+from flask_script import Shell as FlaskShell
+from flask_script import Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
 
-from app import DbHandler
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 
@@ -61,7 +63,7 @@ class Kernel(Command):
         elif 'environment' not in kwargs.keys():
             raise ApplicationException(message='Parameter "env" is missing')
         else:
-            current_app.logger.warning("Run kernel[env=%s, workstation=%s]" % (kwargs['environment'], kwargs['workstation']))
+            current_app.logger.warning("Run %s[env=%s, workstation=%s]" % (str(self.__class__.__name__), kwargs['environment'], kwargs['workstation']))
 
 
         self.kernel_registry.set_current_kernel(self)
@@ -85,7 +87,7 @@ class Kernel(Command):
 
     def initialize_access_protection(self):
         from flask_login import LoginManager
-        from flask_principal import Principal, Permission, RoleNeed, identity_loaded
+        from flask_principal import Principal, Permission, identity_loaded
 
         # Flask-Login modul inicializálása
         login_manager = LoginManager(app=self.app)
@@ -193,12 +195,12 @@ class Kernel(Command):
     def initial_logging(self):
         coloredlogs.install(
             logger=self.app.logger,
-            fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s'
+            fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s',
+            level=logging.INFO
         )
+        pass
 
     def setup_application_logging(self):
-
-        from logging.handlers import RotatingFileHandler
 
         # file_handler = RotatingFileHandler('logs/python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
         # file_handler.setLevel(self.app.config['LOGGING_LEVEL'])
@@ -211,11 +213,7 @@ class Kernel(Command):
         # SQL Alchemy logger add to logging
         # flask_app.logger.addHandler(logging.getLogger('sqlalchemy'))
 
-        coloredlogs.install(
-            logger=self.app.logger,
-            level=self.app.config['LOGGING_LEVEL'],
-            fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s'
-        )
+        coloredlogs.set_level(level=self.app.config['LOGGING_LEVEL'])
 
     def setup_configuration(self, **kwargs):
         """
@@ -316,7 +314,6 @@ class Server(Kernel, Command):
         :param workstation: Startup parameter, which identifies the host of the system.
         :return:
         """
-        current_app.logger.warning("Run server ...")
         super().run(**kwargs)
 
         # from app.extensions import login_manager

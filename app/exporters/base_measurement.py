@@ -1,17 +1,19 @@
-import os.path
+print('IMPORT APP.EXPORTERS.BASE_MEASUREMENT')
 import glob
+import os.path
 import threading
 import zipfile
 from datetime import datetime
 from mimetypes import MimeTypes
+
 import jsonpickle
 from flask import send_file, current_app
-from app.models import MeasureResult, MeasureRun, Measure, db_session
+
 import app
 from app.label_map import LabelMap
 from app.measurements import base as measurements_base
 from app.models import MeasureResult
-
+from app.models import MeasureRun, Measure, db_session
 
 kernel = app.kernel()
 workstation = kernel.workstation

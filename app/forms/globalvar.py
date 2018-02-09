@@ -1,3 +1,4 @@
+print('IMPORT APP.FORMS.GLOBALVAR')
 from flask_wtf import FlaskForm
 from wtforms import DecimalField, StringField,IntegerField
 from wtforms.ext.sqlalchemy.fields import QuerySelectMultipleField

@@ -1,3 +1,4 @@
+print('IMPORT APP.MEASUREMENTS.DEVELOPMENT.NARDA')
 from equipments.equipment_base import Equipment, kernel
 import time
 import random

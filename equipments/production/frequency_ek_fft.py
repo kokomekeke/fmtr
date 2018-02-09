@@ -186,7 +186,8 @@ class EquipmentFrequencyEKFFT(Equipment):
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + self.k_fact
+            self.trac[i] = level_dbuv + float(self.k_fact)
+            #print('act fft k fact:'+str(self.k_fact))
             #self.trac[i] = level_dbuv
             act_freq = act_freq + self.freq_step+12500000
 
@@ -305,9 +306,13 @@ class EquipmentFrequencyEKFFT(Equipment):
             L4x = ((fx - f0) * (fx - f1) * (fx - f2) * (fx - f3)) / ((f4 - f0) * (f4 - f1) * (f4 - f2) * (f4 - f3))
             y = (y0 * L0x) + (y1 * L1x) + (y2 * L2x) + (y3 * L3x) + (y4 * L4x)
 
+
+
+
             if y >= seek_level:
                 seek_level = y
                 seek_freq = fx
+
 
         self.highest['seek_level'] = seek_level
         self.highest['seek_freq'] = seek_freq
