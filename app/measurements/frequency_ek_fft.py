@@ -66,7 +66,7 @@ class MeasureFrequencyEKFFT(Measure):
         #print('konfig' + str(self.config))
 
 
-        self.ek_freq = int(norm_form.strip())
+        self.ek_freq = int(norm_form)
 
         print('ek freki: ' + str(self.ek_freq))
 
