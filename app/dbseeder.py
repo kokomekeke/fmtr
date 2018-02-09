@@ -330,8 +330,8 @@ class DbSeeder(Kernel):
         Define users
         """
         user_rendszergazda = User()
-        user_rendszergazda.username = 'sagax'
-        user_rendszergazda.password = 'qwe123'
+        user_rendszergazda.username = 'rendszergazda'
+        user_rendszergazda.password = 'dimenzio'
         user_rendszergazda.active = True
         user_rendszergazda.roles = [
             admin_role,
