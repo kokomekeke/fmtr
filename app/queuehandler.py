@@ -7,6 +7,7 @@ from collections import deque
 
 import app
 from app.exceptions import MeasureException
+from app.models import Schedule, db_session
 
 
 class QueueHandler:
@@ -49,17 +50,17 @@ class QueueHandler:
         app.kernel().app.logger.info("Finished worker for queue %s" % self.measure_name)
 
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None):
-        from app.models import Schedule, db_session
         app.kernel().app.logger.debug("adding a job to the qeueu")
-        schedule_db = db_session.query(Schedule).get(int(schedule_id))
-        self.queue.appendleft({
-            'measure_name': measure_name,
-            'schedule_id': schedule_id,
-            'schedule': schedule_db,
-            'measure_data': measure_data,
-            'run_type': run_type
-        })
-        self.emit_queue_change()
+        with app.flask_app.app_context():
+            schedule_db = db_session.query(Schedule).get(int(schedule_id))
+            self.queue.appendleft({
+                'measure_name': measure_name,
+                'schedule_id': schedule_id,
+                'schedule': schedule_db,
+                'measure_data': measure_data,
+                'run_type': run_type
+            })
+            self.emit_queue_change()
 
     def run_job(self, job):
         print("running the job from the queu")
@@ -69,7 +70,7 @@ class QueueHandler:
             self.running_job = job
             self.emit_queue_change()
             try:
-                schedule_db = Schedule.query.get(int(job['schedule_id']))
+                schedule_db = db_session.query(Schedule).get(int(job['schedule_id']))
                 self.measure.set_measure(schedule_db.measure)
                 self.measure.config_equipment(config=job['measure_data'])
                 self.measure.do_measure()
