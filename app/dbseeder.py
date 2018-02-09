@@ -59,7 +59,7 @@ class DbSeeder(Kernel):
         db.session.add(ant_noant)
         db.session.commit()
 
-        esmb_fft_mixer = Mixer()
+        esmb_fft_mixer = GlobalVar()
         esmb_fft_mixer.name = 'GENERAL MIXER'
         esmb_fft_mixer.k_factor = 0
         esmb_fft_mixer.workstation = ws_tarnok
