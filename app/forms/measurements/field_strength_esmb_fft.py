@@ -30,6 +30,8 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
     print("esmb fft form")
     antenna = QuerySelectField(label=labels.get_label('antenna'),validators=[DataRequired('Antenna type is required.')],query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
+    mixer_factor = IntegerField(labels.get_label('mixer_factor'), validators=[DataRequired('Factor is required')], default=10)
+
     frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=75000)
 
     avg_time_f = IntegerField(labels.get_label('avg_time_f'), validators=[DataRequired('AVG time is required.')], default=60)

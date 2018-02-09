@@ -22,7 +22,7 @@ class MeasureFrequencyEKFFT(Measure):
     def config_equipment(self, config):
 
         self.config = config
-        print("configing eq in ek fft:" + str(self.config))
+
         self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
@@ -48,7 +48,7 @@ class MeasureFrequencyEKFFT(Measure):
 
 
         obj = json.JSONDecoder().decode(self.ek_conf)
-        print('act freq'+str(obj))
+        #print('act freq'+str(obj))
 
 
         norm_form=int((obj['frequency_f']))
@@ -56,7 +56,7 @@ class MeasureFrequencyEKFFT(Measure):
 
         self.ek_freq = int(norm_form)
 
-        print('ek freki: ' + str(self.ek_freq))
+        #print('ek freki: ' + str(self.ek_freq))
 
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
@@ -132,7 +132,7 @@ class MeasureFrequencyEKFFT(Measure):
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
-                print('data in ek_fft:'+str(chart_data))
+                #print('data in ek_fft:'+str(chart_data))
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
                 row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
