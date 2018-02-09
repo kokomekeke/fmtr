@@ -7,7 +7,7 @@ from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
-from app.models import Antenna
+from app.models import Antenna,GlobalVar
 kernel = app.kernel()
 measure = kernel.service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
 labels = TypeLabelMap('field_strength_esmb_fft')
@@ -25,10 +25,21 @@ def antennas():
     antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
     return antennak
 
+def mixers():
+    sess = kernel.service("db").session
+    mixer_value = sess.query(GlobalVar).all()
+    #mixer_value=mixerek[0].k_factor
+    #print('mixer value:'+str(mixer_value))
+    return mixer_value
+
 
 class FieldStrengthESMBFFTForm(BaseMeasureForm):
     print("esmb fft form")
     antenna = QuerySelectField(label=labels.get_label('antenna'),validators=[DataRequired('Antenna type is required.')],query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
+
+    mixer_factor = QuerySelectField(label=labels.get_label('mixer_factor'),validators=[DataRequired('Mixer value required.')],query_factory=mixers, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
+
+    #mixer_factor = IntegerField(labels.get_label('mixer_factor'), validators=[DataRequired('Factor is required')], default=10)
 
     frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=75000)
 
