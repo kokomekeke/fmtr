@@ -10,7 +10,7 @@
         {% with title= measure.name %}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}    
-        
+
         <div class="row">
             <div class="col-sm-9">
                 <canvas id="chart" width="500" height="300"></canvas>
@@ -266,7 +266,7 @@
         $('[name="avg_mode_f"]:checked').change();
 
         $(function() {
-            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.'+'narda'+'.schedule') }}');
+            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.'+'narda'+'.schedule2',id=measure.id) }}');
         });
     </script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>

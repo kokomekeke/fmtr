@@ -15,6 +15,32 @@ blueprint = Blueprint(
     __name__,
     template_folder='../../templates'
 )
+@blueprint.route("/measurements/narda/schedule2/<int:id>", methods=['POST'])
+def schedule2(id):
+
+    measure = Measure.query.get(id)
+    sched_form = SchedulerForm()
+    if not sched_form.validate():
+        return jsonify({"errors": sched_form.errors})
+
+    form = NardaForm(prefix='chart_data_')
+    measure = MeasureFactory.create_and_save(measure.name, form.data, measure.equipment_id,
+                                             form.data['interval'] + 15, id=id)
+
+
+    scheduler = Scheduler()
+    scheduler.set_measure(measure)
+    #scheduler.get_schedule(measure)
+    scheduler.set_measure_time(measure.run_time)
+    scheduler.set_schedule_data(sched_form.data)
+
+    if not scheduler.validate():
+        return jsonify({"errors": scheduler.errors})
+
+    scheduler.schedule()
+
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved and scheduled.'})
+
 
 @blueprint.route("/measurements/narda/edit/<int:measure_id>", methods=['GET', 'POST'])
 def edit(measure_id):
@@ -47,7 +73,7 @@ def store_edit(id):
     measure_service = app.kernel().service('narda')  # type: MeasureNarda
     measure = Measure.query.get(id)
     if request.form['action'] == 'start2' or request.form['action'] == 'save2':
-        measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15,id=id)
+        measure = MeasureFactory.create_and_save(measure.name, form.data, measure_service.equipment_db.id, form.data['interval'] + 15,id=id)
 
     if request.form['action'] == 'start2':
         # ha azonnal el kell indítani akkor
