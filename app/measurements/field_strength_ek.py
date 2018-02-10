@@ -45,6 +45,7 @@ class MeasureFieldStrengthEK(Measure):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
+    @staticmethod
     def get_additional_calculation(data):
         print("doing addtiional calculations in esmb")
         values = [d['y'] for d in data]
@@ -86,7 +87,7 @@ class MeasureFieldStrengthEK(Measure):
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    # additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
                 )
                 self.save_result(row, chart_data)
                 current_app.logger.debug('data for' + str(row))
