@@ -27,7 +27,7 @@ def antennas():
 
 def mixers():
     sess = kernel.service("db").session
-    mixer_value = sess.query(GlobalVar).all()
+    mixer_value = sess.query(GlobalVar).filter(GlobalVar.name=="ESMB-FFT mixer")
     #mixer_value=mixerek[0].k_factor
     #print('mixer value:'+str(mixer_value))
     return mixer_value
