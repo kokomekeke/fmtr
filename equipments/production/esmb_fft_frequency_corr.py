@@ -19,6 +19,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     freqs = []
     obw_data = dict()
     highest = dict()
+    freq_error = dict()
     esmb_measure = None
 
     def config(self, parameters):
@@ -40,6 +41,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
+
 
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
@@ -167,7 +169,34 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest, amp_k_fact=self.esmb_measure.amp_k_fact)
+            interpolated_freq = self.calculate_highest_level()
+
+
+            self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
+
+            yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+
+    def calc_frequency_error(self, spectrum, interpolated):
+        self.max_value = -200
+        ref_freq=0
+        ref_i=400
+        error_i=0
+        error_freq=0
+
+        freq_step=((float(self.stop_freq)-float(self.start_freq))/float(len(spectrum)))
+
+
+        print('ez a center'+str(401*freq_step)+'ez a stop'+str(self.stop_freq)+'ez a start'+str(self.start_freq))
+        print('ez az interpolated'+str(interpolated))
+        self.error_freq=self.center_freq-(interpolated)
+        #self.error_freq = self.start_freq+(401*freq_step) - (interpolated)
+
+        print('error:'+str(self.error_freq)+'step:'+str(freq_step))
+
+        self.freq_error['freq_error']=(self.error_freq)
+
+        return self.freq_error
+
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
@@ -322,6 +351,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.highest['seek_level'] = seek_level
         self.highest['seek_freq'] = seek_freq
         # print(seek_level)
-        # print(seek_freq)
 
+        return float(seek_freq)
         # interpolation end
