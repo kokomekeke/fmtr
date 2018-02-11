@@ -7,6 +7,7 @@ from app.utils import hertz as format_hertz
 from app import render_without_request
 import pprint
 import time
+import json
 
 
 
@@ -35,6 +36,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
 
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
         #self.equipment_params['k_factor'] = 20.9
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
@@ -54,38 +56,13 @@ class MeasureFieldStrengthESMBFFT(Measure):
         self.esmb_conf=(self.get_esmb_config(esmb_id))
 
 
-        esmb_conf_n=self.esmb_conf.replace('null', 'None')
-        esmb_conf_f = esmb_conf_n.replace('false', 'False')
-        string = (esmb_conf_f.replace('true', 'True'))
+        obj = json.JSONDecoder().decode(self.esmb_conf)
+        print('act freq' + str(obj))
 
+        norm_form = int((obj['frequency_f']))
 
-        #print('esmb freki elott'+str(string))
+        self.esmb_freq=int(norm_form)
 
-
-        #string={"interval": 100, "k_factor": 10.0, "antenna": {"_sa_instance_state": {"py/object": "sqlalchemy.orm.state.InstanceState", "py/state": {"parents": {}, "_pending_mutations": {}, "class_": {"py/type": "app.models.Antenna"}, "expired_attributes": {"py/set": []}, "load_path": [{"py/tuple": [{"py/type": "app.models.Workstation"}, "equipments"]}, {"py/tuple": [{"py/type": "app.models.Equipment"}, "antennas"]}, {"py/tuple": [{"py/type": "app.models.Antenna"}, None]}], "key": {"py/tuple": [{"py/type": "app.models.Antenna"}, {"py/tuple": [1]}]}, "load_options": {"py/set": []}, "instance": {"py/id": 0}, "manager": {"class_": {"py/type": "app.models.Antenna"}, "py/object": "sqlalchemy.orm.instrumentation._SerializeManager"}, "expired": False, "committed_state": {"id": {"py/reduce": [{"py/type": "sqlalchemy.util.langhelpers.symbol"}, {"py/tuple": ["NEVER_SET", "x", -1197725354863385683]}, None, None, None]}, "workstation_id": {"py/id": 3}, "name": {"py/id": 3}, "k_factor": {"py/reduce": [{"py/type": "sqlalchemy.util.langhelpers.symbol"}, {"py/tuple": ["NO_VALUE", "x", -4932973154988999995]}, None, None, None]}}, "modified": True}}, "py/object": "app.models.Antenna", "k_factor": 10.0, "id": 1, "workstation_id": 1, "name": "RohdeSchwarz"}, "det_f": "PEAK", "bw_f": 9000, "divider_f": "NORMAL", "frequency_f": 540000, "ip_addr_f": "10.0.2.10", "auto_export": False, "dem_f": "AM", "meas_time_f": 200, "period": 10, "port_f": "5555"}
-
-
-        #occur problem when unparsing json thus make a solution instead of json
-        string=str(string)
-        freq = string.split("frequency_f")
-        print('frequ string: ', freq[1])
-
-        seek_freq = freq[1].split(',')
-        without_comma = (seek_freq[0]).split(':')
-        norm_form = str(without_comma[1])
-        ##end of the calculation result is norm_form in Hz
-
-
-
-        #print('konfig'+str(self.config))
-
-
-        #esmb_freq=float(self.config['frequency_f'])
-        print('esmb freki: ' + str(norm_form))
-        self.esmb_freq=int(str(norm_form.strip()))
-        #self.esmb_freq = int(string)
-
-        #start = float(self.config['start_f']) /the ffts start
         start=float(self.esmb_freq)-(float(self.config['span_f'])/2)
         step = float(float(self.config['span_f']) / data_len)
 
@@ -95,10 +72,10 @@ class MeasureFieldStrengthESMBFFT(Measure):
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
-                print('esmb fft ant fact norm proc' + str(self.config['antenna'].k_factor)+','+str(self.esmb_measure.amp_k_fact)+','+str(self.SHIFT_NUMBER))
+                #print('esmb fft ant fact norm proc' + str(self.config['antenna'].k_factor)+','+str(self.esmb_measure.amp_k_fact)+','+str(self.config['mixer_factor'])+','+str(self.SHIFT_NUMBER))
                 chart_data.append(dict(
                     x=(start + (step*index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact+self.config['mixer_factor'].k_factor, self.SHIFT_NUMBER)
                     #y=self.do_calculation(v, 20.9 + self.esmb_measure.amp_k_fact,self.SHIFT_NUMBER)
 
                 ))
@@ -106,10 +83,10 @@ class MeasureFieldStrengthESMBFFT(Measure):
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 # print(start, step, index, self.config['data_chunks_len'])
-                print('esmb fft ant fact'+str(self.config['antenna'].k_factor))
+
                 chart_data.append(dict(
                     x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact+self.config['mixer_factor'].k_factor, self.SHIFT_NUMBER)
                     #y=self.do_calculation(max([float(i) for i in chunk]),  20.9 + self.esmb_measure.amp_k_fact,self.SHIFT_NUMBER)
 
                 ))
@@ -144,7 +121,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         print("esmb fft running in emasure class")
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor) + self.esmb_measure.amp_k_fact
+        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor) + self.esmb_measure.amp_k_fact+self.config['mixer_factor'].k_factor
         #result_max = self.SHIFT_NUMBER + float(20.9 + self.esmb_measure.amp_k_fact)
 
         edges = {'max': result_max, 'min': 0}
