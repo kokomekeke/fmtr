@@ -33,7 +33,7 @@ def mixers():
     #print('mixer value:'+str(mixer_value))
     return mixer_value
 
-class FieldStrengthESMBFFTForm(BaseMeasureForm):
+class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
     print("esmb fft form")
     antenna = QuerySelectField(label=labels.get_label('antenna'),validators=[DataRequired('Antenna type is required.')],query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
     mixer_factor = QuerySelectField(label=labels.get_label('mixer_factor'),validators=[DataRequired('Mixer value required.')],query_factory=mixers, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
