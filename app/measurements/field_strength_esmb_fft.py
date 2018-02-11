@@ -21,7 +21,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
     esmb_measure = None
     print('begin the fft config in param')
 
-    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
+    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f', 'sweep_time']
 
     def config_equipment(self, config):
         print("configin eq in esmb_fft" + str(config))
@@ -112,7 +112,9 @@ class MeasureFieldStrengthESMBFFT(Measure):
             'obw': format_hertz(data['obw_data']['band']),
             'seek_freq': format_hertz(data['seek_level']['seek_freq']),
             'seek_level': "%.2f dBuV/m" % data['seek_level']['seek_level'],
-            'amp_k_fact': data['amp_k_fact']
+            'amp_k_fact': data['amp_k_fact'],
+            'sweep_time': data['sweep_time'],
+
         }
 
         return calculation
@@ -144,11 +146,12 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
                 print(row['obw_data']['right_freq'])
                 chart_data = self.optimize_data_for_chart(row['result'])
-                #print('optimized chart data'+str(row['fft_delay']))
+                print('optimized chart data'+str(row['sweep_time']))
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)-((self.config['frequency_f'])-float(self.esmb_freq))
                 row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.esmb_freq))
                 row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - ((self.config['frequency_f']) - float(self.esmb_freq))
+                self.config['sweep_time'] = (row['sweep_time'])
                 chart_data = dict(
                     seek_level=row['highest'],
                     obw_data=row['obw_data'],
@@ -156,12 +159,13 @@ class MeasureFieldStrengthESMBFFT(Measure):
                     labels=self.get_labels_for_chart(),
                     max=edges['max'],
                     min=edges['min'],
-                    fft_delay=row['sweep_time'],
+                    sweep_time=row['sweep_time'],
                     additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation({
                         'results': chart_data,
                         'obw_data': row['obw_data'],
                         'seek_level': row['highest'],
-                        'amp_k_fact': self.esmb_measure.amp_k_fact
+                        'amp_k_fact': self.esmb_measure.amp_k_fact,
+                        'sweep_time': row['sweep_time']
                     }))
                 )
                 self.save_result(row, chart_data)

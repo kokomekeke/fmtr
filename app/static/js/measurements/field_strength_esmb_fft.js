@@ -19,11 +19,24 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         });
 
         this.socket.on('m_' + this.name, function (d) {
+            //document.getElementById("sweep_time").value = d.additional_calculation.sweep_time
+            //document.getElementById("sweep_time").value = 15;
             if (typeof d.additional_calculation !== 'undefined') {
+                if(d.sweep_time){
+                    d.additional_calculation['sweep_time'] = {
+                        'label': 'Várakozási idő',
+                        'value': d.sweep_time + ' sec.',
+                    };
+
+                }
+
                 t.showCalculations(d.additional_calculation);
+
             }
             t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
+
+
 
             if (typeof d.seek_level !== 'undefined') {
                 t.chart.data.datasets[2].data = [
@@ -57,8 +70,10 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                 ];
             }
 
+
             t.calibrateChart(d);
             t.chart.update();
+
         });
     }
 

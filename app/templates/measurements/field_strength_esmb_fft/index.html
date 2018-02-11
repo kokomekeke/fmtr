@@ -141,11 +141,14 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group col-sm-12">
+                            <div class="form-group col-sm-12" id="field_sweep_time">
                                 <div class="row">
                                     {{ fft_form.sweep_time.label(class="col-sm-4 text-right meas-label") }}
-                                    <div class="col-sm-8 meas-input" readonly="true">
-                                         {{ fft_form.sweep_time(class='form-control input-sm', disabled=True) }}
+                                    <div class="col-sm-8 meas-input">
+                                        <div class="input-group input-group-sm">
+                                            {{ fft_form.sweep_time(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
+                                            <span class="input-group-addon">sec</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -165,6 +168,9 @@
         $('#esmb_interval').bind('keyup mouseup change', function() {
             //$('#fft_avg_time_f').val(String(parseInt(Number($(this).val())/2)+1));
             $('#fft_avg_time_f').val($(this).val());
+        });
+        $('#fft_span_f').bind('keyup mouseup change', function() {
+            $('#fft_sweep_time').val(Number(801 /($(this).val())));
         });
         $('#esmb_interval').change();
 
