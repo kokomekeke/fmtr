@@ -6,6 +6,7 @@ from statistics import median
 from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
 from app import render_without_request
+import json
 
 
 @kernel.service_decorator('frequency_ek_fft')
@@ -21,7 +22,7 @@ class MeasureFrequencyEKFFT(Measure):
     def config_equipment(self, config):
 
         self.config = config
-        print("configing eq in ek fft:" + str(self.config))
+
         self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
@@ -45,30 +46,17 @@ class MeasureFrequencyEKFFT(Measure):
         # TODO emsb frekijét ki kell venni a db-ből
         self.ek_conf = (self.get_ek_config(ek_id))
 
-        ek_conf_n = self.ek_conf.replace('null', 'None')
-        ek_conf_f = ek_conf_n.replace('false', 'False')
-        string = (ek_conf_f.replace('true', 'True'))
 
-        #print('ek freki elott' + str(string))
-
-        # occur problem when unparsing json thus make a solution instead of json
-        string = str(string)
-        freq = string.split("frequency_f")
-        print('frequ string: ', freq[1])
-
-        seek_freq = freq[1].split(',')
-        without_comma = (seek_freq[0]).split(':')
-        norm_form = str(without_comma[1])
-        ##end of the calculation result is norm_form in Hz
+        obj = json.JSONDecoder().decode(self.ek_conf)
+        #print('act freq'+str(obj))
 
 
-
-        #print('konfig' + str(self.config))
+        norm_form=int((obj['frequency_f']))
 
 
         self.ek_freq = int(norm_form)
 
-        print('ek freki: ' + str(self.ek_freq))
+        #print('ek freki: ' + str(self.ek_freq))
 
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
@@ -144,7 +132,7 @@ class MeasureFrequencyEKFFT(Measure):
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
-                print('data in ek_fft:'+str(chart_data))
+                #print('data in ek_fft:'+str(chart_data))
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
                 row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))

@@ -6,6 +6,7 @@ from statistics import median
 from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
 from app import render_without_request
+import json
 
 
 @kernel.service_decorator('esmb_fft_frequency_corr')
@@ -28,6 +29,8 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        print('actual antenna:'+str(self.config['antenna'])+','+str(self.config['mixer_factor'].k_factor))
+        self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         super().config_equipment(self.equipment_params)
@@ -37,11 +40,21 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         data = row
         data_len = len(data)
         self.calculate_chunk_len(data_len)
+        esmb_id = ((self.config['esmb_id']))
+        # TODO emsb frekijét ki kell venni a db-ből
+        self.esmb_conf = (self.get_esmb_config(esmb_id))
 
-        start = float(self.config['start_f'])
+        obj = json.JSONDecoder().decode(self.esmb_conf)
+        print('act freq' + str(obj))
+
+        norm_form = int((obj['frequency_f']))
+
+        self.esmb_freq = int(norm_form)
+
+        start = float(self.esmb_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
 
-        # TODO hogyan számoljuk ki a frekvenciatartományt?
+
 
         chart_data = []
         index = 0
@@ -49,7 +62,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
             for v in data:
                 chart_data.append(dict(
                     x=(start + (step*index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor+self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, self.config['antenna'].k_factor+self.esmb_measure.amp_k_fact+self.config['mixer_factor'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
@@ -57,7 +70,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
                 # print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
                     x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor+self.esmb_measure.amp_k_fact, self.SHIFT_NUMBER)
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor+self.esmb_measure.amp_k_fact+self.config['mixer_factor'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
 
@@ -86,7 +99,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         print("running in esmb fft")
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)+self.esmb_measure.amp_k_fact
+        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)+self.esmb_measure.amp_k_fact+self.config['mixer_factor'].k_factor
         edges = {'max': result_max, 'min': result_max - 170}
 
         esmb_measure = app.kernel().service('field_strength_esmb')
@@ -111,7 +124,9 @@ class MeasureESMBFFTfrequencycorrection(Measure):
                 chart_data = self.optimize_data_for_chart(row['result'])
 
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
-                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)
+                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)-((self.config['frequency_f'])-float(self.esmb_freq))
+                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.esmb_freq))
+                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - ((self.config['frequency_f']) - float(self.esmb_freq))
                 chart_data = dict(
                     seek_level=row['highest'],
                     obw_data=row['obw_data'],

@@ -80,15 +80,15 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="form-group col-sm-12" id="field_avg_time_f">
-                            <div class="row">
-                                {{ fft_form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    <div class="input-group input-group-sm">
-                                        {{ fft_form.avg_time_f(class='form-control', type='number', min=1, max=900,
-                                        step=1) }}
-                                        <span class="input-group-addon">sec</span>
+                            <div class="form-group col-sm-12" id="field_avg_time_f">
+                                <div class="row">
+                                    {{ fft_form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input">
+                                        <div class="input-group input-group-sm">
+                                            {{ fft_form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
+                                            <span class="input-group-addon">sec</span>
+                                        </div>
+                                        <p class="help-block">Megegyezik az ESMB mérési idejével.</p>
                                     </div>
                                     <p class="help-block">Megegyezik az ESMB mintavételezési idejének felével.</p>
                                 </div>
@@ -137,6 +137,14 @@
                                     {{ fft_form.antenna(class='form-control input-sm') }}
                                 </div>
                             </div>
+                            <div class="form-group col-sm-12">
+                                <div class="row">
+                                    {{ fft_form.mixer_factor.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input">
+                                        {{ fft_form.mixer_factor(class='form-control input-sm') }}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                     </div>
@@ -152,10 +160,11 @@
         let queue = new QueueWidget('field_strength_esmb_fft', '#esmb_fft_queue', socket);
         queue.init();
 
-        $('#esmb_period').bind('keyup mouseup change', function() {
-            $('#fft_avg_time_f').val(String(parseInt(Number($(this).val())/2)+1));
+        $('#esmb_interval').bind('keyup mouseup change', function() {
+            //$('#fft_avg_time_f').val(String(parseInt(Number($(this).val())/2)+1));
+            $('#fft_avg_time_f').val($(this).val());
         });
-        $('#esmb_period').change();
+        $('#esmb_interval').change();
 
         let chart = new FieldStrengthESMBFFTMeasureHandler('field_strength_esmb_fft', 'chart', '#form', '#results', socket);
         chart.init();
