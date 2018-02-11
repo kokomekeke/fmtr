@@ -144,7 +144,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
                 print(row['obw_data']['right_freq'])
                 chart_data = self.optimize_data_for_chart(row['result'])
-                print('optimized chart data'+str(row['result']))
+                #print('optimized chart data'+str(row['fft_delay']))
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)-((self.config['frequency_f'])-float(self.esmb_freq))
                 row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.esmb_freq))
@@ -156,6 +156,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
                     labels=self.get_labels_for_chart(),
                     max=edges['max'],
                     min=edges['min'],
+                    fft_delay=row['sweep_time'],
                     additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation({
                         'results': chart_data,
                         'obw_data': row['obw_data'],

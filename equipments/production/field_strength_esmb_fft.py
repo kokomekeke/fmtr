@@ -134,9 +134,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             if first_run:
                 self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
                 self.init_results(self.no_val)
-                fft_delay = self.no_val / self.span
-                print('fft_delay', fft_delay)
-                time.sleep(fft_delay+5)
+                self.fft_delay = self.no_val / self.span
+                print('fft_delay', self.fft_delay)
+                time.sleep(self.fft_delay+5)
 
             first_run = False
 
@@ -168,7 +168,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest, amp_k_fact=self.esmb_measure.amp_k_fact)
+            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest, amp_k_fact=self.esmb_measure.amp_k_fact, sweep_time=self.fft_delay)
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
