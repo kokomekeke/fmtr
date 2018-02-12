@@ -241,7 +241,7 @@ class BaseMeasurementExport:
                     result['result_e'] = [result['result_e']]
                 elif type(result['result']) is str:
                     result['result'] = [result['result']]
-                    #result['amp_k_fact']=[result['amp_k_fact']]
+                    # result['amp_k_fact']=[result['amp_k_fact']]
 
 
                 if ("field_strength_esmb_fft"==self.measure_run.measure.equipment.slug or "esmb_fft_frequency_corr"==self.measure_run.measure.equipment.slug):
@@ -250,18 +250,31 @@ class BaseMeasurementExport:
                     #print('data result esmb_fft:' + str(result))
                     raw_values = [
                         str(self.calculate_result(raw_result,
-                                                  measure_config['k_factor'])+result['amp_k_fact']+13) #TODO 13 complement 107 thus shift number 120
+                                                  measure_config['k_factor']) + result['amp_k_fact'] + 13)
+                        # TODO 13 complement 107 thus shift number 120
                         for raw_result in result['result']
                     ]
                     #print('result after calculation:'+str(raw_values))
 
-                elif ("frequency_ek_fft"==self.measure_run.measure.equipment.slug or "fft_frequency_corr"==self.measure_run.measure.equipment.slug):
+                elif ("field_strength_esmb" == self.measure_run.measure.equipment.slug or
+                      "field_strength_ek" == self.measure_run.measure.equipment.slug
+                ):
+                    raw_values = [
+                        str(self.calculate_result(raw_result,
+                                                  measure_config['k_factor']) - (
+                                measurements_base.Measure.SHIFT_NUMBER))
+                        # TODO 13 complement 107 thus shift number 120
+                        for raw_result in result['result']
+                    ]
+                elif ("frequency_ek_fft" == self.measure_run.measure.equipment.slug or
+                      "fft_frequency_corr" == self.measure_run.measure.equipment.slug):
 
                     #print('actual k fact'+str(measure_config['k_factor']))
                     #print('data result fft:' + str(result))
                     raw_values = [
                         str(self.calculate_result(raw_result,
-                                                  measure_config['k_factor'])+13) #TODO 13 complement 107 thus shift number 120
+                                                  measure_config['k_factor']) + 13)
+                        # TODO 13 complement 107 thus shift number 120
                         for raw_result in result['result']
                     ]
                     #print('result after calculation:'+str(raw_values))
