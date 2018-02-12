@@ -305,6 +305,7 @@ class Server(Kernel, Command):
     # print("server class derived from kernel and command classes")
     socketio = None
     db_session = None
+    help = description = 'Run FMeter server.'
 
     def run(self, **kwargs):
         """
@@ -450,6 +451,8 @@ class Server(Kernel, Command):
 
 
 class Shell(FlaskShell, Kernel):
+    help = description = 'Runs a Python shell inside Flask application context, withoout IPython and BPython.'
+
     option_list = Kernel.option_list
 
     def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
