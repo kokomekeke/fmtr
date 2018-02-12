@@ -4,8 +4,26 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
         this.dataset_label = 'Térerősség [dBuV/m]';
     }
 
+    setRemainTime() {
+        $('#remain_time span').html();
+        //document.getElementById("remain_time").value = 15;
+
+        /*
+            var timeleft = 10;
+                var downloadTimer = setInterval(function(){
+                document.getElementById("remain_time").value = 10 - --timeleft;
+
+                if(timeleft <= 0)
+                clearInterval(downloadTimer);
+                },1000);
+             */
+
+    }
+
+
     initStream() {
         let t = this;
+
 
         this.socket.on('m_' + this.name + '_status', function (data) {
             if (data.status == 'stop') {
@@ -16,14 +34,29 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
             } else if (data.status == 'error') {
                 t.handleErrors(data.errors);
             }
+
+
         });
 
+
         this.socket.on('m_' + this.name, function (d) {
+
+
+
             if (typeof d.additional_calculation !== 'undefined') {
+
+                if(d.delay_time){
+                    d.additional_calculation['delay_time'] = {
+                        'label': 'Delay time',
+                        'value': d.delay_time + ' ms',
+                    };
+                }
                 t.showCalculations(d.additional_calculation);
+
             }
             t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
+
 
             if (typeof d.seek_level !== 'undefined') {
                 t.chart.data.datasets[2].data = [
@@ -37,6 +70,7 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
             if (typeof d.obw_data !== 'undefined') {
                 let chart_min = t.chart.scales['y-axis-0'].min;
                 let chart_max = t.chart.scales['y-axis-0'].max;
+
                 t.chart.data.datasets[1].data = [
                     {
                         x: parseFloat(d.obw_data.left_freq),
@@ -57,8 +91,9 @@ class FieldStrengthESMBFFTMeasureHandler extends MeasureHandler {
                 ];
             }
 
-            t.calibrateChart(d);
+
             t.chart.update();
+
         });
     }
 
