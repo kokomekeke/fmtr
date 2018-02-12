@@ -168,7 +168,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest, amp_k_fact=self.esmb_measure.amp_k_fact, sweep_time=self.fft_delay)
+            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest, amp_k_fact=self.esmb_measure.amp_k_fact, delay_time=self.fft_delay)
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
@@ -288,6 +288,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             y3 = float(trac_interpolation[i_max + 1])
             y4 = float(trac_interpolation[i_max + 2])
             seek_start_freq = second_max_freq
+
+
+        print('interpolated spaces:'+str(x0)+','+str(x1)+','+str(x2)+','+str(x2)+','+str(x3)+','+str(x4))
+        print('interpolated levels:' + str(y0) + ',' + str(y1) + ',' + str(y2) + ',' + str(y2) + ',' + str(
+            y3) + ',' + str(y4))
+        print('full trace:'+str(trac_interpolation))
 
         f0 = float(((self.span / self.no_val) * x0) + self.start_freq)
         f1 = float(((self.span / self.no_val) * x1) + self.start_freq)

@@ -86,7 +86,6 @@
                                             {{ fft_form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
-                                        <p class="help-block">Megegyezik az ESMB mérési idejével.</p>
                                     </div>
                                 </div>
                             </div>
@@ -141,12 +140,23 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group col-sm-12" id="field_sweep_time">
+                            <div class="form-group col-sm-12" id="field_delay_time">
                                 <div class="row">
-                                    {{ fft_form.sweep_time.label(class="col-sm-4 text-right meas-label") }}
+                                    {{ fft_form.delay_time.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
-                                            {{ fft_form.sweep_time(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
+                                            {{ fft_form.delay_time(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
+                                            <span class="input-group-addon">sec</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-sm-12" id="field_remain_time">
+                                <div class="row">
+                                    {{ fft_form.remain_time.label(class="col-sm-4 text-right meas-label") }}
+                                    <div class="col-sm-8 meas-input">
+                                        <div class="input-group input-group-sm">
+                                            {{ fft_form.remain_time(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
                                     </div>
@@ -170,7 +180,7 @@
             $('#fft_avg_time_f').val($(this).val());
         });
         $('#fft_span_f').bind('keyup mouseup change', function() {
-            $('#fft_sweep_time').val(Number(801 /($(this).val())));
+            $('#fft_delay_time').val(Number(801 /($(this).val())));
         });
         $('#esmb_interval').change();
 

@@ -67,4 +67,6 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         validators=[DataRequired('Performance bandwidth is required.')],
         default=99)
 
-    sweep_time = IntegerField(labels.get_label('sweep_time'), default=10)
+    delay_time = StringField(labels.get_label('delay_time'), default=10)
+
+    remain_time = IntegerField(labels.get_label('remain_time'), default=0)
