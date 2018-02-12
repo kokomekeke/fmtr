@@ -108,9 +108,6 @@ class Antenna(db.Model, ModelJsonable):
 
 
 
-
-
-
 class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'
     query = db_session.query_property()

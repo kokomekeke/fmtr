@@ -55,8 +55,9 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.instance.timeout = 20000000  # tmo in ms
 
 
-        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 1\n' + window)
+        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nCHANNEL 1\n' + window)
 
+        print('meas type fft:'+self.query_instance('MEAS?'))
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
         self.start_stat = self.start_req.split(' ')

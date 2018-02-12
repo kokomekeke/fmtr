@@ -97,7 +97,7 @@ class EquipmentFieldStrengthEK(Equipment):
         measurement = str(self.compensation_level).strip('\nLP')
         print('ez a dgc szintje'+measurement)
 
-        measurement=10
+        #measurement=10
         self.instance.write('A00R1') #set to DGC
         self.instance.write('A00D'+str(measurement))
 
@@ -147,14 +147,13 @@ class EquipmentFieldStrengthEK(Equipment):
             print('unstripped result:'+str(measurement))
             print('query_instance', datetime.datetime.now() - _start2)
             print(measurement)
-            #measurement = str(measurement).strip('\nLP')
-            measurement = '10'
+            measurement = str(measurement).strip('\nLP')
+
             print("ek measurement send to:"+str(measurement))
             yield dict(time=start_time, result=measurement, amp_k_fact=0)
 
 
             print('xxx', datetime.datetime.now() - _start)
-
 
             end_time = time.time()
             sl = period - (end_time - start_time)

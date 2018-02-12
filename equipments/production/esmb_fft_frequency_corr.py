@@ -10,6 +10,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     trac = []
     sums = []
     k_fact = 0
+    mixer_fact=0
     start_freq = 0
     stop_freq = 0
     freq_step = 0
@@ -24,7 +25,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('fft conf start')
         self.count = 0
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
+                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw', 'mixer_factor'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_time = float(parameters['avg_time_f'])
@@ -32,6 +33,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
+        self.mixer_fact=float(parameters['mixer_factor'])
         self.center_freq = float(parameters['frequency_f'])
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
@@ -132,7 +134,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.init_results(self.no_val)
                 fft_delay = self.no_val / self.span
                 print('fft_delay', fft_delay)
-                time.sleep(fft_delay)
+                time.sleep(fft_delay+5)
 
             first_run = False
 
@@ -195,7 +197,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact
+            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact+self.mixer_fact
             act_freq = act_freq + self.freq_step
 
         obw_sum = 0
