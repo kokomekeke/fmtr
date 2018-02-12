@@ -42,44 +42,44 @@ class BaseMeasurementExport:
 
         results = self.get_results(ids_to_include)
 
-        print('result send for processing' + str(results))
+        #print('result send for processing' + str(results))
 
         for value in meta:
             self.file.write("%s: %s\n" % (value[0], value[1]))
 
-            print('load into file'+str(value))
+            #print('load into file'+str(value))
         self.file.write("\n")
 
 
         for result in results:
             if "gps_request" != self.measure_run.measure.equipment.slug:
                 result[1] = result[1].split(",")
-                print('result of the chart' + str(result[1]))
+                #print('result of the chart' + str(result[1]))
                 self.file.write("%s,%s\n" % (
                     result[0], self.multi_replacer(str([int(float(separate_value)) for separate_value in result[1]]))))
             else:
                 # result[1] = result[1].split(",")
                 # result[2] = result[2].split(",")
-                print('result of the second' + str(result[2]))
+                #print('result of the second' + str(result[2]))
                 self.file.write("%s,%s,%s\n" % (str(result[0]), str(result[1]), str(result[2])))
 
         self._close_file()
         if to_zip:
             zip_file_name = file_name.replace(".csv", ".zip")
             zip_file_name = os.path.join(export_path, zip_file_name)
-            print(zip_file_name)
-            print(export_path)
+            #print(zip_file_name)
+            #print(export_path)
             zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
 
             zip_name.write(os.path.join(export_path, file_name), file_name)
-            print("zipped the file to " + str(zip_file_name))
+            #print("zipped the file to " + str(zip_file_name))
 
     def export_in_thread(self, ids_to_include=None, to_zip=True):
-        print("now exporting in thread")
+        #print("now exporting in thread")
         thread = threading.Thread(target=self.export, args=[ids_to_include, to_zip])
         thread.daemon = True
         thread.run()
-        print("sterted Thread")
+        #print("sterted Thread")
 
     def alter_meta(self, meta):
         # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
@@ -88,21 +88,21 @@ class BaseMeasurementExport:
             map = LabelMap.get_label_value_map('narda_export',
                                                jsonpickle.decode(self.measure_run.measure.config))
             actual_id = (((self.measure_run.id)))
-            print('ac id' + str(actual_id))
+            #print('ac id' + str(actual_id))
 
             measure_results_data = MeasureResult.query.get(actual_id).measure_run_id
             # measure_results_data = self.measure_run.results #we need choose a to connect to db
-            print('db data' + str(measure_results_data))
+            #print('db data' + str(measure_results_data))
 
             measure_run = MeasureRun.query.get(actual_id)
             measure_keys = db_session.query(MeasureResult).filter_by(measure_run_id=actual_id).first()
 
             last_res = (jsonpickle.decode(measure_keys.results))
-            print('meresi id' + str(measure_keys.id))
+            #print('meresi id' + str(measure_keys.id))
 
             swe = LabelMap.get_label_value_map('narda_export',
                                                jsonpickle.decode(measure_keys.results))
-            print('sweep map' + str(swe))
+            #print('sweep map' + str(swe))
 
             # print('result from'+str((self.measure_results.created_at)))
 
@@ -133,13 +133,13 @@ class BaseMeasurementExport:
             temp_dict = {}
             temp_sweep = {}
 
-            print('map' + str(map))
+            #print('map' + str(map))
             # print(label_values.values(),"SELECTED LABELS")
             for labels in label_values.keys():
                 for label_value in map.keys():
                     if label_value == labels:
-                        # print(map[labels])
-                        print('matrica' + str(label_value))
+                        #print(map[labels])
+                        #print('matrica' + str(label_value))
                         if label_value == 'sweep_time':
                             temp_dict[labels] = swe[labels]
                         else:
@@ -153,40 +153,40 @@ class BaseMeasurementExport:
                         temp_sweep[labels] = swe[labels]
                         # print(temp_dict,"TEMPORARY")
 
-            print('sweep temp' + str(temp_sweep))
+            #print('sweep temp' + str(temp_sweep))
 
-            print('included' + str(temp_dict.values()))
-            print('label values' + str(len(temp_dict.values())))
+            #print('included' + str(temp_dict.values()))
+            #print('label values' + str(len(temp_dict.values())))
 
             for i in range(0, len(temp_dict.values())):
                 for label_value in temp_dict.values():
-                    print('label_value1')
+                    #print('label_value1')
                     sweep_value = temp_sweep.values()
 
-                    print(label_value)
+                    #print(label_value)
 
                     if (label_value['label'] == 'FreqStart' and i == 0):
-                        print('label_value9' + ',' + str(i))
+                        #print('label_value9' + ',' + str(i))
                         meta.append((label_value['label'], str(int(label_value['value'] / 1000))))
                     elif (label_value['label'] == 'FreqStop' and i == 1):
-                        print('label_value10' + ',' + str(i))
+                        #print('label_value10' + ',' + str(i))
                         meta.append((label_value['label'], str(int(label_value['value'] / 1000))))
 
                     elif (label_value['label'] == 'Detector' and i == 6):
-                        print('label_value11' + ',' + str(i))
+                        #print('label_value11' + ',' + str(i))
                         meta.append((label_value['label'], str((label_value['value']))))
 
                     elif (label_value['label'] == 'DataPoints' and i == 4):
-                        print('label_value12' + ',' + str(i))
+                        #print('label_value12' + ',' + str(i))
                         meta.append((label_value['label'], str(int(label_value['value']))))
 
                     elif (label_value['label'] == 'ScanTime' and i == 5):
-                        print('label_value13' + ',' + str(i))
+                        #print('label_value13' + ',' + str(i))
                         meta.append(("ScanTime", str(label_value['value'])))
 
 
                     elif (label_value['label'] == "RBW" and i == 3):
-                        print('label_value3' + str(i))
+                        #print('label_value3' + str(i))
                         rbw_level = str(label_value['value'])
                         meta.append(("FilterBandwith", rbw_level))
                         # needed to be able to pass static data in the rigth order
@@ -194,17 +194,18 @@ class BaseMeasurementExport:
                         meta.append(('Date', (self.measure_run.start_at.strftime("%Y-%m-%d"))))
 
                     elif (label_value['label'] == 'Antenna type' and i == 2):
-                        print('label_value4' + str(i))
+                        #print('label_value4' + str(i))
 
                         # rbw_level = str(label_value['RBW'])
                         meta.append((label_value['label'], str(label_value['value'])))
 
                     else:
-                        print('label_value6' + str(i))
+                        print('NOP') 
+                        #print('label_value6' + str(i))
                         # meta.append((label_value['label'], str(label_value['value'])))
 
-            print(meta, "META FINAL")
-            print("altering meta")
+            #print(meta, "META FINAL")
+            #print("altering meta")
             # make into sequence the meta data
 
             return meta
@@ -213,7 +214,7 @@ class BaseMeasurementExport:
             meas = db_session.query(Measure).get(self.measure_run.measure_id)
             map = LabelMap.get_label_value_map(meas.equipment.slug,
                                                jsonpickle.decode(meas.config))
-            print("altering metadata")
+            #print("altering metadata")
 
             return meta + [(label_value['label'], label_value['value']) for label_value in map.values()]
 
@@ -244,26 +245,26 @@ class BaseMeasurementExport:
 
 
                 if ("field_strength_esmb_fft"==self.measure_run.measure.equipment.slug or "esmb_fft_frequency_corr"==self.measure_run.measure.equipment.slug):
-                    print('atttenuation from esmb'+str(result['amp_k_fact']))
-                    print('actual k fact'+str(measure_config['k_factor']))
-                    print('data result esmb_fft:' + str(result))
+                    #print('atttenuation from esmb'+str(result['amp_k_fact']))
+                    #print('actual k fact'+str(measure_config['k_factor']))
+                    #print('data result esmb_fft:' + str(result))
                     raw_values = [
                         str(self.calculate_result(raw_result,
                                                   measure_config['k_factor'])+result['amp_k_fact']+13) #TODO 13 complement 107 thus shift number 120
                         for raw_result in result['result']
                     ]
-                    print('result after calculation:'+str(raw_values))
+                    #print('result after calculation:'+str(raw_values))
 
                 elif ("frequency_ek_fft"==self.measure_run.measure.equipment.slug or "fft_frequency_corr"==self.measure_run.measure.equipment.slug):
 
-                    print('actual k fact'+str(measure_config['k_factor']))
-                    print('data result fft:' + str(result))
+                    #print('actual k fact'+str(measure_config['k_factor']))
+                    #print('data result fft:' + str(result))
                     raw_values = [
                         str(self.calculate_result(raw_result,
                                                   measure_config['k_factor'])+13) #TODO 13 complement 107 thus shift number 120
                         for raw_result in result['result']
                     ]
-                    print('result after calculation:'+str(raw_values))
+                    #print('result after calculation:'+str(raw_values))
                 elif "gps_request" != self.measure_run.measure.equipment.slug:
                     raw_values = [
                         str(self.calculate_result(raw_result,
@@ -283,20 +284,20 @@ class BaseMeasurementExport:
 
                         for raw_result_2 in result['result_n']
                     ]
-                    print('gps save e' + str(raw_values))
-                    print('gps save n' + str(raw_values_2))
+                    #print('gps save e' + str(raw_values))
+                    #print('gps save n' + str(raw_values_2))
 
                 if "gps_request" != self.measure_run.measure.equipment.slug:
                     results.append([
                         datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
                         ", ".join(raw_values)
                     ])
-                    print('do the general')
+                    #print('do the general')
                 elif "gps_request" == self.measure_run.measure.equipment.slug:
 
                     # result_save=[datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'), raw_values]
                     # results.append((result_save.join(",")))
-                    print('save vals' + str((raw_values)))
+                    #print('save vals' + str((raw_values)))
                     results.append([
                         datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
                         ",".join(raw_values), ",".join(raw_values_2)
@@ -312,7 +313,7 @@ class BaseMeasurementExport:
                     ]
                     )
                     '''
-                    print('results to save: ' + str(results))
+                    #print('results to save: ' + str(results))
 
 
 
@@ -320,7 +321,7 @@ class BaseMeasurementExport:
                 else:
                     results.append(raw_values)
 
-        print('res send back' + str(results))
+        #print('res send back' + str(results))
         return results
 
     def calculate_result(self, raw_result, k_factor):
@@ -330,19 +331,19 @@ class BaseMeasurementExport:
             before writing it into the export
         """
 
-        print('act measure shift number:'+str(measurements_base.Measure))
+        #print('act measure shift number:'+str(measurements_base.Measure))
 
         return measurements_base.Measure.do_calculation(raw_result, k_factor, measurements_base.Measure.SHIFT_NUMBER)
 
     def download_response(self):
-        print("downloading normal")
+        #print("downloading normal")
         file_name = self.file.name
         mime_type = MimeTypes().guess_type(file_name)
 
         return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
 
     def download_response_zipped(self):
-        print("downloading Zip")
+        #print("downloading Zip")
         file_name = (self.file.name).replace(".csv", ".zip")
         mime_type = MimeTypes().guess_type(file_name)
 
@@ -394,8 +395,8 @@ class BaseMeasurementExport:
     def _get_meta(self):
         # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
         meas = db_session.query(Measure).get(self.measure_run.measure_id)
-        print('meta sum get')
-        print('act exp slug' + str(meas.equipment.slug))
+        #print('meta sum get')
+        #print('act exp slug' + str(meas.equipment.slug))
         if meas.equipment.slug == 'narda' or meas.equipment.slug == "occupancy_hp":
             print('get meta nra and hp')
             meta = [
@@ -410,12 +411,12 @@ class BaseMeasurementExport:
 
 
         else:
-            print('get meta except nra and hp')
+            #print('get meta except nra and hp')
             meta = [
                 ('LocationName', workstation.name),
                 ('Latitude', self.multi_replacer(str(self.floating_converter(workstation.latitude))) + "N"),
                 ('Longitude', self.multi_replacer(str(self.floating_converter(workstation.longitude))) + "E"),
                 ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),
             ]
-        print("getting meta")
+        #print("getting meta")
         return self.alter_meta(meta)
