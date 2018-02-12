@@ -4,13 +4,13 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.js') }}"></script>
 {% endblock %}
 
-{% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
+{% block title %} {{ measure.name  }} {% endblock %}
 
 {% block body %}
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.duodem.validate') }}"
-            action="{{ url_for('measurements.duodem.store_edit') }}">
+            action="{{url_for('measurements.duodem.store_edit',id=measure.id) }}">
 
-        {% with title=query_eq(measure.name).name %}
+        {% with title=measure.name %}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}
 
@@ -75,12 +75,12 @@
         let chart = new GPSRequestMeasureHandler('duodem_request', 'chart', '#form', '#results', socket);
         chart.init();
 
-        {% if measure.get_is_working() %}
-            chart.setStatus(true);
-        {% endif %}
+{#        {% if measure.get_is_working() %}#}
+{#            chart.setStatus(true);#}
+{#        {% endif %}#}
 
         $(function() {
-            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.'+measure.name+'.schedule') }}');
+            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.'+'duodem'+'.schedule2',id=measure.id) }}');
         });
     </script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>

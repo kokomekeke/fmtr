@@ -43,19 +43,19 @@ class MeasureFactory:
 
         # print('create meas end', name)
         return measure
+    @staticmethod
+    def edit_and_save(name, config, equipment_id, run_time,id):
+        measurement = MeasureFactory.edit(name,config,equipment_id,run_time,id)
+        print("HEY")
+        print("HO")
+        db_session.commit()
+        return measurement
 
     @staticmethod
-    def create_and_save(name, config, equipment_id, run_time,id = -1):
-        if id == -1:
-            print("creating and saving in measure factory")
-            measurement = MeasureFactory.create(name, config, equipment_id, run_time)
-            db_session.add(measurement)
-
-        else:
-            measurement = MeasureFactory.edit(name,config,equipment_id,run_time,id)
-            print("HEY")
-
-        print("HO")
+    def create_and_save(name, config, equipment_id, run_time):
+        print("creating and saving in measure factory")
+        measurement = MeasureFactory.create(name, config, equipment_id, run_time)
+        db_session.add(measurement)
         db_session.commit()
 
         return measurement

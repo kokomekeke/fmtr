@@ -16,12 +16,41 @@ blueprint = Blueprint(
     template_folder='../../templates'
 )
 
-@blueprint.route("/measurements/narda/edit/<int:measure_id>", methods=['GET', 'POST'])
+@blueprint.route("/measurements/duodem/schedule2/<int:id>", methods=['POST'])
+def schedule2(id):
+
+    measure = Measure.query.get(id)
+    sched_form = SchedulerForm()
+    if not sched_form.validate():
+        return jsonify({"errors": sched_form.errors})
+
+    form = DuodemForm(prefix='chart_data_')
+    measure = MeasureFactory.create_and_save(measure.name, form.data, measure.equipment_id,
+                                             form.data['interval'] + 15, id=id)
+
+
+    scheduler = Scheduler()
+    scheduler.set_measure(measure)
+    #scheduler.get_schedule(measure)
+    scheduler.set_measure_time(measure.run_time)
+    scheduler.set_schedule_data(sched_form.data)
+
+    if not scheduler.validate():
+        return jsonify({"errors": scheduler.errors})
+
+    scheduler.schedule()
+
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved and scheduled.'})
+
+
+
+@blueprint.route("/measurements/duodem/edit/<int:measure_id>", methods=['GET', 'POST'])
 def edit(measure_id):
-    cur_measure_id = app.kernel().service('narda').measure.id
-    if measure_id is cur_measure_id:
-        flash("Nem szerkeszthető olyan mérés ami fut")
-        return redirect(redirect_url('measurements.duodem'))
+    if app.kernel().service('duodem').measure is not None:
+        cur_measure_id = app.kernel().service('duodem').measure.id
+        if measure_id is cur_measure_id:
+            flash("Nem szerkeszthető olyan mérés ami fut")
+            return redirect(redirect_url('measurements.narda'))
     measure = Measure.query.get(measure_id)
     measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
 
@@ -33,11 +62,12 @@ def edit(measure_id):
     edit_switch = True
     return render_template("measurements/duodem/edit.html",
                            sched_form=sched_form,
-                           form=form,
+                           duodem_form=form,
                            measure=measure,
                            isEdit=edit_switch
                            )
-@blueprint.route("/measurements/narda/store_edit/<int:id>", methods=['POST'])
+
+@blueprint.route("/measurements/duodem/store_edit/<int:id>", methods=['POST'])
 def store_edit(id):
     print("store duodem in edit")
     form = DuodemForm()

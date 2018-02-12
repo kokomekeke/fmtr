@@ -73,6 +73,6 @@ def page_not_found(e):
 
 @app.flask_app.errorhandler(404)
 def page_not_found(e):
-    current_app.logger.error("404 page not found error",e)
+    current_app.logger.error("404 page not found error")
     return render_template('404.html', e=e), 404
 

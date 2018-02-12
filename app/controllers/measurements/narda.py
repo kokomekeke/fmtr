@@ -24,7 +24,7 @@ def schedule2(id):
         return jsonify({"errors": sched_form.errors})
 
     form = NardaForm(prefix='chart_data_')
-    measure = MeasureFactory.create_and_save(measure.name, form.data, measure.equipment_id,
+    measure = MeasureFactory.edit_and_save(measure.name, form.data, measure.equipment_id,
                                              form.data['interval'] + 15, id=id)
 
 
@@ -50,10 +50,6 @@ def edit(measure_id):
             flash("Nem szerkeszthető olyan mérés ami fut")
             return redirect(redirect_url('measurements.narda'))
     measure = Measure.query.get(measure_id)
-    measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
-
-
-
     sched_form = SchedulerForm()
     form = NardaForm(**jsonpickle.decode(measure.config))
 
@@ -72,8 +68,8 @@ def store_edit(id):
         return jsonify({"errors": form.errors})
     measure_service = app.kernel().service('narda')  # type: MeasureNarda
     measure = Measure.query.get(id)
-    if request.form['action'] == 'start2' or request.form['action'] == 'save2':
-        measure = MeasureFactory.create_and_save(measure.name, form.data, measure_service.equipment_db.id, form.data['interval'] + 15,id=id)
+
+    measure = MeasureFactory.edit_and_save(measure.name, form.data, measure_service.equipment_db.id, form.data['interval'] + 15,id=id)
 
     if request.form['action'] == 'start2':
         # ha azonnal el kell indítani akkor
