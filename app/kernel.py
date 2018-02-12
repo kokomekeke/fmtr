@@ -31,17 +31,6 @@ class Kernel(Command):
     workstation = None
     visa_backend = None
 
-    option_list = (
-        Option('--env', '-e', dest='environment', required=True),
-        Option('--workstation', '-w', dest='workstation', required=True),
-        Option('--db-name', '-d', dest='db_name', default='fmeter'),
-        Option('--visa-backend', '-b', dest='visa_backend', default='@py'),
-        Option('--logging-level', '-l', dest='logging_level', default='INFO'),
-        Option('--socket-host', '-s', dest='socket_host', default='0.0.0.0'),
-        Option('--eth-gpib-host', '-eh', dest='eth_gpib_host', default='10.0.2.4'),
-        Option('--eth-gpib-port', '-ep', dest='eth_gpib_port', default='1234'),
-    )
-
     def __init__(self, app, kernel_registry):
 
         self.app = app
@@ -53,18 +42,11 @@ class Kernel(Command):
     def state(self):
         return 'running'
 
-
     def run(self, **kwargs):
 
         self.initial_logging()
 
-        if 'workstation' not in kwargs.keys():
-            raise ApplicationException(message='Parameter "workstation" is missing')
-        elif 'environment' not in kwargs.keys():
-            raise ApplicationException(message='Parameter "env" is missing')
-        else:
-            current_app.logger.warning("Run %s[env=%s, workstation=%s]" % (str(self.__class__.__name__), kwargs['environment'], kwargs['workstation']))
-
+        self.startup_parameter_validation(kwargs)
 
         self.kernel_registry.set_current_kernel(self)
 
@@ -77,9 +59,10 @@ class Kernel(Command):
         # Adatbázis szervíz inicializálása
         self.app.logger.info('Initialize database')
         self.init_persistence()
-        # Állomásvezérlő beállítás
-        self.app.logger.info('Initialize workstation')
-        self.init_workstation(workstation=kwargs['workstation'])
+        if 'workstation' in kwargs:
+            # Állomásvezérlő beállítás
+            self.app.logger.info('Initialize workstation')
+            self.init_workstation(workstation=kwargs['workstation'])
 
         self.setup_application_logging()
 
@@ -144,7 +127,6 @@ class Kernel(Command):
             import app
             identity.user = current_user
 
-
             def has_equipment_permission(equipment_id):
                 return identity.can(EquipmentPermission(str(equipment_id)))
 
@@ -190,7 +172,6 @@ class Kernel(Command):
             if hasattr(current_user, 'id'):
                 permissions = ",".join(str(p) for p in identity.provides)
                 auth_logger.debug('Permissions of %s: %s' % (current_user.username, permissions))
-
 
     def initial_logging(self):
         coloredlogs.install(
@@ -299,13 +280,31 @@ class Kernel(Command):
 
         return decorator
 
+    def startup_parameter_validation(self, kwargs):
+        pass
+
 
 class Server(Kernel, Command):
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("server class derived from kernel and command classes")
+
     socketio = None
     db_session = None
     help = description = 'Run FMeter server.'
+
+    option_list = (
+        Option('--env', '-e', dest='environment', required=True,
+               help="Set the environment, could be 'development' or 'production'"),
+        Option('--workstation', '-w', dest='workstation', required=True, help="Set the current workstation, by slug"),
+        Option('--db-name', '-d', dest='db_name', default='fmeter', help="Set the currently used database"),
+        Option('--visa-backend', '-b', dest='visa_backend', default='@py',
+               help="Set VISA backend (@py|@ni|<simulation-file-name>@sim)"),
+        Option('--logging-level', '-l', dest='logging_level', default='INFO', help="Set logging level"),
+        Option('--socket-host', '-s', dest='socket_host', default='0.0.0.0',
+               help="Hostname or IP address of the socket server."),
+        Option('--eth-gpib-host', '-eh', dest='eth_gpib_host', default='10.0.2.4',
+               help="Hostname or IP address of the ETH-GPIB converter"),
+        Option('--eth-gpib-port', '-ep', dest='eth_gpib_port', default='1234', help="Port of the ETH-GPIB converter"),
+    )
+
 
     def run(self, **kwargs):
         """
@@ -353,6 +352,15 @@ class Server(Kernel, Command):
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Workstation initialization failed')
+
+    def startup_parameter_validation(self, kwargs):
+        if 'workstation' not in kwargs.keys():
+            raise ApplicationException(message='Parameter "workstation" is missing')
+        elif 'environment' not in kwargs.keys():
+            raise ApplicationException(message='Parameter "env" is missing')
+        else:
+            current_app.logger.warning("Run %s[env=%s, workstation=%s]" % (
+            str(self.__class__.__name__), kwargs['environment'], kwargs['workstation']))
 
     def init_socket_communication(self):
         try:

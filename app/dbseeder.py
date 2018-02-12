@@ -1,8 +1,10 @@
 from flask import current_app
+from flask_script import Option
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.schema import DropTable
 
+from app.exceptions import ApplicationException
 from app.kernel import Kernel
 
 
@@ -13,6 +15,14 @@ def _compile_drop_table(element, compiler, **kwargs):
 
 
 class DbSeeder(Kernel):
+
+
+    option_list = (
+        Option('--env', '-e', dest='environment', required=True, help="Set the environment, could be 'development' or 'production'"),
+        Option('--db-name', '-d', dest='db_name', default='fmeter', help="Set the currently used database"),
+        Option('--logging-level', '-l', dest='logging_level', default='INFO', help="Set logging level"),
+    )
+
     help = description = 'Seed initial FMeter database.'
 
     def run(self, **kwargs):
@@ -21,13 +31,20 @@ class DbSeeder(Kernel):
         super().run(**kwargs)
         self.seed()
 
-    def init_workstation(self, workstation):
+    def init_workstation(self, startup_args):
         """
         Állomásvezérlő felállítása, és kapcsolása az adatbázishoz
         :param workstation: Állomásvezérlő neve (slug)
         :return:
         """
-        self.app.logger.info('Initialize workstation: %s' % workstation)
+        pass
+
+    def startup_parameter_validation(self, kwargs):
+        if 'environment' not in kwargs.keys():
+            raise ApplicationException(message='Parameter "env" is missing')
+        else:
+            current_app.logger.warning("Run %s[env=%s]" % (
+            str(self.__class__.__name__), kwargs['environment']))
 
     def seed(self):
         print("seeding the dabase,why not migrating")
@@ -244,9 +261,9 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb.antennas.append(ant_noant)
         db.session.commit()
 
-        '''
+
         eq_urh_hp = Equipment()
-        eq_urh_hp.workstation_id = ws_tarnok.id
+        eq_urh_hp.workstation_id = ws_tarnok_urh.id
         eq_urh_hp.slug = 'urh_band_measure_hp'
         eq_urh_hp.name = 'HP-4402B URH sáv vizsgálat'
         eq_urh_hp.ip_addr = '20'
@@ -277,7 +294,7 @@ class DbSeeder(Kernel):
         eq_duodem.antennas.append(ant_noant)
         db.session.add(eq_duodem)
         db.session.commit()
-        '''
+
 
         eq_narda_at_tarnok_urh = Equipment()
         eq_narda_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
