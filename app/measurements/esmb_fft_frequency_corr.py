@@ -7,6 +7,7 @@ from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
 from app import render_without_request
 import json
+from collections import OrderedDict
 
 
 @kernel.service_decorator('esmb_fft_frequency_corr')
@@ -143,6 +144,18 @@ class MeasureESMBFFTfrequencycorrection(Measure):
                 )
                 frequency_error_forward=(row['freq_error'])
                 print('ez a freki error'+str(frequency_error_forward))
+
+                datas = (chart_data['additional_calculation'])
+
+                print('before ordering:' + str(datas))
+
+                calculation = (OrderedDict([("obw", datas["obw"]),
+                                            ("seek_freq", datas["seek_freq"]), ("seek_level", datas["seek_level"]), ("freq_error", datas["freq_error"])]))
+
+                print('calc test:' + str(calculation))
+
+                chart_data['additional_calculation'] = (calculation)
+
 
                 self.save_result(row, chart_data)
 

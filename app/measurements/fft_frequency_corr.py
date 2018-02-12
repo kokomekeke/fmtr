@@ -7,6 +7,8 @@ from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
 from app import render_without_request
 import json
+from collections import OrderedDict
+
 
 
 @kernel.service_decorator('fft_frequency_corr')
@@ -34,7 +36,7 @@ class MeasureFFTfrequencycorrection(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
-        print("optimizng data for charts fft freq corr")
+        print("optimizng data for charts fft freq corr with")
         data = row
         data_len = len(data)
         self.calculate_chunk_len(data_len)
@@ -140,6 +142,18 @@ class MeasureFFTfrequencycorrection(Measure):
                 )
                 frequency_error_forward=(row['freq_error'])
                 print('ez a freki error'+str(frequency_error_forward))
+
+                datas = (chart_data['additional_calculation'])
+
+                print('before ordering:' + str(datas))
+
+                calculation = (OrderedDict([("obw", datas["obw"]),
+                                            ("seek_freq", datas["seek_freq"]), ("seek_level", datas["seek_level"]),
+                                            ("freq_error", datas["freq_error"])]))
+
+                print('calc test:' + str(calculation))
+
+                chart_data['additional_calculation'] = (calculation)
 
                 self.save_result(row, chart_data)
 
