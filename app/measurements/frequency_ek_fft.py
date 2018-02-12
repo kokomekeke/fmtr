@@ -153,7 +153,7 @@ class MeasureFrequencyEKFFT(Measure):
                 )
                 datas = (chart_data['additional_calculation'])
 
-                print('before ordering:' + str(datas))
+                #print('before ordering:' + str(datas))
 
                 calculation = (OrderedDict([('min', datas["min"]), ('max', datas["max"]), ('median', datas["median"]),
                                             ('range', datas["range"]), ('obw_left', datas["obw_left"]),
@@ -161,7 +161,7 @@ class MeasureFrequencyEKFFT(Measure):
                                             ("seek_freq", datas["seek_freq"]), ("seek_level", datas["seek_level"]),
                                             ]))
 
-                print('calc test:' + str(calculation))
+                #print('calc test:' + str(calculation))
 
                 chart_data['additional_calculation'] = (calculation)
                 self.save_result(row, chart_data)
