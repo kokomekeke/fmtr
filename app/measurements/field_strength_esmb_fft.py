@@ -142,7 +142,6 @@ class MeasureFieldStrengthESMBFFT(Measure):
             for row in equipment.measure(self.equipment_params, self.esmb_measure):
 
 
-                current_app.logger.debug(row)
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('optimized chart data'+str(row['result']))
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
