@@ -1,7 +1,8 @@
-from equipments.equipment_base import Equipment, kernel
-import time
-from pyvisa import constants
 import random
+import time
+
+from equipments.equipment_base import Equipment, kernel
+
 
 @kernel.service_decorator('field_strength_ek_eq')
 class EquipmentFieldStrengthEK(Equipment):

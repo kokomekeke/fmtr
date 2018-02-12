@@ -1,12 +1,10 @@
-from app.label_map import LabelMap
-from app.measurements.base import *
-import app
-import eventlet
-from statistics import median
-from equipments.equipment_base import Equipment
-from app.utils import hertz as format_hertz
-from app import render_without_request
 import json
+
+import eventlet
+
+from app.measurements.base import *
+from app.utils import hertz as format_hertz
+from equipments.equipment_base import Equipment
 
 
 @kernel.service_decorator('fft_frequency_corr')

@@ -14,7 +14,7 @@ def _compile_drop_table(element, compiler, **kwargs):
 
 class DbSeeder(Kernel):
     help = description = 'Seed initial FMeter database.'
-    
+
     def run(self, **kwargs):
         current_app.logger.warning("Run dbseeder...")
         self.kernel_registry.set_current_kernel(self)

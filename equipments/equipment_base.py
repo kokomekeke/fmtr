@@ -4,7 +4,6 @@ import datetime
 import logging
 
 import visa
-# import eth_gpib_thread
 from flask import current_app
 from pyvisa.resources import Resource
 

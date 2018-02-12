@@ -1,6 +1,6 @@
-from equipments.equipment_base import Equipment, kernel
 import time
-from pyvisa import  constants
+
+from equipments.equipment_base import Equipment, kernel
 
 
 @kernel.service_decorator('frequency_ek_fft_eq')

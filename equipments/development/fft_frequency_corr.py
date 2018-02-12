@@ -2,7 +2,7 @@ from equipments.equipment_base import *
 from pyvisa import constants
 import time
 import datetime
-from app.models import Global, Userek, Antenna
+from app.models import Antenna
 
 
 @kernel.service_decorator('fft_frequency_corr_eq')
