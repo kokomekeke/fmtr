@@ -1,13 +1,11 @@
-from equipments.equipment_base import *
-from pyvisa import  constants
-import time
 import datetime
-from app.models import db_session, Userek, Antenna
+import time
 
+from equipments.equipment_base import *
 
 
 @kernel.service_decorator('fft_frequency_corr_eq')
-class EquipmentFrequencyEKFFT(Equipment):
+class EquipmentFftFrequencyCorr(Equipment):
     count = 0
     values = []
     trac = []

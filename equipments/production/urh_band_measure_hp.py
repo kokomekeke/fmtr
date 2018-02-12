@@ -83,7 +83,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         self.write_instance('MODE ' + str(mode))
 
-
         self.write_instance(':INIT:CONT ON')  # TODO we need restart the scanning
 
         buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
@@ -154,4 +153,3 @@ class EquipmentURHBandMeasureHP(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
-

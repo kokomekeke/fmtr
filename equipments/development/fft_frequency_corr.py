@@ -6,7 +6,7 @@ from app.models import Global, Userek, Antenna
 
 
 @kernel.service_decorator('fft_frequency_corr_eq')
-class EquipmentFrequencyEKFFT(Equipment):
+class EquipmentEsmbFftCorr(Equipment):
     count = 0
     values = []
     trac = []

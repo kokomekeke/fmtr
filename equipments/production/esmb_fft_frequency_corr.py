@@ -4,7 +4,7 @@ import time
 
 
 @kernel.service_decorator('esmb_fft_frequency_corr_eq')
-class EquipmentFieldStrengthESMBFFT(Equipment):
+class EquipmentFftFrequencyCorr(Equipment):
     count = 0
     values = []
     trac = []

@@ -6,7 +6,7 @@ from pyvisa import  constants
 
 
 @kernel.service_decorator('esmb_fft_frequency_corr_eq')
-class EquipmentFieldStrengthESMBFFT(Equipment):
+class EquipmentEsmbFftCorr(Equipment):
     count = 0
     values = []
     trac = []
