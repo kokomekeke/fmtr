@@ -22,7 +22,7 @@ class EquipmentFieldStrengthEK(Equipment):
         parity_value = 'odd'
         data_bits = 7
         #port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
-        #port='ASRL1'
+        port='ASRL1'
         print('act port'+str(port))
 
         self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r\n')
@@ -114,7 +114,7 @@ class EquipmentFieldStrengthEK(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
         print('ek measure port:'+str(port))
-        #port='ASRL1'
+        port='ASRL1'
 
         baud_rate = 9600
         parity_value = 'odd'

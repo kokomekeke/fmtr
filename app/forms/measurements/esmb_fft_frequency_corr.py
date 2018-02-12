@@ -16,6 +16,7 @@ labels = TypeLabelMap('field_strength_esmb_fft')
 
 @kernel.service_decorator('field_strength_esmb_fft_form_factory')
 class FieldStrengthESMBFFTFormFactory():
+    print('int esmb freq corr form')
     def create_form(self, data=None):
         print("esmb fft form creating")
         return FieldStrengthESMBFFTForm(data=data)

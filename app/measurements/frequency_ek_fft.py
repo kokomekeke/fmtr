@@ -7,6 +7,7 @@ from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
 from app import render_without_request
 import json
+from collections import OrderedDict
 
 
 @kernel.service_decorator('frequency_ek_fft')
@@ -37,7 +38,7 @@ class MeasureFrequencyEKFFT(Measure):
     def optimize_data_for_chart(self, row):
         #self.globalis = self.gl.k_factor
         #print('get correction'+str(self.globalis))
-        print("optimizng data for charts in ek fft")
+        print("optimizng data for charts in ek fft right")
         data = row
         data_len = len(data)
         self.calculate_chunk_len(data_len)
@@ -150,6 +151,19 @@ class MeasureFrequencyEKFFT(Measure):
                         'seek_level': row['highest']
                     }))
                 )
+                datas = (chart_data['additional_calculation'])
+
+                print('before ordering:' + str(datas))
+
+                calculation = (OrderedDict([('min', datas["min"]), ('max', datas["max"]), ('median', datas["median"]),
+                                            ('range', datas["range"]), ('obw_left', datas["obw_left"]),
+                                            ("obw_right", datas["obw_right"]), ("obw", datas["obw"]),
+                                            ("seek_freq", datas["seek_freq"]), ("seek_level", datas["seek_level"]),
+                                            ]))
+
+                print('calc test:' + str(calculation))
+
+                chart_data['additional_calculation'] = (calculation)
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

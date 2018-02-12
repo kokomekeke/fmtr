@@ -15,6 +15,7 @@ labels = TypeLabelMap('frequency_ek_fft')
 
 @kernel.service_decorator('frequency_ek_fft_form_factory')
 class FreqEKFFTFormFactory():
+
     def create_form(self, data=None):
         print("creating ek fft form")
         return FrequencyEKFFTForm(data=data)
@@ -26,7 +27,7 @@ def antennas():
 
 
 class FrequencyEKFFTForm(BaseMeasureForm):
-    print("ek fft form")
+    print("ek cal fft form")
     antenna = QuerySelectField(label=labels.get_label('antenna'), validators=[DataRequired('Antenna type is required.')],
                                query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 

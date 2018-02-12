@@ -7,8 +7,8 @@
 {% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
 
 {% block body %}
-    <form id="form" method="post" data-validate-action="{{ url_for('measurements.fft_frequency_corr.validate') }}"
-            action="{{ url_for('measurements.fft_frequency_corr.store') }}">
+    <form id="form" method="post" data-validate-action="{{ url_for('measurements.frequency_ek_fft.validate') }}"
+            action="{{ url_for('measurements.frequency_ek_fft.store') }}">
 
         {% with title=query_eq(measure.name).name %}
             {% include 'partials/measurements/create/header.html' %}
@@ -45,7 +45,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="fft_frequency_queue" class="col-sm-6"></div>
+                    <div id="ek_fft_queue" class="col-sm-6"></div>
                 </div>
             </div>
             <div class="col-sm-3">
@@ -145,7 +145,7 @@
 
 {% block scripts %}
     <script type="text/javascript">
-        let queue = new QueueWidget('fft_frequency_corr', '#fft_frequency_queue', socket);
+        let queue = new QueueWidget('frequency_ek_fft', '#ek_fft_queue', socket);
         queue.init();
 
         $('#ek_interval').bind('keyup mouseup change', function() {
@@ -153,7 +153,7 @@
         });
         $('#ek_interval').change();
 
-        let chart = new FieldStrengthESMBFFTMeasureHandler('fft_frequency_corr', 'chart', '#form', '#results', socket);
+        let chart = new FieldStrengthESMBFFTMeasureHandler('frequency_ek_fft', 'chart', '#form', '#results', socket);
         chart.init();
 
         {% if measure.get_is_working() %}

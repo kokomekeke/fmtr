@@ -27,7 +27,7 @@ def antennas():
 
 def mixers():
     sess = kernel.service("db").session
-    mixer_value = sess.query(GlobalVar).all()
+    mixer_value = sess.query(GlobalVar).filter(GlobalVar.name=="ESMB-FFT mixer")
     #mixer_value=mixerek[0].k_factor
     #print('mixer value:'+str(mixer_value))
     return mixer_value
@@ -66,3 +66,7 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         labels.get_label('obw'),
         validators=[DataRequired('Performance bandwidth is required.')],
         default=99)
+
+    delay_time = StringField(labels.get_label('delay_time'), default=10)
+
+    remain_time = IntegerField(labels.get_label('remain_time'), default=0)
