@@ -173,17 +173,17 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 )
                 datas=(chart_data['additional_calculation'])
 
-                print('before ordering:'+str(datas))
+                #print('before ordering:'+str(datas))
 
                 calculation = (OrderedDict([('min', datas["min"]),('max', datas["max"]),('median', datas["median"]),('range', datas["range"]),('obw_left', datas["obw_left"]), ("obw_right", datas["obw_right"]),("obw", datas["obw"]),("seek_freq", datas["seek_freq"]),("seek_level", datas["seek_level"]),("amp_k_fact", datas["amp_k_fact"]), ("delay_time", datas["delay_time"])]))
 
 
-                print('calc test:'+str(calculation))
+                #print('calc test:'+str(calculation))
 
 
                 chart_data['additional_calculation']=(calculation)
 
-                print('after ordering seek:' + str(chart_data['additional_calculation']))
+                #print('after ordering seek:' + str(chart_data['additional_calculation']))
 
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
