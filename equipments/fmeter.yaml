@@ -456,7 +456,7 @@ devices:
 
         setter:
           q: "INPut:ATTenuation:STATe?"
-          r: "1"
+          r: "0"
 
       receiver_bw:
 
