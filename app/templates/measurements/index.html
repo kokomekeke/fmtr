@@ -98,8 +98,8 @@
                                         {% endfor %}
                                         </tbody>
                                     </table>
-                                    <button type="button" class="btn btn-primary btn-xs pull-right" data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">Ütemezés hozzáadása</button>
-                                   <a href="{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}"> <button type="button" class="btn btn-primary btn-xs pull-right" >Indítás most</button></a>
+                                 <!--   <button type="button" class="btn btn-primary btn-xs pull-right" data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">Ütemezés hozzáadása</button>
+                                   <a href="{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}"> <button type="button" class="btn btn-primary btn-xs pull-right" >Indítás most</button></a> -->
                                 </div>
 
                                 <div class="tab-pane results" id="results-{{ measure.id }}">
