@@ -1,7 +1,7 @@
 print('IMPORT APP.CONTROLLERS.MEASUREMENTS.NARDA')
 
 from datetime import datetime
-from flask import render_template, Blueprint, jsonify, request, abort, current_app
+from flask import render_template, Blueprint, jsonify, request,current_app,redirect,flash,current_app,redirect,flash
 import app
 from app.exceptions import MeasureException
 from app.forms.measurements.narda import NardaForm
@@ -9,23 +9,96 @@ from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
 from app.measurements.narda import MeasureNarda
 from app.scheduler import Scheduler
-
+from app.models import Measure
+from app.utils import redirect_url
+import jsonpickle
 blueprint = Blueprint(
     'measurements.narda',
     __name__,
     template_folder='../../templates'
 )
+@blueprint.route("/measurements/narda/schedule2/<int:id>", methods=['POST'])
+def schedule2(id):
+
+    measure = Measure.query.get(id)
+    sched_form = SchedulerForm()
+    if not sched_form.validate():
+        return jsonify({"errors": sched_form.errors})
+
+    form = NardaForm(prefix='chart_data_')
+    measure = MeasureFactory.edit_and_save(measure.name, form.data, measure.equipment_id,
+                                             form.data['interval'] + 15, id=id)
+
+
+    scheduler = Scheduler()
+    scheduler.set_measure(measure)
+    #scheduler.get_schedule(measure)
+    scheduler.set_measure_time(measure.run_time)
+    scheduler.set_schedule_data(sched_form.data)
+
+    if not scheduler.validate():
+        return jsonify({"errors": scheduler.errors})
+
+    scheduler.schedule()
+
+    return jsonify({'status': 1, 'message': 'Measurement have been successfully saved and scheduled.'})
+
+
+@blueprint.route("/measurements/narda/edit/<int:measure_id>", methods=['GET', 'POST'])
+def edit(measure_id):
+    if app.kernel().service('narda').measure is not None:
+        cur_measure_id = app.kernel().service('narda').measure.id
+        if measure_id is cur_measure_id:
+            flash("Nem szerkeszthető olyan mérés ami fut")
+            return redirect(redirect_url('measurements.narda'))
+    measure = Measure.query.get(measure_id)
+    sched_form = SchedulerForm()
+    form = NardaForm(**jsonpickle.decode(measure.config))
+
+    edit_switch = True
+    return render_template("measurements/narda/edit.html",
+                           sched_form=sched_form,
+                           form=form,
+                           measure=measure,
+                           isEdit=edit_switch
+                           )
+@blueprint.route("/measurements/narda/store_edit/<int:id>", methods=['POST'])
+def store_edit(id):
+    print("store narda in edit")
+    form = NardaForm()
+    if not form.validate():
+        return jsonify({"errors": form.errors})
+    measure_service = app.kernel().service('narda')  # type: MeasureNarda
+    measure = Measure.query.get(id)
+
+    measure = MeasureFactory.edit_and_save(measure.name, form.data, measure_service.equipment_db.id, form.data['interval'] + 15,id=id)
+
+    if request.form['action'] == 'start2':
+        # ha azonnal el kell indítani akkor
+        # beidőzítjük az aktuális dátum idővel
+        scheduler = Scheduler()
+        scheduler.set_measure(measure)
+        scheduler.set_measure_time(measure.run_time)
+        scheduler.set_immediate_run_type()
+        scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
+
+
+        try:
+            scheduler.schedule()
+        except MeasureException as e:
+            return jsonify({"errors": {'global': e.args[0]}})
+
+    return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 
 @blueprint.route("/measurements/narda/create")
 def create_get():
     print("create get narda")
     measure = app.kernel().service('narda')  # type: MeasureNarda
+    print(measure)
+
     sched_form = SchedulerForm()
-    if measure.get_is_working():
-        form = NardaForm(**measure.config)
-    else:
-        form = NardaForm()
+    form = NardaForm()
     return render_template("measurements/narda/index.html",
                            sched_form=sched_form,
                            form=form,
@@ -50,7 +123,7 @@ def store():
     if not form.validate():
         current_app.logger.info("Narda inputs are not valid.")
         return jsonify({"errors": form.errors})
-
+    print(request.form['action'],"ACTION NAME")
     measure_service = app.kernel().service('narda')  # type: MeasureNarda
 
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15)
