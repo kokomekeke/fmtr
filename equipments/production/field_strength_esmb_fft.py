@@ -272,7 +272,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             y1 = float(trac_interpolation[i_max])
             y2 = float(trac_interpolation[i_max_second])
             y3 = float(trac_interpolation[i_max_second + 1])
-            y4 = float(trac_interpolation[i_max + 1])
+            y4 = float(trac_interpolation[i_max_second + 2])
             seek_start_freq = first_max_freq
         else:
             x0 = (i_max_second - 1)
