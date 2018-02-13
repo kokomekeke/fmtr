@@ -69,7 +69,7 @@ def update(id):
     db_session.merge(antenna)
     db_session.commit()
     db_session.flush()
-    
+
     flash('Antenna was saved successfully', 'success')
 
     return redirect(url_for('workstation_settings.antenna.index'))
