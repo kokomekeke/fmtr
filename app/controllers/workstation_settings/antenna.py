@@ -50,7 +50,7 @@ def store():
     #     return render_template('workstation_settings/antenna/create.html', antenna=antenna, form=form)
 
     form.populate_obj(antenna)
-    db_session.add(antenna)
+    db_session.merge(antenna)
     db_session.commit()
     flash('Antenna was saved successfully', 'success')
 
