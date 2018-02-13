@@ -1,22 +1,18 @@
 import datetime
+from datetime import datetime as dt
 
+import jsonpickle
 from flask import current_app
-from sqlalchemy.orm import relationship
-from sqlalchemy.orm import scoped_session
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
-from jsonpickle import decode, encode
-from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
+from flask_sqlalchemy import SQLAlchemy
+from jsonpickle import decode
+from sqlalchemy.orm import relationship
+from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
-import threading
+
 import app
 from app.dbhandler import DbHandler
 from app.label_map import LabelMap
-import jsonpickle
-from datetime import datetime
-
-
 
 db = app.kernel().service('db')  # type: SQLAlchemy
 # import logging
@@ -150,6 +146,13 @@ class MeasureRun(db.Model, ModelJsonable):
     measure = relationship('Measure')
     results = relationship('MeasureResult', backref='measure', lazy='dynamic')
 
+    @property
+    def ended_at(self):
+        return self.start_at + datetime.timedelta(seconds=Measure.query.get(self.measure_id).run_time)
+
+    @property
+    def equipment_slug(self):
+        return Equipment.query.get(self.measure.equipment_id).slug
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
