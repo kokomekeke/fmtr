@@ -1,6 +1,8 @@
 print('IMPORT APP.MODEL')
 
 import datetime
+from datetime import datetime as dt
+
 import jsonpickle
 from flask import current_app
 from flask_login import UserMixin
@@ -145,6 +147,10 @@ class MeasureRun(db.Model, ModelJsonable):
     @property
     def ended_at(self):
         return self.start_at +  + datetime.timedelta(seconds=Measure.query.get(self.measure_id).run_time)
+    @property
+    def equipment_slug(self):
+        return Equipment.query.get(self.measure.equipment_id).slug
+
     @property
     def equipment_slug(self):
         return Equipment.query.get(self.measure.equipment_id).slug

@@ -1,4 +1,5 @@
 import datetime
+from app.models import db_session, Antenna
 import time
 
 from equipments.equipment_base import *

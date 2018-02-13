@@ -20,10 +20,12 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
             this.chart.options.scales.yAxes[0].ticks.max = data.max;
         }
 
+
         if (typeof data.config !== 'undefined') {
             $('#parameters tbody').html(data.config);
         }
 
+        //document.getElementById("frequency_f").value = 15;
         this.chart.update();
     }
 }

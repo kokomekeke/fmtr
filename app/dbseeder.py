@@ -133,11 +133,12 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         esmb_fft_mixer = GlobalVar()
-        esmb_fft_mixer.name = 'GENERAL MIXER'
+        esmb_fft_mixer.name = 'ESMB-FFT mixer'
         esmb_fft_mixer.k_factor = 0
         esmb_fft_mixer.workstation = ws_tarnok
         db.session.add(esmb_fft_mixer)
         db.session.commit()
+
 
         glob_freq_error = GlobalVar()
         glob_freq_error.name = 'Frekvencia error'

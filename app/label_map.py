@@ -85,6 +85,7 @@ labels = {
         'freq_fft_f': 'FFT centerfrekvencia',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'delay_time': 'Várakozási idő',
     },
     'field_strength_hp': {
         'center_f': 'Vételi frekvencia',
@@ -114,6 +115,7 @@ labels = {
         'window_f': 'FFT ablakozási függvény',
         'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
+        'delay_time': 'Várakozási idő',
     },
     'fft_frequency_corr': {
         'antenna': 'Antenna típus',
@@ -126,6 +128,7 @@ labels = {
         'window_f': 'FFT ablakozási függvény',
         'obw': 'Elfogllat sávszélesség',
         'auto_export': 'Export ha kész',
+        'delay_time': 'Várakozási idő',
     },
     'esmb_fft_frequency_corr': {
         'antenna': 'Antenna típus',
@@ -139,6 +142,7 @@ labels = {
         'mixer_factor': 'Mixer átvitel',
         'obw': 'Elfogllat sávszélesség',
         'auto_export': 'Export ha kész',
+        'delay_time': 'Várakozási idő',
     },
     'occupancy_hp': {
         'start_f': 'Start frekvencia',
@@ -247,8 +251,9 @@ class LabelMap:
     @staticmethod
     def get_label_value_map(type, key_values):
         # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("getting label value maps")
+        print("getting label value maps")
         label_value_map = {}
+
 
         for key, value in key_values.items():
             label_value_map[key] = {

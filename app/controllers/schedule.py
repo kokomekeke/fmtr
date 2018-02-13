@@ -174,6 +174,7 @@ def detail(schedule_id, run_id, page):
         to_str=str(measure_run.ended_at),
         page=page,
         measure_run=measure_run,
+        measure=measure_run.measure,
         measure_config=measure_config,
         measure_results=measure_results,
         pagination=pagination,

@@ -83,7 +83,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         to_time = min_time + timedelta(hours=24)
         from_param = _datetime(from_time, '%Y-%m-%d_%H:%M:%S')
         to_param = _datetime(to_time, '%Y-%m-%d_%H:%M:%S')
-        return redirect(url_for('measurements.results', \
+        return redirect(url_for('measurements.measurments.results', \
             equipment_slug=equipment.slug, run_id=measure_run.id, \
             from_str=from_param, to_str=to_param))
 
