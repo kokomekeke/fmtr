@@ -16,9 +16,9 @@ class Equipment:
     if kernel.environment == 'development':
         resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
     elif kernel.environment == 'production':
-        resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
-        #resource_manager = eth_gpib.ResourceManager('@py')  # own visa gpib
-        #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.1.5', ip_address_1='10.0.1.8',port='1234') #provide for the gpib-eth adapter the pipe
+        #resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
+        resource_manager = eth_gpib.ResourceManager('@py')  # own visa gpib
+        eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.1.5', ip_address_1='10.0.1.8',port='1234') #provide for the gpib-eth adapter the pipe
         
     else:
         resource_manager = None
