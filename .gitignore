@@ -8,6 +8,7 @@ msgpack-c/
 app/static/node_modules/
 .eslintrc.js
 process.id
+process.pid
 
 *.py[cod]
 .*.swp
