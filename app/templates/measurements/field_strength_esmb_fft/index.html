@@ -85,7 +85,8 @@
                                     {{ fft_form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
-                                            {{ fft_form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
+                                            {{ fft_form.avg_time_f(class='form-control', type='number',
+                                            readonly='readonly', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
                                     </div>
@@ -149,7 +150,8 @@
                                     {{ fft_form.delay_time.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
-                                            {{ fft_form.delay_time(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
+                                            {{ fft_form.delay_time(class='form-control', type='number',
+                                            readonly='readonly', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
                                     </div>
@@ -160,7 +162,8 @@
                                     {{ fft_form.remain_time.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
-                                            {{ fft_form.remain_time(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
+                                            {{ fft_form.remain_time(class='form-control', type='number',
+                                            readonly='readonly', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
                                     </div>
@@ -185,8 +188,10 @@
             //$('#fft_avg_time_f').val(String(parseInt(Number($(this).val())/2)+1));
             $('#fft_avg_time_f').val($(this).val());
         });
-        $('#fft_span_f').bind('keyup mouseup change', function() {
-            $('#fft_delay_time').val(Number(801 /($(this).val())));
+        $('#fft_delay_time').bind('keyup mouseup change', function() {
+            let fft_delay_time = Number(801 /($(this).val()));
+            console.debug('field_strength_esmb_fft delay time', fft_delay_time);
+            $('#fft_delay_time').val(fft_delay_time);
         });
         $('#esmb_interval').change();
 
@@ -200,6 +205,7 @@
         $(function() {
             new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.'+measure.name+'.schedule') }}');
         });
+
 
 </script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>

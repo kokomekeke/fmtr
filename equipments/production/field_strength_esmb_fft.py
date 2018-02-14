@@ -1,5 +1,5 @@
 from equipments.equipment_base import *
-from pyvisa import  constants
+from pyvisa import constants
 import time
 
 
@@ -10,7 +10,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     trac = []
     sums = []
     k_fact = 0
-    mixer_fact=0
+    mixer_fact = 0
     start_freq = 0
     stop_freq = 0
     freq_step = 0
@@ -24,8 +24,20 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     def config(self, parameters):
         print('fft conf start')
         self.count = 0
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor','mixer_factor', 'obw'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_time_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'mixer_factor',
+            'obw'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_time = float(parameters['avg_time_f'])
@@ -52,17 +64,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
-        self.write_instance('FMT0') #ASCII mode
+        self.write_instance('FMT0')  # ASCII mode
         self.write_instance('HED1')  # header mode
 
-
-        print('measure type'+str(self.query_instance('MEAS?')))
+        print('measure type' + str(self.query_instance('MEAS?')))
 
         self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 0\n' + window)
 
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
-        print('lower band value:'+str(self.start_req))
+        print('lower band value:' + str(self.start_req))
 
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
@@ -76,33 +87,28 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         if (float(self.stop_freq) < float(self.start_stat)):
 
-
             self.write_instance('STRFHZ ' + str(self.start_freq))
-
 
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         else:
 
-
             self.write_instance('STPFHZ ' + str(self.stop_freq))
-
 
             self.write_instance('STRFHZ ' + str(self.start_freq))
 
             # end of frequency req and set
 
-        #self.write_instance('STRFHZ ' + str((self.start_freq)))
-        #self.write_instance('STPFHZ ' + str((self.stop_freq)))
+        # self.write_instance('STRFHZ ' + str((self.start_freq)))
+        # self.write_instance('STPFHZ ' + str((self.stop_freq)))
 
         # SRQ settings is required to get the status information from the instrument
         self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-        #print(self.read_instance(),"throwin away data")
+        # print(self.read_instance(),"throwin away data")
 
         # self.write_instance('START')  # it will start the averaging method
         print('fft conf end')
-
 
     def init_results(self, no_val):
         self.no_val = no_val
@@ -113,7 +119,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def measure(self, parameters, esmb_measure):
 
-
         self.esmb_measure = esmb_measure
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor'], parameters)
@@ -122,8 +127,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
-                                                            write_termination='\n',
-                                                            read_termination='\n')
+                                                                write_termination='\n',
+                                                                read_termination='\n')
 
         start = datetime.datetime.now().timestamp()
         first_run = True
@@ -136,17 +141,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.init_results(self.no_val)
                 self.fft_delay = self.no_val / self.span
                 print('fft_delay', self.fft_delay)
-                time.sleep(self.fft_delay+5)
+                time.sleep(self.fft_delay + 5)
 
             first_run = False
 
-
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT')
-            print('fft trac'+str(trac))
+            print('fft trac' + str(trac))
             trac = trac.split(' ')
             # print('trac', trac)
-            print('eredmeny'+str(trac))
+            print('eredmeny' + str(trac))
 
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
@@ -168,7 +172,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest, amp_k_fact=self.esmb_measure.amp_k_fact, delay_time=self.fft_delay)
+            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data,
+                       highest=self.highest, amp_k_fact=self.esmb_measure.amp_k_fact, delay_time=self.fft_delay)
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
@@ -198,7 +203,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact+self.mixer_fact
+            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact + self.mixer_fact
             act_freq = act_freq + self.freq_step
 
         obw_sum = 0
@@ -213,7 +218,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         left_freq = 0
         while left_pow < border_value_mw:
             left_value_dbm = obw[i]
-            left_value_mw = 10 ** (left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            left_value_mw = 10 ** (
+                        left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             left_pow += left_value_mw
             left_freq = self.start_freq + (i * self.freq_step)
             i += 1
@@ -223,12 +229,13 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # right frequency calculation
         right_pow = 0.0
         right_freq = 0
-        i = self.no_val-1
+        i = self.no_val - 1
         while right_pow < border_value_mw:
             right_value_dbm = obw[i]
-            right_value_mw = 10 ** (right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            right_value_mw = 10 ** (
+                        right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             right_pow += right_value_mw
-            right_freq = self.stop_freq - ((self.no_val-1-i) * self.freq_step)
+            right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
             i -= 1
 
         self.obw_data['right_freq'] = right_freq
@@ -289,11 +296,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             y4 = float(trac_interpolation[i_max + 2])
             seek_start_freq = second_max_freq
 
-
-        print('interpolated spaces:'+str(x0)+','+str(x1)+','+str(x2)+','+str(x2)+','+str(x3)+','+str(x4))
+        print('interpolated spaces:' + str(x0) + ',' + str(x1) + ',' + str(x2) + ',' + str(x2) + ',' + str(
+            x3) + ',' + str(x4))
         print('interpolated levels:' + str(y0) + ',' + str(y1) + ',' + str(y2) + ',' + str(y2) + ',' + str(
             y3) + ',' + str(y4))
-        print('full trace:'+str(trac_interpolation))
+        print('full trace:' + str(trac_interpolation))
 
         f0 = float(((self.span / self.no_val) * x0) + self.start_freq)
         f1 = float(((self.span / self.no_val) * x1) + self.start_freq)
@@ -328,7 +335,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.highest['seek_level'] = seek_level
         self.highest['seek_freq'] = seek_freq
-        #print('esmb seek level'+str(seek_level))
+        # print('esmb seek level'+str(seek_level))
         # print(seek_freq)
 
         # interpolation end

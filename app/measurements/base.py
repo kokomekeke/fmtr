@@ -93,6 +93,7 @@ class Measure:
         # start=str(sch.start_date)
 
         measure_keys = db_session.query(Schedule).filter_by(measure_id=self.measure.id).all()
+        kernel.app.logger.info('Measurement %s keys: %s' % (self.measure.name, measure_keys))
 
         i = 0
 
@@ -145,6 +146,7 @@ class Measure:
         # start=str(sch.start_date)
 
         measure_keys = db_session.query(Schedule).filter_by(measure_id=self.measure.id).all()
+        kernel.app.logger.info('Measurement %s keys: %s' % (self.measure.name, measure_keys))
 
         i = 0
         while True:

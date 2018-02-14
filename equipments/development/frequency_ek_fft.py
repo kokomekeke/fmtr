@@ -1,5 +1,7 @@
 import time
 
+import datetime
+
 from equipments.equipment_base import Equipment, kernel
 
 

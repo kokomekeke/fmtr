@@ -10,19 +10,34 @@ from app import render_without_request
 class MeasureOccupancyHP(Measure):
     name = 'occupancy_hp'
     print("occupancy hp measure")
-    equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'no_val_f', 'interval', 'period',
-                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f', 'sweep_time']
+    equipment_param_keys = [
+        'start_f',
+        'stop_f',
+        'rbw_f',
+        'det_f',
+        'no_val_f',
+        'interval',
+        'period',
+        'tracemode_f',
+        'rbw_vbw_f',
+        'ref_level_f',
+        'inp_att_f',
+        'sweep_time'
+    ]
 
-    equipment_sch=['start_time_sch', 'sch_type']
-
+    equipment_sch = [
+        'start_time_sch',
+        'sch_type'
+    ]
 
     def config_equipment(self, config):
-        print("configing eq in occupancy hp:"+str(config))
+        print("configing eq in occupancy hp:" + str(config))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
-        self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
+        self.config['step'] = round(
+            (int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
         '''
         #self.equipment_params['start_time_sch']=str(time.time())
         self.equipment_params['start_time_sch'] = str(self.get_schedule()) #TODO 2 nd case parameter not accepted
@@ -36,7 +51,7 @@ class MeasureOccupancyHP(Measure):
         if int(self.config['no_val_f']) < self.data_target_len * 2:
             self.config['data_chunks_len'] = 1
         else:
-            self.config['data_chunks_len'] = ceil(int(self.config['no_val_f'])/self.data_target_len)
+            self.config['data_chunks_len'] = ceil(int(self.config['no_val_f']) / self.data_target_len)
 
         super().config_equipment(self.equipment_params)
 
@@ -70,15 +85,16 @@ class MeasureOccupancyHP(Measure):
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step*index)),
+                    x=(start + (step * index)),
                     y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
-                    x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    x=(start + (step * index * self.config['data_chunks_len'])),
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor,
+                                          self.SHIFT_NUMBER)
                 ))
                 index += 1
 
@@ -95,8 +111,9 @@ class MeasureOccupancyHP(Measure):
             max=edges['max'],
             min=edges['min'],
 
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                          measure_config=self.get_label_value_map())
+            config=render_without_request(
+                'measurements/' + self.name + '/config_form_static.html',
+                measure_config=self.get_label_value_map())
         ))
 
         equipment = self.get_equipment()  # type: Equipment
@@ -106,15 +123,18 @@ class MeasureOccupancyHP(Measure):
 
         equipment.measure(self.equipment_params)
 
-
-
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweep' + str(row['sweep_time']))
-                self.config['sweep_time']=(row['sweep_time'])
-                print('sweep after req'+str(self.config['sweep_time']))
-                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'], sweep_time=row['sweep_time'])
+                self.config['sweep_time'] = (row['sweep_time'])
+                print('sweep after req' + str(self.config['sweep_time']))
+                chart_data = dict(
+                    data=chart_data,
+                    labels=self.get_labels_for_chart(),
+                    max=edges['max'],
+                    min=edges['min'],
+                    sweep_time=row['sweep_time'])
                 '''
                 chart_data = dict(
                     data=chart_data,
