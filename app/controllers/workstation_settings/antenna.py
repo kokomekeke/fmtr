@@ -84,6 +84,7 @@ def show(id):
 @blueprint.route("/workstation-settings/antenna/<int:id>", methods=['DELETE'])
 def delete(id):
     antenna = Antenna.query.get(id)
+    db_session.merge(antenna)
     db_session.delete(antenna)
     db_session.commit()
 
