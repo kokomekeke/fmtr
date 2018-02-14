@@ -3,7 +3,14 @@ import time
 from copy import deepcopy
 from datetime import timedelta
 from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
-from flask import render_template, Blueprint, jsonify, request,current_app,redirect,flash
+from flask import render_template
+from flask import Blueprint
+from flask import jsonify
+from flask import request
+from flask import current_app
+from flask import redirect
+from flask import flash
+from flask import abort
 import app
 from app.exceptions import *
 from app.forms.measurements.field_strength_esmb_fft import FieldStrengthESMBFFTForm
@@ -16,24 +23,28 @@ from app.utils import redirect_url
 from app.models import Measure
 import jsonpickle
 
+MEASUREMENT_SLUG = 'field_strength_esmb_fft'
+
 blueprint = Blueprint(
-    'measurements.field_strength_esmb_fft',
+    'measurements.' + MEASUREMENT_SLUG,
     __name__,
     template_folder='../../templates'
 )
-@blueprint.route("/measurements/narda/edit/<int:measure_id>", methods=['GET', 'POST'])
+
+
+@blueprint.route("/measurements/" + MEASUREMENT_SLUG + "/edit/<int:measure_id>", methods=['GET', 'POST'])
 def edit(measure_id):
-    cur_measure_id = app.kernel().service('narda').measure.id
-    if measure_id is cur_measure_id:
-        flash("Nem szerkeszthető olyan mérés ami fut")
-        return redirect(redirect_url('measurements.narda'))
+    if app.kernel().service(MEASUREMENT_SLUG).get_is_working():
+        cur_measure_id = app.kernel().service(MEASUREMENT_SLUG).measure.id
+        if measure_id is cur_measure_id:
+            flash("Nem szerkeszthető olyan mérés ami fut")
+            return redirect(redirect_url('measurements.' + MEASUREMENT_SLUG))
     measure = Measure.query.get(measure_id)
-    measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
-
-
+    measure_obj = MeasureFactory.create(measure.name, jsonpickle.decode(measure.config), measure.equipment_id,
+                                        measure.run_time)
 
     sched_form = SchedulerForm()
-    form = NardaForm(**jsonpickle.decode(measure.config))
+    form = FieldStrengthESMBFFTForm(**jsonpickle.decode(measure.config))
 
     edit_switch = True
     return render_template("measurements/narda/edit.html",
@@ -42,16 +53,23 @@ def edit(measure_id):
                            measure=measure,
                            isEdit=edit_switch
                            )
-@blueprint.route("/measurements/narda/store_edit/<int:id>", methods=['POST'])
+
+
+@blueprint.route("/measurements/" + MEASUREMENT_SLUG + "/store_edit/<int:id>", methods=['POST'])
 def store_edit(id):
     print("store narda in edit")
-    form = NardaForm()
+    form = FieldStrengthESMBFFTForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
     measure_service = app.kernel().service('narda')  # type: MeasureNarda
     measure = Measure.query.get(id)
     if request.form['action'] == 'start2' or request.form['action'] == 'save2':
-        measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15,id=id)
+        measure = MeasureFactory.create_and_save(
+            form.data['name'],
+            form.data,
+            measure_service.equipment_db.id,
+            form.data['interval'] + 15,
+            id=id)
 
     if request.form['action'] == 'start2':
         # ha azonnal el kell indítani akkor
@@ -60,8 +78,11 @@ def store_edit(id):
         scheduler.set_measure(measure)
         scheduler.set_measure_time(measure.run_time)
         scheduler.set_immediate_run_type()
-        scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
-
+        scheduler.set_schedule_data(
+            {
+                'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S'),
+                'type': 'date'
+            })
 
         try:
             scheduler.schedule()
@@ -71,7 +92,7 @@ def store_edit(id):
     return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 
-@blueprint.route("/measurements/field_strength_esmb_fft/create")
+@blueprint.route("/measurements/" + MEASUREMENT_SLUG + "/create")
 def create_get():
     print("create get esmb fft")
     esmb_measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
@@ -81,7 +102,7 @@ def create_get():
     else:
         esmb_form = FieldStrengthESMBForm(prefix='esmb_')
 
-    fft_measure = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
+    fft_measure = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureFieldStrengthESMBFFT
     sched_form = SchedulerForm()
 
     if fft_measure.is_working:
@@ -89,44 +110,57 @@ def create_get():
     else:
         fft_form = FieldStrengthESMBFFTForm(prefix='fft_')
 
-    return render_template("measurements/field_strength_esmb_fft/index.html",
-                           sched_form=sched_form,
-                           fft_form=fft_form,
-                           esmb_form=esmb_form,
-                           fft_measure=fft_measure,
-                           measure=fft_measure,  # schedule modal miatt
-                           esmb_measure=esmb_measure
-                           )
+    return render_template(
+        "measurements/" + MEASUREMENT_SLUG + "/index.html",
+        sched_form=sched_form,
+        fft_form=fft_form,
+        esmb_form=esmb_form,
+        fft_measure=fft_measure,
+        measure=fft_measure,  # schedule modal miatt
+        esmb_measure=esmb_measure
+    )
 
 
-@blueprint.route("/measurements/field_strength_esmb_fft/validate", methods=['POST'])
+@blueprint.route("/measurements/" + MEASUREMENT_SLUG + "/validate", methods=['POST'])
 def validate():
     print("validate esmb fft")
-    form = FieldStrengthESMBFFTForm(prefix='fft_')
-    if not form.validate():
-        return jsonify({"errors": form.errors})
+    fft_form = FieldStrengthESMBFFTForm(prefix='fft_')
+    esmb_form = FieldStrengthESMBForm(prefix='esmb_')
+    if not fft_form.validate() and esmb_form.validate():
+        return jsonify({
+            "errors": {**fft_form, **esmb_form}
+        })
 
     return jsonify({"status": 1})
 
 
-@blueprint.route("/measurements/field_strength_esmb_fft", methods=['POST'])
+@blueprint.route("/measurements/" + MEASUREMENT_SLUG, methods=['POST'])
 @app.all_modify_permission.require()
 def store():
     fft_form = FieldStrengthESMBFFTForm(prefix='fft_')
     esmb_form = FieldStrengthESMBForm(prefix='esmb_')
     if not fft_form.validate() or not esmb_form.validate():
-        errors = {}
-        errors.update(fft_form.errors)
-        errors.update(esmb_form.errors)
-        return jsonify({"errors": errors})
+        return jsonify({
+            "errors": {**fft_form, **esmb_form}
+        })
 
     esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
-    fft_measure_service = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
+    fft_measure_service = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureFieldStrengthESMBFFT
 
-    esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id, int(esmb_form.data['interval']) + 5)
-    d = fft_form.data
-    d['esmb_id'] = esmb_measure.id
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
+    esmb_measure = MeasureFactory.create_and_save(
+        fft_form.data['name'],
+        esmb_form.data,
+        esmb_measure_service.equipment_db.id,
+        int(esmb_form.data['interval']) + 5)
+
+    fft_from_data_with_esmb_id = fft_form.data
+    fft_from_data_with_esmb_id['esmb_id'] = esmb_measure.id
+
+    fft_measure = MeasureFactory.create_and_save(
+        fft_form.data['name'],
+        fft_from_data_with_esmb_id,
+        fft_measure_service.equipment_db.id,
+        int(fft_form.data['avg_time_f']) + 5)
 
     current_app.logger.info("'Field strength ESMB FFT' measurement inputs saved.")
 
@@ -141,13 +175,17 @@ def store():
         esmb_scheduler.set_measure(esmb_measure)
         esmb_scheduler.set_measure_time(esmb_measure.run_time)
         esmb_scheduler.set_immediate_run_type()
-        esmb_scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
+        esmb_scheduler.set_schedule_data(
+            {'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S'),
+             'type': 'date'})
 
         fft_scheduler = Scheduler()
         fft_scheduler.set_measure(fft_measure)
         fft_scheduler.set_measure_time(fft_measure.run_time)
         fft_scheduler.set_immediate_run_type()
-        fft_scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
+        fft_scheduler.set_schedule_data(
+            {'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S'),
+             'type': 'date'})
 
         try:
             # FIXME: Ez biztos jó így?, nem az esmb_fft_frequency_corr-ból lett másolva?
@@ -162,11 +200,11 @@ def store():
     return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 
-@blueprint.route("/measurements/field_strength_esmb_fft/schedule", methods=['POST'])
+@blueprint.route("/measurements/" + MEASUREMENT_SLUG + "/schedule", methods=['POST'])
 @app.all_schedule_permission.require()
 def schedule():
     print("schedule esmb fft")
-    fft_measure_service = app.kernel().service('field_strength_esmb_fft')  # type: MeasureFieldStrengthESMBFFT
+    fft_measure_service = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureFieldStrengthESMBFFT
     esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
     sched_form = SchedulerForm()
     fft_sched_form = deepcopy(sched_form)
@@ -176,10 +214,13 @@ def schedule():
     fft_form = FieldStrengthESMBFFTForm(prefix='chart_data_fft_')
     esmb_form = FieldStrengthESMBForm(prefix='chart_data_esmb_')
 
-    esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id, int(esmb_form.data['interval'])+5)
+    esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data,
+                                                  esmb_measure_service.equipment_db.id,
+                                                  int(esmb_form.data['interval']) + 5)
     d = fft_form.data
     d['esmb_id'] = esmb_measure.id
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f'])+5)
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id,
+                                                 int(fft_form.data['avg_time_f']) + 5)
 
     esmb_scheduler = Scheduler()
     esmb_scheduler.set_measure(esmb_measure)

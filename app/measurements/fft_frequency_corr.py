@@ -1,14 +1,11 @@
 import json
+from collections import OrderedDict
 
 import eventlet
 
 from app.measurements.base import *
 from app.utils import hertz as format_hertz
-from app import render_without_request
-import json
-from collections import OrderedDict
 from equipments.equipment_base import Equipment
-
 
 
 @kernel.service_decorator('fft_frequency_corr')

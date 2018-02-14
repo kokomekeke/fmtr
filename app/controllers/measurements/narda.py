@@ -1,7 +1,14 @@
 print('IMPORT APP.CONTROLLERS.MEASUREMENTS.NARDA')
 
 from datetime import datetime
-from flask import render_template, Blueprint, jsonify, request,current_app,redirect,flash,current_app,redirect,flash
+from flask import render_template
+from flask import Blueprint
+from flask import jsonify
+from flask import request
+from flask import current_app
+from flask import redirect
+from flask import flash
+from flask import abort
 import app
 from app.exceptions import MeasureException
 from app.forms.measurements.narda import NardaForm
@@ -98,7 +105,10 @@ def create_get():
     print(measure)
 
     sched_form = SchedulerForm()
-    form = NardaForm()
+    if measure.is_working:
+        form = NardaForm(**measure.config)
+    else:
+        form = NardaForm()
     return render_template("measurements/narda/index.html",
                            sched_form=sched_form,
                            form=form,

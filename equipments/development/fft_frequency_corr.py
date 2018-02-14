@@ -1,8 +1,7 @@
-from equipments.equipment_base import *
-from pyvisa import constants
-import time
 import datetime
-from app.models import Antenna
+import time
+
+from equipments.equipment_base import *
 
 
 @kernel.service_decorator('fft_frequency_corr_eq')
@@ -24,8 +23,19 @@ class EquipmentEsmbFftCorr(Equipment):
 
     def config(self, parameters):
         self.count = 0
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_time_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'obw'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_time = float(parameters['avg_time_f'])
@@ -46,7 +56,7 @@ class EquipmentEsmbFftCorr(Equipment):
 
         self.init_results(self.no_val)
         print('fft addr' + str(gpib_addr))
-        self.instance = self.resource_manager.open_resource('GPIB0::8::INSTR',
+        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -100,8 +110,18 @@ class EquipmentEsmbFftCorr(Equipment):
         self.sums = [0] * no_val
 
     def measure(self, parameters):
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_time_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'obw'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
 
