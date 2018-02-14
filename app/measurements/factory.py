@@ -12,8 +12,7 @@ class MeasureFactory:
     CONFIG_KEY_BLACK_LIST = ['name']
 
     @staticmethod
-    def create(name, config, equipment_id, run_time,):
-        print("creating measures with measure factory")
+    def create(name, config, equipment_id, run_time, ):
         config = {key: config[key] for key in config if key not in MeasureFactory.CONFIG_KEY_BLACK_LIST}
 
         # print('create meas', name)
@@ -25,15 +24,15 @@ class MeasureFactory:
         measure.workstation_id = workstation.id
         measure.created_at = datetime.now()
 
+        kernel.app.logger.info("Try persist new measurement: %s" % measure)
+
         # print('create meas end', name)
         return measure
 
     @staticmethod
-    def edit(name, config, equipment_id, run_time,measure_id):
-        print("creating measures with measure factory")
+    def edit(name, config, equipment_id, run_time, measure_id):
         config = {key: config[key] for key in config if key not in MeasureFactory.CONFIG_KEY_BLACK_LIST}
 
-        # print('create meas', name)
         measure = Measure.query.get(measure_id)
         measure.config = jsonpickle.encode(config)
         measure.run_time = run_time
@@ -41,21 +40,22 @@ class MeasureFactory:
         measure.workstation_id = workstation.id
         measure.created_at = datetime.now()
 
-        # print('create meas end', name)
+        kernel.app.logger.info("Try persist new measurement: %s" % measure)
+
         return measure
+
     @staticmethod
-    def edit_and_save(name, config, equipment_id, run_time,id):
-        measurement = MeasureFactory.edit(name,config,equipment_id,run_time,id)
-        print("HEY")
-        print("HO")
+    def edit_and_save(name, config, equipment_id, run_time, id):
+        measurement = MeasureFactory.edit(name, config, equipment_id, run_time, id)
+        db_session.merge(measurement)
         db_session.commit()
+        kernel.app.logger.info("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))
         return measurement
 
     @staticmethod
     def create_and_save(name, config, equipment_id, run_time):
-        print("creating and saving in measure factory")
         measurement = MeasureFactory.create(name, config, equipment_id, run_time)
         db_session.add(measurement)
         db_session.commit()
-
+        kernel.app.logger.info("Measurement %s created and saved with id %s" % (measurement.name, measurement.id))
         return measurement

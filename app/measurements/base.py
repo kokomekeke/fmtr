@@ -1,3 +1,5 @@
+from app.scheduler import Scheduler
+
 print('IMPORT APP.MEASUREMENTS.BASE')
 
 import calendar
@@ -339,6 +341,28 @@ class Measure:
 
             export = BaseMeasurementExport(self.measure_run_id)
             export.export_in_thread(None, to_zip)
+
+    def schedule_immediately(self, measure_entity):
+        """
+        Immediately scheduled measurement.
+
+        :param measure_entity: Measure model
+        :return: Scheduler instance
+        """
+        schedule_data = {
+            'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S'),
+            'type': 'date'
+        }
+
+        scheduler = Scheduler()
+        scheduler.set_measure(measure_entity)
+        scheduler.set_measure_time(measure_entity.run_time)
+        scheduler.set_immediate_run_type()
+        scheduler.set_schedule_data(schedule_data)
+
+        scheduler.schedule()
+        kernel.app.logger.info("'%s' measurement scheduled: %s." % (self.name, schedule_data))
+        return scheduler
 
     def run(self):
         pass
