@@ -66,9 +66,10 @@ def update(id):
         return render_template('workstation_settings/antenna/edit.html', antenna=antenna, form=form)
 
     form.populate_obj(antenna)
+    db_session.merge(antenna)
     db_session.commit()
     db_session.flush()
-    db_session.refresh(antenna)
+
     flash('Antenna was saved successfully', 'success')
 
     return redirect(url_for('workstation_settings.antenna.index'))
