@@ -40,6 +40,7 @@ class Measure(object):
     SHIFT_NUMBER = 107.0
     data_target_len = 500
     is_working = False
+    frontend_enabled = True
 
     def __init__(self):
         kernel.app.logger.warning("Initializing measure definition '%s'", self.name)

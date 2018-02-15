@@ -41,21 +41,21 @@ save_fail_message = 'A mérés bementeinek mentése sikertelen!'
 measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
 
 
-@blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1}, methods=['GET', 'POST'])
+@blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1}, methods=['GET'])
 @blueprint.route("/measurements/<string:equipment_slug>/<int:page>", methods=['GET'])
 def index(equipment_slug, page):
-    print("index with", equipment_slug)
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
 
+    # TODO: modelhez
     total_count = db_session.query(func.count(Measure.id)).join(Equipment).filter(Equipment.id == equipment.id).scalar()
     pagination = Pagination(total_count, page, PER_PAGE)
     if not pagination.is_valid:
         page = 1
 
     offset = (page - 1) * PER_PAGE
-    measure_query = db_session.query(Measure).join(Equipment).filter(Equipment.id == equipment.id) \
-        .order_by(desc(Measure.created_at)).limit(PER_PAGE).offset(offset)
-
+    # TODO: modelhez
+    measure_query = db_session.query(Measure).join(Equipment).filter(Equipment.id == equipment.id).order_by(
+        desc(Measure.created_at)).limit(PER_PAGE).offset(offset)
     measures = measure_query.all()
 
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
@@ -69,8 +69,12 @@ def index(equipment_slug, page):
                 if 'ek_id' in conf:
                     x.ek_measure = Measure.query.get(conf['ek_id'])
 
-    return render_template('measurements/index.html', equipment=equipment, measures=measures,
-                           sched_form=SchedulerForm(), pagination=pagination)
+    return render_template(
+        'measurements/index.html',
+        equipment=equipment,
+        measures=measures,
+        sched_form=SchedulerForm(),
+        pagination=pagination)
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET', 'POST'])
@@ -81,14 +85,14 @@ def main_create_measurement(equipment_slug):
     :return:
     """
     application = app.kernel()  # type: Kernel
+    # Get the measurement service intance from kernel
+    measure_service = app.kernel().service(equipment_slug)  # type: Measure
 
-    if app.utils.try_url_for('measurements.' + equipment_slug + '.create_get'):
+    if measure_service.frontend_enabled and app.utils.try_url_for('measurements.' + equipment_slug + '.create_get'):
         application.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
         return redirect(url_for('measurements.' + equipment_slug + '.create_get'))
     else:
 
-        # Get the measurement service intance from kernel
-        measure_service = app.kernel().service(equipment_slug)  # type: Measure
         # Get the factory for the form
         form_factory = application.service(equipment_slug + '_form_factory')
         # Create empty form
@@ -128,8 +132,7 @@ def main_create_measurement(equipment_slug):
 
                 # if app.all_run_permission.can():
                 if request.form['action'] == 'start':
-                    print('-----------------------------------')
-                    print(request.form['action'])
+
                     try:
                         application.app.logger.info(
                             "Try schedule '%s' measurement immediately ..." % equipment_slug)
@@ -157,7 +160,7 @@ def main_create_measurement(equipment_slug):
             sched_form = SchedulerForm()
 
             return render_template(
-                "index.html",
+                "create.html",
                 sched_form=sched_form,
                 form=form,
                 measure=measure_service)
@@ -172,20 +175,23 @@ def main_modify_measurement(equipment_slug, measure_id):
     """
     application = app.kernel()  # type: Kernel
 
-    if app.utils.try_url_for('measurements.' + equipment_slug + '.edit'):
-        application.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
+    # Get the measurement service intance from kernel
+    measure_service = app.kernel().service(equipment_slug)  # type: Measure
+
+    if measure_service.frontend_enabled and app.utils.try_url_for('measurements.' + equipment_slug + '.edit'):
+        application.app.logger.info("Measurement '%s' module controller contains edit." % equipment_slug)
         return redirect(url_for('measurements.' + equipment_slug + '.edit'))
     else:
 
-        if app.kernel().service(equipment_slug).get_is_working():
-            cur_measure_id = app.kernel().service(equipment_slug).measure.id
+        if measure_service.get_is_working():
+            cur_measure_id = measure_service.measure.id
             if measure_id is cur_measure_id:
                 flash(measurement_not_editable_message)
                 return redirect('measurements.measurements.index', equipment_slug)
         # Get measurement from database
         measure_entity = Measure.query.get(measure_id)
 
-        measure_obj = MeasureFactory.create(
+        measure_obj = MeasureFactory.create_and_save(
             measure_entity.name,
             jsonpickle.decode(measure_entity.config),
             measure_entity.equipment_id,
@@ -259,7 +265,7 @@ def main_modify_measurement(equipment_slug, measure_id):
             sched_form = SchedulerForm()
 
             return render_template(
-                "index.html",
+                "edit.html",
                 sched_form=sched_form,
                 form=form,
                 measure=measure_service)
@@ -268,14 +274,14 @@ def main_modify_measurement(equipment_slug, measure_id):
 @blueprint.route("/measurement/<string:equipment_slug>/schedule", methods=['POST'])
 def main_schedule_measurement(equipment_slug):
     application = app.kernel()  # type: Kernel
+    # Get the measurement service intance from kernel
+    measure_service = application.service(equipment_slug)  # type: Measure
 
-    if app.utils.try_url_for('measurements.' + equipment_slug + '.edit'):
-        application.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
-        return redirect(url_for('measurements.' + equipment_slug + '.edit'))
+    if measure_service.frontend_enbled and app.utils.try_url_for('measurements.' + equipment_slug + '.schedule'):
+        application.app.logger.info("Measurement '%s' module controller contains schedule." % equipment_slug)
+        return redirect(url_for('measurements.' + equipment_slug + '.schedule'))
     else:
 
-        # Get the measurement service intance from kernel
-        measure_service = app.kernel().service(equipment_slug)  # type: Measure
         # Get the factory for the form
         form_factory = application.service(equipment_slug + '_form_factory')
         # Create empty form
@@ -306,6 +312,28 @@ def main_schedule_measurement(equipment_slug):
         scheduler.schedule()
 
         return jsonify({'status': 1, 'message': 'Mérés sikeresen mentve és ütemezve.'})
+
+
+@blueprint.route("/measurement/<string:equipment_slug>/validate", methods=['POST'])
+def main_validate_measurement(equipment_slug):
+    application = app.kernel()  # type: Kernel
+    # Get the measurement service intance from kernel
+    measure_service = application.service(equipment_slug)  # type: Measure
+
+    if measure_service.frontend_enbled and app.utils.try_url_for('measurements.' + equipment_slug + '.validate'):
+        application.app.logger.info("Measurement '%s' module controller contains validate." % equipment_slug)
+        return redirect(url_for('measurements.' + equipment_slug + '.validate'))
+    else:
+
+        application = app.kernel()  # type: Kernel
+        # Get the factory for the form
+        form_factory = application.service(equipment_slug + '_form_factory')
+        # Create empty form
+        form = form_factory.create_form()
+        if not form.validate():
+            return jsonify({"errors": form.errors})
+        else:
+            return jsonify({"status": 1})
 
 
 @blueprint.route(
