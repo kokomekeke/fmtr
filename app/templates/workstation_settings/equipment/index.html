@@ -12,7 +12,7 @@
 
     {% if current_user.has_role(role='administrator') %}
     <div class="well well-sm text-right">
-        <a href="{{ url_for('workstation_settings.equipment.create_get') }}" class="btn btn-primary">Új felvétele</a>
+     <!--   <a href="{{ url_for('workstation_settings.equipment.create_get') }}" class="btn btn-primary">Új felvétele</a> TODO:We shouldnt create new emasures becouse it messes up the stack -->
     </div>
     {% endif %}
 
