@@ -8,36 +8,35 @@
 {% block body %}
 
 
-    <h2 class="title" >
+<h2 class="title">
     <small>
         {{ equipment.name }}
     </small>
-    </h2>
-    <div id="alerts">
-        {% include 'partials/flashes.html' %}
-    </div>
+</h2>
+<div id="alerts">
+    {% include 'partials/flashes.html' %}
+</div>
 
-    {% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
-    <div class="well well-sm text-right">
-        {% if try_url_for('measurements.' + equipment.slug + '.create_get') %}
-            <a href="{{ url_for('measurements.' + equipment.slug + '.create_get') }}" class="btn btn-primary">Új fevétele</a>
-        {% endif %}
-    </div>
-    {% endif %}
+{% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
+<div class="well well-sm text-right">
 
-    <div class="row">
-        <div class="col-sm-5">
-            <div class="panel panel-default">
-                <div class="panel-heading">Aktuális mérés</div>
-                <div class="panel-body">
-                    <canvas id="chart" width="500" height="300"></canvas>
-                </div>
+    <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}" class="btn btn-primary">Új mérés</a>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-sm-5">
+        <div class="panel panel-default">
+            <div class="panel-heading">Aktuális mérés</div>
+            <div class="panel-body">
+                <canvas id="chart" width="500" height="300"></canvas>
             </div>
-
-            <div id="live-queue"></div>
         </div>
-        <div class="col-sm-7">
-            <table class="table table-bordered">
+
+        <div id="live-queue"></div>
+    </div>
+    <div class="col-sm-7">
+        <table class="table table-bordered">
             <thead>
             <tr>
                 <th>Név</th>
@@ -45,114 +44,125 @@
             </thead>
             <tbody>
             {% for measure in measures %}
-                <tr id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}">
-                    <td>
-                        <div class="row">
-                            <div class="col-xs-12">
-                                <a href="#measure-data-{{ measure.id }}" class="btn btn-default btn-xs" data-toggle="collapse">+</a>
-                                {{ measure.name }}
-                                 <a href="{{ url_for('measurements.' + measure.equipment.slug + '.edit',measure_id=measure.id) }}">Szerkesztés</a>
-                            </div>
+            <tr id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}">
+                <td>
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <a href="#measure-data-{{ measure.id }}" class="btn btn-default btn-xs"
+                               data-toggle="collapse">+</a>
+                            {{ measure.name }}
+                            <a href="{{ url_for('measurements.' + measure.equipment.slug + '.edit',measure_id=measure.id) }}">Szerkesztés</a>
                         </div>
-                        <div id="measure-data-{{ measure.id }}" class="collapse">
+                    </div>
+                    <div id="measure-data-{{ measure.id }}" class="collapse">
 
-                            <ul class="nav nav-tabs nav-justified" role="tablist">
-                                <li class="active"><a href="#parameters-{{ measure.id }}" data-toggle="tab">Paraméterek</a></li>
-                                <li><a href="#results-{{ measure.id }}" data-toggle="tab">Eredmények</a></li>
-                                <li><a href="#scheduling-{{ measure.id }}" data-toggle="tab">Ütemezés</a></li>
-                            </ul>
+                        <ul class="nav nav-tabs nav-justified" role="tablist">
+                            <li class="active"><a href="#parameters-{{ measure.id }}" data-toggle="tab">Paraméterek</a>
+                            </li>
+                            <li><a href="#results-{{ measure.id }}" data-toggle="tab">Eredmények</a></li>
+                            <li><a href="#scheduling-{{ measure.id }}" data-toggle="tab">Ütemezés</a></li>
+                        </ul>
 
-                            <div class="tab-content">
+                        <div class="tab-content">
 
-                                <div class="tab-pane active panel panel-default parameters" id="parameters-{{ measure.id }}">
-                                    <table class="table table-striped">
+                            <div class="tab-pane active panel panel-default parameters"
+                                 id="parameters-{{ measure.id }}">
+                                <table class="table table-striped">
                                     <tbody>
-                                        {% if (equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure or equipment.slug == 'esmb_fft_frequency_corr' and measure.esmb_measure) %}
-                                            {% with fft_measure=measure, esmb_measure=measure.esmb_measure %}
-                                                {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore missing %}
-                                            {% endwith %}
-                                        {% elif equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
-                                            {% with fft_measure=measure, ek_measure=measure.ek_measure %}
-                                                {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore missing %}
-                                            {% endwith %}
-                                        {% else %}
-                                            {% with measure_config=label_map.get_label_value_map(equipment.slug, measure.config|from_json) %}
-                                                {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore missing %}
-                                            {% endwith %}
-                                        {% endif %}
+                                    {% if (equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure or
+                                    equipment.slug == 'esmb_fft_frequency_corr' and measure.esmb_measure) %}
+                                    {% with fft_measure=measure, esmb_measure=measure.esmb_measure %}
+                                    {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
+                                    missing %}
+                                    {% endwith %}
+                                    {% elif equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
+                                    {% with fft_measure=measure, ek_measure=measure.ek_measure %}
+                                    {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
+                                    missing %}
+                                    {% endwith %}
+                                    {% else %}
+                                    {% with measure_config=label_map.get_label_value_map(equipment.slug,
+                                    measure.config|from_json) %}
+                                    {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore
+                                    missing %}
+                                    {% endwith %}
+                                    {% endif %}
                                     </tbody>
-                                    </table>
-                                </div>
-                                <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
-
-                                    <table class="table table-striped table-hover table-condensed table-bordered">
-                                        <thead>
-                                        <tr>
-                                            <th>{{ sched_form.run_date.label }}</th>
-                                            <th>{{ sched_form.end_date.label }}</th>
-                                            <th>Következő futás</th>
-                                            <th>{{ sched_form.type.label }}</th>
-                                            <th>Futás típusa</th>
-                                            <th>Aktuális státusz</th>
-                                            <th class="text-right">Műveletek</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        {% for schedule in measure.schedules %}
-                                            {% include 'partials/measurements/list/schedule_row.html' %}
-                                        {% endfor %}
-                                        </tbody>
-                                    </table>
-                                 <!--   <button type="button" class="btn btn-primary btn-xs pull-right" data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">Ütemezés hozzáadása</button>
-                                   <a href="{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}"> <button type="button" class="btn btn-primary btn-xs pull-right" >Indítás most</button></a>  TODO: Ezt vissa kell tenni idovel -->
-                                </div>
-
-                                <div class="tab-pane results" id="results-{{ measure.id }}">
-                                    <table class="table table-striped table-hover table-condensed table-bordered">
-                                        <tr>
-                                            <th>Kezdés dátuma</th>
-                                            <th></th>
-                                        </tr>
-                                        {% for run in measure.measure_runs %}
-                                            <tr>
-                                                <td>{{ run.start_at|datetime }}</td>
-                                                <td class="text-right">
-                                                    <a href="{{ url_for('measurements.measurements.results', equipment_slug=equipment.slug, run_id=run.id) }}" class="btn btn-default btn-xs">Eredmények mutatása</a>
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                    </table>
-                                </div>
-
+                                </table>
                             </div>
+                            <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
+
+                                <table class="table table-striped table-hover table-condensed table-bordered">
+                                    <thead>
+                                    <tr>
+                                        <th>{{ sched_form.run_date.label }}</th>
+                                        <th>{{ sched_form.end_date.label }}</th>
+                                        <th>Következő futás</th>
+                                        <th>{{ sched_form.type.label }}</th>
+                                        <th>Futás típusa</th>
+                                        <th>Aktuális státusz</th>
+                                        <th class="text-right">Műveletek</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for schedule in measure.schedules %}
+                                    {% include 'partials/measurements/list/schedule_row.html' %}
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                                <!--   <button type="button" class="btn btn-primary btn-xs pull-right" data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">Ütemezés hozzáadása</button>
+                                  <a href="{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}"> <button type="button" class="btn btn-primary btn-xs pull-right" >Indítás most</button></a>  TODO: Ezt vissa kell tenni idovel -->
+                            </div>
+
+                            <div class="tab-pane results" id="results-{{ measure.id }}">
+                                <table class="table table-striped table-hover table-condensed table-bordered">
+                                    <tr>
+                                        <th>Kezdés dátuma</th>
+                                        <th></th>
+                                    </tr>
+                                    {% for run in measure.measure_runs %}
+                                    <tr>
+                                        <td>{{ run.start_at|datetime }}</td>
+                                        <td class="text-right">
+                                            <a href="{{ url_for('measurements.measurements.results', equipment_slug=equipment.slug, run_id=run.id) }}"
+                                               class="btn btn-default btn-xs">Eredmények mutatása</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </table>
+                            </div>
+
                         </div>
-                    </td>
-                </tr>
+                    </div>
+                </td>
+            </tr>
             {% endfor %}
             </tbody>
-            </table>
-            {% if pagination.pages > 1 %}
-                <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
-            {% endif %}
-        </div>
+        </table>
+        {% if pagination.pages > 1 %}
+        <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
+        {% endif %}
     </div>
+</div>
 {% endblock %}
 
 {% block head_scripts %}
-    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/gps_request.js') }}"></script>
 
-    {% if equipment.slug == 'field_strength_hp' %}
-        <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_hp.js') }}"></script>
-    {% elif equipment.slug == 'field_strength_esmb' %}
-        <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb.js') }}"></script>
-    {% elif equipment.slug == 'field_strength_esmb_fft' or equipment.slug == 'frequency_ek_fft' %}
-        <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb_fft.js') }}"></script>
-    {% endif %}
+{% if equipment.slug == 'field_strength_hp' %}
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_hp.js') }}"></script>
+{% elif equipment.slug == 'field_strength_esmb' %}
+<script type="text/javascript"
+        src="{{ url_for('static', filename='js/measurements/field_strength_esmb.js') }}"></script>
+{% elif equipment.slug == 'field_strength_esmb_fft' or equipment.slug == 'frequency_ek_fft' %}
+<script type="text/javascript"
+        src="{{ url_for('static', filename='js/measurements/field_strength_esmb_fft.js') }}"></script>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
-    <script type="text/javascript">
+<script type="text/javascript">
         let queue = new QueueWidget('{{ equipment.slug }}', '#live-queue', socket);
         queue.init();
 
@@ -188,9 +198,10 @@
                 measureList.updateScheduleList(measureId);
             });
         })
-    </script>
+
+</script>
 {% endblock %}
 
 {% block modals %}
-    {% include 'partials/schedule_modal.html' %}
+{% include 'partials/schedule_modal.html' %}
 {% endblock %}

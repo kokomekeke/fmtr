@@ -25,7 +25,7 @@ from equipments.equipment_base import Equipment
 kernel = app.kernel()
 
 
-class Measure:
+class Measure(object):
     labels_for_chart = None
     equipment = None
     equipment_db = None
@@ -42,8 +42,9 @@ class Measure:
     is_working = False
 
     def __init__(self):
-        kernel.app.logger.info("Initializing measure definition %s", self.name)
+        kernel.app.logger.warning("Initializing measure definition '%s'", self.name)
         for x in kernel.workstation.equipments:
+            kernel.app.logger.info("Load equipment %s from database" % self.name)
             if x.slug == self.name:
                 self.equipment_db = x
                 break
@@ -56,6 +57,7 @@ class Measure:
 
     def get_equipment(self):
         if self.equipment is None:
+            kernel.app.logger.info("Try to load equipment %s scripts" % self.name)
             importlib.import_module('equipments.' + kernel.environment + '.' + self.name)
             equipment_name = self.name + '_eq'
             self.equipment = kernel.service(equipment_name)  # type: Equipment

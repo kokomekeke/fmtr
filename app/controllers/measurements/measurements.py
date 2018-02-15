@@ -32,6 +32,13 @@ blueprint = Blueprint(
     template_folder='../../templates'
 )
 
+scheduled_success_message = 'Mérés sikeresen mentve és ütemezve.'
+scheduled_fail_message = 'Mérés ütemezése sikertelen.'
+scheduled_permission_fail_message = 'Nincs joga a mérés futtatásához.'
+save_permission_fail_message = "Nincs joga a mérés módosításához!"
+save_success_message = 'Mérés sikeresen mentve.'
+save_fail_message = 'A mérés bementeinek mentése sikertelen!'
+
 
 @blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1}, methods=['GET', 'POST'])
 @blueprint.route("/measurements/<string:equipment_slug>/<int:page>", methods=['GET'])
@@ -65,62 +72,182 @@ def index(equipment_slug, page):
                            sched_form=SchedulerForm(), pagination=pagination)
 
 
-def create_measurement(equipment_slug):
+@blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET', 'POST'])
+def main_create_measurement(equipment_slug):
+    """
+    Create new measurement at POST, get new view for GET
+    :param equipment_slug:
+    :return:
+    """
     application = app.kernel()  # type: Kernel
-    # Get the measurement service intance from kernel
-    measure_service = app.kernel().service(equipment_slug)  # type: Measure
-    # Get the factory for the form
-    form_factory = application.service(equipment_slug + '_form_factory')
-    # Create empty form
-    form = form_factory.create_form()
 
-    # If the user not have permission to modify then show 403
-    if not app.all_modify_permission.can():
-        application.app.logger.info("Current user no permission to modify '%s' measurement." % equipment_slug)
-        flash("Nincs joga a mérés módosításához!")
+    if app.utils.try_url_for('measurements.' + equipment_slug + '.create_get'):
+        application.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
+        return redirect(url_for('measurements.' + equipment_slug + '.create_get'))
     else:
-        try:
-            # Validate measurement
-            if not form.validate():
-                return jsonify(
-                    {
-                        "errors": form.errors
-                    }
-                )
 
-            # Save configuration to database
-            measure = MeasureFactory.create_and_save(
-                form.data['name'],
-                form.data,
-                measure_service.equipment_db.id,
-                form.data['interval'] + 15  # TODO: recheck, ez mi?
-            )
-            application.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
-            flash('Sikeresen elmentve.')
+        # Get the measurement service intance from kernel
+        measure_service = app.kernel().service(equipment_slug)  # type: Measure
+        # Get the factory for the form
+        form_factory = application.service(equipment_slug + '_form_factory')
+        # Create empty form
+        form = form_factory.create_form()
 
-        except Exception as e:
-            application.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
-            flash('A mérés bementeinek mentése sikertelen!')
+        if request.method == 'POST' and form.validate():
 
-        if app.all_run_permission.can():
-            if request.form['action'] == 'start':
+            # If the user not have permission to modify then show 403
+            if not app.all_modify_permission.can():
+                application.app.logger.info("Current user no permission to modify '%s' measurement." % equipment_slug)
+                flash(save_permission_fail_message)
+                return jsonify({'status': 1, 'message': save_permission_fail_message})
+            else:
                 try:
-                    application.app.logger.info("Try schedule '%s' measurement immediately ..." % equipment_slug)
-                    measure_service.schedule_immediately(measure).schedule()
-                    flash("A mérés beütemezve!")
-                except MeasureException as e:
-                    application.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
-                    flash("Mérés ütemezése sikertelen!")
-                    return jsonify(
-                        {
-                            "errors": {'global': e.args[0]}
-                        })
+                    # Validate measurement
+                    if not form.validate():
+                        return jsonify(
+                            {
+                                "errors": form.errors
+                            }
+                        )
+
+                    # Save configuration to database
+                    measure = MeasureFactory.create_and_save(
+                        form.data['name'],
+                        form.data,
+                        measure_service.equipment_db.id,
+                        form.data['interval'] + 15  # TODO: recheck, ez mi?
+                    )
+                    application.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
+                    flash(save_success_message)
+                    return jsonify({'status': 1, 'message': save_success_message})
+                except Exception as e:
+                    application.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
+                    flash(save_fail_message)
+                    return jsonify({'status': 1, 'message': save_fail_message})
+
+                if app.all_run_permission.can():
+                    if request.form['action'] == 'start':
+                        try:
+                            application.app.logger.info(
+                                "Try schedule '%s' measurement immediately ..." % equipment_slug)
+                            measure_service.schedule_immediately(measure).schedule()
+
+                            flash(scheduled_success_message)
+                            return jsonify({'status': 1, 'message': scheduled_success_message})
+                        except MeasureException as e:
+                            application.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
+                            flash(scheduled_fail_message)
+                            return jsonify({"errors": {'global': e.args[0]}})
+
+                else:
+                    flash(scheduled_permission_fail_message)
+                    return jsonify({"errors": {'global': scheduled_permission_fail_message}})
+
 
         else:
-            flash("Nincs joga a mérés futtatásához!")
+            if measure_service.is_working:
+                form = form_factory.create_form(**measure_service.config)
+            else:
+                form = form_factory.create_form()
+
+            sched_form = SchedulerForm()
+
+            return render_template(
+                "index.html",
+                sched_form=sched_form,
+                form=form,
+                measure=measure_service)
 
 
-def modify_measurement(equipment_slug, run_id, from_param, to_param):
+@blueprint.route("/measurement/<string:equipment_slug>/edit", methods=['GET', 'POST'])
+def main_modify_measurement(equipment_slug, run_id, from_param, to_param):
+    """
+    Edit existing measurement at POST, get new view for GET
+    :param equipment_slug:
+    :return:
+    """
+    application = app.kernel()  # type: Kernel
+
+    if app.utils.try_url_for('measurements.' + equipment_slug + '.edit'):
+        application.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
+        return redirect(url_for('measurements.' + equipment_slug + '.edit'))
+    else:
+
+        # Get the measurement service intance from kernel
+        measure_service = app.kernel().service(equipment_slug)  # type: Measure
+        # Get the factory for the form
+        form_factory = application.service(equipment_slug + '_form_factory')
+        # Create empty form
+        form = form_factory.create_form()
+
+        if request.method == 'POST' and form.validate():
+
+            # If the user not have permission to modify then show 403
+            if not app.all_modify_permission.can():
+                application.app.logger.info("Current user no permission to modify '%s' measurement." % equipment_slug)
+                flash(save_permission_fail_message)
+                return jsonify({'status': 1, 'message': save_permission_fail_message})
+            else:
+                try:
+                    # Validate measurement
+                    if not form.validate():
+                        return jsonify(
+                            {
+                                "errors": form.errors
+                            }
+                        )
+
+                    # Save configuration to database
+                    measure = MeasureFactory.edit_and_save(
+                        form.data['name'],
+                        form.data,
+                        measure_service.equipment_db.id,
+                        form.data['interval'] + 15  # TODO: recheck, ez mi?
+                    )
+                    application.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
+                    flash(save_success_message)
+                    return jsonify({'status': 1, 'message': save_success_message})
+                except Exception as e:
+                    application.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
+                    flash(save_fail_message)
+                    return jsonify({'status': 1, 'message': save_fail_message})
+
+                if app.all_run_permission.can():
+                    if request.form['action'] == 'start':
+                        try:
+                            application.app.logger.info(
+                                "Try schedule '%s' measurement immediately ..." % equipment_slug)
+                            measure_service.schedule_immediately(measure).schedule()
+
+                            flash(scheduled_success_message)
+                            return jsonify({'status': 1, 'message': scheduled_success_message})
+                        except MeasureException as e:
+                            application.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
+                            flash(scheduled_fail_message)
+                            return jsonify({"errors": {'global': e.args[0]}})
+
+                else:
+                    flash(scheduled_permission_fail_message)
+                    return jsonify({"errors": {'global': scheduled_permission_fail_message}})
+
+
+        else:
+            if measure_service.is_working:
+                form = form_factory.create_form(**measure_service.config)
+            else:
+                form = form_factory.create_form()
+
+            sched_form = SchedulerForm()
+
+            return render_template(
+                "index.html",
+                sched_form=sched_form,
+                form=form,
+                measure=measure_service)
+
+
+@blueprint.route("/measurement/<string:equipment_slug>/schedule", methods=['POST'])
+def main_schedule_measurement(equipment_slug):
     application = app.kernel()  # type: Kernel
     # Get the measurement service intance from kernel
     measure_service = app.kernel().service(equipment_slug)  # type: Measure
@@ -129,43 +256,31 @@ def modify_measurement(equipment_slug, run_id, from_param, to_param):
     # Create empty form
     form = form_factory.create_form()
 
-    if not app.all_run_permission.can():
-        application.app.logger.info("Current user no permission to run 'Occupany HP' measurement.")
-        abort(403)
+    sched_form = SchedulerForm()
+    if not sched_form.validate():
+        return jsonify({
+            "errors": sched_form.errors
+        })
 
-    if not form.validate():
-        return jsonify(
-            {
-                "errors": form.errors
-            }
-        )
-
+    meausure_form = form_factory.create_form(prefix='chart_data_')
     measure = MeasureFactory.create_and_save(
-        form.data['name'],
-        form.data,
+        meausure_form.data['name'],
+        meausure_form.data,
         measure_service.equipment_db.id,
-        form.data['interval'] + 15  # TODO: recheck, ez mi?
-    )
-    application.app.logger.info("'%s' measurement inputs saved." % equipment_slug)
+        meausure_form.data['interval'] + 15)
 
-    if request.form['action'] == 'start':
-        # ha azonnal el kell indítani akkor
-        # beidőzítjük az aktuális dátum idővel
-        try:
-            application.app.logger.info("Try schedule '%s' measurement immediately ...")
-            measure_service.schedule_immediately(measure)
-        except MeasureException as e:
-            application.app.logger.warning("Measurement '%s' sheduling failed.")
-            return jsonify(
-                {
-                    "errors": {'global': e.args[0]}
-                })
-    return redirect(url_for(
-        'measurements.index',
-        equipment_slug=equipment_slug,
-        run_id=run_id,
-        from_str=from_param,
-        to_str=to_param))
+    scheduler = Scheduler()
+    scheduler.set_measure(measure)
+    # scheduler.get_schedule(measure)
+    scheduler.set_measure_time(measure.run_time)
+    scheduler.set_schedule_data(sched_form.data)
+
+    if not scheduler.validate():
+        return jsonify({"errors": scheduler.errors})
+
+    scheduler.schedule()
+
+    return jsonify({'status': 1, 'message': 'Mérés sikeresen mentve és ütemezve.'})
 
 
 @blueprint.route(
@@ -242,7 +357,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
             from_time=from_time,
             to_time=to_time
 
-    )
+        )
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
