@@ -1,6 +1,9 @@
 print('IMPORT APP.CONTROLLERS.WORKSTATION_SETTINGS.ANTENNA')
-
-from flask import render_template, Blueprint, redirect, url_for, flash,current_app
+from flask import render_template
+from flask import Blueprint
+from flask import redirect
+from flask import url_for
+from flask import flash
 from app.models import Antenna, db_session
 from app.forms.antenna import AntennaForm
 from app import kernel
@@ -14,7 +17,7 @@ blueprint = Blueprint(
 
 @blueprint.route("/workstation-settings/antenna", methods=['GET'])
 def index():
-    antennas = Antenna.query.filter_by(workstation_id = kernel().workstation.id)
+    antennas = db_session.query(Antenna).filter_by(workstation_id = kernel().workstation.id).all()
     print(">>some_other_method_name()")
     return render_template('workstation_settings/antenna/index.html', antennas=antennas)
 
@@ -31,7 +34,7 @@ def create_get():
 
 @blueprint.route("/workstation-settings/antenna/<int:id>/edit", methods=['GET'])
 def edit(id):
-    antenna = Antenna.query.get(id)
+    antenna = db_session.query(Antenna).filter_by(id = id).first()
     form = AntennaForm(obj=antenna)
     if  form.validate():
         return render_template('workstation_settings/antenna/create.html', antenna=antenna, form=form)
@@ -59,15 +62,15 @@ def store():
 
 @blueprint.route("/workstation-settings/antenna/<int:id>", methods=['POST'])
 def update(id):
-    antenna = Antenna.query.get(id)
+    antenna = db_session.query(Antenna).filter_by(id = id).first()
     form = AntennaForm()
-
     if not form.validate():
         return render_template('workstation_settings/antenna/edit.html', antenna=antenna, form=form)
+    antenna_local = db_session.merge(antenna)
+    form.populate_obj(antenna_local)
 
-    form.populate_obj(antenna)
     db_session.commit()
-    db_session.flush()
+
     db_session.refresh(antenna)
     flash('Antenna was saved successfully', 'success')
 
