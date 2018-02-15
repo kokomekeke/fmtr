@@ -192,7 +192,9 @@ class Kernel(Command):
         # fmeter_logger.setLevel(logging.DEBUG)
         # flask_app.logger.addHandler(fmeter_logger)
         # SQL Alchemy logger add to logging
-        # flask_app.logger.addHandler(logging.getLogger('sqlalchemy'))
+        engine_io_logger = logging.getLogger('engineio')
+        engine_io_logger.setLevel(logging.ERROR)
+        self.app.logger.addHandler(engine_io_logger)
 
         coloredlogs.set_level(level=self.app.config['LOGGING_LEVEL'])
 

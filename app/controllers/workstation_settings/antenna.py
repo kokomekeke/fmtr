@@ -1,9 +1,6 @@
 print('IMPORT APP.CONTROLLERS.WORKSTATION_SETTINGS.ANTENNA')
-from flask import render_template
-from flask import Blueprint
-from flask import redirect
-from flask import url_for
-from flask import flash
+
+from flask import render_template, Blueprint, redirect, url_for, flash,current_app
 from app.models import Antenna, db_session
 from app.forms.antenna import AntennaForm
 from app import kernel
@@ -87,6 +84,7 @@ def show(id):
 @blueprint.route("/workstation-settings/antenna/<int:id>", methods=['DELETE'])
 def delete(id):
     antenna = Antenna.query.get(id)
+    db_session.merge(antenna)
     db_session.delete(antenna)
     db_session.commit()
 
