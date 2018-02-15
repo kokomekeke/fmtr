@@ -40,7 +40,7 @@ class MeasureFactory:
         measure.workstation_id = workstation.id
         measure.created_at = datetime.now()
 
-        kernel.app.logger.info("Try persist new measurement: %s" % measure)
+        kernel.app.logger.debug("Try persist new measurement: %s" % measure)
 
         return measure
 
@@ -49,7 +49,7 @@ class MeasureFactory:
         measurement = MeasureFactory.edit(name, config, equipment_id, run_time, id)
         db_session.merge(measurement)
         db_session.commit()
-        kernel.app.logger.info("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))
+        kernel.app.logger.debug("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))
         return measurement
 
     @staticmethod
@@ -57,5 +57,5 @@ class MeasureFactory:
         measurement = MeasureFactory.create(name, config, equipment_id, run_time)
         db_session.add(measurement)
         db_session.commit()
-        kernel.app.logger.info("Measurement %s created and saved with id %s" % (measurement.name, measurement.id))
+        kernel.app.logger.debug("Measurement %s created and saved with id %s" % (measurement.name, measurement.id))
         return measurement

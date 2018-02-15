@@ -120,30 +120,33 @@ def main_create_measurement(equipment_slug):
                     )
                     application.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
                     flash(save_success_message)
-                    return jsonify({'status': 1, 'message': save_success_message})
+
                 except Exception as e:
                     application.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
                     flash(save_fail_message)
                     return jsonify({'status': 1, 'message': save_fail_message})
 
-                if app.all_run_permission.can():
-                    if request.form['action'] == 'start':
-                        try:
-                            application.app.logger.info(
-                                "Try schedule '%s' measurement immediately ..." % equipment_slug)
-                            measure_service.schedule_immediately(measure).schedule()
+                # if app.all_run_permission.can():
+                if request.form['action'] == 'start':
+                    print('-----------------------------------')
+                    print(request.form['action'])
+                    try:
+                        application.app.logger.info(
+                            "Try schedule '%s' measurement immediately ..." % equipment_slug)
+                        measure_service.schedule_immediately(measure).schedule()
 
-                            flash(scheduled_success_message)
-                            return jsonify({'status': 1, 'message': scheduled_success_message})
-                        except MeasureException as e:
-                            application.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
-                            flash(scheduled_fail_message)
-                            return jsonify({"errors": {'global': e.args[0]}})
+                        flash(scheduled_success_message)
+                        return jsonify({'status': 1, 'message': scheduled_success_message})
+                    except MeasureException as e:
+                        application.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
+                        flash(scheduled_fail_message)
+                        return jsonify({"errors": {'global': e.args[0]}})
 
-                else:
-                    flash(scheduled_permission_fail_message)
-                    return jsonify({"errors": {'global': scheduled_permission_fail_message}})
+                # else:
+                #     flash(scheduled_permission_fail_message)
+                #     return jsonify({"errors": {'global': scheduled_permission_fail_message}})
 
+                return jsonify({'status': 1, 'message': save_success_message})
 
         else:
             if measure_service.is_working:
@@ -169,8 +172,6 @@ def main_modify_measurement(equipment_slug, measure_id):
     """
     application = app.kernel()  # type: Kernel
 
-
-
     if app.utils.try_url_for('measurements.' + equipment_slug + '.edit'):
         application.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
         return redirect(url_for('measurements.' + equipment_slug + '.edit'))
@@ -195,7 +196,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         # Get the factory for the form
         form_factory = application.service(equipment_slug + '_form_factory')
         # Create empty form
-        form = form_factory.create_form(**jsonpickle.decode(measure_entity.config))
+        form = form_factory.create_form(jsonpickle.decode(measure_entity.config))
 
         if request.method == 'POST' and form.validate():
 
@@ -267,38 +268,44 @@ def main_modify_measurement(equipment_slug, measure_id):
 @blueprint.route("/measurement/<string:equipment_slug>/schedule", methods=['POST'])
 def main_schedule_measurement(equipment_slug):
     application = app.kernel()  # type: Kernel
-    # Get the measurement service intance from kernel
-    measure_service = app.kernel().service(equipment_slug)  # type: Measure
-    # Get the factory for the form
-    form_factory = application.service(equipment_slug + '_form_factory')
-    # Create empty form
-    form = form_factory.create_form()
 
-    sched_form = SchedulerForm()
-    if not sched_form.validate():
-        return jsonify({
-            "errors": sched_form.errors
-        })
+    if app.utils.try_url_for('measurements.' + equipment_slug + '.edit'):
+        application.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
+        return redirect(url_for('measurements.' + equipment_slug + '.edit'))
+    else:
 
-    meausure_form = form_factory.create_form(prefix='chart_data_')
-    measure = MeasureFactory.create_and_save(
-        meausure_form.data['name'],
-        meausure_form.data,
-        measure_service.equipment_db.id,
-        meausure_form.data['interval'] + 15)
+        # Get the measurement service intance from kernel
+        measure_service = app.kernel().service(equipment_slug)  # type: Measure
+        # Get the factory for the form
+        form_factory = application.service(equipment_slug + '_form_factory')
+        # Create empty form
+        form = form_factory.create_form()
 
-    scheduler = Scheduler()
-    scheduler.set_measure(measure)
-    # scheduler.get_schedule(measure)
-    scheduler.set_measure_time(measure.run_time)
-    scheduler.set_schedule_data(sched_form.data)
+        sched_form = SchedulerForm()
+        if not sched_form.validate():
+            return jsonify({
+                "errors": sched_form.errors
+            })
 
-    if not scheduler.validate():
-        return jsonify({"errors": scheduler.errors})
+        meausure_form = form_factory.create_form(prefix='chart_data_')
+        measure = MeasureFactory.create_and_save(
+            meausure_form.data['name'],
+            meausure_form.data,
+            measure_service.equipment_db.id,
+            meausure_form.data['interval'] + 15)
 
-    scheduler.schedule()
+        scheduler = Scheduler()
+        scheduler.set_measure(measure)
+        # scheduler.get_schedule(measure)
+        scheduler.set_measure_time(measure.run_time)
+        scheduler.set_schedule_data(sched_form.data)
 
-    return jsonify({'status': 1, 'message': 'Mérés sikeresen mentve és ütemezve.'})
+        if not scheduler.validate():
+            return jsonify({"errors": scheduler.errors})
+
+        scheduler.schedule()
+
+        return jsonify({'status': 1, 'message': 'Mérés sikeresen mentve és ütemezve.'})
 
 
 @blueprint.route(

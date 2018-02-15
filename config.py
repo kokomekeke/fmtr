@@ -25,7 +25,8 @@ class Config(object):
         'urh_band_measure_hp',
         'sat_tandberg',
         'duodem',
-        'test_equipment'
+        'test_equipment',
+        'narda_test'
     ]
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'

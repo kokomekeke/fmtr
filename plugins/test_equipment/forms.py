@@ -19,7 +19,7 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class TestEquipmentFormFactory():
     def create_form(self, data=None):
-        print("creating narda form")
+        kernel.app.logger.info("creating form for %s" % MEASUREMENT_SLUG)
         return TestEquipmentForm(data=data)
 
 
@@ -27,6 +27,10 @@ class TestEquipmentFormFactory():
 
 class TestEquipmentForm(BaseMeasureForm):
     print("narda form")
+
+    def __init__(self, data=None):
+        super().__init__(data=data)
+
     start_f = IntegerField(
         labels.get_label('start_f'),
         validators=[
@@ -216,3 +220,5 @@ class TestEquipmentForm(BaseMeasureForm):
     sweep_time = IntegerField(
         labels.get_label('sweep_time'),
         default=100)
+
+
