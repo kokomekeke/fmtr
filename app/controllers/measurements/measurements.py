@@ -38,6 +38,7 @@ scheduled_permission_fail_message = 'Nincs joga a mérés futtatásához.'
 save_permission_fail_message = "Nincs joga a mérés módosításához!"
 save_success_message = 'Mérés sikeresen mentve.'
 save_fail_message = 'A mérés bementeinek mentése sikertelen!'
+measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
 
 
 @blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1}, methods=['GET', 'POST'])
@@ -159,8 +160,8 @@ def main_create_measurement(equipment_slug):
                 measure=measure_service)
 
 
-@blueprint.route("/measurement/<string:equipment_slug>/edit", methods=['GET', 'POST'])
-def main_modify_measurement(equipment_slug, run_id, from_param, to_param):
+@blueprint.route("/measurement/<string:equipment_slug>/edit/<int:measure_id>", methods=['GET', 'POST'])
+def main_modify_measurement(equipment_slug, measure_id):
     """
     Edit existing measurement at POST, get new view for GET
     :param equipment_slug:
@@ -168,17 +169,33 @@ def main_modify_measurement(equipment_slug, run_id, from_param, to_param):
     """
     application = app.kernel()  # type: Kernel
 
+
+
     if app.utils.try_url_for('measurements.' + equipment_slug + '.edit'):
         application.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
         return redirect(url_for('measurements.' + equipment_slug + '.edit'))
     else:
+
+        if app.kernel().service(equipment_slug).get_is_working():
+            cur_measure_id = app.kernel().service(equipment_slug).measure.id
+            if measure_id is cur_measure_id:
+                flash(measurement_not_editable_message)
+                return redirect('measurements.measurements.index', equipment_slug)
+        # Get measurement from database
+        measure_entity = Measure.query.get(measure_id)
+
+        measure_obj = MeasureFactory.create(
+            measure_entity.name,
+            jsonpickle.decode(measure_entity.config),
+            measure_entity.equipment_id,
+            measure_entity.run_time)
 
         # Get the measurement service intance from kernel
         measure_service = app.kernel().service(equipment_slug)  # type: Measure
         # Get the factory for the form
         form_factory = application.service(equipment_slug + '_form_factory')
         # Create empty form
-        form = form_factory.create_form()
+        form = form_factory.create_form(**jsonpickle.decode(measure_entity.config))
 
         if request.method == 'POST' and form.validate():
 
@@ -198,11 +215,12 @@ def main_modify_measurement(equipment_slug, run_id, from_param, to_param):
                         )
 
                     # Save configuration to database
-                    measure = MeasureFactory.edit_and_save(
-                        form.data['name'],
-                        form.data,
-                        measure_service.equipment_db.id,
-                        form.data['interval'] + 15  # TODO: recheck, ez mi?
+                    measure_entity = MeasureFactory.edit_and_save(
+                        measure_entity.name,
+                        jsonpickle.decode(measure_entity.config),
+                        measure_entity.equipment_id,
+                        measure_entity.run_time,
+                        measure_entity.id
                     )
                     application.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
                     flash(save_success_message)
