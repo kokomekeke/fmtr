@@ -100,57 +100,52 @@ def main_create_measurement(equipment_slug):
 
         sched_form = SchedulerForm()
 
-        if request.method == 'POST' and form.validate():
+        if request.method == 'POST':
+            if form.validate():
+                application.app.logger.info("Measurement '%s' create POST[%s] ..." % (equipment_slug, request.form['action']))
 
-            # If the user not have permission to modify then show 403
-            if not app.all_modify_permission.can():
-                application.app.logger.info("Current user no permission to modify '%s' measurement." % equipment_slug)
-                flash(save_permission_fail_message)
-                return jsonify({'status': 1, 'message': save_permission_fail_message})
-            else:
-                try:
-                    # Validate measurement
-                    if not form.validate():
-                        return jsonify({"errors": form.errors})
-
-
-                    # Save configuration to database
-                    measure = MeasureFactory.create_and_save(
-                        form.data['name'] if form.data['name'] is not None else str(datetime.now()),
-                        form.data,
-                        measure_service.equipment_db.id,
-                        form.data['interval'] + 15  # TODO: recheck, ez mi?
-                    )
-
-                    application.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
-                    flash(save_success_message)
-
-                except Exception as e:
-                    application.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
-                    # flash(save_fail_message)
-                    return jsonify({'status': 1, 'message': save_fail_message})
-
-                # if app.all_run_permission.can():
-                if request.form['action'] == 'start':
-
+                # If the user not have permission to modify then show 403
+                if not app.all_modify_permission.can():
+                    application.app.logger.info(
+                        "Current user no permission to modify '%s' measurement." % equipment_slug)
+                    flash(save_permission_fail_message)
+                    return jsonify({'status': 1, 'message': save_permission_fail_message})
+                else:
                     try:
-                        application.app.logger.info(
-                            "Try schedule '%s' measurement immediately ..." % equipment_slug)
-                        measure_service.schedule_immediately(measure).schedule()
+                        # Validate measurement
+                        if not form.validate():
+                            return jsonify({"errors": form.errors})
 
-                        # flash(scheduled_success_message)
-                        return jsonify({'status': 1, 'message': scheduled_success_message})
-                    except MeasureException as e:
-                        application.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
-                        # flash(scheduled_fail_message)
-                        return jsonify({"errors": {'global': e.args[0]}})
+                        # Save configuration to database
+                        measure = MeasureFactory.create_and_save(
+                            form.data['name'] if form.data['name'] is not None else str(datetime.now()),
+                            form.data,
+                            measure_service.equipment_db.id,
+                            form.data['interval'] + 15  # TODO: recheck, ez mi?
+                        )
 
-                # else:
-                #     flash(scheduled_permission_fail_message)
-                #     return jsonify({"errors": {'global': scheduled_permission_fail_message}})
-                # flash(save_success_message)
-                # return jsonify({'status': 1, 'message': save_success_message})
-                return jsonify({'status': 1, 'message': save_success_message})
+                        application.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
+                        # return jsonify({'status': 1, 'message': save_success_message})
+
+                    except Exception as e:
+                        application.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
+                        # flash(save_fail_message)
+                        return jsonify({'status': 1, 'message': save_fail_message})
+
+                    # if app.all_run_permission.can():
+                    if request.form['action'] == 'start':
+                        try:
+                            application.app.logger.info("Try schedule '%s' measurement immediately ..." % equipment_slug)
+                            measure_service.schedule_immediately(measure).schedule()
+                        except MeasureException as e:
+                            application.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
+                            return jsonify({"errors": {'global': e.args[0]}})
+                    # else:
+                    #     return jsonify({'status': 1, 'message': save_success_message})
+                    flash(save_success_message)
+                    return redirect(url_for('measurements.measurements.main_modify_measurement', equipment_slug = equipment_slug, measure_id = measure.id))
+            else:
+                return jsonify({"errors": form.errors})
 
                 # return redirect(url_for(
                 #     'measurements.measurements.main_modify_measurement',
@@ -158,10 +153,12 @@ def main_create_measurement(equipment_slug):
                 #     measure_id=measure.id))
 
         else:
+            application.app.logger.info("Measurement '%s' create GET ..." % equipment_slug)
+
             if measure_service.is_working:
-                form = form_factory.create_form(**measure_service.config)
+                form = form_factory.create_form(data=measure_service.config)
             else:
-                form = form_factory.create_form()
+                form = form_factory.create_form(data={'name': str(datetime.now())})
 
             return render_template(
                 "measurements/create.html",

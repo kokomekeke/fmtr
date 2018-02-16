@@ -1,3 +1,5 @@
+from app.forms.widgets import FieldTextWidget, CheckBoxWidget
+
 print('IMPORT APP.FORMS.MEASUREMENTS.BASE')
 from datetime import datetime
 from flask_wtf import FlaskForm
@@ -17,10 +19,14 @@ class BaseMeasureForm(FlaskForm):
     ]
     name = StringField(
         labels.get_label('name'),
-        default="" + datetime.now().strftime("%Y%m%d"))
+        default="" + datetime.now().strftime("%Y%m%d"),
+        # widget=FieldTextWidget(data_type='text')
+    )
     auto_export = BooleanField(
         labels.get_label('auto_export'),
-        default=False)
+        default=False,
+        # widget=CheckBoxWidget()
+    )
 
     def input_parameter_keys(self):
         return self.__dict__.keys() - self.keyword_attributes
@@ -33,6 +39,7 @@ class BaseMeasureForm(FlaskForm):
             print(key)
             print(kwargs)
             return key + ':none-atr'
+
     def declare_property_label(self, key, **kwargs):
         try:
             p = getattr(self, key)

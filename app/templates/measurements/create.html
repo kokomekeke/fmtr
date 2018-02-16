@@ -46,7 +46,7 @@
                         </div>
                     </div>
                 </div>
-                <div id="{{ measure.slug }}_queue" class="col-sm-6"></div>
+                <div id="{{ measure.name }}_queue" class="col-sm-6"></div>
             </div>
         </div>
         <div class="col-sm-3">
@@ -57,178 +57,12 @@
                 <div id="alerts"></div>
 
                 {% with form=form %}
-                {% include 'partials/measurements/create/export_edit.html' %}
+                {% include 'partials/measurements/create/export.html' %}
                 {% endwith %}
 
                 <div class="well well-sm measurement-filters">
-                    {% for key in form.input_parameter_keys() %}
-                    <div class="form-group col-sm-12">
-                        <div class="row">
-                            {{ form.declare_property_label(key, class="col-sm-4 text-right meas-label") }}
-                            <div class="col-sm-8 meas-input">
-
-                                <div class="input-group input-group-sm" onkeyup="format(this)">
-                                    {{ form.declare_property_widget(key, class='form-control input-sm') }}
-                                    <span class="input-group-addon ">Hz</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-
-                <div class="well well-sm measurement-filters">
                     <div class="row">
-
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.start_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    <div class="input-group input-group-sm" onkeyup="format(this)">
-                                        {{ form.start_f(class='form-control', type='number', min=10000, max=30000000) }}
-                                        <span class="input-group-addon ">Hz</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.stop_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    <div class="input-group input-group-sm">
-                                        {{ form.stop_f(class='form-control', type='number', min=10000, max=30000000) }}
-                                        <span class="input-group-addon">Hz</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.rbw_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ form.rbw_f(class='form-control input-sm') }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.vbw_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ form.vbw_f(class='form-control input-sm') }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.vbw_mode_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ form.vbw_mode_f(class='list-inline') }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.det_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ form.det_f(class='form-control input-sm') }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12" id="field_no_val_f" style="display: none;">
-                            <div class="row">
-                                {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ form.no_val_f(class='form-control input-sm', type='number', min=21, max=632891)
-                                    }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12" id="field_no_val_f_auto" style="display: none;">
-                            <div class="row">
-                                {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    <p class="form-control-static input-sm">Auto</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.interval.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    <div class="input-group input-group-sm">
-                                        {{ form.interval(class='form-control input-sm', type='number', min=1, max=86400)
-                                        }}
-                                        <span class="input-group-addon">sec</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.period.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    <div class="input-group input-group-sm">
-                                        {{ form.period(class='form-control input-sm', type='number') }}
-                                        <span class="input-group-addon">sec</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.tracemode_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ form.tracemode_f(class='form-control input-sm') }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    <div class="input-group input-group-sm">
-                                        {{ form.ref_level_f(class='form-control input-sm') }}
-                                        <span class="input-group-addon">dBuV/m</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.avg_mode_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ form.avg_mode_f(class='list-inline') }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12" id="field_avg_time_f" style="display: none;">
-                            <div class="row">
-                                {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    <div class="input-group input-group-sm">
-                                        {{ form.avg_time_f(class='form-control', type='number', min=60, max=1800,
-                                        step=60) }}
-                                        <span class="input-group-addon">sec</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12" id="field_avg_f" style="display: none;">
-                            <div class="row">
-                                {{ form.avg_f.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ form.avg_f(class='form-control input-sm') }}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.sweep_time.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input" readonly>
-                                    {{ form.sweep_time(class='form-control input-sm', disabled=True) }}
-                                </div>
-                            </div>
-                        </div>
+                        {% include 'measurements/' + measure.name + '/dashboard.html' ignore missing %}
                     </div>
                 </div>
             </div>
@@ -240,59 +74,58 @@
 
 {% block scripts %}
 <script type="text/javascript">
- function format(input)
-            {
-                var nStr = input.value + '';
-                nStr = nStr.replace( /\,/g, "");
-                x = nStr.split( '.' );
-                x1 = x[0];
-                x2 = x.length > 1 ? '.' + x[1] : '';
-                var rgx = /(\d+)(\d{3})/;
-                while ( rgx.test(x1) ) {
-                    x1 = x1.replace( rgx, '$1' + ',' + '$2' );
-                }
-                input.value = x1 + x2;
-            }
-        let queue = new QueueWidget('{{ equipment.slug }}', '#{{ equipment.slug }}_queue', socket);
-        console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_queue')
-        queue.init();
+    function format(input) {
+        var nStr = input.value + '';
+        nStr = nStr.replace( /\,/g, "");
+        x = nStr.split( '.' );
+        x1 = x[0];
+        x2 = x.length > 1 ? '.' + x[1] : '';
+        var rgx = /(\d+)(\d{3})/;
+        while ( rgx.test(x1) ) {
+            x1 = x1.replace( rgx, '$1' + ',' + '$2' );
+        }
+        input.value = x1 + x2;
+    }
+
+    let queue = new QueueWidget('{{ equipment.slug }}', '#{{ measure.name }}_queue', socket);
+    console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ measure.name }}_queue')
+    queue.init();
 
 
-        let chart = new MeasureHandler('{{ equipment.slug }}', '{{ equipment.slug }}_chart', '#form', null, socket);
-        console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')
-        chart.init();
+    let chart = new MeasureHandler('{{ equipment.slug }}', '{{ equipment.slug }}_chart', '#form', null, socket);
+    console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')
+    chart.init();
 
+    $('#det_f').change(function() {
+        if ($(this).val() == 'OFF') {
+            $('#field_no_val_f').hide();
+            $('#field_no_val_f_auto').show();
+        } else {
+            $('#field_no_val_f').show();
+            $('#field_no_val_f_auto').hide();
+        }
+    });
+    $('#det_f').change();
 
+    $('[name="avg_mode_f"]').change(function() {
+        if ($(this).val() == 'NUMBER') {
+            $('#field_avg_f').show();
+            $('#field_avg_time_f').hide();
+        } else {
+            $('#field_avg_f').hide();
+            $('#field_avg_time_f').show();
+        }
+    });
+    $('[name="avg_mode_f"]:checked').change();
 
-        $('#det_f').change(function() {
-            if ($(this).val() == 'OFF') {
-                $('#field_no_val_f').hide();
-                $('#field_no_val_f_auto').show();
-            } else {
-                $('#field_no_val_f').show();
-                $('#field_no_val_f_auto').hide();
-            }
-        });
-        $('#det_f').change();
-
-        $('[name="avg_mode_f"]').change(function() {
-            if ($(this).val() == 'NUMBER') {
-                $('#field_avg_f').show();
-                $('#field_avg_time_f').hide();
-            } else {
-                $('#field_avg_f').hide();
-                $('#field_avg_time_f').show();
-            }
-        });
-        $('[name="avg_mode_f"]:checked').change();
-
-        $(function() {
-            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.measurements.main_schedule_measurement', equipment_slug=equipment.slug, id=measure.id) }}');
-        });
-
-
-
-
+    $(function() {
+        new ChartScheduleHandler(
+            chart,
+            '#schedule-modal',
+            '#schedule-form',
+            '{{ url_for('measurements.measurements.main_schedule_measurement', equipment_slug=equipment.slug, id=measure.id) }}'
+        );
+    });
 
 
 
