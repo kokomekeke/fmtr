@@ -249,7 +249,11 @@ const esmb_fft_initiable = {
 const hp_initable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
-        delete this.default_options.options.tooltips.callbacks.title;
+                this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
         this.default_options.options.scales.xAxes = [{
             type: 'time',
             ticks: {
