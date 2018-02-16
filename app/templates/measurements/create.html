@@ -6,16 +6,18 @@
 
 <form id="form"
       method="post"
-      data-validate-action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = measure.slug) }}"
-      action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = measure.slug) }}">
+      data-validate-action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = equipment.slug) }}"
+      action="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug = equipment.slug) }}">
 
-    {% with title= measure.name %}
+    {% with title= equipment.name + ' (új)', equipment_slug = equipment.slug %}
     {% include 'partials/measurements/create/header.html' %}
     {% endwith %}
 
+    CREATE
+
     <div class="row">
         <div class="col-sm-9">
-            <canvas id="{{ measure.slug }}_chart" width="500" height="300"></canvas>
+            <canvas id="{{ equipment.slug }}_chart" width="500" height="300"></canvas>
 
             <div class="row">
                 <div class="col-sm-6">
@@ -28,7 +30,10 @@
                         <div class="tab-pane panel panel-default" id="parameters">
                             <table class="table table-striped table-hover">
                                 <tbody>
-                                {% if not isEdit %}
+                                {% if measure.get_is_working() %}
+                                {% with measure_config=measure.get_label_value_map() %}
+                                {% include 'measurements/'+measure.name+'/config_form_static.html' ignore missing %}
+                                {% endwith %}
                                 {% endif %}
                                 </tbody>
                             </table>
@@ -56,15 +61,25 @@
                 {% endwith %}
 
                 <div class="well well-sm measurement-filters">
-                    <div class="row">
-                        <div class="form-group col-sm-12">
-                            <div class="row">
-                                {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
-                                <div class="col-sm-8 meas-input">
-                                    {{ form.antenna(class='form-control input-sm') }}
+                    {% for key in form.input_parameter_keys() %}
+                    <div class="form-group col-sm-12">
+                        <div class="row">
+                            {{ form.declare_property_label(key, class="col-sm-4 text-right meas-label") }}
+                            <div class="col-sm-8 meas-input">
+
+                                <div class="input-group input-group-sm" onkeyup="format(this)">
+                                    {{ form.declare_property_widget(key, class='form-control input-sm') }}
+                                    <span class="input-group-addon ">Hz</span>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="well well-sm measurement-filters">
+                    <div class="row">
+
                         <div class="form-group col-sm-12">
                             <div class="row">
                                 {{ form.start_f.label(class="col-sm-4 text-right meas-label") }}
@@ -210,7 +225,6 @@
                             <div class="row">
                                 {{ form.sweep_time.label(class="col-sm-4 text-right meas-label") }}
                                 <div class="col-sm-8 meas-input" readonly>
-
                                     {{ form.sweep_time(class='form-control input-sm', disabled=True) }}
                                 </div>
                             </div>
@@ -219,7 +233,6 @@
                 </div>
             </div>
         </div>
-    </div>
     </div>
 </form>
 {% endblock %}
@@ -240,10 +253,13 @@
                 }
                 input.value = x1 + x2;
             }
-        let queue = new QueueWidget('{{ measure.slug }}', '#{{ measure.slug }}_queue', socket);
+        let queue = new QueueWidget('{{ equipment.slug }}', '#{{ equipment.slug }}_queue', socket);
+        console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_queue')
         queue.init();
 
-        let chart = new MeasureHandler('{{ measure.slug }}', 'chart', '#form', null, socket);
+
+        let chart = new MeasureHandler('{{ equipment.slug }}', '{{ equipment.slug }}_chart', '#form', null, socket);
+        console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')
         chart.init();
 
 
@@ -271,8 +287,14 @@
         $('[name="avg_mode_f"]:checked').change();
 
         $(function() {
-            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.measurements.main_schedule_measurement', equipment_slug=measure.slug, id=measure.id) }}');
+            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.measurements.main_schedule_measurement', equipment_slug=equipment.slug, id=measure.id) }}');
         });
+
+
+
+
+
+
 
 </script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>

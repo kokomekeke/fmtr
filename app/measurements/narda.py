@@ -28,6 +28,9 @@ class MeasureNarda(Measure):
         'no_val_f'
     ]
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         app.kernel().app.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
         self.config = config

@@ -86,7 +86,7 @@ def main_create_measurement(equipment_slug):
     """
     application = app.kernel()  # type: Kernel
     # Get the measurement service intance from kernel
-    measure_service = app.kernel().service(equipment_slug)  # type: Measure
+    measure_service = application.service(equipment_slug)  # type: Measure
 
     if measure_service.frontend_enabled and app.utils.try_url_for('measurements.' + equipment_slug + '.create_get'):
         application.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
@@ -97,6 +97,8 @@ def main_create_measurement(equipment_slug):
         form_factory = application.service(equipment_slug + '_form_factory')
         # Create empty form
         form = form_factory.create_form()
+
+        sched_form = SchedulerForm()
 
         if request.method == 'POST' and form.validate():
 
@@ -109,25 +111,23 @@ def main_create_measurement(equipment_slug):
                 try:
                     # Validate measurement
                     if not form.validate():
-                        return jsonify(
-                            {
-                                "errors": form.errors
-                            }
-                        )
+                        return jsonify({"errors": form.errors})
+
 
                     # Save configuration to database
                     measure = MeasureFactory.create_and_save(
-                        form.data['name'],
+                        form.data['name'] if form.data['name'] is not None else str(datetime.now()),
                         form.data,
                         measure_service.equipment_db.id,
                         form.data['interval'] + 15  # TODO: recheck, ez mi?
                     )
+
                     application.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
                     flash(save_success_message)
 
                 except Exception as e:
                     application.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
-                    flash(save_fail_message)
+                    # flash(save_fail_message)
                     return jsonify({'status': 1, 'message': save_fail_message})
 
                 # if app.all_run_permission.can():
@@ -138,18 +138,24 @@ def main_create_measurement(equipment_slug):
                             "Try schedule '%s' measurement immediately ..." % equipment_slug)
                         measure_service.schedule_immediately(measure).schedule()
 
-                        flash(scheduled_success_message)
+                        # flash(scheduled_success_message)
                         return jsonify({'status': 1, 'message': scheduled_success_message})
                     except MeasureException as e:
                         application.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
-                        flash(scheduled_fail_message)
+                        # flash(scheduled_fail_message)
                         return jsonify({"errors": {'global': e.args[0]}})
 
                 # else:
                 #     flash(scheduled_permission_fail_message)
                 #     return jsonify({"errors": {'global': scheduled_permission_fail_message}})
-
+                # flash(save_success_message)
+                # return jsonify({'status': 1, 'message': save_success_message})
                 return jsonify({'status': 1, 'message': save_success_message})
+
+                # return redirect(url_for(
+                #     'measurements.measurements.main_modify_measurement',
+                #     equipment_slug=equipment_slug,
+                #     measure_id=measure.id))
 
         else:
             if measure_service.is_working:
@@ -157,10 +163,9 @@ def main_create_measurement(equipment_slug):
             else:
                 form = form_factory.create_form()
 
-            sched_form = SchedulerForm()
-
             return render_template(
-                "create.html",
+                "measurements/create.html",
+                equipment=measure_service.equipment_db,
                 sched_form=sched_form,
                 form=form,
                 measure=measure_service)
@@ -265,10 +270,10 @@ def main_modify_measurement(equipment_slug, measure_id):
             sched_form = SchedulerForm()
 
             return render_template(
-                "edit.html",
+                "measurements/edit.html",
                 sched_form=sched_form,
                 form=form,
-                measure=measure_service)
+                measure=measure_entity)
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/schedule", methods=['POST'])
@@ -277,7 +282,7 @@ def main_schedule_measurement(equipment_slug):
     # Get the measurement service intance from kernel
     measure_service = application.service(equipment_slug)  # type: Measure
 
-    if measure_service.frontend_enbled and app.utils.try_url_for('measurements.' + equipment_slug + '.schedule'):
+    if measure_service.frontend_enabled and app.utils.try_url_for('measurements.' + equipment_slug + '.schedule'):
         application.app.logger.info("Measurement '%s' module controller contains schedule." % equipment_slug)
         return redirect(url_for('measurements.' + equipment_slug + '.schedule'))
     else:
@@ -293,7 +298,7 @@ def main_schedule_measurement(equipment_slug):
                 "errors": sched_form.errors
             })
 
-        meausure_form = form_factory.create_form(prefix='chart_data_')
+        meausure_form = form_factory.create_form()
         measure = MeasureFactory.create_and_save(
             meausure_form.data['name'],
             meausure_form.data,
@@ -320,12 +325,11 @@ def main_validate_measurement(equipment_slug):
     # Get the measurement service intance from kernel
     measure_service = application.service(equipment_slug)  # type: Measure
 
-    if measure_service.frontend_enbled and app.utils.try_url_for('measurements.' + equipment_slug + '.validate'):
+    if measure_service.frontend_enabled and app.utils.try_url_for('measurements.' + equipment_slug + '.validate'):
         application.app.logger.info("Measurement '%s' module controller contains validate." % equipment_slug)
         return redirect(url_for('measurements.' + equipment_slug + '.validate'))
     else:
 
-        application = app.kernel()  # type: Kernel
         # Get the factory for the form
         form_factory = application.service(equipment_slug + '_form_factory')
         # Create empty form

@@ -4,12 +4,14 @@
 
 {% block body %}
 
-    <form id="form" method="post" data-validate-action="{{ url_for('measurements.narda.validate') }}"
-            action="{{ url_for('measurements.measurements.main_validate_measurement',id=measure.id) }}">
+    <form id="form" method="post" data-validate-action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = measure.slug) }}"
+            action="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug = measure.slug, measure_id = measure.id) }}">
         
-        {% with title= measure.name %}
-            {% include 'partials/measurements/create/header.html' %}
-        {% endwith %}    
+        {% with title=measure.name, equipment_slug=measure.slug %}
+            {% include 'partials/measurements/edit/header.html' %}
+        {% endwith %}
+
+        EDIT
 
         <div class="row">
             <div class="col-sm-9">
@@ -266,7 +268,7 @@
         $('[name="avg_mode_f"]:checked').change();
 
         $(function() {
-            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.'+'narda'+'.schedule2',id=measure.id) }}');
+            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.measurements.main_schedule_measurement', equipment_slug=measure.slug, id=measure.id) }}');
         });
     </script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>

@@ -33,7 +33,8 @@ class Equipment:
     instance = None  # type: Resource
     logging_enabled = False
 
-    # def __init__(self):
+    def __init__(self):
+        pass
     #     self.resource_manager = instantiate_resource_manager(kernel.app.config.VISA_BACKEND)
 
     def config(self, parameters):

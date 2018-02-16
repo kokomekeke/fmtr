@@ -39,6 +39,7 @@ class MeasureFactory:
         measure.equipment_id = equipment_id
         measure.workstation_id = workstation.id
         measure.created_at = datetime.now()
+        measure.name = name
 
         kernel.app.logger.debug("Try persist new measurement: %s" % measure)
 
