@@ -65,14 +65,12 @@ class MeasureFieldStrengthHP(Measure):
     def run(self):
         print("running hp field strength measure")
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        edges = {'max': result_max, 'min': result_max - 140}
+        edges = {'max': result_max, 'min': result_max - 140} #TODO GET back min result properly
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            max=edges['max'],
-            min=edges['min'],
             config=render_without_request('measurements/' + self.name + '/config_form_static.html',
                                           measure_config=self.get_label_value_map())
         ))
