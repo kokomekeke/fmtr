@@ -60,3 +60,12 @@ class MeasureFactory:
         db_session.commit()
         kernel.app.logger.debug("Measurement %s created and saved with id %s" % (measurement.name, measurement.id))
         return measurement
+
+    @staticmethod
+    def delete(measure_id):
+        measurement = Measure.query.get(measure_id)
+        db_session.merge(measurement)
+        db_session.delete(measurement)
+        db_session.commit()
+        kernel.app.logger.debug("Measurement %s created and saved with id %s" % (measurement.name, measurement.id))
+        return measurement

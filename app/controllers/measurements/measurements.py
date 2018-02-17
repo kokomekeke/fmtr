@@ -76,6 +76,11 @@ def index(equipment_slug, page):
         sched_form=SchedulerForm(),
         pagination=pagination)
 
+@blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['POST'])
+def main_delete_measurement(equipment_slug, measure_id):
+    measure = MeasureFactory.delete(measure_id=measure_id)
+    flash('Mérés "%s" törölve')
+    redirect(url_for('measurements.measurements.index', equipment_slug = equipment_slug))
 
 @blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET', 'POST'])
 def main_create_measurement(equipment_slug):
@@ -101,17 +106,15 @@ def main_create_measurement(equipment_slug):
         form = form_factory.create_form()
         forms = dict()
         if measure_service.related_equipments is not None:
-            print('.............................................................................................')
-            print('.'.join(measure_service.related_equipments))
-
-            for eq_name in measure_service.related_equipments:
+           for eq_name in measure_service.related_equipments:
                 forms[eq_name] = related_form_factories[eq_name].create_form()
 
         sched_form = SchedulerForm()
 
         if request.method == 'POST':
             if form.validate():
-                application.app.logger.info("Measurement '%s' create POST[%s] ..." % (equipment_slug, request.form['action']))
+                application.app.logger.info(
+                    "Measurement '%s' create POST[%s] ..." % (equipment_slug, request.form['action']))
 
                 # If the user not have permission to modify then show 403
                 if not app.all_modify_permission.can():
@@ -144,7 +147,8 @@ def main_create_measurement(equipment_slug):
                     # if app.all_run_permission.can():
                     if request.form['action'] == 'start':
                         try:
-                            application.app.logger.info("Try schedule '%s' measurement immediately ..." % equipment_slug)
+                            application.app.logger.info(
+                                "Try schedule '%s' measurement immediately ..." % equipment_slug)
                             measure_service.schedule_immediately(measure).schedule()
                         except MeasureException as e:
                             application.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
@@ -272,7 +276,7 @@ def main_modify_measurement(equipment_slug, measure_id):
             if measure_service.is_working:
                 form = form_factory.create_form(**measure_service.config)
             else:
-                form = form_factory.create_form()
+                form = form_factory.create_form(data={'name': str(datetime.now())})
 
             sched_form = SchedulerForm()
 
@@ -407,21 +411,21 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         if 'ek_id' in conf:
             measure_run.measure.ek_measure = Measure.query.get(conf['ek_id'])
 
-        return render_template(
-            'measurements/results.html',
-            measure_run=measure_run,
-            measure=measure_run.measure,
-            measure_config=LabelMap.get_label_value_map(
-                equipment.slug, jsonpickle.decode(measure_run.measure.config)),
-            measure_results=measure_results,
-            pagination=pagination,
-            exports=exports,
-            json_conf=json_conf,
-            origin=url_for('measurements.measurements.index', equipment_slug=equipment_slug),
-            from_time=from_time,
-            to_time=to_time
+    return render_template(
+        'measurements/results.html',
+        measure_run=measure_run,
+        measure=measure_run.measure,
+        measure_config=LabelMap.get_label_value_map(
+            equipment.slug, jsonpickle.decode(measure_run.measure.config)),
+        measure_results=measure_results,
+        pagination=pagination,
+        exports=exports,
+        json_conf=json_conf,
+        origin=url_for('measurements.measurements.index', equipment_slug=equipment_slug),
+        from_time=from_time,
+        to_time=to_time
 
-        )
+    )
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
