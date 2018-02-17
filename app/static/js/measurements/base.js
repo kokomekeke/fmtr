@@ -39,15 +39,19 @@ class MeasureHandler {
         if (typeof data.max !== 'undefined') {
             this.chart.options.scales.yAxes[0].ticks.max = data.max;
         }
-        
-        if (typeof data.config !== 'undefined') {
-            $('#parameters tbody').html(data.config);
-        }
-        if (typeof data.sweep_time !== 'undefined') {
-            document.getElementById("sweep_time").value = data.sweep_time;
-        }
 
         this.chart.update();
+    }
+
+    updateData(data) {
+        console.debug('MeasureHandler[' + this.name + ']', 'update', data.config)
+        if (typeof data.config !== 'undefined') {
+            $('tbody#parameters').html(data.config);
+        }
+
+        if (typeof data.sweep_time !== 'undefined' && document.getElementById("sweep_time") !== null) {
+            document.getElementById("sweep_time").value = data.sweep_time;
+        }
     }
 
     setStatus(status) {
@@ -199,7 +203,7 @@ class MeasureHandler {
             t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
             t.calibrateChart(d);
-            t.chart.update();
+            t.updateData(d);
         });
     }
 }

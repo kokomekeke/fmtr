@@ -40,6 +40,7 @@ class Measure(object):
     SHIFT_NUMBER = 107.0
     data_target_len = 500
     is_working = False
+    related_equipments = None
 
     def __init__(self, frontend_enabled = True):
         self.frontend_enabled = frontend_enabled
@@ -57,10 +58,21 @@ class Measure(object):
         kernel.app.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
         self.measure = measure
 
-    @property
-    def dashboard_parameters(self):
-        eq = self.get_equipment()
-        eq
+    def get_related_services(self):
+        related_services = dict()
+        if (self.related_equipments is not None):
+            for related_equipment in self.related_equipments:
+                related_services[related_equipment] = kernel.service(related_equipment)
+        return related_services
+
+
+    def get_related_form_factories(self):
+        related_services = dict()
+        if (self.related_equipments is not None):
+            for related_equipment in self.related_equipments:
+                related_services[related_equipment] = kernel.service(related_equipment + '_form_factory')
+        return related_services
+
 
     def get_equipment(self):
         if self.equipment is None:

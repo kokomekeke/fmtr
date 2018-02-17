@@ -30,6 +30,9 @@ class MeasureOccupancyHP(Measure):
         'sch_type'
     ]
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         print("configing eq in occupancy hp:" + str(config))
         self.config = config

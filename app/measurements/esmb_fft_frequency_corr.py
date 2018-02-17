@@ -20,6 +20,14 @@ class MeasureESMBFFTfrequencycorrection(Measure):
 
     equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
+    related_equipments = [
+        'field_strength_esmb',
+        'field_strength_esmb_fft'
+    ]
+
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         print("configing eq in esmb fft freq corr")
         self.config = config

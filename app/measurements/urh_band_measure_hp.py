@@ -15,6 +15,8 @@ class MeasureURHBandMeasureHP(Measure):
 
     equipment_sch=['start_time_sch', 'sch_type']
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
         print("configing eq in urh hp:"+str(config))

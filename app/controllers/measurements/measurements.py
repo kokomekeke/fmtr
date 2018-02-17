@@ -87,6 +87,8 @@ def main_create_measurement(equipment_slug):
     application = app.kernel()  # type: Kernel
     # Get the measurement service intance from kernel
     measure_service = application.service(equipment_slug)  # type: Measure
+    related_equipment_services = measure_service.get_related_services()
+    related_form_factories = measure_service.get_related_form_factories()
 
     if measure_service.frontend_enabled and app.utils.try_url_for('measurements.' + equipment_slug + '.create_get'):
         application.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
@@ -97,6 +99,13 @@ def main_create_measurement(equipment_slug):
         form_factory = application.service(equipment_slug + '_form_factory')
         # Create empty form
         form = form_factory.create_form()
+        forms = dict()
+        if measure_service.related_equipments is not None:
+            print('.............................................................................................')
+            print('.'.join(measure_service.related_equipments))
+
+            for eq_name in measure_service.related_equipments:
+                forms[eq_name] = related_form_factories[eq_name].create_form()
 
         sched_form = SchedulerForm()
 
@@ -141,9 +150,9 @@ def main_create_measurement(equipment_slug):
                             application.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
                             return jsonify({"errors": {'global': e.args[0]}})
                     # else:
-                    #     return jsonify({'status': 1, 'message': save_success_message})
-                    flash(save_success_message)
-                    return redirect(url_for('measurements.measurements.main_modify_measurement', equipment_slug = equipment_slug, measure_id = measure.id))
+                    return jsonify({'status': 1, 'message': save_success_message})
+                    # flash(save_success_message)
+                    # return redirect(url_for('measurements.measurements.main_modify_measurement', equipment_slug = equipment_slug, measure_id = measure.id))
             else:
                 return jsonify({"errors": form.errors})
 
@@ -165,7 +174,8 @@ def main_create_measurement(equipment_slug):
                 equipment=measure_service.equipment_db,
                 sched_form=sched_form,
                 form=form,
-                measure=measure_service)
+                measure=measure_service,
+                **forms)
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/edit/<int:measure_id>", methods=['GET', 'POST'])
@@ -364,7 +374,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         to_time = min_time + timedelta(hours=24)
         from_param = _datetime(from_time, '%Y-%m-%d_%H:%M:%S')
         to_param = _datetime(to_time, '%Y-%m-%d_%H:%M:%S')
-        return redirect(url_for('measurements.measurments.results', \
+        return redirect(url_for('measurements.measurements.results', \
                                 equipment_slug=equipment.slug, run_id=measure_run.id, \
                                 from_str=from_param, to_str=to_param))
 

@@ -17,8 +17,11 @@ class MeasureFieldStrengthESMB(Measure):
 
     equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
-        print("configin eq in esmb"+str(config))
+        print("configin eq in esmb" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
@@ -67,7 +70,7 @@ class MeasureFieldStrengthESMB(Measure):
             status='start',
             labels=self.get_labels_for_chart(),
             config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                        measure_config=self.get_label_value_map())
+                                          measure_config=self.get_label_value_map())
         ))
 
         self.measure_results = []
@@ -81,10 +84,12 @@ class MeasureFieldStrengthESMB(Measure):
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
+                                                                        self.get_additional_calculation(
+                                                                            self.measure_results))
                 )
                 self.save_result(row, chart_data)
-                print('data for'+str(row))
+                print('data for' + str(row))
                 print(str(chart_data))
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
