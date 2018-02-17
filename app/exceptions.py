@@ -1,5 +1,20 @@
 class MeasureException(Exception):
-    pass
+    status_code = 502
+
+    def __init__(self, *args, **kwargs):
+        Exception.__init__(self, args, kwargs)
+        # TODO: remove
+        print('Created measure exception ..................')
+        print(args)
+        print(kwargs)
+
+    def to_dict(self):
+        rv = dict()
+        rv['message'] = self.message
+        return rv
+
+    def __str__(self):
+        return self.message
 
 class ApplicationException(Exception):
     """

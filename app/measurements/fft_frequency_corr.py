@@ -1,14 +1,11 @@
 import json
+from collections import OrderedDict
 
 import eventlet
 
 from app.measurements.base import *
 from app.utils import hertz as format_hertz
-from app import render_without_request
-import json
-from collections import OrderedDict
 from equipments.equipment_base import Equipment
-
 
 
 @kernel.service_decorator('fft_frequency_corr')
@@ -20,6 +17,13 @@ class MeasureFFTfrequencycorrection(Measure):
     NO_VAL = 801
 
     equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
+
+    related_equipments = [
+        'field_strength_ek'
+    ]
+
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
         print("configing eq in  fft freq corr")

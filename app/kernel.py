@@ -192,7 +192,9 @@ class Kernel(Command):
         # fmeter_logger.setLevel(logging.DEBUG)
         # flask_app.logger.addHandler(fmeter_logger)
         # SQL Alchemy logger add to logging
-        # flask_app.logger.addHandler(logging.getLogger('sqlalchemy'))
+        engine_io_logger = logging.getLogger('engineio')
+        engine_io_logger.setLevel(logging.ERROR)
+        self.app.logger.addHandler(engine_io_logger)
 
         coloredlogs.set_level(level=self.app.config['LOGGING_LEVEL'])
 
@@ -267,14 +269,19 @@ class Kernel(Command):
             self.services[name] = service
 
     def service(self, name):
-        if name not in self.service_instances:
-            self.service_instances[name] = self.services[name]()
+        try:
+            if name not in self.service_instances:
+                self.service_instances[name] = self.services[name]()
 
-        return self.service_instances[name]
+            return self.service_instances[name]
+        except BaseException as e:
+            self.app.logger.error(str(e))
+            raise ApplicationException(cause=e, message='Missing services, please check your installation.')
 
     def service_decorator(self, name, **options):
 
         def decorator(f):
+            self.app.logger.warning('Register measurement class %s' % str())
             self.register_service(name, f())
             return f
 
@@ -378,6 +385,7 @@ class Server(Kernel, Command):
 
             from app.queuehandler import QueueHandler
             for measurement in self.app.config['MEASUREMENTS']:
+                self.app.logger.warning('Try to make connections for equipment "%s"' % measurement)
                 queue_handler = QueueHandler(measurement)
                 queue_handler.start_worker()
                 self.register_service('queue_handler_' + measurement, queue_handler)
@@ -430,6 +438,12 @@ class Server(Kernel, Command):
 
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
+        # from app.plugins.test_equipment import MEASUREMENT_SLUG as test_module_name
+        from plugins.test_equipment import measures as test_equipment_measures, forms as test_equipment_form, controllers as test_equipment_controllers
+        from plugins.test_equipment import blueprint as test_module_blueprint
+
+        from plugins.narda_test import measures as narda_test_measures, forms as narda_test_form, controllers as narda_test_controllers
+        from plugins.narda_test import blueprint as narda_test_module_blueprint
 
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
@@ -448,10 +462,18 @@ class Server(Kernel, Command):
         self.app.register_blueprint(ws_antenna_blueprint)
         self.app.register_blueprint(ws_globals_blueprint)
         self.app.register_blueprint(ws_equipment_blueprint)
+        #
+        #
+
+        # self.app.logger.info('Registering %s' % test_module_name)
+        self.app.register_blueprint(test_module_blueprint)
+        self.app.register_blueprint(narda_test_module_blueprint)
+        # self.app.logger.info('%s'  % test_module_name)
 
         self.app.register_blueprint(home_blueprint)
-        current_app.logger.info("- %s" % home_blueprint)
+        current_app.logger.info("- %s" % home_blueprint.name)
         self.app.register_blueprint(schedule_blueprint)
+
 
     def register_middlewares(self):
         self.app.logger.info("registering the middlewares")

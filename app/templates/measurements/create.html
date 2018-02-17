@@ -1,0 +1,139 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ measure.name  }}  {% endblock %}
+
+{% block body %}
+
+<form id="form"
+      method="post"
+      data-validate-action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = equipment.slug) }}"
+      action="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug = equipment.slug) }}">
+
+    {% with title= equipment.name + ' (új)', equipment_slug = equipment.slug %}
+    {% include 'partials/measurements/create/header.html' %}
+    {% endwith %}
+
+    CREATE
+
+    <div class="row">
+        <div class="col-sm-9">
+            <canvas id="{{ equipment.slug }}_chart" width="500" height="300"></canvas>
+
+            <div class="row">
+                <div class="col-sm-6">
+                    <ul class="nav nav-tabs nav-justified" role="tablist">
+                        <li><a href="#parameters" data-toggle="tab">Paraméterek</a></li>
+                        <li class="active"><a href="#results" data-toggle="tab">Eredmények</a></li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane panel panel-default" id="parameters">
+                            <table class="table table-striped table-hover">
+                                <tbody>
+                                {% if measure.get_is_working() %}
+                                {% with measure_config=measure.get_label_value_map() %}
+                                {% include 'measurements/'+measure.name+'/config_form_static.html' ignore missing %}
+                                {% endwith %}
+                                {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="tab-pane active panel panel-default" id="results">
+                            <table class="table table-striped table-hover">
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div id="{{ measure.name }}_queue" class="col-sm-6"></div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div>
+                <div class="row">
+                    <div id="form-buttons-bottom" class="col-sm-12"></div>
+                </div>
+                <div id="alerts"></div>
+
+                {% with form=form %}
+                {% include 'partials/measurements/create/base_properties.html' %}
+                {% endwith %}
+
+                <div class="well well-sm measurement-filters">
+                    <div class="row">
+                        {% include 'measurements/' + measure.name + '/dashboard.html' ignore missing %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+
+{% block scripts %}
+<script type="text/javascript">
+    function format(input) {
+        var nStr = input.value + '';
+        nStr = nStr.replace( /\,/g, "");
+        x = nStr.split( '.' );
+        x1 = x[0];
+        x2 = x.length > 1 ? '.' + x[1] : '';
+        var rgx = /(\d+)(\d{3})/;
+        while ( rgx.test(x1) ) {
+            x1 = x1.replace( rgx, '$1' + ',' + '$2' );
+        }
+        input.value = x1 + x2;
+    }
+
+    let queue = new QueueWidget('{{ equipment.slug }}', '#{{ measure.name }}_queue', socket);
+    console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ measure.name }}_queue')
+    queue.init();
+
+
+    let chart = new MeasureHandler('{{ equipment.slug }}', '{{ equipment.slug }}_chart', '#form', null, socket);
+    console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')
+    chart.init();
+
+    $('#det_f').change(function() {
+        if ($(this).val() == 'OFF') {
+            $('#field_no_val_f').hide();
+            $('#field_no_val_f_auto').show();
+        } else {
+            $('#field_no_val_f').show();
+            $('#field_no_val_f_auto').hide();
+        }
+    });
+    $('#det_f').change();
+
+    $('[name="avg_mode_f"]').change(function() {
+        if ($(this).val() == 'NUMBER') {
+            $('#field_avg_f').show();
+            $('#field_avg_time_f').hide();
+        } else {
+            $('#field_avg_f').hide();
+            $('#field_avg_time_f').show();
+        }
+    });
+    $('[name="avg_mode_f"]:checked').change();
+
+    $(function() {
+        new ChartScheduleHandler(
+            chart,
+            '#schedule-modal',
+            '#schedule-form',
+            '{{ url_for('measurements.measurements.main_schedule_measurement', equipment_slug=equipment.slug, id=measure.id) }}'
+        );
+    });
+
+
+
+</script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>
+{% endblock %}
+
+
+{% block modals %}
+{% include 'partials/schedule_modal.html' %}
+{% endblock %}

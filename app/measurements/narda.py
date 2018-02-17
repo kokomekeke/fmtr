@@ -28,6 +28,9 @@ class MeasureNarda(Measure):
         'no_val_f'
     ]
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         app.kernel().app.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
         self.config = config
@@ -35,10 +38,10 @@ class MeasureNarda(Measure):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
-		
-        #self.equipment_params['start_time']=self.get_schedule()
-        #self.equipment_params['schedule_type']=self.get_sch_type()
-        #print('ez a tipus'+str(self.get_sch_type()))
+
+        # self.equipment_params['start_time']=self.get_schedule()
+        # self.equipment_params['schedule_type']=self.get_sch_type()
+        # print('ez a tipus'+str(self.get_sch_type()))
 
         super().config_equipment(self.equipment_params)
 
@@ -74,28 +77,27 @@ class MeasureNarda(Measure):
         return chart_data
 
     def run(self):
-        app.kernel().app.logger.info("Run job equipment %s" % self.name)
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        edges = {'max': result_max, 'min': result_max - 140}
-
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            max=edges['max'],
-            min=edges['min'],
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                          measure_config=self.get_label_value_map())
-        ))
-
-        equipment = self.get_equipment()  # type: Equipment
-
-        self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
-        self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
-
-        equipment.measure(self.equipment_params)
-
-
         try:
+            app.kernel().app.logger.info("Run job equipment %s" % self.name)
+            result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+            edges = {'max': result_max, 'min': result_max - 140}
+
+            socket = app.kernel().socketio
+            socket.emit('m_' + self.name + '_status', dict(
+                status='start',
+                max=edges['max'],
+                min=edges['min'],
+                config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                              measure_config=self.get_label_value_map())
+            ))
+
+            equipment = self.get_equipment()  # type: Equipment
+
+            self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
+            self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+
+            equipment.measure(self.equipment_params)
+
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweepeles_nra' + str(row['sweep_time']))

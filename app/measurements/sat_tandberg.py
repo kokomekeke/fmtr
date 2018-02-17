@@ -19,6 +19,9 @@ class MeasureSATTandberg(Measure):
 
     equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         print("configin tandberg"+str(config))
         self.config = config

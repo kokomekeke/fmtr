@@ -16,7 +16,10 @@ class MeasureGPSRequest(Measure):
     measure_results = []
     amp_k_fact = 0
 
-    equipment_param_keys = [ 'interval', 'period']
+    equipment_param_keys = ['interval', 'period']
+
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
         print("configin eq in gps")
@@ -25,15 +28,14 @@ class MeasureGPSRequest(Measure):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
 
-
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_width_chart(self, row):
         print("optimizing data for chart in gps")
         data = row['result_n'].strip("\r\n\t")
-        #data=row
+        # data=row
 
-        print('gps data'+str(data))
+        print('gps data' + str(data))
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
@@ -48,9 +50,9 @@ class MeasureGPSRequest(Measure):
     def optimize_data_for_height_chart(self, row):
         print("optimizing data for chart in gps")
         data = row['result_e'].strip("\r\n\t")
-        #data=row
+        # data=row
 
-        print('gps data'+str(data))
+        print('gps data' + str(data))
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
@@ -82,25 +84,24 @@ class MeasureGPSRequest(Measure):
     def run(self):
         print("gps running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
-
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                        measure_config=self.get_label_value_map())
-        ))
-
-        self.measure_results_width = []
-        self.measure_results_height = []
-
-        equipment = self.get_equipment()  # type: Equipment
-
         try:
+            socket = app.kernel().socketio
+            socket.emit('m_' + self.name + '_status', dict(
+                status='start',
+                labels=self.get_labels_for_chart(),
+                config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                              measure_config=self.get_label_value_map())
+            ))
+
+            self.measure_results_width = []
+            self.measure_results_height = []
+
+            equipment = self.get_equipment()  # type: Equipment
+
             for row in equipment.measure(self.equipment_params):
                 self.measure_results_width.append(self.optimize_data_for_width_chart(row))
                 self.measure_results_height.append(self.optimize_data_for_height_chart(row))
-                print('gps res h'+str(self.measure_results_height))
+                print('gps res h' + str(self.measure_results_height))
                 print('gps res w' + str(self.measure_results_width))
                 chart_data = dict(
                     data=self.measure_results_width,
@@ -112,11 +113,11 @@ class MeasureGPSRequest(Measure):
                     results=row,
 
                 )
-                print('gps chart data'+str(chart_data))
+                print('gps chart data' + str(chart_data))
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
-
+        finally:
+            socket.emit('m_' + self.name + '_status', dict(status='stop'))

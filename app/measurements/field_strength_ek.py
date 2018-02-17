@@ -19,6 +19,9 @@ class MeasureFieldStrengthEK(Measure):
 
     equipment_param_keys = ["frequency_f", "meas_time_f", "bw_f", "dem_f", "interval", "period"]
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         print("configinq equipment in field strength ek")
         self.config = config

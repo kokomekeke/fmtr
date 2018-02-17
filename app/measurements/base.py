@@ -1,3 +1,5 @@
+from app.scheduler import Scheduler
+
 print('IMPORT APP.MEASUREMENTS.BASE')
 
 import calendar
@@ -23,7 +25,7 @@ from equipments.equipment_base import Equipment
 kernel = app.kernel()
 
 
-class Measure:
+class Measure(object):
     labels_for_chart = None
     equipment = None
     equipment_db = None
@@ -38,10 +40,14 @@ class Measure:
     SHIFT_NUMBER = 107.0
     data_target_len = 500
     is_working = False
+    related_equipments = None
 
-    def __init__(self):
-        kernel.app.logger.info("Initializing measure definition %s", self.name)
+    def __init__(self, frontend_enabled = True):
+        self.frontend_enabled = frontend_enabled
+
+        kernel.app.logger.warning("Initializing measure definition '%s'", self.name)
         for x in kernel.workstation.equipments:
+            kernel.app.logger.info("Load equipment %s from database" % self.name)
             if x.slug == self.name:
                 self.equipment_db = x
                 break
@@ -52,8 +58,25 @@ class Measure:
         kernel.app.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
         self.measure = measure
 
+    def get_related_services(self):
+        related_services = dict()
+        if (self.related_equipments is not None):
+            for related_equipment in self.related_equipments:
+                related_services[related_equipment] = kernel.service(related_equipment)
+        return related_services
+
+
+    def get_related_form_factories(self):
+        related_services = dict()
+        if (self.related_equipments is not None):
+            for related_equipment in self.related_equipments:
+                related_services[related_equipment] = kernel.service(related_equipment + '_form_factory')
+        return related_services
+
+
     def get_equipment(self):
         if self.equipment is None:
+            kernel.app.logger.info("Try to load equipment %s scripts" % self.name)
             importlib.import_module('equipments.' + kernel.environment + '.' + self.name)
             equipment_name = self.name + '_eq'
             self.equipment = kernel.service(equipment_name)  # type: Equipment
@@ -63,6 +86,7 @@ class Measure:
 
     def get_is_working(self):
         return self.is_working
+
 
     def set_working(self, status):
         kernel.app.logger.warning("now setting work status of: %s to :%s", self.name, status)
@@ -93,6 +117,7 @@ class Measure:
         # start=str(sch.start_date)
 
         measure_keys = db_session.query(Schedule).filter_by(measure_id=self.measure.id).all()
+        kernel.app.logger.info('Measurement %s keys: %s' % (self.measure.name, measure_keys))
 
         i = 0
 
@@ -145,6 +170,7 @@ class Measure:
         # start=str(sch.start_date)
 
         measure_keys = db_session.query(Schedule).filter_by(measure_id=self.measure.id).all()
+        kernel.app.logger.info('Measurement %s keys: %s' % (self.measure.name, measure_keys))
 
         i = 0
         while True:
@@ -337,6 +363,28 @@ class Measure:
 
             export = BaseMeasurementExport(self.measure_run_id)
             export.export_in_thread(None, to_zip)
+
+    def schedule_immediately(self, measure_entity):
+        """
+        Immediately scheduled measurement.
+
+        :param measure_entity: Measure model
+        :return: Scheduler instance
+        """
+        schedule_data = {
+            'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S'),
+            'type': 'date'
+        }
+
+        scheduler = Scheduler()
+        scheduler.set_measure(measure_entity)
+        scheduler.set_measure_time(measure_entity.run_time)
+        scheduler.set_immediate_run_type()
+        scheduler.set_schedule_data(schedule_data)
+
+        scheduler.schedule()
+        kernel.app.logger.info("'%s' measurement scheduled: %s." % (self.name, schedule_data))
+        return scheduler
 
     def run(self):
         pass

@@ -12,8 +12,7 @@ class MethodMiddleware(object):
     def __call__(self, environ, start_response):
         if environ['REQUEST_METHOD'].upper() == 'POST':
             try:
-                environ['wsgi.input'] = stream = \
-                    BytesIO(get_input_stream(environ).read())
+                environ['wsgi.input'] = stream = BytesIO(get_input_stream(environ).read())
                 formdata = parse_form_data(environ)[1]
                 stream.seek(0)
 

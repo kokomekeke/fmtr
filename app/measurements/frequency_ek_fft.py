@@ -20,6 +20,13 @@ class MeasureFrequencyEKFFT(Measure):
 
     equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
 
+    related_equipments = [
+        'field_strength_ek'
+    ]
+
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
 
         self.config = config
