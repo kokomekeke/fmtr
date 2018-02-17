@@ -34,6 +34,13 @@ class MeasureFieldStrengthESMBFFT(Measure):
         'delay_time'
     ]
 
+    related_equipments = [
+        'field_strength_esmb'
+    ]
+
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         print("configin eq in esmb_fft" + str(config))
         self.config = config
@@ -162,11 +169,11 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 print('--------------- optimized chart data' + str(row))
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
+                        (self.config['frequency_f']) - float(self.esmb_freq))
                 row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
+                        (self.config['frequency_f']) - float(self.esmb_freq))
                 row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
+                        (self.config['frequency_f']) - float(self.esmb_freq))
                 self.config['delay_time'] = (row['delay_time'])
                 chart_data = dict(
                     seek_level=row['highest'],

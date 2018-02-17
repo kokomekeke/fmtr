@@ -77,6 +77,8 @@ def to_name(equipment_slug):
         return 'FFT frekvencia korrekció'
     elif equipment_slug == 'esmb_fft_frequency_corr':
         return 'ESMBFFT frekvencia korrekció'
+    elif equipment_slug == 'test_equipment':
+        return 'Madadadadad'
     else:
         return equipment_slug
 
@@ -140,14 +142,15 @@ def query_equipment():
     return dict(query_eq=query_eq)
 
 
+def try_url_for(endpoint, **values):
+    try:
+        return url_for(endpoint, **values)
+    except BuildError:
+        return None
+
+
 @application.context_processor
 def inject_try_url_for():
-    def try_url_for(endpoint, **values):
-        try:
-            return url_for(endpoint, **values)
-        except BuildError:
-            return None
-
     return dict(try_url_for=try_url_for)
 
 

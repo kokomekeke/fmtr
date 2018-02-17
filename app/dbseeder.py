@@ -83,23 +83,22 @@ class DbSeeder(Kernel):
         db.session.commit()
 
 
-        hun_tarnok_data = Workstation()
-        hun_tarnok_data.name = 'nalunk levo allomas #1'
-        hun_tarnok_data.slug = 'hun_bud01_test01'
-        hun_tarnok_data.latitude = '49.4234234'
-        hun_tarnok_data.longitude = '37.3423'
-        db.session.add(hun_tarnok_data)
-        self.app.logger.info('Create workstation "%s"' % hun_tarnok_data.name)
+        hun_test_sc1 = Workstation()
+        hun_test_sc1.name = 'nalunk levo allomas #1'
+        hun_test_sc1.slug = 'hun_bud01_test01'
+        hun_test_sc1.latitude = '49.4234234'
+        hun_test_sc1.longitude = '37.3423'
+        db.session.add(hun_test_sc1)
+        self.app.logger.info('Create workstation "%s"' % hun_test_sc1.name)
         db.session.commit()
 
-
-        hun_tarnok_data = Workstation()
-        hun_tarnok_data.name = 'nalunk levo allomas #2'
-        hun_tarnok_data.slug = 'hun_bud01_test02'
-        hun_tarnok_data.latitude = '49.4234234'
-        hun_tarnok_data.longitude = '37.3423'
-        db.session.add(hun_tarnok_data)
-        self.app.logger.info('Create workstation "%s"' % hun_tarnok_data.name)
+        hun_test_sc2 = Workstation()
+        hun_test_sc2.name = 'nalunk levo allomas #2'
+        hun_test_sc2.slug = 'hun_bud01_test02'
+        hun_test_sc2.latitude = '49.4234234'
+        hun_test_sc2.longitude = '37.3423'
+        db.session.add(hun_test_sc2)
+        self.app.logger.info('Create workstation "%s"' % hun_test_sc2.name)
         db.session.commit()
 
         ant_rohde = Antenna()
@@ -317,6 +316,27 @@ class DbSeeder(Kernel):
         eq_occu_hp_at_tarnok_urh.antennas.append(ant_rohde_at_tarnok_urh)
 
         db.session.add(eq_occu_hp)
+        db.session.commit()
+
+        eq_test1 = Equipment()
+        eq_test1.workstation_id = hun_test_sc1.id
+        eq_test1.slug = 'test_equipment'
+        eq_test1.name = 'Teszt mérés'
+        eq_test1.ip_addr = '10.0.1.7'
+        eq_test1.port = '55555'
+        eq_test1.antennas.append(ant_rohde_at_tarnok_urh)
+        db.session.add(eq_test1)
+        db.session.commit()
+
+        eq_narda_test = Equipment()
+        eq_narda_test.workstation_id =hun_test_sc1.id
+        eq_narda_test.slug = 'narda_test'
+        eq_narda_test.name = 'NRA-3000 Sávfoglaltság vizsgálat (test)'
+        eq_narda_test.ip_addr = '10.0.1.7'
+        eq_narda_test.port = '55555'
+        eq_narda_test.antennas.append(ant_rohde)
+        eq_narda_test.antennas.append(ant_noant)
+        db.session.add(eq_narda_test)
         db.session.commit()
 
         """

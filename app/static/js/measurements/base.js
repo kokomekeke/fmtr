@@ -16,17 +16,20 @@ class MeasureHandler {
     }
 
     init() {
+        console.debug('MeasureHandler[' + this.name + ']','initialize ...');
         this.initChart();
         this.initForm();
         this.initStream();
     }
 
     setLabels(labels) {
+        console.debug('MeasureHandler[' + this.name + ']','set labels', labels);
         this.chart.data.labels = labels;
         this.chart.update();
     }
 
     calibrateChart(data) {
+        console.debug('MeasureHandler[' + this.name + ']','calibrate data', data);
         if (typeof data.labels !== 'undefined') {
             this.setLabels(data.labels);
         }
@@ -36,15 +39,19 @@ class MeasureHandler {
         if (typeof data.max !== 'undefined') {
             this.chart.options.scales.yAxes[0].ticks.max = data.max;
         }
-        
-        if (typeof data.config !== 'undefined') {
-            $('#parameters tbody').html(data.config);
-        }
-        if (typeof data.sweep_time !== 'undefined') {
-            document.getElementById("sweep_time").value = data.sweep_time;
-        }
 
         this.chart.update();
+    }
+
+    updateData(data) {
+        console.debug('MeasureHandler[' + this.name + ']', 'update', data.config)
+        if (typeof data.config !== 'undefined') {
+            $('tbody#parameters').html(data.config);
+        }
+
+        if (typeof data.sweep_time !== 'undefined' && document.getElementById("sweep_time") !== null) {
+            document.getElementById("sweep_time").value = data.sweep_time;
+        }
     }
 
     setStatus(status) {
@@ -62,6 +69,8 @@ class MeasureHandler {
     }
 
     handleErrors(errors) {
+        console.debug('MeasureHandler[' + this.name + ']','handle errors', errors);
+
         let errs = [];
         for (let field in errors) {
             $('#' + field).closest('.form-group').addClass('has-error');
@@ -75,10 +84,14 @@ class MeasureHandler {
     }
 
     handleSuccess(message) {
+        console.debug('MeasureHandler[' + this.name + ']','handle success', message);
+
         $('#alerts').html('<div class="alert alert-success">' + message + '</div>');
     }
 
     submitForm(button, only_validating, success_cb, error_cb) {
+        console.debug('MeasureHandler[' + this.name + ']','submit form ...');
+
         let t = this;
         let action_url;
 
@@ -129,6 +142,8 @@ class MeasureHandler {
     }
 
     initForm() {
+        console.debug('MeasureHandler[' + this.name + ']','init form');
+
         let t = this;
         t.form.find('button[type="submit"]').on('click', function(){
            return  t.submitForm($(this));
@@ -136,10 +151,14 @@ class MeasureHandler {
     }
 
     setSweepTime(sweep_time) {
+        console.debug('MeasureHandler[' + this.name + ']','set sweep time', sweep_time);
+
         $('#sweep_time span').html(sweep_time+' ms');
     }
 
     showCalculations(calculations){
+        console.debug('MeasureHandler[' + this.name + ']','show calculations', calculations);
+
         if(this.results_element && calculations){
             //this.results_element.show();
             let container = this.results_element.find('tbody');
@@ -154,6 +173,7 @@ class MeasureHandler {
     }
 
     initStream() {
+        console.debug('MeasureHandler[' + this.name + ']','initialize stream');
         let t = this;
 
         this.socket.on('m_' + this.name + '_status', function (data) {
@@ -183,7 +203,7 @@ class MeasureHandler {
             t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
             t.calibrateChart(d);
-            t.chart.update();
+            t.updateData(d);
         });
     }
 }

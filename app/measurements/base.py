@@ -25,7 +25,7 @@ from equipments.equipment_base import Equipment
 kernel = app.kernel()
 
 
-class Measure:
+class Measure(object):
     labels_for_chart = None
     equipment = None
     equipment_db = None
@@ -40,10 +40,14 @@ class Measure:
     SHIFT_NUMBER = 107.0
     data_target_len = 500
     is_working = False
+    related_equipments = None
 
-    def __init__(self):
-        kernel.app.logger.info("Initializing measure definition %s", self.name)
+    def __init__(self, frontend_enabled = True):
+        self.frontend_enabled = frontend_enabled
+
+        kernel.app.logger.warning("Initializing measure definition '%s'", self.name)
         for x in kernel.workstation.equipments:
+            kernel.app.logger.info("Load equipment %s from database" % self.name)
             if x.slug == self.name:
                 self.equipment_db = x
                 break
@@ -54,8 +58,25 @@ class Measure:
         kernel.app.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
         self.measure = measure
 
+    def get_related_services(self):
+        related_services = dict()
+        if (self.related_equipments is not None):
+            for related_equipment in self.related_equipments:
+                related_services[related_equipment] = kernel.service(related_equipment)
+        return related_services
+
+
+    def get_related_form_factories(self):
+        related_services = dict()
+        if (self.related_equipments is not None):
+            for related_equipment in self.related_equipments:
+                related_services[related_equipment] = kernel.service(related_equipment + '_form_factory')
+        return related_services
+
+
     def get_equipment(self):
         if self.equipment is None:
+            kernel.app.logger.info("Try to load equipment %s scripts" % self.name)
             importlib.import_module('equipments.' + kernel.environment + '.' + self.name)
             equipment_name = self.name + '_eq'
             self.equipment = kernel.service(equipment_name)  # type: Equipment
@@ -65,6 +86,7 @@ class Measure:
 
     def get_is_working(self):
         return self.is_working
+
 
     def set_working(self, status):
         kernel.app.logger.warning("now setting work status of: %s to :%s", self.name, status)

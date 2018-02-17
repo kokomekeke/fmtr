@@ -18,6 +18,9 @@ class MeasureFieldStrengthHP(Measure):
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'interval', 'period',
                             'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         print("configing hp field strength measure")
         self.config = config
@@ -84,10 +87,12 @@ class MeasureFieldStrengthHP(Measure):
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time']*1000,
+                    sweep_time=row['sweep_time'] * 1000,
                     max=edges['max'],
                     min=edges['min'],
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
+                                                                        self.get_additional_calculation(
+                                                                            self.measure_results))
                 )
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)

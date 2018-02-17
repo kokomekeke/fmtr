@@ -18,6 +18,9 @@ class MeasureGPSRequest(Measure):
 
     equipment_param_keys = ['interval', 'period']
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         print("configin eq in gps")
         self.config = config

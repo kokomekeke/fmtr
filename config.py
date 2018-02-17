@@ -24,7 +24,9 @@ class Config(object):
         'gps_request',
         'urh_band_measure_hp',
         'sat_tandberg',
-        'duodem'
+        'duodem',
+        'test_equipment',
+        'narda_test'
     ]
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'

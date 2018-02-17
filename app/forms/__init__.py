@@ -19,7 +19,7 @@ def antennas(measurement_slug):
 
     def query_factory():
         kernel = app.kernel()
-        measure = kernel.service(measurement_slug)  # type: MeasureFieldStrengthESMB
+        measure = kernel.service(measurement_slug)
         q = measure.equipment_db.antennas
         kernel.app.logger.info('%s get %s antennas' % (measure.equipment_db.slug, q))
         return q

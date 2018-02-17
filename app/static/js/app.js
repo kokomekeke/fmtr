@@ -38,18 +38,19 @@ $(function() {
         $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
               console.log(data)
               var len = Object.keys(data).length;
+              var measurementList = [];
               for (i = 0; i < len; i++) {
 
                         ($("#table-row")).append("<td id=" + Object.keys(data)[i].toString().replace(/ /g,"_") + ">" +Object.keys(data)[i]+"</td>");
-                        console.log("creating row for : "+Object.keys(data)[i].toString().replace(/ /g,"_"))
 
               }
               for (i = 0; i < len; i++) {
 
                         ($("#table-row_2")).append("<td id="+Object.keys(data)[i].toString().replace(/ /g,"_")+"_status" +">"+"</td>");
-                        console.log("creating row for : "+Object.keys(data)[i] )
+                        measurementList.push(Object.keys(data)[i]);
 
               }
+              console.debug('Observe measurement statuses:', measurementList);
 
 
     });
