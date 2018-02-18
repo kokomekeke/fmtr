@@ -329,18 +329,22 @@ class Server(Kernel, Command):
     help = description = 'Run FMeter server.'
 
     option_list = (
-        Option('--env', '-e', dest='environment', required=True,
-               help="Set the environment, could be 'development' or 'production'"),
-        Option('--workstation', '-w', dest='workstation', required=True, help="Set the current workstation, by slug"),
-        Option('--db-name', '-d', dest='db_name', default='fmeter', help="Set the currently used database"),
-        Option('--visa-backend', '-b', dest='visa_backend', default='@py',
-               help="Set VISA backend (@py|@ni|<simulation-file-name>@sim)"),
-        Option('--logging-level', '-l', dest='logging_level', default='INFO', help="Set logging level"),
-        Option('--socket-host', '-s', dest='socket_host', default='0.0.0.0',
-               help="Hostname or IP address of the socket server."),
-        Option('--eth-gpib-host', '-eh', dest='eth_gpib_host', default='10.0.2.4',
-               help="Hostname or IP address of the ETH-GPIB converter"),
-        Option('--eth-gpib-port', '-ep', dest='eth_gpib_port', default='1234', help="Port of the ETH-GPIB converter"),
+       Option('--env', '-e', dest='environment', required=True,
+              help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
+       Option('--workstation', '-w', dest='workstation', default='hun_tarnok_khrh',
+              help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
+       Option('--db-name', '-d', dest='db_name', default='fmeter_dev',
+              help="Set the currently used database, default=fmeter_dev"),
+       Option('--visa-backend', '-b', dest='visa_backend', default='equipments/fmeter.yaml@sim',
+              help="Set VISA backend (@py|@ni|<simulation-file-name.yaml>@sim)"),
+       Option('--logging-level', '-l', dest='logging_level', default='INFO',
+              help="Set logging level, could be 'INFO', 'xxx', 'yyy'"),
+       Option('--socket-host', '-s', dest='socket_host', default='0.0.0.0',
+              help="Hostname or IP address of the socket server, default=localhost/0.0.0.0"),
+       Option('--eth-gpib-host', '-eh', dest='eth_gpib_host', default='10.0.2.4',
+              help="Hostname or IP address of the ETH-GPIB converter, default=10.0.2.4"),
+       Option('--eth-gpib-port', '-ep', dest='eth_gpib_port', default='1234',
+              help="Port of the ETH-GPIB converter, default=1234"),
     )
 
     def run(self, **kwargs):
