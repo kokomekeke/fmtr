@@ -1,4 +1,12 @@
 import logging
+import signal
+
+import sys
+import threading
+
+import time
+
+from app import DbHandler
 
 print('IMPORT APP.KERNEL')
 
@@ -35,6 +43,7 @@ class Kernel(Command):
 
         self.app = app
         self.kernel_registry = kernel_registry
+        self.kernel_registry.set_current_kernel(self)
 
         super().__init__()
 
@@ -47,8 +56,6 @@ class Kernel(Command):
         self.initial_logging()
 
         self.startup_parameter_validation(kwargs)
-
-        self.kernel_registry.set_current_kernel(self)
 
         # Konfiguráció beállítása a config.py-ból
         self.app.logger.info('Initialize configuration variables')
@@ -84,18 +91,20 @@ class Kernel(Command):
         # Felhasználók betöltése az adatbázisból
         @login_manager.user_loader
         def load_user(user_id):
+            from app.models import db_session
             from app.models import User
-            return User.query.get(user_id)
+            return db_session.query(User).get(user_id)
 
         # API kulcs alapján fejlécből is beállítható authentikációs token.
         @login_manager.request_loader
         def load_user_from_request(request):
+            from app.models import db_session
+            from app.models import User
 
             # Először megpróbálunk api_key alapján url argból bejelentkezni
             api_key = request.args.get('api_key')
             if api_key:
-                from app.models import User
-                user = User.query.filter_by(api_key=api_key).first()
+                user = db_session.query(User).filter_by(api_key=api_key).first()
                 if user:
                     return user
 
@@ -107,7 +116,7 @@ class Kernel(Command):
                     api_key = base64.b64decode(api_key)
                 except TypeError:
                     pass
-                user = User.query.filter_by(api_key=api_key).first()
+                user = db_session.query(User).filter_by(api_key=api_key).first()
                 if user:
                     return user
 
@@ -248,6 +257,9 @@ class Kernel(Command):
             self.app.logger.info('Connect to database: %s' % self.app.config['SQLALCHEMY_DATABASE_URI'])
             db = SQLAlchemy(self.app)
             self.register_service('db', db)
+
+            db_session = DbHandler(self.app)
+            self.register_service('db_session', db_session)
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Database initialization failed.')
@@ -259,6 +271,21 @@ class Kernel(Command):
         :return:
         """
         pass
+
+    def instantiate_resource_manager(self):
+        """
+        Resource manager instantiation and exception handling forthe VISA subsystem.
+        :param backend:
+        :return:
+        """
+        try:
+            import visa
+            visa_backend = self.app.config['VISA_BACKEND']
+            rm = visa.ResourceManager(visa_backend)
+            logging.info('Instantiated VISA resource manager with backend %s' % visa_backend)
+        except OSError as e:
+            raise ApplicationException(e, 'Could not initialize VISA backend[%s]!' % visa_backend)
+        return rm
 
     def register_service(self, name, service):
         self.app.logger.info("registering service with name: %s" % name)
@@ -290,9 +317,13 @@ class Kernel(Command):
     def startup_parameter_validation(self, kwargs):
         pass
 
+    def shutdown(self):
+        self.app.logger.info('Manual shutdown')
+        from app.models import db_session
+        db_session.close_all()
+
 
 class Server(Kernel, Command):
-
     socketio = None
     db_session = None
     help = description = 'Run FMeter server.'
@@ -311,7 +342,6 @@ class Server(Kernel, Command):
                help="Hostname or IP address of the ETH-GPIB converter"),
         Option('--eth-gpib-port', '-ep', dest='eth_gpib_port', default='1234', help="Port of the ETH-GPIB converter"),
     )
-
 
     def run(self, **kwargs):
         """
@@ -340,8 +370,23 @@ class Server(Kernel, Command):
         self.app.logger.info('Initialize queues')
         self.init_queues()
 
+        def signal_handler(signal, frame):
+            import app
+            kernel = app.kernel()
+            kernel.shutdown()
+            sys.exit(0)
+
+        signal.signal(signal.SIGINT, signal_handler)
+
         self.app.logger.info('Running sockets ...')
         self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+
+    @property
+    def current_workstation(self):
+        if self.workstation is None:
+            from app.models import Workstation, db_session
+            self.workstation = db_session.query(Workstation).filter_by(slug=self.workstation_slug).first()
+        return self.workstation
 
     def init_workstation(self, workstation):
         """
@@ -351,11 +396,11 @@ class Server(Kernel, Command):
         """
         try:
             self.app.logger.info('Set workstation: %s' % workstation)
+            self.workstation_slug = workstation
             from app.models import Workstation, db_session
             self.workstation = db_session.query(Workstation).filter_by(slug=workstation).first()
             if self.workstation is None:
                 raise ApplicationException(message='No workstation found with name "%s"' % workstation)
-
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Workstation initialization failed')
@@ -367,11 +412,11 @@ class Server(Kernel, Command):
             raise ApplicationException(message='Parameter "env" is missing')
         else:
             current_app.logger.warning("Run %s[env=%s, workstation=%s]" % (
-            str(self.__class__.__name__), kwargs['environment'], kwargs['workstation']))
+                str(self.__class__.__name__), kwargs['environment'], kwargs['workstation']))
 
     def init_socket_communication(self):
         try:
-            eventlet.monkey_patch()
+            # self.socketio = SocketIO(async_mode="threading")
             self.socketio = SocketIO()
             self.socketio.init_app(self.app)
             self.app.logger.info('Connect sockets to host %s' % self.app.config['SOCKET_HOST'])
@@ -386,7 +431,10 @@ class Server(Kernel, Command):
             from app.queuehandler import QueueHandler
             for measurement in self.app.config['MEASUREMENTS']:
                 self.app.logger.warning('Try to make connections for equipment "%s"' % measurement)
-                queue_handler = QueueHandler(measurement)
+                queue_handler = QueueHandler(
+                    socketio=self.socketio,
+                    measure_name=measurement
+                )
                 queue_handler.start_worker()
                 self.register_service('queue_handler_' + measurement, queue_handler)
         except BaseException as ex:
@@ -439,10 +487,12 @@ class Server(Kernel, Command):
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
         # from app.plugins.test_equipment import MEASUREMENT_SLUG as test_module_name
-        from plugins.test_equipment import measures as test_equipment_measures, forms as test_equipment_form, controllers as test_equipment_controllers
+        from plugins.test_equipment import measures as test_equipment_measures, forms as test_equipment_form, \
+            controllers as test_equipment_controllers
         from plugins.test_equipment import blueprint as test_module_blueprint
 
-        from plugins.narda_test import measures as narda_test_measures, forms as narda_test_form, controllers as narda_test_controllers
+        from plugins.narda_test import measures as narda_test_measures, forms as narda_test_form, \
+            controllers as narda_test_controllers
         from plugins.narda_test import blueprint as narda_test_module_blueprint
 
         self.app.register_blueprint(measurements_blueprint)
@@ -474,13 +524,23 @@ class Server(Kernel, Command):
         current_app.logger.info("- %s" % home_blueprint.name)
         self.app.register_blueprint(schedule_blueprint)
 
-
     def register_middlewares(self):
         self.app.logger.info("registering the middlewares")
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
+    def shutdown(self):
+        self.app.logger.warning('Application shut down')
 
-class Shell(FlaskShell, Kernel):
+        scheduler = self.service('scheduler')
+        scheduler.shutdown()
+
+        super().shutdown()
+        try:
+            self.socketio.stop()
+        except BaseException as e:
+            self.app.logger.error(e)
+
+class FmeterShell(FlaskShell, Kernel):
     help = description = 'Runs a Python shell inside Flask application context, withoout IPython and BPython.'
 
     option_list = Kernel.option_list
@@ -488,8 +548,8 @@ class Shell(FlaskShell, Kernel):
     def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
         # TODO: csak szemeteli a logot, milyen infromciótartalma van?
         # print("initing the flask shell")
-        Shell.__bases__[1].__init__(self, app, kernel_registry)
-        Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
+        FmeterShell.__bases__[1].__init__(self, app, kernel_registry)
+        FmeterShell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
     def run(self, **kwargs):
         """
@@ -502,8 +562,8 @@ class Shell(FlaskShell, Kernel):
         :return:
         """
         current_app.logger.warning("Run shell ...")
-        Shell.__bases__[1].run(self, **kwargs)
-        Shell.__bases__[0].run(
+        FmeterShell.__bases__[1].run(self, **kwargs)
+        FmeterShell.__bases__[0].run(
             self,
             self.app.config['NO_IPYTHON'],
             self.app.config['NO_BPYTHON'],
@@ -523,6 +583,3 @@ class KernelRegistry:
 
     def get_current_kernel(self):
         return self.current_kernel
-
-
-global kernel_registry

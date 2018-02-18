@@ -53,7 +53,7 @@ class DevelopmentConfig(Config):
     SQLALCHEMY_POOL_TIMEOUT = 60
     SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = True
-    VISA_BACKEND = 'equipments/fmeter.yaml@sim'
+    VISA_BACKEND = os.path.join('equipments','fmeter.yaml@sim')
 
 # Issue #224 teszt konfig
 class DynamicDatabaseConfig(Config):

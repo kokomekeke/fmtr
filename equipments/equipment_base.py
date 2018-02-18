@@ -1,41 +1,29 @@
 print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
 
 import datetime
-import logging
 
-import visa
 from flask import current_app
 from pyvisa.resources import Resource
 
 import app
-from app.exceptions import MeasureException, ApplicationException
+from app.exceptions import MeasureException
 
 kernel = app.kernel()
 
 
 # TODO áthelyezni a kernelhez.
-def instantiate_resource_manager(backend):
-    """
-    Resource manager instantiation and exception handling forthe VISA subsystem.
-    :param backend:
-    :return:
-    """
-    try:
-        rm = visa.ResourceManager(backend)
-        logging.info('Instantiated VISA resource manager with backend %s' % backend)
-    except OSError as e:
-        raise ApplicationException(e, backend)
-    return rm
+
 
 
 class Equipment:
-    resource_manager = instantiate_resource_manager(current_app.config['VISA_BACKEND'])
+    resource_manager = None
     instance = None  # type: Resource
     logging_enabled = False
 
     def __init__(self):
-        pass
-    #     self.resource_manager = instantiate_resource_manager(kernel.app.config.VISA_BACKEND)
+        if Equipment.resource_manager is None:
+            Equipment.resource_manager = kernel.instantiate_resource_manager()
+        # self.resource_manager = instantiate_resource_manager(kernel.app.config.VISA_BACKEND)
 
     def config(self, parameters):
 

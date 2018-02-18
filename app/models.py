@@ -1,24 +1,30 @@
 print('IMPORT APP.MODEL')
 
 import datetime
-from datetime import datetime as dt
 
 import jsonpickle
-from flask import current_app
 from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
 from jsonpickle import decode
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, scoped_session
 from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
 
 import app
-from app.dbhandler import DbHandler
 from app.label_map import LabelMap
 
-
-db = app.kernel().service('db')  # type: SQLAlchemy
-db_session = DbHandler(app.kernel().app)
+try:
+    db = app.kernel().service('db')  # type: SQLAlchemy
+    db_session = app.kernel().service('db_session')
+except:
+    db = SQLAlchemy(app.flask_app)
+    session_factory = db.create_session(options={
+        'bind': db.engine.execution_options(echo=True, echo_pool=True),
+        'expire_on_commit': True,
+        'autocommit': False,
+        'autoflush': True
+    })
+    db_session = scoped_session(session_factory)
 
 equipment_antennas = db.Table('equipment_antennas', db.metadata,
                               db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
