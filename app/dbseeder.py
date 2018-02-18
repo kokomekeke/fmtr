@@ -18,9 +18,12 @@ class DbSeeder(Kernel):
 
 
     option_list = (
-        Option('--env', '-e', dest='environment', required=True, help="Set the environment, could be 'development' or 'production'"),
-        Option('--db-name', '-d', dest='db_name', default='fmeter', help="Set the currently used database"),
-        Option('--logging-level', '-l', dest='logging_level', default='INFO', help="Set logging level"),
+        Option('--env', '-e', dest='environment', default='development', 
+		     help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production', default=development"),
+        Option('--db-name', '-d', dest='db_name', default='fmeter_dev', 
+             help="Set the used database, default=fmeter_dev"),
+        Option('--logging-level', '-l', dest='logging_level', default='INFO', 
+             help="Set logging level, default=INFO"),
     )
 
     help = description = 'Seed initial FMeter database.'
@@ -74,7 +77,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         hun_tarnok_data = Workstation()
-        hun_tarnok_data.name = 'atarnoki adatgyujto'
+        hun_tarnok_data.name = 'Tárnok adatgyujto'
         hun_tarnok_data.slug = 'hun_tarnok_data'
         hun_tarnok_data.latitude = '49.4234234'
         hun_tarnok_data.longitude = '37.3423'
@@ -133,7 +136,7 @@ class DbSeeder(Kernel):
 
         esmb_fft_mixer = GlobalVar()
         esmb_fft_mixer.name = 'ESMB-FFT mixer'
-        esmb_fft_mixer.k_factor = 0
+        esmb_fft_mixer.k_factor = 5
         esmb_fft_mixer.workstation = ws_tarnok
         db.session.add(esmb_fft_mixer)
         db.session.commit()
@@ -146,7 +149,7 @@ class DbSeeder(Kernel):
         db.session.add(glob_freq_error)
         db.session.commit()
 
-        db.create_all() #TODO ez minek ide? van ilyen a 32 sorban is...
+        #db.create_all() #TODO ez minek ide? van ilyen a 32 sorban is...
 
         eq_narda = Equipment()
         eq_narda.workstation_id = ws_tarnok.id
