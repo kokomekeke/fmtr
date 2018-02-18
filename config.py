@@ -62,7 +62,7 @@ class DeploymentConfig(Config):
     SQLALCHEMY_POOL_TIMEOUT = 60
     SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = False
-    VISA_BACKEND = os.path.join('equipments','fmeter.yaml@sim')
+    VISA_BACKEND = os.path.join('equipments','@py')
 	
 class ProductionConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
@@ -70,7 +70,7 @@ class ProductionConfig(Config):
     SQLALCHEMY_POOL_TIMEOUT = 60
     SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = False
-    VISA_BACKEND = os.path.join('equipments','fmeter.yaml@sim')	
+    VISA_BACKEND = os.path.join('equipments','@py')	
 	
 # Issue #224 teszt konfig
 class DynamicDatabaseConfig(Config):
