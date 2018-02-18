@@ -277,7 +277,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_sat_tand = Equipment()
-        eq_sat_tand.workstation_id = ws_tarnok.id
+        eq_sat_tand.workstation_id = ws_tarnok_urh.id
         eq_sat_tand.slug = 'sat_tandberg'
         eq_sat_tand.name = 'SAT-Tandberg vizsgálat'
         eq_sat_tand.ip_addr = '10.10.10.7'
@@ -288,7 +288,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_duodem = Equipment()
-        eq_duodem.workstation_id = ws_tarnok.id
+        eq_duodem.workstation_id = ws_tarnok_urh.id
         eq_duodem.slug = 'duodem'
         eq_duodem.name = 'DUODEM Moduláció mérés'
         eq_duodem.ip_addr = None
