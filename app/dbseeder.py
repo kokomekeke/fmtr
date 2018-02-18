@@ -345,12 +345,15 @@ class DbSeeder(Kernel):
         """
         Define roles
         """
+        
         admin_role = Role(name='administrator')
         db.session.add(admin_role)
         self.app.logger.info('Create role "%s"' % admin_role.name)
+        
         operator_role = Role(name='operator')
         db.session.add(operator_role)
         self.app.logger.info('Create role "%s"' % operator_role.name)
+        
         nmhh_role = Role(name='nmhh')
         db.session.add(nmhh_role)
         self.app.logger.info('Create role "%s"' % nmhh_role.name)
@@ -359,6 +362,7 @@ class DbSeeder(Kernel):
         """
         Define permissions
         """
+        
         nmhh_permissions = EquipmentRoles(
             equipment_id=eq_field_strength_esmb.id,
             role_id=nmhh_role.id,
@@ -371,12 +375,13 @@ class DbSeeder(Kernel):
             can_export=True,
         )
         db.session.add(nmhh_permissions)
-        self.app.logger.info('Create nem permission between role %s measurement "%s"' % (nmhh_role.name, eq_field_strength_esmb.name))
+        self.app.logger.info('Create permission between role %s measurement "%s"' % (nmhh_role.name, eq_field_strength_esmb.name))
         db.session.commit()
 
         """
         Define users
         """
+		
         user_rendszergazda = User()
         user_rendszergazda.username = 'rendszergazda'
         user_rendszergazda.password = 'dimenzio'
@@ -386,6 +391,7 @@ class DbSeeder(Kernel):
         ]
         db.session.add(user_rendszergazda)
         self.app.logger.info('Create user "%s"' % user_rendszergazda.username)
+        
         user_sagax = User()
         user_sagax.username = 'sagax'
         user_sagax.password = 'qwe123'
@@ -395,6 +401,7 @@ class DbSeeder(Kernel):
         ]
         db.session.add(user_sagax)
         self.app.logger.info('Create user "%s"' % user_sagax.username)
+        
         user_monitor = User()
         user_monitor.username = 'monitor'
         user_monitor.password = 'qwe123'
@@ -404,6 +411,7 @@ class DbSeeder(Kernel):
         ]
         db.session.add(user_monitor)
         self.app.logger.info('Create user "%s"' % user_monitor.username)
+        
         user_admin = User()
         user_admin.username = 'admin'
         user_admin.password = 'qwe123'
@@ -413,6 +421,7 @@ class DbSeeder(Kernel):
         ]
         db.session.add(user_admin)
         self.app.logger.info('Create user "%s"' % user_admin.username)
+        
         user_operator = User()
         user_operator.username = 'operator'
         user_operator.password = 'kiscica'
@@ -422,6 +431,7 @@ class DbSeeder(Kernel):
         ]
         db.session.add(user_operator)
         self.app.logger.info('Create user "%s"' % user_operator.username)
+        
         user_nmhh = User()
         user_nmhh.username = 'nmhh'
         user_nmhh.password = 'kiskutya'
@@ -432,6 +442,7 @@ class DbSeeder(Kernel):
         db.session.add(user_nmhh)
         self.app.logger.info('Create user "%s"' % user_nmhh.username)
         db.session.commit()
+        
         self.app.logger.info('Users created')
 
         """
