@@ -86,7 +86,7 @@ const base_initiable = {
     }
 };
 
-const esmb_initiable = {
+const field_strength_esmb_initiable = {
     initChart(){
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {

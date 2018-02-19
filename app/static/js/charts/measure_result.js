@@ -134,7 +134,7 @@ class FieldStrengthESMBMeasureResult extends BaseMeasureResult{
 }
 
 Object.assign(FieldStrengthESMBMeasureResult.prototype, general_chartable);
-Object.assign(FieldStrengthESMBMeasureResult.prototype, esmb_initiable);
+Object.assign(FieldStrengthESMBMeasureResult.prototype, field_strength_esmb_initiable);
 
 
 class GPSRequestMeasureResult extends BaseMeasureResult{
