@@ -2,15 +2,16 @@ print('IMPORT APP.UTILS')
 from datetime import datetime
 
 import jsonpickle
-from flask import request, url_for
+from flask import request
+from flask import url_for
+from flask import app as flask_app
 from flask_login import current_user
 from werkzeug.routing import BuildError
 
-import app
 from app.label_map import LabelMap
-from app.models import Equipment, Role
-
-application = app.kernel().app
+from app.models import Equipment, Role, db_session
+import app
+kernel = app.kernel()
 print("utils py,some overrids for template filtsr and context processors")
 
 
@@ -18,19 +19,19 @@ def redirect_url(default='home.index'):
     return request.args.get('next') or request.referrer or url_for(default)
 
 
-@application.template_filter('datetime')
+@kernel.app.template_filter('datetime')
 def _datetime(s, format='%Y-%m-%d %H:%M:%S'):
     s = s.timestamp() if isinstance(s, datetime) else s
 
     return datetime.fromtimestamp(s).strftime(format)
 
 
-@application.template_filter('bool2text')
+@kernel.app.template_filter('bool2text')
 def bool_to_text(bool):
     return "On" if bool else "Off"
 
 
-@application.template_filter('hertz')
+@kernel.app.template_filter('hertz')
 def hertz(value):
     value = float(value)
     if value < 1000:
@@ -41,23 +42,23 @@ def hertz(value):
         return "%.2f MHz" % (value / 1000000)
 
 
-@application.template_filter('choices')
+@kernel.app.template_filter('choices')
 def choices(key, choices):
     l = [y for x, y in choices if x == key]
     return ", ".join(l)
 
 
-@application.template_filter('from_json')
+@kernel.app.template_filter('from_json')
 def from_json(string):
     return jsonpickle.decode(string)
 
 
-@application.template_filter('to_json')
+@kernel.app.template_filter('to_json')
 def to_json(data):
     return jsonpickle.encode(data)
 
 
-@application.template_filter('to_name')
+@kernel.app.template_filter('to_name')
 def to_name(equipment_slug):
     if equipment_slug == 'occupancy_hp':
         return 'HP sávfoglaltsági'
@@ -83,12 +84,12 @@ def to_name(equipment_slug):
         return equipment_slug
 
 
-@application.context_processor
+@kernel.app.context_processor
 def inject_label_map():
     return dict(label_map=LabelMap)
 
 
-@application.context_processor
+@kernel.app.context_processor
 def inject_url_for_other_page():
     def url_for_other_page(page):
         args = request.view_args.copy()
@@ -98,26 +99,26 @@ def inject_url_for_other_page():
     return dict(url_for_other_page=url_for_other_page)
 
 
-@application.context_processor
+@kernel.app.context_processor
 def inject_equipments():
     def get_equipments():
         user = current_user
 
         if current_user.is_authenticated:
             if app.all_view_permission.can():
-                equipments = Equipment.query.filter_by(
-                    workstation_id=app.kernel().workstation.id
+                equipments = db_session.query(Equipment).filter_by(
+                    workstation_id=kernel.current_workstation.id
                 ).all()
             else:
-                equipments = Equipment.query.filter_by(
+                equipments = db_session.query(Equipment).filter_by(
                     workstation_id=app.kernel().workstation.id
                 ).join(Equipment.roles).join(Role.users).filter_by(
                     id=user.id
                 ).all()
 
-            application.logger.info(
+            kernel.app.logger.info(
                 'Inject equipments on workstation[slug=%s] as user[username=%s], result count: %d' % (
-                    app.kernel().workstation.slug,
+                    kernel.workstation.slug,
                     current_user.username,
                     len(equipments)
                 ))
@@ -130,7 +131,7 @@ def inject_equipments():
     return dict(get_equipments=get_equipments)
 
 
-@application.context_processor
+@kernel.app.context_processor
 def query_equipment():
     def query_eq(slug):
         equipment = Equipment.query.filter_by(
@@ -149,12 +150,12 @@ def try_url_for(endpoint, **values):
         return None
 
 
-@application.context_processor
+@kernel.app.context_processor
 def inject_try_url_for():
     return dict(try_url_for=try_url_for)
 
 
-@application.context_processor
+@kernel.app.context_processor
 def inject_now():
     def now():
         return datetime.now()

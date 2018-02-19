@@ -20,6 +20,7 @@ from app.models import Measure as MeasureModel
 from app.models import GlobalVar
 from app.models import Schedule
 from app.models import db_session
+from app.models import Equipment as EquipmentModel
 from equipments.equipment_base import Equipment
 
 kernel = app.kernel()
@@ -46,11 +47,8 @@ class Measure(object):
         self.frontend_enabled = frontend_enabled
 
         kernel.app.logger.warning("Initializing measure definition '%s'", self.name)
-        for x in kernel.workstation.equipments:
-            kernel.app.logger.info("Load equipment %s from database" % self.name)
-            if x.slug == self.name:
-                self.equipment_db = x
-                break
+        self.equipment_db = db_session.query(EquipmentModel).filter_by(slug=self.name).one()
+        kernel.app.logger.info("Load equipment %s from database" % self.name)
 
         # self.equipment_db = kernel.workstation.equipments.filter(EquipmentModel.slug==self.name).first()
 

@@ -16,8 +16,6 @@ from app.models import MeasureResult
 from app.models import MeasureRun, Measure, db_session
 
 kernel = app.kernel()
-workstation = kernel.workstation
-
 
 class BaseMeasurementExport:
     EXPORT_FOLDER = 'exports'
@@ -414,11 +412,11 @@ class BaseMeasurementExport:
             print('get meta nra and hp')
             meta = [
                 ('Filetype', 'BANDSCAN'),
-                ('LocationName', workstation.name),
+                ('LocationName', kernel.workstation.name),
                 ('Latitude',
-                 self.multi_replacer(str(self.floating_converter(workstation.latitude))).replace(",", ".") + "N"),
+                 self.multi_replacer(str(self.floating_converter(kernel.workstation.latitude))).replace(",", ".") + "N"),
                 ('Longitude',
-                 self.multi_replacer(str(self.floating_converter(workstation.longitude))).replace(",", ".") + "E"),
+                 self.multi_replacer(str(self.floating_converter(kernel.workstation.longitude))).replace(",", ".") + "E"),
 
             ]
 
@@ -426,9 +424,9 @@ class BaseMeasurementExport:
         else:
             #print('get meta except nra and hp')
             meta = [
-                ('LocationName', workstation.name),
-                ('Latitude', self.multi_replacer(str(self.floating_converter(workstation.latitude))) + "N"),
-                ('Longitude', self.multi_replacer(str(self.floating_converter(workstation.longitude))) + "E"),
+                ('LocationName', kernel.workstation.name),
+                ('Latitude', self.multi_replacer(str(self.floating_converter(kernel.workstation.latitude))) + "N"),
+                ('Longitude', self.multi_replacer(str(self.floating_converter(kernel.workstation.longitude))) + "E"),
                 ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),
             ]
         #print("getting meta")

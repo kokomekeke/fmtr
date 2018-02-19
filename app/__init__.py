@@ -1,5 +1,6 @@
+import eventlet
+
 __version__ = '0.9.0'
-print('IMPORT APP')
 
 from collections import namedtuple
 from datetime import datetime
@@ -13,7 +14,9 @@ from simplejson import JSONEncoder
 
 from app.dbhandler import DbHandler
 from app.dbseeder import DbSeeder
-from app.kernel import Server, Shell, KernelRegistry
+from app.kernel import KernelRegistry
+from app.kernel import Server
+from app.kernel import FmeterShell
 
 """ Module that monkey-patches json module when it's imported so
 JSONEncoder.default() automatically checks for a special "to_json()"
@@ -25,9 +28,11 @@ method and uses it to encode the object if found.
 def kernel():
     return kernel_registry.get_current_kernel()
 
+global kernel_registry
 
 kernel_registry = KernelRegistry()
 
+eventlet.monkey_patch()
 
 def _default(self, obj):
     if isinstance(obj, datetime):
@@ -124,6 +129,6 @@ def render_without_request(template_name, **template_vars):
     return template.render(**template_vars)
 
 
-server = Server(flask_app, kernel_registry)
 dbseed = DbSeeder(flask_app, kernel_registry)
-shell = Shell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
+shell = FmeterShell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
+server = Server(flask_app, kernel_registry)

@@ -1,4 +1,5 @@
 import git
+from datetime import datetime
 from flask import jsonify
 from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort
 from flask_login import login_user, login_required, logout_user, current_user
@@ -17,8 +18,6 @@ blueprint = Blueprint(
 )
 
 
-
-
 # @app.errorhandler(500)
 # def internal_error(e):
 #     return render_template('500.html',e),500
@@ -33,11 +32,13 @@ def index():
     current_app.logger.info("get index page")
     return render_template("home/index.html")
 
+
 STATION_CONTROLLER_STATES = {
     'running': 'Fut',
     'error': 'Hiba',
     'pending': 'Initicializálás'
 }
+
 
 @blueprint.route("/station_controller_state")
 def station_controller_state():
@@ -51,20 +52,34 @@ def station_controller_state():
         'message': STATION_CONTROLLER_STATES[station_controller_state]
     })
 
+
 @blueprint.route("/get_version")
 def get_version():
+    """
+    Bináris verzió információ
+    :return:
+    """
     # Modul verzió kinyerése (PEP 396 -- Module Version Numbers)
     version = __import__('app').__version__
-    # TODO: Kell még, csak emiatt a runtime-nak szüksége van rá, hogy git-ben legyen. Miért? Akkor inkább gitből mindig írjuk a setup.cfg-t
-    head_commit_time = git.Repo().head.commit.committed_datetime
-    result = jsonify({'version': version, 'time': head_commit_time.strftime('%Y-%m-%d %H:%M:%S')})
+    try:
+        # TODO: Kell még, csak emiatt a runtime-nak szüksége van rá, hogy git-ben legyen. Miért? Akkor inkább gitből mindig írjuk a setup.cfg-t
+        repo_head = git.Repo().head
+        head_commit_time = repo_head.commit.committed_datetime
+        sha = repo_head.object.hexsha
+    except BaseException as e:
+        current_app.logger.warning(str(e))
+        head_commit_time = datetime.now()
+        sha = ''
+    finally:
+        result = jsonify({
+            'version': '%s:%s' % (version, sha),
+            'time': head_commit_time.strftime('%Y-%m-%d %H:%M:%S')
+        })
     return result
-
 
 @blueprint.route("/get_is_working")
 @login_required
 def get_is_working():
-
     if app.all_view_permission.can():
         eq_list = Equipment.query.filter_by(
             workstation_id=app.kernel().workstation.id

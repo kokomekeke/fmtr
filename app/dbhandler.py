@@ -76,6 +76,15 @@ class DbHandler:
 
         return self.sessions[thread_id]
 
+    def close_session(self, thread_id = threading.get_ident()):
+        self.sessions[thread_id].close()
+        del self.dbs[thread_id]
+        del self.sessions[thread_id]
+
+    def close_all(self):
+        for thread_id in list(self.sessions):
+            self.close_session(thread_id)
+
     def query_property(self):
         return Query()
 
