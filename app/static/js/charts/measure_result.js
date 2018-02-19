@@ -206,6 +206,13 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
 Object.assign(GpsRequestMeasureResult.prototype, general_chartable);
 Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 
+class DuodemMeasureResult extends GpsRequestMeasureResult {
+
+}
+
+Object.assign(DuodemMeasureResult.prototype, general_chartable);
+Object.assign(DuodemMeasureResult.prototype, duodem_initiable);
+
 
 class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
     initVariables(element) {
