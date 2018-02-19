@@ -81,8 +81,9 @@ class QueueHandler:
                     raise e
                 else:
                     app.kernel().logger.error("an error occured %s" % e)
-
-                pass
+            except BaseException as e:
+                app.kernel().app.logger.error(str(e))
+                raise e
 
     def emit_queue_change(self, socketio):
         # print("emitting queu change")

@@ -30,7 +30,7 @@ class MeasureFrequencyEKFFT(Measure):
         'no_val_f']
 
     related_equipments = {
-        'field_strength_ek': None
+        'field_strength_ek': 'ek_id'
     }
 
     def __init__(self):
