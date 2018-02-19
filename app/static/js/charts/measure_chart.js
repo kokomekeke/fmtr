@@ -105,6 +105,26 @@ const field_strength_esmb_initiable = {
     }
 };
 
+const field_strength_ek_initiable = {
+    initChart(){
+        let ctx = this.getCanvasContext(this.element);
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
+
 
 const gps_request_initiable = {
     initChart() {

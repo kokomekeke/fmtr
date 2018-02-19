@@ -199,11 +199,11 @@
 {% block scripts %}
     <script type="text/javascript">
         {% if measure.equipment.slug == 'field_strength_hp' %}
-            measure_result = new FieldStrengthHPMeasureResult();
+            measure_result = new FieldStrengthHpMeasureResult();
         {% elif measure.equipment.slug == 'field_strength_esmb' %}
-            measure_result = new FieldStrengthESMBMeasureResult();
+            measure_result = new FieldStrengthEsmbMeasureResult();
         {% elif measure.equipment.slug == 'field_strength_esmb_fft' or measure.equipment.slug == 'frequency_ek_fft' %}
-            measure_result = new FieldStrengthESMBFFTMeasureResult();
+            measure_result = new FieldStrengthEsmbFftMeasureResult();
         {% else %}
             measure_result = new BaseMeasureResult();
         {% endif %}
