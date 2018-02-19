@@ -173,7 +173,7 @@ INDEX
         {% if equipment.slug == 'field_strength_hp' %}
             let chart = new FieldStrengthHpMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'field_strength_esmb' %}
-            let chart = new FieldStrengthESMBMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+            let chart = new FieldStrengthEsmbMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'gps_request' %}
             let chart = new GPSRequestMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'field_strength_esmb_fft' or equipment.slug == 'frequency_ek_fft' %}

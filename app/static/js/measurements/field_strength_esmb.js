@@ -1,4 +1,4 @@
-class FieldStrengthESMBMeasureHandler extends MeasureHandler {
+class FieldStrengthEsmbMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
         this.dataset_label = 'Térerősség [dBuV/m]';
@@ -30,5 +30,5 @@ class FieldStrengthESMBMeasureHandler extends MeasureHandler {
     }
 }
 
-Object.assign(FieldStrengthESMBMeasureHandler.prototype, general_chartable);
-Object.assign(FieldStrengthESMBMeasureHandler.prototype, esmb_initiable);
+Object.assign(FieldStrengthEsmbMeasureHandler.prototype, general_chartable);
+Object.assign(FieldStrengthEsmbMeasureHandler.prototype, esmb_initiable);
