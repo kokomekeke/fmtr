@@ -111,7 +111,7 @@ def main_create_measurement(equipment_slug):
             for eq_name in measure_service.related_equipments:
                 forms[eq_name] = related_form_factories[eq_name].create_form()
 
-        fft_from_data_with_esmb_id['esmb_id'] = esmb_measure.id
+        # fft_from_data_with_esmb_id['esmb_id'] = esmb_measure.id
 
         sched_form = SchedulerForm()
 
