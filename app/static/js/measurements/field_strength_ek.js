@@ -31,4 +31,4 @@ class FieldStrengthEkMeasureHandler extends MeasureHandler {
 }
 
 Object.assign(FieldStrengthEkMeasureHandler.prototype, general_chartable);
-Object.assign(FieldStrengthEkMeasureHandler.prototype, base_initiable);
+Object.assign(FieldStrengthEkMeasureHandler.prototype, field_strength_ek_initiable);

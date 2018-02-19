@@ -31,4 +31,4 @@ class FieldStrengthHpMeasureHandler extends MeasureHandler {
 }
 
 Object.assign(FieldStrengthHpMeasureHandler.prototype, general_chartable);
-Object.assign(FieldStrengthHpMeasureHandler.prototype, hp_initable);
+Object.assign(FieldStrengthHpMeasureHandler.prototype, field_strength_hp_initiable);

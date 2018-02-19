@@ -122,7 +122,7 @@ class FieldStrengthHPMeasureResult extends BaseMeasureResult{
 }
 
 Object.assign(FieldStrengthHPMeasureResult.prototype, general_chartable);
-Object.assign(FieldStrengthHPMeasureResult.prototype, hp_initable);
+Object.assign(FieldStrengthHPMeasureResult.prototype, field_strength_hp_initiable);
 
 
 class FieldStrengthESMBMeasureResult extends BaseMeasureResult{
@@ -193,7 +193,7 @@ class GPSRequestMeasureResult extends BaseMeasureResult{
 }
 
 Object.assign(GPSRequestMeasureResult.prototype, general_chartable);
-Object.assign(GPSRequestMeasureResult.prototype, gps_initiable);
+Object.assign(GPSRequestMeasureResult.prototype, gps_request_initiable);
 
 
 class FieldStrengthESMBFFTMeasureResult extends BaseMeasureResult{

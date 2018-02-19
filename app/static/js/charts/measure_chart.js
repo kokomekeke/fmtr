@@ -106,7 +106,7 @@ const field_strength_esmb_initiable = {
 };
 
 
-const gps_initiable = {
+const gps_request_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
 
@@ -246,7 +246,7 @@ const esmb_fft_initiable = {
     }
 };
 
-const hp_initable = {
+const field_strength_hp_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
                 this.default_options.options.tooltips.callbacks = {
