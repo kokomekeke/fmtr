@@ -194,7 +194,7 @@
         });
         $('#esmb_interval').change();
 
-        let chart = new FieldStrengthESMBFFTMeasureHandler('field_strength_esmb_fft', 'chart', '#form', '#results', socket);
+        let chart = new FieldStrengthEsmbFftMeasureHandler('field_strength_esmb_fft', 'chart', '#form', '#results', socket);
         chart.init();
 
         {% if measure.get_is_working() %}
