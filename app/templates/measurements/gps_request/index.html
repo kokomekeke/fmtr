@@ -76,7 +76,7 @@
         let queue = new QueueWidget('gps_request', '#gps_queue', socket);
         queue.init();
 
-        let chart = new GPSRequestMeasureHandler('gps_request', 'chart', '#form', '#results', socket);
+        let chart = new GpsRequestMeasureHandler('gps_request', 'chart', '#form', '#results', socket);
         chart.init();
 
         {% if measure.get_is_working() %}
