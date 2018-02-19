@@ -45,7 +45,7 @@ class Measure(object):
     is_working = False
     related_equipments = None
 
-    def __init__(self, frontend_enabled = True):
+    def __init__(self, frontend_enabled=True):
         self.frontend_enabled = frontend_enabled
 
         kernel.app.logger.warning("Initializing measure definition '%s'", self.name)
@@ -60,11 +60,17 @@ class Measure(object):
 
     def get_related_services(self):
         related_services = dict()
-        if (self.related_equipments is not None):
-            for related_equipment in self.related_equipments:
+        if self.related_equipments is not None:
+            for related_equipment in self.related_equipments.keys():
                 related_services[related_equipment] = kernel.service(related_equipment)
         return related_services
 
+    def get_related_measure_foreign_key(self, related_measure_service_name):
+        if self.related_equipments is not None:
+            if related_measure_service_name in self.related_equipments and self.related_equipments[related_measure_service_name] is not None:
+                return self.related_equipments[related_measure_service_name]
+        else:
+            return related_measure_service_name + '_id'
 
     def get_related_form_factories(self):
         related_services = dict()
@@ -72,7 +78,6 @@ class Measure(object):
             for related_equipment in self.related_equipments:
                 related_services[related_equipment] = kernel.service(related_equipment + '_form_factory')
         return related_services
-
 
     def get_equipment(self):
         if self.equipment is None:
@@ -87,7 +92,6 @@ class Measure(object):
     def get_is_working(self):
         return self.is_working
 
-
     def set_working(self, status):
         kernel.app.logger.warning("now setting work status of: %s to :%s", self.name, status)
         # print("set working start")
@@ -99,7 +103,7 @@ class Measure(object):
         # print("set working 3")
 
     def config_equipment(self, parameters):
-        kernel.app.logger.info("Configure equipment in measure %s: %s" % (self.name, parameters))
+        kernel.app.logger.warning("Configure equipment in measure %s: %s" % (self.name, parameters))
         if self.get_is_working():
             raise MeasureException('Equipment %s is busy.' % self.name)
         self.set_working(True)
