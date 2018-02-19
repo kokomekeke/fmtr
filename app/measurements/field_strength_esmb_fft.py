@@ -179,7 +179,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
                         (self.config['frequency_f']) - float(self.esmb_freq))
 
-                
+
                 self.config['delay_time'] = (row['delay_time'])
                 chart_data = dict(
                     seek_level=row['highest'],
