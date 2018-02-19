@@ -142,7 +142,7 @@ def main_create_measurement(equipment_slug):
                                     form.data['name'],
                                     forms[eq_name].data,
                                     related_equipment_services[eq_name].equipment_db.id,
-                                    int(forms[eq_name].data['interval']) + 5)
+                                    int(forms[eq_name].data[related_equipment_services[eq_name].time_key]) + 5)
                                 form_data_with_foreign_keys[measure_service.get_related_measure_foreign_key(eq_name)] = related_measure.id
                                 application.app.logger.info('Related measurement "%s" saved.' % eq_name)
                         else:
@@ -155,7 +155,7 @@ def main_create_measurement(equipment_slug):
                             form.data['name'] if form.data['name'] is not None else str(datetime.now()),
                             form_data_with_foreign_keys,
                             measure_service.equipment_db.id,
-                            form.data['interval'] + 15  # TODO: recheck, ez mi?
+                            form.data[measure_service.time_key] + 15  # TODO: recheck, ez mi?
                         )
 
                         application.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)

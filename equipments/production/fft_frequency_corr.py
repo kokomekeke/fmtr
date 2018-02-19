@@ -45,12 +45,13 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.obw = float(parameters['obw'])
 
         self.init_results(self.no_val)
-        print('fft addr' + str(gpib_addr))
-        self.instance = self.resource_manager.open_resource('GPIB::'+str(gpib_addr)+'::INSTR',
-                                                            write_termination='\n',
-                                                            read_termination='\n')
+        self.instance = self.resource_manager.open_resource(
+            'GPIB::'+str(gpib_addr)+'::INSTR',
+            write_termination='\n',
+            read_termination='\n')
 
         # self.instance.timeout = 5000 #tmo in ms
+        # TODO: nem sok ez?
         self.instance.timeout = 20000000  # tmo in ms
 
 
