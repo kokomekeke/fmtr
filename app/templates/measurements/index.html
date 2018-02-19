@@ -171,7 +171,7 @@ INDEX
         queue.init();
 
         {% if equipment.slug == 'field_strength_hp' %}
-            let chart = new FieldStrengthHPMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
+            let chart = new FieldStrengthHpMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'field_strength_esmb' %}
             let chart = new FieldStrengthESMBMeasureHandler('{{ equipment.slug }}', 'chart', null, null, socket);
         {% elif equipment.slug == 'gps_request' %}

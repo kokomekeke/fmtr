@@ -175,6 +175,7 @@ def main_create_measurement(equipment_slug):
 
             return render_template(
                 "measurements/create.html",
+                handler_name = measure_service.client_handler_name,
                 equipment=measure_service.equipment_db,
                 sched_form=sched_form,
                 form=form,
