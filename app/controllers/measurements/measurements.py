@@ -132,10 +132,28 @@ def main_create_measurement(equipment_slug):
                         if not form.validate():
                             return jsonify({"errors": form.errors})
 
+                        form_data_with_foreign_keys = form.data
+
+                        application.app.logger.warning('Resolving equipment relations ...')
+                        if measure_service.related_equipments is not None:
+                            for eq_name in measure_service.related_equipments.keys():
+                                application.app.logger.info('Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
+                                related_measure = MeasureFactory.create_and_save(
+                                    form.data['name'],
+                                    forms[eq_name].data,
+                                    related_equipment_services[eq_name].equipment_db.id,
+                                    int(forms[eq_name].data['interval']) + 5)
+                                form_data_with_foreign_keys[measure_service.get_related_measure_foreign_key(eq_name)] = related_measure.id
+                                application.app.logger.info('Related measurement "%s" saved.' % eq_name)
+                        else:
+                            application.app.logger.info('No equipment relations')
+
+                        application.app.logger.warning('Form data with related equipment keys: %s' % form_data_with_foreign_keys)
+
                         # Save configuration to database
                         measure = MeasureFactory.create_and_save(
                             form.data['name'] if form.data['name'] is not None else str(datetime.now()),
-                            form.data,
+                            form_data_with_foreign_keys,
                             measure_service.equipment_db.id,
                             form.data['interval'] + 15  # TODO: recheck, ez mi?
                         )
