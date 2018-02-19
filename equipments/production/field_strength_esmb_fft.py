@@ -120,8 +120,18 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     def measure(self, parameters, esmb_measure):
 
         self.esmb_measure = esmb_measure
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_time_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
 
@@ -172,8 +182,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data,
-                       highest=self.highest, amp_k_fact=self.esmb_measure.amp_k_fact, delay_time=self.fft_delay)
+            yield dict(
+                time=time.time(),
+                result=self.values,
+                freqs=self.freqs,
+                obw_data=self.obw_data,
+                highest=self.highest,
+                amp_k_fact=self.esmb_measure.amp_k_fact,
+                delay_time=self.fft_delay)
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
@@ -219,7 +235,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         while left_pow < border_value_mw:
             left_value_dbm = obw[i]
             left_value_mw = 10 ** (
-                        left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+                    left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             left_pow += left_value_mw
             left_freq = self.start_freq + (i * self.freq_step)
             i += 1
@@ -233,7 +249,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         while right_pow < border_value_mw:
             right_value_dbm = obw[i]
             right_value_mw = 10 ** (
-                        right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+                    right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             right_pow += right_value_mw
             right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
             i -= 1
