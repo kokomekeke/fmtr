@@ -428,6 +428,44 @@ const esmb_fft_initiable = {
     }
 };
 
+const frequency_ek_fft_initiable = {
+    initChart() {
+        let ctx = this.getCanvasContext(this.element);
+        this.default_options.data.datasets[0].type = 'line';
+        this.default_options.data.datasets =
+            this.default_options.data.datasets.concat(
+                [{
+                    type: 'line',
+                    label: 'OBW',
+                    fill: true,
+                    backgroundColor: 'rgba(228, 122, 15, 0.2)',
+                    lineTension: 0,
+                    pointRadius: 0,
+                    pointBorderWidth: 0,
+                    borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'transparent',
+                    borderColor: 'rgba(228, 122, 15, 0.9)',
+                    data: []
+                }, {
+                    type: 'line',
+                    label: 'Interpolált érték',
+                    fill: false,
+                    lineTension: 0,
+                    pointRadius: 5,
+                    pointBorderWidth: 0,
+                    pointHoverRadius: 5,
+                    borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    data: []
+                }]);
+        delete this.default_options.options.type;
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
 const field_strength_hp_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
