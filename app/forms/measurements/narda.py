@@ -150,7 +150,7 @@ class NardaForm(BaseMeasureForm):
         ],
         default='1')
 
-    antenna=  QuerySelectField(
+    antenna = QuerySelectField(
         label=labels.get_label('antenna'),
         validators=[
             DataRequired('Antenna type is required.')
@@ -219,3 +219,4 @@ class NardaForm(BaseMeasureForm):
     sweep_time = IntegerField(
         labels.get_label('sweep_time'),
         default=100)
+

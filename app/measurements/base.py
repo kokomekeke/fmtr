@@ -1,3 +1,5 @@
+import re
+
 from app.scheduler import Scheduler
 
 print('IMPORT APP.MEASUREMENTS.BASE')
@@ -107,6 +109,13 @@ class Measure(object):
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.set_working(False)
+
+    def _to_camel_case(self, s):
+        return re.sub('_([A-Za-z])', lambda match: match.group(1).upper(), s[0].upper() + s[1:])
+
+    @property
+    def client_handler_name(self):
+        return self._to_camel_case(self.name) + 'MeasureHandler'
 
     def get_schedule(self):
 
