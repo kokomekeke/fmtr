@@ -38,6 +38,9 @@ class MeasureFieldStrengthESMBFFT(Measure):
         'field_strength_esmb': 'esmb_id'
     }
 
+
+    time_key = 'avg_time_f'
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 

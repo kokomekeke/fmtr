@@ -45,6 +45,8 @@ class Measure(object):
     is_working = False
     related_equipments = None
 
+    time_key = 'interval'
+
     def __init__(self, frontend_enabled=True):
         self.frontend_enabled = frontend_enabled
 

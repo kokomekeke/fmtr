@@ -33,6 +33,9 @@ class MeasureFrequencyEKFFT(Measure):
         'field_strength_ek': 'ek_id'
     }
 
+
+    time_key = 'avg_time_f'
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
