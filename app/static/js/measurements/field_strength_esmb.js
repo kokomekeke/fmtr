@@ -31,4 +31,4 @@ class FieldStrengthEsmbMeasureHandler extends MeasureHandler {
 }
 
 Object.assign(FieldStrengthEsmbMeasureHandler.prototype, general_chartable);
-Object.assign(FieldStrengthEsmbMeasureHandler.prototype, esmb_initiable);
+Object.assign(FieldStrengthEsmbMeasureHandler.prototype, field_strength_esmb_initiable);

@@ -86,7 +86,26 @@ const base_initiable = {
     }
 };
 
-const esmb_initiable = {
+const field_strength_esmb_initiable = {
+    initChart(){
+        let ctx = this.getCanvasContext(this.element);
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
+const field_strength_ek_initiable = {
     initChart(){
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
@@ -106,7 +125,8 @@ const esmb_initiable = {
 };
 
 
-const gps_initiable = {
+
+const gps_request_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
 
@@ -246,7 +266,7 @@ const esmb_fft_initiable = {
     }
 };
 
-const hp_initable = {
+const field_strength_hp_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
                 this.default_options.options.tooltips.callbacks = {

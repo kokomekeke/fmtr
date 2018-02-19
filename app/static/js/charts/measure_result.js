@@ -114,18 +114,18 @@ Object.assign(BaseMeasureResult.prototype, general_chartable);
 Object.assign(BaseMeasureResult.prototype, base_initiable);
 
 
-class FieldStrengthHPMeasureResult extends BaseMeasureResult{
+class FieldStrengthHpMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 }
 
-Object.assign(FieldStrengthHPMeasureResult.prototype, general_chartable);
-Object.assign(FieldStrengthHPMeasureResult.prototype, hp_initable);
+Object.assign(FieldStrengthHpMeasureResult.prototype, general_chartable);
+Object.assign(FieldStrengthHpMeasureResult.prototype, field_strength_hp_initiable);
 
 
-class FieldStrengthESMBMeasureResult extends BaseMeasureResult{
+class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -133,11 +133,22 @@ class FieldStrengthESMBMeasureResult extends BaseMeasureResult{
     }
 }
 
-Object.assign(FieldStrengthESMBMeasureResult.prototype, general_chartable);
-Object.assign(FieldStrengthESMBMeasureResult.prototype, esmb_initiable);
+Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
+Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_esmb_initiable);
+
+class FieldStrengthEkMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+
+    }
+}
+
+Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
+Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_ek_initiable);
 
 
-class GPSRequestMeasureResult extends BaseMeasureResult{
+class GpsRequestMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -192,11 +203,11 @@ class GPSRequestMeasureResult extends BaseMeasureResult{
     }
 }
 
-Object.assign(GPSRequestMeasureResult.prototype, general_chartable);
-Object.assign(GPSRequestMeasureResult.prototype, gps_initiable);
+Object.assign(GpsRequestMeasureResult.prototype, general_chartable);
+Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 
 
-class FieldStrengthESMBFFTMeasureResult extends BaseMeasureResult{
+class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -250,5 +261,5 @@ class FieldStrengthESMBFFTMeasureResult extends BaseMeasureResult{
     }
 }
 
-Object.assign(FieldStrengthESMBFFTMeasureResult.prototype, general_chartable);
-Object.assign(FieldStrengthESMBFFTMeasureResult.prototype, esmb_fft_initiable);
+Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, general_chartable);
+Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, esmb_fft_initiable);

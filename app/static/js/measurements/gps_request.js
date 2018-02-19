@@ -48,4 +48,4 @@ class GPSRequestMeasureHandler extends MeasureHandler {
 }
 
 Object.assign(GPSRequestMeasureHandler.prototype, general_chartable);
-Object.assign(GPSRequestMeasureHandler.prototype, gps_initiable);
+Object.assign(GPSRequestMeasureHandler.prototype, gps_request_initiable);
