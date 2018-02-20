@@ -59,16 +59,16 @@ def store():
 
 @blueprint.route("/workstation-settings/antenna/<int:id>", methods=['POST'])
 def update(id):
-    antenna = db_session.query(Antenna).filter_by(id = id).first()
+    antenna = Antenna.query.get(id)
     form = AntennaForm()
     if not form.validate():
         return render_template('workstation_settings/antenna/edit.html', antenna=antenna, form=form)
-    antenna_local = db_session.merge(antenna)
-    form.populate_obj(antenna_local)
+    #antenna_local = db_session.merge(antenna)
+    form.populate_obj(antenna)
 
     db_session.commit()
 
-    db_session.refresh(antenna)
+
     flash('Antenna was saved successfully', 'success')
 
     return redirect(url_for('workstation_settings.antenna.index'))
