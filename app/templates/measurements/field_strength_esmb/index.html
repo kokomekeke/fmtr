@@ -77,7 +77,7 @@
         let queue = new QueueWidget('field_strength_esmb', '#esmb_queue', socket);
         queue.init();
 
-        let chart = new FieldStrengthESMBMeasureHandler('field_strength_esmb', 'chart', '#form', '#results', socket);
+        let chart = new FieldStrengthEsmbMeasureHandler('field_strength_esmb', 'chart', '#form', '#results', socket);
         chart.init();
 
         {% if measure.get_is_working() %}

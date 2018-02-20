@@ -123,3 +123,22 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         default=10)
 
     remain_time = IntegerField(labels.get_label('remain_time'), default=0)
+
+    period = IntegerField(
+        labels.get_label('period'),
+        validators=[
+            DataRequired('Sampling period is required.')
+        ],
+        default=1)
+
+    interval = IntegerField(
+        label=labels.get_label('interval'),
+        validators=[
+            DataRequired('Measurement length is required.'),
+            GreaterThan(
+                'period',
+                allow_equal=True,
+                message='Measurment length must be greater or equal to Sampling period.'
+            )
+        ],
+        default=10)

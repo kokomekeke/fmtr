@@ -18,11 +18,23 @@ class MeasureFrequencyEKFFT(Measure):
     FREQ_FFT = 12000
     NO_VAL = 801
 
-    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
+    equipment_param_keys = [
+        'frequency_f',
+        'avg_time_f',
+        'avg_mode_f',
+        'span_f',
+        'window_f',
+        'obw',
+        'start_f',
+        'stop_f',
+        'no_val_f']
 
-    related_equipments = [
-        'field_strength_ek'
-    ]
+    related_equipments = {
+        'field_strength_ek': 'ek_id'
+    }
+
+
+    time_key = 'avg_time_f'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -43,8 +55,8 @@ class MeasureFrequencyEKFFT(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
-        #self.globalis = self.gl.k_factor
-        #print('get correction'+str(self.globalis))
+        # self.globalis = self.gl.k_factor
+        # print('get correction'+str(self.globalis))
         print("optimizng data for charts in ek fft right")
         data = row
         data_len = len(data)
@@ -54,23 +66,20 @@ class MeasureFrequencyEKFFT(Measure):
         # TODO emsb frekijét ki kell venni a db-ből
         self.ek_conf = (self.get_ek_config(ek_id))
 
-
         obj = json.JSONDecoder().decode(self.ek_conf)
-        #print('act freq'+str(obj))
+        # print('act freq'+str(obj))
 
-
-        norm_form=int((obj['frequency_f']))
-
+        norm_form = int((obj['frequency_f']))
 
         self.ek_freq = int(norm_form)
 
-        #print('ek freki: ' + str(self.ek_freq))
+        # print('ek freki: ' + str(self.ek_freq))
 
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
 
-        #start = float(self.config['start_f'])
-        #step = float(float(self.config['span_f']) / data_len)
+        # start = float(self.config['start_f'])
+        # step = float(float(self.config['span_f']) / data_len)
 
         # TODO hogyan számoljuk ki a frekvenciatartományt?
 
@@ -79,17 +88,18 @@ class MeasureFrequencyEKFFT(Measure):
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step*index)), #here we need to add the ek895's receiver frequency
+                    x=(start + (step * index)),  # here we need to add the ek895's receiver frequency
                     y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
-                    #y = self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER) #original
+                    # y = self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER) #original
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 # print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
-                    x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    x=(start + (step * index * self.config['data_chunks_len'])),
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor,
+                                          self.SHIFT_NUMBER)
                 ))
                 index += 1
 
@@ -130,21 +140,23 @@ class MeasureFrequencyEKFFT(Measure):
             status='start',
             max=edges['max'],
             min=edges['min'],
-            #config=render_without_request('measurements/' + self.name + '/config_form_together.html',fft_measure=self.measure, ek_measure=ek_measure.measure)
-            #TODO this is controll the ek895?, why went wrong the controll
+            # config=render_without_request('measurements/' + self.name + '/config_form_together.html',fft_measure=self.measure, ek_measure=ek_measure.measure)
+            # TODO this is controll the ek895?, why went wrong the controll
         ))
-
 
         equipment = self.get_equipment()  # type: Equipment
 
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
-                #print('data in ek_fft:'+str(chart_data))
+                # print('data in ek_fft:'+str(chart_data))
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
-                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
-                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
-                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
+                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - (
+                        (self.config['frequency_f']) - float(self.ek_freq))
+                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - (
+                        (self.config['frequency_f']) - float(self.ek_freq))
+                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
+                        (self.config['frequency_f']) - float(self.ek_freq))
                 chart_data = dict(
                     seek_level=row['highest'],
                     obw_data=row['obw_data'],
@@ -152,23 +164,32 @@ class MeasureFrequencyEKFFT(Measure):
                     labels=self.get_labels_for_chart(),
                     max=edges['max'],
                     min=edges['min'],
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation({
-                        'results': chart_data,
-                        'obw_data': row['obw_data'],
-                        'seek_level': row['highest']
-                    }))
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
+                                                                        self.get_additional_calculation({
+                                                                            'results': chart_data,
+                                                                            'obw_data': row['obw_data'],
+                                                                            'seek_level': row['highest']
+                                                                        }))
                 )
                 datas = (chart_data['additional_calculation'])
 
-                #print('before ordering:' + str(datas))
+                # print('before ordering:' + str(datas))
 
-                calculation = (OrderedDict([('min', datas["min"]), ('max', datas["max"]), ('median', datas["median"]),
-                                            ('range', datas["range"]), ('obw_left', datas["obw_left"]),
-                                            ("obw_right", datas["obw_right"]), ("obw", datas["obw"]),
-                                            ("seek_freq", datas["seek_freq"]), ("seek_level", datas["seek_level"]),
-                                            ]))
+                calculation = (
+                    OrderedDict([
+                        ('min', datas["min"]),
+                        ('max', datas["max"]),
+                        ('median', datas["median"]),
+                        ('range', datas["range"]),
+                        ('obw_left', datas["obw_left"]),
+                        ("obw_right", datas["obw_right"]),
+                        ("obw", datas["obw"]),
+                        ("seek_freq", datas["seek_freq"]),
+                        ("seek_level", datas["seek_level"]),
+                    ])
+                )
 
-                #print('calc test:' + str(calculation))
+                # print('calc test:' + str(calculation))
 
                 chart_data['additional_calculation'] = (calculation)
                 self.save_result(row, chart_data)

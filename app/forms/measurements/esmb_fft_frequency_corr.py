@@ -119,3 +119,82 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
     sweep_time = IntegerField(
         labels.get_label('sweep_time'),
         default=100)
+
+    det_f = SelectField(
+        labels.get_label('det_f'),
+        validators=[
+            DataRequired('Detector is required.')
+        ],
+        default='RMS',
+        choices=[
+            ('OFF', 'OFF'),
+            ('RMS', 'RMS'),
+            ('PLUS_PEAK', 'PLUS_PEAK'),
+            ('MINUS_PEAK', 'MINUS_PEAK')
+        ])
+
+    interval = IntegerField(
+        labels.get_label('interval'),
+        validators=[
+            DataRequired('Measurement length is required.'),
+            # GreaterThan('period', allow_equal=True, message='Measurement length must be greater or equal to Sampling period.')
+        ],
+        default=10)
+
+    period = StringField(
+        labels.get_label('period'),
+        validators=[
+            DataRequired('Sampling period is required.')
+        ],
+        default='1')
+
+    dem_f = SelectField(
+        labels.get_label('dem_f'),
+        validators=[
+            DataRequired('Demodulation mode is required.')
+        ],
+        choices=[
+            ('AM', 'AM'),
+            ('CW', 'CW'),
+            ('USB', 'USB'),
+            ('ISB', 'ISB'),
+            ('LSB', 'LSB')
+        ],
+        default='AM')
+
+    bw_f = SelectField(
+        labels.get_label('bw_f'),
+        validators=[
+            DataRequired('KF bandwidth is required.')
+        ],
+        choices=[
+            (150, '150'),
+            (1500, '1500'),
+            (2500, '2500'),
+            (3000, '3000'),
+            (4000, '4000'),
+            (6000, '6000'),
+            (8000, '8000'),
+            (9000, '9000')
+        ],
+        default=9000,
+        coerce=int)
+
+    divider_f = SelectField(
+        labels.get_label('divider_f'),
+        validators=[
+            DataRequired('Divider mode is required.')
+        ],
+        choices=[
+            ('LOW NOISE', 'LOW NOISE'),
+            ('NORMAL', 'NORMAL'),
+            ('LOW DISTORSION', 'LOW DISTORSION')
+        ],
+        default='NORMAL')
+
+    meas_time_f = IntegerField(
+        labels.get_label('meas_time_f'),
+        validators=[
+            DataRequired('Measurement time is required')
+        ],
+        default=200)

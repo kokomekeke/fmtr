@@ -18,9 +18,12 @@ class DbSeeder(Kernel):
 
 
     option_list = (
-        Option('--env', '-e', dest='environment', required=True, help="Set the environment, could be 'development' or 'production'"),
-        Option('--db-name', '-d', dest='db_name', default='fmeter', help="Set the currently used database"),
-        Option('--logging-level', '-l', dest='logging_level', default='INFO', help="Set logging level"),
+        Option('--env', '-e', dest='environment', default='development', 
+		     help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production', default=development"),
+        Option('--db-name', '-d', dest='db_name', default='fmeter_dev', 
+             help="Set the used database, default=fmeter_dev"),
+        Option('--logging-level', '-l', dest='logging_level', default='INFO', 
+             help="Set logging level, default=INFO"),
     )
 
     help = description = 'Seed initial FMeter database.'
@@ -74,7 +77,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         hun_tarnok_data = Workstation()
-        hun_tarnok_data.name = 'atarnoki adatgyujto'
+        hun_tarnok_data.name = 'Tárnok adatgyujto'
         hun_tarnok_data.slug = 'hun_tarnok_data'
         hun_tarnok_data.latitude = '49.4234234'
         hun_tarnok_data.longitude = '37.3423'
@@ -133,7 +136,7 @@ class DbSeeder(Kernel):
 
         esmb_fft_mixer = GlobalVar()
         esmb_fft_mixer.name = 'ESMB-FFT mixer'
-        esmb_fft_mixer.k_factor = 0
+        esmb_fft_mixer.k_factor = 5
         esmb_fft_mixer.workstation = ws_tarnok
         db.session.add(esmb_fft_mixer)
         db.session.commit()
@@ -146,7 +149,7 @@ class DbSeeder(Kernel):
         db.session.add(glob_freq_error)
         db.session.commit()
 
-        db.create_all() #TODO ez minek ide? van ilyen a 32 sorban is...
+        #db.create_all() #TODO ez minek ide? van ilyen a 32 sorban is...
 
         eq_narda = Equipment()
         eq_narda.workstation_id = ws_tarnok.id
@@ -274,7 +277,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_sat_tand = Equipment()
-        eq_sat_tand.workstation_id = ws_tarnok.id
+        eq_sat_tand.workstation_id = ws_tarnok_urh.id
         eq_sat_tand.slug = 'sat_tandberg'
         eq_sat_tand.name = 'SAT-Tandberg vizsgálat'
         eq_sat_tand.ip_addr = '10.10.10.7'
@@ -285,7 +288,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_duodem = Equipment()
-        eq_duodem.workstation_id = ws_tarnok.id
+        eq_duodem.workstation_id = ws_tarnok_urh.id
         eq_duodem.slug = 'duodem'
         eq_duodem.name = 'DUODEM Moduláció mérés'
         eq_duodem.ip_addr = None
@@ -342,12 +345,15 @@ class DbSeeder(Kernel):
         """
         Define roles
         """
+        
         admin_role = Role(name='administrator')
         db.session.add(admin_role)
         self.app.logger.info('Create role "%s"' % admin_role.name)
+        
         operator_role = Role(name='operator')
         db.session.add(operator_role)
         self.app.logger.info('Create role "%s"' % operator_role.name)
+        
         nmhh_role = Role(name='nmhh')
         db.session.add(nmhh_role)
         self.app.logger.info('Create role "%s"' % nmhh_role.name)
@@ -356,6 +362,7 @@ class DbSeeder(Kernel):
         """
         Define permissions
         """
+        
         nmhh_permissions = EquipmentRoles(
             equipment_id=eq_field_strength_esmb.id,
             role_id=nmhh_role.id,
@@ -368,12 +375,13 @@ class DbSeeder(Kernel):
             can_export=True,
         )
         db.session.add(nmhh_permissions)
-        self.app.logger.info('Create nem permission between role %s measurement "%s"' % (nmhh_role.name, eq_field_strength_esmb.name))
+        self.app.logger.info('Create permission between role %s measurement "%s"' % (nmhh_role.name, eq_field_strength_esmb.name))
         db.session.commit()
 
         """
         Define users
         """
+		
         user_rendszergazda = User()
         user_rendszergazda.username = 'rendszergazda'
         user_rendszergazda.password = 'dimenzio'
@@ -383,6 +391,7 @@ class DbSeeder(Kernel):
         ]
         db.session.add(user_rendszergazda)
         self.app.logger.info('Create user "%s"' % user_rendszergazda.username)
+        
         user_sagax = User()
         user_sagax.username = 'sagax'
         user_sagax.password = 'qwe123'
@@ -392,6 +401,7 @@ class DbSeeder(Kernel):
         ]
         db.session.add(user_sagax)
         self.app.logger.info('Create user "%s"' % user_sagax.username)
+        
         user_monitor = User()
         user_monitor.username = 'monitor'
         user_monitor.password = 'qwe123'
@@ -401,6 +411,7 @@ class DbSeeder(Kernel):
         ]
         db.session.add(user_monitor)
         self.app.logger.info('Create user "%s"' % user_monitor.username)
+        
         user_admin = User()
         user_admin.username = 'admin'
         user_admin.password = 'qwe123'
@@ -410,6 +421,7 @@ class DbSeeder(Kernel):
         ]
         db.session.add(user_admin)
         self.app.logger.info('Create user "%s"' % user_admin.username)
+        
         user_operator = User()
         user_operator.username = 'operator'
         user_operator.password = 'kiscica'
@@ -419,6 +431,7 @@ class DbSeeder(Kernel):
         ]
         db.session.add(user_operator)
         self.app.logger.info('Create user "%s"' % user_operator.username)
+        
         user_nmhh = User()
         user_nmhh.username = 'nmhh'
         user_nmhh.password = 'kiskutya'
@@ -429,6 +442,7 @@ class DbSeeder(Kernel):
         db.session.add(user_nmhh)
         self.app.logger.info('Create user "%s"' % user_nmhh.username)
         db.session.commit()
+        
         self.app.logger.info('Users created')
 
         """

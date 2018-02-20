@@ -1,5 +1,5 @@
 from equipments.equipment_base import *
-from pyvisa import  constants
+from pyvisa import constants
 import time
 
 
@@ -10,7 +10,7 @@ class EquipmentFftFrequencyCorr(Equipment):
     trac = []
     sums = []
     k_fact = 0
-    mixer_fact=0
+    mixer_fact = 0
     start_freq = 0
     stop_freq = 0
     freq_step = 0
@@ -25,8 +25,20 @@ class EquipmentFftFrequencyCorr(Equipment):
     def config(self, parameters):
         print('fft conf start')
         self.count = 0
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw', 'mixer_factor'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_time_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'obw',
+            'mixer_factor'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_time = float(parameters['avg_time_f'])
@@ -34,14 +46,13 @@ class EquipmentFftFrequencyCorr(Equipment):
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
-        self.mixer_fact=float(parameters['mixer_factor'])
+        self.mixer_fact = float(parameters['mixer_factor'])
         self.center_freq = float(parameters['frequency_f'])
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
-
 
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
@@ -55,7 +66,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
 
-        self.write_instance('FMT0') #ASCII mode
+        self.write_instance('FMT0')  # ASCII mode
         self.write_instance('HED1')  # header mode
         print(self.instance.query('REQDTN'))
 
@@ -75,33 +86,28 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         if (float(self.stop_freq) < float(self.start_stat)):
 
-
             self.write_instance('STRFHZ ' + str(self.start_freq))
-
 
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         else:
 
-
             self.write_instance('STPFHZ ' + str(self.stop_freq))
-
 
             self.write_instance('STRFHZ ' + str(self.start_freq))
 
             # end of frequency req and set
 
-        #self.write_instance('STRFHZ ' + str((self.start_freq)))
-        #self.write_instance('STPFHZ ' + str((self.stop_freq)))
+        # self.write_instance('STRFHZ ' + str((self.start_freq)))
+        # self.write_instance('STPFHZ ' + str((self.stop_freq)))
 
         # SRQ settings is required to get the status information from the instrument
         self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-        #print(self.read_instance(),"throwin away data")
+        # print(self.read_instance(),"throwin away data")
 
         # self.write_instance('START')  # it will start the averaging method
         print('fft conf end')
-
 
     def init_results(self, no_val):
         self.no_val = no_val
@@ -115,15 +121,25 @@ class EquipmentFftFrequencyCorr(Equipment):
         print('meas the esmb fft freq corr')
 
         self.esmb_measure = esmb_measure
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_time_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
-                                                            write_termination='\n',
-                                                            read_termination='\n')
+                                                                write_termination='\n',
+                                                                read_termination='\n')
 
         start = datetime.datetime.now().timestamp()
         first_run = True
@@ -136,7 +152,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 self.init_results(self.no_val)
                 fft_delay = self.no_val / self.span
                 print('fft_delay', fft_delay)
-                time.sleep(fft_delay+5)
+                time.sleep(fft_delay + 5)
 
             first_run = False
 
@@ -144,10 +160,10 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT')
-            print('fft trac'+str(trac))
+            print('fft trac' + str(trac))
             trac = trac.split(' ')
             # print('trac', trac)
-            print('eredmeny'+str(trac))
+            print('eredmeny' + str(trac))
 
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
@@ -171,32 +187,36 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             interpolated_freq = self.calculate_highest_level()
 
-
             self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
 
-            yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+            yield dict(
+                time=time.time(),
+                freq_error=self.freq_error,
+                result=self.values,
+                freqs=self.freqs,
+                obw_data=self.obw_data,
+                highest=self.highest)
 
     def calc_frequency_error(self, spectrum, interpolated):
         self.max_value = -200
-        ref_freq=0
-        ref_i=400
-        error_i=0
-        error_freq=0
+        ref_freq = 0
+        ref_i = 400
+        error_i = 0
+        error_freq = 0
 
-        freq_step=((float(self.stop_freq)-float(self.start_freq))/float(len(spectrum)))
+        freq_step = ((float(self.stop_freq) - float(self.start_freq)) / float(len(spectrum)))
 
+        print('ez a center' + str(401 * freq_step) + 'ez a stop' + str(self.stop_freq) + 'ez a start' + str(
+            self.start_freq))
+        print('ez az interpolated' + str(interpolated))
+        self.error_freq = self.center_freq - (interpolated)
+        # self.error_freq = self.start_freq+(401*freq_step) - (interpolated)
 
-        print('ez a center'+str(401*freq_step)+'ez a stop'+str(self.stop_freq)+'ez a start'+str(self.start_freq))
-        print('ez az interpolated'+str(interpolated))
-        self.error_freq=self.center_freq-(interpolated)
-        #self.error_freq = self.start_freq+(401*freq_step) - (interpolated)
+        print('error:' + str(self.error_freq) + 'step:' + str(freq_step))
 
-        print('error:'+str(self.error_freq)+'step:'+str(freq_step))
-
-        self.freq_error['freq_error']=(self.error_freq)
+        self.freq_error['freq_error'] = (self.error_freq)
 
         return self.freq_error
-
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
@@ -226,7 +246,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact+self.mixer_fact
+            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact + self.mixer_fact
             act_freq = act_freq + self.freq_step
 
         obw_sum = 0
@@ -241,7 +261,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         left_freq = 0
         while left_pow < border_value_mw:
             left_value_dbm = obw[i]
-            left_value_mw = 10 ** (left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            left_value_mw = 10 ** (
+                    left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             left_pow += left_value_mw
             left_freq = self.start_freq + (i * self.freq_step)
             i += 1
@@ -251,12 +272,13 @@ class EquipmentFftFrequencyCorr(Equipment):
         # right frequency calculation
         right_pow = 0.0
         right_freq = 0
-        i = self.no_val-1
+        i = self.no_val - 1
         while right_pow < border_value_mw:
             right_value_dbm = obw[i]
-            right_value_mw = 10 ** (right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            right_value_mw = 10 ** (
+                    right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             right_pow += right_value_mw
-            right_freq = self.stop_freq - ((self.no_val-1-i) * self.freq_step)
+            right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
             i -= 1
 
         self.obw_data['right_freq'] = right_freq

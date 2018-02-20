@@ -34,9 +34,12 @@ class MeasureFieldStrengthESMBFFT(Measure):
         'delay_time'
     ]
 
-    related_equipments = [
-        'field_strength_esmb'
-    ]
+    related_equipments = {
+        'field_strength_esmb': 'esmb_id'
+    }
+
+
+    time_key = 'avg_time_f'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -54,6 +57,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         self.equipment_params['delay_time'] = self.config['delay_time']
+        print('88888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888')
         self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
         # self.equipment_params['k_factor'] = 20.9
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
@@ -174,6 +178,8 @@ class MeasureFieldStrengthESMBFFT(Measure):
                         (self.config['frequency_f']) - float(self.esmb_freq))
                 row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
                         (self.config['frequency_f']) - float(self.esmb_freq))
+
+
                 self.config['delay_time'] = (row['delay_time'])
                 chart_data = dict(
                     seek_level=row['highest'],

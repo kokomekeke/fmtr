@@ -86,8 +86,6 @@ class MeasureFieldStrengthHP(Measure):
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
                     sweep_time=row['sweep_time'] * 1000,
-                    max=edges['max'],
-                    min=edges['min'],
                     additional_calculation=LabelMap.get_label_value_map('additional_calculations',
                                                                         self.get_additional_calculation(
                                                                             self.measure_results))

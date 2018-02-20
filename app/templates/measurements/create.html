@@ -1,5 +1,9 @@
 {% extends "layout.html" %}
 
+{% block head_scripts %}
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
+{% endblock %}
+
 {% block title %}{{ measure.name  }}  {% endblock %}
 
 {% block body %}
@@ -92,7 +96,7 @@
     queue.init();
 
 
-    let chart = new MeasureHandler('{{ equipment.slug }}', '{{ equipment.slug }}_chart', '#form', null, socket);
+    let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', '#form', null, socket);
     console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')
     chart.init();
 

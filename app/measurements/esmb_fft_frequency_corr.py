@@ -18,12 +18,23 @@ class MeasureESMBFFTfrequencycorrection(Measure):
     FREQ_FFT = 12000
     NO_VAL = 801
 
-    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
-
-    related_equipments = [
-        'field_strength_esmb',
-        'field_strength_esmb_fft'
+    equipment_param_keys = [
+        'frequency_f',
+        'avg_time_f',
+        'avg_mode_f',
+        'span_f',
+        'window_f',
+        'obw',
+        'start_f',
+        'stop_f',
+        'no_val_f'
     ]
+
+    related_equipments = {
+        'field_strength_esmb': 'esmb_id'
+    }
+
+    time_key = 'avg_time_f'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -38,7 +49,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
-        print('actual antenna:'+str(self.config['antenna'])+','+str(self.config['mixer_factor'].k_factor))
+        print('actual antenna:' + str(self.config['antenna']) + ',' + str(self.config['mixer_factor'].k_factor))
         self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
@@ -63,23 +74,25 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         start = float(self.esmb_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
 
-
-
         chart_data = []
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step*index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor+self.esmb_measure.amp_k_fact+self.config['mixer_factor'].k_factor, self.SHIFT_NUMBER)
+                    x=(start + (step * index)),
+                    y=self.do_calculation(v,
+                                          self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact + self.config[
+                                              'mixer_factor'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 # print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
-                    x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor+self.esmb_measure.amp_k_fact+self.config['mixer_factor'].k_factor, self.SHIFT_NUMBER)
+                    x=(start + (step * index * self.config['data_chunks_len'])),
+                    y=self.do_calculation(max([float(i) for i in chunk]),
+                                          self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact + self.config[
+                                              'mixer_factor'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
 
@@ -94,7 +107,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         max_value = max(values)
 
         calculation = {
-            #'frequency_error': "%.2f Hz" % data['error_freq']['error_freq'],
+            # 'frequency_error': "%.2f Hz" % data['error_freq']['error_freq'],
             'obw': format_hertz(data['obw_data']['band']),
             'seek_freq': format_hertz(data['seek_level']['seek_freq']),
             'seek_level': "%.2f dBuV/m" % data['seek_level']['seek_level'],
@@ -108,7 +121,8 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         print("running in esmb fft")
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)+self.esmb_measure.amp_k_fact+self.config['mixer_factor'].k_factor
+        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor) + self.esmb_measure.amp_k_fact + \
+                     self.config['mixer_factor'].k_factor
         edges = {'max': result_max, 'min': result_max - 170}
 
         esmb_measure = app.kernel().service('field_strength_esmb')
@@ -119,23 +133,26 @@ class MeasureESMBFFTfrequencycorrection(Measure):
             status='start',
             max=edges['max'],
             min=edges['min'],
-            #config=render_without_request('measurements/' + self.name + '/config_form_together.html', fft_measure=self.measure, esmb_measure=esmb_measure.measure)
-            #TODO this cause problem
+            # config=render_without_request('measurements/' + self.name + '/config_form_together.html', fft_measure=self.measure, esmb_measure=esmb_measure.measure)
+            # TODO this cause problem
         ))
 
         equipment = self.get_equipment()  # type: Equipment
-        print('corr equipments:'+str(equipment))
+        print('corr equipments:' + str(equipment))
 
         try:
             for row in equipment.measure(self.equipment_params, self.esmb_measure):
-                print('esmb fft corr back error'+str(row['freq_error']))
+                print('esmb fft corr back error' + str(row['freq_error']))
 
                 chart_data = self.optimize_data_for_chart(row['result'])
 
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
-                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2)-((self.config['frequency_f'])-float(self.esmb_freq))
-                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.esmb_freq))
-                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - ((self.config['frequency_f']) - float(self.esmb_freq))
+                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - (
+                            (self.config['frequency_f']) - float(self.esmb_freq))
+                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - (
+                            (self.config['frequency_f']) - float(self.esmb_freq))
+                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
+                            (self.config['frequency_f']) - float(self.esmb_freq))
                 chart_data = dict(
                     seek_level=row['highest'],
                     obw_data=row['obw_data'],
@@ -143,27 +160,28 @@ class MeasureESMBFFTfrequencycorrection(Measure):
                     labels=self.get_labels_for_chart(),
                     max=edges['max'],
                     min=edges['min'],
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation({
-                        'results': chart_data,
-                        'obw_data': row['obw_data'],
-                        'seek_level': row['highest'],
-                        'freq_error': row['freq_error']
-                    }))
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
+                                                                        self.get_additional_calculation({
+                                                                            'results': chart_data,
+                                                                            'obw_data': row['obw_data'],
+                                                                            'seek_level': row['highest'],
+                                                                            'freq_error': row['freq_error']
+                                                                        }))
                 )
-                frequency_error_forward=(row['freq_error'])
-                print('ez a freki error'+str(frequency_error_forward))
+                frequency_error_forward = (row['freq_error'])
+                print('ez a freki error' + str(frequency_error_forward))
 
                 datas = (chart_data['additional_calculation'])
 
                 print('before ordering:' + str(datas))
 
                 calculation = (OrderedDict([("obw", datas["obw"]),
-                                            ("seek_freq", datas["seek_freq"]), ("seek_level", datas["seek_level"]), ("freq_error", datas["freq_error"])]))
+                                            ("seek_freq", datas["seek_freq"]), ("seek_level", datas["seek_level"]),
+                                            ("freq_error", datas["freq_error"])]))
 
                 print('calc test:' + str(calculation))
 
                 chart_data['additional_calculation'] = (calculation)
-
 
                 self.save_result(row, chart_data)
 
