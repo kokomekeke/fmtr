@@ -1,6 +1,9 @@
 from datetime import datetime
 import jsonpickle
+from sqlalchemy.exc import IntegrityError
+
 import app
+from app.exceptions import PersistenceException
 from app.models import Measure, db_session
 
 kernel = app.kernel()
@@ -47,19 +50,28 @@ class MeasureFactory:
 
     @staticmethod
     def edit_and_save(name, config, equipment_id, run_time, id):
-        measurement = MeasureFactory.edit(name, config, equipment_id, run_time, id)
-        db_session.merge(measurement)
-        db_session.commit()
-        kernel.app.logger.info("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))
-        return measurement
+        try:
+            measurement = MeasureFactory.edit(name, config, equipment_id, run_time, id)
+            db_session.merge(measurement)
+            db_session.commit()
+            kernel.app.logger.info("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))
+            return measurement
+        except IntegrityError as e:
+            db_session.act_sess().rollback()
+            # flash(save_fail_message)
+            raise PersistenceException(message='Mérés nem módosítható, már létezik mérés ezen a néven')
 
     @staticmethod
     def create_and_save(name, config, equipment_id, run_time):
-        measurement = MeasureFactory.create(name, config, equipment_id, run_time)
-        db_session.add(measurement)
-        db_session.commit()
-        kernel.app.logger.info("Measurement %s created and saved with id %s" % (measurement.name, measurement.id))
-        return measurement
+        try:
+            measurement = MeasureFactory.create(name, config, equipment_id, run_time)
+            db_session.add(measurement)
+            db_session.commit()
+            kernel.app.logger.info("Measurement %s created and saved with id %s" % (measurement.name, measurement.id))
+            return measurement
+        except IntegrityError as e:
+            db_session.act_sess().rollback()
+            raise PersistenceException(message='Nem hozható létre két azonos nevű mérés')
 
     @staticmethod
     def delete(measure_id):

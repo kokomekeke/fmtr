@@ -14,6 +14,7 @@ from flask import url_for
 from flask import send_file
 from flask import jsonify
 from flask import abort
+from sqlalchemy.exc import IntegrityError
 
 import app
 from app.exporters.base_measurement import BaseMeasurementExport
@@ -207,13 +208,24 @@ def main_apply_measurement_changes():
                             'measurements.measurements.main_modify_measurement',
                             equipment_slug=equipment_slug,
                             measure_id=measure.id)})
+                # except IntegrityError as e:
+                #     db_session.act_sess().rollback()
+                #     current_kernel.app.logger.error(str(e))
+                #     current_kernel.app.logger.warning("Measurement '%s' creation failed." % equipment_slug)
+                #     # flash(save_fail_message)
+                #     return jsonify(merge_errors(
+                #         main_form=form,
+                #         forms=forms,
+                #         msg='Nem hozható létre két azonos nevű mérés'
+                #     ))
                 except Exception as e:
                     current_kernel.app.logger.error(str(e))
-                    current_kernel.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
+                    current_kernel.app.logger.warning("Measurement '%s' creation failed." % equipment_slug)
                     # flash(save_fail_message)
                     return jsonify(merge_errors(
                         main_form=form,
-                        forms=forms
+                        forms=forms,
+                        msg=str(e)
                     ))
 
             if request.form['action'] == 'save' or request.form['action'] == 'start':
@@ -231,13 +243,24 @@ def main_apply_measurement_changes():
                         id=request.form['measure_id']
                     )
 
+                # except IntegrityError as e:
+                #     current_kernel.app.logger.error(str(e))
+                #     current_kernel.app.logger.warning("Measurement '%s' creation failed." % equipment_slug)
+                #     db_session.act_sess().rollback()
+                #     # flash(save_fail_message)
+                #     return jsonify(merge_errors(
+                #         main_form=form,
+                #         forms=forms,
+                #         msg='Mérés nem módosítható, már létezik mérés ezen a néven'))
+
                 except Exception as e:
                     current_kernel.app.logger.error(str(e))
                     current_kernel.app.logger.warning("Measurement '%s' save failed." % equipment_slug)
                     # flash(save_fail_message)
                     return jsonify(merge_errors(
                         main_form=form,
-                        forms=forms
+                        forms=forms,
+                        msg=str(e)
                     ))
 
                 current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
@@ -579,16 +602,18 @@ def get_result(equipment_slug, run_id, begin, end):
     return jsonify(measure_results)
 
 
-def merge_errors(main_form, forms):
+def merge_errors(main_form, forms, msg=None):
     """
     """
     merge = lambda x, y: {**x, **y}
     accumulator = dict()
     for key in forms.keys():
         # Merge reated form
-        accumulator = merge(accumulator, forms[key].data)
+        accumulator = merge(accumulator, forms[key].errors)
     # Merge main form to errors
-    accumulator = merge(accumulator, main_form.data)
+    accumulator = merge(accumulator, main_form.errors)
+    if msg is not None:
+        accumulator['global'] = msg
     return {
         'errors': accumulator
     }

@@ -1,3 +1,5 @@
+from sqlalchemy import UniqueConstraint
+
 print('IMPORT APP.MODEL')
 
 import datetime
@@ -31,6 +33,7 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
                               db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
                               )
 
+
 class ModelJsonable():
 
     def to_json(self):
@@ -38,6 +41,7 @@ class ModelJsonable():
         for key in self.__mapper__.c.keys():
             result[key] = getattr(self, key)
         return result
+
 
 class EquipmentRoles(db.Model, ModelJsonable):
     __tablename__ = 'equipment_roles'
@@ -52,6 +56,7 @@ class EquipmentRoles(db.Model, ModelJsonable):
     can_run = db.Column(db.Boolean(), default=True)
     can_schedule = db.Column(db.Boolean(), default=True)
     can_export = db.Column(db.Boolean(), default=True)
+
 
 class Workstation(db.Model, ModelJsonable):
     __tablename__ = 'workstations'
@@ -105,7 +110,6 @@ class Antenna(db.Model, ModelJsonable):
         return str(self.name)
 
 
-
 class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'
     query = db_session.query_property()
@@ -114,10 +118,9 @@ class GlobalVar(db.Model, ModelJsonable):
     name = db.Column(db.String(255))
     # k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
-    #date = db.Column((db.String(255)))
+    # date = db.Column((db.String(255)))
 
     # workstation = relationship('Workstation')
-
 
 
 # FIXME DLELETE THIS MOFO
@@ -137,6 +140,10 @@ class Measure(db.Model, ModelJsonable):
     equipment = relationship("Equipment")
     schedules = relationship("Schedule", cascade="all,delete-orphan")
 
+    __table_args__ = (
+        UniqueConstraint('name', name='_measurement_location_uc'),
+    )
+
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
 
@@ -152,7 +159,8 @@ class MeasureRun(db.Model, ModelJsonable):
 
     @property
     def ended_at(self):
-        return self.start_at +  + datetime.timedelta(seconds=Measure.query.get(self.measure_id).run_time)
+        return self.start_at + + datetime.timedelta(seconds=Measure.query.get(self.measure_id).run_time)
+
     @property
     def equipment_slug(self):
         return Equipment.query.get(self.measure.equipment_id).slug
@@ -160,6 +168,7 @@ class MeasureRun(db.Model, ModelJsonable):
     @property
     def equipment_slug(self):
         return Equipment.query.get(self.measure.equipment_id).slug
+
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
@@ -172,8 +181,6 @@ class MeasureResult(db.Model, ModelJsonable):
 
     def get_chart_data(self):
         return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))
-
-
 
 
 class ScheduledJob(db.Model, ModelJsonable):
@@ -285,6 +292,7 @@ class User(db.Model, UserMixin, ModelJsonable):
 
     # Relationships
     roles = db.relationship('Role', secondary='user_roles')
+
 
 # Define the Role data-model
 class Role(db.Model, ModelJsonable):
