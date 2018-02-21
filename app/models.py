@@ -126,7 +126,7 @@ class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    measure_runs = relationship('MeasureRun')
+    measure_runs = relationship('MeasureRun', cascade="all,delete-orphan")
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     config = db.Column(db.TEXT(convert_unicode=True))
@@ -135,7 +135,7 @@ class Measure(db.Model, ModelJsonable):
     created_at = db.Column(db.DateTime(timezone=False))
     # schedule = relationship("ScheduleMeasure", back_populates="measure")
     equipment = relationship("Equipment")
-    schedules = relationship("Schedule")
+    schedules = relationship("Schedule", cascade="all,delete-orphan")
 
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
@@ -148,7 +148,7 @@ class MeasureRun(db.Model, ModelJsonable):
     start_at = db.Column(db.DateTime(timezone=False))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure')
-    results = relationship('MeasureResult', backref='measure', lazy='dynamic')
+    results = relationship('MeasureResult', backref='measure', lazy='dynamic', cascade="all,delete-orphan")
 
     @property
     def ended_at(self):
@@ -190,7 +190,7 @@ class Schedule(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     job_id = db.Column(Unicode(191, _warn_on_bytestring=False),
                        db.ForeignKey('scheduled_jobs.id', ondelete="SET NULL", onupdate="CASCADE"))
-    job = relationship('ScheduledJob', lazy='joined')
+    job = relationship('ScheduledJob', lazy='joined', single_parent=True, cascade="all,delete-orphan")
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment')
