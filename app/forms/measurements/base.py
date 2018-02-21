@@ -19,7 +19,6 @@ class BaseMeasureForm(FlaskForm):
     ]
     name = StringField(
         labels.get_label('name'),
-        default="" + datetime.now().strftime("%Y%m%d"),
         # widget=FieldTextWidget(data_type='text')
     )
     auto_export = BooleanField(

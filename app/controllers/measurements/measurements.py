@@ -137,7 +137,9 @@ def main_modify_measurement(equipment_slug, measure_id):
         form = form_factory.create_form(data=measure_service.config)
         forms = generate_forms(measure_service, initial=initialize_running_data(measure_service))
     else:
-        form = form_factory.create_form(data=jsonpickle.decode(measurement_model.config))
+        model = jsonpickle.decode(measurement_model.config)
+        model['name'] = measurement_model.name
+        form = form_factory.create_form(data=model)
         forms = generate_forms(measure_service, initial=initialize_persisted_data(measure_service, measure_id))
 
     return render_template(
