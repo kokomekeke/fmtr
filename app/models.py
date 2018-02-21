@@ -84,7 +84,8 @@ class Equipment(db.Model, ModelJsonable):
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,
-        back_populates="equipments", lazy='joined')
+        back_populates="equipments", lazy='joined',
+        cascade='all')
 
     # Relationships
     roles = db.relationship('Role', secondary='equipment_roles')
@@ -103,7 +104,8 @@ class Antenna(db.Model, ModelJsonable):
     equipments = relationship(
         "Equipment",
         secondary=equipment_antennas,
-        back_populates="antennas")
+        back_populates="antennas",
+        cascade='all')
     workstation = relationship('Workstation')
 
     def __str__(self):
