@@ -41,14 +41,14 @@ class MeasureFactory:
         measure.created_at = datetime.now()
         measure.name = name
 
-        kernel.app.logger.debug("Try persist new measurement: %s" % jsonpickle.encode(measure))
+        kernel.app.logger.info("Try persist new measurement[%s]: %s" % (measure.id, measure.config))
 
         return measure
 
     @staticmethod
     def edit_and_save(name, config, equipment_id, run_time, id):
         measurement = MeasureFactory.edit(name, config, equipment_id, run_time, id)
-        db_session.merge(measurement)
+        # db_session.merge(measurement)
         db_session.commit()
         kernel.app.logger.info("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))
         return measurement
@@ -67,5 +67,5 @@ class MeasureFactory:
         db_session.merge(measurement)
         db_session.delete(measurement)
         db_session.commit()
-        kernel.app.logger.debug("Measurement %s created and saved with id %s" % (measurement.name, measurement.id))
+        kernel.app.logger.debug("Measurement %s[id=%s] deleted." % (measurement.name, measurement.id))
         return measurement

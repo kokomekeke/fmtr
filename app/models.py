@@ -174,6 +174,8 @@ class MeasureResult(db.Model, ModelJsonable):
         return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))
 
 
+
+
 class ScheduledJob(db.Model, ModelJsonable):
     __tablename__ = 'scheduled_jobs'
     query = db_session.query_property()

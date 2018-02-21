@@ -43,8 +43,10 @@ class Measure(object):
     SHIFT_NUMBER = 107.0
     data_target_len = 500
     is_working = False
-    related_equipments = None
 
+    # Kapcsolódó mérés nevek
+    related_equipments = None
+    # Idő kulcs
     time_key = 'interval'
 
     def __init__(self, frontend_enabled=True):
@@ -61,6 +63,10 @@ class Measure(object):
         self.measure = measure
 
     def get_related_services(self):
+        """
+        A méréshez kapcsolt egyéb mérések lekérése
+        :return:
+        """
         related_services = dict()
         if self.related_equipments is not None:
             for related_equipment in self.related_equipments.keys():
