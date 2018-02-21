@@ -190,7 +190,7 @@ class Schedule(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     job_id = db.Column(Unicode(191, _warn_on_bytestring=False),
                        db.ForeignKey('scheduled_jobs.id', ondelete="SET NULL", onupdate="CASCADE"))
-    job = relationship('ScheduledJob', lazy='joined')
+    job = relationship('ScheduledJob', lazy='joined', single_parent=True, cascade="all,delete-orphan")
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment')
