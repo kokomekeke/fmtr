@@ -1,7 +1,11 @@
 <div class="row">
     <div class="col-sm-6">
+        {% if measure.id %}
         <h2 class="title">{{ title }}</h2>
         <label>{{ subtitle }}</label>
+        {% else %}
+            <h2 class="title">{{ subtitle }}</h2>
+        {% endif %}
     </div>
     <div id="form-buttons-top" class="col-sm-6 text-right">
         <div id="form-buttons" class="form-group">
@@ -13,6 +17,7 @@
             {% else %}
             <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="create">Létrehozás</button>
             {% endif %}
+            {% if measure.id %}
             <button type="submit" class="start btn btn-success btn-sm btn-block" name="action" value="start">
                 <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
                 Mentés és indítás
@@ -23,7 +28,7 @@
             <button type="submit" class="delete btn btn-fail btn-sm btn-block" name="action" value="delete">
                 Törlés
             </button>
-
+            {% endif %}
 
         </div>
 

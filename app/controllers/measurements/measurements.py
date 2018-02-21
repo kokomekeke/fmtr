@@ -46,6 +46,7 @@ scheduled_permission_fail_message = 'Nincs joga a mérés futtatásához.'
 save_permission_fail_message = "Nincs joga a mérés módosításához!"
 save_success_message = 'Mérés sikeresen mentve.'
 delete_success_message = 'Mérés "%s" törölve.'
+create_success_message = 'Mérés "%s" létrehozva.'
 save_fail_message = 'A mérés bementeinek mentése sikertelen!'
 delete_fail_message = 'A mérés törlése sikertelen!'
 measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
@@ -112,13 +113,15 @@ def main_create_measurement(equipment_slug):
     current_kernel.app.logger.info('Main form data: %s' % form.data)
 
     return render_template(
-        "measurements/create.html",
+        "measurements/edit.html",
         handler_name=measure_service.client_handler_name,
         equipment=measure_service.equipment_db,
         sched_form=sched_form,
         form=form,
         service=measure_service,
+        measure=Measure(),
         **forms)
+
 
 @blueprint.route("/measurement/<string:equipment_slug>/edit/<int:measure_id>", methods=['GET'])
 def main_modify_measurement(equipment_slug, measure_id):
@@ -127,7 +130,6 @@ def main_modify_measurement(equipment_slug, measure_id):
     form_factory = current_kernel.service(equipment_slug + '_form_factory')
     sched_form = SchedulerForm()
 
-
     measurement_model = db_session.query(Measure).get(measure_id)
 
     if measure_service.is_working:
@@ -135,7 +137,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         forms = generate_forms(measure_service, initial=initialize_running_data(measure_service))
     else:
         form = form_factory.create_form(data={'name': str(datetime.now())})
-        forms = generate_forms(measure_service, initial = initialize_persisted_data(measure_service, measure_id))
+        forms = generate_forms(measure_service, initial=initialize_persisted_data(measure_service, measure_id))
 
     return render_template(
         "measurements/edit.html",
@@ -146,6 +148,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         service=measure_service,
         measure=measurement_model,
         **forms)
+
 
 @blueprint.route("/measurement/apply", methods=['POST'])
 def main_apply_measurement_changes():
@@ -160,7 +163,6 @@ def main_apply_measurement_changes():
     # Get the measurement service intance from kernel
     measure_service = current_kernel.service(equipment_slug)  # type: Measure
 
-
     if measure_service.frontend_enabled and app.utils.try_url_for('measurements.' + equipment_slug + '.create_get'):
         current_kernel.app.logger.info("Measurement '%s' module controller contains create_get." % equipment_slug)
         return redirect(url_for('measurements.' + equipment_slug + '.edit'))
@@ -173,7 +175,6 @@ def main_apply_measurement_changes():
         # Create empty form for all related equipment
         forms = generate_forms(measure_service)
         # Create scheduler form
-
 
         current_kernel.app.logger.info("Measurement '%s' action[%s] ..." % (equipment_slug, request.form['action']))
 
@@ -188,8 +189,8 @@ def main_apply_measurement_changes():
             if request.form['action'] == 'create':
                 try:
                     form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
-                    current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (measure_service.name, form_data_with_foreign_keys))
-
+                    current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
+                        measure_service.name, form_data_with_foreign_keys))
 
                     # Save configuration to database
                     measure = MeasureFactory.create_and_save(
@@ -200,8 +201,12 @@ def main_apply_measurement_changes():
                     )
 
                     current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
-                # return jsonify({'status': 1, 'message': save_success_message})
-
+                    # flash(create_success_message % measure.name)
+                    return jsonify({
+                        'link': url_for(
+                            'measurements.measurements.main_modify_measurement',
+                            equipment_slug=equipment_slug,
+                            measure_id=measure.id)})
                 except Exception as e:
                     current_kernel.app.logger.error(str(e))
                     current_kernel.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
@@ -211,11 +216,11 @@ def main_apply_measurement_changes():
                         forms=forms
                     ))
 
-            if request.form['action'] == 'save':
+            if request.form['action'] == 'save' or request.form['action'] == 'start':
                 try:
                     form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
                     current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
-                    measure_service.name, form_data_with_foreign_keys))
+                        measure_service.name, form_data_with_foreign_keys))
 
                     # Save configuration to database
                     measure = MeasureFactory.edit_and_save(
@@ -223,53 +228,53 @@ def main_apply_measurement_changes():
                         form_data_with_foreign_keys,
                         measure_service.equipment_db.id,
                         form.data[measure_service.time_key] + 15,  # TODO: recheck, ez mi?
-                        id = request.form['measure_id']
+                        id=request.form['measure_id']
                     )
-
-                    current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
-                # return jsonify({'status': 1, 'message': save_success_message})
 
                 except Exception as e:
                     current_kernel.app.logger.error(str(e))
-                    current_kernel.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
+                    current_kernel.app.logger.warning("Measurement '%s' save failed." % equipment_slug)
                     # flash(save_fail_message)
                     return jsonify(merge_errors(
                         main_form=form,
                         forms=forms
                     ))
 
+                current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
+                # return jsonify({'status': 1, 'message': save_success_message})
+
+                # if app.all_run_permission.can():
+            if request.form['action'] == 'start':
+                try:
+                    current_kernel.app.logger.info(
+                        "Try schedule '%s' measurement immediately ..." % equipment_slug)
+                    measure_service.schedule_immediately(measure).schedule()
+                    # else:
+                    return jsonify({'status': 1, 'message': scheduled_success_message})
+                except MeasureException as e:
+                    current_kernel.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
+                    return jsonify({"errors": {'global': e.args[0]}})
+
             if request.form['action'] == 'delete':
                 try:
                     form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
                     current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
-                    measure_service.name, form_data_with_foreign_keys))
+                        measure_service.name, form_data_with_foreign_keys))
 
                     # Save configuration to database
                     deleted_measurement = MeasureFactory.delete(request.form['measure_id'])
 
                     current_kernel.app.logger.warning("Measurement '%s' deleted successfully." % equipment_slug)
-                # return jsonify({'status': 1, 'message': save_success_message})
-                #     return jsonify({'status': 1, 'message': delete_success_message})
+                    # return jsonify({'status': 1, 'message': save_success_message})
+                    #     return jsonify({'status': 1, 'message': delete_success_message})
                     flash(delete_success_message % deleted_measurement.name)
-                    return jsonify({ 'link': url_for('measurements.measurements.index', equipment_slug=equipment_slug) })
+                    return jsonify({'link': url_for('measurements.measurements.index', equipment_slug=equipment_slug)})
                 except Exception as e:
                     current_kernel.app.logger.error(str(e))
                     current_kernel.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
 
-                    return jsonify(merge_errors(
-                        main_form=form,
-                        forms=forms
-                    ))
+                    return jsonify({'errors': {'global': delete_fail_message}})
 
-            # if app.all_run_permission.can():
-            if request.form['action'] == 'start':
-                try:
-                    current_kernel.app.logger.info("Try schedule '%s' measurement immediately ..." % equipment_slug)
-                    measure_service.schedule_immediately(measure).schedule()
-                except MeasureException as e:
-                    current_kernel.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
-                    return jsonify({"errors": {'global': e.args[0]}})
-            # else:
             return jsonify({'status': 1, 'message': save_success_message})
         else:
             error_data = jsonify(merge_errors(
@@ -278,9 +283,6 @@ def main_apply_measurement_changes():
             ))
             current_kernel.app.logger.warning("Measurement '%s' is not valid: %s" % (equipment_slug, error_data))
             return error_data
-
-
-
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/schedule", methods=['POST'])
@@ -642,6 +644,7 @@ def persist_related_forms(measure_service, form, forms=dict()):
         current_kernel.app.logger.info('No equipment relations')
     return form_data_with_foreign_keys
 
+
 def initialize_persisted_data(measure_service, measure_id):
     measurement_model = db_session.query(Measure).get(measure_id)
     related_measurement_map = dict()
@@ -651,6 +654,7 @@ def initialize_persisted_data(measure_service, measure_id):
             initial_data[eq_name] = db_session.query(Measure).get(related_measurement_map[eq_name]).config
     return initial_data
 
+
 def initialize_running_data(measure_service):
     initial_data = dict()
     related_equipment_services = measure_service.get_related_services()
@@ -658,6 +662,7 @@ def initialize_running_data(measure_service):
         for eq_name in measure_service.related_equipments.keys():
             initial_data[eq_name] = related_equipment_services[eq_name].config
     return initial_data
+
 
 def __str2time(string, time_format='%Y-%m-%d_%H:%M:%S'):
     if string is None:
