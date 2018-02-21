@@ -33,7 +33,7 @@ class MeasureFactory:
     def edit(name, config, equipment_id, run_time, measure_id):
         config = {key: config[key] for key in config if key not in MeasureFactory.CONFIG_KEY_BLACK_LIST}
 
-        measure = Measure.query.get(measure_id)
+        measure = db_session.query(Measure).get(measure_id)
         measure.config = jsonpickle.encode(config)
         measure.run_time = run_time
         measure.equipment_id = equipment_id
@@ -41,7 +41,7 @@ class MeasureFactory:
         measure.created_at = datetime.now()
         measure.name = name
 
-        kernel.app.logger.debug("Try persist new measurement: %s" % jsonpickle.encode(measure))
+        kernel.app.logger.info("Try persist new measurement[%s]: %s" % (measure.id, measure.config))
 
         return measure
 
@@ -63,9 +63,8 @@ class MeasureFactory:
 
     @staticmethod
     def delete(measure_id):
-        measurement = Measure.query.get(measure_id)
-        db_session.merge(measurement)
+        measurement = db_session.query(Measure).get(measure_id)
         db_session.delete(measurement)
         db_session.commit()
-        kernel.app.logger.debug("Measurement %s created and saved with id %s" % (measurement.name, measurement.id))
+        kernel.app.logger.debug("Measurement %s[id=%s] deleted." % (measurement.name, measurement.id))
         return measurement
