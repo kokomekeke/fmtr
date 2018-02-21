@@ -108,7 +108,7 @@ def main_create_measurement(equipment_slug):
         form = form_factory.create_form(data=measure_service.config)
         forms = generate_forms(measure_service, initial=initialize_running_data(measure_service))
     else:
-        form = form_factory.create_form(data={'name': str(datetime.now())})
+        form = form_factory.create_form(data={'name': '%s_%s' % (measure_service.equipment_db.slug.title(), datetime.now().strftime('%Y%m%d%H%M'))})
         forms = generate_forms(measure_service)
 
     current_kernel.app.logger.info('Main form data: %s' % form.data)
