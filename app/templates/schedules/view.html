@@ -4,7 +4,7 @@
 
 {% block body %}
 
-    <h2 class="title" >{{ measure.equipment.name }}</h2>
+    <h2 class="title" >{{ measure.name }} (#{{ schedule.id }})</h2>
 
     <div class="well well-sm text-right">
         {% if schedule.start_date.timestamp() > now.timestamp() %}
