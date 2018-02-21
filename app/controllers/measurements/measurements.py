@@ -136,7 +136,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         form = form_factory.create_form(data=measure_service.config)
         forms = generate_forms(measure_service, initial=initialize_running_data(measure_service))
     else:
-        form = form_factory.create_form(data={'name': str(datetime.now())})
+        form = form_factory.create_form(data=jsonpickle.decode(measurement_model.config))
         forms = generate_forms(measure_service, initial=initialize_persisted_data(measure_service, measure_id))
 
     return render_template(
@@ -194,7 +194,7 @@ def main_apply_measurement_changes():
 
                     # Save configuration to database
                     measure = MeasureFactory.create_and_save(
-                        form.data['name'] if form.data['name'] is not None else str(datetime.now()),
+                        form.data['name'],
                         form_data_with_foreign_keys,
                         measure_service.equipment_db.id,
                         form.data[measure_service.time_key] + 15  # TODO: recheck, ez mi?
