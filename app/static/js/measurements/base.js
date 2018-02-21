@@ -135,6 +135,9 @@ class MeasureHandler {
                 if (typeof success_cb !== 'undefined') {
                     success_cb(response);
                 }
+                if(typeof response.link !== 'undefined'){
+                    window.location.href = response.link;
+                }
             }
         }, 'json');
 

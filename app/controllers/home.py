@@ -65,7 +65,7 @@ def get_version():
         # TODO: Kell még, csak emiatt a runtime-nak szüksége van rá, hogy git-ben legyen. Miért? Akkor inkább gitből mindig írjuk a setup.cfg-t
         repo_head = git.Repo().head
         head_commit_time = repo_head.commit.committed_datetime
-        sha = repo_head.object.hexsha
+        sha = repo_head.object.hexsha[:7]
     except BaseException as e:
         current_app.logger.warning(str(e))
         head_commit_time = datetime.now()

@@ -63,12 +63,12 @@ def update(id):
     form = AntennaForm()
     if not form.validate():
         return render_template('workstation_settings/antenna/edit.html', antenna=antenna, form=form)
-    #antenna_local = db_session.merge(antenna)
     form.populate_obj(antenna)
-
+    db_session.merge(antenna)
     db_session.commit()
 
-
+    # TODO: Itt most miért változna?
+    db_session.refresh(antenna)
     flash('Antenna was saved successfully', 'success')
 
     return redirect(url_for('workstation_settings.antenna.index'))
@@ -76,15 +76,14 @@ def update(id):
 
 @blueprint.route("/workstation-settings/antenna/<int:id>", methods=['GET'])
 def show(id):
-    antenna = Antenna.query.get(id)
+    antenna = db_session.query(Antenna).get(id)
 
     return render_template('workstation_settings/antenna/view.html', antenna=antenna)
 
 
 @blueprint.route("/workstation-settings/antenna/<int:id>", methods=['DELETE'])
 def delete(id):
-    antenna = Antenna.query.get(id)
-    db_session.merge(antenna)
+    antenna = db_session.query(Antenna).get(id)
     db_session.delete(antenna)
     db_session.commit()
 

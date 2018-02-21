@@ -27,7 +27,7 @@
 
     {% for schedule in schedules %}
         <tr>
-            <td>{{ schedule.measure.name }}</td>
+            <td>{{ schedule.measure.name }} (#{{ schedule.measure.id }})</td>
             <td>
                 {{ schedule.equipment.name }}
             </td>

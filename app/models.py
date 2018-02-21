@@ -1,3 +1,5 @@
+from sqlalchemy import UniqueConstraint
+
 print('IMPORT APP.MODEL')
 
 import datetime
@@ -31,6 +33,7 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
                               db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
                               )
 
+
 class ModelJsonable():
 
     def to_json(self):
@@ -38,6 +41,7 @@ class ModelJsonable():
         for key in self.__mapper__.c.keys():
             result[key] = getattr(self, key)
         return result
+
 
 class EquipmentRoles(db.Model, ModelJsonable):
     __tablename__ = 'equipment_roles'
@@ -52,6 +56,7 @@ class EquipmentRoles(db.Model, ModelJsonable):
     can_run = db.Column(db.Boolean(), default=True)
     can_schedule = db.Column(db.Boolean(), default=True)
     can_export = db.Column(db.Boolean(), default=True)
+
 
 class Workstation(db.Model, ModelJsonable):
     __tablename__ = 'workstations'
@@ -107,7 +112,6 @@ class Antenna(db.Model, ModelJsonable):
         return str(self.name)
 
 
-
 class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'
     query = db_session.query_property()
@@ -116,10 +120,9 @@ class GlobalVar(db.Model, ModelJsonable):
     name = db.Column(db.String(255))
     # k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
-    #date = db.Column((db.String(255)))
+    # date = db.Column((db.String(255)))
 
     # workstation = relationship('Workstation')
-
 
 
 # FIXME DLELETE THIS MOFO
@@ -128,7 +131,7 @@ class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    measure_runs = relationship('MeasureRun')
+    measure_runs = relationship('MeasureRun', cascade="all,delete-orphan")
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     config = db.Column(db.TEXT(convert_unicode=True))
@@ -137,7 +140,11 @@ class Measure(db.Model, ModelJsonable):
     created_at = db.Column(db.DateTime(timezone=False))
     # schedule = relationship("ScheduleMeasure", back_populates="measure")
     equipment = relationship("Equipment")
-    schedules = relationship("Schedule")
+    schedules = relationship("Schedule", cascade="all,delete-orphan")
+
+    __table_args__ = (
+        UniqueConstraint('name', name='_measurement_location_uc'),
+    )
 
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
@@ -150,11 +157,12 @@ class MeasureRun(db.Model, ModelJsonable):
     start_at = db.Column(db.DateTime(timezone=False))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure')
-    results = relationship('MeasureResult', backref='measure', lazy='dynamic')
+    results = relationship('MeasureResult', backref='measure', lazy='dynamic', cascade="all,delete-orphan")
 
     @property
     def ended_at(self):
-        return self.start_at +  + datetime.timedelta(seconds=Measure.query.get(self.measure_id).run_time)
+        return self.start_at + + datetime.timedelta(seconds=Measure.query.get(self.measure_id).run_time)
+
     @property
     def equipment_slug(self):
         return Equipment.query.get(self.measure.equipment_id).slug
@@ -162,6 +170,7 @@ class MeasureRun(db.Model, ModelJsonable):
     @property
     def equipment_slug(self):
         return Equipment.query.get(self.measure.equipment_id).slug
+
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
@@ -190,7 +199,7 @@ class Schedule(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     job_id = db.Column(Unicode(191, _warn_on_bytestring=False),
                        db.ForeignKey('scheduled_jobs.id', ondelete="SET NULL", onupdate="CASCADE"))
-    job = relationship('ScheduledJob', lazy='joined')
+    job = relationship('ScheduledJob', lazy='joined', single_parent=True, cascade="all,delete-orphan")
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment')
@@ -285,6 +294,7 @@ class User(db.Model, UserMixin, ModelJsonable):
 
     # Relationships
     roles = db.relationship('Role', secondary='user_roles')
+
 
 # Define the Role data-model
 class Role(db.Model, ModelJsonable):

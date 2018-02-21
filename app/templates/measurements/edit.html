@@ -1,22 +1,27 @@
 {% extends "layout.html" %}
 
-{% block title %}{{ measure.name  }}  {% endblock %}
+{% block head_scripts %}
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
+{% endblock %}
+
+{% block title %} {% if measure.id %} {{ measure.name  }} {% else %} {{ equipment.name }} {% endif %} {% endblock %}
 
 {% block body %}
 
 <form id="form" method="post"
       data-validate-action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = measure.equipment.slug) }}"
-      action="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug = measure.equipment.slug, measure_id = measure.id) }}">
+      action="{{ url_for('measurements.measurements.main_apply_measurement_changes') }}">
 
-    {% with subtitle= measure.equipment.name, title = measure.name, equipment_slug=measure.equipment.slug %}
+    {% with subtitle= equipment.name, title = measure.name, equipment_slug=equipment.slug %}
     {% include 'partials/measurements/edit/header.html' %}
     {% endwith %}
 
-    EDIT
+    <input type="hidden" name="equipment_slug" value="{{ equipment.slug }}">
+    <input type="hidden" name="measure_id" value="{{ measure.id }}">
 
     <div class="row">
         <div class="col-sm-9">
-            <canvas id="chart" width="500" height="300"></canvas>
+            <canvas id="{{ equipment.slug }}_chart" width="500" height="300"></canvas>
 
             <div class="row">
                 <div class="col-sm-6">
@@ -42,7 +47,7 @@
                         </div>
                     </div>
                 </div>
-                <div id="narda_queue" class="col-sm-6"></div>
+                <div id="{{ service.name }}_queue" class="col-sm-6"></div>
             </div>
         </div>
         <div class="col-sm-3">
@@ -58,7 +63,7 @@
 
                 <div class="well well-sm measurement-filters">
                     <div class="row">
-                        {% include 'measurements/' + measure.equipment.slug + '/dashboard.html' ignore missing %}
+                        {% include 'measurements/' + equipment.slug + '/dashboard.html' ignore missing %}
                     </div>
                 </div>
             </div>
@@ -83,13 +88,13 @@
                 }
                 input.value = x1 + x2;
             }
-        let queue = new QueueWidget('narda', '#narda_queue', socket);
+        let queue = new QueueWidget('{{ equipment.slug }}', '#{{ service.name }}_queue', socket);
+        console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ service.name }}_queue')
         queue.init();
 
-        let chart = new MeasureHandler('narda', 'chart', '#form', null, socket);
+        let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', '#form', null, socket);
+        console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')
         chart.init();
-
-
 
         $('#det_f').change(function() {
             if ($(this).val() == 'OFF') {
@@ -114,7 +119,7 @@
         $('[name="avg_mode_f"]:checked').change();
 
         $(function() {
-            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.measurements.main_schedule_measurement', equipment_slug=measure.slug, id=measure.id) }}');
+            new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.measurements.main_schedule_measurement', equipment_slug=equipment.slug, id=measure.id) }}');
         });
 
 </script>
