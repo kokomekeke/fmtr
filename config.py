@@ -46,6 +46,7 @@ class DevelopmentConfig(Config):
     SQLALCHEMY_POOL_TIMEOUT = 60
     SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = True
+    LOGGING_LEVEL = logging.DEBUG
     VISA_BACKEND = os.path.join('equipments','fmeter.yaml@sim')
 
 class StagingConfig(Config):
