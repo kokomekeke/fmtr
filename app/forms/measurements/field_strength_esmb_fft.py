@@ -1,5 +1,5 @@
 from datetime import datetime
-from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, Field
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 
@@ -29,6 +29,9 @@ class FieldStrengthESMBFFTFormFactory():
 
 class FieldStrengthESMBFFTForm(BaseMeasureForm):
     print("esmb fft form")
+
+    esmb_id = IntegerField()
+
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),
         validators=[

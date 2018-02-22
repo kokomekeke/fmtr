@@ -29,6 +29,9 @@ def antennas():
 
 class FrequencyEKFFTForm(BaseMeasureForm):
     print("ek fft form")
+
+    ek_id = IntegerField()
+
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),
         validators=[

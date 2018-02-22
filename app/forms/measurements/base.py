@@ -34,9 +34,6 @@ class BaseMeasureForm(FlaskForm):
         try:
             return getattr(self, key)(**kwargs)
         except Exception as e:
-            print('ppppppppppppwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww')
-            print(key)
-            print(kwargs)
             return key + ':none-atr'
 
     def declare_property_label(self, key, **kwargs):
@@ -45,7 +42,4 @@ class BaseMeasureForm(FlaskForm):
             pl = p.label
             return pl(**kwargs)
         except Exception as e:
-            print('ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp')
-            print(key)
-            print(kwargs)
             return key + ':none-label'
