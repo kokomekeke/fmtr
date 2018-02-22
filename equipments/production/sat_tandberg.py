@@ -1,10 +1,10 @@
-from equipments.equipment_base import *
 import time
-import pysnmp
+
+from equipments.equipment_base import *
 
 
 @kernel.service_decorator('sat_tandberg_eq')
-class EquipmentFieldStrengthESMB(Equipment):
+class EquipmentSATTandberg(Equipment):
 
     def config(self, parameters):
         self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",

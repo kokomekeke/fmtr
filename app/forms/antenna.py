@@ -1,9 +1,10 @@
+print('IMPORT APP.FORMS.ANTENNA')
 from flask_wtf import FlaskForm
-from wtforms import DecimalField, StringField,IntegerField
+from wtforms import StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectMultipleField
-from wtforms.validators import DataRequired,InputRequired,ValidationError
-from app.models import Equipment,Antenna
-import app
+from wtforms.validators import DataRequired, InputRequired
+
+from app.models import Equipment
 
 
 def equipments():

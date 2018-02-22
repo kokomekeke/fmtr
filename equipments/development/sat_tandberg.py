@@ -2,12 +2,21 @@ from equipments.equipment_base import Equipment, kernel
 import time
 import random
 
-@kernel.service_decorator('sat_tadberg_eq')
+
+@kernel.service_decorator('sat_tandberg_eq')
 class EquipmentSATTandberg(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
-                               "divider_f"], parameters)
+        self.check_parameters([
+            "frequency_f",
+            "ip_addr_f",
+            "port_f",
+            "det_f",
+            "meas_time_f",
+            "bw_f",
+            "dem_f",
+            "divider_f"
+        ], parameters)
         time.sleep(1)
 
     def measure(self, parameters):

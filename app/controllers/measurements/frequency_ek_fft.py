@@ -3,7 +3,7 @@ import time
 from copy import deepcopy
 from datetime import timedelta
 from app.forms.measurements.frequency_ek_fft import FrequencyEKFFTForm
-from flask import render_template, Blueprint, jsonify, request
+from flask import render_template, Blueprint, jsonify, request,current_app,redirect,flash
 import app
 from app.exceptions import *
 from app.forms.measurements.field_strength_ek import FieldStrengthEKForm
@@ -12,12 +12,62 @@ from app.measurements.factory import MeasureFactory
 from app.measurements.field_strength_ek import MeasureFieldStrengthEK
 from app.measurements.frequency_ek_fft import MeasureFrequencyEKFFT
 from app.scheduler import Scheduler
-
+from app.utils import redirect_url
+from app.models import Measure
+import jsonpickle
 blueprint = Blueprint(
     'measurements.frequency_ek_fft',
     __name__,
     template_folder='../../templates'
 )
+@blueprint.route("/measurements/narda/edit/<int:measure_id>", methods=['GET', 'POST'])
+def edit(measure_id):
+    cur_measure_id = app.kernel().service('narda').measure.id
+    if measure_id is cur_measure_id:
+        flash("Nem szerkeszthető olyan mérés ami fut")
+        return redirect(redirect_url('measurements.narda'))
+    measure = Measure.query.get(measure_id)
+    measure_obj = MeasureFactory.create(measure.name,jsonpickle.decode(measure.config),measure.equipment_id,measure.run_time)
+
+
+
+    sched_form = SchedulerForm()
+    form = NardaForm(**jsonpickle.decode(measure.config))
+
+    edit_switch = True
+    return render_template("measurements/narda/edit.html",
+                           sched_form=sched_form,
+                           form=form,
+                           measure=measure,
+                           isEdit=edit_switch
+                           )
+@blueprint.route("/measurements/narda/store_edit/<int:id>", methods=['POST'])
+def store_edit(id):
+    print("store narda in edit")
+    form = NardaForm()
+    if not form.validate():
+        return jsonify({"errors": form.errors})
+    measure_service = app.kernel().service('narda')  # type: MeasureNarda
+    measure = Measure.query.get(id)
+    if request.form['action'] == 'start2' or request.form['action'] == 'save2':
+        measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 15,id=id)
+
+    if request.form['action'] == 'start2':
+        # ha azonnal el kell indítani akkor
+        # beidőzítjük az aktuális dátum idővel
+        scheduler = Scheduler()
+        scheduler.set_measure(measure)
+        scheduler.set_measure_time(measure.run_time)
+        scheduler.set_immediate_run_type()
+        scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'),'%Y-%m-%d %H:%M:%S'), 'type': 'date'})
+
+
+        try:
+            scheduler.schedule()
+        except MeasureException as e:
+            return jsonify({"errors": {'global': e.args[0]}})
+
+    return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 
 @blueprint.route("/measurements/frequency_ek_fft/create")
@@ -59,6 +109,7 @@ def validate():
 
 
 @blueprint.route("/measurements/frequency_ek_fft", methods=['POST'])
+@app.all_modify_permission.require()
 def store():
     print("store ek fft")
     fft_form = FrequencyEKFFTForm(prefix='fft_')
@@ -76,6 +127,12 @@ def store():
     d = fft_form.data
     d['ek_id'] = ek_measure.id
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
+
+    current_app.logger.info("'Field strength EK FFT' measurement inputs saved.")
+
+    if not app.all_run_permission.can():
+        current_app.logger.warning("Current user no permission to run 'Field strength EK FFT' measurement.")
+        abort(403)
 
     if request.form['action'] == 'start':
         # ha azonnal el kell indítani akkor
@@ -96,6 +153,7 @@ def store():
             ek_scheduler.schedule()
             time.sleep(2)
             fft_scheduler.schedule()
+            current_app.logger.info("'Field strength EK FFT' measurement scheduled.")
         except MeasureException as e:
             return jsonify({"errors": {'global': e.args[0]}})
 
@@ -103,6 +161,7 @@ def store():
 
 
 @blueprint.route("/measurements/frequency_ek_fft/schedule", methods=['POST'])
+@app.all_schedule_permission.require()
 def schedule():
     print("schedule ek fft")
     fft_measure_service = app.kernel().service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT

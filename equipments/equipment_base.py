@@ -1,31 +1,29 @@
-import visa
-#import eth_gpib_thread
-from pyvisa.resources import Resource
+print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
+
 import datetime
+
+from flask import current_app
+from pyvisa.resources import Resource
+
 import app
 from app.exceptions import MeasureException
-import eth_gpib
-import logging
+
 kernel = app.kernel()
+
+
+# TODO áthelyezni a kernelhez.
 
 
 
 class Equipment:
-    logging.getLogger('app').info('now in eq')
-    #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
-    if kernel.environment == 'development':
-        resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
-    elif kernel.environment == 'production':
-        #resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
-        resource_manager = eth_gpib.ResourceManager('@py')  # own visa gpib
-        eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.1.5', ip_address_1='10.0.1.8',port='1234') #provide for the gpib-eth adapter the pipe
-        
-    else:
-        resource_manager = None
-
-
+    resource_manager = None
     instance = None  # type: Resource
     logging_enabled = False
+
+    def __init__(self):
+        if Equipment.resource_manager is None:
+            Equipment.resource_manager = kernel.instantiate_resource_manager()
+        # self.resource_manager = instantiate_resource_manager(kernel.app.config.VISA_BACKEND)
 
     def config(self, parameters):
 
@@ -36,7 +34,7 @@ class Equipment:
 
     def write_instance(self, command):
         if self.logging_enabled:
-            with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
+            with open('logs/equipment_calls_' + datetime.date.today().strftime('%Y_%m_%d') + '.log', 'a') as log:
                 log.write(str(dict(
                     equipment=self.__class__.__name__,
                     date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
@@ -45,10 +43,11 @@ class Equipment:
                 )) + "\n")
             log.close()
         self.instance.write(command)
+
     def read_instance(self):
         result = self.instance.read()
         if self.logging_enabled:
-            with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
+            with open('logs/equipment_calls_' + datetime.date.today().strftime('%Y_%m_%d') + '.log', 'a') as log:
                 log.write(str(dict(
                     equipment=self.__class__.__name__,
                     date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
@@ -59,11 +58,10 @@ class Equipment:
             log.close()
         return result
 
-
     def query_instance(self, command):
         result = self.instance.query(command)
         if self.logging_enabled:
-            with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
+            with open('logs/equipment_calls_' + datetime.date.today().strftime('%Y_%m_%d') + '.log', 'a') as log:
                 log.write(str(dict(
                     equipment=self.__class__.__name__,
                     date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),

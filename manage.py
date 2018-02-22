@@ -1,45 +1,30 @@
-from logging.config import dictConfig
-import coloredlogs
+print('IMPORT MANAGE')
 
-dictConfig({
-    'version': 1,
-    'formatters': {
-        'default': {
-            'format': '[%(asctime)s] %(levelname)s in %(module)s: %(message)s',
-        }
-    },
-    'handlers': {
-        'wsgi': {
-            'class': 'logging.StreamHandler',
-            # 'stream': 'ext://flask.logging.wsgi_errors_stream',
-            'formatter': 'default'
-        }
-    },
-    'root': {
-        'level': 'DEBUG',
-        'handlers': ['wsgi']
-    }
-})
-coloredlogs.install()
+import logging
+import os
 
 import flask_script
+from flask_migrate import MigrateCommand
+
 import app
-import os
-from flask_migrate import  Migrate,MigrateCommand
-from app import kernel
-from flask_migrate import  Migrate,MigrateCommand
-from flask_sqlalchemy import SQLAlchemy
+from app.exceptions import ApplicationException
+
+# coloredlogs.install(
+#     level=logging.DEBUG,
+#     fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s'
+# )
+
 manager = flask_script.Manager(app.flask_app)
-app.flask_app.config['SQLALCHEMY_DATABASE_URI'] ='postgresql://fmeter:qwe123@localhost/fmeter'
-app.flask_app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] =False
-db  = SQLAlchemy(app.flask_app)
-migrate = Migrate(app.flask_app, db=db)
 manager.add_command("runserver", app.server)
 manager.add_command("shell", app.shell)
 manager.add_command("dbseed", app.dbseed)
 manager.add_command("db", MigrateCommand)
 
 if __name__ == "__main__":
-    with open("process.id", "w", encoding="utf-8") as id_container:
+    with open("process.pid", "w", encoding="utf-8") as id_container:
         id_container.write(str(os.getpid()) + "\n")
-    manager.run()
+        try:
+            manager.run()
+        except ApplicationException as e:
+            logging.error(str(e.cause))
+            logging.fatal(str(e))

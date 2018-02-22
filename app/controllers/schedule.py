@@ -1,11 +1,13 @@
+print('IMPORT APP.CONTROLLERS.SCHEDULE')
 import os.path
 import datetime
 import jsonpickle
 from flask import render_template, Blueprint, request, flash, redirect, \
     url_for, send_file, jsonify
+from flask_login import login_required
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
-from app.models import Schedule, ScheduledJob, db_session, Measure, MeasureRun, MeasureResult
+from app.models import Schedule, ScheduledJob, Measure, MeasureRun, MeasureResult, db_session, Equipment
 from app.utils import redirect_url
 import app
 from app.pagination import Pagination
@@ -33,6 +35,7 @@ def receive_(mapper, connection, target):
 
 @blueprint.route('/schedules/', defaults={'page': 1})
 @blueprint.route("/schedule/page/<int:page>", methods=['GET'])
+@login_required
 def index(page):
     schedules = Schedule.query.outerjoin(Schedule.job) \
         .outerjoin(Schedule.measure) \
@@ -43,6 +46,7 @@ def index(page):
 
 
 @blueprint.route("/schedule/<id>/status", methods=['POST'])
+@login_required
 def status(id):
     print("nowin status for schedule with ", id)
     schedule = Schedule.query.get(int(id))
@@ -62,6 +66,7 @@ def status(id):
 
 
 @blueprint.route("/schedule/<int:id>", methods=['GET'])
+@login_required
 def show(id):
     print("now showing with ", id)
     schedule = Schedule.query.get(id)
@@ -91,6 +96,8 @@ def show(id):
 
 
 @blueprint.route("/schedule/<id>", methods=['DELETE'])
+@login_required
+@app.all_schedule_permission.require()
 def delete(id):
     print("now deleting ", id)
     schedule = Schedule.query.get(int(id))
@@ -111,6 +118,8 @@ def delete(id):
 
 
 @blueprint.route("/schedule/<schedule_id>", methods=['POST'])
+@login_required
+@app.all_schedule_permission.require()
 def edit(schedule_id):
     sched_form = SchedulerForm()
     if not sched_form.validate():
@@ -122,12 +131,9 @@ def edit(schedule_id):
     return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
 
 
-@blueprint.route(
-    "/schedule/<int:schedule_id>/results/<int:run_id>",
-    defaults={'page': 1}, methods=['GET'])
-@blueprint.route(
-    "/schedule/<int:schedule_id>/results/<int:run_id>/page/<int:page>",
-    methods=['GET'])
+@blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>", defaults={'page': 1}, methods=['GET'])
+@blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>/page/<int:page>", methods=['GET'])
+@login_required
 def detail(schedule_id, run_id, page):
     print("now showing detail for ", schedule_id, " ", run_id)
     global PER_PAGE
@@ -161,21 +167,25 @@ def detail(schedule_id, run_id, page):
 
     return render_template(
         'measurements/results.html',
+        schedule_id=schedule_id,
+        equipment_slug=measure_run.equipment_slug,
+        from_str=str(measure_run.start_at),
+        run_id=run_id,
+        to_str=str(measure_run.ended_at),
+        page=page,
         measure_run=measure_run,
-        measure=measure_run.measure,
         measure_config=measure_config,
         measure_results=measure_results,
         pagination=pagination,
         exports=exports,
-        origin=url_for('schedule.show', id=schedule.id),
-        from_str=str(measure_run.start_at),
-        run_id=run_id,
-        to_str=str(measure_run.ended_at),
-
+        measure=measure_run.measure,
+        origin=url_for('schedule.show', id=schedule_id),
     )
 
 
+
 @blueprint.route("/measure-details/<int:id>/export", methods=['POST'])
+@login_required
 def export(id, isZip=False):
     print("exporting in measuremnet base")
     measure = MeasureRun.query.get(id)
@@ -190,6 +200,7 @@ def export(id, isZip=False):
 
 
 @blueprint.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
+@login_required
 def download_export(run_id, file_name):
     print("downloeading export in meas base")
     file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)

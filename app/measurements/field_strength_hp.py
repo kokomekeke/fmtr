@@ -18,6 +18,9 @@ class MeasureFieldStrengthHP(Measure):
     equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'interval', 'period',
                             'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         print("configing hp field strength measure")
         self.config = config
@@ -62,14 +65,12 @@ class MeasureFieldStrengthHP(Measure):
     def run(self):
         print("running hp field strength measure")
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        edges = {'max': result_max, 'min': result_max - 140}
+        edges = {'max': result_max, 'min': result_max - 140} #TODO GET back min result properly
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            max=edges['max'],
-            min=edges['min'],
             config=render_without_request('measurements/' + self.name + '/config_form_static.html',
                                           measure_config=self.get_label_value_map())
         ))
@@ -84,10 +85,10 @@ class MeasureFieldStrengthHP(Measure):
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time']*1000,
-                    max=edges['max'],
-                    min=edges['min'],
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
+                    sweep_time=row['sweep_time'] * 1000,
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
+                                                                        self.get_additional_calculation(
+                                                                            self.measure_results))
                 )
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)

@@ -1,3 +1,6 @@
+
+print('IMPORT APP.SCHEDULER')
+
 import datetime
 from datetime import timedelta
 import pytz
@@ -80,7 +83,7 @@ class Scheduler:
 
         It modifies only the job's trigger and the Schedule model.
         """
-        schedule = Schedule.query.get(int(schedule_id))
+        schedule = db_session.query(Schedule).get(int(schedule_id))
         trigger = self.get_trigger(schedule.start_date, schedule.end_date)
         self.bg_scheduler.reschedule_job(schedule.job_id, trigger)
         self.__configure_sched_model_common(schedule)

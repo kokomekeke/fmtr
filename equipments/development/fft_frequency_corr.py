@@ -1,12 +1,11 @@
-from equipments.equipment_base import *
-from pyvisa import constants
-import time
 import datetime
-from app.models import db_session, Global, Userek, Antenna
+import time
+
+from equipments.equipment_base import *
 
 
 @kernel.service_decorator('fft_frequency_corr_eq')
-class EquipmentFrequencyEKFFT(Equipment):
+class EquipmentEsmbFftCorr(Equipment):
     count = 0
     values = []
     trac = []
@@ -21,11 +20,23 @@ class EquipmentFrequencyEKFFT(Equipment):
     obw_data = dict()
     highest = dict()
     freq_error = dict()
+    mixer_fact = 0
 
     def config(self, parameters):
         self.count = 0
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_time_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'obw'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_time = float(parameters['avg_time_f'])
@@ -46,40 +57,41 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.init_results(self.no_val)
         print('fft addr' + str(gpib_addr))
-        self.instance = self.resource_manager.open_resource('GPIB0::8::INSTR',
+
+        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
-        # self.instance.timeout = 5000 #tmo in ms
-        self.instance.timeout = 20000000  # tmo in ms
+        self.instance.timeout = 10000 #tmo in ms
 
         # buffer restore
-        print(self.query_instance('REQDT 2 2 2'))
+        # print(self.query_instance('REQDT 2 2 2'))
 
-        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 1\n' + window)
+        # self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 1\n' + window)
 
         # begin of actual start and stop frequency setting request
-        self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
+        self.start_req = '100 200'  # request the start frequency
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
         print(float(self.start_stat))
 
-        self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
+        # self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
+        self.stop_req = '1000 2000'  # request the stop frequency
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
         print(float(self.stop_stat))
 
-        if (float(self.stop_freq) < float(self.start_stat)):
+        # if (float(self.stop_freq) < float(self.start_stat)):
+        #
+        #     # self.write_instance('STRFHZ ' + str(self.start_freq))
+        #     #
+        #     # self.write_instance('STPFHZ ' + str(self.stop_freq))
+        #
+        # else:
 
-            self.write_instance('STRFHZ ' + str(self.start_freq))
+            # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-
-        else:
-
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-
-            self.write_instance('STRFHZ ' + str(self.start_freq))
+            # self.write_instance('STRFHZ ' + str(self.start_freq))
 
             # end of frequency req and set
 
@@ -87,8 +99,8 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
-        self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
-        buff = self.query_instance('REQDT 2 2 2')
+        # self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
+        # buff = self.query_instance('REQDT 2 2 2')
 
         # self.write_instance('START')  # it will start the averaging method
 
@@ -100,8 +112,18 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.sums = [0] * no_val
 
     def measure(self, parameters):
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_time_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'obw'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
 
@@ -114,7 +136,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         first_run = True
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
             if first_run:
-                self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+
                 self.init_results(self.no_val)
                 fft_delay = self.no_val / self.span
                 print('fft_delay', fft_delay)
@@ -123,7 +145,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             first_run = False
 
             _start = datetime.datetime.now()
-            trac = self.query_instance('REQDT 2 2 2')
+            trac = '101 102 103 104'
             trac = trac.split(' ')
             # print('trac', trac)
 
@@ -248,94 +270,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.obw_data['band'] = right_freq - left_freq
 
     def calculate_highest_level(self):
-        # polinominal interpolation
-        # calculate in dBuV
-        # calculate the highest level
-        trac_interpolation = self.trac
-        first_max_level = 0.0
-        first_max_freq = 0
-        start_freq_max = self.start_freq
-        freq_step_max = self.freq_step
-        i_max = 0
-
-        for i, v in enumerate(trac_interpolation):
-            if v >= first_max_level:
-                first_max_level = v
-                first_max_freq = start_freq_max + (i * freq_step_max)
-                i_max = i
-
-        # calculate the second highest level
-        if trac_interpolation[i_max - 1] >= trac_interpolation[i_max + 1]:
-            i_max_second = i_max - 1
-        else:
-            i_max_second = i_max + 1
-
-        second_max_freq = start_freq_max + (i_max_second * freq_step_max)
-
-        if i_max_second > i_max:
-            # polinominal interpolation
-            x0 = (i_max - 1)
-            x1 = i_max
-            x2 = i_max_second
-            x3 = (i_max_second + 1)
-            x4 = (i_max_second + 2)
-
-            # level values
-            y0 = float(trac_interpolation[i_max - 1])
-            y1 = float(trac_interpolation[i_max])
-            y2 = float(trac_interpolation[i_max_second])
-            y3 = float(trac_interpolation[i_max_second + 1])
-            y4 = float(trac_interpolation[i_max + 1])
-            seek_start_freq = first_max_freq
-        else:
-            x0 = (i_max_second - 1)
-            x1 = i_max_second
-            x2 = i_max
-            x3 = (i_max + 1)
-            x4 = (i_max + 2)
-
-            # level values
-            y0 = float(trac_interpolation[i_max_second - 1])
-            y1 = float(trac_interpolation[i_max_second])
-            y2 = float(trac_interpolation[i_max])
-            y3 = float(trac_interpolation[i_max + 1])
-            y4 = float(trac_interpolation[i_max + 2])
-            seek_start_freq = second_max_freq
-
-        f0 = float(((self.span / self.no_val) * x0) + self.start_freq)
-        f1 = float(((self.span / self.no_val) * x1) + self.start_freq)
-        f2 = float(((self.span / self.no_val) * x2) + self.start_freq)
-        f3 = float(((self.span / self.no_val) * x3) + self.start_freq)
-        f4 = float(((self.span / self.no_val) * x4) + self.start_freq)
-
-        seek_resolution = 100
-        seek_level = 0
-        seek_freq = 0
-
-        # print(x0, x1, x2, x3, x4, y0, y1, y2, y3, y4, f0, f1, f2, f3, f4)
-
-        for i in range(0, seek_resolution - 1):
-            fx = seek_start_freq + (i * (freq_step_max / seek_resolution))
-
-            # we need to use the Lagrange polynomal to calculate the coefficients of the polinomal equation p(x) = a_n x^n + a_{n-1} x^{n-1} + ... + a_2 x^2 + a_1 x + a_0
-            # we use 3rd order polinom p(x) = a_3 x^3 + a_2 x^2 + a_1 x + a_0
-            # Lagrange coefficients valid for a frequency point
-            # between the two highest point we need to solve the equation more than one point
-
-            L0x = ((fx - f1) * (fx - f2) * (fx - f3) * (fx - f4)) / ((f0 - f1) * (f0 - f2) * (f0 - f3) * (f0 - f4))
-            L1x = ((fx - f0) * (fx - f2) * (fx - f3) * (fx - f4)) / ((f1 - f0) * (f1 - f2) * (f1 - f3) * (f1 - f4))
-            L2x = ((fx - f0) * (fx - f1) * (fx - f3) * (fx - f4)) / ((f2 - f0) * (f2 - f1) * (f2 - f3) * (f2 - f4))
-            L3x = ((fx - f0) * (fx - f1) * (fx - f2) * (fx - f4)) / ((f3 - f0) * (f3 - f1) * (f3 - f2) * (f3 - f4))
-            L4x = ((fx - f0) * (fx - f1) * (fx - f2) * (fx - f3)) / ((f4 - f0) * (f4 - f1) * (f4 - f2) * (f4 - f3))
-            y = (y0 * L0x) + (y1 * L1x) + (y2 * L2x) + (y3 * L3x) + (y4 * L4x)
-
-            if y >= seek_level:
-                seek_level = y
-                seek_freq = fx
-
-        self.highest['seek_level'] = seek_level
-        self.highest['seek_freq'] = seek_freq
-        # print(seek_level)
-        # print(seek_freq)
-        return float(seek_freq)
-        # interpolation end
+        self.highest['seek_level'] = 0.3
+        self.highest['seek_freq'] = 0.7
+        return 0.5

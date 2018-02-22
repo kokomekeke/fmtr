@@ -8,6 +8,7 @@ msgpack-c/
 app/static/node_modules/
 .eslintrc.js
 process.id
+process.pid
 
 *.py[cod]
 .*.swp
@@ -117,3 +118,12 @@ celerybeat-schedule
 
 # mypy
 .mypy_cache/
+
+# Virtul nevironment directories
+venv/
+env/
+
+# Fmeter working directories
+exports/
+msgpack-c/
+app/static/node_modules/

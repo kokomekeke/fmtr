@@ -1,3 +1,9 @@
+print('IMPORT CONFIG')
+
+
+import logging
+import os
+
 class Config(object):
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
     # print('NORMAL CONFIG')
@@ -18,29 +24,65 @@ class Config(object):
         'gps_request',
         'urh_band_measure_hp',
         'sat_tandberg',
-        'duodem'
+        'duodem',
+        'test_equipment',
+        'narda_test'
     ]
+    VISA_BACKEND = '@py'
+    SOCKET_HOST = '0.0.0.0'
+    LOGGING_LEVEL = logging.INFO
+    ETH_GPIB_HOST = '10.0.2.4'
+    ETH_GPIB_PORT = '1234'
+
+    NO_IPYTHON = True
+    NO_BPYTHON = True
+    NO_PTIPYTHON = True
+    NO_PTPYTHON = True
 
 
+class DevelopmentConfig(Config):
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
+    SQLALCHEMY_POOL_SIZE = 80
+    SQLALCHEMY_POOL_TIMEOUT = 60
+    SQLALCHEMY_MAX_OVERFLOW = 80
+    DEBUG = True
+    LOGGING_LEVEL = logging.DEBUG
+    VISA_BACKEND = os.path.join('equipments','fmeter.yaml@sim')
 
-class ProdConfig(Config):
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print('PRODCONFIG')
-    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter.dev'
+class StagingConfig(Config):
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     SQLALCHEMY_POOL_SIZE = 80
     SQLALCHEMY_POOL_TIMEOUT = 60
     SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = False
-
-
-class DevConfig(Config):
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print('DEVCONFIG')
-    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter.dev'
+    VISA_BACKEND = os.path.join('equipments','fmeter.yaml@sim')
+	
+class DeploymentConfig(Config):
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     SQLALCHEMY_POOL_SIZE = 80
     SQLALCHEMY_POOL_TIMEOUT = 60
     SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = False
+    VISA_BACKEND = os.path.join('equipments','@py')
+	
+class ProductionConfig(Config):
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
+    SQLALCHEMY_POOL_SIZE = 80
+    SQLALCHEMY_POOL_TIMEOUT = 60
+    SQLALCHEMY_MAX_OVERFLOW = 80
+    DEBUG = False
+    VISA_BACKEND = os.path.join('equipments','@py')	
+	
+# Issue #224 teszt konfig
+class DynamicDatabaseConfig(Config):
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
+    SQLALCHEMY_POOL_SIZE = 80
+    SQLALCHEMY_POOL_TIMEOUT = 60
+    SQLALCHEMY_MAX_OVERFLOW = 80
+    DEVELOPMENT = True
+    DEBUG = True
 
-
-
+    @staticmethod
+    def apply(app, database_name):
+        app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
+        app.logger.warning('FMeter configuration changed to database %s' % database_name)

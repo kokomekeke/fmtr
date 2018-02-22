@@ -15,6 +15,8 @@ class MeasureURHBandMeasureHP(Measure):
 
     equipment_sch=['start_time_sch', 'sch_type']
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
         print("configing eq in urh hp:"+str(config))
@@ -104,7 +106,7 @@ class MeasureURHBandMeasureHP(Measure):
         self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
         self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
 
-        equipment.measure_schedule(self.sch_start, self.sch_type)
+        equipment.measure(self.equipment_params)
 
 
 

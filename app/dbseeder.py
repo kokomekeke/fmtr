@@ -1,30 +1,57 @@
 from flask import current_app
-
-from app.kernel import Kernel
+from flask_script import Option
 from flask_sqlalchemy import SQLAlchemy
-import logging
-logging.basicConfig(format='%(asctime)s %(message)s', datefmt='%m/%d/%Y %I:%M:%S %p')
-
-from sqlalchemy.schema import DropTable
 from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.schema import DropTable
+
+from app.exceptions import ApplicationException
+from app.kernel import Kernel
+
 
 @compiles(DropTable, "postgresql")
 def _compile_drop_table(element, compiler, **kwargs):
     print("compile droptable")
     return compiler.visit_drop_table(element) + " CASCADE"
 
+
 class DbSeeder(Kernel):
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("dbseeder class")
-    def run(self, environment, workstation):
-        current_app.logger.info("dbseeder running")
+
+
+    option_list = (
+        Option('--env', '-e', dest='environment', default='development', 
+		     help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production', default=development"),
+        Option('--db-name', '-d', dest='db_name', default='fmeter_dev', 
+             help="Set the used database, default=fmeter_dev"),
+        Option('--logging-level', '-l', dest='logging_level', default='INFO', 
+             help="Set logging level, default=INFO"),
+    )
+
+    help = description = 'Seed initial FMeter database.'
+
+    def run(self, **kwargs):
+        current_app.logger.warning("Run dbseeder...")
         self.kernel_registry.set_current_kernel(self)
-        super().run(environment)
+        super().run(**kwargs)
         self.seed()
+
+    def init_workstation(self, startup_args):
+        """
+        Állomásvezérlő felállítása, és kapcsolása az adatbázishoz
+        :param workstation: Állomásvezérlő neve (slug)
+        :return:
+        """
+        pass
+
+    def startup_parameter_validation(self, kwargs):
+        if 'environment' not in kwargs.keys():
+            raise ApplicationException(message='Parameter "env" is missing')
+        else:
+            current_app.logger.warning("Run %s[env=%s]" % (
+            str(self.__class__.__name__), kwargs['environment']))
 
     def seed(self):
         print("seeding the dabase,why not migrating")
-        from app.models import Workstation, Equipment, Antenna, GlobalVar, User
+        from app.models import Workstation, Equipment, Antenna, GlobalVar, User, Role, EquipmentRoles, UserRoles
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()
@@ -32,17 +59,49 @@ class DbSeeder(Kernel):
         db.create_all()
 
         ws_tarnok = Workstation()
-        ws_tarnok.name = 'TARNOK'
-        ws_tarnok.slug = 'tarnok'
+        ws_tarnok.name = 'Tárnok KHRH'
+        ws_tarnok.slug = 'hun_tarnok_khrh'
         ws_tarnok.latitude = '49.4234234'
         ws_tarnok.longitude = '37.3423'
         db.session.add(ws_tarnok)
+        self.app.logger.info('Create workstation "%s"' % ws_tarnok.name)
         db.session.commit()
 
-        user_sagax = User()
-        user_sagax.name = 'Sagax'
-        user_sagax.id=1
-        db.session.add(user_sagax)
+        ws_tarnok_urh = Workstation()
+        ws_tarnok_urh.name = 'Tárnok URH'
+        ws_tarnok_urh.slug = 'hun_tarnok_urh'
+        ws_tarnok_urh.latitude = '49.4234234'
+        ws_tarnok_urh.longitude = '37.3423'
+        db.session.add(ws_tarnok_urh)
+        self.app.logger.info('Create workstation "%s"' % ws_tarnok_urh.name)
+        db.session.commit()
+
+        hun_tarnok_data = Workstation()
+        hun_tarnok_data.name = 'Tárnok adatgyujto'
+        hun_tarnok_data.slug = 'hun_tarnok_data'
+        hun_tarnok_data.latitude = '49.4234234'
+        hun_tarnok_data.longitude = '37.3423'
+        db.session.add(hun_tarnok_data)
+        self.app.logger.info('Create workstation "%s"' % hun_tarnok_data.name)
+        db.session.commit()
+
+
+        hun_test_sc1 = Workstation()
+        hun_test_sc1.name = 'nalunk levo allomas #1'
+        hun_test_sc1.slug = 'hun_bud01_test01'
+        hun_test_sc1.latitude = '49.4234234'
+        hun_test_sc1.longitude = '37.3423'
+        db.session.add(hun_test_sc1)
+        self.app.logger.info('Create workstation "%s"' % hun_test_sc1.name)
+        db.session.commit()
+
+        hun_test_sc2 = Workstation()
+        hun_test_sc2.name = 'nalunk levo allomas #2'
+        hun_test_sc2.slug = 'hun_bud01_test02'
+        hun_test_sc2.latitude = '49.4234234'
+        hun_test_sc2.longitude = '37.3423'
+        db.session.add(hun_test_sc2)
+        self.app.logger.info('Create workstation "%s"' % hun_test_sc2.name)
         db.session.commit()
 
         ant_rohde = Antenna()
@@ -50,6 +109,22 @@ class DbSeeder(Kernel):
         ant_rohde.k_factor = 20.9
         ant_rohde.workstation = ws_tarnok
         db.session.add(ant_rohde)
+        db.session.commit()
+
+        ant_rohde_at_tarnok_urh = Antenna()
+        ant_rohde_at_tarnok_urh.name = 'Rohde & Schwarz HFH2-Z1 #1'
+        ant_rohde_at_tarnok_urh.k_factor = 20.9
+        ant_rohde_at_tarnok_urh.workstation = ws_tarnok_urh
+
+        db.session.add(ant_rohde_at_tarnok_urh)
+        db.session.commit()
+
+        ant2_rohde_at_tarnok_urh = Antenna()
+        ant2_rohde_at_tarnok_urh.name = 'Rohde & Schwarz HFH2-Z1 #2'
+        ant2_rohde_at_tarnok_urh.k_factor = 20.9
+        ant2_rohde_at_tarnok_urh.workstation = ws_tarnok_urh
+
+        db.session.add(ant_rohde_at_tarnok_urh)
         db.session.commit()
 
         ant_noant = Antenna()
@@ -61,7 +136,7 @@ class DbSeeder(Kernel):
 
         esmb_fft_mixer = GlobalVar()
         esmb_fft_mixer.name = 'ESMB-FFT mixer'
-        esmb_fft_mixer.k_factor = 0
+        esmb_fft_mixer.k_factor = 5
         esmb_fft_mixer.workstation = ws_tarnok
         db.session.add(esmb_fft_mixer)
         db.session.commit()
@@ -74,7 +149,7 @@ class DbSeeder(Kernel):
         db.session.add(glob_freq_error)
         db.session.commit()
 
-        db.create_all() #TODO ez minek ide? van ilyen a 32 sorban is...
+        #db.create_all() #TODO ez minek ide? van ilyen a 32 sorban is...
 
         eq_narda = Equipment()
         eq_narda.workstation_id = ws_tarnok.id
@@ -178,20 +253,20 @@ class DbSeeder(Kernel):
         db.session.add(eq_fft_frequency_corr)
         db.session.commit()
 
-        eq_field_strength_esmb = Equipment()
-        eq_field_strength_esmb.workstation_id = ws_tarnok.id
-        eq_field_strength_esmb.slug = 'gps_request'
-        eq_field_strength_esmb.name = 'GPS státusz lekérdezés'
-        eq_field_strength_esmb.ip_addr = '10.0.2.18'
-        eq_field_strength_esmb.port = 1234
+        eq_gpsnmea = Equipment()
+        eq_gpsnmea.workstation_id = ws_tarnok.id
+        eq_gpsnmea.slug = 'gps_request'
+        eq_gpsnmea.name = 'GPSNMEA Koordináta lekérdezés'
+        eq_gpsnmea.ip_addr = '10.0.2.18'
+        eq_gpsnmea.port = 1234
+        db.session.add(eq_gpsnmea)
         eq_field_strength_esmb.antennas.append(ant_rohde)
         eq_field_strength_esmb.antennas.append(ant_noant)
-        db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
-        '''
+
         eq_urh_hp = Equipment()
-        eq_urh_hp.workstation_id = ws_tarnok.id
+        eq_urh_hp.workstation_id = ws_tarnok_urh.id
         eq_urh_hp.slug = 'urh_band_measure_hp'
         eq_urh_hp.name = 'HP-4402B URH sáv vizsgálat'
         eq_urh_hp.ip_addr = '20'
@@ -202,7 +277,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_sat_tand = Equipment()
-        eq_sat_tand.workstation_id = ws_tarnok.id
+        eq_sat_tand.workstation_id = ws_tarnok_urh.id
         eq_sat_tand.slug = 'sat_tandberg'
         eq_sat_tand.name = 'SAT-Tandberg vizsgálat'
         eq_sat_tand.ip_addr = '10.10.10.7'
@@ -213,7 +288,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         eq_duodem = Equipment()
-        eq_duodem.workstation_id = ws_tarnok.id
+        eq_duodem.workstation_id = ws_tarnok_urh.id
         eq_duodem.slug = 'duodem'
         eq_duodem.name = 'DUODEM Moduláció mérés'
         eq_duodem.ip_addr = None
@@ -222,9 +297,154 @@ class DbSeeder(Kernel):
         eq_duodem.antennas.append(ant_noant)
         db.session.add(eq_duodem)
         db.session.commit()
-        '''
 
+
+        eq_narda_at_tarnok_urh = Equipment()
+        eq_narda_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
+        eq_narda_at_tarnok_urh.slug = 'narda2'
+        eq_narda_at_tarnok_urh.name = 'NRA-3000 Sávfoglaltság vizsgálat #1'
+        eq_narda_at_tarnok_urh.ip_addr = '10.0.1.7'
+        eq_narda_at_tarnok_urh.port = '55555'
+        eq_narda_at_tarnok_urh.antennas.append(ant2_rohde_at_tarnok_urh)
+
+        db.session.add(eq_narda_at_tarnok_urh)
+        db.session.commit()
+
+        eq_occu_hp_at_tarnok_urh = Equipment()
+        eq_occu_hp_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
+        eq_occu_hp_at_tarnok_urh.slug = 'occupancy_hp2'
+        eq_occu_hp_at_tarnok_urh.name = 'HP-8594E Sávfoglaltság vizsgálat #1'
+        eq_occu_hp_at_tarnok_urh.ip_addr = '18'
+        eq_occu_hp_at_tarnok_urh.port = None
+        eq_occu_hp_at_tarnok_urh.antennas.append(ant_rohde_at_tarnok_urh)
+
+        db.session.add(eq_occu_hp)
+        db.session.commit()
+
+        eq_test1 = Equipment()
+        eq_test1.workstation_id = hun_test_sc1.id
+        eq_test1.slug = 'test_equipment'
+        eq_test1.name = 'Teszt mérés'
+        eq_test1.ip_addr = '10.0.1.7'
+        eq_test1.port = '55555'
+        eq_test1.antennas.append(ant_rohde_at_tarnok_urh)
+        db.session.add(eq_test1)
+        db.session.commit()
+
+        eq_narda_test = Equipment()
+        eq_narda_test.workstation_id =hun_test_sc1.id
+        eq_narda_test.slug = 'narda_test'
+        eq_narda_test.name = 'NRA-3000 Sávfoglaltság vizsgálat (test)'
+        eq_narda_test.ip_addr = '10.0.1.7'
+        eq_narda_test.port = '55555'
+        eq_narda_test.antennas.append(ant_rohde)
+        eq_narda_test.antennas.append(ant_noant)
+        db.session.add(eq_narda_test)
+        db.session.commit()
+
+        """
+        Define roles
+        """
+        
+        admin_role = Role(name='administrator')
+        db.session.add(admin_role)
+        self.app.logger.info('Create role "%s"' % admin_role.name)
+        
+        operator_role = Role(name='operator')
+        db.session.add(operator_role)
+        self.app.logger.info('Create role "%s"' % operator_role.name)
+        
+        nmhh_role = Role(name='nmhh')
+        db.session.add(nmhh_role)
+        self.app.logger.info('Create role "%s"' % nmhh_role.name)
+        db.session.commit()
+
+        """
+        Define permissions
+        """
+        
+        nmhh_permissions = EquipmentRoles(
+            equipment_id=eq_field_strength_esmb.id,
+            role_id=nmhh_role.id,
+            can_view=True,
+            can_create=True,
+            can_modify=True,
+            can_delete=True,
+            can_run=True,
+            can_schedule=True,
+            can_export=True,
+        )
+        db.session.add(nmhh_permissions)
+        self.app.logger.info('Create permission between role %s measurement "%s"' % (nmhh_role.name, eq_field_strength_esmb.name))
+        db.session.commit()
+
+        """
+        Define users
+        """
 		
+        user_rendszergazda = User()
+        user_rendszergazda.username = 'rendszergazda'
+        user_rendszergazda.password = 'dimenzio'
+        user_rendszergazda.active = True
+        user_rendszergazda.roles = [
+            admin_role,
+        ]
+        db.session.add(user_rendszergazda)
+        self.app.logger.info('Create user "%s"' % user_rendszergazda.username)
+        
+        user_sagax = User()
+        user_sagax.username = 'sagax'
+        user_sagax.password = 'qwe123'
+        user_sagax.active = True
+        user_sagax.roles = [
+            admin_role,
+        ]
+        db.session.add(user_sagax)
+        self.app.logger.info('Create user "%s"' % user_sagax.username)
+        
+        user_monitor = User()
+        user_monitor.username = 'monitor'
+        user_monitor.password = 'qwe123'
+        user_monitor.active = True
+        user_monitor.roles = [
+            operator_role,
+        ]
+        db.session.add(user_monitor)
+        self.app.logger.info('Create user "%s"' % user_monitor.username)
+        
+        user_admin = User()
+        user_admin.username = 'admin'
+        user_admin.password = 'qwe123'
+        user_admin.active = True
+        user_admin.roles = [
+            admin_role,
+        ]
+        db.session.add(user_admin)
+        self.app.logger.info('Create user "%s"' % user_admin.username)
+        
+        user_operator = User()
+        user_operator.username = 'operator'
+        user_operator.password = 'kiscica'
+        user_operator.active = True
+        user_operator.roles = [
+            operator_role,
+        ]
+        db.session.add(user_operator)
+        self.app.logger.info('Create user "%s"' % user_operator.username)
+        
+        user_nmhh = User()
+        user_nmhh.username = 'nmhh'
+        user_nmhh.password = 'kiskutya'
+        user_nmhh.active = True
+        user_nmhh.roles = [
+            nmhh_role,
+        ]
+        db.session.add(user_nmhh)
+        self.app.logger.info('Create user "%s"' % user_nmhh.username)
+        db.session.commit()
+        
+        self.app.logger.info('Users created')
+
         """
         Correction for 
         """

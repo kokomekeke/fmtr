@@ -1,21 +1,21 @@
-import os.path
+print('IMPORT APP.EXPORTERS.BASE_MEASUREMENT')
 import glob
+import os.path
 import threading
 import zipfile
 from datetime import datetime
 from mimetypes import MimeTypes
+
 import jsonpickle
 from flask import send_file, current_app
-from app.models import db_session, MeasureResult, MeasureRun, Measure
+
 import app
 from app.label_map import LabelMap
 from app.measurements import base as measurements_base
 from app.models import MeasureResult
-
+from app.models import MeasureRun, Measure, db_session
 
 kernel = app.kernel()
-workstation = kernel.workstation
-
 
 class BaseMeasurementExport:
     EXPORT_FOLDER = 'exports'
@@ -234,7 +234,7 @@ class BaseMeasurementExport:
         for measure_result in measure_run_results:
             if ids_to_include is None or measure_result.id in ids_to_include:
                 result = jsonpickle.decode(measure_result.results)
-                current_app.logger.info('results to zip gps results' + str(result))
+                current_app.logger.debug('results to zip gps results' + str(result))
 
                 if "gps_request" == self.measure_run.measure.equipment.slug:
                     result['result_n'] = [result['result_n']]
@@ -305,7 +305,6 @@ class BaseMeasurementExport:
                         datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'),
                         ", ".join(raw_values)
                     ])
-                    #print('do the general')
                 elif "gps_request" == self.measure_run.measure.equipment.slug:
 
                     # result_save=[datetime.fromtimestamp(result['time']).strftime('%H:%M:%S'), raw_values]
@@ -406,7 +405,6 @@ class BaseMeasurementExport:
         return coordinates
 
     def _get_meta(self):
-        # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
         meas = db_session.query(Measure).get(self.measure_run.measure_id)
         #print('meta sum get')
         #print('act exp slug' + str(meas.equipment.slug))
@@ -414,11 +412,11 @@ class BaseMeasurementExport:
             print('get meta nra and hp')
             meta = [
                 ('Filetype', 'BANDSCAN'),
-                ('LocationName', workstation.name),
+                ('LocationName', kernel.workstation.name),
                 ('Latitude',
-                 self.multi_replacer(str(self.floating_converter(workstation.latitude))).replace(",", ".") + "N"),
+                 self.multi_replacer(str(self.floating_converter(kernel.workstation.latitude))).replace(",", ".") + "N"),
                 ('Longitude',
-                 self.multi_replacer(str(self.floating_converter(workstation.longitude))).replace(",", ".") + "E"),
+                 self.multi_replacer(str(self.floating_converter(kernel.workstation.longitude))).replace(",", ".") + "E"),
 
             ]
 
@@ -426,9 +424,9 @@ class BaseMeasurementExport:
         else:
             #print('get meta except nra and hp')
             meta = [
-                ('LocationName', workstation.name),
-                ('Latitude', self.multi_replacer(str(self.floating_converter(workstation.latitude))) + "N"),
-                ('Longitude', self.multi_replacer(str(self.floating_converter(workstation.longitude))) + "E"),
+                ('LocationName', kernel.workstation.name),
+                ('Latitude', self.multi_replacer(str(self.floating_converter(kernel.workstation.latitude))) + "N"),
+                ('Longitude', self.multi_replacer(str(self.floating_converter(kernel.workstation.longitude))) + "E"),
                 ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),
             ]
         #print("getting meta")

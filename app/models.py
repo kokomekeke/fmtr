@@ -1,54 +1,61 @@
+from sqlalchemy import UniqueConstraint
+
+print('IMPORT APP.MODEL')
+
 import datetime
-from datetime import datetime as dt
 
 import jsonpickle
-from flask import current_app
 from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
 from jsonpickle import decode
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, scoped_session
 from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
 
 import app
-from app.dbhandler import DbHandler
 from app.label_map import LabelMap
 
-db = app.kernel().service('db')  # type: SQLAlchemy
-# import logging
-# logging.basicConfig()
-# logging.getLogger('sqlalchemy.engine').setLevel(logging.INFO)
-
-# from app.dbhandler import DbHandler
-db_session = DbHandler(app.kernel().app)
-
+try:
+    db = app.kernel().service('db')  # type: SQLAlchemy
+    db_session = app.kernel().service('db_session')
+except:
+    db = SQLAlchemy(app.flask_app)
+    session_factory = db.create_session(options={
+        'bind': db.engine.execution_options(echo=True, echo_pool=True),
+        'expire_on_commit': True,
+        'autocommit': False,
+        'autoflush': True
+    })
+    db_session = scoped_session(session_factory)
 
 equipment_antennas = db.Table('equipment_antennas', db.metadata,
-    db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
-    db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
-)
-
-
-# equipment_globals = db.Table('equipment_globals', db.metadata,
-#     db.Column('globals_id', db.Integer, db.ForeignKey('globals.id')),
-#     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
-# )
-
+                              db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
+                              db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
+                              )
 
 
 class ModelJsonable():
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("modeljasonable")
-    def to_json(self):    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("measure class")
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("modeljsonable in to_json")    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("measure class")
+
+    def to_json(self):
         result = {}
         for key in self.__mapper__.c.keys():
             result[key] = getattr(self, key)
-        current_app.logger.debug('Convert %s to json: %s' % (self, result))
         return result
+
+
+class EquipmentRoles(db.Model, ModelJsonable):
+    __tablename__ = 'equipment_roles'
+    id = db.Column(db.Integer(), primary_key=True, autoincrement=True)
+    role_id = db.Column(db.Integer(), db.ForeignKey('roles.id'), primary_key=True)
+    equipment_id = db.Column(db.Integer(), db.ForeignKey('equipments.id'), primary_key=True)
+
+    can_view = db.Column(db.Boolean(), default=True)
+    can_create = db.Column(db.Boolean(), default=True)
+    can_modify = db.Column(db.Boolean(), default=True)
+    can_delete = db.Column(db.Boolean(), default=True)
+    can_run = db.Column(db.Boolean(), default=True)
+    can_schedule = db.Column(db.Boolean(), default=True)
+    can_export = db.Column(db.Boolean(), default=True)
 
 
 class Workstation(db.Model, ModelJsonable):
@@ -69,18 +76,19 @@ class Equipment(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    slug = db.Column(db.String(255))    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("measure class")
-    print(name)
-    print(slug)
+    slug = db.Column(db.String(255))
+    permissions = relationship('EquipmentRoles', backref='equiment', primaryjoin=id == EquipmentRoles.equipment_id)
     is_working = db.Column(Boolean(), default=False)
     ip_addr = db.Column(db.String(32))
     port = db.Column(db.String(20))
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,
-        back_populates="equipments", lazy='joined')
+        back_populates="equipments", lazy='joined',
+        cascade='all')
 
+    # Relationships
+    roles = db.relationship('Role', secondary='equipment_roles')
 
     def __str__(self):
         return str(self.name)
@@ -96,42 +104,48 @@ class Antenna(db.Model, ModelJsonable):
     equipments = relationship(
         "Equipment",
         secondary=equipment_antennas,
-        back_populates="antennas")
+        back_populates="antennas",
+        cascade='all')
     workstation = relationship('Workstation')
 
     def __str__(self):
         return str(self.name)
 
 
-
 class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    #workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
+    # workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    #k_factor = db.Column(db.Float(precision=11))
+    # k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
-    #date = db.Column((db.String(255)))
+    # date = db.Column((db.String(255)))
 
-    #workstation = relationship('Workstation')
+    # workstation = relationship('Workstation')
 
-#FIXME DLELETE THIS MOFO
+
+# FIXME DLELETE THIS MOFO
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    measure_runs = relationship('MeasureRun')
+    measure_runs = relationship('MeasureRun', cascade="all,delete-orphan")
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     config = db.Column(db.TEXT(convert_unicode=True))
     run_time = db.Column(db.Integer)
-    name = db.Column(db.String(255), default=lambda: datetime.datetime.now().strftime("%Y%m%d"))
+    name = db.Column(db.String(255), nullable=True)
+    major = db.Column(Boolean(), default=True)
     created_at = db.Column(db.DateTime(timezone=False))
     # schedule = relationship("ScheduleMeasure", back_populates="measure")
     equipment = relationship("Equipment")
-    schedules = relationship("Schedule")
+    schedules = relationship("Schedule", cascade="all,delete-orphan")
+
+    __table_args__ = (
+        UniqueConstraint('name', name='_measurement_location_uc'),
+    )
 
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
@@ -144,15 +158,20 @@ class MeasureRun(db.Model, ModelJsonable):
     start_at = db.Column(db.DateTime(timezone=False))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure')
-    results = relationship('MeasureResult', backref='measure', lazy='dynamic')
+    results = relationship('MeasureResult', backref='measure', lazy='dynamic', cascade="all,delete-orphan")
 
     @property
     def ended_at(self):
-        return self.start_at + datetime.timedelta(seconds=Measure.query.get(self.measure_id).run_time)
+        return self.start_at + + datetime.timedelta(seconds=Measure.query.get(self.measure_id).run_time)
 
     @property
     def equipment_slug(self):
         return Equipment.query.get(self.measure.equipment_id).slug
+
+    @property
+    def equipment_slug(self):
+        return Equipment.query.get(self.measure.equipment_id).slug
+
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
@@ -179,8 +198,9 @@ class Schedule(db.Model, ModelJsonable):
     __tablename__ = 'schedules'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    job_id = db.Column(Unicode(191, _warn_on_bytestring=False), db.ForeignKey('scheduled_jobs.id', ondelete="SET NULL", onupdate="CASCADE"))
-    job = relationship('ScheduledJob', lazy='joined')
+    job_id = db.Column(Unicode(191, _warn_on_bytestring=False),
+                       db.ForeignKey('scheduled_jobs.id', ondelete="SET NULL", onupdate="CASCADE"))
+    job = relationship('ScheduledJob', lazy='joined', single_parent=True, cascade="all,delete-orphan")
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment')
@@ -230,7 +250,8 @@ class Schedule(db.Model, ModelJsonable):
     def to_json(self):
         result = super().to_json()
 
-        result['next_run_time'] = datetime.datetime.fromtimestamp(self.job.next_run_time) if self.job and self.job.next_run_time else None
+        result['next_run_time'] = datetime.datetime.fromtimestamp(
+            self.job.next_run_time) if self.job and self.job.next_run_time else None
         result['statusable'] = result['next_run_time'] is not None
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
 
@@ -253,7 +274,10 @@ class User(db.Model, UserMixin, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(255), unique=True)
     password = db.Column(db.String(255))
+    authenticated = db.Column(db.Boolean(), default=False)
+    api_key = db.Column(db.String(), nullable=True, default=None)
     active = db.Column(db.Boolean())
+
     def set_password(self, password):
         self.password = generate_password_hash(password)
 
@@ -266,8 +290,26 @@ class User(db.Model, UserMixin, ModelJsonable):
     def get_id(self):
         return self.id
 
-
     def __repr__(self):
         return '<User {}>'.format(self.username)
 
+    # Relationships
+    roles = db.relationship('Role', secondary='user_roles')
 
+
+# Define the Role data-model
+class Role(db.Model, ModelJsonable):
+    __tablename__ = 'roles'
+    id = db.Column(db.Integer(), primary_key=True)
+    name = db.Column(db.String(50), unique=True)
+
+    equipment_roles = relationship('EquipmentRoles', backref='role', primaryjoin=id == EquipmentRoles.role_id)
+    users = db.relationship('User', secondary='user_roles')
+
+
+# Define the UserRoles association table
+class UserRoles(db.Model, ModelJsonable):
+    __tablename__ = 'user_roles'
+    id = db.Column(db.Integer(), primary_key=True)
+    user_id = db.Column(db.Integer(), db.ForeignKey('users.id', ondelete='CASCADE'))
+    role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))

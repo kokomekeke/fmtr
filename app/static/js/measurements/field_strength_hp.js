@@ -1,4 +1,4 @@
-class FieldStrengthHPMeasureHandler extends MeasureHandler {
+class FieldStrengthHpMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
         this.dataset_label = 'Térerősség [dBuV/m]';
@@ -30,5 +30,5 @@ class FieldStrengthHPMeasureHandler extends MeasureHandler {
     }
 }
 
-Object.assign(FieldStrengthHPMeasureHandler.prototype, general_chartable);
-Object.assign(FieldStrengthHPMeasureHandler.prototype, hp_initable);
+Object.assign(FieldStrengthHpMeasureHandler.prototype, general_chartable);
+Object.assign(FieldStrengthHpMeasureHandler.prototype, field_strength_hp_initiable);

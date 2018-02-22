@@ -167,7 +167,7 @@
         let queue = new QueueWidget('field_strength_hp', '#hp_queue', socket);
         queue.init();
 
-        let chart = new FieldStrengthHPMeasureHandler('field_strength_hp', 'chart', '#form', '#results', socket);
+        let chart = new FieldStrengthHpMeasureHandler('field_strength_hp', 'chart', '#form', '#results', socket);
         chart.init();
 
         {% if measure.get_is_working() %}
