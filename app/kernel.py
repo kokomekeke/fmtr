@@ -73,9 +73,6 @@ class Kernel(Command):
 
         self.setup_application_logging()
 
-        print('-------------------------')
-        print(self.app.config)
-
         self.initialize_access_protection()
 
     def initialize_access_protection(self):
@@ -284,9 +281,14 @@ class Kernel(Command):
         :return:
         """
         try:
+            import importlib
+            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']), "ResourceManager")
+
+
             import visa
             visa_backend = self.app.config['VISA_BACKEND']
-            rm = visa.ResourceManager(visa_backend)
+
+            rm = ResourceManagerClass(visa_backend)
             self.register_service('rm', rm)
             logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)
         except OSError as e:
@@ -352,7 +354,7 @@ class Server(Kernel, Command):
        Option('--eth-gpib-port', '-ep', dest='eth_gpib_port', default='1234',
               help="Port of the ETH-GPIB converter, default=1234"),
        Option('--resource-manager', '-rm', dest='resource_manager', default='visa',
-              help="Port of the ETH-GPIB converter, default=1234"),
+              help="Port of the ETH-GPIB converter, default=1234", choices=['visa', 'eth_gpib']),
     )
 
     def run(self, **kwargs):
