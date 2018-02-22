@@ -32,6 +32,10 @@ class FieldStrengthESMBFFTCorrFormFactory():
 
 class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
     print("esmb fft form")
+
+
+    esmb_id = IntegerField()
+
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),
         validators=[DataRequired('Antenna type is required.')

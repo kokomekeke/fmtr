@@ -68,7 +68,8 @@ def index(equipment_slug, page):
 
     offset = (page - 1) * PER_PAGE
     # TODO: modelhez
-    measure_query = db_session.query(Measure).join(Equipment).filter(Equipment.id == equipment.id).order_by(
+    measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
+        Equipment.id == equipment.id).order_by(
         desc(Measure.created_at)).limit(PER_PAGE).offset(offset)
     measures = measure_query.all()
 
@@ -108,7 +109,8 @@ def main_create_measurement(equipment_slug):
         form = form_factory.create_form(data=measure_service.config)
         forms = generate_forms(measure_service, initial=initialize_running_data(measure_service))
     else:
-        form = form_factory.create_form(data={'name': '%s_%s' % (measure_service.equipment_db.slug.title(), datetime.now().strftime('%Y%m%d%H%M'))})
+        form = form_factory.create_form(
+            data={'name': '%s' % datetime.now().strftime('%Y%m%d%H%M')})
         forms = generate_forms(measure_service)
 
     current_kernel.app.logger.info('Main form data: %s' % form.data)
@@ -126,7 +128,7 @@ def main_create_measurement(equipment_slug):
 
 @blueprint.route("/measurement/<string:equipment_slug>/edit/<int:measure_id>", methods=['GET'])
 def main_modify_measurement(equipment_slug, measure_id):
-    current_kernel.app.logger.info("Measurement '%s' create GET ..." % equipment_slug)
+    current_kernel.app.logger.info("Measurement '%s' edit GET ..." % equipment_slug)
     measure_service = current_kernel.service(equipment_slug)  # type: Measure
     form_factory = current_kernel.service(equipment_slug + '_form_factory')
     sched_form = SchedulerForm()
@@ -134,6 +136,7 @@ def main_modify_measurement(equipment_slug, measure_id):
     measurement_model = db_session.query(Measure).get(measure_id)
 
     if measure_service.is_working:
+        model = measure_service.config
         form = form_factory.create_form(data=measure_service.config)
         forms = generate_forms(measure_service, initial=initialize_running_data(measure_service))
     else:
@@ -142,14 +145,19 @@ def main_modify_measurement(equipment_slug, measure_id):
         form = form_factory.create_form(data=model)
         forms = generate_forms(measure_service, initial=initialize_persisted_data(measure_service, measure_id))
 
+    apply_relations_to_form(measure_service, form, model)
+
+    current_kernel.app.logger.info('Measurement %s form data: %s' % (measurement_model.id, form.data))
+
     return render_template(
         "measurements/edit.html",
         handler_name=measure_service.client_handler_name,
-        equipment=measure_service.equipment_db,
+        equipment=db_session.query(Equipment).get(measurement_model.equipment_id),
         sched_form=sched_form,
         form=form,
         service=measure_service,
         measure=measurement_model,
+        config = model,
         **forms)
 
 
@@ -191,7 +199,7 @@ def main_apply_measurement_changes():
 
             if request.form['action'] == 'create':
                 try:
-                    form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
+                    form_data_with_foreign_keys = create_related_forms(measure_service, form, forms)
                     current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
                         measure_service.name, form_data_with_foreign_keys))
 
@@ -232,6 +240,8 @@ def main_apply_measurement_changes():
 
             if request.form['action'] == 'save' or request.form['action'] == 'start':
                 try:
+                    print('-----------------------------------------------')
+                    print(form.data)
                     form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
                     current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
                         measure_service.name, form_data_with_foreign_keys))
@@ -259,6 +269,7 @@ def main_apply_measurement_changes():
                     current_kernel.app.logger.error(str(e))
                     current_kernel.app.logger.warning("Measurement '%s' save failed." % equipment_slug)
                     # flash(save_fail_message)
+
                     return jsonify(merge_errors(
                         main_form=form,
                         forms=forms,
@@ -282,9 +293,9 @@ def main_apply_measurement_changes():
 
             if request.form['action'] == 'delete':
                 try:
-                    form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
-                    current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
-                        measure_service.name, form_data_with_foreign_keys))
+                    # form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
+                    # current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
+                    #     measure_service.name, form_data_with_foreign_keys))
 
                     # Save configuration to database
                     deleted_measurement = MeasureFactory.delete(request.form['measure_id'])
@@ -628,6 +639,8 @@ def generate_forms(measure_service, forms=dict(), initial=None):
     :param forms: Dictionary of related forms
     :return:
     """
+    current_kernel.app.logger.info(
+        'Generate forms for measurement %s, with initial data: %s' % (measure_service.name, initial))
     related_form_factories = measure_service.get_related_form_factories()
     related_equipments = measure_service.get_related_services()
     if related_equipments is not None:
@@ -651,7 +664,18 @@ def validate_forms(forms=dict()):
     return True
 
 
-def persist_related_forms(measure_service, form, forms=dict()):
+def apply_relations_to_form(measure_service, form, config):
+    form_data_with_foreign_keys = form.data
+
+    if measure_service.related_equipments is not None:
+        for eq_name in measure_service.related_equipments.keys():
+            fk = measure_service.get_related_measure_foreign_key(eq_name)
+            form_data_with_foreign_keys[fk] = config[fk]
+            print('--------------------------- appply relaton %s = %s' % (fk, config[fk]))
+    return form_data_with_foreign_keys
+
+
+def create_related_forms(measure_service, form, forms=dict()):
     form_data_with_foreign_keys = form.data
 
     related_equipment_services = measure_service.get_related_services()
@@ -659,13 +683,39 @@ def persist_related_forms(measure_service, form, forms=dict()):
         for eq_name in measure_service.related_equipments.keys():
             current_kernel.app.logger.info(
                 'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
+
             related_measure = MeasureFactory.create_and_save(
-                form.data['name'],
+                None,
                 forms[eq_name].data,
                 related_equipment_services[eq_name].equipment_db.id,
-                int(forms[eq_name].data[related_equipment_services[eq_name].time_key]) + 5)
+                int(forms[eq_name].data[related_equipment_services[eq_name].time_key]) + 5,
+                major=False)
             form_data_with_foreign_keys[
                 measure_service.get_related_measure_foreign_key(eq_name)] = related_measure.id
+
+            current_kernel.app.logger.info('Related measurement "%s" saved.' % eq_name)
+    else:
+        current_kernel.app.logger.info('No equipment relations')
+    return form_data_with_foreign_keys
+
+
+def persist_related_forms(measure_service, form, forms=dict()):
+    form_data_with_foreign_keys = form.data
+    current_kernel.app.logger.info('Measurement "%s" form data: %s' % (measure_service.name, form.data))
+    related_equipment_services = measure_service.get_related_services()
+    if measure_service.related_equipments is not None:
+        for eq_name in measure_service.related_equipments.keys():
+            current_kernel.app.logger.info(
+                'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
+            related_measure = MeasureFactory.edit_and_save(
+                None,
+                forms[eq_name].data,
+                related_equipment_services[eq_name].equipment_db.id,
+                int(forms[eq_name].data[related_equipment_services[eq_name].time_key]) + 5,
+                id=form.data[measure_service.related_equipments[eq_name]],
+                major=False)
+            form_data_with_foreign_keys[measure_service.get_related_measure_foreign_key(eq_name)] = related_measure.id
+
             current_kernel.app.logger.info('Related measurement "%s" saved.' % eq_name)
     else:
         current_kernel.app.logger.info('No equipment relations')
@@ -674,11 +724,19 @@ def persist_related_forms(measure_service, form, forms=dict()):
 
 def initialize_persisted_data(measure_service, measure_id):
     measurement_model = db_session.query(Measure).get(measure_id)
+    config = jsonpickle.decode(measurement_model.config)
+
+    current_kernel.app.logger.info('Load measurement[%s] config: %s' % (measurement_model.id, measurement_model.config))
+    current_kernel.app.logger.info(
+        'Measurement %s relations: %s' % (measure_service.name, measure_service.related_equipments))
+
     related_measurement_map = dict()
     initial_data = dict()
     if measure_service.related_equipments is not None:
+
         for eq_name in measure_service.related_equipments.keys():
-            initial_data[eq_name] = db_session.query(Measure).get(related_measurement_map[eq_name]).config
+            initial_data[eq_name] = jsonpickle.decode(
+                db_session.query(Measure).get(config[measure_service.related_equipments[eq_name]]).config)
     return initial_data
 
 

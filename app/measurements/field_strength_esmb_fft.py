@@ -57,7 +57,6 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
         self.equipment_params['k_factor'] = self.config['antenna'].k_factor
         self.equipment_params['delay_time'] = self.config['delay_time']
-        print('88888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888')
         self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
         # self.equipment_params['k_factor'] = 20.9
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT

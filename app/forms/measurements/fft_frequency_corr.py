@@ -26,6 +26,9 @@ class FftFrequencyCorrFormFactory():
 
 class FftFrequencyCorrForm(BaseMeasureForm):
     print("ek cal fft form")
+
+    ek_id = IntegerField()
+
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),
         validators=[

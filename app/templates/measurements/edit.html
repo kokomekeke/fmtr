@@ -19,6 +19,8 @@
     <input type="hidden" name="equipment_slug" value="{{ equipment.slug }}">
     <input type="hidden" name="measure_id" value="{{ measure.id }}">
 
+
+
     <div class="row">
         <div class="col-sm-9">
             <canvas id="{{ equipment.slug }}_chart" width="500" height="300"></canvas>
@@ -57,8 +59,8 @@
                 </div>
                 <div id="alerts"></div>
 
-                {% with form=form %}
-                {% include 'partials/measurements/create/base_properties.html' %}
+                {% with form=form, config=config, service=service %}
+                {% include 'partials/measurements/edit/base_properties.html' %}
                 {% endwith %}
 
                 <div class="well well-sm measurement-filters">
