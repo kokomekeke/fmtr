@@ -73,6 +73,9 @@ class Kernel(Command):
 
         self.setup_application_logging()
 
+        print('-------------------------')
+        print(self.app.config)
+
         self.initialize_access_protection()
 
     def initialize_access_protection(self):
@@ -220,13 +223,13 @@ class Kernel(Command):
             self.app.config.from_object(current_configuration_name)
             self.app.logger.info('Setup %s configuration variables' % self.environment)
             for configuration_key in sorted(self.app.config.keys()):
-                self.app.logger.debug('%s = %s' % (configuration_key, self.app.config[configuration_key]))
+                self.app.logger.info('%s = %s' % (configuration_key, self.app.config[configuration_key]))
         except BaseException as ex:
             self.app.logger.exception("message")
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='%s environment not exists.' % self.environment)
 
-    def override_configuration_from_startup_parameters(self, **kwargs):
+    def  override_configuration_from_startup_parameters(self, **kwargs):
         """
         Konfiguráció felülírása indítási paraméterekkel
         :param kwargs: Indítási paraméterek kulcs-érték párjai.
@@ -236,6 +239,8 @@ class Kernel(Command):
             for startup_parameter in sorted(kwargs.keys()):
                 # A paramétert átkonvertáljuk környezeti változóvá a konfigurációhoz
                 configuration_key = self._convert_underscore_to_camelcase(startup_parameter)
+                # Beállítjuk a Flask configurációban
+                self.app.config[configuration_key] = kwargs[startup_parameter]
                 self.app.logger.warning('%s = %s' % (configuration_key, kwargs[startup_parameter]))
         except BaseException as ex:
             self.app.logger.error(str(ex))
@@ -282,7 +287,8 @@ class Kernel(Command):
             import visa
             visa_backend = self.app.config['VISA_BACKEND']
             rm = visa.ResourceManager(visa_backend)
-            logging.info('Instantiated VISA resource manager with backend %s' % visa_backend)
+            self.register_service('rm', rm)
+            logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)
         except OSError as e:
             raise ApplicationException(e, 'Could not initialize VISA backend[%s]!' % visa_backend)
         return rm
@@ -345,6 +351,8 @@ class Server(Kernel, Command):
               help="Hostname or IP address of the ETH-GPIB converter, default=10.0.2.4"),
        Option('--eth-gpib-port', '-ep', dest='eth_gpib_port', default='1234',
               help="Port of the ETH-GPIB converter, default=1234"),
+       Option('--resource-manager', '-rm', dest='resource_manager', default='visa',
+              help="Port of the ETH-GPIB converter, default=1234"),
     )
 
     def run(self, **kwargs):
@@ -355,7 +363,14 @@ class Server(Kernel, Command):
         :param workstation: Startup parameter, which identifies the host of the system.
         :return:
         """
+
+
+
         super().run(**kwargs)
+
+
+
+        self.instantiate_resource_manager()
 
         # from app.extensions import login_manager
         # login_manager.init_app(self.app)

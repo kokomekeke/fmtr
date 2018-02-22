@@ -22,8 +22,7 @@ class Equipment:
 
     def __init__(self):
         if Equipment.resource_manager is None:
-            Equipment.resource_manager = kernel.instantiate_resource_manager()
-        # self.resource_manager = instantiate_resource_manager(kernel.app.config.VISA_BACKEND)
+            Equipment.resource_manager = kernel.service('rm')
 
     def config(self, parameters):
 
