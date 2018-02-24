@@ -51,6 +51,11 @@ labels = {
         'k_factor': 'K faktor',
         'auto_export': 'Export ha kész',
     },
+    'miki_selector': {
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'ant_addr_f': 'Antenna cím',
+    },
     'sat_tandberg': {
         'det_f': 'Detektor',
         'interval': 'Mérés hossza',

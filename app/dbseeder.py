@@ -274,6 +274,15 @@ class DbSeeder(Kernel):
         db.session.add(eq_urh_hp)
         db.session.commit()
 
+        eq_miki = Equipment()
+        eq_miki.workstation_id = ws_tarnok_urh.id
+        eq_miki.slug = 'miki_selector'
+        eq_miki.name = 'MIKI antenna selector'
+        eq_miki.ip_addr = '15'
+        eq_miki.port = None
+        db.session.add(eq_miki)
+        db.session.commit()
+
         eq_sat_tand = Equipment()
         eq_sat_tand.workstation_id = ws_tarnok_urh.id
         eq_sat_tand.slug = 'sat_tandberg'

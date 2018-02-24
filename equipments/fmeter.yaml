@@ -827,8 +827,7 @@ devices:
       select_actual:
 
         setter:
-          q: "SET_ANT {:}"
-          r: "67"
+          q: "{:}"
 
   device 10:
 
@@ -929,13 +928,13 @@ resources:
   TCPIP2::10.10.10.7::12345::SOCKET:
     device: device 8
 
-  GPIB::22::INSTR:
+  GPIB::15::INSTR:
     device: device 9
-  GPIB0::22::INSTR:
+  GPIB0::15::INSTR:
     device: device 9
-  GPIB1::22::INSTR:
+  GPIB1::15::INSTR:
     device: device 9
-  GPIB2::22::INSTR:
+  GPIB2::15::INSTR:
     device: device 9
 
   TCPIP::10.10.10.8::1234::SOCKET:
