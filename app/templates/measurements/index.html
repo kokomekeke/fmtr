@@ -122,7 +122,18 @@ INDEX
                                 <table class="table table-striped table-hover table-condensed table-bordered">
                                     <tr>
                                         <th>Kezdés dátuma</th>
-                                        <th></th>
+                                        <th>
+                                            <form method="post"
+                                            action="{{ url_for(
+                                            'measurements.measurements.export_all',
+                                            equipment_slug=measure.equipment.slug,
+                                            measure_id=measure.id, to_zip=False) }}"
+                                        ><input type="checkbox" name="to_zip" value="True"
+                                                                style="vertical-align: text-bottom">Zippelve exportál
+                                                                                                    <button type="submit" class="btn btn-primary btn-xs export">Mindet exportál</button>
+                                        </form>
+
+                                        </th>
                                     </tr>
                                     {% for run in measure.measure_runs %}
                                     <tr>

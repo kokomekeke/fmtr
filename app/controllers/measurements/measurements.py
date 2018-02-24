@@ -480,6 +480,23 @@ def export(equipment_slug, run_id, to_zip=False):  #
     else:
         return meas_export.download_response()
 
+@blueprint.route("/measurements/<string:equipment_slug>/<int:measure_id>/export_all", methods=['POST'])
+def export_all(equipment_slug, measure_id, to_zip=False):  #
+    measure_run = db_session.query(Measure).get(measure_id)
+    measure_result_ids = request.form.getlist('export')
+    measure_result_ids = [
+        int(id) for id in measure_result_ids] if measure_result_ids else None
+    print('measure_results_id' + str(measure_result_ids))
+    to_zip = request.form.get("to_zip")
+    to_zip = bool(to_zip)
+    from_time = __str2time(request.form.get('from_time'), '%Y-%m-%d %H:%M:%S')
+    to_time = __str2time(request.form.get('to_time'), '%Y-%m-%d %H:%M:%S')
+    meas_export = BaseMeasurementExport(measure_run.id, from_time, to_time)
+    meas_export.export_in_thread(measure_result_ids)
+    if to_zip:
+        return meas_export.download_response_zipped()
+    else:
+        return meas_export.download_response()
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>",
                  methods=['GET'])
