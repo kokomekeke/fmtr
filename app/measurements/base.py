@@ -29,6 +29,14 @@ kernel = app.kernel()
 
 
 class Measure(object):
+    # Dictionary to map environments to fmeter modules
+    module_env_map = {
+        'development': 'development',
+        'deployment': 'production',
+        'staging': 'production',
+        'production': 'production'
+    }
+
     labels_for_chart = None
     equipment = None
     equipment_db = None
@@ -87,9 +95,15 @@ class Measure(object):
                 related_services[related_equipment] = kernel.service(related_equipment + '_form_factory')
         return related_services
 
+
+
+    def _get_current_module_by_environment(self):
+        return self.module_env_map[kernel.environment]
+
     def get_equipment(self):
         if self.equipment is None:
             kernel.app.logger.info("Try to load equipment %s scripts" % self.name)
+
             importlib.import_module('equipments.' + kernel.environment + '.' + self.name)
             equipment_name = self.name + '_eq'
             self.equipment = kernel.service(equipment_name)  # type: Equipment
