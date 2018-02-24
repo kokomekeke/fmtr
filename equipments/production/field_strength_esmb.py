@@ -6,8 +6,16 @@ import time
 class EquipmentFieldStrengthESMB(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
-                               "divider_f"], parameters)
+        self.check_parameters([
+            "frequency_f",
+            "ip_addr_f",
+            "port_f",
+            "det_f",
+            "meas_time_f",
+            "bw_f",
+            "dem_f",
+            "divider_f"
+        ], parameters)
 
         frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_f'])
@@ -30,7 +38,12 @@ class EquipmentFieldStrengthESMB(Equipment):
         time.sleep(0.5)
 
     def measure(self, parameters):
-        self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
+        self.check_parameters([
+            "ip_addr_f",
+            "port_f",
+            "interval",
+            "period"
+        ], parameters)
 
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
@@ -46,9 +59,9 @@ class EquipmentFieldStrengthESMB(Equipment):
 
             measurement = self.query_instance('SENS:DATA?')
 
-            #if float(measurement) >= 85:
+            # if float(measurement) >= 85:
             #   self.write_instance('INP:ATT:AUTO OFF')
-            #else:
+            # else:
             self.write_instance('INP:ATT:AUTO ON')
 
             att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
@@ -63,4 +76,3 @@ class EquipmentFieldStrengthESMB(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
-
