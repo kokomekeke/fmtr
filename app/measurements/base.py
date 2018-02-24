@@ -104,7 +104,7 @@ class Measure(object):
         if self.equipment is None:
             kernel.app.logger.info("Try to load equipment %s scripts" % self.name)
 
-            importlib.import_module('equipments.' + kernel.environment + '.' + self.name)
+            importlib.import_module('equipments.' + self._get_current_module_by_environment() + '.' + self.name)
             equipment_name = self.name + '_eq'
             self.equipment = kernel.service(equipment_name)  # type: Equipment
 
