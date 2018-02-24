@@ -6,6 +6,7 @@ import time
 class EquipmentMikiSELECTOR(Equipment):
 
     def config(self, parameters):
+        print("miki set the ant in conf")
         self.check_parameters([
             "ip_addr_f",
             "ant_addr_f"
@@ -21,6 +22,7 @@ class EquipmentMikiSELECTOR(Equipment):
         time.sleep(0.5)
 
     def measure(self, parameters):
+        print("miki set the ant")
         self.check_parameters([
             "ip_addr_f",
             "interval",

@@ -26,7 +26,8 @@ class Config(object):
         'sat_tandberg',
         'duodem',
         'test_equipment',
-        'narda_test'
+        'narda_test',
+        'miki_selector'
     ]
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
