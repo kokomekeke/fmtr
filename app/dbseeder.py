@@ -135,7 +135,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         esmb_fft_mixer = GlobalVar()
-        esmb_fft_mixer.name = 'ESMB-FFT mixer'
+        esmb_fft_mixer.name = 'ESMB-FFT veszteség'
         esmb_fft_mixer.k_factor = 5
         esmb_fft_mixer.workstation = ws_tarnok
         db.session.add(esmb_fft_mixer)
@@ -143,13 +143,11 @@ class DbSeeder(Kernel):
 
 
         glob_freq_error = GlobalVar()
-        glob_freq_error.name = 'Frekvencia error'
+        glob_freq_error.name = 'Frekvencia hiba'
         glob_freq_error.k_factor = 20
         glob_freq_error.workstation = ws_tarnok
         db.session.add(glob_freq_error)
         db.session.commit()
-
-        #db.create_all() #TODO ez minek ide? van ilyen a 32 sorban is...
 
         eq_narda = Equipment()
         eq_narda.workstation_id = ws_tarnok.id
@@ -199,7 +197,7 @@ class DbSeeder(Kernel):
         eq_field_strength_ek = Equipment()
         eq_field_strength_ek.workstation_id = ws_tarnok.id
         eq_field_strength_ek.slug = 'field_strength_ek'
-        eq_field_strength_ek.name = 'EK895 Térerősség mérés'
+        eq_field_strength_ek.name = 'EK895 Jelszint mérés'
         eq_field_strength_ek.ip_addr = None
         eq_field_strength_ek.port = 'ASRL/dev/ttyS1'
         eq_field_strength_ek.antennas.append(ant_rohde)
@@ -268,7 +266,7 @@ class DbSeeder(Kernel):
         eq_urh_hp = Equipment()
         eq_urh_hp.workstation_id = ws_tarnok_urh.id
         eq_urh_hp.slug = 'urh_band_measure_hp'
-        eq_urh_hp.name = 'HP-4402B URH sáv vizsgálat'
+        eq_urh_hp.name = 'HP-4402B spektrum vizsgálat'
         eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
         eq_urh_hp.antennas.append(ant_rohde)
@@ -279,7 +277,7 @@ class DbSeeder(Kernel):
         eq_sat_tand = Equipment()
         eq_sat_tand.workstation_id = ws_tarnok_urh.id
         eq_sat_tand.slug = 'sat_tandberg'
-        eq_sat_tand.name = 'SAT-Tandberg vizsgálat'
+        eq_sat_tand.name = 'TT1290 SAT csatorna vizsgálat'
         eq_sat_tand.ip_addr = '10.10.10.7'
         eq_sat_tand.port = 12345
         eq_sat_tand.antennas.append(ant_rohde)
@@ -290,7 +288,7 @@ class DbSeeder(Kernel):
         eq_duodem = Equipment()
         eq_duodem.workstation_id = ws_tarnok_urh.id
         eq_duodem.slug = 'duodem'
-        eq_duodem.name = 'DUODEM Moduláció mérés'
+        eq_duodem.name = 'DUODEM FM moduláció analizis'
         eq_duodem.ip_addr = None
         eq_duodem.port = 'ASRL2'
         eq_duodem.antennas.append(ant_rohde)
