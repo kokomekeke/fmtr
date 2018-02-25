@@ -28,6 +28,7 @@ class Config(object):
         'test_equipment',
         'narda_test',
         'miki_selector',
+        'adam_relay',
         'esmb_urh'
     ]
     VISA_BACKEND = '@py'

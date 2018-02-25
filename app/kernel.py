@@ -521,6 +521,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.field_strength_ek import blueprint as field_strength_ek_blueprint
         from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
         from app.controllers.measurements.esmb_urh import blueprint as esmb_urh_blueprint
+        from app.controllers.measurements.adam_relay import blueprint as adam_relay_blueprint
         from app.controllers.measurements.miki_selector import blueprint as miki_selector_blueprint
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
@@ -552,6 +553,7 @@ class Server(Kernel, Command):
         self.app.register_blueprint(field_strength_hp_blueprint)
         self.app.register_blueprint(field_strength_ek_blueprint)
         self.app.register_blueprint(field_strength_esmb_blueprint)
+        self.app.register_blueprint(adam_relay_blueprint)
         self.app.register_blueprint(esmb_urh_blueprint)
         self.app.register_blueprint(miki_selector_blueprint)
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)

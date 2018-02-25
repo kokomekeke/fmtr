@@ -71,6 +71,11 @@ labels = {
         'period': 'Mintavételi idő',
         'ant_addr_f': 'Antenna cím',
     },
+    'adam_relay': {
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'ant_addr_f': 'Antenna cím',
+    },
     'sat_tandberg': {
         'det_f': 'Detektor',
         'interval': 'Mérés hossza',

@@ -166,6 +166,44 @@ const field_strength_esmb_initiable = {
     }
 };
 
+const adam_relay_initiable = {
+    initChart(){
+        let ctx = this.getCanvasContext(this.element);
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
+const miki_selector_initiable = {
+    initChart(){
+        let ctx = this.getCanvasContext(this.element);
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
 const esmb_urh_initiable = {
     initChart(){
         let ctx = this.getCanvasContext(this.element);

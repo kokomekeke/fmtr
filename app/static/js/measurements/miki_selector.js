@@ -1,7 +1,7 @@
-class FieldStrengthEsmbMeasureHandler extends MeasureHandler {
+class MikiSelectorMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
-        this.dataset_label = 'Térerősség [dBuV/m]';
+        this.dataset_label = 'Antenna';
     }
 
     calibrateChart(data) {
@@ -30,5 +30,5 @@ class FieldStrengthEsmbMeasureHandler extends MeasureHandler {
     }
 }
 
-Object.assign(FieldStrengthEsmbMeasureHandler.prototype, general_chartable);
-Object.assign(FieldStrengthEsmbMeasureHandler.prototype, field_strength_esmb_initiable);
+Object.assign(MikiSelectorMeasureHandler.prototype, general_chartable);
+Object.assign(MikiSelectorMeasureHandler.prototype, miki_selector_initiable);

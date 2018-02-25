@@ -204,6 +204,15 @@ class DbSeeder(Kernel):
         db.session.add(eq_esmb_urh)
         db.session.commit()
 
+        eq_adam_relay = Equipment()
+        eq_adam_relay.workstation_id = ws_tarnok_urh.id
+        eq_adam_relay.slug = 'adam_relay'
+        eq_adam_relay.name = 'Adam selector'
+        eq_adam_relay.ip_addr = '10.0.1.19'
+        eq_adam_relay.port = 5555
+        db.session.add(eq_adam_relay)
+        db.session.commit()
+
 
         eq_field_strength_ek = Equipment()
         eq_field_strength_ek.workstation_id = ws_tarnok.id

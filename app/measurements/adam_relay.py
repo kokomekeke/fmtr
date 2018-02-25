@@ -7,46 +7,45 @@ from equipments.equipment_base import Equipment
 from app import render_without_request
 
 
-@kernel.service_decorator('field_strength_esmb')
-class MeasureFieldStrengthESMB(Measure):
-    print("esmb measure")
+@kernel.service_decorator('adam_relay')
+class MeasureAdamRELAY(Measure):
+    print("adam measure")
     SHIFT_NUMBER = 0
-    name = 'field_strength_esmb'
+    name = 'adam_relay'
     measure_results = []
     amp_k_fact = 0
 
-    equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
+    equipment_param_keys = ['interval', 'period','ant_addr_f']
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configin eq in esmb" + str(config))
+        print("configin eq in adam" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
 
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
-        print("optimizing data for chart in esmb")
+        print("optimizing data for chart in adam")
         data = row['result'].strip("\r\n\t")
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+            y=self.do_calculation(data, self.SHIFT_NUMBER)
         )
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in esmb")
+        print("getting labels for chart in adam")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
     @staticmethod
     def get_additional_calculation(data):
-        print("doing addtiional calculations in esmb")
+        print("doing addtiional calculations in adam")
         values = [d['y'] for d in data]
 
         min_value = min(values)
@@ -62,7 +61,7 @@ class MeasureFieldStrengthESMB(Measure):
         return calculation
 
     def run(self):
-        print("esmb running measure")
+        print("adam running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
         socket = app.kernel().socketio
@@ -79,7 +78,6 @@ class MeasureFieldStrengthESMB(Measure):
 
         try:
             for row in equipment.measure(self.equipment_params):
-                self.amp_k_fact = row['amp_k_fact']
                 self.measure_results.append(self.optimize_data_for_chart(row))
                 chart_data = dict(
                     data=self.measure_results,

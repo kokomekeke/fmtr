@@ -89,7 +89,7 @@ class MeasureEsmbURH(Measure):
                                                                             self.measure_results))
                 )
                 self.save_result(row, chart_data)
-                print('data for' + str(row))
+                print('data for' + str(chart_data))
                 print(str(chart_data))
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

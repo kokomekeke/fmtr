@@ -2,8 +2,8 @@ from equipments.equipment_base import Equipment, kernel
 import time
 import random
 
-@kernel.service_decorator('field_strength_esmb_eq')
-class EquipmentFieldStrengthESMB(Equipment):
+@kernel.service_decorator('field_strength_adam_eq')
+class EquipmentAdamRELAY(Equipment):
 
     def config(self, parameters):
         self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
