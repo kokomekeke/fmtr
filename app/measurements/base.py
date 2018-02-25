@@ -373,20 +373,25 @@ class Measure(object):
         db_session.commit()
 
     def do_measure(self):
-        kernel.app.logger.info("Doing Measure in measurement %s" % self.name)
-        # print("do meas inside pre")
-        if self.get_is_working():
-            # print("is working excp")
-            raise MeasureException('Equipment %s is busy.' % self.name)
+        try:
+            kernel.app.logger.info("Doing Measure in measurement %s" % self.name)
+            # print("do meas inside pre")
+            if self.get_is_working():
+                # print("is working excp")
+                raise MeasureException('Equipment %s is busy.' % self.name)
 
-        # print('set working', self.name)
-        self.set_working(True)
-        # print("do meas inside ppost")
-        self.run()
+            # print('set working', self.name)
+            self.set_working(True)
+            # print("do meas inside ppost")
+            self.run()
 
-        self.export()
-        self.measure = None
-        self.set_working(False)
+            self.export()
+            self.measure = None
+            self.set_working(False)
+        except BaseException as e:
+            kernel.app.logger.warning('An error occured in equipment %s, measuure step skipped')
+            kernel.app.logger.error(str(e))
+
 
     def export(self, to_zip=True):
         kernel.app.logger.info("Exporting in measurement %s" % self.name)
