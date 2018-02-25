@@ -94,12 +94,6 @@ class EquipmentOccupancyHP(Equipment):
         # input impedance config to 50 OHm
         self.write_instance('INZ 50')
 
-    def measure_schedule(self, sch_star, sch_typ):
-        print('sch type in dev:' + str(sch_star))
-        print('sch type in dev:' + str(sch_typ))
-        self.sch_star = sch_star
-        self.sch_typ = sch_typ
-
     def measure(self, parameters):
         self.check_parameters([
             "gpib_addr_f",
@@ -111,9 +105,6 @@ class EquipmentOccupancyHP(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        sch_start_time = str(self.sch_star)
-        print('indulas' + str(sch_start_time))
-        sch_type = str(self.sch_typ)
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
@@ -123,15 +114,8 @@ class EquipmentOccupancyHP(Equipment):
 
         print('act time:' + str(act))
 
-        sch_epoch = float(calendar.timegm(time.strptime(str(sch_start_time), '%Y-%m-%d  %H:%M:%S')))
 
-        print('start date' + str(sch_epoch))
         print('actual date' + str(act))
-
-        sch_i = 0
-        while (act > sch_epoch):
-            sch_epoch = sch_epoch + (sch_i * 10)
-            sch_i = sch_i + 1
 
         start_time = time.time()
 
@@ -159,7 +143,10 @@ class EquipmentOccupancyHP(Equipment):
 
             result = self.instance.query('TRA?')
 
-            yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=sweep_time)
+            yield dict(
+                time=start_time,
+                result=result.strip("\r\n\t").split(','),
+                sweep_time=sweep_time)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

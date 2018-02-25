@@ -263,11 +263,11 @@ class Measure(object):
         return conf_res
 
     def get_label_value_map(self):
-        kernel.app.logger.debug("Getting label value map, in measurement %s" % self.equipment_db.slug)
+        kernel.app.logger.debug("Getting label value map, in measurement %s" % self.name)
         return LabelMap.get_label_value_map(self.equipment_db.slug, jsonpickle.decode(self.measure.config))
 
     def calculate_chunk_len(self, data_len):
-        kernel.app.logger.debug("Calculating chunk length in measurement %s" % self.equipment_db.slug)
+        kernel.app.logger.debug("Calculating chunk length in measurement %s" % self.name)
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
             self.config['step'] = round(
                 (float(self.config['stop_f']) - float(self.config['start_f'])) / data_len, 4)
@@ -278,7 +278,7 @@ class Measure(object):
                 self.config['data_chunks_len'] = ceil(data_len / self.data_target_len)
 
     def get_labels_for_chart(self):
-        kernel.app.logger.debug("Getting labels for charts in measurement %s" % self.equipment_db.slug)
+        kernel.app.logger.debug("Getting labels for charts in measurement %s" % self.name)
         if self.labels_for_chart is None:
             data_len = self.config['no_val_f']
             if data_len < self.data_target_len * 2:
