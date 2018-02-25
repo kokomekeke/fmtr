@@ -263,11 +263,11 @@ class Measure(object):
         return conf_res
 
     def get_label_value_map(self):
-        kernel.app.logger.debug("Getting label value map, in measurement %s" % self.equipment_db.slug)
+        kernel.app.logger.debug("Getting label value map, in measurement %s" % self.name)
         return LabelMap.get_label_value_map(self.equipment_db.slug, jsonpickle.decode(self.measure.config))
 
     def calculate_chunk_len(self, data_len):
-        kernel.app.logger.debug("Calculating chunk length in measurement %s" % self.equipment_db.slug)
+        kernel.app.logger.debug("Calculating chunk length in measurement %s" % self.name)
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
             self.config['step'] = round(
                 (float(self.config['stop_f']) - float(self.config['start_f'])) / data_len, 4)
@@ -278,7 +278,7 @@ class Measure(object):
                 self.config['data_chunks_len'] = ceil(data_len / self.data_target_len)
 
     def get_labels_for_chart(self):
-        kernel.app.logger.debug("Getting labels for charts in measurement %s" % self.equipment_db.slug)
+        kernel.app.logger.debug("Getting labels for charts in measurement %s" % self.name)
         if self.labels_for_chart is None:
             data_len = self.config['no_val_f']
             if data_len < self.data_target_len * 2:
@@ -325,10 +325,12 @@ class Measure(object):
     def save_globals(self, globals):
         kernel.app.logger.info("Saving global in measurement %s" % self.name)
 
-        gl = GlobalVar.query.get(1)
+        gl = db_session.query(GlobalVar).get(1)
         # gl=GlobalVar()
         # gl.name=self.measure_run.id
 
+        # FIXME: MIért nem valid a json amit a változóba teszünk?ú
+        # Javítsuk a hibákat ne fejlesszünk összevissza mindenrt tá mert csak egy nagy adag
         korr = jsonpickle.encode(globals)
         korrection = korr.split(" ")
         korrection = korrection[1]
@@ -342,7 +344,7 @@ class Measure(object):
         kernel.app.logger.info('Success db modify %s of measurement %s' % (korrection, self.name))
         # db_session.add(gl)
         db_session.commit()
-        gl = GlobalVar.query.get(1)
+        gl = db_session.query(GlobalVar).get(1)
         seged = str(gl.k_factor)
         kernel.app.logger.debug('Measurement saved K-factor: %s' % seged)
         db_session.close()
@@ -371,20 +373,25 @@ class Measure(object):
         db_session.commit()
 
     def do_measure(self):
-        kernel.app.logger.info("Doing Measure in measurement %s" % self.name)
-        # print("do meas inside pre")
-        if self.get_is_working():
-            # print("is working excp")
-            raise MeasureException('Equipment %s is busy.' % self.name)
+        try:
+            kernel.app.logger.info("Doing Measure in measurement %s" % self.name)
+            # print("do meas inside pre")
+            if self.get_is_working():
+                # print("is working excp")
+                raise MeasureException('Equipment %s is busy.' % self.name)
 
-        # print('set working', self.name)
-        self.set_working(True)
-        # print("do meas inside ppost")
-        self.run()
+            # print('set working', self.name)
+            self.set_working(True)
+            # print("do meas inside ppost")
+            self.run()
 
-        self.export()
-        self.measure = None
-        self.set_working(False)
+            self.export()
+            self.measure = None
+            self.set_working(False)
+        except BaseException as e:
+            kernel.app.logger.warning('An error occured in equipment %s, measuure step skipped')
+            kernel.app.logger.error(str(e))
+
 
     def export(self, to_zip=True):
         kernel.app.logger.info("Exporting in measurement %s" % self.name)
