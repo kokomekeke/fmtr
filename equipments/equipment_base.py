@@ -28,6 +28,10 @@ class Equipment:
 
         pass
 
+    def set_measure_schedule(self, sch_star, sch_typ):
+        self.sch_star = sch_star
+        self.sch_typ = sch_typ
+
     def measure(self, parameters):
         pass
 

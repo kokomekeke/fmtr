@@ -52,12 +52,8 @@ class EquipmentNarda(Equipment):
         print('narda finished')
         print(self.query_instance(config))
 
-        # time.sleep(0.5)  # requered by the instrument
-
         config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
         print(self.query_instance(config))
-
-        # self.instance.close()
 
         swe_stat = 0
         max_query = 1000
@@ -66,15 +62,7 @@ class EquipmentNarda(Equipment):
             swe_stat = int(stat.strip('\r\n\t')[0])
             max_query -= 1
 
-        # print('minta spektr'+str(self.query_instance('SPECTRUM? ACT')))
 
-        # time.sleep(0.5)
-
-    def measure_schedule(self, sch_star, sch_typ):
-        print('sch type in dev:' + str(sch_star))
-        print('sch type in dev:' + str(sch_typ))
-        self.sch_star = sch_star
-        self.sch_typ = sch_typ
 
     def measure(self, parameters):
         self.check_parameters([
@@ -96,35 +84,11 @@ class EquipmentNarda(Equipment):
 
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
-        # sch_start_time = float(parameters['start_time'])
 
-        sch_start_time = str(self.sch_star)
-        print('indulas' + str(sch_start_time))
-        sch_type = str(self.sch_typ)
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('TCPIP0::' + ip_addr + '::' + port + '::SOCKET',
                                                                 write_termination=';', read_termination=';')
-
-        act = time.time()
-
-        print('act time:' + str(act))
-
-        sch_epoch = float(calendar.timegm(time.strptime(str(sch_start_time), '%Y-%m-%d  %H:%M:%S')))
-
-        print('start date' + str(sch_epoch))
-        print('actual date' + str(act))
-
-        # calendar.timegm(time.strptime('Jul 9, 2009 @ 20:02:58 UTC', '%b %d, %Y @ %H:%M:%S UTC'))
-        # sch_start_time
-
-        act_act = datetime.datetime.fromtimestamp(act)
-        print('norm act:' + str(act_act))
-
-        sch_i = 0
-        while (act > sch_epoch):
-            sch_epoch = sch_epoch + (sch_i * 10)
-            sch_i = sch_i + 1
 
         start_time = time.time()
         for x in range(0, int(interval / period)):
