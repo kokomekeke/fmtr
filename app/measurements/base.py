@@ -325,10 +325,12 @@ class Measure(object):
     def save_globals(self, globals):
         kernel.app.logger.info("Saving global in measurement %s" % self.name)
 
-        gl = GlobalVar.query.get(1)
+        gl = db_session.query(GlobalVar).get(1)
         # gl=GlobalVar()
         # gl.name=self.measure_run.id
 
+        # FIXME: MIért nem valid a json amit a változóba teszünk?ú
+        # Javítsuk a hibákat ne fejlesszünk összevissza mindenrt tá mert csak egy nagy adag
         korr = jsonpickle.encode(globals)
         korrection = korr.split(" ")
         korrection = korrection[1]
@@ -342,7 +344,7 @@ class Measure(object):
         kernel.app.logger.info('Success db modify %s of measurement %s' % (korrection, self.name))
         # db_session.add(gl)
         db_session.commit()
-        gl = GlobalVar.query.get(1)
+        gl = db_session.query(GlobalVar).get(1)
         seged = str(gl.k_factor)
         kernel.app.logger.debug('Measurement saved K-factor: %s' % seged)
         db_session.close()

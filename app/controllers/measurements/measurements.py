@@ -240,8 +240,6 @@ def main_apply_measurement_changes():
 
             if request.form['action'] == 'save' or request.form['action'] == 'start':
                 try:
-                    print('-----------------------------------------------')
-                    print(form.data)
                     form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
                     current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
                         measure_service.name, form_data_with_foreign_keys))
@@ -284,7 +282,7 @@ def main_apply_measurement_changes():
                 try:
                     current_kernel.app.logger.info(
                         "Try schedule '%s' measurement immediately ..." % equipment_slug)
-                    measure_service.schedule_immediately(measure).schedule()
+                    measure_service.schedule_immediately(measure)
                     # else:
                     return jsonify({'status': 1, 'message': scheduled_success_message})
                 except MeasureException as e:
@@ -671,7 +669,6 @@ def apply_relations_to_form(measure_service, form, config):
         for eq_name in measure_service.related_equipments.keys():
             fk = measure_service.get_related_measure_foreign_key(eq_name)
             form_data_with_foreign_keys[fk] = config[fk]
-            print('--------------------------- appply relaton %s = %s' % (fk, config[fk]))
     return form_data_with_foreign_keys
 
 
