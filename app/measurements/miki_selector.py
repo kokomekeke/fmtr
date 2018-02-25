@@ -9,7 +9,7 @@ from app import render_without_request
 
 @kernel.service_decorator('miki_selector')
 class MeasureMikiSELECTOR(Measure):
-    print("miki measure")
+    print("miki measure start")
     SHIFT_NUMBER = 0
     name = 'miki_selector'
     measure_results = []
@@ -27,26 +27,4 @@ class MeasureMikiSELECTOR(Measure):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
 
         super().config_equipment(self.equipment_params)
-
-    @staticmethod
-
-
-    def run(self):
-        print("miki running measure")
-        # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
-
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                          measure_config=self.get_label_value_map())
-        ))
-
-        self.measure_results = []
-
-        equipment = self.get_equipment()  # type: Equipment
-
-
-        equipment.measure(self.equipment_params) #initialize the miki selector
 

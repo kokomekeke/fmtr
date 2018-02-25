@@ -27,7 +27,8 @@ class Config(object):
         'duodem',
         'test_equipment',
         'narda_test',
-        'miki_selector'
+        'miki_selector',
+        'esmb_urh'
     ]
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'

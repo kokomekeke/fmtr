@@ -193,6 +193,17 @@ class DbSeeder(Kernel):
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
+        eq_esmb_urh = Equipment()
+        eq_esmb_urh.workstation_id = ws_tarnok_urh.id
+        eq_esmb_urh.slug = 'esmb_urh'
+        eq_esmb_urh.name = 'ESMB FM mérés'
+        eq_esmb_urh.ip_addr = '10.0.1.16'
+        eq_esmb_urh.port = 5555
+        eq_esmb_urh.antennas.append(ant_rohde)
+        eq_esmb_urh.antennas.append(ant_noant)
+        db.session.add(eq_esmb_urh)
+        db.session.commit()
+
 
         eq_field_strength_ek = Equipment()
         eq_field_strength_ek.workstation_id = ws_tarnok.id
@@ -287,7 +298,7 @@ class DbSeeder(Kernel):
         eq_sat_tand.workstation_id = ws_tarnok_urh.id
         eq_sat_tand.slug = 'sat_tandberg'
         eq_sat_tand.name = 'TT1290 SAT csatorna vizsgálat'
-        eq_sat_tand.ip_addr = '10.10.10.7'
+        eq_sat_tand.ip_addr = '172.17.11.85'
         eq_sat_tand.port = 12345
         eq_sat_tand.antennas.append(ant_rohde)
         eq_sat_tand.antennas.append(ant_noant)

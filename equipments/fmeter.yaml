@@ -891,6 +891,14 @@ resources:
     device: device 4
   TCPIP2::10.0.1.6::5555::SOCKET:
     device: device 4
+  TCPIP::10.0.1.16::5555::SOCKET:
+    device: device 4
+  TCPIP0::10.0.1.16::5555::SOCKET:
+    device: device 4
+  TCPIP1::10.0.1.16::5555::SOCKET:
+    device: device 4
+  TCPIP2::10.0.1.16::5555::SOCKET:
+    device: device 4
 
   ASRL/dev/ttyS1::INSTR:
     device: device 5
