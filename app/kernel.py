@@ -357,7 +357,6 @@ class Server(Kernel, Command):
               help="Set the currently used database, default=fmeter_dev"),
        Option('--visa-backend', '-b',
               dest='visa_backend',
-              default='equipments/fmeter.yaml@sim',
               help="Set VISA backend (@py|@ni|<simulation-file-name.yaml>@sim)"),
        Option('--logging-level', '-l',
               dest='logging_level',
