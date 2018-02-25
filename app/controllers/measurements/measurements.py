@@ -18,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 
 import app
 from app.exporters.base_measurement import BaseMeasurementExport
+from app.exporters.mass_measurement import MassMeasurementExport
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
 from app.measurements.factory import MeasureFactory
@@ -482,11 +483,18 @@ def export(equipment_slug, run_id, to_zip=False):  #
 
 @blueprint.route("/measurements/<string:equipment_slug>/<int:measure_id>/export_all", methods=['POST'])
 def export_all(equipment_slug, measure_id, to_zip=False):  #
-    measure_run = db_session.query(Measure).get(measure_id)
+    measure = db_session.query(Measure).get(measure_id)
+
+    measure_run_ids = request.form.getlist('export_all')
+    print("THE LIST",measure_run_ids)
+    measure_result_ids = [
+        int(id) for id in measure_run_ids] if measure_run_ids else None
+
+    print("THE LIST", measure_run_ids)
     to_zip = request.form.get("to_zip")
     to_zip = bool(to_zip)
-    meas_export = BaseMeasurementExport(measure_run.id, from_time, to_time)
-    meas_export.export_in_thread(measure_result_ids)
+    meas_export = MassMeasurementExport(measure.id)
+    meas_export.export_in_thread(measure_run_ids)
     if to_zip:
         return meas_export.download_response_zipped()
     else:
