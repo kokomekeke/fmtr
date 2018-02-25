@@ -125,7 +125,7 @@ class GlobalVar(db.Model, ModelJsonable):
     # workstation = relationship('Workstation')
 
 
-# FIXME DLELETE THIS MOFO
+
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'

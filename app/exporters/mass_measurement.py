@@ -76,7 +76,7 @@ class MassMeasurementExport:
 
         return exports
     def _get_export_path(self):
-        return os.path.join(self.EXPORT_FOLDER, str(self.measure_run.id))
+        return os.path.join(self.EXPORT_FOLDER, str(self.measure.id))
 
     def _generate_file_name(self):
         return "%s.csv" % datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
@@ -120,7 +120,7 @@ class MassMeasurementExport:
                 ('LocationName', kernel.workstation.name),
                 ('Latitude', self.multi_replacer(str(self.floating_converter(kernel.workstation.latitude))) + "N"),
                 ('Longitude', self.multi_replacer(str(self.floating_converter(kernel.workstation.longitude))) + "E"),
-                ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),
+                ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),#TODO
             ]
         #print("getting meta")
         return self.alter_meta(meta)
@@ -167,18 +167,18 @@ class MassMeasurementExport:
             #print("zipped the file to " + str(zip_file_name))
     def alter_meta(self, meta):
         # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
-        meas = db_session.query(Measure).get(self.measure_run.measure_id)
+        meas = db_session.query(Measure).get(self.measure.measure_id)
         if meas.equipment.slug == 'narda' or meas.equipment.slug == "occupancy_hp":
             map = LabelMap.get_label_value_map('narda_export',
-                                               jsonpickle.decode(self.measure_run.measure.config))
-            actual_id = (((self.measure_run.id)))
+                                               jsonpickle.decode(self.measure.config))
+            actual_id = (((self.measure.id)))
             #print('ac id' + str(actual_id))
 
-            measure_results_data = MeasureResult.query.get(actual_id).measure_run_id
+            measure_results_data = MeasureResult.query.get(actual_id).measure_run_id #TODO
             # measure_results_data = self.measure_run.results #we need choose a to connect to db
             #print('db data' + str(measure_results_data))
 
-            measure_run = MeasureRun.query.get(actual_id)
+            measure_run = MeasureRun.query.get(actual_id) #TODO
             measure_keys = db_session.query(MeasureResult).filter_by(measure_run_id=actual_id).first()
 
             last_res = (jsonpickle.decode(measure_keys.results))
@@ -203,7 +203,7 @@ class MassMeasurementExport:
 
             }
             static_data = {
-                'Date': (self.measure_run.start_at.strftime("%Y-%m-%d")),
+                'Date': (self.measure_run.start_at.strftime("%Y-%m-%d")), #TODO
                 'LevelUnits': "dBuV/m",
             }
             '''
@@ -275,7 +275,7 @@ class MassMeasurementExport:
                         meta.append(("FilterBandwith", rbw_level))
                         # needed to be able to pass static data in the rigth order
                         meta.append(('LevelUnits', "dbuV/m"))
-                        meta.append(('Date', (self.measure_run.start_at.strftime("%Y-%m-%d"))))
+                        meta.append(('Date', (self.measure_run.start_at.strftime("%Y-%m-%d")))) #TODO
 
                     elif (label_value['label'] == 'Antenna type' and i == 2):
                         #print('label_value4' + str(i))
@@ -295,7 +295,7 @@ class MassMeasurementExport:
             return meta
         else:
             # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
-            meas = db_session.query(Measure).get(self.measure_run.measure_id)
+            meas = db_session.query(Measure).get(self.measure.measure_id)
             map = LabelMap.get_label_value_map(meas.equipment.slug,
                                                jsonpickle.decode(meas.config))
             #print("altering metadata")
