@@ -233,8 +233,12 @@ class BaseMeasurementExport:
 
         for measure_result in measure_run_results:
             if ids_to_include is None or measure_result.id in ids_to_include:
+
+                kernel.app.logger.warning('Export measurement %s ...' % self.measure_run.measure.equipment.slug)
+                kernel.app.logger.info('Configuration: %s ...' % measure_config)
+
                 result = jsonpickle.decode(measure_result.results)
-                current_app.logger.debug('results to zip gps results' + str(result))
+                kernel.app.logger.info('results to zip gps results' + str(result))
 
                 if "gps_request" == self.measure_run.measure.equipment.slug:
                     result['result_n'] = [result['result_n']]
