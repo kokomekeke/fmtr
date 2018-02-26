@@ -1,4 +1,5 @@
 import re
+import traceback
 
 from app.scheduler import Scheduler
 
@@ -248,6 +249,15 @@ class Measure(object):
 
         return run_type
 
+    def get_config(self, measure_id):
+        """
+        Get measurement configuration JSON from the database
+        :param measure_id:
+        :return:
+        """
+        return db_session.query(MeasureModel).get(measure_id).configuration
+
+    # TODO: eltávolítás, get_config metódus használata
     def get_esmb_config(self, esmb_id):
         self.esmb_id = esmb_id
         conf_row = MeasureModel.query.get((self.esmb_id))
@@ -255,6 +265,7 @@ class Measure(object):
 
         return conf_res
 
+    # TODO: eltávolítás, get_config metódus használata
     def get_ek_config(self, ek_id):
         self.ek_id = ek_id
         conf_row = MeasureModel.query.get((self.ek_id))
@@ -389,7 +400,8 @@ class Measure(object):
             self.measure = None
             self.set_working(False)
         except BaseException as e:
-            kernel.app.logger.warning('An error occured in equipment %s, measuure step skipped')
+            kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
+            traceback.print_exc()
             kernel.app.logger.error(str(e))
 
 
