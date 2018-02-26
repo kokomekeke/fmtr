@@ -485,9 +485,9 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
 
     measure_run_ids = request.form.getlist('export_all')
     print("THE LIST",measure_run_ids)
-    measure_result_ids = [
+    measure_run_ids = [
         int(id) for id in measure_run_ids] if measure_run_ids else None
-
+    measure_run_ids.sort()
     print("THE LIST", measure_run_ids)
     to_zip = request.form.get("to_zip")
     to_zip = bool(to_zip)

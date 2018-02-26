@@ -98,7 +98,7 @@ class MassMeasurementExport:
         return coordinates
 
     def _get_meta(self):
-        meas = db_session.query(Measure).get(self.measure.measure_id)
+        meas = db_session.query(Measure).get(self.measure.id)
         #print('meta sum get')
         #print('act exp slug' + str(meas.equipment.slug))
         if meas.equipment.slug == 'narda' or meas.equipment.slug == "occupancy_hp":
@@ -125,16 +125,16 @@ class MassMeasurementExport:
         #print("getting meta")
         return self.alter_meta(meta)
     def export(self, ids_to_include=None, to_zip=True):
-
+        print(ids_to_include,"ids to include")
         file_name = self._generate_file_name()
         export_path = self._get_export_path()
         self._open_file(export_path, file_name)
-
+        eq_slug = self.measure.equipment.slug
         meta = self._get_meta()
 
         results = self.get_results(ids_to_include)
 
-        #print('result send for processing' + str(results))
+        print('result send for processing' + str(results))
 
         for value in meta:
             self.file.write("%s: %s\n" % (value[0], value[1]))
@@ -165,31 +165,37 @@ class MassMeasurementExport:
 
             zip_name.write(os.path.join(export_path, file_name), file_name)
             #print("zipped the file to " + str(zip_file_name))
+
+
     def alter_meta(self, meta):
         # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
-        meas = db_session.query(Measure).get(self.measure.measure_id)
+        #Bekerjuka  measure-t,ok
+        meas = db_session.query(Measure).get(self.measure.id)
         if meas.equipment.slug == 'narda' or meas.equipment.slug == "occupancy_hp":
             map = LabelMap.get_label_value_map('narda_export',
                                                jsonpickle.decode(self.measure.config))
+        #miert kell kulonbseget tennunk ezek es a tobbi kozott?
             actual_id = (((self.measure.id)))
             #print('ac id' + str(actual_id))
-
-            measure_results_data = MeasureResult.query.get(actual_id).measure_run_id #TODO
+        #mi ez az actual id dolog??Ez pont ugyanaz mint a measure id,nme?
+            measure_results_data = db_session.query(MeasureResult).get(actual_id).measure_run_id #TODO
+        #ha measure resultot kerunk akkor miert csak a RUN_ID t kerjuk vissza??
             # measure_results_data = self.measure_run.results #we need choose a to connect to db
             #print('db data' + str(measure_results_data))
-
-            measure_run = MeasureRun.query.get(actual_id) #TODO
+        #Itt bekersz egy actual id val rendelkezo measure run objectet megis mashola classban levo measure run ra utalsz??miert??
+            measure_run = db_session.query(MeasureRun).get(actual_id)
             measure_keys = db_session.query(MeasureResult).filter_by(measure_run_id=actual_id).first()
-
-            last_res = (jsonpickle.decode(measure_keys.results))
+        #Miert measure keys?ebben vannak akonkret eredmenyek??ez mit jelent?
+            last_res = (jsonpickle.decode(measure_keys.results)) #mit keres ez itt ha nem is hasznalod??
             #print('meresi id' + str(measure_keys.id))
-
+            #mit jelent az swe>>,es miert csak narda exportra hasznalod,hola tobbi??
             swe = LabelMap.get_label_value_map('narda_export',
                                                jsonpickle.decode(measure_keys.results))
+            #itt mar hasznalod a result reszet,akkor miert hivjak measure keysnek???
             #print('sweep map' + str(swe))
-
+            #miert van itt ennyi print,feljeszted megezt a reszt aktivan??
             # print('result from'+str((self.measure_results.created_at)))
-
+            #ez mi,ennek a label map py ban a helye?
             label_values = {
                 'start_f': 'FreqStart',
                 'stop_f': 'FreqStop',
@@ -203,13 +209,15 @@ class MassMeasurementExport:
 
             }
             static_data = {
-                'Date': (self.measure_run.start_at.strftime("%Y-%m-%d")), #TODO
+                'Date': (measure_run.start_at.strftime("%Y-%m-%d")), #TODO
                 'LevelUnits': "dBuV/m",
             }
+            #itt javitottam de miert a self.measure+runt akartad elerni?
             '''
             sweep_time=OccupancyHPForm.sweep_time
             print('requested_swe'+str(sweep_time))
             '''
+            #EZ a DOCSTRING?ha nem akkor miert van docstring formatumban?mi ez egyaltalan?
             # print("altering metadata")
             # print(map.values(),"VALUES OF MAP")
             # print(map.keys(),"KEYS OF MAP")
@@ -241,7 +249,8 @@ class MassMeasurementExport:
 
             #print('included' + str(temp_dict.values()))
             #print('label values' + str(len(temp_dict.values())))
-
+            #a values iteralhato,nem kell rante 0tol...
+            print(temp_dict)
             for i in range(0, len(temp_dict.values())):
                 for label_value in temp_dict.values():
                     #print('label_value1')
@@ -275,7 +284,7 @@ class MassMeasurementExport:
                         meta.append(("FilterBandwith", rbw_level))
                         # needed to be able to pass static data in the rigth order
                         meta.append(('LevelUnits', "dbuV/m"))
-                        meta.append(('Date', (self.measure_run.start_at.strftime("%Y-%m-%d")))) #TODO
+                        meta.append(('Date', (measure_run.start_at.strftime("%Y-%m-%d")))) #TODO
 
                     elif (label_value['label'] == 'Antenna type' and i == 2):
                         #print('label_value4' + str(i))
@@ -304,16 +313,17 @@ class MassMeasurementExport:
 
     def get_results(self, ids_to_include):
         results = []
-        # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
-        meas = db_session.query(Measure).get(self.measure.measure_id)
+
+        meas = db_session.query(Measure).get(self.measure.id)
         measure_config = jsonpickle.decode(meas.config)
-        eq_sluq = self.measure.equipment.slug
+        eq_slug = meas.equipment.slug
+        measure_runs = db_session.query(MeasureRun).filter(MeasureRun.id.in_(ids_to_include)).all()
+        print(measure_runs,"MEAS RUN")
+        for measure_run in measure_runs:
+            measure_results = measure_run.results
 
-        measure_results = self.measure.results
-
-        for measure_result in measure_results:
-
-            if ids_to_include is None or measure_result.id in ids_to_include:
+            for measure_result in measure_results:
+                print(measure_result,"HEY THERE")
                 result = jsonpickle.decode(measure_result.results)
                 current_app.logger.debug('results to zip gps results' + str(result))
 
@@ -414,7 +424,7 @@ class MassMeasurementExport:
                 else:
                     results.append(raw_values)
 
-        #print('res send back' + str(results))
+        print('res send back' + str(results))
         return results
     def calculate_result(self, raw_result, k_factor):
         """
