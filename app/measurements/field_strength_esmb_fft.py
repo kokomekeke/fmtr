@@ -38,7 +38,6 @@ class MeasureFieldStrengthESMBFFT(Measure):
         'field_strength_esmb': 'esmb_id'
     }
 
-
     time_key = 'avg_time_f'
 
     def __init__(self):
@@ -55,7 +54,13 @@ class MeasureFieldStrengthESMBFFT(Measure):
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
 
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        # self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+
+        esmb_id = self.config['esmb_id']
+        self.esmb_conf = self.get_config(esmb_id)
+
+        self.equipment_params['k_factor'] = self.esmb_conf['antenna'].k_factor
+
         self.equipment_params['delay_time'] = self.config['delay_time']
         self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
         # self.equipment_params['k_factor'] = 20.9
@@ -71,11 +76,8 @@ class MeasureFieldStrengthESMBFFT(Measure):
         data_len = len(data)
         self.calculate_chunk_len(data_len)
 
-        esmb_id = ((self.config['esmb_id']))
-        # TODO emsb frekijét ki kell venni a db-ből
-        self.esmb_conf = (self.get_esmb_config(esmb_id))
 
-        obj = json.JSONDecoder().decode(self.esmb_conf)
+        obj = self.esmb_conf
         print('act freq' + str(obj))
 
         norm_form = int((obj['frequency_f']))
@@ -91,12 +93,18 @@ class MeasureFieldStrengthESMBFFT(Measure):
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
-                # print('esmb fft ant fact norm proc' + str(self.config['antenna'].k_factor)+','+str(self.esmb_measure.amp_k_fact)+','+str(self.config['mixer_factor'])+','+str(self.SHIFT_NUMBER))
+
+
+                current_k_factor = self.esmb_conf['antenna'].k_factor
+                current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
+                current_mixer_k_factor = self.config['mixer_factor'].k_factor
+
                 chart_data.append(dict(
                     x=(start + (step * index)),
-                    y=self.do_calculation(v,
-                                          self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact + self.config[
-                                              'mixer_factor'].k_factor, self.SHIFT_NUMBER)
+                    y=self.do_calculation(
+                        v,
+                        current_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        self.SHIFT_NUMBER)
                     # y=self.do_calculation(v, 20.9 + self.esmb_measure.amp_k_fact,self.SHIFT_NUMBER)
 
                 ))
@@ -108,7 +116,8 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 chart_data.append(dict(
                     x=(start + (step * index * self.config['data_chunks_len'])),
                     y=self.do_calculation(max([float(i) for i in chunk]),
-                                          self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact + self.config[
+                                          self.esmb_conf['antenna'].k_factor + self.esmb_measure.amp_k_fact +
+                                          self.config[
                                               'mixer_factor'].k_factor, self.SHIFT_NUMBER)
                     # y=self.do_calculation(max([float(i) for i in chunk]),  20.9 + self.esmb_measure.amp_k_fact,self.SHIFT_NUMBER)
 
@@ -148,7 +157,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         print("esmb fft running in emasure class")
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor) + self.esmb_measure.amp_k_fact + \
+        result_max = self.SHIFT_NUMBER + float(self.esmb_conf['antenna'].k_factor) + self.esmb_measure.amp_k_fact + \
                      self.config['mixer_factor'].k_factor
         # result_max = self.SHIFT_NUMBER + float(20.9 + self.esmb_measure.amp_k_fact)
 
@@ -178,7 +187,6 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
                         (self.config['frequency_f']) - float(self.esmb_freq))
 
-
                 self.config['delay_time'] = (row['delay_time'])
                 chart_data = dict(
                     seek_level=row['highest'],
@@ -201,11 +209,19 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
                 # print('before ordering:'+str(datas))
 
-                calculation = (OrderedDict([('min', datas["min"]), ('max', datas["max"]), ('median', datas["median"]),
-                                            ('range', datas["range"]), ('obw_left', datas["obw_left"]),
-                                            ("obw_right", datas["obw_right"]), ("obw", datas["obw"]),
-                                            ("seek_freq", datas["seek_freq"]), ("seek_level", datas["seek_level"]),
-                                            ("amp_k_fact", datas["amp_k_fact"]), ("delay_time", datas["delay_time"])]))
+                calculation = (OrderedDict([
+                    ('min', datas["min"]),
+                    ('max', datas["max"]),
+                    ('median', datas["median"]),
+                    ('range', datas["range"]),
+                    ('obw_left', datas["obw_left"]),
+                    ("obw_right", datas["obw_right"]),
+                    ("obw", datas["obw"]),
+                    ("seek_freq", datas["seek_freq"]),
+                    ("seek_level", datas["seek_level"]),
+                    ("amp_k_fact", datas["amp_k_fact"]),
+                    ("delay_time", datas["delay_time"])
+                ]))
 
                 # print('calc test:'+str(calculation))
 

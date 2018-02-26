@@ -234,11 +234,13 @@ class Kernel(Command):
         """
         try:
             for startup_parameter in sorted(kwargs.keys()):
-                # A paramétert átkonvertáljuk környezeti változóvá a konfigurációhoz
-                configuration_key = self._convert_underscore_to_camelcase(startup_parameter)
-                # Beállítjuk a Flask configurációban
-                self.app.config[configuration_key] = kwargs[startup_parameter]
-                self.app.logger.warning('%s = %s' % (configuration_key, kwargs[startup_parameter]))
+                # Csak a valid paramétereket írjuk felül
+                if kwargs[startup_parameter] is not None:
+                    # A paramétert átkonvertáljuk környezeti változóvá a konfigurációhoz
+                    configuration_key = self._convert_underscore_to_camelcase(startup_parameter)
+                    # Beállítjuk a Flask configurációban
+                    self.app.config[configuration_key] = kwargs[startup_parameter]
+                    self.app.logger.warning('%s = %s' % (configuration_key, kwargs[startup_parameter]))
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Startup parameters initialization failed.')
@@ -287,7 +289,6 @@ class Kernel(Command):
 
             import visa
             visa_backend = self.app.config['VISA_BACKEND']
-
             rm = ResourceManagerClass(visa_backend)
             self.register_service('rm', rm)
             logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)
@@ -357,7 +358,6 @@ class Server(Kernel, Command):
               help="Set the currently used database, default=fmeter_dev"),
        Option('--visa-backend', '-b',
               dest='visa_backend',
-              default='equipments/fmeter.yaml@sim',
               help="Set VISA backend (@py|@ni|<simulation-file-name.yaml>@sim)"),
        Option('--logging-level', '-l',
               dest='logging_level',

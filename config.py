@@ -51,7 +51,7 @@ class DevelopmentConfig(Config):
     SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = True
     LOGGING_LEVEL = logging.DEBUG
-    VISA_BACKEND = os.path.join('equipments','fmeter.yaml@sim')
+    VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
     RESOURCE_MANAGER = 'visa'
 
 class StagingConfig(Config):
@@ -62,7 +62,7 @@ class StagingConfig(Config):
     DEBUG = False
     RESOURCE_MANAGER = 'visa'
     VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
-
+    
 class DeploymentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     SQLALCHEMY_POOL_SIZE = 80
