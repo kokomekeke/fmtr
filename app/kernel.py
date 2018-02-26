@@ -289,8 +289,6 @@ class Kernel(Command):
 
             import visa
             visa_backend = self.app.config['VISA_BACKEND']
-            print('QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ')
-            print(self.app.config)
             rm = ResourceManagerClass(visa_backend)
             self.register_service('rm', rm)
             logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)

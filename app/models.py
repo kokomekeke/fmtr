@@ -150,6 +150,13 @@ class Measure(db.Model, ModelJsonable):
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
 
+    @property
+    def configuration(self):
+        return jsonpickle.decode(self.config)
+
+    @configuration.setter
+    def set_configuration(self, value):
+        self.config = jsonpickle.encode(value)
 
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'
