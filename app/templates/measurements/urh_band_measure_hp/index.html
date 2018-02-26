@@ -6,7 +6,7 @@
 
     <form id="form" method="post" data-validate-action="{{ url_for('measurements.urh_band_measure_hp.validate') }}"
             action="{{ url_for('measurements.urh_band_measure_hp.store') }}">
-        
+
         {% with title=query_eq(measure.name).name %}
             {% include 'partials/measurements/create/header.html' %}
         {% endwith %}
@@ -47,9 +47,9 @@
         </div>
         <div class="col-sm-3">
             <div>
-                
+
                     <div class="row">
-                            <div id="form-buttons-bottom" class="col-sm-12"></div>                        
+                            <div id="form-buttons-bottom" class="col-sm-12"></div>
                     </div>
                     <div id="alerts"></div>
 
@@ -175,11 +175,12 @@
                                     {{ form.sweep_time.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input" readonly="true">
                                          {{ form.sweep_time(class='form-control input-sm', disabled=True) }}
+
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>                    
+                    </div>
                 </div>
             </div>
         </div>

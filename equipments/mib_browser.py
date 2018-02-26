@@ -16,7 +16,16 @@ print('done')
 
 print('Loading MIB modules...'),
 mibBuilder.loadModules(
-    'SNMPv2-MIB', 'SNMP-FRAMEWORK-MIB', 'SNMP-COMMUNITY-MIB', 'IP-MIB'
+    'SNMPv2-MIB',
+    'SNMP-FRAMEWORK-MIB',
+    'SNMP-COMMUNITY-MIB',
+    'IP-MIB',
+    'ETV-Configuration-MIB',
+    'ETV-Base-MIB',
+    'ETV-AlarmTrap-MIB',
+    'ETV-Types-TC',
+    'RX-DUAL-GIGE',
+    'ETV-RX1290-MIB'
     )
 print('done')
 
@@ -73,3 +82,5 @@ while 1:
         modName = mibView.getNextModuleName(modName)
     except error.SmiError:
         break
+
+

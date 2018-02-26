@@ -125,6 +125,7 @@ Object.assign(FieldStrengthHpMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthHpMeasureResult.prototype, field_strength_hp_initiable);
 
 
+
 class NardaMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);

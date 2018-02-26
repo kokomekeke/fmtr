@@ -325,7 +325,7 @@ class DbSeeder(Kernel):
         db.session.add(eq_duodem)
         db.session.commit()
 
-
+        '''
         eq_narda_at_tarnok_urh = Equipment()
         eq_narda_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
         eq_narda_at_tarnok_urh.slug = 'narda2'
@@ -336,7 +336,9 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_narda_at_tarnok_urh)
         db.session.commit()
+        '''
 
+        '''
         eq_occu_hp_at_tarnok_urh = Equipment()
         eq_occu_hp_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
         eq_occu_hp_at_tarnok_urh.slug = 'occupancy_hp2'
@@ -347,6 +349,7 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_occu_hp)
         db.session.commit()
+        '''
 
         eq_test1 = Equipment()
         eq_test1.workstation_id = hun_test_sc1.id
