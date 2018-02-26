@@ -1,5 +1,7 @@
 from equipments.equipment_base import *
 import time
+from pymodbus3.client.sync import ModbusTcpClient
+
 
 
 @kernel.service_decorator('adam_relay_eq')
@@ -12,6 +14,13 @@ class EquipmentAdamRELAY(Equipment):
             "port_f",
             "ant_addr_f"
         ], parameters)
+
+        client = ModbusTcpClient('127.0.0.1')
+        client.write_coil(1, True)
+        result = client.read_coils(1, 1)
+        print
+        result.bits[0]
+        client.close()
 
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])

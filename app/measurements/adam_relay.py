@@ -30,12 +30,12 @@ class MeasureAdamRELAY(Measure):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
-        print("optimizing data for chart in adam")
+        print("optimizing data for chart in esmb")
         data = row['result'].strip("\r\n\t")
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.SHIFT_NUMBER)
+            y=self.do_calculation(data, 0, 0)
         )
 
     def get_labels_for_chart(self):
@@ -45,7 +45,7 @@ class MeasureAdamRELAY(Measure):
 
     @staticmethod
     def get_additional_calculation(data):
-        print("doing addtiional calculations in adam")
+        print("doing addtiional calculations in esmb")
         values = [d['y'] for d in data]
 
         min_value = min(values)
@@ -78,6 +78,7 @@ class MeasureAdamRELAY(Measure):
 
         try:
             for row in equipment.measure(self.equipment_params):
+                self.amp_k_fact = row['amp_k_fact']
                 self.measure_results.append(self.optimize_data_for_chart(row))
                 chart_data = dict(
                     data=self.measure_results,
