@@ -120,7 +120,7 @@ class MassMeasurementExport:
                 ('LocationName', kernel.workstation.name),
                 ('Latitude', self.multi_replacer(str(self.floating_converter(kernel.workstation.latitude))) + "N"),
                 ('Longitude', self.multi_replacer(str(self.floating_converter(kernel.workstation.longitude))) + "E"),
-                ('Date', self.measure_run.start_at.strftime("%Y-%m-%d")),#TODO
+                ('Date', self.measure.created_at.strftime("%Y-%m-%d")),
             ]
         #print("getting meta")
         return self.alter_meta(meta)
@@ -304,7 +304,7 @@ class MassMeasurementExport:
             return meta
         else:
             # TODO, #219: Ezt egy dal metódus hívással kell megtenni. A külön szál miatt a db_session lezáródik.
-            meas = db_session.query(Measure).get(self.measure.measure_id)
+            meas = db_session.query(Measure).get(self.measure.id)
             map = LabelMap.get_label_value_map(meas.equipment.slug,
                                                jsonpickle.decode(meas.config))
             #print("altering metadata")
