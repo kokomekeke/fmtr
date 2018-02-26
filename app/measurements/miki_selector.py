@@ -13,7 +13,7 @@ class MeasureMikiSELECTOR(Measure):
     SHIFT_NUMBER = 0
     name = 'miki_selector'
     measure_results = []
-    amp_k_fact = 0
+
 
     equipment_param_keys = [ 'interval', 'period','ant_addr_f']
 
@@ -25,7 +25,8 @@ class MeasureMikiSELECTOR(Measure):
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['ant_addr_f'] = self.equipment_db.port
+        print('act params:'+str(self.equipment_param_keys))
+        #self.equipment_params['ant_addr_f'] = self.equipment_param_keys['ant_addr_f']
         print("actual config params miki:"+str(self.equipment_params))
 
         super().config_equipment(self.equipment_params)
@@ -36,7 +37,7 @@ class MeasureMikiSELECTOR(Measure):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.SHIFT_NUMBER)
+            y=self.do_calculation(data,0,0)
         )
 
     def get_labels_for_chart(self):
@@ -79,7 +80,6 @@ class MeasureMikiSELECTOR(Measure):
 
         try:
             for row in equipment.measure(self.equipment_params):
-                self.amp_k_fact = row['amp_k_fact']
                 self.measure_results.append(self.optimize_data_for_chart(row))
                 chart_data = dict(
                     data=self.measure_results,
