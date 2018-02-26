@@ -58,9 +58,8 @@ class StagingConfig(Config):
     SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = False
     RESOURCE_MANAGER = 'visa'
-    # VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
-    VISA_BACKEND = 'kacsa@sim'
-
+    VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
+    
 class DeploymentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     SQLALCHEMY_POOL_SIZE = 80
