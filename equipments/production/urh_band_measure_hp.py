@@ -99,7 +99,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
     def measure(self, parameters):
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
-
+        print('agilent inst is ready to measure')
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
@@ -108,9 +108,8 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
-        act = time.time()
+        print('agilent almost ready')
 
-        print('act time:' + str(act))
 
         print('actual date' + str(act))
 

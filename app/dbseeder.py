@@ -193,6 +193,26 @@ class DbSeeder(Kernel):
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
+        eq_esmb_urh = Equipment()
+        eq_esmb_urh.workstation_id = ws_tarnok_urh.id
+        eq_esmb_urh.slug = 'esmb_urh'
+        eq_esmb_urh.name = 'ESMB szint és frekvencia mérés'
+        eq_esmb_urh.ip_addr = '10.0.1.6'
+        eq_esmb_urh.port = 5555
+        eq_esmb_urh.antennas.append(ant_rohde)
+        eq_esmb_urh.antennas.append(ant_noant)
+        db.session.add(eq_esmb_urh)
+        db.session.commit()
+
+        eq_adam_relay = Equipment()
+        eq_adam_relay.workstation_id = ws_tarnok_urh.id
+        eq_adam_relay.slug = 'adam_relay'
+        eq_adam_relay.name = '6/1 Antenna választo (PLISCH)'
+        eq_adam_relay.ip_addr = '10.0.1.8'
+        eq_adam_relay.port = 5555
+        db.session.add(eq_adam_relay)
+        db.session.commit()
+
 
         eq_field_strength_ek = Equipment()
         eq_field_strength_ek.workstation_id = ws_tarnok.id
@@ -274,11 +294,20 @@ class DbSeeder(Kernel):
         db.session.add(eq_urh_hp)
         db.session.commit()
 
+        eq_miki = Equipment()
+        eq_miki.workstation_id = ws_tarnok_urh.id
+        eq_miki.slug = 'miki_selector'
+        eq_miki.name = '3/5 Antenna választo (MIKI)'
+        eq_miki.ip_addr = '15'
+        eq_miki.port = None
+        db.session.add(eq_miki)
+        db.session.commit()
+
         eq_sat_tand = Equipment()
         eq_sat_tand.workstation_id = ws_tarnok_urh.id
         eq_sat_tand.slug = 'sat_tandberg'
         eq_sat_tand.name = 'TT1290 SAT csatorna vizsgálat'
-        eq_sat_tand.ip_addr = '10.10.10.7'
+        eq_sat_tand.ip_addr = '172.17.11.85'
         eq_sat_tand.port = 12345
         eq_sat_tand.antennas.append(ant_rohde)
         eq_sat_tand.antennas.append(ant_noant)
@@ -296,7 +325,7 @@ class DbSeeder(Kernel):
         db.session.add(eq_duodem)
         db.session.commit()
 
-
+        '''
         eq_narda_at_tarnok_urh = Equipment()
         eq_narda_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
         eq_narda_at_tarnok_urh.slug = 'narda2'
@@ -307,7 +336,9 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_narda_at_tarnok_urh)
         db.session.commit()
+        '''
 
+        '''
         eq_occu_hp_at_tarnok_urh = Equipment()
         eq_occu_hp_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
         eq_occu_hp_at_tarnok_urh.slug = 'occupancy_hp2'
@@ -318,6 +349,7 @@ class DbSeeder(Kernel):
 
         db.session.add(eq_occu_hp)
         db.session.commit()
+        '''
 
         eq_test1 = Equipment()
         eq_test1.workstation_id = hun_test_sc1.id

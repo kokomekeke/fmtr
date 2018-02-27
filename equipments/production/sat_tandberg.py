@@ -1,34 +1,40 @@
 import time
-
+import pysnmp
+from pysnmp.hlapi import *
 from equipments.equipment_base import *
+
+SNMP_PORT=100
+
 
 
 @kernel.service_decorator('sat_tandberg_eq')
 class EquipmentSATTandberg(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
-                               "divider_f"], parameters)
-
-        frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
-        meas_time = float(parameters['meas_time_f'])
-        bw = float(parameters['bw_f'])
-        dem = str(parameters['dem_f'])
-        det = str(parameters['det_f'])
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                            write_termination='\n', read_termination='\n')
-        print('addressing' + str(ip_addr))
-        self.write_instance('FREQ ' + str(frequency) + ' HZ')
-        self.write_instance('BAND ' + str(bw) + ' Hz')
-        self.write_instance('INP:ATT:MODE AUTO')
-        self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
-        self.write_instance('DET ' + det)
-        self.write_instance('DEM ' + dem)
-        self.write_instance('*TRG')
-        self.write_instance('INP:ATT:AUTO ON')
-        time.sleep(0.5)
+        self.check_parameters(["ip_addr_f", "port_f"], parameters)
+
+        command="something"
+        #initialize the instrument in snmp, setting all functions
+        oid=['1.3.6.1.4.1.1773.1.3.200.4.2.1', #card selection
+             '1.3.6.1.4.1.1773.1.3.200.4.3.1', #card retune
+             ]
+        for oid in ['1.3.6.1.4.1.1773.1.3.200.4.2.1']:
+
+            g = setCmd(SnmpEngine(),CommunityData('public'),UdpTransportTarget((str(ip_addr), str(port))),ContextData(), ObjectType(ObjectIdentity(oid), str(command)))
+            print(next(g))
+
+        #getting all variables from the instruments, we need all the oid-s
+        #get service health
+        snmpEngine = SnmpEngine()
+        for oid in ['1.3.6.1.4.1.1773.1.3.200.1.8.0']:
+            
+            g = getCmd(snmpEngine,CommunityData('public'),UdpTransportTarget((str(ip_addr), str(port))),ContextData(),ObjectType(ObjectIdentity(oid)))
+            print(next(g))
+        #set to continous measure mode start the triggering
+        #request service is available?
+
 
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
@@ -38,27 +44,36 @@ class EquipmentSATTandberg(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                                write_termination='\n', read_termination='\n')
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            measurement = self.query_instance('SENS:DATA?')
+            # getting all variables from the instruments, we need all the oid-s
+            #required oid's
+            oid=['1.3.6.1.4.1.1773.1.3.200.2.1.1', #Transport stream id
+                '1.3.6.1.4.1.1773.1.3.200.2.1.2', #Network id
+                 '1.3.6.1.4.1.1773.1.3.200.2.1.3', #Original network id
+                 '1.3.6.1.4.1.1773.1.3.200.2.1.4', #On sys type
+                 #real measure results
+                 '1.3.6.1.4.1.1773.1.3.200.4.1.1', #Ts lock state
+                 '1.3.6.1.4.1.1773.1.3.200.4.1.2', #Ts packet length
+                 '1.3.6.1.4.1.1773.1.3.200.4.1.3', #Bit rate
+                 '1.3.6.1.4.1.1773.1.3.200.4.1.4', #Ber level
+                '1.3.6.1.4.1.1773.1.3.200.4.1.5', #Meas level error
+                 '1.3.6.1.4.1.1773.1.3.200.4.1.6', #card type
+                 '1.3.6.1.4.1.1773.1.3.200.4.1.6'] #card tune type
 
-            #if float(measurement) >= 85:
-            #   self.write_instance('INP:ATT:AUTO OFF')
-            #else:
-            self.write_instance('INP:ATT:AUTO ON')
 
-            att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
-            if att_stat == 1:
-                amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
-            else:
-                amp_k_fact = 0
 
-            yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
+            snmpEngine = SnmpEngine()
+            for oid in ['1.3.6.1.2.1.2.2.1.8.1', '1.3.6.1.2.1.2.2.1.8.2']:
+                g = getCmd(snmpEngine, CommunityData('public'), UdpTransportTarget((str(ip_addr), str(port))),
+                           ContextData(), ObjectType(ObjectIdentity(oid)))
+                print(next(g))
+
+            measurement=""
+
+            yield dict(time=start_time, result=measurement)
 
             end_time = time.time()
             sl = period - (end_time - start_time)
