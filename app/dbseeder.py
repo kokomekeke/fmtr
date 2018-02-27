@@ -197,7 +197,7 @@ class DbSeeder(Kernel):
         eq_esmb_urh.workstation_id = ws_tarnok_urh.id
         eq_esmb_urh.slug = 'esmb_urh'
         eq_esmb_urh.name = 'ESMB Jelszint mérés'
-        eq_esmb_urh.ip_addr = '10.0.1.16'
+        eq_esmb_urh.ip_addr = '10.0.1.6'
         eq_esmb_urh.port = 5555
         eq_esmb_urh.antennas.append(ant_rohde)
         eq_esmb_urh.antennas.append(ant_noant)

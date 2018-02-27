@@ -16,7 +16,7 @@ class EquipmentMikiSELECTOR(Equipment):
 
         ip_addr = str(parameters['ip_addr_f'])
         ant_addr = str(parameters['ant_addr_f'])
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr+ '::INSTR',
+        self.instance = self.resource_manager.open_resource('GPIB::' + ip_addr+ '::INSTR',
                                                             write_termination='\n', read_termination='\n')
         print('addressing' + str(ant_addr))
 
@@ -36,7 +36,7 @@ class EquipmentMikiSELECTOR(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB::' + ip_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
         for x in range(0, int(interval / period)):
