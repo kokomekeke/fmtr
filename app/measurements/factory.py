@@ -42,9 +42,10 @@ class MeasureFactory:
         measure.equipment_id = equipment_id
         measure.workstation_id = workstation.id
         measure.created_at = datetime.now()
-        measure.name = name
+        if name is not None:
+            measure.name = name
         measure.major = major
-        kernel.app.logger.info("Try persist new measurement[%s]: %s" % (measure.id, measure.config))
+        kernel.app.logger.info("Try persist measurement[%s]: %s" % (measure.id, measure))
 
         return measure
 
@@ -53,6 +54,20 @@ class MeasureFactory:
         try:
             measurement = MeasureFactory.edit(name, config, equipment_id, run_time, id,
                                               major=major)
+            db_session.merge(measurement)
+            db_session.commit()
+            kernel.app.logger.info("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))
+            return measurement
+        except IntegrityError as e:
+            db_session.act_sess().rollback()
+            # flash(save_fail_message)
+            raise PersistenceException(message='Mérés nem módosítható, már létezik mérés ezen a néven')
+
+    @staticmethod
+    def persist(measurement):
+        try:
+            # measurement = MeasureFactory.edit(name, config, equipment_id, run_time, id,
+            #                                   major=major)
             db_session.merge(measurement)
             db_session.commit()
             kernel.app.logger.info("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))

@@ -4,6 +4,7 @@ from collections import OrderedDict
 import eventlet
 
 from app.measurements.base import *
+from app.models import Antenna
 from app.utils import hertz as format_hertz
 from equipments.equipment_base import Equipment
 
@@ -46,7 +47,7 @@ class MeasureFFTfrequencycorrection(Measure):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         super().config_equipment(self.equipment_params)
@@ -81,7 +82,7 @@ class MeasureFFTfrequencycorrection(Measure):
             for v in data:
                 chart_data.append(dict(
                     x=(start + (step * index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
@@ -89,7 +90,7 @@ class MeasureFFTfrequencycorrection(Measure):
                 # print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
                     x=(start + (step * index * self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor,
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
@@ -118,7 +119,7 @@ class MeasureFFTfrequencycorrection(Measure):
     def run(self):
         print("running in ek fft")
         # TODO hogyan számoljuk ki a várható min maxot
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
         edges = {'max': result_max, 'min': result_max - 170}
 
         ek_measure = app.kernel().service('field_strength_ek')

@@ -2,6 +2,8 @@ from app.measurements.base import *
 import app
 import eventlet
 from math import ceil
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
 
@@ -38,7 +40,7 @@ class MeasureOccupancyHP(Measure):
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.config['step'] = round(
             (int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
         '''
@@ -89,14 +91,14 @@ class MeasureOccupancyHP(Measure):
             for v in data:
                 chart_data.append(dict(
                     x=(start + (step * index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
                     x=(start + (step * index * self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor,
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
@@ -105,7 +107,7 @@ class MeasureOccupancyHP(Measure):
 
     def run(self):
         print("occupancy hp measure run")
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
         edges = {'max': result_max, 'min': result_max - 120}
 
         socket = app.kernel().socketio

@@ -341,9 +341,10 @@ def main_schedule_measurement(equipment_slug):
                     "errors": sched_form.errors
                 })
 
+
             meausure_form = form_factory.create_form()
             measure = MeasureFactory.edit_and_save(
-                meausure_form.data['name'],
+                None,
                 meausure_form.data,
                 measure_service.equipment_db.id,
                 form.data[measure_service.time_key] + 15,  # TODO: recheck, ez mi?

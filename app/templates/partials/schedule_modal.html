@@ -2,7 +2,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <form id="schedule-form" method="post" action="#">
-                {% if measure.id %}
+                {% if measure %}
                 <input type="hidden" name="measure_id" value="{{ measure.id }}">
                 {% endif %}
                 <div class="modal-header">

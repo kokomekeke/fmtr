@@ -52,9 +52,6 @@ class MeasureFieldStrengthESMBFFT(Measure):
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
-        # self.equipment_params['port_f'] = self.equipment_db.port
-
-        # self.equipment_params['k_factor'] = self.config['antenna'].k_factor
 
         esmb_id = self.config['esmb_id']
         self.esmb_conf = self.get_config(esmb_id)

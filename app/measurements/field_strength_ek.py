@@ -6,6 +6,8 @@ from app.measurements.base import *
 import app
 import eventlet
 import datetime, time
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
 
@@ -27,7 +29,7 @@ class MeasureFieldStrengthEK(Measure):
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
 
         print('after ek parameter')
         super().config_equipment(self.equipment_params)
@@ -39,8 +41,7 @@ class MeasureFieldStrengthEK(Measure):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
-            # y = self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
         )
 
     def get_labels_for_chart(self):
