@@ -30,12 +30,12 @@ class URHBandMeasureHPForm(BaseMeasureForm):
     print("urh hp form")
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start is required.'),
-        NumberRange(min=9000, max=3000000000, message='Start frequency must be between 9kHz and 3GHz.')
+        NumberRange(message='Start frequency must be between 9kHz and 3GHz.')
     ], default=89000000)
 
     stop_f = IntegerField(labels.get_label('stop_f'), validators=[
         DataRequired('Stop frequency is required.'),
-        NumberRange(min=9000, max=3000000000, message='Stop frequency must be between 9kHz and 3GHz.'),
+        NumberRange(message='Stop frequency must be between 9kHz and 3GHz.'),
         GreaterThan('start_f', message='Stop frequency bust be larger than Start frequency.')
     ], default=90000000)
 

@@ -44,7 +44,7 @@ class MeasureHandler {
     }
 
     updateData(data) {
-        console.debug('MeasureHandler[' + this.name + ']', 'update', data.config)
+        console.debug('MeasureHandler[' + this.name + ']', 'update', data)
         if (typeof data.config !== 'undefined') {
             $('tbody#parameters').html(data.config);
         }

@@ -104,15 +104,16 @@ class EquipmentURHBandMeasureHP(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-
+        if self.instance is None:
+            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+                                                                write_termination='\n', read_termination='\n')
 
         print('agilent almost ready')
 
 
+        print('actual date' + str(act))
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
-                                                                write_termination='\n', read_termination='\n')
+        start_time = time.time()
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
@@ -127,9 +128,10 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
 
-            print('result of the meas:'+str(result))
-
-            yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=sweep_time)
+            yield dict(
+                time=start_time,
+                result=result.strip("\r\n\t").split(','),
+                sweep_time=sweep_time)
 
             end_time = time.time()
             sl = period - (end_time - start_time)
