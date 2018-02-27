@@ -196,7 +196,7 @@ class DbSeeder(Kernel):
         eq_esmb_urh = Equipment()
         eq_esmb_urh.workstation_id = ws_tarnok_urh.id
         eq_esmb_urh.slug = 'esmb_urh'
-        eq_esmb_urh.name = 'ESMB Jelszint mérés'
+        eq_esmb_urh.name = 'ESMB szint és frekvencia mérés'
         eq_esmb_urh.ip_addr = '10.0.1.6'
         eq_esmb_urh.port = 5555
         eq_esmb_urh.antennas.append(ant_rohde)
@@ -207,8 +207,8 @@ class DbSeeder(Kernel):
         eq_adam_relay = Equipment()
         eq_adam_relay.workstation_id = ws_tarnok_urh.id
         eq_adam_relay.slug = 'adam_relay'
-        eq_adam_relay.name = '6/1 Antenna valaszto (PLISCH)'
-        eq_adam_relay.ip_addr = '10.0.1.19'
+        eq_adam_relay.name = '6/1 Antenna választo (PLISCH)'
+        eq_adam_relay.ip_addr = '10.0.1.8'
         eq_adam_relay.port = 5555
         db.session.add(eq_adam_relay)
         db.session.commit()
@@ -297,7 +297,7 @@ class DbSeeder(Kernel):
         eq_miki = Equipment()
         eq_miki.workstation_id = ws_tarnok_urh.id
         eq_miki.slug = 'miki_selector'
-        eq_miki.name = '5/3 antenna valaszto (MIKI)'
+        eq_miki.name = '3/5 Antenna választo (MIKI)'
         eq_miki.ip_addr = '15'
         eq_miki.port = None
         db.session.add(eq_miki)
