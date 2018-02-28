@@ -126,6 +126,25 @@ const narda_initiable = {
     }
 };
 
+const urh_band_measure_hp_initiable = {
+    initChart(){
+        let ctx = this.getCanvasContext(this.element);
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
 
 const occupancy_hp_initiable = {
     initChart(){
@@ -146,8 +165,84 @@ const occupancy_hp_initiable = {
     }
 };
 
+const urh_band_measure_hp_initiable = {
+    initChart(){
+        let ctx = this.getCanvasContext(this.element);
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
 
 const field_strength_esmb_initiable = {
+    initChart(){
+        let ctx = this.getCanvasContext(this.element);
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
+const adam_relay_initiable = {
+    initChart(){
+        let ctx = this.getCanvasContext(this.element);
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
+const miki_selector_initiable = {
+    initChart(){
+        let ctx = this.getCanvasContext(this.element);
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        this.default_options.options.scales.xAxes = [{
+            type: 'time',
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            }
+        }];
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
+const esmb_urh_initiable = {
     initChart(){
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {

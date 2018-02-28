@@ -11,17 +11,32 @@ from app import render_without_request
 @kernel.service_decorator('urh_band_measure_hp')
 class MeasureURHBandMeasureHP(Measure):
     name = 'urh_band_measure_hp'
-    print("urh hp measure")
-    equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'no_val_f', 'interval', 'period',
-                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f', 'sweep_time']
 
-    equipment_sch=['start_time_sch', 'sch_type']
+    equipment_param_keys = [
+        'start_f',
+        'stop_f',
+        'rbw_f',
+        'det_f',
+        'no_val_f',
+        'interval',
+        'period',
+        'tracemode_f',
+        'rbw_vbw_f',
+        'ref_level_f',
+        'inp_att_f',
+        'sweep_time'
+    ]
+
+    equipment_sch = [
+        'start_time_sch',
+        'sch_type'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configing eq in urh hp:"+str(config))
+        print("configing eq in urh hp:" + str(config))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
@@ -34,13 +49,10 @@ class MeasureURHBandMeasureHP(Measure):
         print('asserted:' + str(self.equipment_params['start_time_sch']))
         print('asserted type:' + str(self.equipment_params['sch_type']))
 
-        print('hp params:'+str(self.equipment_params))
-        '''
-
         if int(self.config['no_val_f']) < self.data_target_len * 2:
             self.config['data_chunks_len'] = 1
         else:
-            self.config['data_chunks_len'] = ceil(int(self.config['no_val_f'])/self.data_target_len)
+            self.config['data_chunks_len'] = ceil(int(self.config['no_val_f']) / self.data_target_len)
 
         super().config_equipment(self.equipment_params)
 
@@ -110,15 +122,14 @@ class MeasureURHBandMeasureHP(Measure):
 
         equipment.measure(self.equipment_params)
 
-
-
         try:
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweep' + str(row['sweep_time']))
-                self.config['sweep_time']=(row['sweep_time'])
-                print('sweep after req'+str(self.config['sweep_time']))
-                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'], sweep_time=row['sweep_time'])
+                self.config['sweep_time'] = (row['sweep_time'])
+                print('sweep after req' + str(self.config['sweep_time']))
+                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'],
+                                  min=edges['min'], sweep_time=row['sweep_time'])
                 '''
                 chart_data = dict(
                     data=chart_data,

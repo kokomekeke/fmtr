@@ -125,6 +125,7 @@ Object.assign(FieldStrengthHpMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthHpMeasureResult.prototype, field_strength_hp_initiable);
 
 
+
 class NardaMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
@@ -146,6 +147,39 @@ class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
 
 Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_esmb_initiable);
+
+class AdamRelayMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Antenna';
+
+    }
+}
+
+Object.assign(AdamRelayMeasureResult.prototype, general_chartable);
+Object.assign(AdamRelayMeasureResult.prototype, adam_relay_initiable);
+
+class MikiSelectorMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+
+    }
+}
+
+Object.assign(MikiSelectorMeasureResult.prototype, general_chartable);
+Object.assign(MikiSelectorMeasureResult.prototype, miki_selector_initiable);
+
+class EsmbUrhMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+
+    }
+}
+
+Object.assign(EsmbUrhMeasureResult.prototype, general_chartable);
+Object.assign(EsmbUrhMeasureResult.prototype, esmb_urh_initiable);
 
 class FieldStrengthEkMeasureResult extends BaseMeasureResult{
     initVariables(element) {
