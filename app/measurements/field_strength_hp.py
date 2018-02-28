@@ -2,6 +2,8 @@ from app.measurements.base import *
 import app
 import eventlet
 import datetime
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from statistics import median
 from app.label_map import LabelMap
@@ -27,7 +29,7 @@ class MeasureFieldStrengthHP(Measure):
         self.config['start_f'] = self.config['stop_f'] = self.config['center_f']
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
 
         super().config_equipment(self.equipment_params)
 
@@ -37,7 +39,7 @@ class MeasureFieldStrengthHP(Measure):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
         )
 
     def get_labels_for_chart(self):
@@ -64,7 +66,7 @@ class MeasureFieldStrengthHP(Measure):
 
     def run(self):
         print("running hp field strength measure")
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
         edges = {'max': result_max, 'min': result_max - 140} #TODO GET back min result properly
 
         socket = app.kernel().socketio

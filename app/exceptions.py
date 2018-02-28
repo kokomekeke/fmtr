@@ -7,6 +7,8 @@ class MeasureException(Exception):
         print('Created measure exception ..................')
         print(args)
         print(kwargs)
+        if 'message' not in kwargs.keys():
+            self.message = 'Kivétel történt a mérés végrehajtása közben'
 
     def to_dict(self):
         rv = dict()

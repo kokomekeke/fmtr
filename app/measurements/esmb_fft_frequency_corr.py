@@ -3,6 +3,8 @@ from app.measurements.base import *
 import app
 import eventlet
 from statistics import median
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
 from app import render_without_request
@@ -47,9 +49,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
-        # self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
-        print('actual antenna:' + str(self.config['antenna']) + ',' + str(self.config['mixer_factor'].k_factor))
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
@@ -81,7 +81,8 @@ class MeasureESMBFFTfrequencycorrection(Measure):
                 chart_data.append(dict(
                     x=(start + (step * index)),
                     y=self.do_calculation(v,
-                                          self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact + self.config[
+                                          self.equipment_params['k_factor'] + self.esmb_measure.amp_k_fact +
+                                          self.config[
                                               'mixer_factor'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
@@ -91,7 +92,8 @@ class MeasureESMBFFTfrequencycorrection(Measure):
                 chart_data.append(dict(
                     x=(start + (step * index * self.config['data_chunks_len'])),
                     y=self.do_calculation(max([float(i) for i in chunk]),
-                                          self.config['antenna'].k_factor + self.esmb_measure.amp_k_fact + self.config[
+                                          self.equipment_params['k_factor'] + self.esmb_measure.amp_k_fact +
+                                          self.config[
                                               'mixer_factor'].k_factor, self.SHIFT_NUMBER)
                 ))
                 index += 1
@@ -121,7 +123,7 @@ class MeasureESMBFFTfrequencycorrection(Measure):
         print("running in esmb fft")
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor) + self.esmb_measure.amp_k_fact + \
+        result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + self.esmb_measure.amp_k_fact + \
                      self.config['mixer_factor'].k_factor
         edges = {'max': result_max, 'min': result_max - 170}
 
@@ -148,11 +150,11 @@ class MeasureESMBFFTfrequencycorrection(Measure):
 
                 row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
                 row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
+                        (self.config['frequency_f']) - float(self.esmb_freq))
                 row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
+                        (self.config['frequency_f']) - float(self.esmb_freq))
                 row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
+                        (self.config['frequency_f']) - float(self.esmb_freq))
                 chart_data = dict(
                     seek_level=row['highest'],
                     obw_data=row['obw_data'],

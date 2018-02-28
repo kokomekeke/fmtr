@@ -3,6 +3,8 @@ import app
 import eventlet
 import datetime
 from statistics import median
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
 
@@ -28,7 +30,7 @@ class MeasureSATTandberg(Measure):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
 
         super().config_equipment(self.equipment_params)
 
