@@ -2,6 +2,8 @@ from app.measurements.base import *
 import app
 import eventlet
 from statistics import median
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
 from app import render_without_request
@@ -56,7 +58,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         esmb_id = self.config['esmb_id']
         self.esmb_conf = self.get_config(esmb_id)
 
-        self.equipment_params['k_factor'] = self.esmb_conf['antenna'].k_factor
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
 
         self.equipment_params['delay_time'] = self.config['delay_time']
         self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
@@ -88,11 +90,13 @@ class MeasureFieldStrengthESMBFFT(Measure):
 
         chart_data = []
         index = 0
+
+        current_esmb_k_factor = db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
+
         if data_len < self.data_target_len * 2:
             for v in data:
 
 
-                current_k_factor = self.esmb_conf['antenna'].k_factor
                 current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
                 current_mixer_k_factor = self.config['mixer_factor'].k_factor
 
@@ -100,7 +104,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
                     x=(start + (step * index)),
                     y=self.do_calculation(
                         v,
-                        current_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         self.SHIFT_NUMBER)
                     # y=self.do_calculation(v, 20.9 + self.esmb_measure.amp_k_fact,self.SHIFT_NUMBER)
 
@@ -113,7 +117,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
                 chart_data.append(dict(
                     x=(start + (step * index * self.config['data_chunks_len'])),
                     y=self.do_calculation(max([float(i) for i in chunk]),
-                                          self.esmb_conf['antenna'].k_factor + self.esmb_measure.amp_k_fact +
+                                          current_esmb_k_factor + self.esmb_measure.amp_k_fact +
                                           self.config[
                                               'mixer_factor'].k_factor, self.SHIFT_NUMBER)
                     # y=self.do_calculation(max([float(i) for i in chunk]),  20.9 + self.esmb_measure.amp_k_fact,self.SHIFT_NUMBER)
@@ -154,7 +158,7 @@ class MeasureFieldStrengthESMBFFT(Measure):
         print("esmb fft running in emasure class")
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        result_max = self.SHIFT_NUMBER + float(self.esmb_conf['antenna'].k_factor) + self.esmb_measure.amp_k_fact + \
+        result_max = self.SHIFT_NUMBER + float(db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor) + self.esmb_measure.amp_k_fact + \
                      self.config['mixer_factor'].k_factor
         # result_max = self.SHIFT_NUMBER + float(20.9 + self.esmb_measure.amp_k_fact)
 

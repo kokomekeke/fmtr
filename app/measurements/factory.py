@@ -38,7 +38,7 @@ class MeasureFactory:
 
         measure = db_session.query(Measure).get(measure_id)
         # TODO: workaround
-        if type(config['antenna']) is Antenna:
+        if 'antenna' in config.keys() and type(config['antenna']) is Antenna:
             config['antenna'] = config['antenna'].id
         measure.config = jsonpickle.encode(config)
         measure.run_time = run_time

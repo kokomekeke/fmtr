@@ -254,7 +254,7 @@ def main_apply_measurement_changes():
                         id=request.form['measure_id']
                     )
 
-                   
+
 
                 # except IntegrityError as e:
                 #     current_kernel.app.logger.error(str(e))
