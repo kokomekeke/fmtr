@@ -50,6 +50,7 @@ class EquipmentNarda(Equipment):
             no_of_values = int(parameters['no_val_f'])
         tracemode = str(parameters['tracemode_f'])
         interval = int(parameters['interval'])
+
         period = float(parameters['period'])
 
         ip_addr = str(parameters['ip_addr_f'])

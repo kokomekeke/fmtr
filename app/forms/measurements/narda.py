@@ -143,12 +143,12 @@ class NardaForm(BaseMeasureForm):
         ],
         default=10)
 
-    period = StringField(
+    period = IntegerField(
         labels.get_label('period'),
         validators=[
             DataRequired('Sampling period is required.')
         ],
-        default='1')
+        default=1)
 
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),

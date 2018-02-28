@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 
 import app
 from app.exceptions import PersistenceException
-from app.models import Measure, db_session
+from app.models import Measure, db_session, Antenna
 
 kernel = app.kernel()
 workstation = kernel.workstation
@@ -15,7 +15,7 @@ class MeasureFactory:
     CONFIG_KEY_BLACK_LIST = ['name']
 
     @staticmethod
-    def create(name, config, equipment_id, run_time, major = True):
+    def create(name, config, equipment_id, run_time, major=True):
         config = {key: config[key] for key in config if key not in MeasureFactory.CONFIG_KEY_BLACK_LIST}
 
         # print('create meas', name)
@@ -33,10 +33,13 @@ class MeasureFactory:
         return measure
 
     @staticmethod
-    def edit(name, config, equipment_id, run_time, measure_id, major = True):
+    def edit(name, config, equipment_id, run_time, measure_id, major=True):
         config = {key: config[key] for key in config if key not in MeasureFactory.CONFIG_KEY_BLACK_LIST}
 
         measure = db_session.query(Measure).get(measure_id)
+        # TODO: workaround
+        if type(config['antenna']) is Antenna:
+            config['antenna'] = config['antenna'].id
         measure.config = jsonpickle.encode(config)
         measure.run_time = run_time
         measure.equipment_id = equipment_id
@@ -50,10 +53,15 @@ class MeasureFactory:
         return measure
 
     @staticmethod
-    def edit_and_save(name, config, equipment_id, run_time, id, major = True):
+    def edit_and_save(name, config, equipment_id, run_time, id, major=True):
         try:
-            measurement = MeasureFactory.edit(name, config, equipment_id, run_time, id,
-                                              major=major)
+            measurement = MeasureFactory.edit(
+                name,
+                config,
+                equipment_id,
+                run_time,
+                id,
+                major=major)
             db_session.merge(measurement)
             db_session.commit()
             kernel.app.logger.info("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))
@@ -78,7 +86,7 @@ class MeasureFactory:
             raise PersistenceException(message='Mérés nem módosítható, már létezik mérés ezen a néven')
 
     @staticmethod
-    def create_and_save(name, config, equipment_id, run_time, major = True):
+    def create_and_save(name, config, equipment_id, run_time, major=True):
         try:
             measurement = MeasureFactory.create(name, config, equipment_id, run_time,
                                                 major=major)

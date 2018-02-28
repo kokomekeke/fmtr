@@ -158,7 +158,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         form=form,
         service=measure_service,
         measure=measurement_model,
-        config = model,
+        config=model,
         **forms)
 
 
@@ -254,6 +254,8 @@ def main_apply_measurement_changes():
                         id=request.form['measure_id']
                     )
 
+                   
+
                 # except IntegrityError as e:
                 #     current_kernel.app.logger.error(str(e))
                 #     current_kernel.app.logger.warning("Measurement '%s' creation failed." % equipment_slug)
@@ -342,7 +344,6 @@ def main_schedule_measurement(equipment_slug):
                     "errors": sched_form.errors
                 })
 
-
             meausure_form = form_factory.create_form()
             measure = MeasureFactory.edit_and_save(
                 None,
@@ -350,7 +351,7 @@ def main_schedule_measurement(equipment_slug):
                 measure_service.equipment_db.id,
                 form.data[measure_service.time_key] + 15,  # TODO: recheck, ez mi?
                 id=request.form['measure_id']
-                )
+            )
 
             scheduler = Scheduler()
             scheduler.set_measure(measure)
@@ -366,9 +367,10 @@ def main_schedule_measurement(equipment_slug):
             return jsonify({'status': 1, 'message': 'Mérés sikeresen mentve és ütemezve.'})
         except PersistenceException as e:
             current_kernel.app.logger.error(str(e))
-            current_kernel.app.logger.warning("Measurement '%s' sheduling failed." % equipment_slug)
+            current_kernel.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
 
             return jsonify({'errors': {'global': str(e)}})
+
 
 @blueprint.route("/measurement/<string:equipment_slug>/validate", methods=['POST'])
 def main_validate_measurement(equipment_slug):
@@ -486,12 +488,13 @@ def export(equipment_slug, run_id, to_zip=False):  #
     else:
         return meas_export.download_response()
 
+
 @blueprint.route("/measurements/<string:equipment_slug>/<int:measure_id>/export_all", methods=['POST'])
 def export_all(equipment_slug, measure_id, to_zip=False):  #
     measure = db_session.query(Measure).get(measure_id)
 
     measure_run_ids = request.form.getlist('export_all')
-    print("THE LIST",measure_run_ids)
+    print("THE LIST", measure_run_ids)
     measure_run_ids = [
         int(id) for id in measure_run_ids] if measure_run_ids else None
     measure_run_ids.sort()
@@ -504,6 +507,7 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
         return meas_export.download_response_zipped()
     else:
         return meas_export.download_response()
+
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>",
                  methods=['GET'])
