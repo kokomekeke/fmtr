@@ -38,6 +38,13 @@ const general_chartable = {
             animation: {
                 duration: 0
             },
+	    plugins: {
+	      datalabels: {
+                formatter: function(data) {
+                  return (null);
+                }
+	      }
+            },
             scales: {
                 yAxes: [{
                     scaleLabel: {
@@ -62,6 +69,7 @@ const general_chartable = {
         return document.getElementById(selector).getContext('2d');
     },
     createChart(context, options){
+        var instance = null;
 
         options.plugins = options.plugins ? options.plugins : [];
 
@@ -73,7 +81,87 @@ const general_chartable = {
                 ctx.fillRect(0, 0, chartInstance.chart.width, chartInstance.chart.height);
             }
         });
-        return new Chart(context, options);
+
+        // create a new chart
+        instance = new Chart(context, options);
+
+        // initialize marker
+        instance.marker = {
+          // pointer index
+          index: 0,
+          // points
+          points: [],
+
+          // initialize
+          initialize: function() {
+            // register plugin afterDatasetsDraw handler
+            Chart.plugins.register({
+              afterDatasetsDraw: function(chart, easing) {
+                // render marker
+                instance.marker.render(chart);
+              }
+            });
+
+            // create marker input
+            $("#" + instance.canvas.id).parent().prepend("<div id=\"marker\" style=\"float: right;\"><label for=\"text\">marker</label><br><input id=\"text\" type=\"text\" value=\"\"></div>");
+
+            // add mouse onclick handler
+            document.getElementById(instance.canvas.id).addEventListener("click", function(event) {
+              if (instance.marker.points[instance.marker.index] == null) {
+                instance.marker.points[instance.marker.index] = {
+                  text: $("#marker #text").val()
+                };
+              } else {
+                delete instance.marker.points[instance.marker.index];
+              }
+
+              // render chart
+              instance.chart.render();
+            }, false);
+
+            // add tooltips after title handler
+            instance.options.tooltips.callbacks.afterTitle = function (tooltipItems, data) {
+              // set pointer index
+              instance.marker.index = tooltipItems[0].index;
+            };
+          }, // initialize
+
+          // render markers
+          render: function(chart) {
+            chart.getDatasetMeta(0).data.forEach(function(element, index) {
+              // draw marker
+              if (instance.marker.points[index] != null) {
+                var position = element.tooltipPosition();
+
+                chart.ctx.save();
+                if (instance.marker.index == index) {
+                  chart.ctx.globalAlpha = 1.0;
+                } else {
+                  chart.ctx.globalAlpha = 0.6;
+                }
+                chart.ctx.fillStyle = "#a00000";
+                chart.ctx.beginPath();
+                chart.ctx.arc(position.x, position.y, 5, 0, 2 * Math.PI, false);
+                chart.ctx.fill();
+                if (instance.marker.index == index) {
+                  chart.ctx.lineWidth = 2;
+                  chart.ctx.strokeStyle = "#004000";
+                  chart.ctx.stroke();
+                }
+                chart.ctx.globalAlpha = 1.0;
+                chart.ctx.font = "10px Arial";
+                chart.ctx.fillStyle = "#000000";
+                chart.ctx.fillText(instance.marker.points[index].text, position.x + 8, position.y - 12);
+                chart.ctx.restore();
+              }
+            });
+          }, // render
+        };
+
+        // initialize marker extension
+        instance.marker.initialize();
+  
+        return (instance);
     },
 };
 
@@ -467,6 +555,7 @@ const duodem_initiable = {
 
 const esmb_fft_initiable = {
     initChart() {
+
         let ctx = this.getCanvasContext(this.element);
         this.default_options.data.datasets[0].type = 'line';
         this.default_options.data.datasets = 
