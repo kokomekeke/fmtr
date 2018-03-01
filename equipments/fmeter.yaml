@@ -445,11 +445,17 @@ devices:
 
 
     properties:
+
+      set_func:
+
+        setter:
+          q: "SENS:FUNC {:}"
+
       data_request:
 
         setter:
           q: "SENS:DATA?"
-          r: "60"
+          r: "60, 68"
 
 
       att_state_request:

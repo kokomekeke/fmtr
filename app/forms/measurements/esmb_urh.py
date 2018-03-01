@@ -29,7 +29,7 @@ class EsmbURHForm(BaseMeasureForm):
     print("esmb urh form")
     det_f = SelectField(
         labels.get_label('det_f'),
-        validators=[DataRequired('Detector is required.')], default='SAMPLE',
+        validators=[DataRequired('Detector is required.')], default='AVG',
         choices=[
             ('PEAK', 'PEAK'),
             ('AVG', 'AVG'),
@@ -61,6 +61,7 @@ class EsmbURHForm(BaseMeasureForm):
         get_label=lambda x: x.name,
         default=1)
 
+
     frequency_f = IntegerField(
         labels.get_label('frequency_f'),
         validators=[
@@ -76,25 +77,23 @@ class EsmbURHForm(BaseMeasureForm):
             ('CW', 'CW'),
             ('USB', 'USB'),
             ('ISB', 'ISB'),
-            ('LSB', 'LSB')
-        ], default='AM')
+            ('LSB', 'LSB'),
+            ('FM', 'FM')
+        ], default='FM')
 
     bw_f = SelectField(
         labels.get_label('bw_f'),
         validators=[
             DataRequired('KF bandwidth is required.')
         ], choices=[
-            (150, '150'),
-            (300, '300'),
-            (600, '600'),
-            (1000, '1000'),
-            (1500, '1500'),
-            (2500, '2500'),
-            (3000, '3000'),
-            (4000, '4000'),
-            (6000, '6000'),
-            (8000, '8000'),
-            (9000, '9000')
+            (9000, '9000'),
+            (15000, '15000'),
+            (30000, '30000'),
+            (100000, '100000'),
+            (120000, '120000'),
+            (150000, '150000'),
+            (250000, '250000'),
+            (300000, '300000')
         ], default=9000, coerce=int)
 
     divider_f = SelectField(
