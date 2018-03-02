@@ -97,16 +97,6 @@ class BaseMeasureResult{
             return false;
         });
 
-        $('.chart-exporter').on('click', function(e){
-            let image = that.chartToBase64Image();
-            // image = image.replace('data:image/jpeg', 'data:application/octet-stream');
-            $(this).attr({ download: that.activeResult ? that.activeResult.title : 'download' });
-            e.originalEvent.currentTarget.href = image;
-        }) //TODO this is what needs to be modified
-    }
-
-    chartToBase64Image(){
-        return this.chart.toBase64Image('image/jpeg', 1.0);
     }
 }
 
