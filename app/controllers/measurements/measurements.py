@@ -333,10 +333,13 @@ def main_schedule_measurement(equipment_slug):
         return redirect(url_for('measurements.' + equipment_slug + '.schedule'))
     else:
         try:
+            measure = db_session.query(Measure).get(request.form['measure_id'])
+
+
             # Get the factory for the form
             form_factory = application.service(equipment_slug + '_form_factory')
             # Create empty form
-            form = form_factory.create_form()
+            form = form_factory.create_form(data=measure.configuration)
 
             sched_form = SchedulerForm()
             if not sched_form.validate():
@@ -344,10 +347,9 @@ def main_schedule_measurement(equipment_slug):
                     "errors": sched_form.errors
                 })
 
-            meausure_form = form_factory.create_form()
             measure = MeasureFactory.edit_and_save(
                 None,
-                meausure_form.data,
+                form.data,
                 measure_service.equipment_db.id,
                 form.data[measure_service.time_key] + 15,  # TODO: recheck, ez mi?
                 id=request.form['measure_id']
