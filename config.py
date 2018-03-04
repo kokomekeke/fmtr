@@ -43,6 +43,8 @@ class Config(object):
     NO_PTIPYTHON = True
     NO_PTPYTHON = True
 
+    EXPORT_FOLDER = 'exports'
+
 
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'

@@ -439,4 +439,12 @@ class Measure(object):
         return scheduler
 
     def run(self):
+        kernel.app.logger.warning('Measurement[%s] has to be override "run"' % self.name)
+        pass
+
+    def export_data(self):
+        kernel.app.logger.warning('Measurement[%s] has to be override "export_data"' % self.name)
+
+        map = LabelMap.get_label_value_map('narda_export', self.measure_run.measure.configuration)
+
         pass

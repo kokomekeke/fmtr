@@ -189,6 +189,14 @@ class MeasureResult(db.Model, ModelJsonable):
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
 
+    @property
+    def data(self):
+        return jsonpickle.decode(self.results)
+
+    @data.setter
+    def set_configuration(self, value):
+        self.results = jsonpickle.encode(value)
+
     def get_chart_data(self):
         return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))
 
