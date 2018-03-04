@@ -17,7 +17,7 @@ import app
 from app.exceptions import MeasureException
 from app.exporters.base_measurement import BaseMeasurementExport
 from app.label_map import LabelMap
-from app.models import MeasureResult
+from app.models import MeasureResult, Workstation
 from app.models import MeasureRun
 from app.models import Measure as MeasureModel
 from app.models import GlobalVar
@@ -58,6 +58,9 @@ class Measure(object):
     # Idő kulcs
     time_key = 'interval'
 
+    # Filetype field of the export header
+    export_type = 'UNKNOWN'
+
     def __init__(self, frontend_enabled=True):
         self.frontend_enabled = frontend_enabled
 
@@ -84,7 +87,8 @@ class Measure(object):
 
     def get_related_measure_foreign_key(self, related_measure_service_name):
         if self.related_equipments is not None:
-            if related_measure_service_name in self.related_equipments and self.related_equipments[related_measure_service_name] is not None:
+            if related_measure_service_name in self.related_equipments and self.related_equipments[
+                related_measure_service_name] is not None:
                 return self.related_equipments[related_measure_service_name]
         else:
             return related_measure_service_name + '_id'
@@ -95,8 +99,6 @@ class Measure(object):
             for related_equipment in self.related_equipments:
                 related_services[related_equipment] = kernel.service(related_equipment + '_form_factory')
         return related_services
-
-
 
     def _get_current_module_by_environment(self):
         return self.module_env_map[kernel.environment]
@@ -404,7 +406,6 @@ class Measure(object):
             traceback.print_exc()
             kernel.app.logger.error(str(e))
 
-
     def export(self, to_zip=True):
         kernel.app.logger.info("Exporting in measurement %s" % self.name)
         if 'auto_export' not in self.config:
@@ -443,15 +444,28 @@ class Measure(object):
         pass
 
     def generate_export_item(self, measure_result: MeasureResult):
+        """
+        Generate export data line from a MeasureResult entity.
+
+        Need to be overriden on special exports.
+        :param measure_result:
+        :return:
+        """
         return measure_result.data
 
-    def generate_export_header(self, measure_run: MeasureRun):
-        return {}
-
-    # TODO: remove
-    def export_data(self):
-        kernel.app.logger.warning('Measurement[%s] has to be override "export_data"' % self.name)
-
-        map = LabelMap.get_label_value_map('narda_export', self.measure_run.measure.configuration)
-
-        pass
+    def generate_export_header(self, workstation: Workstation, measure_run: MeasureRun):
+        """
+        Generate export header from a MeasureRun entity.
+        
+        Need to be overriden on special exports.
+        :param workstation:
+        :param measure_run:
+        :return:
+        """
+        return {
+            'Filetype': self.export_type,
+            'LocationName': workstation.slug.capitalize(),
+            'Latitude': '%sN' % kernel.workstation.latitude,
+            'Longitude': '%sE' % kernel.workstation.longitude,
+            'Date': measure_run.start_at.strftime("%Y-%m-%d")
+        }
