@@ -445,7 +445,7 @@ class MeasureService(object):
         """
         Generate export data line from a MeasureResult entity.
 
-        Need to be overriden on special exports.
+        Need to be overridden on special exports.
         :param measure_result:
         :return:
         """
@@ -456,7 +456,7 @@ class MeasureService(object):
         """
         Generate export header from a MeasureRun entity.
 
-        Need to be overriden on special exports.
+        Need to be overridden on special exports.
         :param workstation:
         :param measure_run:
         :return:
