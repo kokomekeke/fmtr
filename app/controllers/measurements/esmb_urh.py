@@ -7,7 +7,7 @@ import jsonpickle
 from app.forms.measurements.esmb_urh import EsmbURHForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.esmb_urh import MeasureEsmbURH
+from app.measurements.esmb_urh import MeasureServiceEsmbURH
 from app.scheduler import Scheduler
 from app.utils import redirect_url
 blueprint = Blueprint(
@@ -68,7 +68,7 @@ def store_edit(id):
 @blueprint.route("/measurements/esmb_urh/create")
 def create_get():
     print("create get esmb urh")
-    measure = app.kernel().service('esmb_urh')  # type: MeasureEsmbURH
+    measure = app.kernel().service('esmb_urh')  # type: MeasureServiceEsmbURH
     sched_form = SchedulerForm()
 
     if measure.is_working:
@@ -100,7 +100,7 @@ def store():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure_service = app.kernel().service('esmb_urh')  # type: MeasureEsmbURH
+    measure_service = app.kernel().service('esmb_urh')  # type: MeasureServiceEsmbURH
 
     if not app.all_modify_permission.can() and not app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can():
         current_app.logger.warning("Current user no permission to modify 'ESMB' measurement.")
@@ -136,7 +136,7 @@ def store():
 @blueprint.route("/measurements/esmb_urh/schedule", methods=['POST'])
 def schedule():
 
-    measure_service = app.kernel().service('esmb_urh')  # type: MeasureEsmbURH
+    measure_service = app.kernel().service('esmb_urh')  # type: MeasureServiceEsmbURH
 
     if not app.all_schedule_permission.can() and not app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can():
         current_app.logger.warning("Current user no permission to schedule 'ESMB' measurement.")

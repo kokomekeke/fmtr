@@ -7,7 +7,7 @@ from app.exceptions import *
 from app.forms.measurements.field_strength_ek import FieldStrengthEKForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.field_strength_ek import MeasureFieldStrengthEK
+from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
 from app.scheduler import Scheduler
 from app.utils import redirect_url
 blueprint = Blueprint(
@@ -68,7 +68,7 @@ def store_edit(id):
 @blueprint.route("/measurements/field_strength_ek/create")
 def create_get():
     print("create get ek")
-    measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    measure = app.kernel().service('field_strength_ek')  # type: MeasureServiceFieldStrengthEK
     sched_form = SchedulerForm()
 
     if measure.is_working:
@@ -101,7 +101,7 @@ def store():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    measure_service = app.kernel().service('field_strength_ek')  # type: MeasureServiceFieldStrengthEK
 
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
 
@@ -133,7 +133,7 @@ def store():
 @app.all_schedule_permission.require()
 def schedule():
     print("schedule ek")
-    measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    measure_service = app.kernel().service('field_strength_ek')  # type: MeasureServiceFieldStrengthEK
     sched_form = SchedulerForm()
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})

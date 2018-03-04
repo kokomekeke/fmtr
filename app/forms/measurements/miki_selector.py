@@ -8,13 +8,13 @@ from app.forms import antennas
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
-from app.measurements.miki_selector import MeasureMikiSELECTOR
+from app.measurements.miki_selector import MeasureServiceMikiSELECTOR
 
 MEASUREMENT_SLUG = 'miki_selector'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureMikiSELECTOR
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceMikiSELECTOR
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 

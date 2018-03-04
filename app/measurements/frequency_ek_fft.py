@@ -13,7 +13,7 @@ from collections import OrderedDict
 
 
 @kernel.service_decorator('frequency_ek_fft')
-class MeasureFrequencyEKFFT(Measure):
+class MeasureServiceFrequencyEKFFT(MeasureService):
     print("ek fft measure")
     SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'

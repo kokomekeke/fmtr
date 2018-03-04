@@ -6,10 +6,10 @@ from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
-from app.measurements.sat_tandberg import MeasureSATTandberg
+from app.measurements.sat_tandberg import MeasureServiceSATTandberg
 
 kernel = app.kernel()
-measure = kernel.service('sat_tandberg')  # type: MeasureSATTandberg
+measure = kernel.service('sat_tandberg')  # type: MeasureServiceSATTandberg
 labels = TypeLabelMap('sat_tandberg')
 
 

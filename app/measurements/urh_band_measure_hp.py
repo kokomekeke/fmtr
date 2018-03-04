@@ -9,7 +9,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('urh_band_measure_hp')
-class MeasureURHBandMeasureHP(Measure):
+class MeasureURHBandMeasureServiceHP(MeasureService):
     name = 'urh_band_measure_hp'
 
     equipment_param_keys = [

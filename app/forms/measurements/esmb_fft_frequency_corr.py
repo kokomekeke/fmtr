@@ -12,14 +12,14 @@ import app
 from app.forms import antennas, mixers
 from app.forms.measurements.base import BaseMeasureForm
 from app.label_map import TypeLabelMap
-from app.measurements.esmb_fft_frequency_corr import MeasureESMBFFTfrequencycorrection
+from app.measurements.esmb_fft_frequency_corr import MeasureServiceESMBFFTfrequencycorrection
 
 MEASUREMENT_SLUG = 'esmb_fft_frequency_corr'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
 
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureESMBFFTfrequencycorrection
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceESMBFFTfrequencycorrection
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 

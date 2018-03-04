@@ -3,13 +3,13 @@ import eventlet
 from app import render_without_request
 from app.exceptions import MeasureException
 from app.measurements.base import kernel
-from app.measurements.base import Measure
+from app.measurements.base import MeasureService
 from equipments.equipment_base import Equipment
 from plugins.test_equipment import MEASUREMENT_SLUG
 
 
 @kernel.service_decorator(MEASUREMENT_SLUG)
-class MeasureTestEquipment(Measure):
+class MeasureServiceTestEquipment(MeasureService):
     name = MEASUREMENT_SLUG
 
     equipment_param_keys = [

@@ -13,7 +13,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('field_strength_ek')
-class MeasureFieldStrengthEK(Measure):
+class MeasureServiceFieldStrengthEK(MeasureService):
     print("field strength measure class")
     SHIFT_NUMBER = 0
     name = 'field_strength_ek'

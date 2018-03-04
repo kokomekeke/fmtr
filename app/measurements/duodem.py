@@ -9,7 +9,7 @@ import jsonpickle
 
 
 @kernel.service_decorator('duodem')
-class MeasureDuodem(Measure):
+class MeasureServiceDuodem(MeasureService):
     print("duodem measure")
     SHIFT_NUMBER = 0
     name = 'duodem'

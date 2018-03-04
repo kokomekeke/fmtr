@@ -9,7 +9,7 @@ from flask import send_file, current_app
 
 import app
 from app.label_map import LabelMap
-from app.measurements.base import Measure as MeasureService
+from app.measurements.base import MeasureService
 from app.models import MeasureResult, Workstation
 from app.models import MeasureRun, Measure, db_session
 

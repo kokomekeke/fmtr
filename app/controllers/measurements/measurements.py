@@ -560,7 +560,7 @@ def schedule_measurement(measurement_id):
 # def schedule_measurement_now(measurement_id):
 #     print("schedule meas with" ,measurement_id)
 #
-#     measure = Measure.query.get(measurement_id)
+#     measure = MeasureService.query.get(measurement_id)
 #     measure_config = jsonpickle.decode(measure.config)
 #
 #     scheduler = Scheduler()

@@ -29,7 +29,7 @@ from equipments.equipment_base import Equipment
 kernel = app.kernel()
 
 
-class Measure(object):
+class MeasureService(object):
     # Dictionary to map environments to fmeter modules
     module_env_map = {
         'development': 'development',
@@ -387,7 +387,7 @@ class Measure(object):
 
     def do_measure(self):
         try:
-            kernel.app.logger.info("Doing Measure in measurement %s" % self.name)
+            kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
             # print("do meas inside pre")
             if self.get_is_working():
                 # print("is working excp")
@@ -421,7 +421,7 @@ class Measure(object):
         """
         Immediately scheduled measurement.
 
-        :param measure_entity: Measure model
+        :param measure_entity: MeasureService model
         :return: Scheduler instance
         """
         schedule_data = {
@@ -456,7 +456,7 @@ class Measure(object):
     def generate_export_header(self, workstation: Workstation, measure_run: MeasureRun):
         """
         Generate export header from a MeasureRun entity.
-        
+
         Need to be overriden on special exports.
         :param workstation:
         :param measure_run:

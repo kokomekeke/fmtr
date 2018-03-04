@@ -14,7 +14,7 @@ from collections import OrderedDict
 
 
 @kernel.service_decorator('field_strength_esmb_fft')
-class MeasureFieldStrengthESMBFFT(Measure):
+class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     print("esmb fft measure class")
     SHIFT_NUMBER = 120
     name = 'field_strength_esmb_fft'
