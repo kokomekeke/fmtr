@@ -18,21 +18,25 @@ kernel = app.kernel()
 
 class BaseMeasurementExport:
 
-    def __init__(self, measure_run_id, from_time=None, to_time=None):
+    def __init__(self, measure_run_id, workstation_id, from_time=None, to_time=None, to_zip=False):
         current_app.logger.info('Start exporter for measure run[%s]' % measure_run_id)
         self.measure_run = db_session.query(MeasureRun).get(measure_run_id)
+        self.workstation = db_session.query(Workstation).get(workstation_id)
         self.from_time = from_time
         self.to_time = to_time
-        self.file = None
+        self.export_path = self._get_export_path(measure_run=self.measure_run)
+        self.filename = self._generate_file_name()
+        self.to_zip = to_zip
 
     def download_response(self):
         """
         Download export HTTP response
         :return:
         """
-        file_name = self.file.name
+        # import time
+        # time.sleep(5)
+        file_name = os.path.join(self.export_path, self.filename)
         mime_type = MimeTypes().guess_type(file_name)
-
         return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
 
     def download_response_zipped(self):
@@ -40,7 +44,7 @@ class BaseMeasurementExport:
         Download exports zipped HTTP response
         :return:
         """
-        file_name = (self.file.name).replace(".csv", ".zip")
+        file_name = (self.filename).replace(".csv", ".zip")
         mime_type = MimeTypes().guess_type(file_name)
 
         return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
@@ -51,7 +55,7 @@ class BaseMeasurementExport:
         :return: List of available exports.
         """
         exports = []
-        export_path = self._get_export_path()
+        export_path = self._get_export_path(measure_run=self.measure_run)
         file_pattern = os.path.join(export_path, '*.csv')
 
         if not os.path.exists(export_path):
@@ -83,7 +87,7 @@ class BaseMeasurementExport:
         thread.daemon = True
         thread.run()
 
-    def export(self, from_time=None, to_time=None, to_zip=True):
+    def export(self):
         """
         Process data and make exports
         :param from_time: Start time of the export
@@ -91,27 +95,13 @@ class BaseMeasurementExport:
         :param to_zip: Generate zipped data
         :return:
         """
-        file_name = self._generate_file_name()
-        export_path = self._get_export_path()
+        export_path = self._get_export_path(measure_run=self.measure_run)
 
         workstation_entity = self.workstation
         measure_entity = db_session.query(Measure).get(self.measure_run.measure_id)
-        measure_run_entity = db_session.query(MeasureRun).get(self.measure_run)
-        label_map = LabelMap.get_label_value_map('narda_export', self.measure_run.measure.configuration)
-        label_values = {
-            'start_f': 'FreqStart',
-            'stop_f': 'FreqStop',
-            'rbw_f': 'FilterBandwith',
-            'antenna': 'Antenna type',
-            'no_val_f': 'DataPoints',
-            'period': 'Sampling period',
-            'det_f': 'Detector',
-            'sweep_time': 'ScanTime',
-            # 'period': 'ScanTime',
+        measure_run_entity = self.measure_run
 
-        }
-
-        measure_service = kernel.service(measure_entity.slug)
+        measure_service = kernel.service(measure_entity.equipment.slug)
 
         data_header = self._create_header(
             workstation=workstation_entity,
@@ -121,23 +111,23 @@ class BaseMeasurementExport:
 
         data_items = self._get_results(
             measure_entity=measure_entity,
-            from_time=from_time,
-            to_time=to_time,
+            from_time=self.from_time,
+            to_time=self.to_time,
             measure_service=measure_service
         )
 
-        with self._open_file(export_path, file_name):
-            for value in data_header:
-                self.file.write("%s: %s\n" % (value[0], value[1]))
-            self.file.write("\n")
+        with self._open_file(export_path, self.filename) as file_handler:
+            for key in data_header.keys():
+                file_handler.write("%s: %s\n" % (key, data_header[key]))
+            file_handler.write("\n")
             for result in data_items:
-                self.file.write("%s,%s,%s\n" % (str(result[0]), str(result[1]), str(result[2])))
-        if to_zip:
-            zip_file_name = file_name.replace(".csv", ".zip")
+                file_handler.write("%s\n" % ','.join(result))
+        if self.to_zip:
+            zip_file_name = self.filename.replace(".csv", ".zip")
             zip_file_name = os.path.join(export_path, zip_file_name)
             zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
 
-            zip_name.write(os.path.join(export_path, file_name), file_name)
+            zip_name.write(os.path.join(export_path, self.filename), self.filename)
 
     def _get_results(self, measure_entity: Measure, measure_service: MeasureService, from_time=None, to_time=None):
         """
@@ -171,7 +161,10 @@ class BaseMeasurementExport:
         :param measure_run: MeasureRun entity
         :return: Export header data map
         """
-        return measure_service.generate_export_header(measure_run=measure_run)
+        return measure_service.generate_export_header(
+            measure_run=measure_run,
+            workstation=self.workstation
+        )
 
     def _get_export_path(self, measure_run: MeasureRun):
         """

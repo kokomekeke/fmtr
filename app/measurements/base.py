@@ -2,9 +2,6 @@ import re
 import traceback
 
 from app.scheduler import Scheduler
-
-print('IMPORT APP.MEASUREMENTS.BASE')
-
 import calendar
 import importlib
 import time
@@ -15,9 +12,9 @@ import jsonpickle
 
 import app
 from app.exceptions import MeasureException
-from app.exporters.base_measurement import BaseMeasurementExport
 from app.label_map import LabelMap
-from app.models import MeasureResult, Workstation
+from app.models import MeasureResult
+from app.models import Workstation
 from app.models import MeasureRun
 from app.models import Measure as MeasureModel
 from app.models import GlobalVar
@@ -414,6 +411,7 @@ class MeasureService(object):
         if self.config['auto_export']:
             print('available export')
 
+            from app.exporters.base_measurement import BaseMeasurementExport
             export = BaseMeasurementExport(self.measure_run_id)
             export.export_in_thread(None, to_zip)
 
@@ -451,7 +449,8 @@ class MeasureService(object):
         :param measure_result:
         :return:
         """
-        return measure_result.data
+        data = measure_result.data
+        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + data['result']
 
     def generate_export_header(self, workstation: Workstation, measure_run: MeasureRun):
         """
