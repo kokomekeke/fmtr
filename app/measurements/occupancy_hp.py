@@ -9,7 +9,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('occupancy_hp')
-class MeasureOccupancyHP(Measure):
+class MeasureServiceOccupancyHP(MeasureService):
     name = 'occupancy_hp'
     print("occupancy hp measure")
     equipment_param_keys = [

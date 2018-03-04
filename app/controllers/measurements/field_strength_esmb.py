@@ -7,7 +7,7 @@ import jsonpickle
 from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
+from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
 from app.scheduler import Scheduler
 from app.utils import redirect_url
 blueprint = Blueprint(
@@ -68,7 +68,7 @@ def store_edit(id):
 @blueprint.route("/measurements/field_strength_esmb/create")
 def create_get():
     print("create get esmb")
-    measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    measure = app.kernel().service('field_strength_esmb')  # type: MeasureServiceFieldStrengthESMB
     sched_form = SchedulerForm()
 
     if measure.is_working:
@@ -100,7 +100,7 @@ def store():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureServiceFieldStrengthESMB
 
     if not app.all_modify_permission.can() and not app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can():
         current_app.logger.warning("Current user no permission to modify 'Field strength ESMB' measurement.")
@@ -136,7 +136,7 @@ def store():
 @blueprint.route("/measurements/field_strength_esmb/schedule", methods=['POST'])
 def schedule():
 
-    measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureServiceFieldStrengthESMB
 
     if not app.all_schedule_permission.can() and not app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can():
         current_app.logger.warning("Current user no permission to schedule 'Field strength ESMB' measurement.")

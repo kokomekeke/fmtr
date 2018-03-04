@@ -7,7 +7,7 @@ import jsonpickle
 from app.forms.measurements.miki_selector import MikiSELECTORForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.miki_selector import MeasureMikiSELECTOR
+from app.measurements.miki_selector import MeasureServiceMikiSELECTOR
 from app.scheduler import Scheduler
 from app.utils import redirect_url
 blueprint = Blueprint(
@@ -68,7 +68,7 @@ def store_edit(id):
 @blueprint.route("/measurements/miki_selector/create")
 def create_get():
     print("create miki selector")
-    measure = app.kernel().service('miki_selector')  # type: MeasureMikiSELECTOR
+    measure = app.kernel().service('miki_selector')  # type: MeasureServiceMikiSELECTOR
     sched_form = SchedulerForm()
 
     if measure.is_working:
@@ -100,7 +100,7 @@ def store():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure_service = app.kernel().service('miki_selector')  # type: MeasureMikiSELECTOR
+    measure_service = app.kernel().service('miki_selector')  # type: MeasureServiceMikiSELECTOR
 
     if not app.all_modify_permission.can() and not app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can():
         current_app.logger.warning("Current user no permission to modify 'MIKI selector' measurement.")
@@ -136,7 +136,7 @@ def store():
 @blueprint.route("/measurements/miki_selector/schedule", methods=['POST'])
 def schedule():
 
-    measure_service = app.kernel().service('miki_selector')  # type: MeasureMikiSELECTOR
+    measure_service = app.kernel().service('miki_selector')  # type: MeasureServiceMikiSELECTOR
 
     if not app.all_schedule_permission.can() and not app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can():
         current_app.logger.warning("Current user no permission to schedule 'MIKI selector' measurement.")

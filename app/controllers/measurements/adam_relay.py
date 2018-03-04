@@ -7,7 +7,7 @@ import jsonpickle
 from app.forms.measurements.adam_relay import AdamRELAYForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.adam_relay import MeasureAdamRELAY
+from app.measurements.adam_relay import MeasureServiceAdamRELAY
 from app.scheduler import Scheduler
 from app.utils import redirect_url
 blueprint = Blueprint(
@@ -68,7 +68,7 @@ def store_edit(id):
 @blueprint.route("/measurements/adam_relay/create")
 def create_get():
     print("create get adam")
-    measure = app.kernel().service('adam_relay')  # type: MeasureAdamRELAY
+    measure = app.kernel().service('adam_relay')  # type: MeasureServiceAdamRELAY
     sched_form = SchedulerForm()
 
     if measure.is_working:
@@ -100,7 +100,7 @@ def store():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure_service = app.kernel().service('adam_relay')  # type: MeasureAdamRELAY
+    measure_service = app.kernel().service('adam_relay')  # type: MeasureServiceAdamRELAY
 
     if not app.all_modify_permission.can() and not app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can():
         current_app.logger.warning("Current user no permission to modify 'Adam' measurement.")
@@ -136,7 +136,7 @@ def store():
 @blueprint.route("/measurements/adam_relay/schedule", methods=['POST'])
 def schedule():
 
-    measure_service = app.kernel().service('adam_relay')  # type: MeasureAdamRELAY
+    measure_service = app.kernel().service('adam_relay')  # type: MeasureServiceAdamRELAY
 
     if not app.all_schedule_permission.can() and not app.EquipmentPermission(equipment_id=measure_service.equipment_db.id).can():
         current_app.logger.warning("Current user no permission to schedule 'Adam' measurement.")

@@ -9,7 +9,7 @@ import jsonpickle
 
 
 @kernel.service_decorator('gps_request')
-class MeasureGPSRequest(Measure):
+class MeasureServiceGPSRequest(MeasureService):
     print("gps measure")
     SHIFT_NUMBER = 0
     name = 'gps_request'

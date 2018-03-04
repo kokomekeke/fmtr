@@ -12,7 +12,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('sat_tandberg')
-class MeasureSATTandberg(Measure):
+class MeasureServiceSATTandberg(MeasureService):
     print("sat measure")
     SHIFT_NUMBER = 0
     name = 'sat_tandberg'

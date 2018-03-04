@@ -8,7 +8,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('esmb_urh')
-class MeasureEsmbURH(Measure):
+class MeasureServiceEsmbURH(MeasureService):
     print("esmb urh measure")
     SHIFT_NUMBER = 0
     name = 'esmb_urh'

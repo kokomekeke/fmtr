@@ -9,7 +9,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('narda')
-class MeasureNarda(Measure):
+class MeasureServiceNarda(MeasureService):
     name = 'narda'
 
     equipment_param_keys = [
@@ -112,3 +112,7 @@ class MeasureNarda(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+    def generate_export_header(self, workstation: Workstation, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation, measure_run)
+        return header_map

@@ -10,7 +10,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('field_strength_esmb')
-class MeasureFieldStrengthESMB(Measure):
+class MeasureServiceFieldStrengthESMB(MeasureService):
     print("esmb measure")
     SHIFT_NUMBER = 0
     name = 'field_strength_esmb'

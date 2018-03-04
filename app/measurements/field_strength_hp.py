@@ -12,7 +12,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('field_strength_hp')
-class MeasureFieldStrengthHP(Measure):
+class MeasureServiceFieldStrengthHP(MeasureService):
     print("hp fielnd strength measure class")
     name = 'field_strength_hp'
     measure_results = []

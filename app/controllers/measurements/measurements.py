@@ -335,7 +335,6 @@ def main_schedule_measurement(equipment_slug):
         try:
             measure = db_session.query(Measure).get(request.form['measure_id'])
 
-
             # Get the factory for the form
             form_factory = application.service(equipment_slug + '_form_factory')
             # Create empty form
@@ -409,7 +408,9 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
     print('available to get the id')
-    exporter = BaseMeasurementExport(measure_run.id)
+    exporter = BaseMeasurementExport(
+        measure_run_id=measure_run.id,
+        workstation_id=measure_run.measure.equipment.workstation_id)
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
 
@@ -483,8 +484,12 @@ def export(equipment_slug, run_id, to_zip=False):  #
     to_zip = bool(to_zip)
     from_time = __str2time(request.form.get('from_time'), '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request.form.get('to_time'), '%Y-%m-%d %H:%M:%S')
-    meas_export = BaseMeasurementExport(measure_run.id, from_time, to_time)
-    meas_export.export_in_thread(measure_result_ids)
+    meas_export = BaseMeasurementExport(
+        measure_run_id=measure_run.id,
+        from_time=from_time,
+        to_time=to_time,
+        workstation_id=measure_run.measure.workstation_id)
+    meas_export.export_in_thread()
     if to_zip:
         return meas_export.download_response_zipped()
     else:
@@ -560,7 +565,7 @@ def schedule_measurement(measurement_id):
 # def schedule_measurement_now(measurement_id):
 #     print("schedule meas with" ,measurement_id)
 #
-#     measure = Measure.query.get(measurement_id)
+#     measure = MeasureService.query.get(measurement_id)
 #     measure_config = jsonpickle.decode(measure.config)
 #
 #     scheduler = Scheduler()

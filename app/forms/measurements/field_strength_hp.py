@@ -8,7 +8,7 @@ from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
-from app.measurements.field_strength_hp import MeasureFieldStrengthHP
+from app.measurements.field_strength_hp import MeasureServiceFieldStrengthHP
 from datetime import datetime
 from app.models import Antenna
 
@@ -16,7 +16,7 @@ MEASUREMENT_SLUG = 'field_strength_hp'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureFieldStrengthHP
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceFieldStrengthHP
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 
