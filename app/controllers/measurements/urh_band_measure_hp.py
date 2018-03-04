@@ -5,7 +5,7 @@ from app.exceptions import *
 from app.forms.measurements.urh_band_measure_hp import URHBandMeasureHPForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.urh_band_measure_hp import MeasureURHBandMeasureHP
+from app.measurements.urh_band_measure_hp import MeasureURHBandMeasureServiceHP
 from app.scheduler import Scheduler
 import logging
 blueprint = Blueprint(
@@ -66,7 +66,7 @@ def store_edit(id):
 @blueprint.route("/measurements/urh_band_measure_hp/create")
 def create_get():
     print("create get urh hp")
-    measure = app.kernel().service('urh_band_measure_hp')  # type: MeasureURHBandMeasureHP
+    measure = app.kernel().service('urh_band_measure_hp')  # type: MeasureURHBandMeasureServiceHP
     sched_form = SchedulerForm()
 
     if measure.is_working:
@@ -99,7 +99,7 @@ def store():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure_service = app.kernel().service('urh_band_measure_hp')  # type: MeasureURHBandMeasureHP
+    measure_service = app.kernel().service('urh_band_measure_hp')  # type: MeasureURHBandMeasureServiceHP
 
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
 
@@ -131,7 +131,7 @@ def store():
 @app.all_schedule_permission.require()
 def schedule():
     print("schedule urh hp")
-    measure_service = app.kernel().service('urh_band_measure_hp')  # type: MeasureURHBandMeasureHP
+    measure_service = app.kernel().service('urh_band_measure_hp')  # type: MeasureURHBandMeasureServiceHP
     sched_form = SchedulerForm()
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})

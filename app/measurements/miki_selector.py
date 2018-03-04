@@ -8,7 +8,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('miki_selector')
-class MeasureMikiSELECTOR(Measure):
+class MeasureServiceMikiSELECTOR(MeasureService):
     print("miki measure")
     SHIFT_NUMBER = 0
     name = 'miki_selector'

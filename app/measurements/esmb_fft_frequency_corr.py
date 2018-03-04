@@ -13,7 +13,7 @@ from collections import OrderedDict
 
 
 @kernel.service_decorator('esmb_fft_frequency_corr')
-class MeasureESMBFFTfrequencycorrection(Measure):
+class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     print("frequency corr measure")
     SHIFT_NUMBER = 120
     name = 'esmb_fft_frequency_corr'

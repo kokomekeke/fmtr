@@ -5,7 +5,7 @@ from app.exceptions import *
 from app.forms.measurements.sat_tandberg import SATTandbergForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.sat_tandberg import MeasureSATTandberg
+from app.measurements.sat_tandberg import MeasureServiceSATTandberg
 from app.scheduler import Scheduler
 
 blueprint = Blueprint(
@@ -66,7 +66,7 @@ def store_edit(id):
 @blueprint.route("/measurements/sat_tandberg/create")
 def create_get():
     print("create get sat")
-    measure = app.kernel().service('sat_tandberg')  # type: MeasureSATTandberg
+    measure = app.kernel().service('sat_tandberg')  # type: MeasureServiceSATTandberg
     sched_form = SchedulerForm()
 
     if measure.is_working:
@@ -99,7 +99,7 @@ def store():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure_service = app.kernel().service('sat_tandberg')  # type: MeasureSATTandberg
+    measure_service = app.kernel().service('sat_tandberg')  # type: MeasureServiceSATTandberg
 
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
 
@@ -131,7 +131,7 @@ def store():
 @app.all_schedule_permission.require()
 def schedule():
     print("schedule sat")
-    measure_service = app.kernel().service('sat_tandberg')  # type: MeasureSATTandberg
+    measure_service = app.kernel().service('sat_tandberg')  # type: MeasureServiceSATTandberg
     sched_form = SchedulerForm()
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})

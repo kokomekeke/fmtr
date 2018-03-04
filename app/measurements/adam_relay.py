@@ -8,7 +8,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('adam_relay')
-class MeasureAdamRELAY(Measure):
+class MeasureServiceAdamRELAY(MeasureService):
     print("adam measure")
     SHIFT_NUMBER = 0
     name = 'adam_relay'

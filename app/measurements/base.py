@@ -2,9 +2,6 @@ import re
 import traceback
 
 from app.scheduler import Scheduler
-
-print('IMPORT APP.MEASUREMENTS.BASE')
-
 import calendar
 import importlib
 import time
@@ -15,9 +12,9 @@ import jsonpickle
 
 import app
 from app.exceptions import MeasureException
-from app.exporters.base_measurement import BaseMeasurementExport
 from app.label_map import LabelMap
 from app.models import MeasureResult
+from app.models import Workstation
 from app.models import MeasureRun
 from app.models import Measure as MeasureModel
 from app.models import GlobalVar
@@ -29,7 +26,7 @@ from equipments.equipment_base import Equipment
 kernel = app.kernel()
 
 
-class Measure(object):
+class MeasureService(object):
     # Dictionary to map environments to fmeter modules
     module_env_map = {
         'development': 'development',
@@ -58,6 +55,9 @@ class Measure(object):
     # Idő kulcs
     time_key = 'interval'
 
+    # Filetype field of the export header
+    export_type = 'UNKNOWN'
+
     def __init__(self, frontend_enabled=True):
         self.frontend_enabled = frontend_enabled
 
@@ -84,7 +84,8 @@ class Measure(object):
 
     def get_related_measure_foreign_key(self, related_measure_service_name):
         if self.related_equipments is not None:
-            if related_measure_service_name in self.related_equipments and self.related_equipments[related_measure_service_name] is not None:
+            if related_measure_service_name in self.related_equipments and self.related_equipments[
+                related_measure_service_name] is not None:
                 return self.related_equipments[related_measure_service_name]
         else:
             return related_measure_service_name + '_id'
@@ -95,8 +96,6 @@ class Measure(object):
             for related_equipment in self.related_equipments:
                 related_services[related_equipment] = kernel.service(related_equipment + '_form_factory')
         return related_services
-
-
 
     def _get_current_module_by_environment(self):
         return self.module_env_map[kernel.environment]
@@ -385,7 +384,7 @@ class Measure(object):
 
     def do_measure(self):
         try:
-            kernel.app.logger.info("Doing Measure in measurement %s" % self.name)
+            kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
             # print("do meas inside pre")
             if self.get_is_working():
                 # print("is working excp")
@@ -404,7 +403,6 @@ class Measure(object):
             traceback.print_exc()
             kernel.app.logger.error(str(e))
 
-
     def export(self, to_zip=True):
         kernel.app.logger.info("Exporting in measurement %s" % self.name)
         if 'auto_export' not in self.config:
@@ -413,6 +411,7 @@ class Measure(object):
         if self.config['auto_export']:
             print('available export')
 
+            from app.exporters.base_measurement import BaseMeasurementExport
             export = BaseMeasurementExport(self.measure_run_id)
             export.export_in_thread(None, to_zip)
 
@@ -420,7 +419,7 @@ class Measure(object):
         """
         Immediately scheduled measurement.
 
-        :param measure_entity: Measure model
+        :param measure_entity: MeasureService model
         :return: Scheduler instance
         """
         schedule_data = {
@@ -439,4 +438,43 @@ class Measure(object):
         return scheduler
 
     def run(self):
+        kernel.app.logger.warning('Measurement[%s] has to be override "run"' % self.name)
         pass
+
+    def generate_export_item(self, measure_result: MeasureResult):
+        """
+        Generate export data line from a MeasureResult entity.
+
+        Need to be overridden on special exports.
+        :param measure_result:
+        :return:
+        """
+        data = measure_result.data
+        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + data['result']
+
+    def generate_export_header(self, workstation: Workstation, measure_run: MeasureRun):
+        """
+        Generate export header from a MeasureRun entity.
+
+        Need to be overridden on special exports.
+        :param workstation:
+        :param measure_run:
+        :return:
+        """
+        header_configuration = {
+            'export_type': self.export_type,
+            'location_name': workstation.slug.capitalize(),
+            'latitude': '%sN' % kernel.workstation.latitude,
+            'longitude': '%sE' % kernel.workstation.longitude,
+            'date': measure_run.start_at.strftime("%Y-%m-%d")
+        }
+
+        header_map = LabelMap.get_label_value_map('base_export_header', header_configuration)
+
+        if self.equipment_param_keys is not None:
+            input_data_map = LabelMap.get_label_value_map(self.name, measure_run.measure.configuration)
+            header_map = {
+                **header_map,
+                **input_data_map
+            }
+        return header_map

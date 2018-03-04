@@ -8,11 +8,11 @@ import app
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
-from app.measurements.narda import MeasureNarda
+from app.measurements.narda import MeasureServiceNarda
 from plugins.narda_test import MEASUREMENT_SLUG, MEASUREMENT_FORM_FACTORY
 
 kernel = app.kernel()
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureNarda
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceNarda
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 

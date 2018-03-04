@@ -7,12 +7,12 @@ from app.forms import antennas
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
-from app.measurements.occupancy_hp import MeasureOccupancyHP
+from app.measurements.occupancy_hp import MeasureServiceOccupancyHP
 
 MEASUREMENT_SLUG = 'occupancy_hp'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 kernel = app.kernel()
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureOccupancyHP
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceOccupancyHP
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 

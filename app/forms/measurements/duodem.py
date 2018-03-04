@@ -5,13 +5,13 @@ import app
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
-from app.measurements.duodem import MeasureDuodem
+from app.measurements.duodem import MeasureServiceDuodem
 
 MEASUREMENT_SLUG = 'duodem'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureDuodem
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceDuodem
 # TODO: recheck
 labels = TypeLabelMap('gps_request')
 

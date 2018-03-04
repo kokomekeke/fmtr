@@ -9,7 +9,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator(MEASUREMENT_SLUG)
-class MeasureNarda(Measure):
+class MeasureServiceNarda(MeasureService):
     name = MEASUREMENT_SLUG
 
     equipment_param_keys = [

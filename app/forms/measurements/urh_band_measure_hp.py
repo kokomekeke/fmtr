@@ -6,10 +6,10 @@ from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
-from app.measurements.urh_band_measure_hp import MeasureURHBandMeasureHP
+from app.measurements.urh_band_measure_hp import MeasureURHBandMeasureServiceHP
 from datetime import datetime
 kernel = app.kernel()
-measure = kernel.service('urh_band_measure_hp')  # type: MeasureURHBandMeasureHP
+measure = kernel.service('urh_band_measure_hp')  # type: MeasureURHBandMeasureServiceHP
 labels = TypeLabelMap('urh_band_measure_hp')
 
 

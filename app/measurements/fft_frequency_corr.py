@@ -10,7 +10,7 @@ from equipments.equipment_base import Equipment
 
 
 @kernel.service_decorator('fft_frequency_corr')
-class MeasureFFTfrequencycorrection(Measure):
+class MeasureServiceFFTfrequencycorrection(MeasureService):
     print("frequency corr measure")
     SHIFT_NUMBER = 120
     name = 'fft_frequency_corr'
