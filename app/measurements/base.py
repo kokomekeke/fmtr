@@ -442,6 +442,13 @@ class Measure(object):
         kernel.app.logger.warning('Measurement[%s] has to be override "run"' % self.name)
         pass
 
+    def generate_export_item(self, measure_result: MeasureResult):
+        return measure_result.data
+
+    def generate_export_header(self, measure_run: MeasureRun):
+        return {}
+
+    # TODO: remove
     def export_data(self):
         kernel.app.logger.warning('Measurement[%s] has to be override "export_data"' % self.name)
 

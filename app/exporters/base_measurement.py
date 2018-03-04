@@ -5,12 +5,11 @@ import zipfile
 from datetime import datetime
 from mimetypes import MimeTypes
 
-import jsonpickle
 from flask import send_file, current_app
 
 import app
 from app.label_map import LabelMap
-from app.measurements import base as measurements_base
+from app.measurements.base import Measure as MeasureService
 from app.models import MeasureResult, Workstation
 from app.models import MeasureRun, Measure, db_session
 
@@ -112,15 +111,19 @@ class BaseMeasurementExport:
 
         }
 
+        measure_service = kernel.service(measure_entity.slug)
+
         data_header = self._create_header(
             workstation=workstation_entity,
-            measure_run=measure_run_entity
+            measure_run=measure_run_entity,
+            measure_service=measure_service
         )
 
         data_items = self._get_results(
             measure_entity=measure_entity,
             from_time=from_time,
-            to_time=to_time
+            to_time=to_time,
+            measure_service=measure_service
         )
 
         with self._open_file(export_path, file_name):
@@ -136,13 +139,13 @@ class BaseMeasurementExport:
 
             zip_name.write(os.path.join(export_path, file_name), file_name)
 
-    def _get_results(self, measure_entity: Measure, from_time=None, to_time=None):
+    def _get_results(self, measure_entity: Measure, measure_service: MeasureService, from_time=None, to_time=None):
         """
         Create data from export items
         :param measure_entity:
         :param from_time:
         :param to_time:
-        :return:
+        :return: Array of results
         """
         results = []
 
@@ -157,26 +160,18 @@ class BaseMeasurementExport:
             measure_run_results = self.measure_run.results
 
         for measure_result in measure_run_results:
-            results.append(measure_result.data)
+            results.append(measure_service.generate_export_item(measure_result=measure_result))
 
         return results
 
-
-    def _create_header(self, workstation: Workstation, measure_run: MeasureRun):
+    def _create_header(self, workstation: Workstation, measure_run: MeasureRun, measure_service: MeasureService):
         """
         Create export header data.
         :param workstation: Workstation entity
         :param measure_run: MeasureRun entity
-        :return: TODO
+        :return: Export header data map
         """
-        header = {
-            'Filetype': 'BANDSCAN',
-            'LocationName': workstation.slug.capitalize(),
-            'Latitude': '%sN' % workstation.latitude,
-            'Longitude': '%sE' % workstation.longitude,
-            'Date': '%sE' % measure_run.start_at.strftime("%Y-%m-%d")
-        }
-        return header
+        return measure_service.generate_export_header(measure_run=measure_run)
 
     def _get_export_path(self, measure_run: MeasureRun):
         """
