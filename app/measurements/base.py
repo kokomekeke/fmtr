@@ -461,10 +461,20 @@ class MeasureService(object):
         :param measure_run:
         :return:
         """
-        return {
-            'Filetype': self.export_type,
-            'LocationName': workstation.slug.capitalize(),
-            'Latitude': '%sN' % kernel.workstation.latitude,
-            'Longitude': '%sE' % kernel.workstation.longitude,
-            'Date': measure_run.start_at.strftime("%Y-%m-%d")
+        header_configuration = {
+            'export_type': self.export_type,
+            'location_name': workstation.slug.capitalize(),
+            'latitude': '%sN' % kernel.workstation.latitude,
+            'longitude': '%sE' % kernel.workstation.longitude,
+            'date': measure_run.start_at.strftime("%Y-%m-%d")
         }
+
+        header_map = LabelMap.get_label_value_map('base_export_header', header_configuration)
+
+        if self.equipment_param_keys is not None:
+            input_data_map = LabelMap.get_label_value_map(self.name, measure_run.measure.configuration)
+            header_map = {
+                **header_map,
+                **input_data_map
+            }
+        return header_map

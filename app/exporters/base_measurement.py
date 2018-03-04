@@ -117,7 +117,7 @@ class BaseMeasurementExport:
 
         with self._open_file(export_path, self.filename) as file_handler:
             for key in data_header.keys():
-                file_handler.write("%s: %s\n" % (key, data_header[key]))
+                file_handler.write("%s: %s\n" % (data_header[key]['label'], data_header[key]['value']))
             file_handler.write("\n")
             for result in data_items:
                 file_handler.write("%s\n" % ','.join(result))

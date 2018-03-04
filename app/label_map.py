@@ -3,6 +3,13 @@ labels = {
         'name': 'Mérés neve',
         'auto_export': 'Export ha kész',
     },
+    'base_export_header': {
+        'export_type': 'Filetype',
+        'location_name': 'LocationName',
+        'latitude': 'Latitude',
+        'longitude': 'Longitude',
+        'date': 'Date'
+    },
     'narda': {
         'start_f': 'Start frekvencia',
         'stop_f': 'Stop frekvencia',
@@ -241,16 +248,16 @@ labels = {
         'freq_error': 'Frekvencia hiba'
     },
     'narda_export': {
-    'start_f': 'FreqStart',
-    'stop_f': 'FreqStop',
-    'antenna': 'Antenna type',
-    'rbw_f': 'RBW',
-    'no_val_f': 'DataPoints',
-    'period': 'Sampling period',
-    'det_f': 'Detector',
-    'sweep_time': 'ScanTime',
-    #'period': 'ScanTime',
-}
+        'start_f': 'FreqStart',
+        'stop_f': 'FreqStop',
+        'antenna': 'Antenna type',
+        'rbw_f': 'RBW',
+        'no_val_f': 'DataPoints',
+        'period': 'Sampling period',
+        'det_f': 'Detector',
+        'sweep_time': 'ScanTime',
+        # 'period': 'ScanTime',
+    }
 }
 
 
@@ -278,7 +285,6 @@ class LabelMap:
         # TODO: csak szemeteli a logot, milyen infromciótartalma van?
         print("getting label value maps")
         label_value_map = {}
-
 
         for key, value in key_values.items():
             label_value_map[key] = {
