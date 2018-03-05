@@ -17,7 +17,24 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     measure_results = []
     amp_k_fact = 0
 
-    equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
+    # Filetype field of the export header
+    export_type = 'FIELD_STRENGTH'
+    # Input parameter list which NOT populated in export header
+    export_header_keys_blacklist = [
+        'interval',
+        'bw_f'
+    ]
+
+    equipment_param_keys = [
+        'det_f',
+        'interval',
+        'period',
+        'frequency_f',
+        'dem_f',
+        'bw_f',
+        'divider_f',
+        'meas_time_f'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
