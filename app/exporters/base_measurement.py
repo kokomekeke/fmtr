@@ -21,16 +21,6 @@ class BaseMeasurementExport:
                  to_zip=False):
         current_app.logger.info('Start exporter for measure run[%s]' % measure_run_id)
         self.workstation = db_session.query(Workstation).get(workstation_id)
-
-        if measure_run_id is not None:
-            self.measure_run = db_session.query(MeasureRun).get(measure_run_id)
-
-        if measure_id is not None:
-            self.measure = db_session.query(Measure).get(measure_id)
-        else:
-            if measure_run_id is not None:
-                self.measure = db_session.query(Measure).get(self.measure_run.measure_id)
-
         self.from_time = from_time
         self.to_time = to_time
         self.export_path = self._get_export_path(measure_run=self.measure_run)
@@ -165,7 +155,10 @@ class BaseMeasurementExport:
         :param measure_run: Measure run entity
         :return: Export path
         """
-        return os.path.join(kernel.app.config['EXPORT_FOLDER'], str(measure_run.id))
+        if measure_run is None:
+            return kernel.app.config['EXPORT_FOLDER']
+        else:
+            return os.path.join(kernel.app.config['EXPORT_FOLDER'], str(measure_run.id))
 
     def _generate_file_name(self):
         """
@@ -184,3 +177,24 @@ class BaseMeasurementExport:
         """
         os.makedirs(path, exist_ok=True)
         return open(os.path.join(path, name), mode, encoding='utf-8')
+
+class SingleMeasurementExport(BaseMeasurementExport):
+
+    def __init__(self, workstation_id, measure_run_id=None, measure_id=None, from_time=None, to_time=None,
+                 to_zip=False):
+        self.measure_run = db_session.query(MeasureRun).get(measure_run_id)
+        self.measure = self.measure_run.measure
+        super().__init__(workstation_id, measure_run_id, measure_id, from_time, to_time, to_zip)
+
+
+class MassMeasurementExport(BaseMeasurementExport):
+
+    def __init__(self, workstation_id,
+                 measure_run_id=None,
+                 measure_id=None,
+                 from_time=None,
+                 to_time=None,
+                 to_zip=False):
+        self.measure_run = db_session.query(MeasureRun).filter_by(measure_id=measure_id).first()
+        self.measure = db_session.query(Measure).get(measure_id)
+        super().__init__(workstation_id, measure_run_id, measure_id, from_time, to_time, to_zip)

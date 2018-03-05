@@ -1,38 +1,34 @@
-import collections
 import os
-import jsonpickle
 from datetime import datetime
 from datetime import timedelta
-from sqlalchemy import func
-from sqlalchemy import desc
-from flask import render_template
+
+import jsonpickle
 from flask import Blueprint
-from flask import request
 from flask import flash
-from flask import redirect
-from flask import url_for
-from flask import send_file
 from flask import jsonify
-from flask import abort
-from sqlalchemy.exc import IntegrityError
+from flask import redirect
+from flask import render_template
+from flask import request
+from flask import send_file
+from flask import url_for
+from sqlalchemy import desc
+from sqlalchemy import func
 
 import app
-from app.exporters.base_measurement import BaseMeasurementExport
-from app.exporters.mass_measurement import MassMeasurementExport
+from app.exceptions import MeasureException, PersistenceException
+from app.exporters.base_measurement import BaseMeasurementExport, SingleMeasurementExport, MassMeasurementExport
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
 from app.measurements.factory import MeasureFactory
-from app.models import Measure
 from app.models import Equipment
-from app.models import MeasureRun
+from app.models import Measure
 from app.models import MeasureResult
+from app.models import MeasureRun
 from app.models import Schedule
 from app.models import db_session
 from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.utils import _datetime
-import zipfile
-from app.exceptions import MeasureException, PersistenceException
 
 PER_PAGE = 10
 
@@ -408,7 +404,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
     print('available to get the id')
-    exporter = BaseMeasurementExport(
+    exporter = SingleMeasurementExport(
         measure_run_id=measure_run.id,
         workstation_id=measure_run.measure.equipment.workstation_id)
     exports = exporter.get_exports_list()
@@ -484,7 +480,7 @@ def export(equipment_slug, run_id, to_zip=False):  #
     to_zip = bool(to_zip)
     from_time = __str2time(request.form.get('from_time'), '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request.form.get('to_time'), '%Y-%m-%d %H:%M:%S')
-    meas_export = BaseMeasurementExport(
+    meas_export = SingleMeasurementExport(
         measure_run_id=measure_run.id,
         from_time=from_time,
         to_time=to_time,
@@ -502,7 +498,7 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
 
     to_zip = request.form.get("to_zip")
     to_zip = bool(to_zip)
-    meas_export = BaseMeasurementExport(
+    meas_export = MassMeasurementExport(
         measure_id=measure.id,
         workstation_id=measure.workstation_id
     )
@@ -517,7 +513,7 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
                  methods=['GET'])
 def download_export(equipment_slug, run_id, file_name):
     print("normal")
-    file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
+    file_path = os.path.join(current_kernel.app.config['EXPORT_FOLDER'], str(run_id), file_name)
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
 
 
@@ -525,7 +521,7 @@ def download_export(equipment_slug, run_id, file_name):
                  methods=['GET'])
 def download_export_zipped(equipment_slug, run_id, file_name):
     print("downloading zipped")
-    file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
+    file_path = os.path.join(current_kernel.app.config['EXPORT_FOLDER'], str(run_id), file_name)
     zip_file_name = file_path.replace(".csv", ".zip")
     print(zip_file_name)
     print(file_path)

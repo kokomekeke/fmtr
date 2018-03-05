@@ -3,6 +3,8 @@ import app
 import eventlet
 import datetime
 from statistics import median
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
 
@@ -26,7 +28,7 @@ class MeasureServiceEsmbURH(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
 
         super().config_equipment(self.equipment_params)
 
@@ -97,3 +99,10 @@ class MeasureServiceEsmbURH(MeasureService):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        return header_map

@@ -30,6 +30,8 @@ class MeasureServiceNarda(MeasureService):
         'no_val_f'
     ]
 
+    export_type = 'BANDSCAN'
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -113,6 +115,9 @@ class MeasureServiceNarda(MeasureService):
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-    def generate_export_header(self, workstation: Workstation, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation, measure_run)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
         return header_map

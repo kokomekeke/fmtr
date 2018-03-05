@@ -16,7 +16,10 @@ class MeasureServiceDuodem(MeasureService):
     measure_results = []
     amp_k_fact = 0
 
-    equipment_param_keys = [ 'interval', 'period']
+    equipment_param_keys = [
+        'interval',
+        'period'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
