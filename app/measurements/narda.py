@@ -31,6 +31,7 @@ class MeasureServiceNarda(MeasureService):
     ]
 
     export_type = 'BANDSCAN'
+    export_header_labelmap = 'narda_export'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)

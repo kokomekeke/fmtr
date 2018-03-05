@@ -57,6 +57,8 @@ class MeasureService(object):
 
     # Filetype field of the export header
     export_type = 'UNKNOWN'
+    # Labelmap key for special labelmap for export header
+    export_header_labelmap = None
     # Input parameter list which NOT populated in export header
     export_header_keys_blacklist = []
 
@@ -475,7 +477,10 @@ class MeasureService(object):
 
         # Make input paramters displayable in export header
         if self.equipment_param_keys is not None:
-            input_data_map = LabelMap.get_label_value_map(self.name, measure.configuration)
+            # Create labelmap based on service name, if 'export_header_labelmap' not present
+            input_data_map = LabelMap.get_label_value_map(
+                self.name if self.export_header_labelmap is None else self.export_header_labelmap,
+                measure.configuration)
             # Remove input keys from the blacklist
             for k in self.export_header_keys_blacklist:
                 input_data_map.pop(k, None)

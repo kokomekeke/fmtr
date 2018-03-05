@@ -36,10 +36,16 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 
 class ModelJsonable():
 
-    def to_json(self):
+    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
         result = {}
         for key in self.__mapper__.c.keys():
-            result[key] = getattr(self, key)
+            if key not in blacklisted_attributes:
+                result[key] = getattr(self, key)
+
+        for key in additional_attributes:
+            if hasattr(self, key) and key not in blacklisted_attributes:
+                result[key] = getattr(self, key)
+
         return result
 
 
