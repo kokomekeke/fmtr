@@ -19,7 +19,16 @@ class MeasureServiceSATTandberg(MeasureService):
     measure_results = []
     amp_k_fact = 0
 
-    equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
+    equipment_param_keys = [
+        'det_f',
+        'interval',
+        'period',
+        'frequency_f',
+        'dem_f',
+        'bw_f',
+        'divider_f',
+        'meas_time_f'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -98,3 +107,11 @@ class MeasureServiceSATTandberg(MeasureService):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        return header_map

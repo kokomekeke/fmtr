@@ -17,9 +17,9 @@ kernel = app.kernel()
 
 class BaseMeasurementExport:
 
-    def __init__(self, measure_run_id, workstation_id, from_time=None, to_time=None, to_zip=False):
+    def __init__(self, workstation_id, measure_run_id=None, measure_id=None, from_time=None, to_time=None,
+                 to_zip=False):
         current_app.logger.info('Start exporter for measure run[%s]' % measure_run_id)
-        self.measure_run = db_session.query(MeasureRun).get(measure_run_id)
         self.workstation = db_session.query(Workstation).get(workstation_id)
         self.from_time = from_time
         self.to_time = to_time
@@ -96,24 +96,11 @@ class BaseMeasurementExport:
         """
         export_path = self._get_export_path(measure_run=self.measure_run)
 
-        workstation_entity = self.workstation
-        measure_entity = db_session.query(Measure).get(self.measure_run.measure_id)
-        measure_run_entity = self.measure_run
+        measure_service = kernel.service(self.measure.equipment.slug)
 
-        measure_service = kernel.service(measure_entity.equipment.slug)
+        data_header = self._create_header(measure_service=measure_service)
 
-        data_header = self._create_header(
-            workstation=workstation_entity,
-            measure_run=measure_run_entity,
-            measure_service=measure_service
-        )
-
-        data_items = self._get_results(
-            measure_entity=measure_entity,
-            from_time=self.from_time,
-            to_time=self.to_time,
-            measure_service=measure_service
-        )
+        data_items = self._get_results(measure_service=measure_service)
 
         with self._open_file(export_path, self.filename) as file_handler:
             for key in data_header.keys():
@@ -128,20 +115,16 @@ class BaseMeasurementExport:
 
             zip_name.write(os.path.join(export_path, self.filename), self.filename)
 
-    def _get_results(self, measure_entity: Measure, measure_service: MeasureService, from_time=None, to_time=None):
+    def _get_results(self, measure_service: MeasureService):
         """
         Create data from export items
-        :param measure_entity:
-        :param from_time:
-        :param to_time:
         :return: Array of results
         """
         results = []
 
         kernel.app.logger.warning('Export measurement %s ...' % self.measure_run.measure.equipment.slug)
-        kernel.app.logger.info('Configuration: %s ...' % measure_entity.configuration)
 
-        if from_time and to_time:
+        if self.from_time and self.to_time:
             measure_run_results = self.measure_run.results.filter(
                 MeasureResult.created_at > self.from_time,
                 MeasureResult.created_at < self.to_time)
@@ -153,7 +136,7 @@ class BaseMeasurementExport:
 
         return results
 
-    def _create_header(self, workstation: Workstation, measure_run: MeasureRun, measure_service: MeasureService):
+    def _create_header(self, measure_service: MeasureService):
         """
         Create export header data.
         :param workstation: Workstation entity
@@ -161,7 +144,8 @@ class BaseMeasurementExport:
         :return: Export header data map
         """
         return measure_service.generate_export_header(
-            measure_run=measure_run,
+            measure=self.measure,
+            measure_run=self.measure_run,
             workstation=self.workstation
         )
 
@@ -171,7 +155,10 @@ class BaseMeasurementExport:
         :param measure_run: Measure run entity
         :return: Export path
         """
-        return os.path.join(kernel.app.config['EXPORT_FOLDER'], str(measure_run.id))
+        if measure_run is None:
+            return kernel.app.config['EXPORT_FOLDER']
+        else:
+            return os.path.join(kernel.app.config['EXPORT_FOLDER'], str(measure_run.id))
 
     def _generate_file_name(self):
         """
@@ -190,3 +177,24 @@ class BaseMeasurementExport:
         """
         os.makedirs(path, exist_ok=True)
         return open(os.path.join(path, name), mode, encoding='utf-8')
+
+class SingleMeasurementExport(BaseMeasurementExport):
+
+    def __init__(self, workstation_id, measure_run_id=None, measure_id=None, from_time=None, to_time=None,
+                 to_zip=False):
+        self.measure_run = db_session.query(MeasureRun).get(measure_run_id)
+        self.measure = self.measure_run.measure
+        super().__init__(workstation_id, measure_run_id, measure_id, from_time, to_time, to_zip)
+
+
+class MassMeasurementExport(BaseMeasurementExport):
+
+    def __init__(self, workstation_id,
+                 measure_run_id=None,
+                 measure_id=None,
+                 from_time=None,
+                 to_time=None,
+                 to_zip=False):
+        self.measure_run = db_session.query(MeasureRun).filter_by(measure_id=measure_id).first()
+        self.measure = db_session.query(Measure).get(measure_id)
+        super().__init__(workstation_id, measure_run_id, measure_id, from_time, to_time, to_zip)
