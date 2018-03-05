@@ -57,6 +57,8 @@ class MeasureService(object):
 
     # Filetype field of the export header
     export_type = 'UNKNOWN'
+    # Input parameter list which NOT populated in export header
+    export_header_keys_blacklist = []
 
     def __init__(self, frontend_enabled=True):
         self.frontend_enabled = frontend_enabled
@@ -471,8 +473,13 @@ class MeasureService(object):
 
         header_map = LabelMap.get_label_value_map('base_export_header', header_configuration)
 
+        # Make input paramters displayable in export header
         if self.equipment_param_keys is not None:
             input_data_map = LabelMap.get_label_value_map(self.name, measure.configuration)
+            # Remove input keys from the blacklist
+            for k in self.export_header_keys_blacklist:
+                input_data_map.pop(k, None)
+
             header_map = {
                 **header_map,
                 **input_data_map
