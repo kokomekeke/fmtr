@@ -8,13 +8,13 @@ import app
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
-from app.measurements.adam_relay import MeasureAdamRELAY
+from app.measurements.adam_relay import MeasureServiceAdamRELAY
 
 MEASUREMENT_SLUG = 'adam_relay'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureAdamRELAY
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceAdamRELAY
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 

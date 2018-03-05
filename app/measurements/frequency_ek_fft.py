@@ -13,7 +13,7 @@ from collections import OrderedDict
 
 
 @kernel.service_decorator('frequency_ek_fft')
-class MeasureFrequencyEKFFT(Measure):
+class MeasureServiceFrequencyEKFFT(MeasureService):
     print("ek fft measure")
     SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'
@@ -200,3 +200,11 @@ class MeasureFrequencyEKFFT(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        return header_map

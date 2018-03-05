@@ -8,14 +8,18 @@ from app import render_without_request
 
 
 @kernel.service_decorator('adam_relay')
-class MeasureAdamRELAY(Measure):
+class MeasureServiceAdamRELAY(MeasureService):
     print("adam measure")
     SHIFT_NUMBER = 0
     name = 'adam_relay'
     measure_results = []
     amp_k_fact = 0
 
-    equipment_param_keys = ['interval', 'period','ant_addr_f']
+    equipment_param_keys = [
+        'interval',
+        'period',
+        'ant_addr_f'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)

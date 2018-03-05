@@ -8,7 +8,7 @@ from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
-from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
+from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
 from app.models import Antenna, GlobalVar
 
 MEASUREMENT_SLUG = 'field_strength_esmb_fft'
@@ -16,7 +16,7 @@ MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
 
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureFieldStrengthESMBFFT
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceFieldStrengthESMBFFT
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 

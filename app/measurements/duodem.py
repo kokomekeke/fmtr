@@ -9,14 +9,17 @@ import jsonpickle
 
 
 @kernel.service_decorator('duodem')
-class MeasureDuodem(Measure):
+class MeasureServiceDuodem(MeasureService):
     print("duodem measure")
     SHIFT_NUMBER = 0
     name = 'duodem'
     measure_results = []
     amp_k_fact = 0
 
-    equipment_param_keys = [ 'interval', 'period']
+    equipment_param_keys = [
+        'interval',
+        'period'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)

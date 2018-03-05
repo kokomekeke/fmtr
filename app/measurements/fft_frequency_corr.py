@@ -10,7 +10,7 @@ from equipments.equipment_base import Equipment
 
 
 @kernel.service_decorator('fft_frequency_corr')
-class MeasureFFTfrequencycorrection(Measure):
+class MeasureServiceFFTfrequencycorrection(MeasureService):
     print("frequency corr measure")
     SHIFT_NUMBER = 120
     name = 'fft_frequency_corr'
@@ -185,3 +185,11 @@ class MeasureFFTfrequencycorrection(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        return header_map

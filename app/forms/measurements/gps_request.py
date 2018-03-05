@@ -5,10 +5,10 @@ import app
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
-from app.measurements.gps_request import MeasureGPSRequest
+from app.measurements.gps_request import MeasureServiceGPSRequest
 from app.models import Antenna
 kernel = app.kernel()
-measure = kernel.service('gps_request')  # type: MeasureGPSRequest
+measure = kernel.service('gps_request')  # type: MeasureServiceGPSRequest
 labels = TypeLabelMap('gps_request')
 
 

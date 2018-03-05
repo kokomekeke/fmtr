@@ -10,7 +10,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('esmb_urh')
-class MeasureEsmbURH(Measure):
+class MeasureServiceEsmbURH(MeasureService):
     print("esmb urh measure")
     SHIFT_NUMBER = 0
     name = 'esmb_urh'
@@ -98,4 +98,15 @@ class MeasureEsmbURH(Measure):
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
+<<<<<<< HEAD
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+=======
+        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        return header_map
+>>>>>>> develop

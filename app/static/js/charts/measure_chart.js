@@ -102,8 +102,21 @@ const general_chartable = {
               }
             });
 
-            // create marker input
-            $("#" + instance.canvas.id).parent().prepend("<div id=\"marker\" style=\"float: right;\"><label for=\"text\">marker</label><br><input id=\"text\" type=\"text\" value=\"\"></div>");
+            // create marker toolbar
+            var toolbar = "<div class=\"panel-heading text-right\";>" + 
+                "<div id=\"marker\" style=\"display: inline; margin: 0px 10px 0px 0px;\">Marker szöveg<input id=\"text\" type=\"text\" style=\"width: 140px; margin-left: 10px;\" value></div>" +
+                "<a href=\"#\" class=\"btn btn-primary btn-xs chart-exporter\" target=\"_blank\">Letöltés képként</a>" +
+              "</div>";
+            $("#" + instance.canvas.id).parent().prepend(toolbar);
+
+            // add "download as picture" button handler
+            $(".chart-exporter").click(function(event) {
+              var image = instance.toBase64Image('image/jpeg', 1.0);
+              $(this).attr({ 
+                download: (this.activeResult != null) ? this.activeResult.title : 'download' 
+              });
+              event.originalEvent.currentTarget.href = image;
+            });
 
             // add mouse onclick handler
             document.getElementById(instance.canvas.id).addEventListener("click", function(event) {
@@ -149,7 +162,7 @@ const general_chartable = {
                   chart.ctx.stroke();
                 }
                 chart.ctx.globalAlpha = 1.0;
-                chart.ctx.font = "10px Arial";
+                chart.ctx.font = "14px Arial";
                 chart.ctx.fillStyle = "#000000";
                 chart.ctx.fillText(instance.marker.points[index].text, position.x + 8, position.y - 12);
                 chart.ctx.restore();

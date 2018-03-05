@@ -6,11 +6,11 @@ from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
-from app.measurements.frequency_ek_fft import MeasureFrequencyEKFFT
+from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
 from app.models import Antenna
 
 kernel = app.kernel()
-measure = kernel.service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
+measure = kernel.service('frequency_ek_fft')  # type: MeasureServiceFrequencyEKFFT
 labels = TypeLabelMap('frequency_ek_fft')
 
 

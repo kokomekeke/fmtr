@@ -1,3 +1,5 @@
+from apscheduler.jobstores.base import JobLookupError
+
 print('IMPORT APP.CONTROLLERS.SCHEDULE')
 import os.path
 import datetime
@@ -7,15 +9,14 @@ from flask import render_template, Blueprint, request, flash, redirect, \
 from flask_login import login_required
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
-from app.models import Schedule, ScheduledJob, Measure, MeasureRun, MeasureResult, db_session, Equipment
+from app.models import ScheduledJob, Measure, MeasureRun, MeasureResult, db_session
 from app.utils import redirect_url
 import app
 from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.forms.scheduler_form import SchedulerForm
-from app.exporters.base_measurement import BaseMeasurementExport
+from app.exporters.base_measurement import BaseMeasurementExport, SingleMeasurementExport
 from flask_sqlalchemy import event
-from flask_sqlalchemy import SQLAlchemy
 from app.models import Schedule
 
 PER_PAGE = 20
@@ -49,7 +50,7 @@ def index(page):
 @login_required
 def status(id):
     print("nowin status for schedule with ", id)
-    schedule = Schedule.query.get(int(id))
+    schedule = db_session.query(Schedule).get(int(id))
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
     if int(request.form['status']) == 1:
         schedule.status = True
@@ -69,7 +70,7 @@ def status(id):
 @login_required
 def show(id):
     print("now showing with ", id)
-    schedule = Schedule.query.get(id)
+    schedule = db_session.query(Schedule).get(id)
 
     if not schedule:
         return redirect(url_for('schedule.index'))
@@ -99,19 +100,20 @@ def show(id):
 @login_required
 @app.all_schedule_permission.require()
 def delete(id):
-    print("now deleting ", id)
-    schedule = Schedule.query.get(int(id))
+    try:
+        schedule = db_session.query(Schedule).get(int(id))
 
-    scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
+        scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
 
-    job_id = schedule.job_id
-    print('controller delete')
-    db_session.delete(schedule)
-    db_session.commit()
+        job_id = schedule.job_id
+        app.kernel().app.logger.info('controller delete schedule[%s]' % id)
+        db_session.delete(schedule)
+        db_session.commit()
 
-    if job_id is not None:
-        scheduler.remove_job(job_id)
-
+        if job_id is not None:
+            scheduler.remove_job(job_id)
+    except JobLookupError as e:
+        app.kernel().app.logger.warning('Job[%s] lookup failed on delete of schedule[%s]' % (job_id, schedule.id))
     flash('Schedule was deleted successfully', 'success')
 
     return redirect(redirect_url())
@@ -138,8 +140,8 @@ def detail(schedule_id, run_id, page):
     print("now showing detail for ", schedule_id, " ", run_id)
     global PER_PAGE
 
-    schedule = Schedule.query.get(schedule_id)
-    measure_run = MeasureRun.query.get(run_id)
+    schedule = db_session.query(Schedule).get(schedule_id)
+    measure_run = db_session.query(MeasureRun).get(run_id)
     measure = schedule.measure
 
     measure_config = LabelMap.get_label_value_map(
@@ -162,7 +164,10 @@ def detail(schedule_id, run_id, page):
     else:
         measure_results = None
     print('available to get id')
-    exporter = BaseMeasurementExport(measure_run.id)
+    exporter = SingleMeasurementExport(
+        measure_run_id=measure_run.id,
+        workstation_id=measure.equipment.workstation_id
+    )
     exports = exporter.get_exports_list()
 
     return render_template(
@@ -183,17 +188,18 @@ def detail(schedule_id, run_id, page):
     )
 
 
-
 @blueprint.route("/measure-details/<int:id>/export", methods=['POST'])
 @login_required
 def export(id, isZip=False):
     print("exporting in measuremnet base")
-    measure = MeasureRun.query.get(id)
-    measure_result_ids = request.form.getlist('export')
-    measure_result_ids = [int(id) for id in measure_result_ids] if len(measure_result_ids) else None
+    measure_run = db_session.query(MeasureRun).get(id)
     isZip = bool(request.form.get("to_zip"))
-    export = BaseMeasurementExport(measure)
-    export.export_in_thread(measure_result_ids)
+    export = SingleMeasurementExport(
+        measure_run_id=id,
+        workstation_id=measure_run.measure.equipment.workstation_id,
+        to_zip=isZip
+    )
+    export.export_in_thread()
     if isZip:
         return export.download_response_zipped()
     return export.download_response()

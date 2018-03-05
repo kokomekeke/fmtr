@@ -9,7 +9,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('narda')
-class MeasureNarda(Measure):
+class MeasureServiceNarda(MeasureService):
     name = 'narda'
 
     equipment_param_keys = [
@@ -29,6 +29,8 @@ class MeasureNarda(Measure):
         'det_f',
         'no_val_f'
     ]
+
+    export_type = 'BANDSCAN'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -112,3 +114,10 @@ class MeasureNarda(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        return header_map

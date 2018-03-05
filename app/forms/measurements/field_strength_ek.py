@@ -6,10 +6,10 @@ from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
-from app.measurements.field_strength_ek import MeasureFieldStrengthEK
+from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
 from app.models import Antenna
 kernel = app.kernel()
-measure = kernel.service('field_strength_ek')  # type: MeasureFieldStrengthEK
+measure = kernel.service('field_strength_ek')  # type: MeasureServiceFieldStrengthEK
 labels = TypeLabelMap('field_strength_ek')
 
 @kernel.service_decorator('field_strength_ek_form_factory')
