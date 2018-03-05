@@ -249,7 +249,7 @@ labels = {
         'amp_k_fact': 'Bemenei osztó',
         'freq_error': 'Frekvencia hiba'
     },
-    'narda_export': OrderedDict({
+    'narda_export': {
         'start_f': 'FreqStart',
         'stop_f': 'FreqStop',
         'antenna': 'AntennaType',
@@ -260,15 +260,13 @@ labels = {
         'sweep_time': 'ScanTime',
         'level_units': 'LevelUnits'
         # 'period': 'ScanTime',
-    })
+    }
 }
 
 
 class LabelMap:
     @staticmethod
     def get_labels(type):
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("getting labels")
         return labels[type] if type in labels else []
 
     @staticmethod
@@ -285,16 +283,13 @@ class LabelMap:
 
     @staticmethod
     def get_label_value_map(type, key_values):
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        print("getting label value maps")
-        label_value_map = OrderedDict()
+        label_value_map = dict()
 
         for key, value in key_values.items():
             label_value_map[key] = {
                 'label': LabelMap.get_label(type, key),
                 'value': value
             }
-
         return label_value_map
 
 

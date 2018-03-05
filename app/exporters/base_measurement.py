@@ -2,6 +2,7 @@ import glob
 import os.path
 import threading
 import zipfile
+from collections import OrderedDict
 from datetime import datetime
 from mimetypes import MimeTypes
 
@@ -100,7 +101,8 @@ class BaseMeasurementExport:
 
         with self._open_file(export_path, self.filename) as file_handler:
             for key in export_data['data_header'].keys():
-                file_handler.write("%s: %s\n" % (export_data['data_header'][key]['label'], export_data['data_header'][key]['value']))
+                file_handler.write(
+                    "%s: %s\n" % (export_data['data_header'][key]['label'], export_data['data_header'][key]['value']))
             file_handler.write("\n")
             for result in export_data['data_items']:
                 file_handler.write("%s\n" % ','.join(result))
@@ -116,10 +118,10 @@ class BaseMeasurementExport:
 
         data_header = self._create_header(measure_service=measure_service)
         data_items = self._get_results(measure_service=measure_service)
-        return {
+        return OrderedDict({
+            'data_items': data_items,
             'data_header': data_header,
-            'data_items': data_items
-        }
+        })
 
     def _get_results(self, measure_service: MeasureService):
         """

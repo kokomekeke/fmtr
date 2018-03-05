@@ -1,5 +1,6 @@
 import re
 import traceback
+from collections import OrderedDict
 
 from app.scheduler import Scheduler
 import calendar
@@ -61,6 +62,22 @@ class MeasureService(object):
     export_header_labelmap = None
     # Input parameter list which NOT populated in export header
     export_header_keys_blacklist = []
+    # Exported parameter order override
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+        'antenna': 6,
+        'rbw_f': 7,
+        'level_units': 8,
+        'date': 9,
+        'no_val_f': 10,
+        'sweep_time': 11,
+        'det_f': 12
+    }
 
     def __init__(self, frontend_enabled=True):
         self.frontend_enabled = frontend_enabled
@@ -475,13 +492,12 @@ class MeasureService(object):
 
         header_map = LabelMap.get_label_value_map('base_export_header', header_configuration)
 
-
-
         # Make input paramters displayable in export header
         if self.equipment_param_keys is not None:
             # Create labelmap based on service name, if 'export_header_labelmap' not present
             current_labelmap_key = self.name if self.export_header_labelmap is None else self.export_header_labelmap
-            kernel.app.logger.info('Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
+            kernel.app.logger.info(
+                'Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
 
             current_measure_configuration = measure.configuration
             current_measure_configuration['level_units'] = 'dBuV/m'
@@ -495,4 +511,15 @@ class MeasureService(object):
                 **header_map,
                 **input_data_map
             }
-        return header_map
+
+        if self.export_header_labelmap is not None:
+            fields = [(key, header_map[key],) for key in self.export_header_order_map.keys()]
+            print('oooooooooooooooooooooooooooooooooooooooooooooooooooooo')
+            print(fields)
+            ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
+            print('oooooooooooooooooooooooooooooooooooooooooooooooooooooo')
+            print(ordered_fiels)
+
+            return OrderedDict(ordered_fiels)
+        else:
+            return header_map
