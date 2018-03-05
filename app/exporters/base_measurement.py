@@ -119,8 +119,8 @@ class BaseMeasurementExport:
         data_header = self._create_header(measure_service=measure_service)
         data_items = self._get_results(measure_service=measure_service)
         return OrderedDict({
-            'data_items': data_items,
             'data_header': data_header,
+            'data_items': data_items,
         })
 
     def _get_results(self, measure_service: MeasureService):

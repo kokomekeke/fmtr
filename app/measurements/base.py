@@ -471,6 +471,10 @@ class MeasureService(object):
         :return:
         """
         data = measure_result.data
+
+        print('oooooooooooooooooooooooooooooooooooooooooooooooooooooo')
+        print(data)
+
         return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + data['result']
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
@@ -514,12 +518,7 @@ class MeasureService(object):
 
         if self.export_header_labelmap is not None:
             fields = [(key, header_map[key],) for key in self.export_header_order_map.keys()]
-            print('oooooooooooooooooooooooooooooooooooooooooooooooooooooo')
-            print(fields)
             ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
-            print('oooooooooooooooooooooooooooooooooooooooooooooooooooooo')
-            print(ordered_fiels)
-
             return OrderedDict(ordered_fiels)
         else:
             return header_map
