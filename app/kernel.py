@@ -226,7 +226,7 @@ class Kernel(Command):
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='%s environment not exists.' % self.environment)
 
-    def  override_configuration_from_startup_parameters(self, **kwargs):
+    def override_configuration_from_startup_parameters(self, **kwargs):
         """
         Konfiguráció felülírása indítási paraméterekkel
         :param kwargs: Indítási paraméterek kulcs-érték párjai.
@@ -284,8 +284,8 @@ class Kernel(Command):
         """
         try:
             import importlib
-            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']), "ResourceManager")
-
+            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']),
+                                           "ResourceManager")
 
             import visa
             visa_backend = self.app.config['VISA_BACKEND']
@@ -338,51 +338,51 @@ class Server(Kernel, Command):
     help = description = 'Run FMeter server.'
 
     option_list = (
-       Option('--env', '-e',
-              dest='environment',
-              required=True,
-              choices=[
-                  'development',
-                  'staging',
-                  'deployment',
-                  'production'
-              ],
-              help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
-       Option('--workstation', '-w',
-              dest='workstation',
-              default='hun_tarnok_khrh',
-              help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
-       Option('--db-name', '-d',
-              dest='db_name',
-              default='fmeter_dev',
-              help="Set the currently used database, default=fmeter_dev"),
-       Option('--visa-backend', '-b',
-              dest='visa_backend',
-              help="Set VISA backend (@py|@ni|<simulation-file-name.yaml>@sim)"),
-       Option('--logging-level', '-l',
-              dest='logging_level',
-              default='INFO',
-              help="Set logging level, could be 'INFO', 'xxx', 'yyy'"),
-       Option('--socket-host', '-s',
-              dest='socket_host',
-              default='0.0.0.0',
-              help="Hostname or IP address of the socket server, default=localhost/0.0.0.0"),
-       Option('--eth-gpib-host', '-eh',
-              dest='eth_gpib_host',
-              default='10.0.2.4',
-              help="Hostname or IP address of the ETH-GPIB converter, default=10.0.2.4"),
-       Option('--eth-gpib-port', '-ep',
-              dest='eth_gpib_port',
-              default='1234',
-              help="Port of the ETH-GPIB converter, default=1234"),
-       Option('--resource-manager', '-rm',
-              dest='resource_manager',
-              default='visa',
-              help="Port of the ETH-GPIB converter, default=1234",
-              choices=[
-                  'visa',
-                  'eth_gpib'
-              ]),
+        Option('--env', '-e',
+               dest='environment',
+               required=True,
+               choices=[
+                   'development',
+                   'staging',
+                   'deployment',
+                   'production'
+               ],
+               help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
+        Option('--workstation', '-w',
+               dest='workstation',
+               default='hun_tarnok_khrh',
+               help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
+        Option('--db-name', '-d',
+               dest='db_name',
+               default='fmeter_dev',
+               help="Set the currently used database, default=fmeter_dev"),
+        Option('--visa-backend', '-b',
+               dest='visa_backend',
+               help="Set VISA backend (@py|@ni|<simulation-file-name.yaml>@sim)"),
+        Option('--logging-level', '-l',
+               dest='logging_level',
+               default='INFO',
+               help="Set logging level, could be 'INFO', 'xxx', 'yyy'"),
+        Option('--socket-host', '-s',
+               dest='socket_host',
+               default='0.0.0.0',
+               help="Hostname or IP address of the socket server, default=localhost/0.0.0.0"),
+        Option('--eth-gpib-host', '-eh',
+               dest='eth_gpib_host',
+               default='10.0.2.4',
+               help="Hostname or IP address of the ETH-GPIB converter, default=10.0.2.4"),
+        Option('--eth-gpib-port', '-ep',
+               dest='eth_gpib_port',
+               default='1234',
+               help="Port of the ETH-GPIB converter, default=1234"),
+        Option('--resource-manager', '-rm',
+               dest='resource_manager',
+               default='visa',
+               help="Port of the ETH-GPIB converter, default=1234",
+               choices=[
+                   'visa',
+                   'eth_gpib'
+               ]),
     )
 
     def run(self, **kwargs):
@@ -394,11 +394,7 @@ class Server(Kernel, Command):
         :return:
         """
 
-
-
         super().run(**kwargs)
-
-
 
         self.instantiate_resource_manager()
 
@@ -504,8 +500,11 @@ class Server(Kernel, Command):
                 'coalesce': True,
                 'max_instances': 30
             }
-            scheduler = BackgroundScheduler(jobstores=jobstores, executors=executors, job_defaults=job_defaults,
-                                            timezone=utc)
+            scheduler = BackgroundScheduler(
+                jobstores=jobstores,
+                executors=executors,
+                job_defaults=job_defaults,
+                timezone=utc)
             scheduler.start()
             self.register_service('scheduler', scheduler)
         except BaseException as ex:
@@ -594,6 +593,7 @@ class Server(Kernel, Command):
             self.socketio.stop()
         except BaseException as e:
             self.app.logger.error(e)
+
 
 class FmeterShell(FlaskShell, Kernel):
     help = description = 'Runs a Python shell inside Flask application context, withoout IPython and BPython.'

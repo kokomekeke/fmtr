@@ -119,18 +119,26 @@ def delete(id):
     return redirect(redirect_url())
 
 
-@blueprint.route("/schedule/<schedule_id>", methods=['POST'])
+@blueprint.route("/schedule/<int:schedule_id>", methods=['POST'])
 @login_required
 @app.all_schedule_permission.require()
 def edit(schedule_id):
-    sched_form = SchedulerForm()
+    schedule_entity = db_session.query(Schedule).get(schedule_id)
+
+    sched_form = SchedulerForm(obj=schedule_entity)
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})
 
     scheduler = Scheduler()
     scheduler.set_schedule_data(sched_form.data)
-    scheduler.reschedule(schedule_id)
-    return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
+    try:
+        scheduler.reschedule(schedule_entity.job_id)
+        return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
+    except JobLookupError as e:
+        app.kernel().app.logger.warning('Schedule[%s] not executed yet: %s' % (schedule_id, str(e)))
+
+        raise e
+        # return jsonify({'errors': {'global': 'Nem található ilyen feladat az ütemezőben.'}})
 
 
 @blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>", defaults={'page': 1}, methods=['GET'])
