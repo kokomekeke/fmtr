@@ -452,7 +452,7 @@ class MeasureService(object):
         data = measure_result.data
         return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + data['result']
 
-    def generate_export_header(self, workstation: Workstation, measure_run: MeasureRun):
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         """
         Generate export header from a MeasureRun entity.
 
@@ -472,7 +472,7 @@ class MeasureService(object):
         header_map = LabelMap.get_label_value_map('base_export_header', header_configuration)
 
         if self.equipment_param_keys is not None:
-            input_data_map = LabelMap.get_label_value_map(self.name, measure_run.measure.configuration)
+            input_data_map = LabelMap.get_label_value_map(self.name, measure.configuration)
             header_map = {
                 **header_map,
                 **input_data_map
