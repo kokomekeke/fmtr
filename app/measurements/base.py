@@ -475,12 +475,18 @@ class MeasureService(object):
 
         header_map = LabelMap.get_label_value_map('base_export_header', header_configuration)
 
+
+
         # Make input paramters displayable in export header
         if self.equipment_param_keys is not None:
             # Create labelmap based on service name, if 'export_header_labelmap' not present
-            input_data_map = LabelMap.get_label_value_map(
-                self.name if self.export_header_labelmap is None else self.export_header_labelmap,
-                measure.configuration)
+            current_labelmap_key = self.name if self.export_header_labelmap is None else self.export_header_labelmap
+            kernel.app.logger.info('Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
+
+            current_measure_configuration = measure.configuration
+            current_measure_configuration['level_units'] = 'dBuV/m'
+
+            input_data_map = LabelMap.get_label_value_map(current_labelmap_key, current_measure_configuration)
             # Remove input keys from the blacklist
             for k in self.export_header_keys_blacklist:
                 input_data_map.pop(k, None)

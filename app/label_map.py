@@ -1,3 +1,5 @@
+from collections import OrderedDict
+
 labels = {
     'base_measure': {
         'name': 'Mérés neve',
@@ -247,17 +249,18 @@ labels = {
         'amp_k_fact': 'Bemenei osztó',
         'freq_error': 'Frekvencia hiba'
     },
-    'narda_export': {
+    'narda_export': OrderedDict({
         'start_f': 'FreqStart',
         'stop_f': 'FreqStop',
-        'antenna': 'Antenna type',
-        'rbw_f': 'RBW',
+        'antenna': 'AntennaType',
+        'rbw_f': 'FilterBandwidth',
         'no_val_f': 'DataPoints',
         'period': 'Sampling period',
         'det_f': 'Detector',
         'sweep_time': 'ScanTime',
+        'level_units': 'LevelUnits'
         # 'period': 'ScanTime',
-    }
+    })
 }
 
 
@@ -284,7 +287,7 @@ class LabelMap:
     def get_label_value_map(type, key_values):
         # TODO: csak szemeteli a logot, milyen infromciótartalma van?
         print("getting label value maps")
-        label_value_map = {}
+        label_value_map = OrderedDict()
 
         for key, value in key_values.items():
             label_value_map[key] = {

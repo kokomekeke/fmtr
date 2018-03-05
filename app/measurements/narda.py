@@ -32,6 +32,22 @@ class MeasureServiceNarda(MeasureService):
 
     export_type = 'BANDSCAN'
     export_header_labelmap = 'narda_export'
+    export_header_keys_blacklist = [
+        'period',
+        'auto_export',
+        'avg_f',
+        'avg_mode_f',
+        'avg_stat',
+        'avg_time_f',
+        'interval',
+        'ip_addr_f',
+        'k_factor',
+        'port_f',
+        'ref_level_f',
+        'tracemode_f',
+        'vbw_f',
+        'vbw_mode_f'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)

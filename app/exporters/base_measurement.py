@@ -94,19 +94,15 @@ class BaseMeasurementExport:
         :param to_zip: Generate zipped data
         :return:
         """
+
         export_path = self._get_export_path(measure_run=self.measure_run)
-
-        measure_service = kernel.service(self.measure.equipment.slug)
-
-        data_header = self._create_header(measure_service=measure_service)
-
-        data_items = self._get_results(measure_service=measure_service)
+        export_data = self.process()
 
         with self._open_file(export_path, self.filename) as file_handler:
-            for key in data_header.keys():
-                file_handler.write("%s: %s\n" % (data_header[key]['label'], data_header[key]['value']))
+            for key in export_data['data_header'].keys():
+                file_handler.write("%s: %s\n" % (export_data['data_header'][key]['label'], export_data['data_header'][key]['value']))
             file_handler.write("\n")
-            for result in data_items:
+            for result in export_data['data_items']:
                 file_handler.write("%s\n" % ','.join(result))
         if self.to_zip:
             zip_file_name = self.filename.replace(".csv", ".zip")
@@ -114,6 +110,16 @@ class BaseMeasurementExport:
             zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
 
             zip_name.write(os.path.join(export_path, self.filename), self.filename)
+
+    def process(self):
+        measure_service = kernel.service(self.measure.equipment.slug)
+
+        data_header = self._create_header(measure_service=measure_service)
+        data_items = self._get_results(measure_service=measure_service)
+        return {
+            'header': data_header,
+            'items': data_items
+        }
 
     def _get_results(self, measure_service: MeasureService):
         """
@@ -177,6 +183,7 @@ class BaseMeasurementExport:
         """
         os.makedirs(path, exist_ok=True)
         return open(os.path.join(path, name), mode, encoding='utf-8')
+
 
 class SingleMeasurementExport(BaseMeasurementExport):
 
