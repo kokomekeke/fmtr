@@ -88,9 +88,11 @@ class Scheduler:
         print("getting triggers in scheduler calss")
         trigger = None
         if self.schedule_data['type'] == 'interval':
-            args = {'start_date': start_date,
-                    'end_date': end_date,
-                    self.schedule_data['period_unit']: self.schedule_data['period_value']}
+            args = {
+                'start_date': start_date,
+                'end_date': end_date,
+                self.schedule_data['period_unit']: self.schedule_data['period_value']
+            }
             trigger = IntervalTrigger(**args)
 
         elif self.schedule_data['type'] == 'date':
