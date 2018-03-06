@@ -111,8 +111,6 @@ class EquipmentURHBandMeasureHP(Equipment):
         print('agilent almost ready')
 
 
-        print('actual date' + str(act))
-
         start_time = time.time()
 
         for x in range(0, int(interval / period)):
