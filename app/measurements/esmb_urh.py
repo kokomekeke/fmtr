@@ -98,9 +98,7 @@ class MeasureServiceEsmbURH(MeasureService):
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
-<<<<<<< HEAD
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
-=======
+
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
@@ -109,4 +107,3 @@ class MeasureServiceEsmbURH(MeasureService):
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
->>>>>>> develop
