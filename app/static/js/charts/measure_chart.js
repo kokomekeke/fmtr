@@ -87,8 +87,15 @@ const general_chartable = {
 
         // initialize marker
         instance.marker = {
-          // pointer index
-          index: 0,
+          // pointer data
+          pointer: {
+            // index
+            index: 0,
+            // title
+            title: null,
+            // label
+            label: null
+          },
           // points
           points: [],
 
@@ -120,12 +127,14 @@ const general_chartable = {
 
             // add mouse onclick handler
             document.getElementById(instance.canvas.id).addEventListener("click", function(event) {
-              if (instance.marker.points[instance.marker.index] == null) {
-                instance.marker.points[instance.marker.index] = {
+              if (instance.marker.points[instance.marker.pointer.index] == null) {
+                instance.marker.points[instance.marker.pointer.index] = {
+                  title: instance.marker.pointer.title,
+                  label: instance.marker.pointer.label,
                   text: $("#marker #text").val()
                 };
               } else {
-                delete instance.marker.points[instance.marker.index];
+                delete instance.marker.points[instance.marker.pointer.index];
               }
 
               // render chart
@@ -134,8 +143,10 @@ const general_chartable = {
 
             // add tooltips after title handler
             instance.options.tooltips.callbacks.afterTitle = function (tooltipItems, data) {
-              // set pointer index
-              instance.marker.index = tooltipItems[0].index;
+              // set pointer data
+              instance.marker.pointer.index = tooltipItems[0].index;
+              instance.marker.pointer.title = instance.options.tooltips.callbacks.title(tooltipItems, data);
+              instance.marker.pointer.label = instance.options.tooltips.callbacks.label(tooltipItems[0], data);
             };
           }, // initialize
 
@@ -165,6 +176,9 @@ const general_chartable = {
                 chart.ctx.font = "14px Arial";
                 chart.ctx.fillStyle = "#000000";
                 chart.ctx.fillText(instance.marker.points[index].text, position.x + 8, position.y - 12);
+                chart.ctx.font = "12px Arial";
+                chart.ctx.fillText(instance.marker.points[index].title, position.x + 8, position.y + 2);
+                chart.ctx.fillText(instance.marker.points[index].label, position.x + 8, position.y + 14);
                 chart.ctx.restore();
               }
             });
