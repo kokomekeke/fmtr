@@ -485,7 +485,7 @@ class MeasureService(object):
         """
         header_configuration = {
             'export_type': self.export_type,
-            'location_name': workstation.location_name.capitalize(),
+            'location_name': workstation.location_name.upper(),
             'latitude': '%sN' % workstation.latitude,
             'longitude': '%sE' % workstation.longitude,
             'date': measure_run.start_at.strftime("%Y-%m-%d")
