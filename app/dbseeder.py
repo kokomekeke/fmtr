@@ -61,8 +61,9 @@ class DbSeeder(Kernel):
         ws_tarnok = Workstation()
         ws_tarnok.name = 'Tárnok KHRH'
         ws_tarnok.slug = 'hun_tarnok_khrh'
-        ws_tarnok.latitude = '49.4234234'
-        ws_tarnok.longitude = '37.3423'
+        ws_tarnok.latitude = '47.2250'
+        ws_tarnok.longitude = '18.5238'
+        ws_tarnok.location_name = 'TARNOK'
         db.session.add(ws_tarnok)
         self.app.logger.info('Create workstation "%s"' % ws_tarnok.name)
         db.session.commit()
@@ -72,6 +73,7 @@ class DbSeeder(Kernel):
         ws_tarnok_urh.slug = 'hun_tarnok_urh'
         ws_tarnok_urh.latitude = '47.2250'
         ws_tarnok_urh.longitude = '18.5238'
+        ws_tarnok_urh.location_name = 'TARNOK'
         db.session.add(ws_tarnok_urh)
         self.app.logger.info('Create workstation "%s"' % ws_tarnok_urh.name)
         db.session.commit()
@@ -81,6 +83,7 @@ class DbSeeder(Kernel):
         hun_tarnok_data.slug = 'hun_tarnok_data'
         hun_tarnok_data.latitude = '47.2250'
         hun_tarnok_data.longitude = '18.5238'
+        hun_tarnok_data.location_name = 'TARNOK'
         db.session.add(hun_tarnok_data)
         self.app.logger.info('Create workstation "%s"' % hun_tarnok_data.name)
         db.session.commit()
@@ -91,6 +94,7 @@ class DbSeeder(Kernel):
         hun_test_sc1.slug = 'hun_bud01_test01'
         hun_test_sc1.latitude = '49.4234234'
         hun_test_sc1.longitude = '37.3423'
+        hun_test_sc1.location_name = 'BUDAPEST'
         db.session.add(hun_test_sc1)
         self.app.logger.info('Create workstation "%s"' % hun_test_sc1.name)
         db.session.commit()
@@ -100,6 +104,7 @@ class DbSeeder(Kernel):
         hun_test_sc2.slug = 'hun_bud01_test02'
         hun_test_sc2.latitude = '47.2250'
         hun_test_sc2.longitude = '18.5238'
+        hun_test_sc2.location_name = 'BUDAPEST'
         db.session.add(hun_test_sc2)
         self.app.logger.info('Create workstation "%s"' % hun_test_sc2.name)
         db.session.commit()

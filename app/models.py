@@ -74,7 +74,7 @@ class Workstation(db.Model, ModelJsonable):
     longitude = db.Column(db.Float(precision=11))
     measures = relationship('Measure')
     equipments = relationship('Equipment', lazy='joined')
-
+    location_name = db.Column(db.String(255))
 
 class Equipment(db.Model, ModelJsonable):
     __tablename__ = 'equipments'

@@ -472,9 +472,6 @@ class MeasureService(object):
         """
         data = measure_result.data
 
-        print('oooooooooooooooooooooooooooooooooooooooooooooooooooooo')
-        print(data)
-
         return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + data['result']
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
@@ -488,7 +485,7 @@ class MeasureService(object):
         """
         header_configuration = {
             'export_type': self.export_type,
-            'location_name': workstation.name.capitalize(),
+            'location_name': workstation.location_name.capitalize(),
             'latitude': '%sN' % workstation.latitude,
             'longitude': '%sE' % workstation.longitude,
             'date': measure_run.start_at.strftime("%Y-%m-%d")
