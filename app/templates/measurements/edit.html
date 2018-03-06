@@ -117,7 +117,12 @@
                 $('#field_avg_f').hide();
                 $('#field_avg_time_f').show();
             }
+
         });
+                $('[name="interval"]').change(function() {
+                $('#avg_time_f').val($('#interval').val())});
+
+
         $('[name="avg_mode_f"]:checked').change();
 
         $(function() {

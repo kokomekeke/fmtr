@@ -52,7 +52,7 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         validators=[
             DataRequired('AVG time is required.')
         ],
-        default=60)
+        default=10)
 
     avg_mode_f = RadioField(
         labels.get_label('avg_mode_f'),
