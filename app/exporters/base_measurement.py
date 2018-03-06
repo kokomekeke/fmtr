@@ -188,6 +188,9 @@ class BaseMeasurementExport:
 
 
 class SingleMeasurementExport(BaseMeasurementExport):
+    """
+    Create an export process to export data items from a MeasureRun
+    """
 
     def __init__(self, workstation_id, measure_run_id=None, measure_id=None, from_time=None, to_time=None,
                  to_zip=False):
@@ -197,6 +200,9 @@ class SingleMeasurementExport(BaseMeasurementExport):
 
 
 class MassMeasurementExport(BaseMeasurementExport):
+    """
+    Create an export process to export data items from multiple MeasureRun connected to a similar Measure
+    """
 
     def __init__(self, workstation_id,
                  measure_run_id=None,
