@@ -127,4 +127,4 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult):
         data = measure_result.data
-        return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result']]
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(measure_result, data['result'])]
