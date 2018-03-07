@@ -17,6 +17,7 @@ from sqlalchemy import func
 import app
 from app.exceptions import MeasureException, PersistenceException
 from app.exporters.base_measurement import BaseMeasurementExport, SingleMeasurementExport, MassMeasurementExport
+from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
 from app.measurements.factory import MeasureFactory
@@ -85,6 +86,10 @@ def index(equipment_slug, page):
         'measurements/index.html',
         equipment=equipment,
         measures=measures,
+        export_form=ExportForm(
+            start_date=db_session.query(Measure).order_by('created_at desc').limit(1).one().created_at,
+            end_date=datetime.now()
+        ),
         sched_form=SchedulerForm(),
         pagination=pagination)
 
