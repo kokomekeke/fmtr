@@ -271,8 +271,6 @@ class LabelMap:
 
     @staticmethod
     def get_label(type, key, default=None):
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("getting a singla label for type: ",type)
         labels = LabelMap.get_labels(type)
         if key in labels:
             return labels[key]

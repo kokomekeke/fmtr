@@ -134,10 +134,17 @@ class MeasureServiceNarda(MeasureService):
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
-
+        self._header_map_scale_divide(header_map, 'start_f', 1000)
+        self._header_map_scale_divide(header_map, 'end_f', 1000)
+        self._header_map_scale_divide(header_map, 'sweep_time', 1000)
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
+
+    def _header_map_scale_divide(self, map, attibute_name, scale):
+        value = map[attibute_name]['value'] / scale
+        map[attibute_name]['value'] = value
+        return value
 
     def generate_export_item(self, measure_result: MeasureResult):
         data = measure_result.data
