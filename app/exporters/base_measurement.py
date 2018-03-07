@@ -105,7 +105,7 @@ class BaseMeasurementExport:
                     "%s: %s\n" % (export_data['data_header'][key]['label'], export_data['data_header'][key]['value']))
             file_handler.write("\n")
             for result in export_data['data_items']:
-                file_handler.write("%s\n" % ','.join(result))
+                file_handler.write("%s\n" % ' ,'.join(result))
         if self.to_zip:
             zip_file_name = self.filename.replace(".csv", ".zip")
             zip_file_name = os.path.join(export_path, zip_file_name)
