@@ -76,6 +76,7 @@ class Workstation(db.Model, ModelJsonable):
     equipments = relationship('Equipment', lazy='joined')
     location_name = db.Column(db.String(255))
 
+
 class Equipment(db.Model, ModelJsonable):
     __tablename__ = 'equipments'
     query = db_session.query_property()
@@ -131,8 +132,6 @@ class GlobalVar(db.Model, ModelJsonable):
     # workstation = relationship('Workstation')
 
 
-
-
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
     query = db_session.query_property()
@@ -157,12 +156,18 @@ class Measure(db.Model, ModelJsonable):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
 
     @property
+    def k_factor(self):
+
+        return db_session.query(Antenna).get(self.configuration['antenna']).k_factor
+
+    @property
     def configuration(self):
         return jsonpickle.decode(self.config)
 
     @configuration.setter
     def set_configuration(self, value):
         self.config = jsonpickle.encode(value)
+
 
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'
@@ -175,15 +180,11 @@ class MeasureRun(db.Model, ModelJsonable):
 
     @property
     def ended_at(self):
-        return self.start_at + + datetime.timedelta(seconds=Measure.query.get(self.measure_id).run_time)
+        return self.start_at + datetime.timedelta(seconds=db_session.query(Measure).get(self.measure_id).run_time)
 
     @property
     def equipment_slug(self):
-        return Equipment.query.get(self.measure.equipment_id).slug
-
-    @property
-    def equipment_slug(self):
-        return Equipment.query.get(self.measure.equipment_id).slug
+        return db_session.query(Equipment).get(self.measure.equipment_id).slug
 
 
 class MeasureResult(db.Model, ModelJsonable):
@@ -196,11 +197,19 @@ class MeasureResult(db.Model, ModelJsonable):
     created_at = db.Column(db.DateTime(timezone=False))
 
     @property
+    def measure_run(self):
+        return db_session.query(MeasureRun).get(self.measure_run_id)
+
+    @property
+    def measure(self):
+        return self.measure_run.measure
+
+    @property
     def data(self):
         return jsonpickle.decode(self.results)
 
     @data.setter
-    def set_configuration(self, value):
+    def set_data(self, value):
         self.results = jsonpickle.encode(value)
 
     def get_chart_data(self):

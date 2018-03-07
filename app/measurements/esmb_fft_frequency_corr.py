@@ -201,3 +201,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(measure_result, d) for d in data['result']]

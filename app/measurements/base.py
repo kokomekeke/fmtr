@@ -2,6 +2,8 @@ import re
 import traceback
 from collections import OrderedDict
 
+import math
+
 from app.scheduler import Scheduler
 import calendar
 import importlib
@@ -472,7 +474,7 @@ class MeasureService(object):
         """
         data = measure_result.data
 
-        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + data['result']
+        return [self._convert_timestamp(data['time'])] + data['result']
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         """
@@ -519,3 +521,21 @@ class MeasureService(object):
             return OrderedDict(ordered_fiels)
         else:
             return header_map
+
+    def _calculate_actual_value(self, measure_result: MeasureResult, value):
+        """
+        Calculate the actually displayed value.
+        :param value:
+        :return:
+        """
+        current_value = float(value) + float(measure_result.measure_run.measure.k_factor) + self.SHIFT_NUMBER
+        return str(math.ceil(current_value))
+
+    def _convert_timestamp(self, ts):
+        """
+        Convert timestamp to time format
+        :param ts:
+        :return:
+        """
+        return datetime.fromtimestamp(ts).strftime('%H:%M:%S')
+
