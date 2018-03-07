@@ -1,3 +1,4 @@
+
 const general_chartable = {
     default_options: {
         type: 'line',
@@ -65,9 +66,11 @@ const general_chartable = {
             }
         }
     },
+
     getCanvasContext(selector) {
         return document.getElementById(selector).getContext('2d');
     },
+
     createChart(context, options){
         var instance = null;
 
@@ -190,6 +193,25 @@ const general_chartable = {
   
         return (instance);
     },
+
+/////////////////////////////////////////////////////////////////////////////
+setXAxisAsTime: function(options) {
+  options.scales.xAxes = [{
+    type: "time",
+    ticks: {
+      autoSkip: true,
+      maxTicksLimit: 20
+    },
+    time: {
+      displayFormats: {
+        second: "HH:mm:ss"
+      },
+      unit: "second"
+    }
+  }];
+} // setXAxisAsTime
+
+
 };
 
 
@@ -210,13 +232,7 @@ const sat_tandberg_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
+        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -230,13 +246,7 @@ const narda_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
+        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -249,13 +259,7 @@ const occupancy_hp_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
+        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -268,13 +272,7 @@ const urh_band_measure_hp_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
+        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -288,13 +286,7 @@ const field_strength_esmb_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
+        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -307,13 +299,7 @@ const adam_relay_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
+        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -326,13 +312,7 @@ const miki_selector_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
+        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -345,13 +325,7 @@ const esmb_urh_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
+        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -364,13 +338,7 @@ const field_strength_ek_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
+        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -432,14 +400,7 @@ const gps_request_initiable = {
                 labelString: 'Time'
             }
         }];
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
-
+        general_chartable.setXAxisAsTime(this.default_options.options);
 
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
@@ -533,14 +494,7 @@ const duodem_initiable = {
                 labelString: 'Time'
             }
         }];
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
-
+        general_chartable.setXAxisAsTime(this.default_options.options);
 
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
@@ -737,13 +691,8 @@ const field_strength_hp_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
         delete this.default_options.options.tooltips.callbacks.title;
-        this.default_options.options.scales.xAxes = [{
-            type: 'time',
-            ticks: {
-                autoSkip: true,
-                maxTicksLimit: 20
-            }
-        }];
-        this.chart = this.createChart(ctx, this.default_options);
+
+      general_chartable.setXAxisAsTime(this.default_options.options);
+      this.chart = this.createChart(ctx, this.default_options);
     }
 };
