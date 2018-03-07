@@ -522,6 +522,11 @@ class MeasureService(object):
         else:
             return header_map
 
+    def _header_map_scale_divide(self, map, attibute_name, scale):
+        value = map[attibute_name]['value'] / scale
+        map[attibute_name]['value'] = value
+        return str(math.ceil(value))
+
     def _calculate_actual_value(self, measure_result: MeasureResult, value):
         """
         Calculate the actually displayed value.
