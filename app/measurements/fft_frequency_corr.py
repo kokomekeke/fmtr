@@ -139,12 +139,12 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
 
-                row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
-                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - (
+                row['highest']['seek_level'] = round(row['highest']['seek_level'], )
+                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 6) - (
                         (self.config['frequency_f']) - float(self.ek_freq))
-                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - (
+                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 6) - (
                         (self.config['frequency_f']) - float(self.ek_freq))
-                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
+                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 6) - (
                         (self.config['frequency_f']) - float(self.ek_freq))
                 chart_data = dict(
                     seek_level=row['highest'],
