@@ -87,7 +87,7 @@ def index(equipment_slug, page):
         equipment=equipment,
         measures=measures,
         export_form=ExportForm(
-            start_date=db_session.query(Measure).order_by('created_at desc').limit(1).one().created_at,
+            start_date=equipment.first_run,
             end_date=datetime.now()
         ),
         sched_form=SchedulerForm(),
