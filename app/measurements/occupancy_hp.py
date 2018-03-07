@@ -178,7 +178,6 @@ class MeasureServiceOccupancyHP(MeasureService):
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
@@ -193,6 +192,9 @@ class MeasureServiceOccupancyHP(MeasureService):
 
         return header_map
 
-    def generate_export_item(self, measure_result: MeasureResult):
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(measure_result, d) for d in data['result']]
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=d) for d in data['result']]

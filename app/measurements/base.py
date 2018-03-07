@@ -464,7 +464,7 @@ class MeasureService(object):
         kernel.app.logger.warning('Measurement[%s] has to be override "run"' % self.name)
         pass
 
-    def generate_export_item(self, measure_result: MeasureResult):
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
         """
         Generate export data line from a MeasureResult entity.
 
@@ -527,13 +527,13 @@ class MeasureService(object):
         map[attibute_name]['value'] = value
         return str(math.ceil(value))
 
-    def _calculate_actual_value(self, measure_result: MeasureResult, value):
+    def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value):
         """
         Calculate the actually displayed value.
         :param value:
         :return:
         """
-        current_value = float(value) + float(measure_result.measure_run.measure.k_factor) + self.SHIFT_NUMBER
+        current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
         return str(math.ceil(current_value))
 
     def _convert_timestamp(self, ts):
@@ -543,4 +543,3 @@ class MeasureService(object):
         :return:
         """
         return datetime.fromtimestamp(ts).strftime('%H:%M:%S')
-

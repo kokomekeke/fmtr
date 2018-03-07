@@ -166,7 +166,6 @@ class Measure(db.Model, ModelJsonable):
 
     @property
     def k_factor(self):
-
         return db_session.query(Antenna).get(self.configuration['antenna']).k_factor
 
     @property
