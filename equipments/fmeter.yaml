@@ -445,6 +445,12 @@ devices:
 
 
     properties:
+
+      set_func:
+
+        setter:
+          q: "SENS:FUNC {:}"
+
       data_request:
 
         setter:

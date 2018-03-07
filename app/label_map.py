@@ -259,7 +259,17 @@ labels = {
         'det_f': 'Detector',
         'sweep_time': 'ScanTime',
         'level_units': 'LevelUnits'
-        # 'period': 'ScanTime',
+    },
+    'hp_export': {
+        'start_f': 'FreqStart',
+        'stop_f': 'FreqStop',
+        'antenna': 'AntennaType',
+        'rbw_f': 'FilterBandwidth',
+        'no_val_f': 'DataPoints',
+        'period': 'Sampling period',
+        'det_f': 'Detector',
+        'sweep_time': 'ScanTime',
+        'level_units': 'LevelUnits'
     }
 }
 
@@ -271,8 +281,6 @@ class LabelMap:
 
     @staticmethod
     def get_label(type, key, default=None):
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("getting a singla label for type: ",type)
         labels = LabelMap.get_labels(type)
         if key in labels:
             return labels[key]

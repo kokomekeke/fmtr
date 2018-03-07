@@ -26,7 +26,7 @@ class EsmbURHFormFactory():
 
 
 class EsmbURHForm(BaseMeasureForm):
-    print("esmb urh form")
+    print("create only esmb form")
     det_f = SelectField(
         labels.get_label('det_f'),
         validators=[DataRequired('Detector is required.')], default='SAMPLE',
@@ -60,6 +60,7 @@ class EsmbURHForm(BaseMeasureForm):
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
         default=1)
+
 
     frequency_f = IntegerField(
         labels.get_label('frequency_f'),

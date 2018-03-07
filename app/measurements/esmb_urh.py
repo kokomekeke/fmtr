@@ -38,7 +38,7 @@ class MeasureServiceEsmbURH(MeasureService):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
         )
 
     def get_labels_for_chart(self):
@@ -64,7 +64,7 @@ class MeasureServiceEsmbURH(MeasureService):
         return calculation
 
     def run(self):
-        print("esmb urh running measure")
+        print("esmb running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
         socket = app.kernel().socketio
@@ -91,12 +91,13 @@ class MeasureServiceEsmbURH(MeasureService):
                                                                             self.measure_results))
                 )
                 self.save_result(row, chart_data)
-                print('data for' + str(chart_data))
+                print('data for' + str(row))
                 print(str(chart_data))
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
@@ -106,3 +107,7 @@ class MeasureServiceEsmbURH(MeasureService):
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(measure_result, d) for d in data['result']]
