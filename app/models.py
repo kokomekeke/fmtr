@@ -97,6 +97,15 @@ class Equipment(db.Model, ModelJsonable):
     # Relationships
     roles = db.relationship('Role', secondary='equipment_roles')
 
+    @property
+    def first_run(self):
+        first_measure_query = db_session.query(Measure).filter_by(equipment_id=self.id).order_by('created_at desc').limit(1)
+        if first_measure_query.count() > 0:
+            first_measure_time = first_measure_query.first().created_at
+            return first_measure_time
+        else:
+            return not datetime.datetime.now()
+
     def __str__(self):
         return str(self.name)
 
