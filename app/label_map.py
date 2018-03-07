@@ -259,7 +259,17 @@ labels = {
         'det_f': 'Detector',
         'sweep_time': 'ScanTime',
         'level_units': 'LevelUnits'
-        # 'period': 'ScanTime',
+    },
+    'hp_export': {
+        'start_f': 'FreqStart',
+        'stop_f': 'FreqStop',
+        'antenna': 'AntennaType',
+        'rbw_f': 'FilterBandwidth',
+        'no_val_f': 'DataPoints',
+        'period': 'Sampling period',
+        'det_f': 'Detector',
+        'sweep_time': 'ScanTime',
+        'level_units': 'LevelUnits'
     }
 }
 
