@@ -161,6 +161,10 @@ class Measure(db.Model, ModelJsonable):
         UniqueConstraint('name', name='_measurement_location_uc'),
     )
 
+    @property
+    def results_query(self):
+        return db_session.query(MeasureResult).join(MeasureRun, MeasureResult.measure_run_id == MeasureRun.id).filter_by(measure_id=self.id)
+
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
 

@@ -132,14 +132,16 @@ class BaseMeasurementExport:
 
         k_factor = self.measure_run.measure.k_factor
 
+        result_query = self.measure_run.measure.results_query
+
         kernel.app.logger.warning('Export measurement %s ...' % self.measure_run.measure.equipment.slug)
 
         if self.from_time and self.to_time:
-            measure_run_results = self.measure_run.results.filter(
+            measure_run_results = result_query.filter(
                 MeasureResult.created_at > self.from_time,
                 MeasureResult.created_at < self.to_time).order_by('created_at asc')
         else:
-            measure_run_results = self.measure_run.results.order_by('created_at asc')
+            measure_run_results = result_query.order_by('created_at asc')
 
         for measure_result in measure_run_results:
             results.append(measure_service.generate_export_item(

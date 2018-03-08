@@ -483,8 +483,8 @@ def export(equipment_slug, run_id, to_zip=False):  #
     print('measure_results_id' + str(measure_result_ids))
     to_zip = request.form.get("to_zip")
     to_zip = bool(to_zip)
-    from_time = __str2time(request.form.get('from_time'), '%Y-%m-%d %H:%M:%S')
-    to_time = __str2time(request.form.get('to_time'), '%Y-%m-%d %H:%M:%S')
+    from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
+    to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
     meas_export = SingleMeasurementExport(
         measure_run_id=measure_run.id,
         from_time=from_time,
@@ -503,8 +503,13 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
 
     to_zip = request.form.get("to_zip")
     to_zip = bool(to_zip)
+    from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
+    to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
+
     meas_export = MassMeasurementExport(
         measure_id=measure.id,
+        from_time=from_time,
+        to_time=to_time,
         workstation_id=measure.workstation_id
     )
     meas_export.export_in_thread()
