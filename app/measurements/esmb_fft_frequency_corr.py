@@ -112,8 +112,8 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
             # 'frequency_error': "%.2f Hz" % data['error_freq']['error_freq'],
             'obw': format_hertz(data['obw_data']['band']),
             'seek_freq': format_hertz(data['seek_level']['seek_freq']),
-            'seek_level': "%.2f dBuV/m" % data['seek_level']['seek_level'],
-            'freq_error': "%.2f Hz" % data['freq_error']['freq_error'],
+            'seek_level': "%.6f dBuV/m" % data['seek_level']['seek_level'],
+            'freq_error': "%.6f Hz" % data['freq_error']['freq_error'],
 
         }
 
@@ -148,12 +148,12 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
                 chart_data = self.optimize_data_for_chart(row['result'])
 
-                row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
-                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - (
+                row['highest']['seek_level'] = round(row['highest']['seek_level'], 6)
+                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 6) - (
                         (self.config['frequency_f']) - float(self.esmb_freq))
-                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - (
+                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 6) - (
                         (self.config['frequency_f']) - float(self.esmb_freq))
-                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
+                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 6) - (
                         (self.config['frequency_f']) - float(self.esmb_freq))
                 chart_data = dict(
                     seek_level=row['highest'],

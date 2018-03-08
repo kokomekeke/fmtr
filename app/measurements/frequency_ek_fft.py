@@ -123,7 +123,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             'obw_right': format_hertz(data['obw_data']['right_freq']),
             'obw': format_hertz(data['obw_data']['band']),
             'seek_freq': format_hertz(data['seek_level']['seek_freq']),
-            'seek_level': "%.2f dBuV/m" % data['seek_level']['seek_level'],
+            'seek_level': "%.5f dBuV/m" % data['seek_level']['seek_level'],
         }
 
         return calculation

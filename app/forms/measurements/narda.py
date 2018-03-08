@@ -133,7 +133,7 @@ class NardaForm(BaseMeasureForm):
             DataRequired('Number of values is required'),
             NumberRange(min=21, max=632891, message='Number of values must be between 21 and 632891.'),
         ],
-        default=2001)
+        default=6001)
 
     interval = IntegerField(
         labels.get_label('interval'),

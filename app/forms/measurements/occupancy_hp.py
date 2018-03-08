@@ -64,7 +64,7 @@ class OccupancyHPForm(BaseMeasureForm):
         validators=[
             DataRequired('Detector is required.')
         ],
-        default='SAMPLE',
+        default='PEAK',
         choices=[
             ('SAMPLE', 'SAMPLE'),
             ('PEAK', 'PEAK')
@@ -113,10 +113,10 @@ class OccupancyHPForm(BaseMeasureForm):
             DataRequired('Trace mode is required.')
         ],
         choices=[
-            ('MH', 'MH'),
-            ('OFF', 'OFF')
+            ('MH', 'Max Hold'),
+            ('OFF', 'Clear Write')
         ],
-        default='OFF')
+        default='Max Hold')
 
     rbw_vbw_f = SelectField(
         labels.get_label('rbw_vbw_f'),
@@ -145,7 +145,7 @@ class OccupancyHPForm(BaseMeasureForm):
             ('-10', '97'),
             ('0', '107'),
             ('10', '117'),
-            ('0', '127')
+            ('20', '127') #TODO:there is a 107 difference it should be continous 67 - 127
         ],
         default='97')
 
@@ -162,7 +162,7 @@ class OccupancyHPForm(BaseMeasureForm):
             ('30', '30'),
             ('40', '40')
         ],
-        default='0')
+        default='-1 (AUTO)')
 
     sweep_time = IntegerField(
         labels.get_label('sweep_time'),
