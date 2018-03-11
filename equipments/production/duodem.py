@@ -59,7 +59,18 @@ class EquipmentDuodem(Equipment):
 
 
     def config(self, parameters):
-        port=parameters['port']
+        #port=parameters['port']
+        interval=parameters['interval']
+        period=parameters['period']
+        ch1_mod=parameters['ch1_mod_f']
+        wbfm_noise_dam=parameters['wbfm_noise_dam_f']
+        nbfm_noise_dam=parameters['nbfm_noise_dam_f']
+        nbfm_vol=parameters['nbfm_vol_f']
+        ch2_meas_mod=parameters['ch2_meas_mod_f']
+
+        print('act config params:'+str(period)+str(ch1_mod)+','+str(wbfm_noise_dam)+','+str(nbfm_noise_dam)+','+str(nbfm_vol)+','+str(ch2_meas_mod))
+
+
         ser = serial.Serial('/dev/ttyS0')
 
         ser.parity = serial.PARITY_NONE

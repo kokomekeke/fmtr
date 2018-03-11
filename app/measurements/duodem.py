@@ -16,9 +16,16 @@ class MeasureServiceDuodem(MeasureService):
     measure_results = []
     amp_k_fact = 0
 
+
     equipment_param_keys = [
         'interval',
-        'period'
+        'period',
+        'ch1_mod_f',
+        'wbfm_noise_dam_f',
+        'nbfm_noise_dam_f',
+        'nbfm_vol_f',
+        'ch2_meas_mod_f'
+        
     ]
 
     def __init__(self):
