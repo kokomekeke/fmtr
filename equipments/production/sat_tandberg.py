@@ -4,6 +4,7 @@ import pysnmp
 from pysnmp.hlapi import *
 from equipments.equipment_base import *
 from pprint import pprint
+import json
 
 
 SNMP_PORT = 161
@@ -58,7 +59,7 @@ class EquipmentSATTandberg(Equipment):
 
         print(oid)
         print('param' + str(oid['1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.4']))
-
+        '''
         for f in oid:
             print(f)
             g = setCmd(SnmpEngine(),
@@ -72,7 +73,7 @@ class EquipmentSATTandberg(Equipment):
             print(g)
             print(next(g))
 
-
+        '''
 
         print('config the eq')
 
@@ -90,27 +91,20 @@ class EquipmentSATTandberg(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            oid = [  # select input, input request
-                # '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0', #it can vary from 0 to 5
-                # General input datas
-                # BER request
-                '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0',
-                # EBN margin request
-                '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0',
+            oid = {# BER request
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0':'ber',
+                    # EBN margin request
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0':'ebn_margin',
 
-                # Special status for only S2 card
-                # s2 signal level request
-                '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.4.0',
-                # Signal to noise ratio request (CNR)
-                '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0',
-                # s2 mod type request
-                '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.2.0',
-                # s2 FEC rate request
-                '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.1.0'
-
-            ]
+                    # Special status for only S2 card
+                    # s2 signal level request
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.4.0':'signal_level',
+                    # Signal to noise ratio request (CNR)
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0':'cn_ratio'}
 
             sum_result=""
+            i=0
+            datas = dict()
             for f in oid:
                 g = getCmd(SnmpEngine(),
                            # UsmUserData('usr-md5-des', 'authkey1', 'privkey1'),
@@ -132,12 +126,24 @@ class EquipmentSATTandberg(Equipment):
                 forwarded_data = value_data.replace(']', ' ')
                 forwarded_data = forwarded_data.replace('[', ' ')
 
-                print('act forward value:'+str(forwarded_data))
+                print('act forward value:'+str(forwarded_data)+str(oid[f]))
+                print('act forward value:' + str(forwarded_data))
 
                 measurement=str(forwarded_data)
-                sum_result=sum_result+','+str(forwarded_data)
 
-            yield dict(time=start_time, result=measurement, sum_result=sum_result)
+                if i!=0:
+                    sum_result=sum_result+', '+str(oid[f])+'='+str(float(forwarded_data))
+                else:
+                    sum_result=str(oid[f])+'='+str(float(forwarded_data))
+
+                i=i+1
+
+                datas[oid[f]]=float(forwarded_data)
+
+            print('dicted:'+str((datas)))
+
+
+            yield dict(time=start_time, result=measurement, sum_result=datas)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

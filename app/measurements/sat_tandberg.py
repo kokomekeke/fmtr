@@ -70,21 +70,8 @@ class MeasureServiceSATTandberg(MeasureService):
     @staticmethod
     def get_additional_calculation(data):
         print("doing addtiional calculations in sat"+str(data))
-
-        value=data.split(',')
-        print('act tandberg data:'+str(value[1]))
-
-
-
-
-        calculation = {
-            'Aktuális bemenet': "%.2f " % float(value[1]),
-            'Status': "%.2f " % float(value[2]),
-            'Jelszint': "%.2f " % float(value[3]),
-            'BER': "%.2f " % float(value[4]),
-            'CIN': "%.2f " % float(value[5]),
-            'CIN margin': "%.2f " % float(value[6]),
-        }
+        
+        calculation = data
 
         return calculation
 

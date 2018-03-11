@@ -28,31 +28,6 @@ range_mode=1
 
 #the instrument include S2 card type
 '''
-oid = [#select input
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0', #it can vary from 0 to 5
-                    #Receiver basic setups#####################################################################
-                    #frequency setting consider we need concate to the least char to sign which rf input do we choose
-                    #'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.1.4', #key
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.4', #symbol rate
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.3.4', #FEC rate
-                    #'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.4.4' #Tune freq
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.5.4', #Freq set
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.6.4', #LNB freq
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.7.4', #freq search range
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.8.4', #polarization select
-                    #'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.9.4', #mod request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.10.4', #LNB on/off
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.11.4', #LNB 22 kHz
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.12.4', #LNB boost
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.13.4',    #spectrum sense setup
-                    #'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.14.4',    #sat gain
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.15.4',    #input roll-off setup
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.16.4',    #input modulation type
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.17.4',    #output mode
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.18.4'     #range mode
-
-       ]
-'''
 oid={'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.4':symbol_rate,
      '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.3.4':fec_rate,
      '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.5.4':freq_set,
@@ -84,28 +59,30 @@ for f in oid:
         print(g)
         print(next(g))
 
+'''
 
 
-
-oid = [#select input, input request
+oid = {#select input, input request
                     #'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0', #it can vary from 0 to 5
                     #General input datas
                     #BER request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0',
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0':'ber',
                     #EBN margin request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0',
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0':'ebn_margin',
 
                     #Special status for only S2 card
                     #s2 signal level request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.4.0',
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.4.0':'signal_level',
                     #Signal to noise ratio request (CNR)
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0',
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0':'cnr',
                     #s2 mod type request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.2.0',
+                    #'1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.2.0',
                     #s2 FEC rate request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.1.0'
+                    #'1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.1.0'
+                    #freq request
+                    #'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.5.4': 'freq_set'
 
-       ]
+}
 
 for f in oid:
         g = getCmd(SnmpEngine(),
@@ -128,4 +105,4 @@ for f in oid:
         forwarded_data=value_data.replace( ']', ' ')
         forwarded_data=forwarded_data.replace( '[', ' ')
 
-        print('final for:'+str(forwarded_data))
+        print('final for:'+str(forwarded_data)+str(oid[f]))
