@@ -32,34 +32,33 @@ class EquipmentSATTandberg(Equipment):
         inp_mod_type = int(parameters['inp_mod_type_f'])
         outp_mode = int(parameters['outp_mode_f'])
         range_mode = int(parameters['range_mode_f'])
-        input=5
+        input_no=int(parameters['input_no_f'])
         ip_addr='10.0.1.10'
         port=161
 
         self.check_parameters(["ip_addr_f", "port_f", "symbol_rate_f", "fec_rate_f", "freq_set_f", "lnb_freq_f",
                                "freq_search_range_f", "pol_select_f", "lnb_switch_f", "lnb_22khz_f", "lnb_boost_f",
-                               "spectr_sense_f", "inp_roll_off_f", "inp_mod_type_f", "outp_mode_f", "range_mode_f"], parameters)
+                               "spectr_sense_f", "inp_roll_off_f", "inp_mod_type_f", "outp_mode_f", "range_mode_f", "input_no_f"], parameters)
 
 
-        oid = {'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.4': symbol_rate,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.3.4': fec_rate,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.5.4': freq_set,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.6.4': lnb_freq,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.7.4': freq_search_range,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.8.4': pol_select,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.10.4': lnb_switch,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.11.4': lnb_22khz,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.12.4': lnb_boost,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.13.4': spectr_sense,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.15.4': inp_roll_off,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.16.4': inp_mod_type,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.17.4': outp_mode,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.18.4': range_mode,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0': input}
+        oid = {'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.'+str(input_no): symbol_rate,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.3.'+str(input_no): fec_rate,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.5.'+str(input_no): freq_set,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.6.'+str(input_no): lnb_freq,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.7.'+str(input_no): freq_search_range,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.8.'+str(input_no): pol_select,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.10.'+str(input_no): lnb_switch,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.11.'+str(input_no): lnb_22khz,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.12.'+str(input_no): lnb_boost,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.13.'+str(input_no): spectr_sense,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.15.'+str(input_no): inp_roll_off,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.16.'+str(input_no): inp_mod_type,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.17.'+str(input_no): outp_mode,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.18.'+str(input_no): range_mode,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0': input_no}
 
         print(oid)
-        print('param' + str(oid['1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.4']))
-        '''
+
         for f in oid:
             print(f)
             g = setCmd(SnmpEngine(),
@@ -73,7 +72,7 @@ class EquipmentSATTandberg(Equipment):
             print(g)
             print(next(g))
 
-        '''
+
 
         print('config the eq')
 

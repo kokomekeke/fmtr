@@ -36,7 +36,8 @@ class MeasureServiceSATTandberg(MeasureService):
         "inp_roll_off_f",
         "inp_mod_type_f",
         "outp_mode_f",
-        "range_mode_f"
+        "range_mode_f",
+        "input_no_f"
 
     ]
 
@@ -70,7 +71,7 @@ class MeasureServiceSATTandberg(MeasureService):
     @staticmethod
     def get_additional_calculation(data):
         print("doing addtiional calculations in sat"+str(data))
-        
+
         calculation = data
 
         return calculation

@@ -95,6 +95,12 @@ class SATTandbergForm(BaseMeasureForm):
                                   ('1', 'Automatic'), ('2', 'Manual')
                               ], default='Manual')
 
+    input_no_f = SelectField(labels.get_label('input_no_f'),
+                              validators=[DataRequired('Input number is required.')],
+                              choices=[
+                                  ('1', 'Auto'), ('2', '1'), ('3', '2'), ('4', '3'), ('5', '4')
+                              ], default='Disabled')
+
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
         GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')
