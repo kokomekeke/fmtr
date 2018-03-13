@@ -270,6 +270,17 @@ labels = {
         'det_f': 'Detector',
         'sweep_time': 'ScanTime',
         'level_units': 'LevelUnits'
+    },
+    'field_strength_esmb_export': {
+        'antenna': 'AntennaType',
+        'frequency_f': 'Measure frequency',
+        'det_f': 'Detector',
+        'interval': 'Measurement interval',
+        'period': 'Sampling eriod',
+        'dem_f': 'Demodulator',
+        'bw_f': 'Bandwidth',
+        'divider_f': 'Divider',
+        'meas_time_f': 'Measure time',
     }
 }
 
