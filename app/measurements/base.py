@@ -516,9 +516,13 @@ class MeasureService(object):
             }
 
         if self.export_header_labelmap is not None:
-            fields = [(key, header_map[key],) for key in self.export_header_order_map.keys()]
-            ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
-            return OrderedDict(ordered_fiels)
+            try:
+                fields = [(key, header_map[key],) for key in self.export_header_order_map.keys()]
+                ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
+                return OrderedDict(ordered_fiels)
+            except KeyError as e:
+                app.kernel().app.logger.warning('Key "%s" not exsists in the header mapping: %s' % (str(e), header_map))
+                return header_map
         else:
             return header_map
 

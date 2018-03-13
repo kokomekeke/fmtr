@@ -48,6 +48,21 @@ class MeasureServiceNarda(MeasureService):
         'vbw_f',
         'vbw_mode_f'
     ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+        'antenna': 6,
+        'rbw_f': 7,
+        'level_units': 8,
+        'date': 9,
+        'no_val_f': 10,
+        'sweep_time': 11,
+        'det_f': 12
+    }
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
