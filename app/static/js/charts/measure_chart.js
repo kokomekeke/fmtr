@@ -284,6 +284,7 @@ const field_strength_esmb_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
+        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
