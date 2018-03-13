@@ -21,7 +21,7 @@ def send_message(data, port):
     ser.timeout = 200
 
     #input=data
-    input='0B04'
+    input=data
 
     send=binascii.a2b_hex(input)
     send=bytearray(send)
@@ -143,5 +143,62 @@ def send_message(data, port):
     print('answer after  decoding:'+str(mutable_bytes))
     ser.close()
 
-send_message('ee','tttyS1')
+#send_message('0B04','tttyS1') #temperature req
+ch1_mod_f=1
+send_message('01000000010000000'+str(ch1_mod_f), 'tttyS1') #ch1 modulation selection, last num is mod type
+wbfm_noise_dam_f='00'
+send_message('0100000002000000'+str(wbfm_noise_dam_f), 'tttyS1') #ch1 wbfm_noise_dam_f choose, last two num is 0x00 or 0xFF
+nbfm_vol_f='00000000'
+send_message('0100000004'+str(nbfm_vol_f), 'tttyS1') #ch1 nbfm_noise_dam_f choose, last eight num (4 byte)is the representation of volume
+
+send_message('0A', 'tttyS1') #ACK for high priority instructions
+
+send_message('1E', 'tttyS1') #continous IF2 measure
+
+start_byte='00'
+stop_byte='FF'
+send_message('1F'+str(start_byte)+str(stop_byte), 'tttyS1') #triggered IF2 measure send_message('1F', 'tttyS1') #continous IF2 measure
+
+send_message('20', 'tttyS1') #IF2 meas stop neccesarry to wait for ack
+
+send_message('22', 'tttyS1') #IF1 meas result request
+
+send_message('23', 'tttyS1') #IF1 meas stop neccesarry to wait for ack
+
+send_message('24', 'tttyS1') #IF2 meas restart
+
+send_message('27', 'tttyS1') #RDS monitoring start, required to repet the 27 command in every 10 sec
+
+send_message('28', 'tttyS1') #RDS monitoring stop
+
+#refer to  ITU R-SM.128
+send_message('0B60', 'tttyS1') #peak löket distribution
+
+send_message('0B61', 'tttyS1') #spectrum
+
+#System level commands###################################################x
+#send_message('C0', 'tttyS1') #HW reset
+
+send_message('0B06', 'tttyS1') #device serial num request
+
+send_message('0B08', 'tttyS1') #serial port num request
+
+send_message('0B0F', 'tttyS1') #SW version request
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #read_message('ttyS1')
