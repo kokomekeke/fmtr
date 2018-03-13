@@ -1,3 +1,5 @@
+from threading import Thread
+
 from apscheduler.jobstores.base import JobLookupError
 
 print('IMPORT APP.CONTROLLERS.SCHEDULE')
@@ -198,7 +200,7 @@ def detail(schedule_id, run_id, page):
 
 @blueprint.route("/measure-details/<int:id>/export", methods=['POST'])
 @login_required
-def export(id, isZip=False):
+def export(id):
     print("exporting in measuremnet base")
     measure_run = db_session.query(MeasureRun).get(id)
     isZip = bool(request.form.get("to_zip"))
@@ -209,8 +211,10 @@ def export(id, isZip=False):
     )
     export.export_in_thread()
     if isZip:
+        datetime.time.sleep(200)
         return export.download_response_zipped()
-    return export.download_response()
+    else:
+        return export.download_response()
 
 
 @blueprint.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
