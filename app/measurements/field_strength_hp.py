@@ -87,7 +87,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time'] * 1000,
+                    sweep_time=float(row['sweep_time']) * 1000,
                     additional_calculation=LabelMap.get_label_value_map('additional_calculations',
                                                                         self.get_additional_calculation(
                                                                             self.measure_results))

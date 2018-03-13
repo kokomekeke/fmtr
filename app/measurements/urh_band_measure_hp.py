@@ -135,7 +135,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
                     labels=self.get_labels_for_chart(),
                     max=edges['max'],
                     min=edges['min'],
-                    sweep_time=row['sweep_time'])
+                    sweep_time=float(row['sweep_time']) * 1000)
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
