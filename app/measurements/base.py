@@ -528,8 +528,8 @@ class MeasureService(object):
 
     def _header_map_scale_divide(self, map, attibute_name, scale):
         value = map[attibute_name]['value'] / scale
-        map[attibute_name]['value'] = value
-        return str(math.ceil(value))
+        map[attibute_name]['value'] = str(math.trunc(math.ceil(value)))
+        return map[attibute_name]['value']
 
     def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value):
         """

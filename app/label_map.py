@@ -257,7 +257,7 @@ labels = {
         'no_val_f': 'DataPoints',
         'period': 'Sampling period',
         'det_f': 'Detector',
-        'sweep_time': 'ScanTime',
+        'sweep_time': 'SweepTime',
         'level_units': 'LevelUnits'
     },
     'hp_export': {
@@ -268,19 +268,19 @@ labels = {
         'no_val_f': 'DataPoints',
         'period': 'Sampling period',
         'det_f': 'Detector',
-        'sweep_time': 'ScanTime',
+        'sweep_time': 'SweepTime',
         'level_units': 'LevelUnits'
     },
     'field_strength_esmb_export': {
-        'antenna': 'AntennaType',
-        'frequency_f': 'Measure frequency',
-        'det_f': 'Detector',
-        'interval': 'Measurement interval',
-        'period': 'Sampling eriod',
-        'dem_f': 'Demodulator',
-        'bw_f': 'Bandwidth',
-        'divider_f': 'Divider',
-        'meas_time_f': 'Measure time',
+        'antenna': 'Antenna',
+        'frequency_f': 'Vételi frekvencia',
+        'det_f': 'Detektor',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'dem_f': 'Demodulátor mód',
+        'bw_f': 'Sávszélesség',
+        'divider_f': 'Bemeneti osztó',
+        'meas_time_f': 'Detektor időállandó',
     }
 }
 
