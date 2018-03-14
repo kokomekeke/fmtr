@@ -130,26 +130,24 @@ INDEX
                                             <th>
 
                                                 <div class="form-group col-sm-6">
-                                                    <label for="export_start_date">
-                                                        {{ export_form.start_date.label }}
-                                                    </label>
-                                                    {{ export_form.start_date(class='form-control datetimepicker', id='export_start_date') }}
+                                                  <label for="export_start_date">{{ export_form.start_date.label }}</label>
+                                                  {{ export_form.start_date(class='form-control datetimepicker', id='export_start_date') }}
                                                 </div>
                                                 <div class="form-group col-sm-6">
-                                                    <label for="export_end_date">
-                                                        {{ export_form.end_date.label }}
-                                                    </label>
-                                                    {{ export_form.end_date(class='form-control datetimepicker', id='export_interval_end_date') }}
+                                                  <label for="export_end_date">{{ export_form.end_date.label }}</label>
+                                                  {{ export_form.end_date(class='form-control datetimepicker', id='export_interval_end_date') }}
                                                 </div>
 
-                                                <input type="checkbox" name="to_zip" value="True"
-                                                       style="vertical-align: text-bottom">
-
-
-                                                <label>Zippelve exportál</label>
-                                                <button type="submit" class="btn btn-primary btn-xs export">Mindet
-                                                    exportál
-                                                </button>
+                                                <div class="form-group col-sm-12">
+                                                  <div class="row">
+                                                    <div class="col-sm-6 text-left left">
+                                                      <label><input type="checkbox" name="to_zip" value="True" style="vertical-align: text-bottom">Zippelve exportál</label>
+                                                    </div>
+                                                    <div class="col-sm-6 text-right right">
+                                                      <button type="submit" class="btn btn-primary btn-xs export">Mindet exportál</button>
+                                                    </div>
+                                                  </div>
+                                                </div>
 
                                             </th>
                                         </tr>

@@ -46,37 +46,38 @@
                                             run_id=measure_run.id, to_zip=False) }}"
                             >
                             <div class="panel panel-default">
-                                <div class="panel-heading measurement-filters">
-                                    <div class="row">
+                                <div class="panel-heading">
+                                      <div class="row">
+
                                         <div class="form-group col-sm-12">
-                                            <div class="row">
-                                                <div class="col-sm-8 left">
-                                                    <input id="time-filter_from_time" type="text" class="form-control" name="from_time" value="{{ from_time }}">
-                                                </div>
-                                                <div class="col-sm-4"></div>
+                                          <div class="row">
+                                            <div class="col-sm-12 left">
+                                              <label for="time-filter_from_time">Kezdet</label>
+                                              <input id="time-filter_from_time" type="text" class="form-control" name="from_time" value="{{ from_time }}">
                                             </div>
+                                            <div class="col-sm-12 left">
+                                              <label for="time-filter_to_time">Vég</label>
+                                              <input id="time-filter_to_time" type="text" class="form-control datetimepicker" name="to_time" value="{{ to_time }}">
+                                            </div>
+                                          </div>
                                         </div>
                                         <div class="form-group col-sm-12">
-                                            <div class="row">
-                                                <div class="col-sm-8 left">
-                                                    <input id="time-filter_to_time" type="text" class="form-control datetimepicker" name="to_time" value="{{ to_time }}">
-                                                </div>
-                                                <div class="col-sm-4 text-right right">
-                                                    <button id="time-filter_filter" type="button" class="btn btn-primary">Szűrés</button>
-                                                </div>
+                                          <div class="row">
+                                            <div class="col-sm-8 text-left left">
                                             </div>
+                                            <div class="col-sm-4 text-right right">
+                                              <button id="time-filter_filter" type="button" class="btn btn-primary btn-xs">Szűrés</button>
+                                            </div>
+                                          </div>
                                         </div>
+
                                         <div class="form-group col-sm-12">
                                             <div class="row">
                                                 <div class="col-sm-6 text-left left">
-                                                    <label style="font-weight: normal; vertical-align: middle">
-                                                        <input type="checkbox" name="to_zip" value="True"
-                                                                style="vertical-align: text-bottom">Zippelve exportál
-                                                    </label>
+                                                  <label><input type="checkbox" name="to_zip" value="True" style="vertical-align: text-bottom">Zippelve exportál</label>
                                                 </div>
                                                 <div class="col-sm-6 text-right right">
-                                                    <button type="submit" class="btn btn-primary btn-xs export" 
-                                                            data-label-all="Mindet exportál" data-label-selected="Kiválasztottat exportál">Mindet exportál</button>
+                                                  <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Mindet exportál" data-label-selected="Kiválasztottat exportál">Mindet exportál</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -223,7 +224,7 @@
             $("#time-filter_from_time").datetimepicker({
                 format: 'YYYY-MM-DD HH:mm:ss',
                 sideBySide: true
-            }).data("DateTimePicker").widgetPositioning({vertical: "top"});
+            });
         });
 
     </script>
