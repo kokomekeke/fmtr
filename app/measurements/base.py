@@ -516,16 +516,20 @@ class MeasureService(object):
             }
 
         if self.export_header_labelmap is not None:
-            fields = [(key, header_map[key],) for key in self.export_header_order_map.keys()]
-            ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
-            return OrderedDict(ordered_fiels)
+            try:
+                fields = [(key, header_map[key],) for key in self.export_header_order_map.keys()]
+                ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
+                return OrderedDict(ordered_fiels)
+            except KeyError as e:
+                app.kernel().app.logger.warning('Key "%s" not exsists in the header mapping: %s' % (str(e), header_map))
+                return header_map
         else:
             return header_map
 
     def _header_map_scale_divide(self, map, attibute_name, scale):
         value = map[attibute_name]['value'] / scale
-        map[attibute_name]['value'] = value
-        return str(math.ceil(value))
+        map[attibute_name]['value'] = str(math.trunc(math.ceil(value)))
+        return map[attibute_name]['value']
 
     def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value):
         """

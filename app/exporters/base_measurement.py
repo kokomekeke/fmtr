@@ -37,7 +37,9 @@ class BaseMeasurementExport:
         # time.sleep(5)
         file_name = os.path.join(self.export_path, self.filename)
         mime_type = MimeTypes().guess_type(file_name)
-        return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
+        return send_file(os.path.realpath(file_name),
+                         mimetype=mime_type[0],
+                         as_attachment=True)
 
     def download_response_zipped(self):
         """
@@ -47,7 +49,9 @@ class BaseMeasurementExport:
         file_name = (self.filename).replace(".csv", ".zip")
         mime_type = MimeTypes().guess_type(file_name)
 
-        return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
+        return send_file(os.path.realpath(os.path.join(self.export_path, file_name)),
+                         mimetype=mime_type[0],
+                         as_attachment=True)
 
     def get_exports_list(self):
         """
@@ -112,6 +116,9 @@ class BaseMeasurementExport:
             zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
 
             zip_name.write(os.path.join(export_path, self.filename), self.filename)
+            app.kernel().app.logger.info('New zipped export "%s" created' % self.filename)
+        else:
+            app.kernel().app.logger.info('New export "%s" created' % self.filename)
 
     def process(self):
         measure_service = kernel.service(self.measure.equipment.slug)

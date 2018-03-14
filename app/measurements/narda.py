@@ -48,6 +48,21 @@ class MeasureServiceNarda(MeasureService):
         'vbw_f',
         'vbw_mode_f'
     ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+        'antenna': 6,
+        'rbw_f': 7,
+        'level_units': 8,
+        'date': 9,
+        'no_val_f': 10,
+        'sweep_time': 11,
+        'det_f': 12
+    }
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -122,8 +137,12 @@ class MeasureServiceNarda(MeasureService):
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweepeles_nra' + str(row['sweep_time']))
-                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'],
-                                  min=edges['min'], sweep_time=row['sweep_time'])
+                chart_data = dict(
+                    data=chart_data,
+                    labels=self.get_labels_for_chart(),
+                    max=edges['max'],
+                    min=edges['min'],
+                    sweep_time=float(row['sweep_time']))
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

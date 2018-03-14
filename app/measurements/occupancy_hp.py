@@ -158,18 +158,7 @@ class MeasureServiceOccupancyHP(MeasureService):
                     labels=self.get_labels_for_chart(),
                     max=edges['max'],
                     min=edges['min'],
-                    sweep_time=row['sweep_time'])
-                '''
-                chart_data = dict(
-                    data=chart_data,
-                    labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time'],
-
-                    max=edges['max'],
-                    min=edges['min']
-                )
-                self.save_result(row, chart_data)
-                '''
+                    sweep_time=float(row['sweep_time']) * 1000)
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)

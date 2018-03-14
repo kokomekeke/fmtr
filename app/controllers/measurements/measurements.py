@@ -510,7 +510,8 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
         measure_id=measure.id,
         from_time=from_time,
         to_time=to_time,
-        workstation_id=measure.workstation_id
+        workstation_id=measure.workstation_id,
+        to_zip=to_zip
     )
     meas_export.export_in_thread()
     if to_zip:
