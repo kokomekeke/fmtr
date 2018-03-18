@@ -90,24 +90,162 @@ const general_chartable = {
 
         // initialize marker
         instance.marker = {
-          // pointer data
+          // pointer
           pointer: {
-            // index
-            index: 0,
-            // title
-            title: null,
-            // label
-            label: null
+            x: 0,
+            y: 0
           },
+
+          // data
+          data: {
+            index: 0,
+
+            selected: false,
+
+            text: null,
+            title: null,
+            label: null,
+             
+            box: {
+              selected: false,
+              x: 0,
+              y: 0,
+              offsetX: 0,
+              offsetY: 0,
+              width: 0,
+              height: 0
+            }
+          },
+
+          dragAndDrop: {
+            active: false,
+            lastSelectedBoxIndex: null,
+            startPosition: {
+              x: 0,
+              y: 0
+            }
+          },
+
           // points
           points: [],
+
+          // convert X to percent
+          convertXToPercent: function(value) {
+            return ((100.0 * value) / instance.canvas.width);
+          }, // convertXToPercent
+
+          // convert Y to percent
+          convertYToPercent: function(value) {
+            return ((100.0 * value) / instance.canvas.height);
+          }, // convertYToPercent
+
+          // convert percent to X
+          convertPercentToX: function(value) {
+            return ((value * instance.canvas.width) / 100.0);
+          }, // convertPercentToX
+
+          // convert percent to Y
+          convertPercentToY: function(value) {
+            return ((value * instance.canvas.height) / 100.0);
+          }, // convertPercentToY
+
+          // return true if pointer is in box
+          pointerIsInBox: function(box) {
+            var boxX = instance.marker.convertPercentToX(box.x);
+            var boxY = instance.marker.convertPercentToY(box.y);
+            var pointerX = instance.marker.convertPercentToX(instance.marker.pointer.x);
+            var pointerY = instance.marker.convertPercentToY(instance.marker.pointer.y);
+
+            return ((pointerX > boxX) && (pointerX < (boxX + box.width)) && (pointerY > boxY) && (pointerY < (boxY + box.height)));
+          }, // pointerIsInBox
+
+          // mouse down event handler
+          onMouseDownHandler: function(event) {
+            if (instance.marker.dragAndDrop.lastSelectedBoxIndex == null) {
+              if (instance.marker.points[instance.marker.data.index] == null) {
+                // set marker point
+                instance.marker.points[instance.marker.data.index] = instance.marker.data;
+              } else {
+                // clear marker point
+                delete instance.marker.points[instance.marker.data.index];
+              }
+            } else {
+              // start "drag and drop"
+              instance.marker.dragAndDrop.active = true;
+
+              // set "drag and drop" start position
+              instance.marker.dragAndDrop.startPosition.x = event.layerX;
+              instance.marker.dragAndDrop.startPosition.y = event.layerY;
+            }
+
+            // render markers
+            instance.chart.render(instance.chart);
+          }, // onMouseDownHandler
+
+          // mouse up event handler
+          onMouseUpHandler: function(event) {
+            if (instance.marker.dragAndDrop.lastSelectedBoxIndex != null) {
+              var point = instance.marker.points[instance.marker.dragAndDrop.lastSelectedBoxIndex];  
+
+              // finalize "drag and drop"
+	      point.box.x = instance.marker.convertXToPercent(instance.marker.convertPercentToX(point.box.x) + point.box.offsetX);
+	      point.box.offsetX = 0;
+	      point.box.y = instance.marker.convertYToPercent(instance.marker.convertPercentToY(point.box.y) + point.box.offsetY);
+	      point.box.offsetY = 0;
+
+              // stop "drag and drop"
+              instance.marker.dragAndDrop.active = false;
+            }
+
+            // render markers
+            instance.chart.render(instance.chart);
+          }, // onMouseUpHandler
+
+          // mouse move event handler
+          onMouseMoveHandler: function(event) {
+            // set pointer position
+            instance.marker.pointer = {
+              x: instance.marker.convertXToPercent(event.layerX),
+              y: instance.marker.convertYToPercent(event.layerY),
+            };
+
+            if (instance.marker.dragAndDrop.active == true) {
+              var point = instance.marker.points[instance.marker.dragAndDrop.lastSelectedBoxIndex];  
+
+              // perform "drag and drop"
+              point.box.offsetX = instance.marker.convertPercentToX(instance.marker.pointer.x) - instance.marker.dragAndDrop.startPosition.x;
+              point.box.offsetY = instance.marker.convertPercentToY(instance.marker.pointer.y) - instance.marker.dragAndDrop.startPosition.y;
+            } else {
+              // update point and box selection
+              instance.marker.dragAndDrop.lastSelectedBoxIndex = null;
+              instance.chart.getDatasetMeta(0).data.forEach(function(element, index) {
+                if (instance.marker.points[index] != null) {
+                  var point = instance.marker.points[index];
+            
+                  // update point selection
+                  point.selected = (instance.marker.data.index == index);
+
+                  // update box selection
+                  point.box.selected = instance.marker.pointerIsInBox(point.box);
+
+                  // set last selected box index
+                  if (point.box.selected == true) {
+                    instance.marker.dragAndDrop.lastSelectedBoxIndex = index;
+                  }
+                }
+              });
+            }
+
+            // render markers
+            instance.chart.render(instance.chart);
+          }, // onMouseMoveHandler
 
           // initialize
           initialize: function() {
             // register plugin afterDatasetsDraw handler
             Chart.plugins.register({
               afterDatasetsDraw: function(chart, easing) {
-                // render marker
+                // render markers
                 instance.marker.render(chart);
               }
             });
@@ -128,61 +266,160 @@ const general_chartable = {
               event.originalEvent.currentTarget.href = image;
             });
 
-            // add mouse onclick handler
-            document.getElementById(instance.canvas.id).addEventListener("click", function(event) {
-              if (instance.marker.points[instance.marker.pointer.index] == null) {
-                instance.marker.points[instance.marker.pointer.index] = {
-                  title: instance.marker.pointer.title,
-                  label: instance.marker.pointer.label,
-                  text: $("#marker #text").val()
-                };
-              } else {
-                delete instance.marker.points[instance.marker.pointer.index];
-              }
-
-              // render chart
-              instance.chart.render();
-            }, false);
+            // add mouse down event handler
+            instance.canvas.addEventListener("mousedown", instance.marker.onMouseDownHandler, false);
+            // add mouse up event handler
+            instance.canvas.addEventListener("mouseup", instance.marker.onMouseUpHandler, false);
+            // add mouse move event handler
+            instance.canvas.addEventListener("mousemove", instance.marker.onMouseMoveHandler, false);
 
             // add tooltips after title handler
-            instance.options.tooltips.callbacks.afterTitle = function (tooltipItems, data) {
-              // set pointer data
-              instance.marker.pointer.index = tooltipItems[0].index;
-              instance.marker.pointer.title = instance.options.tooltips.callbacks.title(tooltipItems, data);
-              instance.marker.pointer.label = instance.options.tooltips.callbacks.label(tooltipItems[0], data);
+            instance.options.tooltips.callbacks.afterTitle = function(tooltipItems, data) {
+              var text = $("#marker #text").val();
+              var title = instance.options.tooltips.callbacks.title(tooltipItems, data);
+              var label = instance.options.tooltips.callbacks.label(tooltipItems[0], data);
+
+              // measure width of marker box
+              var ctx = instance.chart.ctx;
+              var width = 0;
+              var value = 0;
+
+              ctx.save();
+
+              ctx.font = "14px Arial";
+
+              value = instance.chart.ctx.measureText(text).width;
+              if (value > width) {
+                width = value;
+              }
+
+              ctx.font = "12px Arial";
+
+              value = instance.chart.ctx.measureText(title).width;
+              if (value > width) {
+                width = value;
+              }
+              value = instance.chart.ctx.measureText(label).width;
+              if (value > width) {
+                width = value;
+              }
+              width = width + 8;
+
+              ctx.restore();
+
+              // measure height of marker box
+              var height = 2 * (12 + 2) + 6;
+              if (text.length != 0) {
+                height = height + (14 + 2);
+              }
+
+              // set data
+              instance.marker.data = {
+                index: tooltipItems[0].index,
+
+                text: text,
+                title: title,
+                label: label,
+
+                box: {
+                  x: instance.marker.convertXToPercent(tooltipItems[0].x + 10),
+                  y: instance.marker.convertYToPercent(tooltipItems[0].y - 10),
+                  offsetX: 0,
+                  offsetY: 0,
+                  width: width,
+                  height: height
+                }
+              }
             };
           }, // initialize
 
           // render markers
-          render: function(chart) {
-            chart.getDatasetMeta(0).data.forEach(function(element, index) {
-              // draw marker
+          render: function() {
+            instance.chart.getDatasetMeta(0).data.forEach(function(element, index) {
               if (instance.marker.points[index] != null) {
+                var ctx = instance.chart.ctx;
                 var position = element.tooltipPosition();
+                var point = instance.marker.points[index];
+                var x = 0;
+                var y = 0;
+                var lineX = 0;
+                var lineY = 0;
+    
+                ctx.save();
 
-                chart.ctx.save();
-                if (instance.marker.index == index) {
-                  chart.ctx.globalAlpha = 1.0;
+                // draw marker point
+                if (point.selected == true) {
+                  ctx.globalAlpha = 0.7;
                 } else {
-                  chart.ctx.globalAlpha = 0.6;
+                  ctx.globalAlpha = 0.5;
                 }
-                chart.ctx.fillStyle = "#a00000";
-                chart.ctx.beginPath();
-                chart.ctx.arc(position.x, position.y, 5, 0, 2 * Math.PI, false);
-                chart.ctx.fill();
-                if (instance.marker.index == index) {
-                  chart.ctx.lineWidth = 2;
-                  chart.ctx.strokeStyle = "#004000";
-                  chart.ctx.stroke();
+                ctx.fillStyle = "#a00000";
+                ctx.beginPath();
+                ctx.arc(position.x, position.y, 5, 0, 2 * Math.PI, false);
+                ctx.fill();
+                if (point.selected == true) {
+                  ctx.lineWidth = 2;
+                  ctx.strokeStyle = "#004000";
+                  ctx.stroke();
                 }
-                chart.ctx.globalAlpha = 1.0;
-                chart.ctx.font = "14px Arial";
-                chart.ctx.fillStyle = "#000000";
-                chart.ctx.fillText(instance.marker.points[index].text, position.x + 8, position.y - 12);
-                chart.ctx.font = "12px Arial";
-                chart.ctx.fillText(instance.marker.points[index].title, position.x + 8, position.y + 2);
-                chart.ctx.fillText(instance.marker.points[index].label, position.x + 8, position.y + 14);
-                chart.ctx.restore();
+
+                // draw marker box
+                x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
+                y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
+                if ((point.selected == true) || (point.box.selected == true)) {
+                  ctx.globalAlpha = 0.7;
+                } else {
+                  ctx.globalAlpha = 0.5;
+                }
+                ctx.beginPath();
+                ctx.lineWidth = 1;
+                ctx.fillStyle = "#000000";
+                ctx.strokeStyle = "#000000";
+                ctx.moveTo(position.x, position.y);
+
+                var halfWidth = point.box.width / 2;
+                var halfHeight = point.box.height / 2;
+
+                lineX = x + halfWidth;
+                if ((lineX - position.x) > halfWidth) {
+                  lineX = x;
+                }
+                if ((position.x - lineX) > halfWidth) {
+                  lineX = x + point.box.width;
+                }
+                lineY = y + halfHeight;
+                if ((lineY - position.y) > halfHeight) {
+                  lineY = y;
+                }
+                if ((position.y - lineY) > halfHeight) {
+                  lineY = y + point.box.height;
+                }
+                                	
+                ctx.lineTo(lineX, lineY);
+                ctx.stroke();
+                ctx.rect(x, y, point.box.width, point.box.height);
+                ctx.fill();
+
+                // draw marker text
+                ctx.globalAlpha = 1.0;
+
+                x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX + 4;
+                y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY + 3;
+                ctx.fillStyle = "#ffffff";
+                if (point.text != null) {
+                  if (point.text.length != 0) {
+                    ctx.font = "14px Arial";
+                    ctx.fillText(point.text, x, y);
+                    y = y + 16;
+                  }
+                }
+                ctx.font = "12px Arial";
+                ctx.fillText(point.title, x, y);
+                y = y + 14;
+                ctx.fillText(point.label, x, y);
+                y = y + 14;
+
+                ctx.restore();
               }
             });
           }, // render
