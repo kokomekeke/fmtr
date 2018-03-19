@@ -21,6 +21,8 @@ class MeasureFactory:
         # print('create meas', name)
         measure = Measure()
         measure.name = name
+        if 'antenna' in config.keys() and type(config['antenna']) is Antenna:
+            config['antenna'] = config['antenna'].id
         measure.config = jsonpickle.encode(config)
         measure.run_time = run_time
         measure.equipment_id = equipment_id
