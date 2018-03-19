@@ -70,11 +70,15 @@ class Scheduler:
         """
         try:
             schedule_entity = db_session.query(Schedule).get(int(schedule_id))
-            trigger = self.get_trigger(schedule_entity.start_date, schedule_entity.end_date)
-
-            self.bg_scheduler.reschedule_job(schedule_entity.id, trigger)
             self.__configure_sched_model_common(schedule_entity)
             db_session.commit()
+
+            trigger = self.get_trigger(schedule_entity.start_date, schedule_entity.end_date)
+
+            if schedule_entity.start_date < datetime.datetime.now():
+
+                self.bg_scheduler.reschedule_job(schedule_entity.id, trigger)
+
         except JobLookupError as e:
             app.kernel().app.logger.warning('Schedule[%s] not executed yet: %s' % (schedule_id, str(e)))
             # self.set_measure(schedule_entity.measure)
