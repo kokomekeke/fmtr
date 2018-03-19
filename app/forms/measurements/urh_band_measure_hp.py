@@ -28,6 +28,11 @@ def antennas():
 
 class URHBandMeasureHPForm(BaseMeasureForm):
     print("urh hp form")
+
+    adam_id = IntegerField()
+
+    #adam_id=80
+
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start is required.'),
         NumberRange(message='Start frequency must be between 9kHz and 3GHz.')

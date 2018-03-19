@@ -1,9 +1,12 @@
 import serial
 import serial.tools.list_ports
 import binascii
+import time
 
 #//A kódolandó üzenet:
 #0B 04
+
+#send message incudes both send and receive, the data transfer not good at all in one direction comm
 
 def send_message(data, port):
     ser = serial.Serial('/dev/ttyS1')
@@ -93,57 +96,75 @@ def send_message(data, port):
     ser.write(final_message)
     #ser.write(b'\xfe\x00\x00\x00\x00\x02\x0b\x04\x03\xd0\xff')
 
+    print("end of the write process")
 
-    s = ser.read() #read 1 bytes
-    message=s
-    i_m=1
-    while(s!=b'\xff'):
-        i=1
-        #while(s!=b'\xff' and i<8): #henche we separate byte after byte
 
-        s = ser.read() #read 1 bytes
-        message=message+s
-        i=i+1
-        i_m=i_m+1
+
+    s = ser.read()  # read 1 bytes
+    message = s
+    i_m = 1
+    while (s != b'\xff'):
+        i = 1
+        # while(s!=b'\xff' and i<8): #henche we separate byte after byte
+
+        s = ser.read()  # read 1 bytes
+        message = message + s
+        i = i + 1
+        i_m = i_m + 1
 
     print(message)
 
     ser.close()
-    #message decoding function
-    #request=str(binascii.b2a_hex(message))
+    # message decoding function
+    # request=str(binascii.b2a_hex(message))
 
     mutable_bytes = bytearray(message)
 
-    print('answer before decoding:'+str(mutable_bytes))
+    print('answer before decoding:' + str(mutable_bytes))
 
-    del mutable_bytes[0] #remove the 0xFE
-    del mutable_bytes[0] #remove the SQC, here is not any addressing
-    #mutable_bytes.remove(0xff)
-    i_m=i_m-4
+    del mutable_bytes[0]  # remove the 0xFE
+    del mutable_bytes[0]  # remove the SQC, here is not any addressing
+    # mutable_bytes.remove(0xff)
+    i_m = i_m - 4
     print(i_m)
-    del mutable_bytes[i_m-1:i_m+2] #del mutable_bytes[10:11] #remove crc and xff
-    #decode message
+    del mutable_bytes[i_m - 1:i_m + 2]  # del mutable_bytes[10:11] #remove crc and xff
+    # decode message
 
-    if mutable_bytes[0]==253:
-        data_decode=0xfd+mutable_bytes[1]
+    if mutable_bytes[0] == 253:
+        data_decode = 0xfd + mutable_bytes[1]
         del mutable_bytes[0]
         del mutable_bytes[0]
-        data_decode=hex(data_decode)
+        data_decode = hex(data_decode)
         byte_decoded = bytes(str(data_decode), "ascii")
 
-        mutable_bytes=byte_decoded+mutable_bytes
+        mutable_bytes = byte_decoded + mutable_bytes
     else:
-        data_decode=mutable_bytes[0]
-
+        data_decode = mutable_bytes[0]
 
     print(data_decode)
 
+    #print('answer after  decoding:' + str(mutable_bytes))
+    return (mutable_bytes)
 
 
-    print('answer after  decoding:'+str(mutable_bytes))
-    ser.close()
 
-#send_message('0B04','tttyS1') #temperature req
+#test with request the temperature
+
+ch1_mod_f=1
+temperature=send_message('01000000010000000'+str(ch1_mod_f), 'tttyS1') #ch1 modulation selection, last num is mod type
+#temperature=send_message('0B04','tttyS1') #temperature req
+
+print('temp data for processing:'+str(temperature))
+#processing the temperature to get an undersandable value
+
+#MEC <0x04>
+# Par1 HőmérsékletMSB
+#  Par2 Hőmérséklet LSB
+#response: \x00\xf3 -->0000 0000 1111 0011 (the last 5 bit of the LSB is neglectable)-->+
+#xf3\xf9\ -->1111 0011 1111 1001
+
+
+'''
 ch1_mod_f=1
 send_message('01000000010000000'+str(ch1_mod_f), 'tttyS1') #ch1 modulation selection, last num is mod type
 wbfm_noise_dam_f='00'
@@ -163,8 +184,8 @@ send_message('20', 'tttyS1') #IF2 meas stop neccesarry to wait for ack
 
 send_message('22', 'tttyS1') #IF1 meas result request
 
-send_message('23', 'tttyS1') #IF1 meas stop neccesarry to wait for ack
-
+#send_message('23', 'tttyS1') #IF1 meas stop neccesarry to wait for ack
+print("first point")
 send_message('24', 'tttyS1') #IF2 meas restart
 
 send_message('27', 'tttyS1') #RDS monitoring start, required to repet the 27 command in every 10 sec
@@ -179,26 +200,13 @@ send_message('0B61', 'tttyS1') #spectrum
 #System level commands###################################################x
 #send_message('C0', 'tttyS1') #HW reset
 
+
 send_message('0B06', 'tttyS1') #device serial num request
 
 send_message('0B08', 'tttyS1') #serial port num request
 
 send_message('0B0F', 'tttyS1') #SW version request
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+'''
+#print("finished")
 
 #read_message('ttyS1')

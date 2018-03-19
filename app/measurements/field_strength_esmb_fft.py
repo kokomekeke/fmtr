@@ -55,8 +55,13 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
 
+        print("full esmb fft config:"+str(self.config))
         esmb_id = self.config['esmb_id']
+
+
+        print('this is the esmb id:'+str(esmb_id))
         self.esmb_conf = self.get_config(esmb_id)
+        print('esmb config params:' + str(self.esmb_conf))
 
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
 
@@ -72,6 +77,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def optimize_data_for_chart(self, row):
         print("optimizng data for charts in esmb fft: %s" % row)
         data = row
+        print('data from fft:'+str(data))
         data_len = len(data)
         self.calculate_chunk_len(data_len)
 

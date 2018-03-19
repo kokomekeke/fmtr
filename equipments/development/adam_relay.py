@@ -2,7 +2,7 @@ from equipments.equipment_base import Equipment, kernel
 import time
 import random
 
-@kernel.service_decorator('field_strength_adam_eq')
+@kernel.service_decorator('adam_relay_eq')
 class EquipmentAdamRELAY(Equipment):
 
     def config(self, parameters):

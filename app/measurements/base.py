@@ -129,6 +129,7 @@ class MeasureService(object):
 
             importlib.import_module('equipments.' + self._get_current_module_by_environment() + '.' + self.name)
             equipment_name = self.name + '_eq'
+            #equipment_name='adam_relay'
             self.equipment = kernel.service(equipment_name)  # type: Equipment
 
             kernel.app.logger.info("Import equipment %s to measurement deifinition %s" % (equipment_name, self.name))
@@ -295,6 +296,14 @@ class MeasureService(object):
 
         return conf_res
 
+    def get_adam_config(self, adam_id):
+        self.adam_id = adam_id
+        conf_row = MeasureModel.query.get((self.adam_id))
+        conf_res = (conf_row.config)
+
+        return conf_res
+
+
     def get_label_value_map(self):
         kernel.app.logger.debug("Getting label value map, in measurement %s" % self.name)
         return LabelMap.get_label_value_map(self.equipment_db.slug, jsonpickle.decode(self.measure.config))
@@ -394,6 +403,8 @@ class MeasureService(object):
         kernel.app.logger.info("%s saving the measure run[%s]" % (self.name, self.measure_run_id))
 
     def update_measure_config(self, config):
+
+        print('act meas config:'+str(config))
         measure_config = jsonpickle.decode(self.measure.config)
         kernel.app.logger.info("Updating measure config in measurement %s with %s" % (self.name, measure_config))
 

@@ -108,6 +108,11 @@
                         {% with fft_measure=measure, ek_measure=measure.ek_measure %}
                             {% include 'measurements/'+measure.equipment.slug+'/config_form_together.html' ignore missing %}
                         {% endwith %}
+                    {% elif measure.equipment.slug == 'urh_band_measure_hp' and measure.adam_measure %}
+                        {% with hp_measure=measure, adam_measure=measure.adam_measure %}
+                            {% include 'measurements/'+measure.equipment.slug+'/config_form_together.html' ignore missing %}
+                        {% endwith %}
+
                     {% else %}
                         {% with measure_config=measure_config %}
                             {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore missing %}

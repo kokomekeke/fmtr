@@ -28,6 +28,8 @@ class MeasureServiceDuodem(MeasureService):
         
     ]
 
+
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -43,8 +45,8 @@ class MeasureServiceDuodem(MeasureService):
 
     def optimize_data_for_width_chart(self, row):
         print("optimizing data for chart in duodem")
-        data = row['result_n'].strip("\r\n\t")
-        #data=row
+        #data = row['result_n'].strip("\r\n\t")
+        data=row
 
         print('duodem data'+str(data))
 
@@ -60,7 +62,7 @@ class MeasureServiceDuodem(MeasureService):
 
     def optimize_data_for_height_chart(self, row):
         print("optimizing data for chart in duodem")
-        data = row['result_e'].strip("\r\n\t")
+        data = row['result_e']
         #data=row
 
         print('duodem data'+str(data))
