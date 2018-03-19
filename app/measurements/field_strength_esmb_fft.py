@@ -66,7 +66,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
 
         self.equipment_params['delay_time'] = self.config['delay_time']
-        self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
+        self.equipment_params['mixer_factor'] = self.config['mixer_factor']
         # self.equipment_params['k_factor'] = 20.9
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
