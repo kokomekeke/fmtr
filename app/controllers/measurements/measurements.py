@@ -11,7 +11,7 @@ from flask import render_template
 from flask import request
 from flask import send_file
 from flask import url_for
-from sqlalchemy import desc
+from sqlalchemy import desc, asc
 from sqlalchemy import func
 
 import app
@@ -68,7 +68,7 @@ def index(equipment_slug, page):
     # TODO: modelhez
     measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
         Equipment.id == equipment.id).order_by(
-        desc(Measure.created_at)).limit(PER_PAGE).offset(offset)
+        asc(Measure.name)).limit(PER_PAGE).offset(offset)
     measures = measure_query.all()
 
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
