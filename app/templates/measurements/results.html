@@ -39,52 +39,29 @@
                             <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
                         </div>
                     {% else %}
-                        <form method="post"
-                              action="{{ url_for(
-                                            'measurements.measurements.export',
-                                            equipment_slug=measure.equipment.slug,
-                                            run_id=measure_run.id, to_zip=False) }}"
-                            >
-                            <div class="panel panel-default">
-                                <div class="panel-heading">
-                                      <div class="row">
 
-                                        <div class="form-group col-sm-12">
-                                          <div class="row">
-                                            <div class="col-sm-12 left">
-                                              <label for="time-filter_from_time">Kezdet</label>
-                                              <input id="time-filter_from_time" type="text" class="form-control" name="from_time" value="{{ from_time }}">
-                                            </div>
-                                            <div class="col-sm-12 left">
-                                              <label for="time-filter_to_time">Vég</label>
-                                              <input id="time-filter_to_time" type="text" class="form-control datetimepicker" name="to_time" value="{{ to_time }}">
-                                            </div>
-                                          </div>
-                                        </div>
-                                        <div class="form-group col-sm-12">
-                                          <div class="row">
-                                            <div class="col-sm-8 text-left left">
-                                            </div>
-                                            <div class="col-sm-4 text-right right">
-                                              <button id="time-filter_filter" type="button" class="btn btn-primary btn-xs">Szűrés</button>
-                                            </div>
-                                          </div>
-                                        </div>
 
-                                        <div class="form-group col-sm-12">
-                                            <div class="row">
-                                                <div class="col-sm-6 text-left left">
-                                                  <label><input type="checkbox" name="to_zip" value="True" style="vertical-align: text-bottom">Zippelve exportál</label>
-                                                </div>
-                                                <div class="col-sm-6 text-right right">
-                                                  <button type="submit" class="btn btn-primary btn-xs export" data-label-all="Mindet exportál" data-label-selected="Kiválasztottat exportál">Mindet exportál</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <ul class="list-group">
-                                    {% for result in measure_results %}
+<div id="dateTimeFilter">
+  <div class="panel panel-default">
+    <div class="panel-heading">
+      <div class="col-sm">
+        <label for="from">Ettől</label>
+        <input id="from" class="form-control datetimepicker" type="text" value="{{ from_time }}">
+      </div>
+      <div class="col-sm" style="margin-top: 4px;">
+        <label for="to">Eddig</label>
+        <input id="to" class="form-control datetimepicker" type="text" value="{{ to_time }}">
+      </div>
+      <div class="col-sm text-right right" style="margin-top: 12px;">
+        <input id="zip" name="zip" type="checkbox" value="1">
+        <label for="zip">Zip</label>
+        <button id="buttonExport" class="btn btn-primary btn-xs" type="button">Exportál</button>
+        <button id="buttonFilter" class="btn btn-primary btn-xs" type="button">Szűrés</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <ul class="list-group">
+        {% for result in measure_results %}
                                         <li class="list-group-item {{ "active" if loop.first }}">
                                             <div class="clearfix">
                                                 <div class="col-xs-7 no-padding-hz">
@@ -96,24 +73,21 @@
                                                         <small>{{ result.created_at.timestamp()|datetime }}</small>
                                                     </a>
                                                 </div>
-                                                <div class="col-xs-4 no-padding-hz">
-                                                    <a data-toggle="collapse" href="#collapse-{{ result.id }}"><small>Részletek</small></a>
+                                                <div class="col-xs-5 no-padding-hz text-right">
+                                                    <input type="checkbox" name="export" style="visibility:hidden;" value="{{ result.id }}" title="Select to to export">
                                                 </div>
-                                                <div class="col-xs-1 no-padding-hz text-right">
-                                                    <input type="checkbox" name="export" value="{{ result.id }}" title="Select to to export">
-                                                </div>
-                                            </div>
-                                            <div id="collapse-{{ result.id }}" class="collapse well well-sm raw-result">
-                                                {{ result.results }}
                                             </div>
                                         </li>
-                                    {% endfor %}
-                                </ul>
-                                {% if pagination.pages > 1 %}
-                                    <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
-                                {% endif %}
-                            </div>
-                        </form>
+        {% endfor %}
+      </ul>
+    </div>
+    {% if pagination.pages > 1 %}
+      <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
+    {% endif %}
+  </div>
+  <form id="exportForm" method="post"></form>
+</div>
+
                     {% endif %}
                 </div>
             </div>
@@ -210,22 +184,44 @@
         measure_result.name = '{{ measure.name }}'
         measure_result.init('chart');
 
-        $(function() {
-            $("#time-filter_filter").on('click', function() {
-                from = $("#time-filter_from_time").val().replace(' ', '_');
-                to = $("#time-filter_to_time").val().replace(' ', '_');
-                url='{{ url_for('measurements.measurements.results',
-                    equipment_slug=measure.equipment.slug ,
-                    run_id=measure_run.id, from_str='FROM', to_str='TO') }}';
-                url = url.replace('FROM', from).replace('TO', to);
-                window.location.href=url;
-            });
+/////////////////////////////////////////////////////////////////////////////
+function CDateTimeFilter(element) {
+  var instance = this;
 
-            $("#time-filter_from_time").datetimepicker({
-                format: 'YYYY-MM-DD HH:mm:ss',
-                sideBySide: true
-            });
-        });
+  // initialize datetime pickers
+  element.find(".datetimepicker").datetimepicker({
+   format: 'YYYY-MM-DD HH:mm:ss',
+    sideBySide: true
+  });
+
+  // add buttonFilter onclick handler
+  element.find("#buttonFilter").on("click", function() {
+    var url = '{{ url_for('measurements.measurements.results', equipment_slug = measure.equipment.slug, run_id = measure_run.id, from_str = 'FROM', to_str = 'TO') }}';
+
+    url = url.replace("FROM", element.find("#from").val().replace(" ", "_"));
+    url = url.replace("TO", element.find("#to").val().replace(" ", "_"));
+
+    // reload page
+    window.location.href = url;
+  });
+
+  // add buttonExport onclick handler
+  element.find("#buttonExport").on("click", function() {
+    var form = element.find("#exportForm");
+
+    var url = '{{ url_for('measurements.measurements.export', equipment_slug = measure.equipment.slug, run_id = measure_run.id, to_zip = 'ZIP') }}';
+//    var url = '{{ url_for('measurements.measurements.export', equipment_slug = measure.equipment.slug, run_id = measure_run.id, from_time = 'FROM', to_time = 'TO', to_zip = 'ZIP') }}';
+//    url = url.replace("FROM", element.find("#from").val().replace(" ", "_"));
+//    url = url.replace("TO", element.find("#to").val().replace(" ", "_"));
+    url = url.replace("ZIP", (element.find("#zip").prop("checked") == true) ? "True" : "False");
+
+    form.action = url;
+    form.submit();
+  });
+} // CDateTimeFilter
+
+// create a new date time filter object
+var dateTimeFilter = new CDateTimeFilter($("#dateTimeFilter"));
 
     </script>
 {% endblock %}
