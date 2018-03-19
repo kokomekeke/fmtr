@@ -456,6 +456,16 @@ class MeasureService(object):
         scheduler.set_immediate_run_type()
         scheduler.set_schedule_data(schedule_data)
 
+        if self.related_equipments is not None:
+            for eq_name in self.related_equipments.keys():
+                rel_measure_entity = db_session.query(MeasureModel).get(measure_entity.configuration[self.related_equipments[eq_name]])
+
+                rel_scheduler = Scheduler()
+                rel_scheduler.set_measure(rel_measure_entity)
+                rel_scheduler.set_measure_time(rel_measure_entity.run_time)  # TODO mérés időtartamának számítása / becslése
+                rel_scheduler.set_schedule_data(schedule_data=schedule_data)
+                rel_scheduler.schedule()
+
         scheduler.schedule()
         kernel.app.logger.info("'%s' measurement scheduled: %s." % (self.name, schedule_data))
         return scheduler
