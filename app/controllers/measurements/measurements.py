@@ -515,7 +515,8 @@ def export(equipment_slug, run_id, to_zip=False):  #
         measure_run_id=measure_run.id,
         from_time=from_time,
         to_time=to_time,
-        workstation_id=measure_run.measure.workstation_id)
+        workstation_id=measure_run.measure.workstation_id,
+        to_zip=to_zip)
     meas_export.export_in_thread()
     if to_zip:
         return meas_export.download_response_zipped()
