@@ -246,7 +246,7 @@ labels = {
         'obw': 'OBW sávszélesség',
         'seek_freq': 'Csúcs frekvencia',
         'seek_level': 'Interpolált mért érték',
-        'amp_k_fact': 'Bemenei osztó',
+        'amp_k_fact': 'Bemeneti osztó',
         'freq_error': 'Frekvencia hiba'
     },
     'narda_export': {

@@ -179,14 +179,14 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                 calculation = (
                     OrderedDict([
                         ('min', datas["min"]),
-                        ('max', datas["max"]),
                         ('median', datas["median"]),
+                        ('max', datas["max"]),
                         ('range', datas["range"]),
+                        ("seek_freq", datas["seek_freq"]),
+                        ("seek_level", datas["seek_level"]),
                         ('obw_left', datas["obw_left"]),
                         ("obw_right", datas["obw_right"]),
                         ("obw", datas["obw"]),
-                        ("seek_freq", datas["seek_freq"]),
-                        ("seek_level", datas["seek_level"]),
                     ])
                 )
 
