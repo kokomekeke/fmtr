@@ -31,7 +31,6 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     adam_id = IntegerField()
 
-    #adam_id=80
 
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start is required.'),

@@ -296,13 +296,6 @@ class MeasureService(object):
 
         return conf_res
 
-    def get_adam_config(self, adam_id):
-        self.adam_id = adam_id
-        conf_row = MeasureModel.query.get((self.adam_id))
-        conf_res = (conf_row.config)
-
-        return conf_res
-
 
     def get_label_value_map(self):
         kernel.app.logger.debug("Getting label value map, in measurement %s" % self.name)

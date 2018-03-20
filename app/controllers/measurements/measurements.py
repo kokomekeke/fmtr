@@ -71,7 +71,7 @@ def index(equipment_slug, page):
         asc(Measure.name)).limit(PER_PAGE).offset(offset)
     measures = measure_query.all()
 
-    if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft' or equipment_slug=='urh_band_measure_hp':
+    if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:
             if equipment_slug == 'field_strength_esmb_fft':
                 conf = jsonpickle.decode(x.config)
@@ -81,12 +81,7 @@ def index(equipment_slug, page):
                 conf = jsonpickle.decode(x.config)
                 if 'ek_id' in conf:
                     x.ek_measure = Measure.query.get(conf['ek_id'])
-            if equipment_slug == 'urh_band_measure_hp':
-                conf = jsonpickle.decode(x.config)
-                if 'adam_id' in conf:
-                    #x.adam_measure = Measure.query.get(conf['adam_id'])
-                    print('configuration get:'+str(conf['adam_id']))
-                    x.adam_measure = Measure.query.get(100)
+
 
 
 
