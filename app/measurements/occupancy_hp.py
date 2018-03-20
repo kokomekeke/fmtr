@@ -175,7 +175,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         # Stop frequency conversion to kHz
         self._header_map_scale_divide(header_map, 'stop_f', 1000)
         # Scan time conversion to second
-        self._header_map_scale_divide(header_map, 'sweep_time', 1000)
+        self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
         # Resolve antenna entity
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
