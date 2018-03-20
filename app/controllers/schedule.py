@@ -138,9 +138,7 @@ def edit(schedule_id):
         return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
     except JobLookupError as e:
         app.kernel().app.logger.warning('Schedule[%s] not executed yet: %s' % (schedule_id, str(e)))
-
-        raise e
-        # return jsonify({'errors': {'global': 'Nem található ilyen feladat az ütemezőben.'}})
+        return jsonify({'errors': {'global': 'Nem található ilyen feladat az ütemezőben.'}})
 
 
 @blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>", defaults={'page': 1}, methods=['GET'])
