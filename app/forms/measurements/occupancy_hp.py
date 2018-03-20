@@ -67,7 +67,7 @@ class OccupancyHPForm(BaseMeasureForm):
         default='PEAK',
         choices=[
             ('SAMPLE', 'SAMPLE'),
-            ('PEAK', 'PEAK')
+            ('PEAK', 'AVG detector')
         ])
 
     no_val_f = IntegerField(
