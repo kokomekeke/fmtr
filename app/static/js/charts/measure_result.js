@@ -20,50 +20,60 @@ class BaseMeasureResult{
     }
 
     changeChart(data){
-        let result = data.result;
-        if (typeof result.min !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.min = result.min;
-        }
-        if (typeof result.max !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.max = result.max;
-        }
-        if (typeof result.labels !== 'undefined') {
-            this.chart.data.labels = result.labels;
-        }
+        try {
+            let result = data.result;
+            if (typeof result.min !== 'undefined') {
+                this.chart.options.scales.yAxes[0].ticks.min = result.min;
+            }
+            if (typeof result.max !== 'undefined') {
+                this.chart.options.scales.yAxes[0].ticks.max = result.max;
+            }
+            if (typeof result.labels !== 'undefined') {
+                this.chart.data.labels = result.labels;
+            }
 
 
-        this.chart.data.datasets[0].data = result.data;
-        this.chart.options.title.text = this.title_text + '  Idő: ' + data.time;
-        this.chart.update();
+            this.chart.data.datasets[0].data = result.data;
+            this.chart.options.title.text = this.title_text + '  Idő: ' + data.time;
+            this.chart.update();
+
+        } catch (err) {
+            console.error(err);
+        }
+
     }
 
     changeCalculations(data){
-        let calculations = null;
-        if (typeof data.additional_calculation !== 'undefined' || typeof data.sweep_time !== 'undefined') {
-            calculations = data.additional_calculation ? data.additional_calculation : {};
+        try {
+            let calculations = null;
+            if (typeof data.additional_calculation !== 'undefined' || typeof data.sweep_time !== 'undefined') {
+                calculations = data.additional_calculation ? data.additional_calculation : {};
 
-            if(data.sweep_time){
-                calculations['sweep_time'] = {
-                    'label': 'Sweep time',
-                    'value': data.sweep_time + ' ms',
-                };
-            }
-        }
-
-        let results_element = $('#results');
-
-        if(calculations) {
-            let container = results_element.find('tbody');
-            let rows = [];
-
-            for (let key in calculations) {
-                rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>');
+                if(data.sweep_time){
+                    calculations['sweep_time'] = {
+                        'label': 'Sweep time',
+                        'value': data.sweep_time + ' ms',
+                    };
+                }
             }
 
-            results_element.show();
-            container.html(rows);
-        }else{
-            results_element.hide();
+            let results_element = $('#results');
+
+            if(calculations) {
+                let container = results_element.find('tbody');
+                let rows = [];
+
+                for (let key in calculations) {
+                    rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>');
+                }
+
+                results_element.show();
+                container.html(rows);
+            }else{
+                results_element.hide();
+            }
+        } catch (err) {
+            console.error(err);
         }
     }
 

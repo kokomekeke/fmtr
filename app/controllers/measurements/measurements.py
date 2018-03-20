@@ -53,10 +53,14 @@ measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
 current_kernel = app.kernel()
 
 
-@blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1}, methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/<int:page>", methods=['GET'])
-def index(equipment_slug, page):
+@blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1, 'from_str': None, 'to_str': None }, methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/<string:from_str>/<string:to_str>", defaults={'page': 1}, methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/<string:from_str>/<string:to_str>/<int:page>", methods=['GET'])
+def index(equipment_slug, from_str, to_str, page):
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+
+    from_time = __str2time(from_str)
+    to_time = __str2time(to_str)
 
     # TODO: modelhez
     total_count = db_session.query(func.count(Measure.id)).join(Equipment).filter(Equipment.id == equipment.id).scalar()
@@ -90,6 +94,8 @@ def index(equipment_slug, page):
             start_date=equipment.first_run,
             end_date=datetime.now()
         ),
+        from_time=from_time,
+        to_time=to_time,
         sched_form=SchedulerForm(),
         pagination=pagination)
 
