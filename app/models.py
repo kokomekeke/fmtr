@@ -165,6 +165,23 @@ class Measure(db.Model, ModelJsonable):
     def results_query(self):
         return db_session.query(MeasureResult).join(MeasureRun, MeasureResult.measure_run_id == MeasureRun.id).filter_by(measure_id=self.id)
 
+    def get_measure_runs_by_interval(self, from_ts=None, to_ts=None):
+        if from_ts is None and to_ts is None:
+            return self.measure_runs
+        elif to_ts is None and from_ts is not None:
+            end = datetime.datetime.now()
+            return self.measure_runs.filter(*[
+                MeasureRun.measure_id == self.id,
+                MeasureRun.start_at > from_ts,
+                MeasureRun.start_at < end,
+            ]).all()
+        else:
+            return db_session.query(MeasureRun).filter(*[
+                MeasureRun.measure_id == self.id,
+                MeasureRun.start_at > from_ts,
+                MeasureRun.start_at < to_ts,
+            ]).all()
+
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
 

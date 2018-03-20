@@ -132,13 +132,13 @@ INDEX
                                                     <label for="export_start_date">
                                                         {{ export_form.start_date.label }}
                                                     </label>
-                                                    {{ export_form.start_date(class='form-control datetimepicker', id='export_start_date') }}
+                                                    {{ export_form.start_date(class='form-control datetimepicker', id='from') }}
                                                 </div>
                                                 <div class="form-group col-sm-6">
                                                     <label for="export_end_date">
                                                         {{ export_form.end_date.label }}
                                                     </label>
-                                                    {{ export_form.end_date(class='form-control datetimepicker', id='export_interval_end_date') }}
+                                                    {{ export_form.end_date(class='form-control datetimepicker', id='to') }}
                                                 </div>
 
                                                 <input type="checkbox" name="to_zip" value="True"
@@ -149,10 +149,11 @@ INDEX
                                                 <button type="submit" class="btn btn-primary btn-xs export">Mindet
                                                     exportál
                                                 </button>
+                                                <button id="buttonFilter" class="btn btn-primary btn-xs" type="button">Szűrés</button>
 
                                             </th>
                                         </tr>
-                                        {% for run in measure.measure_runs %}
+                                        {% for run in measure.get_measure_runs_by_interval(from_ts=from_time,to_ts=to_time) %}
                                         <tr>
                                             <td>{{ run.start_at|datetime }}</td>
                                             <td class="text-right">
@@ -232,6 +233,19 @@ INDEX
                     .data('measure-id');
                 measureList.updateScheduleList(measureId);
             });
+
+
+              // add buttonFilter onclick handler
+              console.debug("add measure-run filter button");
+              $("#buttonFilter").on("click", function() {
+                var url = '{{ url_for('measurements.measurements.index', equipment_slug = equipment.slug, from_str = 'FROM', to_str = 'TO') }}';
+
+                url = url.replace("FROM", $("#from").val().replace(" ", "_"));
+                url = url.replace("TO", $("#to").val().replace(" ", "_"));
+                console.debug("filter measure-runs from", $("#from").val(), "to", $("#to").val());
+                // reload page
+                window.location.href = url;
+              });
         })
 
 
