@@ -124,23 +124,22 @@ INDEX
                                             'measurements.measurements.export_all',
                                             equipment_slug=measure.equipment.slug,
                                             measure_id=measure.id, to_zip=False) }}">
-                                    <table class="table table-striped table-hover table-condensed table-bordered">
-                                        <tr>
-                                            <th>
-
-                                                <div class="form-group col-sm-6">
-                                                    <label for="export_start_date">
-                                                        {{ export_form.start_date.label }}
-                                                    </label>
-                                                    {{ export_form.start_date(class='form-control datetimepicker', id='from') }}
-                                                </div>
-                                                <div class="form-group col-sm-6">
-                                                    <label for="export_end_date">
-                                                        {{ export_form.end_date.label }}
-                                                    </label>
-                                                    {{ export_form.end_date(class='form-control datetimepicker', id='to') }}
-                                                </div>
-
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading">
+                                            <div class="form-group col-sm">
+                                                <label for="export_start_date">
+                                                    {{ export_form.start_date.label }}
+                                                </label>
+                                                {{ export_form.start_date(class='form-control datetimepicker',
+                                                id='from') }}
+                                            </div>
+                                            <div class="form-group col-sm">
+                                                <label for="export_end_date">
+                                                    {{ export_form.end_date.label }}
+                                                </label>
+                                                {{ export_form.end_date(class='form-control datetimepicker', id='to') }}
+                                            </div>
+                                            <div class="col-sm text-right right" style="margin-top: 12px;">
                                                 <input type="checkbox" name="to_zip" value="True"
                                                        style="vertical-align: text-bottom">
 
@@ -149,11 +148,17 @@ INDEX
                                                 <button type="submit" class="btn btn-primary btn-xs export">Mindet
                                                     exportál
                                                 </button>
-                                                <button id="buttonFilter" class="btn btn-primary btn-xs" type="button">Szűrés</button>
+                                                <button id="buttonFilter" class="btn btn-primary btn-xs" type="button">
+                                                    Szűrés
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
 
-                                            </th>
-                                        </tr>
-                                        {% for run in measure.get_measure_runs_by_interval(from_ts=from_time,to_ts=to_time) %}
+                                    <table class="table table-striped table-hover table-condensed table-bordered">
+
+                                        {% for run in
+                                        measure.get_measure_runs_by_interval(from_ts=from_time,to_ts=to_time) %}
                                         <tr>
                                             <td>{{ run.start_at|datetime }}</td>
                                             <td class="text-right">
@@ -247,6 +252,10 @@ INDEX
                 window.location.href = url;
               });
         })
+
+
+
+
 
 
 
