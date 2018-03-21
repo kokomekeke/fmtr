@@ -1,3 +1,5 @@
+from app.measurements.base import MeasureService
+
 print('IMPORT APP.UTILS')
 from datetime import datetime
 
@@ -8,8 +10,8 @@ from flask import app as flask_app
 from flask_login import current_user
 from werkzeug.routing import BuildError
 
-from app.label_map import LabelMap
-from app.models import Equipment, Role, db_session
+from app.label_map import LabelMap, labels
+from app.models import Equipment, Role, db_session, Antenna
 import app
 kernel = app.kernel()
 print("utils py,some overrids for template filtsr and context processors")
@@ -31,16 +33,22 @@ def bool_to_text(bool):
     return "On" if bool else "Off"
 
 
+@kernel.app.template_filter('antenna')
+def antenna_filter(value):
+    return db_session.query(Antenna).get(value).name
+
 @kernel.app.template_filter('hertz')
 def hertz(value):
     value = float(value)
-    if value < 1000:
-        return "%.2f Hz" % value
-    elif value < 1000000:
-        return "%.2f kHz" % (value / 1000)
-    else:
-        return "%.2f MHz" % (value / 1000000)
+    return ('%.' + str(MeasureService.EQUIPMENT_PARAMETER_DISPLAY_PRECISION) + 'f Hz') % value
 
+@kernel.app.template_filter('label')
+def labelmap_filter(value, name):
+    return labels[name][value]
+
+@kernel.app.template_filter('increment')
+def increment_filter(value, p):
+    return float(value) + p
 
 @kernel.app.template_filter('choices')
 def choices(key, choices):
@@ -78,8 +86,6 @@ def to_name(equipment_slug):
         return 'FFT frekvencia korrekció'
     elif equipment_slug == 'esmb_fft_frequency_corr':
         return 'ESMBFFT frekvencia korrekció'
-    elif equipment_slug == 'test_equipment':
-        return 'Madadadadad'
     else:
         return equipment_slug
 

@@ -245,7 +245,7 @@ labels = {
         'obw_right': 'OBW felső frekvencia',
         'obw': 'OBW sávszélesség',
         'seek_freq': 'Csúcs frekvencia',
-        'seek_level': 'Interpolált mért érték',
+        'seek_level': 'Csúcs érték',
         'amp_k_fact': 'Bemeneti osztó',
         'freq_error': 'Frekvencia hiba'
     },
@@ -281,6 +281,22 @@ labels = {
         'bw_f': 'Sávszélesség',
         'divider_f': 'Bemeneti osztó',
         'meas_time_f': 'Detektor időállandó',
+    },
+
+    'tracemode_f': {
+        'MH': 'Max Hold',
+        'OFF': 'OFF',
+        'WRIT': 'CLEAR/WRITE',
+        'MAXH': 'MAXHOLD',
+        'MINH': 'MINHOLD',
+        'VIEW': 'VIEW',
+        'BLAN': 'BLANK',
+        'ACT': 'ACT',
+        'AVG': 'AVG',
+        'MAX': 'MAX',
+        'MAX_AVG': 'MAX_AVG',
+        'MIN': 'MIN',
+        'MIN_AVG': 'MIN_AVG'
     }
 }
 
@@ -302,7 +318,7 @@ class LabelMap:
 
     @staticmethod
     def get_label_value_map(type, key_values):
-        label_value_map = dict()
+        label_value_map = OrderedDict()
 
         for key, value in key_values.items():
             label_value_map[key] = {

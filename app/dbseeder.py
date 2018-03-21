@@ -356,26 +356,7 @@ class DbSeeder(Kernel):
         db.session.commit()
         '''
 
-        eq_test1 = Equipment()
-        eq_test1.workstation_id = hun_test_sc1.id
-        eq_test1.slug = 'test_equipment'
-        eq_test1.name = 'Teszt mérés'
-        eq_test1.ip_addr = '10.0.1.7'
-        eq_test1.port = '55555'
-        eq_test1.antennas.append(ant_rohde_at_tarnok_urh)
-        db.session.add(eq_test1)
-        db.session.commit()
 
-        eq_narda_test = Equipment()
-        eq_narda_test.workstation_id =hun_test_sc1.id
-        eq_narda_test.slug = 'narda_test'
-        eq_narda_test.name = 'NRA-3000 Sávfoglaltság vizsgálat (test)'
-        eq_narda_test.ip_addr = '10.0.1.7'
-        eq_narda_test.port = '55555'
-        eq_narda_test.antennas.append(ant_rohde)
-        eq_narda_test.antennas.append(ant_noant)
-        db.session.add(eq_narda_test)
-        db.session.commit()
 
         """
         Define roles
