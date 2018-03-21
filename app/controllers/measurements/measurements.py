@@ -86,7 +86,7 @@ def index(equipment_slug, from_str, to_str, page):
                 if 'ek_id' in conf:
                     x.ek_measure = Measure.query.get(conf['ek_id'])
 
-
+    measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
 
 
     return render_template(
@@ -100,6 +100,7 @@ def index(equipment_slug, from_str, to_str, page):
         from_time=from_time,
         to_time=to_time,
         sched_form=SchedulerForm(),
+        shift_number=measure_service.SHIFT_NUMBER,
         pagination=pagination)
 
 
@@ -440,6 +441,9 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     print("in results with ", equipment_slug)
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
+    # Get the measurement service intance from kernel
+    measure_service = app.kernel().service(equipment_slug)  # type: Measure
+
     print('available to get the id')
     exporter = SingleMeasurementExport(
         measure_run_id=measure_run.id,
@@ -447,13 +451,14 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
 
+
+
     from_time = __str2time(from_str)
     to_time = __str2time(to_str)
     if to_time is None or from_time is None:
-        min_time = db_session.query(func.min(MeasureResult.created_at)) \
-            .filter(MeasureResult.measure_run_id == measure_run.id).scalar()
-        from_time = min_time
-        to_time = min_time + timedelta(hours=24)
+        min_time = db_session.query(func.min(MeasureResult.created_at)).filter(MeasureResult.measure_run_id == measure_run.id).scalar()
+        from_time = min_time if min_time is not None else datetime.now() - timedelta(hours=24)
+        to_time = min_time + timedelta(hours=24) if min_time is not None else datetime.now()
         from_param = _datetime(from_time, '%Y-%m-%d_%H:%M:%S')
         to_param = _datetime(to_time, '%Y-%m-%d_%H:%M:%S')
         return redirect(url_for('measurements.measurements.results', \
@@ -503,6 +508,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         pagination=pagination,
         exports=exports,
         json_conf=json_conf,
+        shift_number=measure_service.SHIFT_NUMBER,
         origin=url_for('measurements.measurements.index', equipment_slug=equipment_slug),
         from_time=from_time,
         to_time=to_time

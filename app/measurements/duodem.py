@@ -102,7 +102,7 @@ class MeasureServiceDuodem(MeasureService):
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
                                         measure_config=self.get_label_value_map())
         ))
 
@@ -136,7 +136,7 @@ class MeasureServiceDuodem(MeasureService):
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
 
-    def generate_export_item(self, measure_result: MeasureResult):
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
 
         return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result_n'], data['result_e']]

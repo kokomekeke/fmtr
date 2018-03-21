@@ -123,7 +123,7 @@ class MeasureServiceNarda(MeasureService):
                 status='start',
                 max=edges['max'],
                 min=edges['min'],
-                config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
                                               measure_config=self.get_label_value_map())
             ))
 

@@ -82,8 +82,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                     x=(start + (step * index)),
                     y=self.do_calculation(v,
                                           self.equipment_params['k_factor'] + self.esmb_measure.amp_k_fact +
-                                          self.config[
-                                              'mixer_factor'].k_factor, self.SHIFT_NUMBER)
+                                          self.equipment_params['mixer_factor'], self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
@@ -93,38 +92,41 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                     x=(start + (step * index * self.config['data_chunks_len'])),
                     y=self.do_calculation(max([float(i) for i in chunk]),
                                           self.equipment_params['k_factor'] + self.esmb_measure.amp_k_fact +
-                                          self.config[
-                                              'mixer_factor'].k_factor, self.SHIFT_NUMBER)
+                                          self.equipment_params['mixer_factor'], self.SHIFT_NUMBER)
                 ))
                 index += 1
 
         return chart_data
 
-    @staticmethod
-    def get_additional_calculation(data):
-        print("doing additional calc in esmb fft")
-        values = [d['y'] for d in data['results']]
-
-        min_value = min(values)
-        max_value = max(values)
-
+    def get_additional_calculation(self, data):
         calculation = {
-            # 'frequency_error': "%.2f Hz" % data['error_freq']['error_freq'],
-            'obw': format_hertz(data['obw_data']['band']),
-            'seek_freq': format_hertz(data['seek_level']['seek_freq']),
-            'seek_level': "%.6f dBuV/m" % data['seek_level']['seek_level'],
-            'freq_error': "%.6f Hz" % data['freq_error']['freq_error'],
+            'obw': data['obw_data']['band'],
+            'obw_left': data['obw_data']['left_freq'],
+            'obw_right': data['obw_data']['right_freq'],
+            'seek_freq': data['seek_level']['seek_freq'],
+            'seek_level': data['seek_level']['seek_level'],
+            'freq_error': data['freq_error']['freq_error'],
 
         }
 
-        return calculation
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
+
+        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
 
     def run(self):
         print("running in esmb fft")
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
         result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + self.esmb_measure.amp_k_fact + \
-                     self.config['mixer_factor'].k_factor
+                     self.equipment_params['mixer_factor']
         edges = {'max': result_max, 'min': result_max - 170}
 
         esmb_measure = app.kernel().service('field_strength_esmb')
@@ -155,6 +157,16 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                         (self.config['frequency_f']) - float(self.esmb_freq))
                 row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 6) - (
                         (self.config['frequency_f']) - float(self.esmb_freq))
+
+                calculation = self.get_additional_calculation({
+                    'results': chart_data,
+                    'obw_data': row['obw_data'],
+                    'seek_level': row['highest'],
+                    'freq_error': row['freq_error']
+                })
+
+                readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+
                 chart_data = dict(
                     seek_level=row['highest'],
                     obw_data=row['obw_data'],
@@ -162,28 +174,9 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                     labels=self.get_labels_for_chart(),
                     max=edges['max'],
                     min=edges['min'],
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
-                                                                        self.get_additional_calculation({
-                                                                            'results': chart_data,
-                                                                            'obw_data': row['obw_data'],
-                                                                            'seek_level': row['highest'],
-                                                                            'freq_error': row['freq_error']
-                                                                        }))
+                    additional_calculation=readable_calculation,
                 )
                 frequency_error_forward = (row['freq_error'])
-                print('ez a freki error' + str(frequency_error_forward))
-
-                datas = (chart_data['additional_calculation'])
-
-                print('before ordering:' + str(datas))
-
-                calculation = (OrderedDict([("obw", datas["obw"]),
-                                            ("seek_freq", datas["seek_freq"]), ("seek_level", datas["seek_level"]),
-                                            ("freq_error", datas["freq_error"])]))
-
-                print('calc test:' + str(calculation))
-
-                chart_data['additional_calculation'] = (calculation)
 
                 self.save_result(row, chart_data)
 

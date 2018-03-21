@@ -42,6 +42,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     time_key = 'avg_time_f'
 
+    export_header_keys_blacklist = [
+        'esmb_id'
+    ]
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -160,7 +164,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('amp_k_fact').set_value_from_owner().append()
+            .physical_value('amp_k_fact').set_value_from_owner().append()\
+            .physical_value('delay_time').set_value_from_owner(muliply=1000).set_unit(unit='s').append()
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 
@@ -238,7 +243,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        # header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
 
