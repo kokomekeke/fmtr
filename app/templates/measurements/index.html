@@ -75,17 +75,17 @@ INDEX
                                     <tbody>
                                     {% if (equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure or
                                     equipment.slug == 'esmb_fft_frequency_corr' and measure.esmb_measure) %}
-                                    {% with fft_measure=measure, esmb_measure=measure.esmb_measure %}
+                                    {% with shift_number=shift_number, fft_measure=measure, esmb_measure=measure.esmb_measure %}
                                     {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
                                     missing %}
                                     {% endwith %}
                                     {% elif equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
-                                    {% with fft_measure=measure, ek_measure=measure.ek_measure %}
+                                    {% with shift_number=shift_number, fft_measure=measure, ek_measure=measure.ek_measure %}
                                     {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
                                     missing %}
                                     {% endwith %}
                                     {% else %}
-                                    {% with measure_config=label_map.get_label_value_map(equipment.slug,
+                                    {% with shift_number=shift_number, measure_config=label_map.get_label_value_map(equipment.slug,
                                     measure.config|from_json) %}
                                     {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore
                                     missing %}
@@ -144,13 +144,9 @@ INDEX
                                                        style="vertical-align: text-bottom">
 
 
-                                                <label>Zippelve exportál</label>
-                                                <button type="submit" class="btn btn-primary btn-xs export">Mindet
-                                                    exportál
-                                                </button>
-                                                <button id="buttonFilter" class="btn btn-primary btn-xs" type="button">
-                                                    Szűrés
-                                                </button>
+                                                <label>Zip</label>
+                                                <button type="submit" class="btn btn-primary btn-xs export">Exportál</button>
+                                                <button id="buttonFilter" class="btn btn-primary btn-xs" type="button">Szűrés</button>
                                             </div>
                                         </div>
                                     </div>
@@ -163,7 +159,7 @@ INDEX
                                             <td>{{ run.start_at|datetime }}</td>
                                             <td class="text-right">
                                                 <a href="{{ url_for('measurements.measurements.results', equipment_slug=equipment.slug, run_id=run.id) }}"
-                                                   class="btn btn-default btn-xs">Eredmények mutatása</a>
+                                                   class="btn btn-default btn-xs">Részletek</a>
                                             </td>
                                         </tr>
 

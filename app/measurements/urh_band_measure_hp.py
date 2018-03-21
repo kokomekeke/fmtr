@@ -145,7 +145,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             max=edges['max'],
             min=edges['min'],
 
-            #config=render_without_request('measurements/' + self.name + '/config_form_static.html', measure_config=self.get_label_value_map())
+            #config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER, measure_config=self.get_label_value_map())
         ))
 
         equipment = self.get_equipment()  # type: Equipment
