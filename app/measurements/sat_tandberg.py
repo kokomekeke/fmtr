@@ -119,7 +119,7 @@ class MeasureServiceSATTandberg(MeasureService):
 
         return header_map
 
-    def generate_export_item(self, measure_result: MeasureResult):
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,

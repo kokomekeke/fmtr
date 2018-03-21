@@ -136,7 +136,7 @@ class MeasureServiceDuodem(MeasureService):
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
 
-    def generate_export_item(self, measure_result: MeasureResult):
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
 
         return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result_n'], data['result_e']]
