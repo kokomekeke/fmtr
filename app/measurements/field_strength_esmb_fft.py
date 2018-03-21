@@ -151,9 +151,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         }
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \

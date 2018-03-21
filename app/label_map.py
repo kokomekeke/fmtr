@@ -245,7 +245,7 @@ labels = {
         'obw_right': 'OBW felső frekvencia',
         'obw': 'OBW sávszélesség',
         'seek_freq': 'Csúcs frekvencia',
-        'seek_level': 'Interpolált mért érték',
+        'seek_level': 'Csúcs érték',
         'amp_k_fact': 'Bemeneti osztó',
         'freq_error': 'Frekvencia hiba'
     },
@@ -302,7 +302,7 @@ class LabelMap:
 
     @staticmethod
     def get_label_value_map(type, key_values):
-        label_value_map = dict()
+        label_value_map = OrderedDict()
 
         for key, value in key_values.items():
             label_value_map[key] = {
