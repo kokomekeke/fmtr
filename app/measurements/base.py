@@ -124,6 +124,8 @@ class MeasureService(object):
 
     # Default precision of additional calculations
     ADDITIONAL_CALCULATION_PRECISION = 6
+    # Default precision of displayed equipment parameters
+    EQUIPMENT_PARAMETER_DISPLAY_PRECISION = 3
 
     labels_for_chart = None
     equipment = None

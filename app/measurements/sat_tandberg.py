@@ -84,7 +84,7 @@ class MeasureServiceSATTandberg(MeasureService):
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',measure_config=self.get_label_value_map())
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,measure_config=self.get_label_value_map())
         ))
 
         self.measure_results = []
