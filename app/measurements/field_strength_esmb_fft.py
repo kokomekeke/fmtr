@@ -42,6 +42,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     time_key = 'avg_time_f'
 
+    export_header_keys_blacklist = [
+        'esmb_id'
+    ]
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -238,7 +242,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        # header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
 

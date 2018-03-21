@@ -1,3 +1,4 @@
+import json
 import re
 import traceback
 from collections import OrderedDict
@@ -67,7 +68,8 @@ class PhysicalValueBuilder(object):
         return self
 
     def build(self):
-        return self.key, ('%.' + str(self.precision) + 'f %s') % (self.value, self.unit if self.unit is not None else ''),
+        return self.key, ('%.' + str(self.precision) + 'f %s') % (
+            self.value, self.unit if self.unit is not None else ''),
 
     def append(self):
         self.owner_builder.items.append(self.build())
@@ -83,7 +85,6 @@ class AdditionalCalculationBuilder(object):
         self.items = items
         self.data_source = data_source
         self.precision = precision
-
 
     def __repr__(self):
         return str({
@@ -580,6 +581,10 @@ class MeasureService(object):
 
         return [self._convert_timestamp(data['time'])] + data['result']
 
+    @property
+    def export_labelmap_key(self):
+        return self.name if self.export_header_labelmap is None else self.export_header_labelmap
+
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         """
         Generate export header from a MeasureRun entity.
@@ -602,22 +607,44 @@ class MeasureService(object):
         # Make input paramters displayable in export header
         if self.equipment_param_keys is not None:
             # Create labelmap based on service name, if 'export_header_labelmap' not present
-            current_labelmap_key = self.name if self.export_header_labelmap is None else self.export_header_labelmap
-            kernel.app.logger.info(
-                'Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
+            current_labelmap_key = self.export_labelmap_key
+            kernel.app.logger.info('Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
 
             current_measure_configuration = measure.configuration
             current_measure_configuration['level_units'] = 'dBuV/m'
 
             input_data_map = LabelMap.get_label_value_map(current_labelmap_key, current_measure_configuration)
+            summarized_input_data_map = input_data_map
+
+
+            for measure_service_name, measure_service in self.get_related_services().items():
+                related_measure_model = db_session.query(MeasureModel).get(
+                    current_measure_configuration[self.related_equipments[measure_service.name]])
+
+                related_measurement_input_data_map = measure_service.generate_export_header(
+                    workstation=workstation,
+                    measure=related_measure_model,
+                    measure_run=measure_run)
+
+
+
+                summarized_input_data_map = {
+                    **summarized_input_data_map,
+                    **related_measurement_input_data_map
+                }
+
             # Remove input keys from the blacklist
             for k in self.export_header_keys_blacklist:
                 input_data_map.pop(k, None)
 
+
+
             header_map = {
                 **header_map,
-                **input_data_map
+                **summarized_input_data_map
             }
+
+            app.kernel().app.logger.warning('Generated header: %s' % json.dumps(header_map, indent=4, sort_keys=True))
 
         if self.export_header_labelmap is not None:
             try:
