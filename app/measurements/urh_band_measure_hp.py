@@ -156,7 +156,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         #equipment.measure(self.equipment_params, self.adam_measure)
 
         try:
-            for row in equipment.measure(self.equipment_params):
+            for row in equipment.measure(self.equipment_params, self.adam_measure):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweep' + str(row['sweep_time']))
                 self.config['sweep_time'] = (row['sweep_time'])
