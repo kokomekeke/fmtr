@@ -25,8 +25,6 @@ class Config(object):
         'urh_band_measure_hp',
         'sat_tandberg',
         'duodem',
-        'test_equipment',
-        'narda_test',
         'miki_selector',
         'adam_relay',
         'esmb_urh'

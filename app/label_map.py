@@ -281,6 +281,22 @@ labels = {
         'bw_f': 'Sávszélesség',
         'divider_f': 'Bemeneti osztó',
         'meas_time_f': 'Detektor időállandó',
+    },
+
+    'tracemode_f': {
+        'MH': 'Max Hold',
+        'OFF': 'OFF',
+        'WRIT': 'CLEAR/WRITE',
+        'MAXH': 'MAXHOLD',
+        'MINH': 'MINHOLD',
+        'VIEW': 'VIEW',
+        'BLAN': 'BLANK',
+        'ACT': 'ACT',
+        'AVG': 'AVG',
+        'MAX': 'MAX',
+        'MAX_AVG': 'MAX_AVG',
+        'MIN': 'MIN',
+        'MIN_AVG': 'MIN_AVG'
     }
 }
 
