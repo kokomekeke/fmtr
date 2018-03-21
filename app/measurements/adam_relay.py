@@ -21,6 +21,8 @@ class MeasureServiceAdamRELAY(MeasureService):
         'ant_addr_f'
     ]
 
+    print('meas service adam')
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -31,6 +33,12 @@ class MeasureServiceAdamRELAY(MeasureService):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
 
+        print('configure the adam relay')
+
+
+
+        #self.equipment_params['ant_addr_f']=
+        print('act adam config:'+str(self.equipment_params))
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):

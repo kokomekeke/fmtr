@@ -1,10 +1,13 @@
 from equipments.equipment_base import *
 from pyvisa import constants
 import time
-
+current_kernel = app.kernel()
 
 @kernel.service_decorator('field_strength_esmb_fft_eq')
 class EquipmentFieldStrengthESMBFFT(Equipment):
+
+    current_kernel.app.logger.info('FFT config running.')
+
     count = 0
     values = []
     trac = []
@@ -23,6 +26,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def config(self, parameters):
         print('fft conf start')
+        current_kernel.app.logger.info('ESMB config running.')
         self.count = 0
         self.check_parameters([
             'gpib_addr_f',
@@ -120,6 +124,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     def measure(self, parameters, esmb_measure):
 
         self.esmb_measure = esmb_measure
+        print('esmb measurement object:'+str(self.esmb_measure))
+
         self.check_parameters([
             'gpib_addr_f',
             'frequency_f',
@@ -181,6 +187,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # obw számítás, polinomiálás
             self.calculate_obw()
             self.calculate_highest_level()
+
+
 
             yield dict(
                 time=time.time(),

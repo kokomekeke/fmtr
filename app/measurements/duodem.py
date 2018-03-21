@@ -16,10 +16,19 @@ class MeasureServiceDuodem(MeasureService):
     measure_results = []
     amp_k_fact = 0
 
+
     equipment_param_keys = [
         'interval',
-        'period'
+        'period',
+        'ch1_mod_f',
+        'wbfm_noise_dam_f',
+        'nbfm_noise_dam_f',
+        'nbfm_vol_f',
+        'ch2_meas_mod_f'
+        
     ]
+
+
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -36,8 +45,8 @@ class MeasureServiceDuodem(MeasureService):
 
     def optimize_data_for_width_chart(self, row):
         print("optimizing data for chart in duodem")
-        data = row['result_n'].strip("\r\n\t")
-        #data=row
+        #data = row['result_n'].strip("\r\n\t")
+        data=row
 
         print('duodem data'+str(data))
 
@@ -53,7 +62,7 @@ class MeasureServiceDuodem(MeasureService):
 
     def optimize_data_for_height_chart(self, row):
         print("optimizing data for chart in duodem")
-        data = row['result_e'].strip("\r\n\t")
+        data = row['result_e']
         #data=row
 
         print('duodem data'+str(data))

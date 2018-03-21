@@ -1,20 +1,23 @@
 {% extends "layout.html" %}
 
+{% block head_scripts %}
+<script type="text/javascript"
+        src="{{ url_for('static', filename='js/measurements/urh_band_measure_hp.js') }}"></script>
+{% endblock %}
+
 {% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
 
 {% block body %}
+<form id="form" method="post" data-validate-action="{{ url_for('measurements.urh_band_measure_hp.validate') }}"
+      action="{{ url_for('measurements.urh_band_measure_hp.store') }}">
 
-    <form id="form" method="post" data-validate-action="{{ url_for('measurements.urh_band_measure_hp.validate') }}"
-            action="{{ url_for('measurements.urh_band_measure_hp.store') }}">
-
-        {% with title=query_eq(measure.name).name %}
-            {% include 'partials/measurements/create/header.html' %}
-        {% endwith %}
+    {% with title=query_eq(measure.name).name %}
+    {% include 'partials/measurements/create/header.html' %}
+    {% endwith %}
 
     <div class="row">
         <div class="col-sm-9">
             <canvas id="chart" width="500" height="300"></canvas>
-
             <div class="row">
                 <div class="col-sm-6">
                     <ul class="nav nav-tabs nav-justified" role="tablist">
@@ -25,13 +28,14 @@
                     <div class="tab-content">
                         <div class="tab-pane panel panel-default" id="parameters">
                             <table class="table table-striped table-hover">
-                            <tbody>
-                            {% if measure.get_is_working() %}
-                                {% with measure_config=measure.get_label_value_map() %}
-                                    {% include 'measurements/'+measure.name+'/config_form_static.html' ignore missing %}
+                                <tbody>
+                                {% if hp_measure.get_is_working() and adam_measure.get_is_working() %}
+                                {% with hp_measure=hp_measure.measure, adam_measure=adam_measure.measure %}
+                                {% include 'measurements/'+hp_measure.equipment.slug+'/config_form_together.html'
+                                ignore missing %}
                                 {% endwith %}
-                            {% endif %}
-                            </tbody>
+                                {% endif %}
+                                </tbody>
                             </table>
                         </div>
 
@@ -42,22 +46,20 @@
                         </div>
                     </div>
                 </div>
-                <div id="urh_hp_queue" class="col-sm-6"></div>
+                <div id="hp_urh_queue" class="col-sm-6"></div>
             </div>
         </div>
         <div class="col-sm-3">
             <div>
+                <div class="row">
+                    <div id="form-buttons-bottom" class="col-sm-12"></div>
+                </div>
+                <div id="alerts"></div>
 
-                    <div class="row">
-                            <div id="form-buttons-bottom" class="col-sm-12"></div>
-                    </div>
-                    <div id="alerts"></div>
-
-                    {% with form=form %}
-                        {% include 'partials/measurements/create/export.html' %}
-                    {% endwith %}
-
-                    <div class="well well-sm measurement-filters">
+                {% with form=hp_form %}
+                {% include 'partials/measurements/create/export.html' %}
+                {% endwith %}
+                <div class="well well-sm measurement-filters">
                         <div class="row">
                             <div class="form-group col-sm-12">
                                 <div class="row">
@@ -175,22 +177,21 @@
                                     {{ form.sweep_time.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input" readonly="true">
                                          {{ form.sweep_time(class='form-control input-sm', disabled=True) }}
-
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+
             </div>
         </div>
-    </form>
+    </div>
+</form>
 {% endblock %}
-
 
 {% block scripts %}
     <script type="text/javascript">
-        let queue = new QueueWidget('urh_band_measure_hp', '#urh_hp_queue', socket);
+        let queue = new QueueWidget('urh_band_measure_hp', '#hp_urh_queue', socket);
         queue.init();
 
         let chart = new MeasureHandler('urh_band_measure_hp', 'chart', '#form', '#results', socket);
@@ -204,7 +205,7 @@
             new ChartScheduleHandler(chart, '#schedule-modal', '#schedule-form', '{{ url_for('measurements.'+measure.name+'.schedule') }}');
         });
     </script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>    
+    <script type="text/javascript" src="{{ url_for('static', filename='js/form.js') }}"></script>
 {% endblock %}
 
 

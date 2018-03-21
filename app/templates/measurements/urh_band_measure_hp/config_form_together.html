@@ -1,0 +1,16 @@
+<tr>
+<th colspan="2">
+    Plisch Paraméterek
+</th>
+</tr>
+{% with measure_config=adam_measure.get_label_value_map() %}
+    {% include 'measurements/'+adam_measure.equipment.slug+'/config_form_static.html' ignore missing %}
+{% endwith %}
+<tr>
+<th colspan="2">
+    HP Paraméterek
+</th>
+</tr>
+{% with measure_config=hp_measure.get_label_value_map() %}
+    {% include 'measurements/'+hp_measure.equipment.slug+'/config_form_static.html' ignore missing %}
+{% endwith %}

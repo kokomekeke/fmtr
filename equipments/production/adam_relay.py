@@ -2,6 +2,8 @@ from equipments.equipment_base import *
 import time
 from pymodbus3.client.sync import ModbusTcpClient
 
+current_kernel = app.kernel()
+
 
 
 @kernel.service_decorator('adam_relay_eq')
@@ -9,25 +11,38 @@ class EquipmentAdamRELAY(Equipment):
 
     def config(self, parameters):
         print("config adam:")
+        current_kernel.app.logger.info('Adam config running.')
         self.check_parameters([
             "ip_addr_f",
             "port_f",
             "ant_addr_f"
         ], parameters)
 
-        client = ModbusTcpClient('127.0.0.1')
-        client.write_coil(1, True)
-        result = client.read_coils(1, 1)
-        print
-        result.bits[0]
-        client.close()
+        from pymodbus3.client.sync import ModbusTcpClient
+
+
+
 
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
-        meas_time = float(parameters['ant_addr_f'])
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                            write_termination='\n', read_termination='\n')
-        print('addressing' + str(ip_addr))
+        ant_addr = float(parameters['ant_addr_f'])
+        print('port:'+str(port))
+        print('selectable antenna:'+str(ant_addr))
+
+        client = ModbusTcpClient(ip_addr)
+
+        binaddr=("{0:{fill}8b}".format(int(ant_addr), fill='0'))
+        print(binaddr)
+        print('addr bin'+str(binaddr[7]))
+
+        client.write_coil(16, int(binaddr[7]))
+        client.write_coil(17, int(binaddr[6]))
+        client.write_coil(18, int(binaddr[5]))
+
+
+        client.close()
+
+        print('addressing adam' + str(ip_addr))
 
 
     def measure(self, parameters):
@@ -43,20 +58,25 @@ class EquipmentAdamRELAY(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                                write_termination='\n', read_termination='\n')
+
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            measurement = str(15)
 
-            print("meas result from adam:"+str(measurement))
+            client = ModbusTcpClient(ip_addr)
 
-            amp_k_fact = 0
+            response = client.read_coils(16, 18)
 
-            yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
+            setted=0
+            for i in range(0, 3):
+                resp_bin=(int(response.bits[i]))
+                setted=setted+((2**i)*resp_bin)
+
+            client.close()
+            print("res from adam:"+str(setted))
+
+            yield dict(time=start_time, result=str(setted), amp_k_fact=0)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

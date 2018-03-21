@@ -89,6 +89,11 @@ def show(id):
         if 'ek_id' in conf:
             measure.ek_measure = Measure.query.get(conf['ek_id'])
 
+    if measure.equipment.slug == 'adam_relay':
+        conf = jsonpickle.decode(measure.config)
+        if 'adam_id' in conf:
+            measure.ek_measure = Measure.query.get(conf['adam_id'])
+
     return render_template('schedules/view.html',
                            schedule=schedule,
                            measure=measure,

@@ -86,6 +86,9 @@ def index(equipment_slug, from_str, to_str, page):
                 if 'ek_id' in conf:
                     x.ek_measure = Measure.query.get(conf['ek_id'])
 
+
+
+
     return render_template(
         'measurements/index.html',
         equipment=equipment,
@@ -171,6 +174,7 @@ def main_modify_measurement(equipment_slug, measure_id):
 
 @blueprint.route("/measurement/apply", methods=['POST'])
 def main_apply_measurement_changes():
+
     """
     Create new measurement at POST, get new view for GET
     :param equipment_slug:
@@ -292,6 +296,7 @@ def main_apply_measurement_changes():
                 try:
                     current_kernel.app.logger.info(
                         "Try schedule '%s' measurement immediately ..." % equipment_slug)
+                    print("scheduling immediately:"+str(measure))
                     measure_service.schedule_immediately(measure)
                     # else:
                     return jsonify({'status': 1, 'message': scheduled_success_message})
@@ -331,6 +336,7 @@ def main_apply_measurement_changes():
 
 @blueprint.route("/measurement/<string:equipment_slug>/schedule", methods=['POST'])
 def main_schedule_measurement(equipment_slug):
+
     application = app.kernel()  # type: Kernel
     # Get the measurement service intance from kernel
     measure_service = application.service(equipment_slug)  # type: Measure
@@ -482,6 +488,10 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         conf = jsonpickle.decode(measure_run.measure.config)
         if 'ek_id' in conf:
             measure_run.measure.ek_measure = Measure.query.get(conf['ek_id'])
+    if equipment_slug == 'urh_band_measure_hp':
+        conf = jsonpickle.decode(measure_run.measure.config)
+        if 'adam_id' in conf:
+            measure_run.measure.ek_measure = Measure.query.get(conf['adam_id'])
 
     return render_template(
         'measurements/results.html',
@@ -709,12 +719,14 @@ def generate_forms(measure_service, forms=dict(), initial=None):
         'Generate forms for measurement %s, with initial data: %s' % (measure_service.name, initial))
     related_form_factories = measure_service.get_related_form_factories()
     related_equipments = measure_service.get_related_services()
+    print('rel eqs:'+str(related_equipments))
     if related_equipments is not None:
         for eq_name in related_equipments:
             if initial is not None and eq_name in initial:
                 forms[eq_name] = related_form_factories[eq_name].create_form(data=initial[eq_name])
             else:
                 forms[eq_name] = related_form_factories[eq_name].create_form()
+    print('act ral eq form:'+str(forms))
     return forms
 
 
@@ -842,6 +854,7 @@ def initialize_persisted_data(measure_service, measure_id):
     if measure_service.related_equipments is not None:
 
         for eq_name in measure_service.related_equipments.keys():
+            print('related eq:'+str(eq_name))
             initial_data[eq_name] = jsonpickle.decode(
                 db_session.query(Measure).get(config[measure_service.related_equipments[eq_name]]).config)
     return initial_data

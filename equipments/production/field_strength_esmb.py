@@ -1,11 +1,17 @@
 from equipments.equipment_base import *
 import time
 
+current_kernel = app.kernel()
+
+
 
 @kernel.service_decorator('field_strength_esmb_eq')
 class EquipmentFieldStrengthESMB(Equipment):
+    current_kernel.app.logger.info('ESMB config running.')
 
     def config(self, parameters):
+
+        print('config esmb with this params:'+str(parameters))
         self.check_parameters([
             "frequency_f",
             "ip_addr_f",
@@ -71,6 +77,8 @@ class EquipmentFieldStrengthESMB(Equipment):
                 amp_k_fact = 0
 
             yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
+
+            print('esmb single result:' + str(measurement))
 
             end_time = time.time()
             sl = period - (end_time - start_time)
