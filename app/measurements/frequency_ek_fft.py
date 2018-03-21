@@ -36,6 +36,56 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     }
 
 
+    equipment_param_keys = [
+        'frequency_f',
+        'avg_time_f',
+        'avg_mode_f',
+        'span_f',
+        'window_f',
+        'obw',
+        # 'bw_f',
+        'start_f',
+        'stop_f',
+        'no_val_f'
+    ]
+
+    export_type = 'FFTSPECTRUM'
+    export_header_order_map = {
+        'export_type': 0,
+        'date': 1,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'frequency_f': 4,
+        'freq_fft_f': 5,
+        'span_f': 6,
+        'window_f': 7,
+        'no_val_f': 8,
+        'start_f': 9,
+        'stop_f': 10,
+        'avg_time_f': 11,
+        'avg_mode_f': 12,
+        'antenna': 13,
+        'k_factor': 14,
+        'level_units': 15,
+        'bw_f': 16,
+        'interval': 17,
+        'delay_time': 18,
+
+        'det_f': 19,
+        'period': 20,
+        'dem_f': 21,
+        'divider_f': 22,
+        'meas_time_f': 23,
+        # 'ip_addr_f': 24,
+        # 'port_f': 25,
+        'obw': 26,
+        'mixer_factor': 27,
+
+        'gpib_addr_f': 28,
+    }
+
+
     time_key = 'avg_time_f'
 
     def __init__(self):
@@ -205,7 +255,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        # header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
 
