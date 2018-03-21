@@ -330,6 +330,17 @@ class DbSeeder(Kernel):
         db.session.add(eq_duodem)
         db.session.commit()
 
+        eq_antenna_rotator= Equipment()
+        eq_antenna_rotator.workstation_id = ws_tarnok_urh.id
+        eq_antenna_rotator.slug = 'antenna_rotator'
+        eq_antenna_rotator.name = 'YAESU antenna forgatás'
+        eq_antenna_rotator.ip_addr = None
+        eq_antenna_rotator.port = 'ASRL1'
+        eq_antenna_rotator.antennas.append(ant_rohde)
+        eq_antenna_rotator.antennas.append(ant_noant)
+        db.session.add(eq_antenna_rotator)
+        db.session.commit()
+
         '''
         eq_narda_at_tarnok_urh = Equipment()
         eq_narda_at_tarnok_urh.workstation_id = ws_tarnok_urh.id

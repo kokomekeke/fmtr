@@ -27,7 +27,8 @@ class Config(object):
         'duodem',
         'miki_selector',
         'adam_relay',
-        'esmb_urh'
+        'esmb_urh',
+        'antenna_rotator'
     ]
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
