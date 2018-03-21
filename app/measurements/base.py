@@ -63,8 +63,8 @@ class PhysicalValueBuilder(object):
         self.unit = unit
         return self
 
-    def set_value_from_owner(self):
-        self.value = self.owner_builder.data_source[self.key]
+    def set_value_from_owner(self, muliply=1.0):
+        self.value = self.owner_builder.data_source[self.key] * muliply
         return self
 
     def build(self):

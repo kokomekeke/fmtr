@@ -164,7 +164,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('amp_k_fact').set_value_from_owner().append()
+            .physical_value('amp_k_fact').set_value_from_owner().append()\
+            .physical_value('delay_time').set_value_from_owner(muliply=1000).set_unit(unit='s').append()
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 
