@@ -46,8 +46,58 @@ class MikiSELECTORForm(BaseMeasureForm):
         default=1)
 
 
-    ant_addr_f = IntegerField(
-        labels.get_label('ant_addr_f'),
-        validators=[
-            DataRequired('Antenna addr is required')
-        ], default=1)
+    ant_addr_first_f = SelectField(
+        labels.get_label('ant_addr_first_f'),
+        validators=[DataRequired('Antenna1 is required.')], default='SAMPLE',
+        choices=[
+            ('0', '0'),
+            ('1', '1'),
+            ('2', '2'),
+            ('3', '3'),
+            ('4', '4'),
+            ('5', '5'),
+            ('6', '6'),
+            ('7', '7'),
+            ('8', '8'),
+            ('9', '9'),
+            ('10', '10'),
+            ('11', '11'),
+            ('12', '12')
+
+        ])
+
+    ant_addr_second_f = SelectField(
+        labels.get_label('ant_addr_second_f'),
+        validators=[DataRequired('Antenna is required.')], default='SAMPLE',
+        choices=[
+            ('21', '21'),
+            ('22', '22'),
+            ('23', '23'),
+            ('24', '24'),
+            ('25', '25'),
+            ('26', '26'),
+            ('27', '27'),
+            ('28', '28'),
+            ('29', '29'),
+            ('30', '30'),
+            ('31', '31'),
+            ('32', '32')
+        ])
+
+    ant_addr_third_f = SelectField(
+        labels.get_label('ant_addr_third_f'),
+        validators=[DataRequired('Antenna is required.')], default='SAMPLE',
+        choices=[
+            ('41', '41'),
+            ('42', '42'),
+            ('43', '43'),
+            ('44', '44'),
+            ('45', '45'),
+            ('46', '46'),
+            ('47', '47'),
+            ('48', '48'),
+            ('49', '49'),
+            ('50', '50'),
+            ('51', '51'),
+            ('52', '52')
+        ])

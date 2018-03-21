@@ -15,7 +15,7 @@ class MeasureServiceMikiSELECTOR(MeasureService):
     measure_results = []
 
 
-    equipment_param_keys = [ 'interval', 'period','ant_addr_f']
+    equipment_param_keys = [ 'interval', 'period','ant_addr_first_f','ant_addr_second_f','ant_addr_third_f']
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
