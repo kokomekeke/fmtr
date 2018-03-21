@@ -116,7 +116,7 @@ class OccupancyHPForm(BaseMeasureForm):
             ('MH', 'Max Hold'),
             ('OFF', 'Clear Write')
         ],
-        default='Max Hold')
+        default='OFF')
 
     rbw_vbw_f = SelectField(
         labels.get_label('rbw_vbw_f'),
