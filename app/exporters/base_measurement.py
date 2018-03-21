@@ -2,6 +2,7 @@ import glob
 import os.path
 import threading
 import zipfile
+from collections import OrderedDict
 from datetime import datetime
 from mimetypes import MimeTypes
 
@@ -36,7 +37,9 @@ class BaseMeasurementExport:
         # time.sleep(5)
         file_name = os.path.join(self.export_path, self.filename)
         mime_type = MimeTypes().guess_type(file_name)
-        return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
+        return send_file(os.path.realpath(file_name),
+                         mimetype=mime_type[0],
+                         as_attachment=True)
 
     def download_response_zipped(self):
         """
@@ -46,7 +49,9 @@ class BaseMeasurementExport:
         file_name = (self.filename).replace(".csv", ".zip")
         mime_type = MimeTypes().guess_type(file_name)
 
-        return send_file(os.path.realpath(file_name), mimetype=mime_type[0], as_attachment=True)
+        return send_file(os.path.realpath(os.path.join(self.export_path, file_name)),
+                         mimetype=mime_type[0],
+                         as_attachment=True)
 
     def get_exports_list(self):
         """
@@ -94,26 +99,36 @@ class BaseMeasurementExport:
         :param to_zip: Generate zipped data
         :return:
         """
+
         export_path = self._get_export_path(measure_run=self.measure_run)
-
-        measure_service = kernel.service(self.measure.equipment.slug)
-
-        data_header = self._create_header(measure_service=measure_service)
-
-        data_items = self._get_results(measure_service=measure_service)
+        export_data = self.process()
 
         with self._open_file(export_path, self.filename) as file_handler:
-            for key in data_header.keys():
-                file_handler.write("%s: %s\n" % (data_header[key]['label'], data_header[key]['value']))
+            for key in export_data['data_header'].keys():
+                file_handler.write(
+                    "%s: %s\n" % (export_data['data_header'][key]['label'], export_data['data_header'][key]['value']))
             file_handler.write("\n")
-            for result in data_items:
-                file_handler.write("%s\n" % ','.join(result))
+            for result in export_data['data_items']:
+                file_handler.write("%s\n" % ', '.join(result))
         if self.to_zip:
             zip_file_name = self.filename.replace(".csv", ".zip")
             zip_file_name = os.path.join(export_path, zip_file_name)
             zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
 
             zip_name.write(os.path.join(export_path, self.filename), self.filename)
+            app.kernel().app.logger.info('New zipped export "%s" created' % self.filename)
+        else:
+            app.kernel().app.logger.info('New export "%s" created' % self.filename)
+
+    def process(self):
+        measure_service = kernel.service(self.measure.equipment.slug)
+
+        data_header = self._create_header(measure_service=measure_service)
+        data_items = self._get_results(measure_service=measure_service)
+        return OrderedDict({
+            'data_header': data_header,
+            'data_items': data_items,
+        })
 
     def _get_results(self, measure_service: MeasureService):
         """
@@ -122,17 +137,23 @@ class BaseMeasurementExport:
         """
         results = []
 
+        k_factor = self.measure_run.measure.k_factor
+
+        result_query = self.measure_run.measure.results_query
+
         kernel.app.logger.warning('Export measurement %s ...' % self.measure_run.measure.equipment.slug)
 
         if self.from_time and self.to_time:
-            measure_run_results = self.measure_run.results.filter(
+            measure_run_results = result_query.filter(
                 MeasureResult.created_at > self.from_time,
-                MeasureResult.created_at < self.to_time)
+                MeasureResult.created_at < self.to_time).order_by('created_at asc')
         else:
-            measure_run_results = self.measure_run.results
+            measure_run_results = result_query.order_by('created_at asc')
 
         for measure_result in measure_run_results:
-            results.append(measure_service.generate_export_item(measure_result=measure_result))
+            results.append(measure_service.generate_export_item(
+                measure_result=measure_result,
+                k_factor=k_factor))
 
         return results
 
@@ -178,7 +199,11 @@ class BaseMeasurementExport:
         os.makedirs(path, exist_ok=True)
         return open(os.path.join(path, name), mode, encoding='utf-8')
 
+
 class SingleMeasurementExport(BaseMeasurementExport):
+    """
+    Create an export process to export data items from a MeasureRun
+    """
 
     def __init__(self, workstation_id, measure_run_id=None, measure_id=None, from_time=None, to_time=None,
                  to_zip=False):
@@ -188,6 +213,9 @@ class SingleMeasurementExport(BaseMeasurementExport):
 
 
 class MassMeasurementExport(BaseMeasurementExport):
+    """
+    Create an export process to export data items from multiple MeasureRun connected to a similar Measure
+    """
 
     def __init__(self, workstation_id,
                  measure_run_id=None,

@@ -50,7 +50,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
+        self.equipment_params['mixer_factor'] = db_session.query(GlobalVar).get(self.config['mixer_factor']).k_factor
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         super().config_equipment(self.equipment_params)
@@ -112,8 +112,8 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
             # 'frequency_error': "%.2f Hz" % data['error_freq']['error_freq'],
             'obw': format_hertz(data['obw_data']['band']),
             'seek_freq': format_hertz(data['seek_level']['seek_freq']),
-            'seek_level': "%.2f dBuV/m" % data['seek_level']['seek_level'],
-            'freq_error': "%.2f Hz" % data['freq_error']['freq_error'],
+            'seek_level': "%.6f dBuV/m" % data['seek_level']['seek_level'],
+            'freq_error': "%.6f Hz" % data['freq_error']['freq_error'],
 
         }
 
@@ -148,12 +148,12 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
                 chart_data = self.optimize_data_for_chart(row['result'])
 
-                row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
-                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - (
+                row['highest']['seek_level'] = round(row['highest']['seek_level'], 6)
+                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 6) - (
                         (self.config['frequency_f']) - float(self.esmb_freq))
-                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - (
+                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 6) - (
                         (self.config['frequency_f']) - float(self.esmb_freq))
-                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
+                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 6) - (
                         (self.config['frequency_f']) - float(self.esmb_freq))
                 chart_data = dict(
                     seek_level=row['highest'],
@@ -201,3 +201,10 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=d) for d in data['result']]

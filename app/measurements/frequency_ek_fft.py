@@ -123,7 +123,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             'obw_right': format_hertz(data['obw_data']['right_freq']),
             'obw': format_hertz(data['obw_data']['band']),
             'seek_freq': format_hertz(data['seek_level']['seek_freq']),
-            'seek_level': "%.2f dBuV/m" % data['seek_level']['seek_level'],
+            'seek_level': "%.5f dBuV/m" % data['seek_level']['seek_level'],
         }
 
         return calculation
@@ -179,14 +179,14 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                 calculation = (
                     OrderedDict([
                         ('min', datas["min"]),
-                        ('max', datas["max"]),
                         ('median', datas["median"]),
+                        ('max', datas["max"]),
                         ('range', datas["range"]),
+                        ("seek_freq", datas["seek_freq"]),
+                        ("seek_level", datas["seek_level"]),
                         ('obw_left', datas["obw_left"]),
                         ("obw_right", datas["obw_right"]),
                         ("obw", datas["obw"]),
-                        ("seek_freq", datas["seek_freq"]),
-                        ("seek_level", datas["seek_level"]),
                     ])
                 )
 
@@ -208,3 +208,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=d) for d in data['result']]

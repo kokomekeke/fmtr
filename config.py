@@ -45,6 +45,8 @@ class Config(object):
 
     EXPORT_FOLDER = 'exports'
 
+    SHOW_ALL_MEASUREMENT = False
+
 
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -55,6 +57,7 @@ class DevelopmentConfig(Config):
     LOGGING_LEVEL = logging.DEBUG
     VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
     RESOURCE_MANAGER = 'visa'
+    SHOW_ALL_MEASUREMENT = True
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'

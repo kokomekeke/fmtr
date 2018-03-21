@@ -4,7 +4,7 @@ from sqlalchemy.exc import IntegrityError
 
 import app
 from app.exceptions import PersistenceException
-from app.models import Measure, db_session, Antenna
+from app.models import Measure, db_session, Antenna, GlobalVar
 
 kernel = app.kernel()
 workstation = kernel.workstation
@@ -15,12 +15,28 @@ class MeasureFactory:
     CONFIG_KEY_BLACK_LIST = ['name']
 
     @staticmethod
+    def apply_changes_not_mapped_in_orm(config):
+        """
+        Workaround for foreign keys in the config
+        :param config:
+        :return:
+        """
+        if 'antenna' in config.keys() and type(config['antenna']) is Antenna:
+            config['antenna'] = config['antenna'].id
+        if 'mixer_factor' in config.keys() and type(config['mixer_factor']) is GlobalVar:
+            config['mixer_factor'] = config['mixer_factor'].id
+
+    @staticmethod
     def create(name, config, equipment_id, run_time, major=True):
         config = {key: config[key] for key in config if key not in MeasureFactory.CONFIG_KEY_BLACK_LIST}
 
         # print('create meas', name)
         measure = Measure()
         measure.name = name
+
+        # TODO: workaround
+        MeasureFactory.apply_changes_not_mapped_in_orm(config=config)
+
         measure.config = jsonpickle.encode(config)
         measure.run_time = run_time
         measure.equipment_id = equipment_id
@@ -38,8 +54,8 @@ class MeasureFactory:
 
         measure = db_session.query(Measure).get(measure_id)
         # TODO: workaround
-        if 'antenna' in config.keys() and type(config['antenna']) is Antenna:
-            config['antenna'] = config['antenna'].id
+        MeasureFactory.apply_changes_not_mapped_in_orm(config=config)
+
         measure.config = jsonpickle.encode(config)
         measure.run_time = run_time
         measure.equipment_id = equipment_id

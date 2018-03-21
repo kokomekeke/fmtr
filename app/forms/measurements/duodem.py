@@ -1,4 +1,4 @@
-from wtforms import IntegerField
+from wtforms import IntegerField, SelectField
 from wtforms.validators import DataRequired
 
 import app
@@ -42,3 +42,45 @@ class DuodemForm(BaseMeasureForm):
             DataRequired('Sampling period is required.')
         ],
         default=1)
+
+
+    ch1_mod_f = SelectField(labels.get_label('ch1_mod_f'),
+                             validators=[DataRequired('Input number is required.')],
+                             choices=[
+                                 ('1', 'WFM'), ('2', 'NFM'), ('3', 'AM'), ('4', '#2')
+                             ], default='AM')
+
+
+    wbfm_noise_dam_f = SelectField(labels.get_label('wbfm_noise_dam_f'),
+                          validators=[DataRequired('Input number is required.')],
+                          choices=[
+                              ('1', 'ON'), ('2', 'OFF')
+                          ], default='OFF')
+
+    nbfm_noise_dam_f = SelectField(labels.get_label('nbfm_noise_dam_f'),
+                                   validators=[DataRequired('Input number is required.')],
+                                   choices=[
+                                       ('1', 'ON'), ('2', 'OFF')
+                                   ], default='OFF')
+
+
+    nbfm_vol_f = IntegerField(
+        label=labels.get_label('nbfm_vol_f'),
+        validators=[
+            DataRequired('Volume is required.')
+        ],
+        default=1)
+
+    ch2_meas_mod_f = SelectField(labels.get_label('ch2_meas_mod_f'),
+                                   validators=[DataRequired('Input number is required.')],
+                                   choices=[
+                                       ('1', 'ON'), ('2', 'OFF')
+                                   ], default='OFF')
+
+    '''
+    ch2_meas_mod_f = SelectField(labels.get_label('ch2_meas_mod_f'),
+                          validators=[DataRequired('Input number is required.')],
+                          choices=[
+                              ('1', 'CONTINUOUS'), ('2', 'TRIGGERED')
+                          ], default='TRIGGERED')
+    '''

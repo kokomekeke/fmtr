@@ -87,7 +87,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time'] * 1000,
+                    sweep_time=float(row['sweep_time']) * 1000,
                     additional_calculation=LabelMap.get_label_value_map('additional_calculations',
                                                                         self.get_additional_calculation(
                                                                             self.measure_results))
@@ -107,3 +107,15 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=d) for d in data['result']]
+
+
+    def generate_export_item(self, measure_result: MeasureResult):
+        data = measure_result.data
+        return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result']]

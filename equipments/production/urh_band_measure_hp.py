@@ -97,9 +97,11 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
-    def measure(self, parameters):
+    def measure(self, parameters, adam_measure):
+        self.adam_measure = adam_measure
+
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
-        print('agilent inst is ready to measure')
+        print('agilent inst is ready to measure'+str(adam_measure))
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])

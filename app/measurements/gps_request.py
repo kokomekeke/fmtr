@@ -122,10 +122,12 @@ class MeasureServiceGPSRequest(MeasureService):
         finally:
             socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
+    def generate_export_item(self, measure_result: MeasureResult):
+        data = measure_result.data
+
+        return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result_n'], data['result_e']]
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
-
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map

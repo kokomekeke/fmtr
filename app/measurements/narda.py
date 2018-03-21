@@ -31,6 +31,38 @@ class MeasureServiceNarda(MeasureService):
     ]
 
     export_type = 'BANDSCAN'
+    export_header_labelmap = 'narda_export'
+    export_header_keys_blacklist = [
+        'period',
+        'auto_export',
+        'avg_f',
+        'avg_mode_f',
+        'avg_stat',
+        'avg_time_f',
+        'interval',
+        'ip_addr_f',
+        'k_factor',
+        'port_f',
+        'ref_level_f',
+        'tracemode_f',
+        'vbw_f',
+        'vbw_mode_f'
+    ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+        'antenna': 6,
+        'rbw_f': 7,
+        'level_units': 8,
+        'date': 9,
+        'no_val_f': 10,
+        'sweep_time': 11,
+        'det_f': 12
+    }
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -105,8 +137,12 @@ class MeasureServiceNarda(MeasureService):
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweepeles_nra' + str(row['sweep_time']))
-                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'],
-                                  min=edges['min'], sweep_time=row['sweep_time'])
+                chart_data = dict(
+                    data=chart_data,
+                    labels=self.get_labels_for_chart(),
+                    max=edges['max'],
+                    min=edges['min'],
+                    sweep_time=float(row['sweep_time']))
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
@@ -117,7 +153,20 @@ class MeasureServiceNarda(MeasureService):
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
-
+        # Start frequency conversion to kHz
+        self._header_map_scale_divide(header_map, 'start_f', 1000)
+        # Stop frequency conversion to kHz
+        self._header_map_scale_divide(header_map, 'stop_f', 1000)
+        # Scan time conversion to second
+        self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
+        # Resolve antenna entity
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=d) for d in data['result']]

@@ -27,8 +27,8 @@
         {{ form.ant_addr_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.ant_addr_f(class='form-control', type='number', min=200, max=10000, step=10) }}
-                <span class="input-group-addon">millisec</span>
+                {{ form.ant_addr_f(class='form-control', type='number', min=0, max=7) }}
+                <span class="input-group-addon">antenna</span>
             </div>
         </div>
     </div>

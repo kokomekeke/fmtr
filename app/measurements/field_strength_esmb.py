@@ -24,6 +24,24 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         'interval',
         'bw_f'
     ]
+    export_header_labelmap = 'field_strength_esmb_export'
+    # Exported parameter order override
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'antenna': 4,
+        'frequency_f': 5,
+        'det_f': 6,
+        # 'interval': 7,
+        'period': 8,
+        'dem_f': 9,
+        # 'bw_f': 10,
+        'divider_f': 11,
+        'meas_time_f': 12,
+
+    }
 
     equipment_param_keys = [
         'det_f',
@@ -124,3 +142,10 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['result'])]

@@ -1,5 +1,8 @@
 import re
 import traceback
+from collections import OrderedDict
+
+import math
 
 from app.scheduler import Scheduler
 import calendar
@@ -26,6 +29,90 @@ from equipments.equipment_base import Equipment
 kernel = app.kernel()
 
 
+class PhysicalValueBuilder(object):
+
+    def __init__(self, owner_builder, key, value=None, unit=None, label=None, precision=3):
+        self.owner_builder = owner_builder
+        self.key = key
+        self.label = label if label is not None else key
+        self.value = value
+        self.unit = unit
+        self.precision = precision
+
+    def __repr__(self):
+        return str({
+            'key': self.key,
+            'label': self.label,
+            'value': self.value,
+            'unit': self.unit
+        })
+
+    def __str__(self):
+        return str(self.build())
+
+    def set_key(self, key):
+        self.key = key
+        return self
+
+    def set_value(self, value):
+        self.value = value
+        return self
+
+    def set_unit(self, unit):
+        self.unit = unit
+        return self
+
+    def set_value_from_owner(self):
+        self.value = self.owner_builder.data_source[self.key]
+        return self
+
+    def build(self):
+        return self.key, ('%.' + str(self.precision) + 'f %s') % (self.value, self.unit if self.unit is not None else ''),
+
+    def append(self):
+        self.owner_builder.items.append(self.build())
+        return self.owner_builder
+
+
+class AdditionalCalculationBuilder(object):
+    """
+    Build additional calculation data source
+    """
+
+    def __init__(self, data_source=None, items=[], precision=3):
+        self.items = items
+        self.data_source = data_source
+        self.precision = precision
+
+
+    def __repr__(self):
+        return str({
+            'items': self.items,
+            'precision': self.precision
+        })
+
+    def __str__(self):
+        return str(self.build())
+
+    def set_data_source(self, data_source):
+        self.data_source = data_source
+        return self
+
+    def set_precision(self, precision):
+        self.precision = precision
+        return self
+
+    def append(self, key):
+        self.items.append((key, self.data_source[key]))
+        return self
+
+    def physical_value(self, key):
+        return PhysicalValueBuilder(owner_builder=self, key=key, precision=self.precision)
+
+    def build(self):
+        return OrderedDict(self.items)
+
+
 class MeasureService(object):
     # Dictionary to map environments to fmeter modules
     module_env_map = {
@@ -34,6 +121,9 @@ class MeasureService(object):
         'staging': 'production',
         'production': 'production'
     }
+
+    # Default precision of additional calculations
+    ADDITIONAL_CALCULATION_PRECISION = 6
 
     labels_for_chart = None
     equipment = None
@@ -57,8 +147,26 @@ class MeasureService(object):
 
     # Filetype field of the export header
     export_type = 'UNKNOWN'
+    # Labelmap key for special labelmap for export header
+    export_header_labelmap = None
     # Input parameter list which NOT populated in export header
     export_header_keys_blacklist = []
+    # Exported parameter order override
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+        'antenna': 6,
+        'rbw_f': 7,
+        'level_units': 8,
+        'date': 9,
+        'no_val_f': 10,
+        'sweep_time': 11,
+        'det_f': 12
+    }
 
     def __init__(self, frontend_enabled=True):
         self.frontend_enabled = frontend_enabled
@@ -108,6 +216,7 @@ class MeasureService(object):
 
             importlib.import_module('equipments.' + self._get_current_module_by_environment() + '.' + self.name)
             equipment_name = self.name + '_eq'
+            # equipment_name='adam_relay'
             self.equipment = kernel.service(equipment_name)  # type: Equipment
 
             kernel.app.logger.info("Import equipment %s to measurement deifinition %s" % (equipment_name, self.name))
@@ -373,6 +482,8 @@ class MeasureService(object):
         kernel.app.logger.info("%s saving the measure run[%s]" % (self.name, self.measure_run_id))
 
     def update_measure_config(self, config):
+
+        print('act meas config:' + str(config))
         measure_config = jsonpickle.decode(self.measure.config)
         kernel.app.logger.info("Updating measure config in measurement %s with %s" % (self.name, measure_config))
 
@@ -435,6 +546,18 @@ class MeasureService(object):
         scheduler.set_immediate_run_type()
         scheduler.set_schedule_data(schedule_data)
 
+        if self.related_equipments is not None:
+            for eq_name in self.related_equipments.keys():
+                rel_measure_entity = db_session.query(MeasureModel).get(
+                    measure_entity.configuration[self.related_equipments[eq_name]])
+
+                rel_scheduler = Scheduler()
+                rel_scheduler.set_measure(rel_measure_entity)
+                rel_scheduler.set_measure_time(
+                    rel_measure_entity.run_time)  # TODO mérés időtartamának számítása / becslése
+                rel_scheduler.set_schedule_data(schedule_data=schedule_data)
+                rel_scheduler.schedule()
+
         scheduler.schedule()
         kernel.app.logger.info("'%s' measurement scheduled: %s." % (self.name, schedule_data))
         return scheduler
@@ -443,7 +566,7 @@ class MeasureService(object):
         kernel.app.logger.warning('Measurement[%s] has to be override "run"' % self.name)
         pass
 
-    def generate_export_item(self, measure_result: MeasureResult):
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
         """
         Generate export data line from a MeasureResult entity.
 
@@ -452,7 +575,8 @@ class MeasureService(object):
         :return:
         """
         data = measure_result.data
-        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + data['result']
+
+        return [self._convert_timestamp(data['time'])] + data['result']
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         """
@@ -465,7 +589,7 @@ class MeasureService(object):
         """
         header_configuration = {
             'export_type': self.export_type,
-            'location_name': workstation.name.capitalize(),
+            'location_name': workstation.location_name.upper(),
             'latitude': '%sN' % workstation.latitude,
             'longitude': '%sE' % workstation.longitude,
             'date': measure_run.start_at.strftime("%Y-%m-%d")
@@ -475,7 +599,15 @@ class MeasureService(object):
 
         # Make input paramters displayable in export header
         if self.equipment_param_keys is not None:
-            input_data_map = LabelMap.get_label_value_map(self.name, measure.configuration)
+            # Create labelmap based on service name, if 'export_header_labelmap' not present
+            current_labelmap_key = self.name if self.export_header_labelmap is None else self.export_header_labelmap
+            kernel.app.logger.info(
+                'Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
+
+            current_measure_configuration = measure.configuration
+            current_measure_configuration['level_units'] = 'dBuV/m'
+
+            input_data_map = LabelMap.get_label_value_map(current_labelmap_key, current_measure_configuration)
             # Remove input keys from the blacklist
             for k in self.export_header_keys_blacklist:
                 input_data_map.pop(k, None)
@@ -484,4 +616,43 @@ class MeasureService(object):
                 **header_map,
                 **input_data_map
             }
-        return header_map
+
+        if self.export_header_labelmap is not None:
+            try:
+                fields = [(key, header_map[key],) for key in self.export_header_order_map.keys()]
+                ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
+                return OrderedDict(ordered_fiels)
+            except KeyError as e:
+                app.kernel().app.logger.warning('Key "%s" not exsists in the header mapping: %s' % (str(e), header_map))
+                return header_map
+        else:
+            return header_map
+
+    def _header_map_scale_divide(self, map, attibute_name, scale, precision=None):
+        value = map[attibute_name]['value'] / scale
+        map[attibute_name]['value'] = str(
+            math.trunc(math.ceil(value)) if precision is None else '%.*f' % (precision, value))
+        return map[attibute_name]['value']
+
+    def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value):
+        """
+        Calculate the actually displayed value.
+        :param value:
+        :return:
+        """
+        current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
+        return str(math.ceil(current_value))
+
+    def _convert_timestamp(self, ts):
+        """
+        Convert timestamp to time format
+        :param ts:
+        :return:
+        """
+        return datetime.fromtimestamp(ts).strftime('%H:%M:%S')
+
+    def create_additional_calculation_builder(self, data_source):
+        return AdditionalCalculationBuilder(
+            data_source=data_source,
+            precision=self.ADDITIONAL_CALCULATION_PRECISION
+        )

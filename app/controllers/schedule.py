@@ -1,3 +1,5 @@
+from threading import Thread
+
 from apscheduler.jobstores.base import JobLookupError
 
 print('IMPORT APP.CONTROLLERS.SCHEDULE')
@@ -87,6 +89,11 @@ def show(id):
         if 'ek_id' in conf:
             measure.ek_measure = Measure.query.get(conf['ek_id'])
 
+    if measure.equipment.slug == 'adam_relay':
+        conf = jsonpickle.decode(measure.config)
+        if 'adam_id' in conf:
+            measure.ek_measure = Measure.query.get(conf['adam_id'])
+
     return render_template('schedules/view.html',
                            schedule=schedule,
                            measure=measure,
@@ -119,18 +126,24 @@ def delete(id):
     return redirect(redirect_url())
 
 
-@blueprint.route("/schedule/<schedule_id>", methods=['POST'])
+@blueprint.route("/schedule/<int:schedule_id>", methods=['POST'])
 @login_required
 @app.all_schedule_permission.require()
 def edit(schedule_id):
-    sched_form = SchedulerForm()
+    schedule_entity = db_session.query(Schedule).get(schedule_id)
+
+    sched_form = SchedulerForm(obj=schedule_entity)
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})
 
     scheduler = Scheduler()
     scheduler.set_schedule_data(sched_form.data)
-    scheduler.reschedule(schedule_id)
-    return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
+    try:
+        scheduler.reschedule(schedule_entity.job_id)
+        return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
+    except JobLookupError as e:
+        app.kernel().app.logger.warning('Schedule[%s] not executed yet: %s' % (schedule_id, str(e)))
+        return jsonify({'errors': {'global': 'Nem található ilyen feladat az ütemezőben.'}})
 
 
 @blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>", defaults={'page': 1}, methods=['GET'])
@@ -190,7 +203,7 @@ def detail(schedule_id, run_id, page):
 
 @blueprint.route("/measure-details/<int:id>/export", methods=['POST'])
 @login_required
-def export(id, isZip=False):
+def export(id):
     print("exporting in measuremnet base")
     measure_run = db_session.query(MeasureRun).get(id)
     isZip = bool(request.form.get("to_zip"))
@@ -201,8 +214,10 @@ def export(id, isZip=False):
     )
     export.export_in_thread()
     if isZip:
+        datetime.time.sleep(200)
         return export.download_response_zipped()
-    return export.download_response()
+    else:
+        return export.download_response()
 
 
 @blueprint.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])

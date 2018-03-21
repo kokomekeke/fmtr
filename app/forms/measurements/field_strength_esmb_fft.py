@@ -34,10 +34,12 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
 
     mixer_factor = QuerySelectField(
         label=labels.get_label('mixer_factor'),
-        validators=[DataRequired('Mixer value required.')],
+        validators=[
+            DataRequired('Mixer value required.')
+        ],
         query_factory=mixers(MEASUREMENT_SLUG),
         get_pk=lambda x: x.id,
-        get_label=lambda x: x.name,
+        get_label=lambda x: x.k_factor,
         default=1)
 
     # mixer_factor = IntegerField(labels.get_label('mixer_factor'), validators=[DataRequired('Factor is required')], default=10)
@@ -52,7 +54,7 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         validators=[
             DataRequired('AVG time is required.')
         ],
-        default=60)
+        default=10)
 
     avg_mode_f = RadioField(
         labels.get_label('avg_mode_f'),

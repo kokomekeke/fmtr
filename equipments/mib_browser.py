@@ -1,4 +1,11 @@
 from pysnmp.smi import builder, view, compiler, error
+import time
+import pysnmp
+from pysnmp.hlapi import *
+from equipments.equipment_base import *
+
+
+
 
 # Create MIB loader/builder
 mibBuilder = builder.MibBuilder()
@@ -10,7 +17,8 @@ mibBuilder = builder.MibBuilder()
 
 # Optionally set an alternative path to compiled MIBs
 print('Setting MIB sources...')
-mibBuilder.addMibSources(builder.DirMibSource('/opt/pysnmp_mibs'))
+#mibBuilder.addMibSources(builder.DirMibSource('/opt/pysnmp_mibs'))
+#mibBuilder.addMibSources(builder.DirMibSource('~/sagaxfmeter/fmeter_dev/equipments/tandberg_mibs/'))
 print(mibBuilder.getMibSources())
 print('done')
 
@@ -82,5 +90,10 @@ while 1:
         modName = mibView.getNextModuleName(modName)
     except error.SmiError:
         break
+
+command="something"
+for oid in ['1, 3, 6, 1, 4, 1, 1773, 1, 3, 200, 4, 1, 4']:
+            g = setCmd(SnmpEngine(),CommunityData('public'),UdpTransportTarget('10.0.1.10', '161'),ContextData(), ObjectType(ObjectIdentity(oid), str(command)))
+            print(next(g))
 
 
