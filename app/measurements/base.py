@@ -29,6 +29,90 @@ from equipments.equipment_base import Equipment
 kernel = app.kernel()
 
 
+class PhysicalValueBuilder(object):
+
+    def __init__(self, owner_builder, key, value=None, unit=None, label=None, precision=3):
+        self.owner_builder = owner_builder
+        self.key = key
+        self.label = label if label is not None else key
+        self.value = value
+        self.unit = unit
+        self.precision = precision
+
+    def __repr__(self):
+        return str({
+            'key': self.key,
+            'label': self.label,
+            'value': self.value,
+            'unit': self.unit
+        })
+
+    def __str__(self):
+        return str(self.build())
+
+    def set_key(self, key):
+        self.key = key
+        return self
+
+    def set_value(self, value):
+        self.value = value
+        return self
+
+    def set_unit(self, unit):
+        self.unit = unit
+        return self
+
+    def set_value_from_owner(self):
+        self.value = self.owner_builder.data_source[self.key]
+        return self
+
+    def build(self):
+        return self.key, ('%.' + str(self.precision) + 'f %s') % (self.value, self.unit if self.unit is not None else ''),
+
+    def append(self):
+        self.owner_builder.items.append(self.build())
+        return self.owner_builder
+
+
+class AdditionalCalculationBuilder(object):
+    """
+    Build additional calculation data source
+    """
+
+    def __init__(self, data_source=None, items=[], precision=3):
+        self.items = items
+        self.data_source = data_source
+        self.precision = precision
+
+
+    def __repr__(self):
+        return str({
+            'items': self.items,
+            'precision': self.precision
+        })
+
+    def __str__(self):
+        return str(self.build())
+
+    def set_data_source(self, data_source):
+        self.data_source = data_source
+        return self
+
+    def set_precision(self, precision):
+        self.precision = precision
+        return self
+
+    def append(self, key):
+        self.items.append((key, self.data_source[key]))
+        return self
+
+    def physical_value(self, key):
+        return PhysicalValueBuilder(owner_builder=self, key=key, precision=self.precision)
+
+    def build(self):
+        return OrderedDict(self.items)
+
+
 class MeasureService(object):
     # Dictionary to map environments to fmeter modules
     module_env_map = {
@@ -37,6 +121,9 @@ class MeasureService(object):
         'staging': 'production',
         'production': 'production'
     }
+
+    # Default precision of additional calculations
+    ADDITIONAL_CALCULATION_PRECISION = 6
 
     labels_for_chart = None
     equipment = None
@@ -129,7 +216,7 @@ class MeasureService(object):
 
             importlib.import_module('equipments.' + self._get_current_module_by_environment() + '.' + self.name)
             equipment_name = self.name + '_eq'
-            #equipment_name='adam_relay'
+            # equipment_name='adam_relay'
             self.equipment = kernel.service(equipment_name)  # type: Equipment
 
             kernel.app.logger.info("Import equipment %s to measurement deifinition %s" % (equipment_name, self.name))
@@ -296,7 +383,6 @@ class MeasureService(object):
 
         return conf_res
 
-
     def get_label_value_map(self):
         kernel.app.logger.debug("Getting label value map, in measurement %s" % self.name)
         return LabelMap.get_label_value_map(self.equipment_db.slug, jsonpickle.decode(self.measure.config))
@@ -397,7 +483,7 @@ class MeasureService(object):
 
     def update_measure_config(self, config):
 
-        print('act meas config:'+str(config))
+        print('act meas config:' + str(config))
         measure_config = jsonpickle.decode(self.measure.config)
         kernel.app.logger.info("Updating measure config in measurement %s with %s" % (self.name, measure_config))
 
@@ -462,11 +548,13 @@ class MeasureService(object):
 
         if self.related_equipments is not None:
             for eq_name in self.related_equipments.keys():
-                rel_measure_entity = db_session.query(MeasureModel).get(measure_entity.configuration[self.related_equipments[eq_name]])
+                rel_measure_entity = db_session.query(MeasureModel).get(
+                    measure_entity.configuration[self.related_equipments[eq_name]])
 
                 rel_scheduler = Scheduler()
                 rel_scheduler.set_measure(rel_measure_entity)
-                rel_scheduler.set_measure_time(rel_measure_entity.run_time)  # TODO mérés időtartamának számítása / becslése
+                rel_scheduler.set_measure_time(
+                    rel_measure_entity.run_time)  # TODO mérés időtartamának számítása / becslése
                 rel_scheduler.set_schedule_data(schedule_data=schedule_data)
                 rel_scheduler.schedule()
 
@@ -542,7 +630,8 @@ class MeasureService(object):
 
     def _header_map_scale_divide(self, map, attibute_name, scale, precision=None):
         value = map[attibute_name]['value'] / scale
-        map[attibute_name]['value'] = str(math.trunc(math.ceil(value)) if precision is None else '%.*f' % (precision, value))
+        map[attibute_name]['value'] = str(
+            math.trunc(math.ceil(value)) if precision is None else '%.*f' % (precision, value))
         return map[attibute_name]['value']
 
     def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value):
@@ -561,3 +650,9 @@ class MeasureService(object):
         :return:
         """
         return datetime.fromtimestamp(ts).strftime('%H:%M:%S')
+
+    def create_additional_calculation_builder(self, data_source):
+        return AdditionalCalculationBuilder(
+            data_source=data_source,
+            precision=self.ADDITIONAL_CALCULATION_PRECISION
+        )
