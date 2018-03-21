@@ -86,7 +86,7 @@ def index(equipment_slug, from_str, to_str, page):
                 if 'ek_id' in conf:
                     x.ek_measure = Measure.query.get(conf['ek_id'])
 
-
+    measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
 
 
     return render_template(
@@ -100,6 +100,7 @@ def index(equipment_slug, from_str, to_str, page):
         from_time=from_time,
         to_time=to_time,
         sched_form=SchedulerForm(),
+        shift_number=measure_service.SHIFT_NUMBER,
         pagination=pagination)
 
 

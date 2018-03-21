@@ -85,7 +85,7 @@ INDEX
                                     missing %}
                                     {% endwith %}
                                     {% else %}
-                                    {% with measure_config=label_map.get_label_value_map(equipment.slug,
+                                    {% with shift_number=shift_number, measure_config=label_map.get_label_value_map(equipment.slug,
                                     measure.config|from_json) %}
                                     {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore
                                     missing %}
