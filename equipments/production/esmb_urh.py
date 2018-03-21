@@ -63,7 +63,7 @@ class EquipmentEsmbURH(Equipment):
             start_time = time.time()
 
             measurement_all = self.query_instance('SENS:DATA?')
-
+            print("data result:"+str(measurement_all))
             measurement=(measurement_all.split(','))[0]
             offset_freq=(measurement_all.split(','))[1]
 
