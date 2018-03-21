@@ -99,14 +99,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         return chart_data
 
     def get_additional_calculation(self, data):
-        print("doing additional calc in esmb fft")
-        values = [d['y'] for d in data['results']]
-
-        min_value = min(values)
-        max_value = max(values)
-
         calculation = {
-            # 'frequency_error': "%.2f Hz" % data['error_freq']['error_freq'],
             'obw': data['obw_data']['band'],
             'obw_left': data['obw_data']['left_freq'],
             'obw_right': data['obw_data']['right_freq'],
@@ -184,7 +177,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                     additional_calculation=readable_calculation,
                 )
                 frequency_error_forward = (row['freq_error'])
-                
+
                 self.save_result(row, chart_data)
 
                 socket.emit('m_' + self.name, chart_data)
