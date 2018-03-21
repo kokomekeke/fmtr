@@ -1,15 +1,15 @@
 {% extends "layout.html" %}
 
 {% block head_scripts %}
-    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/field_strength_esmb.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/antenna_rotator.js') }}"></script>
 {% endblock %}
 
 {% block title %} {{ query_eq(measure.name).name  }}{% endblock %}
 
 {% block body %}
 
-    <form id="form" method="post" data-validate-action="{{ url_for('measurements.field_strength_esmb.validate') }}"
-            action="{{ url_for('measurements.field_strength_esmb.store') }}">
+    <form id="form" method="post" data-validate-action="{{ url_for('measurements.antenna_rotator.validate') }}"
+            action="{{ url_for('measurements.antenna_rotator.store') }}">
 
         {% with title=query_eq(measure.name).name %}
             {% include 'partials/measurements/create/header.html' %}
@@ -46,7 +46,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="esmb_queue" class="col-sm-6"></div>
+                    <div id="rotator_queue" class="col-sm-6"></div>
                 </div>
             </div>
             <div class="col-sm-3">
@@ -62,7 +62,7 @@
 
                     <div class="well well-sm measurement-filters">
                         <div class="row">
-                            {% include 'measurements/field_strength_esmb/config_form.html' %}
+                            {% include 'measurements/antenna_rotator/config_form.html' %}
                         </div>
                     </div>
                 </div>
@@ -74,10 +74,10 @@
 
 {% block scripts %}
     <script type="text/javascript">
-        let queue = new QueueWidget('field_strength_esmb', '#esmb_queue', socket);
+        let queue = new QueueWidget('antenna_rotator', '#rotator_queue', socket);
         queue.init();
 
-        let chart = new FieldStrengthEsmbMeasureHandler('field_strength_esmb', 'chart', '#form', '#results', socket);
+        let chart = new FieldStrengthEsmbMeasureHandler('antenna_rotator', 'chart', '#form', '#results', socket);
         chart.init();
 
         {% if measure.get_is_working() %}
