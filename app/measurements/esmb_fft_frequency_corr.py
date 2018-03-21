@@ -50,7 +50,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.equipment_params['mixer_factor'] = self.config['mixer_factor'].k_factor
+        self.equipment_params['mixer_factor'] = db_session.query(GlobalVar).get(self.config['mixer_factor']).k_factor
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         super().config_equipment(self.equipment_params)
