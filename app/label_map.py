@@ -282,6 +282,20 @@ labels = {
         'divider_f': 'Bemeneti osztó',
         'meas_time_f': 'Detektor időállandó',
     },
+    'fft_spectrum': {
+        'antenna': 'Antenna típus',
+        'frequency_f': 'Vételi frekvencia',
+        'avg_time_f': 'Átlagolási idő',
+        'avg_mode_f': 'Átlagolási mód',
+        'dem_f': 'Demodulátor mód',
+        'bw_f': 'EK sávszélesség',
+        'span_f': 'FFT Sávszélesség',
+        'window_f': 'FFT ablakozási függvény',
+        'obw': 'Elfoglalt sávszélesség',
+        'auto_export': 'Export ha kész',
+        'delay_time': 'Várakozási idő',
+        'bw_f': 'Elfoglalt sávszélesség'
+    },
 
     'tracemode_f': {
         'MH': 'Max Hold',

@@ -15,7 +15,6 @@ from collections import OrderedDict
 
 @kernel.service_decorator('field_strength_esmb_fft')
 class MeasureServiceFieldStrengthESMBFFT(MeasureService):
-    print("esmb fft measure class")
     SHIFT_NUMBER = 120
     name = 'field_strength_esmb_fft'
     FREQ_FFT = 75000
@@ -30,10 +29,12 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         'span_f',
         'window_f',
         'obw',
+        # 'bw_f',
         'start_f',
         'stop_f',
         'no_val_f',
-        'delay_time'
+        'delay_time',
+        # 'gpib_addr_f'
     ]
 
     related_equipments = {
@@ -42,9 +43,41 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     time_key = 'avg_time_f'
 
-    export_header_keys_blacklist = [
-        'esmb_id'
-    ]
+    export_type = 'FFTSPECTRUM'
+    export_header_order_map = {
+        'export_type': 0,
+        'date': 1,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'frequency_f': 4,
+        'freq_fft_f': 5,
+        'span_f': 6,
+        'window_f': 7,
+        'no_val_f': 8,
+        'start_f': 9,
+        'stop_f': 10,
+        'avg_time_f': 11,
+        'avg_mode_f': 12,
+        'antenna': 13,
+        'k_factor': 14,
+        'level_units': 15,
+        'bw_f': 16,
+        'interval': 17,
+        'delay_time': 18,
+
+        'det_f': 19,
+        'period': 20,
+        'dem_f': 21,
+        'divider_f': 22,
+        'meas_time_f': 23,
+        # 'ip_addr_f': 24,
+        # 'port_f': 25,
+        'obw': 26,
+        'mixer_factor': 27,
+
+        'gpib_addr_f': 28,
+    }
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -164,7 +197,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('amp_k_fact').set_value_from_owner().append()\
+            .physical_value('amp_k_fact').set_value_from_owner().append() \
             .physical_value('delay_time').set_value_from_owner(muliply=1000).set_unit(unit='s').append()
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
