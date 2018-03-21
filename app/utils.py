@@ -10,7 +10,7 @@ from flask import app as flask_app
 from flask_login import current_user
 from werkzeug.routing import BuildError
 
-from app.label_map import LabelMap
+from app.label_map import LabelMap, labels
 from app.models import Equipment, Role, db_session, Antenna
 import app
 kernel = app.kernel()
@@ -40,7 +40,15 @@ def antenna_filter(value):
 @kernel.app.template_filter('hertz')
 def hertz(value):
     value = float(value)
-    return ('%.' + str(MeasureService.ADDITIONAL_CALCULATION_PRECISION) + 'f Hz') % value
+    return ('%.' + str(MeasureService.EQUIPMENT_PARAMETER_DISPLAY_PRECISION) + 'f Hz') % value
+
+@kernel.app.template_filter('label')
+def labelmap_filter(value, name):
+    return labels[name][value]
+
+@kernel.app.template_filter('increment')
+def increment_filter(value, p):
+    return float(value) + p
 
 @kernel.app.template_filter('choices')
 def choices(key, choices):
@@ -78,8 +86,6 @@ def to_name(equipment_slug):
         return 'FFT frekvencia korrekció'
     elif equipment_slug == 'esmb_fft_frequency_corr':
         return 'ESMBFFT frekvencia korrekció'
-    elif equipment_slug == 'test_equipment':
-        return 'Madadadadad'
     else:
         return equipment_slug
 

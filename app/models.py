@@ -187,7 +187,10 @@ class Measure(db.Model, ModelJsonable):
 
     @property
     def k_factor(self):
-        return db_session.query(Antenna).get(self.configuration['antenna']).k_factor
+        if 'antenna' in self.configuration.keys():
+            return db_session.query(Antenna).get(self.configuration['antenna']).k_factor
+        else:
+            return 0
 
     @property
     def configuration(self):

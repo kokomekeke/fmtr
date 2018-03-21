@@ -8,14 +8,14 @@ from app.forms.validators import GreaterThan, GreaterThanValue
 
 class ExportForm(FlaskForm):
     start_date = DateTimeField(
-        label='Kezdet',
+        label='Ettől',
         validators=[
             DataRequired(message='Kezdő dátum szükséges.')
         ]
     )
 
     end_date = DateTimeField(
-        label='Vég',
+        label='Eddig',
         validators=[
             DataRequired(message='Vég dátum szükséges.')
         ]
