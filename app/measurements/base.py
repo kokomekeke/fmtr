@@ -64,7 +64,7 @@ class PhysicalValueBuilder(object):
         return self
 
     def set_value_from_owner(self, muliply=1.0):
-        self.value = self.owner_builder.data_source[self.key] * muliply
+        self.value = float(self.owner_builder.data_source[self.key]) * muliply
         return self
 
     def build(self):

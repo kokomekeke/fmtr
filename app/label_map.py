@@ -247,7 +247,8 @@ labels = {
         'seek_freq': 'Csúcs frekvencia',
         'seek_level': 'Csúcs érték',
         'amp_k_fact': 'Bemeneti osztó',
-        'freq_error': 'Frekvencia hiba'
+        'freq_error': 'Frekvencia hiba',
+        'delay_time': 'Várakozási idő',
     },
     'narda_export': {
         'start_f': 'FreqStart',
