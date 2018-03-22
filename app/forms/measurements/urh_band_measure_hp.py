@@ -58,7 +58,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='PEAK',
                         choices=[
-                            ('NEG', 'NEG'), ('POS', 'POS'), ('SAMP', 'SAMP')
+                            ('PEAK', 'PEAK'),('NEG', 'NEG'), ('POS', 'POS'), ('SAMP', 'SAMP')
                         ])
 
     no_val_f = IntegerField(labels.get_label('no_val_f'), validators=[
