@@ -327,11 +327,12 @@ def main_apply_measurement_changes():
 
             return jsonify({'status': 1, 'message': save_success_message})
         else:
-            error_data = jsonify(merge_errors(
+            e = merge_errors(
                 main_form=form,
                 forms=forms
-            ))
-            current_kernel.app.logger.warning("Measurement '%s' is not valid: %s" % (equipment_slug, error_data))
+            )
+            error_data = jsonify(e)
+            current_kernel.app.logger.warning("Measurement '%s' is not valid: %s" % (equipment_slug, e))
             return error_data
 
 

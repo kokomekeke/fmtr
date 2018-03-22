@@ -166,7 +166,6 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         return chart_data
 
     def get_additional_calculation(self, data):
-        print("getting adttiinonal data for calculation in esmb fft")
         values = [d['y'] for d in data['results']]
 
         min_value = min(values)
@@ -198,7 +197,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('amp_k_fact').set_value_from_owner().append() \
-            .physical_value('delay_time').set_value_from_owner(muliply=1000).set_unit(unit='s').append()
+            .physical_value('delay_time').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 
