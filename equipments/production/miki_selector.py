@@ -11,7 +11,12 @@ class EquipmentMikiSELECTOR(Equipment):
             "ip_addr_f",
             "ant_addr_first_f",
             "ant_addr_second_f",
-            "ant_addr_third_f"
+            "ant_addr_third_f",
+            "inst_addr_first_f",
+            "inst_addr_second_f",
+            "inst_addr_third_f"
+
+
         ], parameters)
         self.cancel='400' #third level cancel
         #self.cancel='200'  #second level cancel
@@ -24,23 +29,25 @@ class EquipmentMikiSELECTOR(Equipment):
         ant_addr_second = str(parameters['ant_addr_second_f'])
         ant_addr_third = str(parameters['ant_addr_third_f'])
 
+        inst_addr_first = str(parameters['inst_addr_first_f'])
+        inst_addr_second = str(parameters['inst_addr_second_f'])
+        inst_addr_third = str(parameters['inst_addr_third_f'])
+
         self.instance = self.resource_manager.open_resource('GPIB::' + ip_addr+ '::INSTR',
                                                             write_termination='\n', read_termination='\n')
         print('addressing' + str(ant_addr_first))
 
-        self.write_instance(str(self.cancel))
-
         time.sleep(1)
 
-        self.write_instance(str(ant_addr_first))
+        self.write_instance(str(ant_addr_first)+str(inst_addr_first))
 
         time.sleep(0.5)
 
-        self.write_instance(str(ant_addr_second))
+        self.write_instance(str(ant_addr_second)+str(inst_addr_second))
 
         time.sleep(0.5)
 
-        self.write_instance(str(ant_addr_third))
+        self.write_instance(str(ant_addr_third)+str(inst_addr_third))
 
 
         time.sleep(0.5)
@@ -50,6 +57,11 @@ class EquipmentMikiSELECTOR(Equipment):
             "ip_addr_f",
             "interval",
             "ant_addr_first_f",
+            "ant_addr_first_f",
+            "ant_addr_first_f",
+            "inst_addr_first_f",
+            "inst_addr_first_f",
+            "inst_addr_first_f",
             "period"
         ], parameters)
 

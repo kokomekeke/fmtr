@@ -29,8 +29,8 @@
                         <div class="tab-pane panel panel-default" id="parameters">
                             <table class="table table-striped table-hover">
                                 <tbody>
-                                {% if hp_measure.get_is_working() and adam_measure.get_is_working() %}
-                                {% with hp_measure=hp_measure.measure, adam_measure=adam_measure.measure %}
+                                {% if hp_measure.get_is_working() and adam_measure.get_is_working() and esmb_measure.get_is_working()  %}
+                                {% with hp_measure=hp_measure.measure, adam_measure=adam_measure.measure, esmb_measure=esmb_measure.measure %}
                                 {% include 'measurements/'+hp_measure.equipment.slug+'/config_form_together.html'
                                 ignore missing %}
                                 {% endwith %}
