@@ -530,6 +530,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.esmb_fft_frequency_corr import blueprint as esmb_fft_frequency_corr_blueprint
         from app.controllers.measurements.gps_request import blueprint as gps_request_blueprint
         from app.controllers.measurements.urh_band_measure_hp import blueprint as urh_band_measure_hp_blueprint
+        from app.controllers.measurements.urh_band_measure_hp_tandberg import blueprint as urh_band_measure_hp_tandberg_blueprint
         from app.controllers.measurements.sat_tandberg import blueprint as sat_tandberg_blueprint
         from app.controllers.measurements.duodem import blueprint as duodem_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
@@ -557,6 +558,7 @@ class Server(Kernel, Command):
         self.app.register_blueprint(duodem_blueprint)
         self.app.register_blueprint(gps_request_blueprint)
         self.app.register_blueprint(urh_band_measure_hp_blueprint)
+        self.app.register_blueprint(urh_band_measure_hp_tandberg_blueprint)
         self.app.register_blueprint(sat_tandberg_blueprint)
         self.app.register_blueprint(ws_antenna_blueprint)
         self.app.register_blueprint(ws_globals_blueprint)

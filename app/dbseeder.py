@@ -299,6 +299,17 @@ class DbSeeder(Kernel):
         db.session.add(eq_urh_hp)
         db.session.commit()
 
+        eq_urh_hp = Equipment()
+        eq_urh_hp.workstation_id = ws_tarnok_urh.id
+        eq_urh_hp.slug = 'urh_band_measure_hp_tandberg'
+        eq_urh_hp.name = 'SAT sávfoglaltság vizsgálat'
+        eq_urh_hp.ip_addr = '20'
+        eq_urh_hp.port = None
+        eq_urh_hp.antennas.append(ant_rohde)
+        eq_urh_hp.antennas.append(ant_noant)
+        db.session.add(eq_urh_hp)
+        db.session.commit()
+
         eq_miki = Equipment()
         eq_miki.workstation_id = ws_tarnok_urh.id
         eq_miki.slug = 'miki_selector'

@@ -1,0 +1,6 @@
+class UrhBandMeasureHpTandbergMeasureHandler extends MeasureHandler {
+
+}
+
+Object.assign(UrhBandMeasureHpTandbergMeasureHandler.prototype, general_chartable);
+Object.assign(UrhBandMeasureHpTandbergMeasureHandler.prototype, urh_band_measure_hp_tandberg_initiable);

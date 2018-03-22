@@ -23,6 +23,7 @@ class Config(object):
         'esmb_fft_frequency_corr',
         'gps_request',
         'urh_band_measure_hp',
+        'urh_band_measure_hp_tandberg',
         'sat_tandberg',
         'duodem',
         'miki_selector',
