@@ -67,7 +67,7 @@ class EsmbURHForm(BaseMeasureForm):
         validators=[
             DataRequired('Frequency is required')
         ],
-        default=873000)
+        default=105000000)
 
     dem_f = SelectField(
         labels.get_label('dem_f'),
