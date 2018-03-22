@@ -20,6 +20,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     FREQ_FFT = 12000
     NO_VAL = 801
 
+    related_equipments = {
+        'field_strength_ek': 'ek_id'
+    }
+
     equipment_param_keys = [
         'frequency_f',
         'avg_time_f',
@@ -27,14 +31,48 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         'span_f',
         'window_f',
         'obw',
+        # 'bw_f',
         'start_f',
         'stop_f',
-        'no_val_f']
+        'no_val_f',
+        'delay_time',
+    ]
 
-    related_equipments = {
-        'field_strength_ek': 'ek_id'
+    export_type = 'FFTSPECTRUM'
+    export_header_order_map = {
+        'export_type': 0,
+        'date': 1,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'frequency_f': 4,
+        'freq_fft_f': 5,
+        'span_f': 6,
+        'window_f': 7,
+        'no_val_f': 8,
+        'start_f': 9,
+        'stop_f': 10,
+        'avg_time_f': 11,
+        'avg_mode_f': 12,
+        'antenna': 13,
+        'k_factor': 14,
+        'level_units': 15,
+        'bw_f': 16,
+        'interval': 17,
+        'delay_time': 18,
+
+        'det_f': 19,
+        'period': 20,
+        'dem_f': 21,
+        'divider_f': 22,
+        'meas_time_f': 23,
+        # 'ip_addr_f': 24,
+        # 'port_f': 25,
+        'obw': 26,
+        'mixer_factor': 27,
+
+        'gpib_addr_f': 28,
     }
-
 
     time_key = 'avg_time_f'
 
@@ -106,8 +144,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         return chart_data
 
-    @staticmethod
-    def get_additional_calculation(data):
+    def get_additional_calculation(self, data):
         print("doing additional calc in ek fft")
         values = [d['y'] for d in data['results']]
 
@@ -115,18 +152,33 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         max_value = max(values)
 
         calculation = {
-            'min': "%.2f dBuV/m" % min_value,
-            'max': "%.2f dBuV/m" % max_value,
-            'median': "%.2f dBuV/m" % median(values),
-            'range': "%.2f dBuV/m" % (max_value - min_value),
-            'obw_left': format_hertz(data['obw_data']['left_freq']),
-            'obw_right': format_hertz(data['obw_data']['right_freq']),
-            'obw': format_hertz(data['obw_data']['band']),
-            'seek_freq': format_hertz(data['seek_level']['seek_freq']),
-            'seek_level': "%.5f dBuV/m" % data['seek_level']['seek_level'],
+            'min': min_value,
+            'max': max_value,
+            'median': median(values),
+            'range': (max_value - min_value),
+            'obw_left': (data['obw_data']['left_freq']),
+            'obw_right': (data['obw_data']['right_freq']),
+            'obw': (data['obw_data']['band']),
+            'seek_freq': (data['seek_level']['seek_freq']),
+            'seek_level': data['seek_level']['seek_level'],
+            'delay_time': data['delay_time'],
         }
 
-        return calculation
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('delay_time').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
+
+        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
 
     def run(self):
         print("running in ek fft")
@@ -158,6 +210,16 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                         (self.config['frequency_f']) - float(self.ek_freq))
                 row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
                         (self.config['frequency_f']) - float(self.ek_freq))
+
+                calculation = self.get_additional_calculation({
+                    'results': chart_data,
+                    'obw_data': row['obw_data'],
+                    'seek_level': row['highest'],
+                    'delay_time': self.equipment_params['delay_time'],
+                })
+
+                readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+
                 chart_data = dict(
                     seek_level=row['highest'],
                     obw_data=row['obw_data'],
@@ -165,34 +227,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                     labels=self.get_labels_for_chart(),
                     max=edges['max'],
                     min=edges['min'],
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
-                                                                        self.get_additional_calculation({
-                                                                            'results': chart_data,
-                                                                            'obw_data': row['obw_data'],
-                                                                            'seek_level': row['highest']
-                                                                        }))
-                )
-                datas = (chart_data['additional_calculation'])
-
-                # print('before ordering:' + str(datas))
-
-                calculation = (
-                    OrderedDict([
-                        ('min', datas["min"]),
-                        ('median', datas["median"]),
-                        ('max', datas["max"]),
-                        ('range', datas["range"]),
-                        ("seek_freq", datas["seek_freq"]),
-                        ("seek_level", datas["seek_level"]),
-                        ('obw_left', datas["obw_left"]),
-                        ("obw_right", datas["obw_right"]),
-                        ("obw", datas["obw"]),
-                    ])
+                    additional_calculation=readable_calculation
                 )
 
-                # print('calc test:' + str(calculation))
 
-                chart_data['additional_calculation'] = (calculation)
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
@@ -201,11 +239,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        # header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
 

@@ -64,7 +64,7 @@ class PhysicalValueBuilder(object):
         return self
 
     def set_value_from_owner(self, muliply=1.0):
-        self.value = self.owner_builder.data_source[self.key] * muliply
+        self.value = float(self.owner_builder.data_source[self.key]) * muliply
         return self
 
     def build(self):
@@ -112,6 +112,43 @@ class AdditionalCalculationBuilder(object):
 
     def build(self):
         return OrderedDict(self.items)
+
+
+class FftMeasureExportMixin(object):
+    export_type = 'FFTSPECTRUM'
+    # export_header_labelmap = 'fft_spectrum'
+    # export_header_keys_blacklist = [
+    #     'period',
+    #     'auto_export',
+    #     'avg_f',
+    #     'avg_mode_f',
+    #     'avg_stat',
+    #     'avg_time_f',
+    #     'interval',
+    #     'ip_addr_f',
+    #     'k_factor',
+    #     'port_f',
+    #     'ref_level_f',
+    #     'tracemode_f',
+    #     'vbw_f',
+    #     'vbw_mode_f'
+    # ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'frequency_f': 4,
+        'avg_time_f': 5,
+        'avg_mode_f': 6,
+        'span_f': 7,
+        'window_f': 8,
+        'obw': 9,
+        'start_f': 10,
+        'stop_f': 11,
+        'no_val_f': 12,
+        'delay_time': 13
+    }
 
 
 class MeasureService(object):
@@ -608,14 +645,15 @@ class MeasureService(object):
         if self.equipment_param_keys is not None:
             # Create labelmap based on service name, if 'export_header_labelmap' not present
             current_labelmap_key = self.export_labelmap_key
-            kernel.app.logger.info('Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
+
+            kernel.app.logger.info(
+                'Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
 
             current_measure_configuration = measure.configuration
             current_measure_configuration['level_units'] = 'dBuV/m'
 
             input_data_map = LabelMap.get_label_value_map(current_labelmap_key, current_measure_configuration)
             summarized_input_data_map = input_data_map
-
 
             for measure_service_name, measure_service in self.get_related_services().items():
                 related_measure_model = db_session.query(MeasureModel).get(
@@ -626,8 +664,6 @@ class MeasureService(object):
                     measure=related_measure_model,
                     measure_run=measure_run)
 
-
-
                 summarized_input_data_map = {
                     **summarized_input_data_map,
                     **related_measurement_input_data_map
@@ -637,23 +673,24 @@ class MeasureService(object):
             for k in self.export_header_keys_blacklist:
                 input_data_map.pop(k, None)
 
-
-
             header_map = {
-                **header_map,
-                **summarized_input_data_map
+                **summarized_input_data_map,
+                **header_map
             }
 
             app.kernel().app.logger.warning('Generated header: %s' % json.dumps(header_map, indent=4, sort_keys=True))
 
-        if self.export_header_labelmap is not None:
-            try:
-                fields = [(key, header_map[key],) for key in self.export_header_order_map.keys()]
-                ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
-                return OrderedDict(ordered_fiels)
-            except KeyError as e:
-                app.kernel().app.logger.warning('Key "%s" not exsists in the header mapping: %s' % (str(e), header_map))
-                return header_map
+        if self.export_labelmap_key is not None:
+            fields = []
+            for key in self.export_header_order_map.keys():
+                try:
+                    fields.append((key, header_map[key],))
+                except KeyError as e:
+                    app.kernel().app.logger.warning(
+                        'Key "%s" not exsists in the header mapping: %s' % (str(e), header_map))
+
+            ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
+            return OrderedDict(ordered_fiels)
         else:
             return header_map
 

@@ -115,3 +115,10 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             # GreaterThan('period', allow_equal=True, message='Measurement length must be greater or equal to Sampling period.')
         ],
         default=10)
+
+    delay_time = StringField(
+        labels.get_label('delay_time'),
+        validators=[
+            DataRequired('Performance bandwidth is required.')
+        ],
+        default=10)
