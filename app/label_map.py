@@ -250,6 +250,10 @@ labels = {
         'freq_error': 'Frekvencia hiba',
         'delay_time': 'Várakozási idő',
     },
+    'variables': {
+      'esmb_freq_error': 'ESMB Frekvencia hiba',
+      'ek_freq_error': 'EK Frekvencia hiba'
+    },
     'narda_export': {
         'start_f': 'FreqStart',
         'stop_f': 'FreqStop',

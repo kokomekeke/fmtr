@@ -99,7 +99,8 @@ class Equipment(db.Model, ModelJsonable):
 
     @property
     def first_run(self):
-        first_measure_query = db_session.query(Measure).filter_by(equipment_id=self.id).order_by('created_at desc').limit(1)
+        first_measure_query = db_session.query(Measure).filter_by(equipment_id=self.id).order_by(
+            'created_at desc').limit(1)
         if first_measure_query.count() > 0:
             first_measure_time = first_measure_query.first().created_at
             return first_measure_time
@@ -136,9 +137,25 @@ class GlobalVar(db.Model, ModelJsonable):
     name = db.Column(db.String(255))
     # k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
+
+    slug = db.Column(db.String())
+    value = db.Column(db.Float(precision=11, default=0, null=True))
+
     # date = db.Column((db.String(255)))
 
     # workstation = relationship('Workstation')
+
+    @staticmethod
+    def get(key):
+        return db_session.query(GlobalVar).filter_by(slug=key).one()
+
+    @staticmethod
+    def active_variables():
+        variables = db_session.query(GlobalVar).all()
+        kw_variables = dict()
+        for variable in variables:
+            kw_variables[variable.slug] = {'label': variable.name, 'value': variable.value}
+        return variables
 
 
 class Measure(db.Model, ModelJsonable):
@@ -163,7 +180,9 @@ class Measure(db.Model, ModelJsonable):
 
     @property
     def results_query(self):
-        return db_session.query(MeasureResult).join(MeasureRun, MeasureResult.measure_run_id == MeasureRun.id).filter_by(measure_id=self.id)
+        return db_session.query(MeasureResult).join(MeasureRun,
+                                                    MeasureResult.measure_run_id == MeasureRun.id).filter_by(
+            measure_id=self.id)
 
     def get_measure_runs_by_interval(self, from_ts=None, to_ts=None):
         if from_ts is None and to_ts is None:

@@ -1,3 +1,4 @@
+import abc
 import json
 import re
 import traceback
@@ -114,6 +115,47 @@ class AdditionalCalculationBuilder(object):
         return OrderedDict(self.items)
 
 
+class MeasurementSession(object):
+
+    def __init__(self, **kwargs):
+        self.data = dict(**kwargs)
+        self.tick_index = 0
+
+    def __repr__(self):
+        return str(self.keys())
+
+    def __str__(self):
+        return str(self.data)
+
+    def declare(self, **kwargs):
+        for key in kwargs:
+            value = kwargs[key]
+
+            data_array_for_initialization = []
+            if value is not None:
+                if isinstance(value, list) or isinstance(value, tuple):
+                    data_array_for_initialization = [] + value
+                else:
+                    data_array_for_initialization = [value]
+
+            self.data[key] = data_array_for_initialization
+            return self
+
+    def tick(self, **kwargs):
+        self.tick_index = self.tick_index + 1
+        for key, value in kwargs.items():
+            self.data[key].append(value)
+        return self
+
+    def average(self, key):
+        data_array = self.data[key]
+        return sum(data_array)/len(data_array)
+
+    def close(self):
+        for key in self.data.keys():
+            self.data[key] = []
+
+
 class FftMeasureExportMixin(object):
     export_type = 'FFTSPECTRUM'
     # export_header_labelmap = 'fft_spectrum'
@@ -216,6 +258,8 @@ class MeasureService(object):
         kernel.app.logger.info("Load equipment %s from database" % self.name)
 
         # self.equipment_db = kernel.workstation.equipments.filter(EquipmentModel.slug==self.name).first()
+
+        self.session = MeasurementSession()
 
     def set_measure(self, measure: MeasureModel):
         kernel.app.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
@@ -483,32 +527,29 @@ class MeasureService(object):
         db_session.commit()
         # db_session.flush()
 
-    def save_globals(self, globals):
-        kernel.app.logger.info("Saving global in measurement %s" % self.name)
+    def initialize_variables(self, **kwargs):
+        kernel.app.logger.info("Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
 
-        gl = db_session.query(GlobalVar).get(1)
-        # gl=GlobalVar()
-        # gl.name=self.measure_run.id
+        for key in kwargs.keys():
+            variable = GlobalVar()
+            variable.value = kwargs[key]
+            variable.k_factor = kwargs[key]
+            db_session.add(variable)
+            db_session.commit()
+            db_session.close()
 
-        # FIXME: MIért nem valid a json amit a változóba teszünk?ú
-        # Javítsuk a hibákat ne fejlesszünk összevissza mindenrt tá mert csak egy nagy adag
-        korr = jsonpickle.encode(globals)
-        korrection = korr.split(" ")
-        korrection = korrection[1]
-        korrection = float(korrection.replace("}", ""))
-        # gl.id=1
-        # korrection=112
-        # gl.name="frekvencia korrekció [Hz]"
-        gl.k_factor = float(korrection)
-        # gl.date=str(datetime.now())
+    def save_globals(self, **kwargs):
+        kernel.app.logger.info("Saving globals for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
 
-        kernel.app.logger.info('Success db modify %s of measurement %s' % (korrection, self.name))
-        # db_session.add(gl)
-        db_session.commit()
-        gl = db_session.query(GlobalVar).get(1)
-        seged = str(gl.k_factor)
-        kernel.app.logger.debug('Measurement saved K-factor: %s' % seged)
-        db_session.close()
+        # readable_kwargs = LabelMap.get_label_value_map('variables', kwargs)
+
+        for key, mapped_value in kwargs.items():
+            variable = db_session.query(GlobalVar).filter_by(slug=key).one()
+            # variable.name = mapped_value.label
+            variable.value = mapped_value
+            # TODO: remove after deprecation
+            variable.k_factor = mapped_value
+            db_session.commit()
 
     def save_measure_run(self):
         run = MeasureRun()
@@ -537,6 +578,8 @@ class MeasureService(object):
 
     def do_measure(self):
         try:
+            self.pre_process(measure_session=self.session)
+
             kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
             # print("do meas inside pre")
             if self.get_is_working():
@@ -551,10 +594,15 @@ class MeasureService(object):
             self.export()
             self.measure = None
             self.set_working(False)
+
+            self.post_process(measure_session=self.session)
         except BaseException as e:
             kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
             traceback.print_exc()
             kernel.app.logger.error(str(e))
+
+        finally:
+            self.session.close()
 
     def export(self, to_zip=True):
         kernel.app.logger.info("Exporting in measurement %s" % self.name)
@@ -722,3 +770,19 @@ class MeasureService(object):
             data_source=data_source,
             precision=self.ADDITIONAL_CALCULATION_PRECISION
         )
+
+    def pre_process(self, measure_session: MeasurementSession):
+        """
+        Pre processing steps after a measurement run
+        :param measure_session: Currently executed MeasureRun
+        :return:
+        """
+        pass
+
+    def post_process(self, measure_session: MeasurementSession):
+        """
+        Post processing steps after a measurement run
+        :param measure_session: Currently executed MeasureRun
+        :return:
+        """
+        pass
