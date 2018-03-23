@@ -27,14 +27,14 @@ def antennas(measurement_slug):
     return query_factory
 
 
-def mixers(measurement_slug):
+def mixers(variable_slug):
     def query_factory():
         kernel = app.kernel()
         sess = kernel.service("db").session
-        mixer_value = sess.query(GlobalVar)
+        mixer_value = sess.query(GlobalVar).filter_by(slug=variable_slug)
         # mixer_value=mixerek[0].k_factor
         # print('mixer value:'+str(mixer_value))
-        kernel.app.logger.info('%s get %s mixer value' % (measurement_slug, mixer_value))
+        kernel.app.logger.info('%s get %s mixer value' % (variable_slug, mixer_value))
         return mixer_value
 
     return query_factory

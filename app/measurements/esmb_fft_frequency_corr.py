@@ -38,7 +38,6 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     time_key = 'avg_time_f'
 
-
     export_type = 'FFTSPECTRUM'
     export_header_order_map = {
         'export_type': 0,
@@ -87,7 +86,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.equipment_params['mixer_factor'] = db_session.query(GlobalVar).get(self.config['mixer_factor']).k_factor
+        self.equipment_params['mixer_factor'] = GlobalVar.get(key='esmb_freq_error').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         super().config_equipment(self.equipment_params)
@@ -213,13 +212,18 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                     min=edges['min'],
                     additional_calculation=readable_calculation,
                 )
-                frequency_error_forward = (row['freq_error'])
+                # Adding current tick data to the session
+                frequency_error_forward = (row['freq_error']['freq_error'])
+
+                # app.kernel().app.logger.warning('Current "%s" session: %s' % (self.name, self.session))
+                self.session.tick(freq_error=frequency_error_forward)
 
                 self.save_result(row, chart_data)
 
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
-                self.save_globals(frequency_error_forward)
+
+
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
@@ -238,3 +242,18 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]
+
+    def pre_process(self, measure_session: MeasurementSession):
+        initial_freq_error = 0.0
+        self.initialize_variables(esmb_freq_error=initial_freq_error)
+        measure_session.declare(freq_error=initial_freq_error)
+
+    def post_process(self, measure_session: MeasurementSession):
+        avg_freq_error = measure_session.average(key='freq_error')
+        self.save_globals(esmb_freq_error=avg_freq_error)
+        """
+        Writing global variable 'freq_error' for frequency error
+        :param measure_session: Currently executed MeasureRun
+        :return:
+        """
+        return
