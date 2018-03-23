@@ -142,6 +142,8 @@ class DbSeeder(Kernel):
         esmb_fft_mixer = GlobalVar()
         esmb_fft_mixer.name = 'ESMB-FFT veszteség'
         esmb_fft_mixer.k_factor = 5
+        esmb_fft_mixer.slug = 'esmb_freq_error'
+        esmb_fft_mixer.value = 999
         esmb_fft_mixer.workstation = ws_tarnok
         db.session.add(esmb_fft_mixer)
         db.session.commit()
@@ -150,6 +152,8 @@ class DbSeeder(Kernel):
         glob_freq_error = GlobalVar()
         glob_freq_error.name = 'Frekvencia hiba'
         glob_freq_error.k_factor = 20
+        glob_freq_error.slug = 'ek_freq_error'
+        glob_freq_error.value= 998
         glob_freq_error.workstation = ws_tarnok
         db.session.add(glob_freq_error)
         db.session.commit()

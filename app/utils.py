@@ -11,7 +11,7 @@ from flask_login import current_user
 from werkzeug.routing import BuildError
 
 from app.label_map import LabelMap, labels
-from app.models import Equipment, Role, db_session, Antenna
+from app.models import Equipment, Role, db_session, Antenna, GlobalVar
 import app
 kernel = app.kernel()
 print("utils py,some overrids for template filtsr and context processors")
@@ -36,6 +36,15 @@ def bool_to_text(bool):
 @kernel.app.template_filter('antenna')
 def antenna_filter(value):
     return db_session.query(Antenna).get(value).name
+
+
+@kernel.app.template_filter('variable_name')
+def variable_name_filter(value):
+    return db_session.query(GlobalVar).filter_by(slug=value).one().name
+
+@kernel.app.template_filter('variable_value')
+def variable_value_filter(value):
+    return db_session.query(GlobalVar).filter_by(slug=value).one().value
 
 @kernel.app.template_filter('hertz')
 def hertz(value):

@@ -182,7 +182,7 @@ labels = {
         'dem_f': 'Demodulátor mód',
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
-        'window_f': 'FFT ablakozási függvény',
+        'window_f': 'FFT ablakozás',
         'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
@@ -195,8 +195,8 @@ labels = {
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
-        'window_f': 'FFT ablakozási függvény',
-        'obw': 'Elfogllat sávszélesség',
+        'window_f': 'FFT ablakozás',
+        'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
     },
@@ -208,9 +208,9 @@ labels = {
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
-        'window_f': 'FFT ablakozási függvény',
+        'window_f': 'FFT ablakozás',
         'mixer_factor': 'Mixer átvitel',
-        'obw': 'Elfogllat sávszélesség',
+        'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
     },
@@ -300,7 +300,12 @@ labels = {
         'seek_freq': 'Csúcs frekvencia',
         'seek_level': 'Csúcs érték',
         'amp_k_fact': 'Bemeneti osztó',
-        'freq_error': 'Frekvencia hiba'
+        'freq_error': 'Frekvencia hiba',
+        'delay_time': 'Várakozási idő',
+    },
+    'variables': {
+      'esmb_freq_error': 'ESMB Frekvencia hiba',
+      'ek_freq_error': 'EK Frekvencia hiba'
     },
     'narda_export': {
         'start_f': 'FreqStart',
@@ -334,6 +339,20 @@ labels = {
         'bw_f': 'Sávszélesség',
         'divider_f': 'Bemeneti osztó',
         'meas_time_f': 'Detektor időállandó',
+    },
+    'fft_spectrum': {
+        'antenna': 'Antenna típus',
+        'frequency_f': 'Vételi frekvencia',
+        'avg_time_f': 'Átlagolási idő',
+        'avg_mode_f': 'Átlagolási mód',
+        'dem_f': 'Demodulátor mód',
+        'bw_f': 'EK sávszélesség',
+        'span_f': 'FFT Sávszélesség',
+        'window_f': 'FFT ablakozás',
+        'obw': 'Elfoglalt sávszélesség',
+        'auto_export': 'Export ha kész',
+        'delay_time': 'Várakozási idő',
+        'bw_f': 'Elfoglalt sávszélesség'
     },
 
     'tracemode_f': {
