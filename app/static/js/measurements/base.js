@@ -20,6 +20,7 @@ class MeasureHandler {
         this.initChart();
         this.initForm();
         this.initStream();
+        this.postProcessData(this.chart_data);
     }
 
     setLabels(labels) {
@@ -191,6 +192,7 @@ class MeasureHandler {
         });
 
         this.socket.on('m_' + this.name, function (d) {
+
             if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
                 let calculations = d.additional_calculation ? d.additional_calculation : {};
 
@@ -203,11 +205,18 @@ class MeasureHandler {
 
                 t.showCalculations(calculations);
             }
+            t.postProcessData();
+
+
             t.chart_data = d;
             t.chart.data.datasets[0].data = d.data;
             t.calibrateChart(d);
             t.updateData(d);
         });
+    }
+
+    postProcessData(data) {
+
     }
 }
 

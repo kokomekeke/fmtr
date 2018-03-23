@@ -338,6 +338,10 @@ class MeasureService(object):
     def client_handler_name(self):
         return self._to_camel_case(self.name) + 'MeasureHandler'
 
+    @property
+    def client_result_name(self):
+        return self._to_camel_case(self.name) + 'MeasureResult'
+
     def get_schedule(self):
 
         kernel.app.logger.info('Get schedule %s' % self.measure.id)

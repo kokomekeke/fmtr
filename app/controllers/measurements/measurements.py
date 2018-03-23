@@ -503,6 +503,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         'measurements/results.html',
         measure_run=measure_run,
         measure=measure_run.measure,
+        result_name=measure_service.client_result_name,
         measure_config=LabelMap.get_label_value_map(
             equipment.slug, jsonpickle.decode(measure_run.measure.config)),
         measure_results=measure_results,
