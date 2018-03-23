@@ -207,13 +207,17 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
                     min=edges['min'],
                     additional_calculation=readable_calculation
                 )
-                frequency_error_forward = (row['freq_error'])
+                # Adding current tick data to the session
+                frequency_error_forward = (row['freq_error']['freq_error'])
+
+                # app.kernel().app.logger.warning('Current "%s" session: %s' % (self.name, self.session))
+                self.session.tick(freq_error=frequency_error_forward)
 
                 self.save_result(row, chart_data)
 
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
-                self.save_globals(frequency_error_forward)
+                # self.save_globals(frequency_error_forward)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
@@ -232,3 +236,18 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]
+
+    def pre_process(self, measure_session: MeasurementSession):
+        initial_freq_error = 0.0
+        self.initialize_variables(ek_freq_error=initial_freq_error)
+        measure_session.declare(freq_error=initial_freq_error)
+
+    def post_process(self, measure_session: MeasurementSession):
+        avg_freq_error = measure_session.average(key='freq_error')
+        self.save_globals(ek_freq_error=avg_freq_error)
+        """
+        Writing global variable 'freq_error' for frequency error
+        :param measure_session: Currently executed MeasureRun
+        :return:
+        """
+        return
