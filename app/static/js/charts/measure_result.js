@@ -148,6 +148,17 @@ class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
 Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_esmb_initiable);
 
+class UrhDemodulationMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+
+    }
+}
+
+Object.assign(UrhDemodulationMeasureResult.prototype, general_chartable);
+Object.assign(UrhDemodulationMeasureResult.prototype, urh_demodulation);
+
 
 class AntennaRotatorMeasureResult extends BaseMeasureResult{
     initVariables(element) {
@@ -327,3 +338,4 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
 
 Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, esmb_fft_initiable);
+

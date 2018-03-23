@@ -29,7 +29,8 @@ class Config(object):
         'miki_selector',
         'adam_relay',
         'esmb_urh',
-        'antenna_rotator'
+        'antenna_rotator',
+        'urh_demodulation'
     ]
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'

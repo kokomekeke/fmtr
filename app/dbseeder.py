@@ -310,6 +310,17 @@ class DbSeeder(Kernel):
         db.session.add(eq_urh_hp)
         db.session.commit()
 
+        eq_urh_dem = Equipment()
+        eq_urh_dem.workstation_id = ws_tarnok_urh.id
+        eq_urh_dem.slug = 'urh_demodulation'
+        eq_urh_dem.name = 'URH dem vizsgálat'
+        eq_urh_dem.ip_addr = '20'
+        eq_urh_dem.port = None
+        eq_urh_dem.antennas.append(ant_rohde)
+        eq_urh_dem.antennas.append(ant_noant)
+        db.session.add(eq_urh_dem)
+        db.session.commit()
+
         eq_miki = Equipment()
         eq_miki.workstation_id = ws_tarnok_urh.id
         eq_miki.slug = 'miki_selector'
