@@ -40,7 +40,6 @@ class MeasureServiceURHDemodulation(MeasureService):
         'esmb_urh': 'esmb_id'
     }
 
-    time_key = 'avg_time_f'
 
     export_header_keys_blacklist = [
         'esmb_id'
