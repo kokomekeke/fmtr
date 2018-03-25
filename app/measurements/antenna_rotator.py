@@ -28,30 +28,15 @@ class MeasureServiceAntennaROTATOR(MeasureService):
     # Exported parameter order override
     export_header_order_map = {
         'export_type': 0,
-        'location_name': 1,
-        'latitude': 2,
-        'longitude': 3,
-        'antenna': 4,
-        'frequency_f': 5,
-        'det_f': 6,
-        # 'interval': 7,
-        'period': 8,
-        'dem_f': 9,
-        # 'bw_f': 10,
-        'divider_f': 11,
-        'meas_time_f': 12,
+        'act_pos_f': 1,
+
 
     }
 
     equipment_param_keys = [
-        'det_f',
         'interval',
         'period',
-        'frequency_f',
-        'dem_f',
-        'bw_f',
-        'divider_f',
-        'meas_time_f'
+        'set_pos_f'
     ]
 
     def __init__(self):
@@ -61,9 +46,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         print("configin eq in ant rot" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
 
         super().config_equipment(self.equipment_params)
 
@@ -73,7 +56,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            y=self.do_calculation(data, 0, 0)
         )
 
     def get_labels_for_chart(self):
@@ -86,17 +69,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         print("doing addtiional calculations in ant rot")
         values = [d['y'] for d in data]
 
-        min_value = min(values)
-        max_value = max(values)
-
-        calculation = {
-            'min': "%.2f dBuV/m" % min_value,
-            'max': "%.2f dBuV/m" % max_value,
-            'median': "%.2f dBuV/m" % median(values),
-            'range': "%.2f dBuV/m" % (max_value - min_value),
-        }
-
-        return calculation
+        return 0
 
     def run(self):
         print("ant rot running measure")
@@ -116,14 +89,11 @@ class MeasureServiceAntennaROTATOR(MeasureService):
 
         try:
             for row in equipment.measure(self.equipment_params):
-                self.amp_k_fact = row['amp_k_fact']
                 self.measure_results.append(self.optimize_data_for_chart(row))
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
-                                                                        self.get_additional_calculation(
-                                                                            self.measure_results))
+
                 )
                 self.save_result(row, chart_data)
                 print('data for' + str(row))
@@ -139,13 +109,11 @@ class MeasureServiceAntennaROTATOR(MeasureService):
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
-
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
-            k_factor=k_factor,
+            k_factor=0,
             value=data['result'])]

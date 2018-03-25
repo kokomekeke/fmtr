@@ -27,7 +27,7 @@
         {{ form.set_pos_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.set_pos_f(class='form-control', type='number', min=200, max=10000, step=10) }}
+                {{ form.set_pos_f(class='form-control', type='number', min=0, max=360, step=1) }}
                 <span class="input-group-addon">deg</span>
             </div>
         </div>
@@ -38,7 +38,8 @@
         {{ form.act_pos_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.act_pos_f(class='form-control', type='number', min=200, max=10000, step=10) }}
+                {{ form.act_pos_f(class='form-control', type='number', min=0, max=360, step=1) }}
+
                 <span class="input-group-addon">deg</span>
             </div>
         </div>

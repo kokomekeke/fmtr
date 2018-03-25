@@ -2,7 +2,7 @@
 
 {% block head_scripts %}
 <script type="text/javascript"
-        src="{{ url_for('static', filename='js/measurements/urh_demodulation.js') }}"></script>
+        src="{{ url_for('static', filename='js/measurements/esmb_urh.js') }}"></script>
 {% endblock %}
 
 {% block title %} {{ query_eq(measure.name).name  }} {% endblock %}
@@ -86,7 +86,7 @@
                                     <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
                                             {{ demodulation_form.period(class='form-control', type='number',
-                                            readonly='readonly', min=1, max=900, step=1) }}
+                                             min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
                                     </div>
@@ -109,16 +109,6 @@
         let queue = new QueueWidget('urh_demodulation', '#urh_demodulation_queue', socket);
         queue.init();
 
-        $('#esmb_interval').bind('keyup mouseup change', function() {
-            //$('#fft_avg_time_f').val(String(parseInt(Number($(this).val())/2)+1));
-            $('#fft_avg_time_f').val($(this).val());
-        });
-        $('#fft_delay_time').bind('keyup mouseup change', function() {
-            let fft_delay_time = Number(801 /($(this).val()));
-            console.debug('urh_demodulation delay time', fft_delay_time);
-            $('#fft_delay_time').val(fft_delay_time);
-        });
-        $('#esmb_interval').change();
 
         let chart = new FieldStrengthEsmbFftMeasureHandler('urh_demodulation', 'chart', '#form', '#results', socket);
         chart.init();

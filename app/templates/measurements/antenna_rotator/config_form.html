@@ -27,7 +27,7 @@
         {{ antenna_form.set_pos_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ antenna_form.set_pos_f(class='form-control', type='number', min=200, max=10000, step=10) }}
+                {{ antenna_form.set_pos_f(class='form-control', type='number', min=0, max=360, step=1) }}
                 <span class="input-group-addon">millisec</span>
             </div>
         </div>
@@ -39,7 +39,7 @@
         {{ antenna_form.act_pos_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ antenna_form.act_pos_f(class='form-control', type='number', min=200, max=10000, step=10) }}
+                {{ antenna_form.act_pos_f(class='form-control', type='number', min=0, max=360, step=1) }}
                 <span class="input-group-addon">millisec</span>
             </div>
         </div>

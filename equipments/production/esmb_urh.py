@@ -39,6 +39,7 @@ class EquipmentEsmbURH(Equipment):
         time.sleep(0.5)
 
     def measure(self, parameters):
+
         self.check_parameters([
             "ip_addr_f",
             "port_f",
@@ -81,6 +82,8 @@ class EquipmentEsmbURH(Equipment):
 
 
             yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact, offset_freq=offset_freq)
+
+            print("esmb urh measure results:"+str(measurement))
 
             end_time = time.time()
             sl = period - (end_time - start_time)

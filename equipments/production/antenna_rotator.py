@@ -1,5 +1,6 @@
 from equipments.equipment_base import *
 import time
+from visa import constants
 
 current_kernel = app.kernel()
 
@@ -11,72 +12,92 @@ class EquipmentAntennaROTATOR(Equipment):
 
     def config(self, parameters):
 
+        print("yaesu conf routine")
+
         print('config ant rot with this params:'+str(parameters))
         self.check_parameters([
-            "frequency_f",
-            "ip_addr_f",
             "port_f",
-            "det_f",
-            "meas_time_f",
-            "bw_f",
-            "dem_f",
-            "divider_f"
+            "set_pos_f"
         ], parameters)
 
-        frequency = float(parameters['frequency_f'])
-        ip_addr = str(parameters['ip_addr_f'])
+
         port = str(parameters['port_f'])
-        meas_time = float(parameters['meas_time_f'])
-        bw = float(parameters['bw_f'])
-        dem = str(parameters['dem_f'])
-        det = str(parameters['det_f'])
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                            write_termination='\n', read_termination='\n')
-        print('addressing' + str(ip_addr))
-        self.write_instance('FREQ ' + str(frequency) + ' HZ')
-        self.write_instance('BAND ' + str(bw) + ' Hz')
-        self.write_instance('INP:ATT:MODE AUTO')
-        self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
-        self.write_instance('DET ' + det)
-        self.write_instance('DEM ' + dem)
-        self.write_instance('*TRG')
-        self.write_instance('INP:ATT:AUTO ON')
+        set_pos = float(parameters['set_pos_f'])
+        port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
+        port='ASRL4'
+
+        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
+                                                            write_termination='\r\n')
+
+        self.instance.baud_rate = 9600
+        self.instance.data_bits = 8
+        self.instance.timeout = 20000
+
+        self.instance.parity = constants.Parity.none
+
+        pos_format = str("{0:0=3d}".format(int(set_pos)))
+
+        print('pos formatted:' + str(pos_format))
+
+        # print(instance.write("M320"))
+
+        self.write_instance('X2')
+
+        self.write_instance('M'+str(pos_format))
+
+        #query the actual position
+        act_pos = self.query_instance('C')
+
+        print('actual position:' + str(act_pos))
+
+        actual_rel = int(act_pos.split("=")[1])
+
+        #decide to which direction to start the rotator, it is neccessary to avoid the overlapping
+        if (actual_rel>=int(set_pos)):
+            self.write_instance('L') #begin the rotation to left
+        else:
+            self.write_instance('R')  # begin the rotation to right
+
         time.sleep(0.5)
 
     def measure(self, parameters):
+
+        print("yaesu meas routine")
+
         self.check_parameters([
-            "ip_addr_f",
             "port_f",
             "interval",
             "period"
         ], parameters)
 
-        ip_addr = str(parameters['ip_addr_f'])
+
         port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
+        port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
+        port='ASRL4'
+
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                                write_termination='\n', read_termination='\n')
+            self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
+                                                                write_termination='\r\n')
+
+            self.instance.baud_rate = 9600
+            self.instance.data_bits = 8
+            self.instance.timeout = 20000
+
+            self.instance.parity = constants.Parity.none
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            measurement = self.query_instance('SENS:DATA?')
+            act_pos = self.query_instance('C')
 
-            # if float(measurement) >= 85:
-            #   self.write_instance('INP:ATT:AUTO OFF')
-            # else:
-            self.write_instance('INP:ATT:AUTO ON')
+            print('actual position:'+str(act_pos))
 
-            att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
-            if att_stat == 1:
-                amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
-            else:
-                amp_k_fact = 0
+            measurement=act_pos.split("=")[1]
 
-            yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
+            yield dict(time=start_time, result=measurement)
 
             print('ant rot single result:' + str(measurement))
 

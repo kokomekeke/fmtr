@@ -1,4 +1,4 @@
-from wtforms import IntegerField
+from wtforms import IntegerField, StringField
 from wtforms import SelectField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
@@ -44,14 +44,14 @@ class AntennaROTATORForm(BaseMeasureForm):
         ],
         default=1)
 
-    set_pos_f = IntegerField(
+    set_pos_f = StringField(
         labels.get_label('set_pos_f'),
         validators=[
-            DataRequired('Measurement time is required')
+            DataRequired('Pos is required')
         ], default=0)
 
-    act_pos_f = IntegerField(
+    act_pos_f = StringField(
         labels.get_label('act_pos_f'),
         validators=[
-            DataRequired('Measurement time is required')
+            DataRequired('Act is required')
         ], default=0)
