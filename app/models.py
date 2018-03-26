@@ -133,23 +133,13 @@ class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    # workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    # k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
 
     slug = db.Column(db.String())
     value = db.Column(db.Float(precision=11, default=0, null=True))
 
-    # date = db.Column((db.String(255)))
 
-    # workstation = relationship('Workstation')
-
-    def __repr__(self):
-        return self.value
-
-    def __str__(self):
-        return self.name
 
 
     @staticmethod
