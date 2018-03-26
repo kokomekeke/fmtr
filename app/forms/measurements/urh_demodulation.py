@@ -31,6 +31,8 @@ class URHDemodulationForm(BaseMeasureForm):
     print("esmb fft form")
 
     esmb_id = IntegerField()
+    rotator_id = IntegerField()
+    miki_id = IntegerField()
 
 
     period = IntegerField(
