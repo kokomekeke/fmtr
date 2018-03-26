@@ -35,8 +35,6 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     rotator_id = IntegerField()
 
-    esmb_id = IntegerField()
-
     miki_id = IntegerField()
 
     start_f = IntegerField(labels.get_label('start_f'), validators=[

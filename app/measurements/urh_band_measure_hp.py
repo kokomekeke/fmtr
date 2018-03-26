@@ -36,7 +36,6 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     related_equipments = {
         'adam_relay': 'adam_id',
-        'esmb_urh':'esmb_id',
         'antenna_rotator':'rotator_id',
         'miki_selector': 'miki_id'
 
@@ -64,10 +63,6 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         print('this is the adam id:' + str(adam_id))
         self.adam_conf = self.get_config(adam_id)
         print('adam config params:'+str(self.adam_conf))
-
-        esmb_id = self.config['esmb_id']
-        print('this is the esmb id:' + str(esmb_id))
-        self.esmb_conf = self.get_config(esmb_id)
 
         miki_id = self.config['miki_id']
         print('this is the esmb id:' + str(miki_id))
