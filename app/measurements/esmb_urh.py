@@ -18,8 +18,8 @@ class MeasureServiceEsmbURH(MeasureService):
     amp_k_fact = 0
 
     related_equipments = {
-        'miki_selector': 'miki_id'
-
+        'miki_selector': 'miki_id',
+        'antenna_rotator':'rotator_id'
     }
 
     equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
@@ -38,6 +38,10 @@ class MeasureServiceEsmbURH(MeasureService):
         miki_id = self.config['miki_id']
         print('this is the esmb id:' + str(miki_id))
         self.miki_conf = self.get_config(miki_id)
+
+        rotator_id = self.config['rotator_id']
+        print('this is the rotator id:' + str(rotator_id))
+        self.rotator_conf = self.get_config(rotator_id)
 
         super().config_equipment(self.equipment_params)
 
@@ -76,6 +80,9 @@ class MeasureServiceEsmbURH(MeasureService):
         print("esmb running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
         self.miki_measure = app.kernel().service('miki_selector')
+        self.rotator_measure = app.kernel().service('antenna_rotator')
+
+
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
