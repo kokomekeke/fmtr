@@ -29,7 +29,9 @@ class MeasureServiceURHDemodulation(MeasureService):
     ]
 
     related_equipments = {
-        'esmb_urh': 'esmb_id'
+        'esmb_urh': 'esmb_id',
+        'antenna_rotator':'roator_id',
+        'miki_selector':'miki_id'
     }
 
 
