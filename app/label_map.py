@@ -125,7 +125,7 @@ labels = {
         'divider_f': 'ESMB bemeneti osztó',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
-        'obw': 'OBW',
+        'obw': 'Elfoglalt sávszélesség',
         'esmb_freq_error': 'Mixer átvitel',
         'k_factor': 'K factor',
         'no_val_f': 'Pontszám',
@@ -170,6 +170,7 @@ labels = {
         'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
+        'ek_freq_error': 'Mixer átvitel'
     },
     'fft_frequency_corr': {
         'antenna': 'Antenna típus',
@@ -280,7 +281,7 @@ labels = {
         'median': 'Median',
         'obw_left': 'OBW alsó frekvencia ',
         'obw_right': 'OBW felső frekvencia',
-        'obw': 'OBW sávszélesség',
+        'obw': 'Elfoglalt sávszélesség',
         'seek_freq': 'Csúcs frekvencia',
         'seek_level': 'Csúcs érték',
         'amp_k_fact': 'Bemeneti osztó',
