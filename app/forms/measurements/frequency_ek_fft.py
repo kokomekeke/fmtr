@@ -122,3 +122,5 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             DataRequired('Performance bandwidth is required.')
         ],
         default=10)
+
+

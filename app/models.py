@@ -145,9 +145,18 @@ class GlobalVar(db.Model, ModelJsonable):
 
     # workstation = relationship('Workstation')
 
+    def __repr__(self):
+        return self.value
+
+    def __str__(self):
+        return self.name
+
+
     @staticmethod
     def get(key):
         return db_session.query(GlobalVar).filter_by(slug=key).one()
+
+
 
     @staticmethod
     def active_variables():
