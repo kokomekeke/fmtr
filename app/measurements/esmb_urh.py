@@ -17,6 +17,11 @@ class MeasureServiceEsmbURH(MeasureService):
     measure_results = []
     amp_k_fact = 0
 
+    related_equipments = {
+        'miki_selector': 'miki_id'
+
+    }
+
     equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
 
     def __init__(self):
@@ -29,6 +34,10 @@ class MeasureServiceEsmbURH(MeasureService):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+
+        miki_id = self.config['miki_id']
+        print('this is the esmb id:' + str(miki_id))
+        self.miki_conf = self.get_config(miki_id)
 
         super().config_equipment(self.equipment_params)
 
@@ -66,7 +75,7 @@ class MeasureServiceEsmbURH(MeasureService):
     def run(self):
         print("esmb running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
-
+        self.miki_measure = app.kernel().service('miki_selector')
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',

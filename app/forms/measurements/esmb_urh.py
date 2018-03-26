@@ -26,6 +26,7 @@ class EsmbURHFormFactory():
 
 
 class EsmbURHForm(BaseMeasureForm):
+    miki_id = IntegerField()
     print("create only esmb form")
     det_f = SelectField(
         labels.get_label('det_f'),

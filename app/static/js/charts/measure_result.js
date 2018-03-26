@@ -157,7 +157,7 @@ class UrhDemodulationMeasureResult extends BaseMeasureResult{
 }
 
 Object.assign(UrhDemodulationMeasureResult.prototype, general_chartable);
-Object.assign(UrhDemodulationMeasureResult.prototype, urh_demodulation);
+Object.assign(UrhDemodulationMeasureResult.prototype, urh_demodulation_initiable);
 
 
 class AntennaRotatorMeasureResult extends BaseMeasureResult{
