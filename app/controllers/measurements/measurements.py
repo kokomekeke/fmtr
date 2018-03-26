@@ -497,7 +497,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     if equipment_slug == 'urh_band_measure_hp':
         conf = jsonpickle.decode(measure_run.measure.config)
         if 'adam_id' in conf:
-            measure_run.measure.ek_measure = Measure.query.get(conf['adam_id'])
+            measure_run.measure.adam_measure = Measure.query.get(conf['adam_id'])
 
     return render_template(
         'measurements/results.html',

@@ -35,8 +35,13 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     adam_measure = None
 
     related_equipments = {
-        'adam_relay': 'adam_id'
+        'adam_relay': 'adam_id',
+        'antenna_rotator':'rotator_id',
+        'miki_selector': 'miki_id'
+
     }
+
+
 
 
     def __init__(self):
@@ -59,6 +64,13 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.adam_conf = self.get_config(adam_id)
         print('adam config params:'+str(self.adam_conf))
 
+        miki_id = self.config['miki_id']
+        print('this is the esmb id:' + str(miki_id))
+        self.miki_conf = self.get_config(miki_id)
+
+        rotator_id = self.config['rotator_id']
+        print('this is the rotator id:' + str(rotator_id))
+        self.rotator_conf = self.get_config(rotator_id)
 
         # self.equipment_params['start_time_sch']=str(time.time())
         self.equipment_params['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
@@ -127,14 +139,9 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         print("urh hp measure run")
 
         self.adam_measure = app.kernel().service('adam_relay')
-
-
-        #adam_measure_res=(self.adam_measure.config_equipment(self.adam_conf))
-
-        #print('adam routine:'+str(adam_measure_res))
-        #self.adam_measure.
-
-
+        self.rotator_measure = app.kernel().service('antenna_rotator')
+        self.miki_measure = app.kernel().service('miki_selector')
+        self.esmb_measure = app.kernel().service('esmb_urh')
 
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
         edges = {'max': result_max, 'min': result_max - 120}
@@ -156,7 +163,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         #equipment.measure(self.equipment_params, self.adam_measure)
 
         try:
-            for row in equipment.measure(self.equipment_params):
+            for row in equipment.measure(self.equipment_params, self.adam_measure):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweep' + str(row['sweep_time']))
                 self.config['sweep_time'] = (row['sweep_time'])

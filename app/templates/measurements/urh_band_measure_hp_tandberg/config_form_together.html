@@ -1,0 +1,17 @@
+<tr>
+<th colspan="2">
+    Tandberg Paraméterek
+</th>
+</tr>
+{% with shift_number=shift_number, measure_config=tandberg_measure.get_label_value_map() %}
+    {% include 'measurements/'+tandberg_measure.equipment.slug+'/config_form_static.html' ignore missing %}
+{% endwith %}
+
+<tr>
+<th colspan="2">
+    HP Paraméterek
+</th>
+</tr>
+{% with shift_number=shift_number, measure_config=hp_measure.get_label_value_map() %}
+    {% include 'measurements/'+hp_measure.equipment.slug+'/config_form_static.html' ignore missing %}
+{% endwith %}

@@ -30,7 +30,12 @@ def antennas():
 class URHBandMeasureHPForm(BaseMeasureForm):
     print("urh hp form")
 
+    #four secondary meas
     adam_id = IntegerField()
+
+    rotator_id = IntegerField()
+
+    miki_id = IntegerField()
 
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start is required.'),
@@ -51,7 +56,7 @@ class URHBandMeasureHPForm(BaseMeasureForm):
 
     det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='PEAK',
                         choices=[
-                            ('NEG', 'NEG'), ('POS', 'POS'), ('SAMP', 'SAMP')
+                            ('PEAK', 'PEAK'),('NEG', 'NEG'), ('POS', 'POS'), ('SAMP', 'SAMP')
                         ])
 
     no_val_f = IntegerField(labels.get_label('no_val_f'), validators=[

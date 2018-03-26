@@ -26,6 +26,8 @@ class EsmbURHFormFactory():
 
 
 class EsmbURHForm(BaseMeasureForm):
+    miki_id = IntegerField()
+    rotator_id = IntegerField()
     print("create only esmb form")
     det_f = SelectField(
         labels.get_label('det_f'),
@@ -67,7 +69,7 @@ class EsmbURHForm(BaseMeasureForm):
         validators=[
             DataRequired('Frequency is required')
         ],
-        default=873000)
+        default=105000000)
 
     dem_f = SelectField(
         labels.get_label('dem_f'),
@@ -77,25 +79,24 @@ class EsmbURHForm(BaseMeasureForm):
             ('CW', 'CW'),
             ('USB', 'USB'),
             ('ISB', 'ISB'),
-            ('LSB', 'LSB')
-        ], default='AM')
+            ('FM', 'FM')
+        ], default='FM')
 
     bw_f = SelectField(
         labels.get_label('bw_f'),
         validators=[
             DataRequired('KF bandwidth is required.')
         ], choices=[
-            (150, '150'),
-            (300, '300'),
-            (600, '600'),
-            (1000, '1000'),
-            (1500, '1500'),
-            (2500, '2500'),
-            (3000, '3000'),
-            (4000, '4000'),
-            (6000, '6000'),
-            (8000, '8000'),
-            (9000, '9000')
+
+            (9000, '9000'),
+            (15000, '15000'),
+            (30000, '30000'),
+            (100000, '100000'),
+            (120000, '120000'),
+            (150000, '150000'),
+            (250000, '250000'),
+            (300000, '300000')
+
         ], default=9000, coerce=int)
 
     divider_f = SelectField(

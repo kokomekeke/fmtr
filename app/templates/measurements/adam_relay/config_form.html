@@ -26,10 +26,7 @@
     <div class="row">
         {{ adam_form.ant_addr_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                {{ adam_form.ant_addr_f(class='form-control', type='number', min=0, max=7) }}
-                <span class="input-group-addon">antenna</span>
-            </div>
+            {{ adam_form.ant_addr_f(class='form-control input-sm') }}
         </div>
     </div>
 </div>
