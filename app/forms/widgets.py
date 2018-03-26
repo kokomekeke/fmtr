@@ -24,6 +24,7 @@ class RenderTemplateWidget(object):
         args.update(kwargs)
         return template.render(args)
 
+
 class FieldTextWidget(RenderTemplateWidget):
     template = 'widgets/text-widget.html'
 
@@ -38,8 +39,8 @@ class FieldTextWidget(RenderTemplateWidget):
         # kwargs['data_max'] = search_filters
         return super().__call__(**kwargs)
 
-class CheckBoxWidget(RenderTemplateWidget):
 
+class CheckBoxWidget(RenderTemplateWidget):
     template = 'widgets/checkbox-widget.html'
 
     def __init__(self, **kwargs):
@@ -53,21 +54,17 @@ class CheckBoxWidget(RenderTemplateWidget):
         # kwargs['data_max'] = search_filters
         return super().__call__(**kwargs)
 
+
 class GlobalVarWidget(object):
-
-
-
+    """
+    Widget, for rendering global variable
+    """
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
     def __call__(self, field: Field, **kwargs):
         if 'value' not in kwargs:
             kwargs['value'] = field._value()
-
-        # print('--------------------------------------------------------------------------')
-        # print('--------------------------------------------------------------------------')
-        # print(field)
-
         key = field.name
         from app.models import GlobalVar
         variable_entity = GlobalVar.get(key=key)
