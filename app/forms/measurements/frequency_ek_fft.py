@@ -5,9 +5,10 @@ from wtforms.validators import DataRequired
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
+from app.forms.widgets import GlobalVarWidget
 from app.label_map import TypeLabelMap
 from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
-from app.models import Antenna
+from app.models import Antenna, GlobalVar
 
 kernel = app.kernel()
 measure = kernel.service('frequency_ek_fft')  # type: MeasureServiceFrequencyEKFFT
@@ -122,3 +123,9 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             DataRequired('Performance bandwidth is required.')
         ],
         default=10)
+
+    ek_freq_error = StringField(
+        label=labels.get_label('ek_freq_error'),
+        default=GlobalVar.get('ek_freq_error'),
+        widget=GlobalVarWidget()
+    )
