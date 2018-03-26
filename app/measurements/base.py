@@ -531,13 +531,13 @@ class MeasureService(object):
         kernel.app.logger.info(
             "Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
 
-        for key in kwargs.keys():
-            variable = GlobalVar()
-            variable.value = kwargs[key]
-            variable.k_factor = kwargs[key]
-            db_session.add(variable)
-            db_session.commit()
-            db_session.close()
+        # for key in kwargs.keys():
+        #     variable = GlobalVar()
+        #     variable.value = kwargs[key]
+        #     variable.k_factor = kwargs[key]
+        #     db_session.add(variable)
+        #     db_session.commit()
+        #     db_session.close()
 
     def save_globals(self, **kwargs):
         kernel.app.logger.info("Saving globals for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
