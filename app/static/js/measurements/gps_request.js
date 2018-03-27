@@ -29,6 +29,10 @@ class GpsRequestMeasureHandler extends MeasureHandler {
     }
 
     postProcessData(data) {
+
+        console.debug('GpsRequestMeasureHandler.postProcessData', data);
+
+
         let t = this;
         t.chart_data = data;
             //t.chart.data.datasets[0].data = d.data;

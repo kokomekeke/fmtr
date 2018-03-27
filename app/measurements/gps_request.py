@@ -39,7 +39,7 @@ class MeasureServiceGPSRequest(MeasureService):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=data
+            y=float(data)
         )
 
     def get_labels_for_chart(self):
@@ -56,7 +56,7 @@ class MeasureServiceGPSRequest(MeasureService):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=data
+            y=float(data)
         )
 
     def get_labels_for_chart(self):
@@ -109,8 +109,8 @@ class MeasureServiceGPSRequest(MeasureService):
                 print('gps res h' + str(self.measure_results_height))
                 print('gps res w' + str(self.measure_results_width))
 
-                min_value = min(self.measure_results_height, key=lambda point: point['x'])
-                max_value = max(self.measure_results_height, key=lambda point: point['x'])
+                min_value = min(self.measure_results_height, key=lambda point: point['x'])['x']
+                max_value = max(self.measure_results_height, key=lambda point: point['x'])['x']
 
                 chart_data = dict(
                     data=self.measure_results_width,

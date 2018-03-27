@@ -34,7 +34,7 @@ class BaseMeasureResult{
                 this.chart.data.labels = result.labels;
             }
 
-            this.postProcessData(data);
+            this.postProcessData(data.time, result);
 
 
             this.chart.update();
@@ -45,9 +45,10 @@ class BaseMeasureResult{
 
     }
 
-    postProcessData(data) {
-        this.chart.data.datasets[0].data = data.result.data;
-        this.chart.options.title.text = this.title_text + '  Idő: ' + data.time;
+    postProcessData(ts, data) {
+        console.debug('BaseMeasureResult.postProcessData', data);
+        this.chart.data.datasets[0].data = data.data;
+        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
     }
 
     changeCalculations(data){
@@ -126,6 +127,12 @@ class FieldStrengthHpMeasureResult extends BaseMeasureResult{
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
     }
+
+    postProcessData(ts, data) {
+        console.debug('FieldStrengthHpMeasureResult.postProcessData', data);
+        this.chart.data.datasets[0].data = data.data;
+        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
+    }
 }
 
 Object.assign(FieldStrengthHpMeasureResult.prototype, general_chartable);
@@ -146,6 +153,11 @@ class NardaMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
+    }
+
+    postProcessData(ts, data) {
+        console.debug('NardaMeasureResult.postProcessData', data);
+        this.chart.data.datasets[0].data = data.data;
     }
 }
 
@@ -239,28 +251,62 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
     }
 
 
-    postProcessData(data) {
-        let t = this.chart;
-        t.chart_data = data;
+    postProcessData(ts, data) {
+        console.debug('GpsRequestMeasureResult.postProcessData', data);
+
+//        this.chart.data.datasets[0].data = data.data;
+//        this.chart.data.datasets[1].data = data.data_h;
+//        this.chart.data.data.datasets[2].data =data.data_h;
+        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
+
+                        this.chart.data.datasets[0].data =[{'x': '2018-01-29 10:29:21', 'y': '18.526400000000002'}, {'x': '2018-01-29 10:29:22', 'y': '18.526400000000002'}];
+//                t.chart.data.datasets[1].data =t.chart_data.data;
+//
+//
+//
+                this.chart.data.datasets[1].data = [{'x': '2018-01-29 10:29:21', 'y': '47.2284'}, {'x': '2018-01-29 10:29:22', 'y': '47.2284'}];
+//                t.chart.data.datasets[2].data =t.chart_data.data_h;
+//
+
+//        let t = this.chart;
+//        t.chart_data = data;
+
+//        this.setXAxisAsTime(this.chart.options);
             //t.chart.data.datasets[0].data = d.data;
 
 
 
-            if (typeof data.data !== 'undefined') {
-                //let chart_min = t.chart.scales['y-axis-0'].min;
-                //let chart_max = t.chart.scales['y-axis-0'].max;
-                //t.chart.data.datasets[1].data =[{'x': '2018-01-29 10:29:21', 'y': '18.526400000000002'}, {'x': '2018-01-29 10:29:22', 'y': '18.526400000000002'}];
-                t.data.datasets[1].data =data.data;
+//            if (typeof data.data !== 'undefined') {
+//                //let chart_min = t.chart.scales['y-axis-0'].min;
+//                //let chart_max = t.chart.scales['y-axis-0'].max;
+//                //t.chart.data.datasets[1].data =[{'x': '2018-01-29 10:29:21', 'y': '18.526400000000002'}, {'x': '2018-01-29 10:29:22', 'y': '18.526400000000002'}];
+//                    t.data.datasets[1].data =data.data;
+//
+//
+//
+//                //t.chart.data.datasets[2].data = [{'x': '2018-01-29 10:29:21', 'y': '47.2284'}, {'x': '2018-01-29 10:29:22', 'y': '47.2284'}];
+//                t.data.datasets[2].data =data.data_h;
+//
+//            }
 
-
-
-                //t.chart.data.datasets[2].data = [{'x': '2018-01-29 10:29:21', 'y': '47.2284'}, {'x': '2018-01-29 10:29:22', 'y': '47.2284'}];
-                t.data.datasets[2].data =data.data_h;
-
-            }
-
-            //t.calibrateChart(d);
+//            t.calibrateChart(data);
 //            t.chart.update();
+    }
+
+    setXAxisAsTime(options) {
+      options.scales.xAxes = [{
+        type: "time",
+        ticks: {
+          autoSkip: true,
+          maxTicksLimit: 20
+        },
+        time: {
+          displayFormats: {
+            second: "HH:mm:ss"
+          },
+          unit: "second"
+        }
+      }];
     }
 
 //    changeChart(data){
@@ -317,14 +363,7 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
 //            if (typeof t.chart_data.data !== 'undefined') {
 //                //let chart_min = t.chart.scales['y-axis-0'].min;
 //                //let chart_max = t.chart.scales['y-axis-0'].max;
-//                //t.chart.data.datasets[1].data =[{'x': '2018-01-29 10:29:21', 'y': '18.526400000000002'}, {'x': '2018-01-29 10:29:22', 'y': '18.526400000000002'}];
-//                t.chart.data.datasets[1].data =t.chart_data.data;
-//
-//
-//
-//                //t.chart.data.datasets[2].data = [{'x': '2018-01-29 10:29:21', 'y': '47.2284'}, {'x': '2018-01-29 10:29:22', 'y': '47.2284'}];
-//                t.chart.data.datasets[2].data =t.chart_data.data_h;
-//
+
 //            }
 //    }
 }
