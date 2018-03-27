@@ -17,6 +17,7 @@ from collections import OrderedDict
 class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     SHIFT_NUMBER = 120
     name = 'field_strength_esmb_fft'
+    # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük elv
     FREQ_FFT = 75000
     NO_VAL = 801
     esmb_measure = None

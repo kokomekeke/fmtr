@@ -17,6 +17,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     print("ek fft measure")
     SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'
+    # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük el
     FREQ_FFT = 12000
     NO_VAL = 801
 
