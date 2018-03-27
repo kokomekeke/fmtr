@@ -46,8 +46,17 @@ class AdamRELAYForm(BaseMeasureForm):
         ],
         default=1)
 
-    ant_addr_f = IntegerField(
+    ant_addr_f = SelectField(
         labels.get_label('ant_addr_f'),
         validators=[
-            DataRequired('Ant addr is required')
-        ], default=10)
+            DataRequired('is required.')
+        ], choices=[
+
+            ('1', '1'),
+            ('2', '2'),
+            ('3', '3'),
+            ('4', '4'),
+            ('5', '5'),
+            ('6', '6')
+
+        ], default=5, coerce=str)

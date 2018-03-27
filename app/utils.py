@@ -38,13 +38,10 @@ def antenna_filter(value):
     return db_session.query(Antenna).get(value).name
 
 
-@kernel.app.template_filter('variable_name')
-def variable_name_filter(value):
-    return db_session.query(GlobalVar).filter_by(slug=value).one().name
+# @kernel.app.template_filter('variable_name')
+# def variable_name_filter(value):
+#     return db_session.query(GlobalVar).filter_by(slug=value).one().name
 
-@kernel.app.template_filter('variable_value')
-def variable_value_filter(value):
-    return db_session.query(GlobalVar).filter_by(slug=value).one().value
 
 @kernel.app.template_filter('hertz')
 def hertz(value):
@@ -176,3 +173,10 @@ def inject_now():
         return datetime.now()
 
     return dict(now=now)
+
+
+@kernel.app.context_processor
+def globalvariable():
+    def _get_globalvariable(variable_slug):
+        return db_session.query(GlobalVar).filter_by(slug=variable_slug).one()
+    return dict(globalvariable=_get_globalvariable)

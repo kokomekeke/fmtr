@@ -303,6 +303,28 @@ class DbSeeder(Kernel):
         db.session.add(eq_urh_hp)
         db.session.commit()
 
+        eq_urh_hp = Equipment()
+        eq_urh_hp.workstation_id = ws_tarnok_urh.id
+        eq_urh_hp.slug = 'urh_band_measure_hp_tandberg'
+        eq_urh_hp.name = 'SAT sávfoglaltság vizsgálat'
+        eq_urh_hp.ip_addr = '20'
+        eq_urh_hp.port = None
+        eq_urh_hp.antennas.append(ant_rohde)
+        eq_urh_hp.antennas.append(ant_noant)
+        db.session.add(eq_urh_hp)
+        db.session.commit()
+
+        eq_urh_dem = Equipment()
+        eq_urh_dem.workstation_id = ws_tarnok_urh.id
+        eq_urh_dem.slug = 'urh_demodulation'
+        eq_urh_dem.name = 'URH dem vizsgálat'
+        eq_urh_dem.ip_addr = '20'
+        eq_urh_dem.port = None
+        eq_urh_dem.antennas.append(ant_rohde)
+        eq_urh_dem.antennas.append(ant_noant)
+        db.session.add(eq_urh_dem)
+        db.session.commit()
+
         eq_miki = Equipment()
         eq_miki.workstation_id = ws_tarnok_urh.id
         eq_miki.slug = 'miki_selector'
@@ -332,6 +354,17 @@ class DbSeeder(Kernel):
         eq_duodem.antennas.append(ant_rohde)
         eq_duodem.antennas.append(ant_noant)
         db.session.add(eq_duodem)
+        db.session.commit()
+
+        eq_antenna_rotator= Equipment()
+        eq_antenna_rotator.workstation_id = ws_tarnok_urh.id
+        eq_antenna_rotator.slug = 'antenna_rotator'
+        eq_antenna_rotator.name = 'YAESU antenna forgatás'
+        eq_antenna_rotator.ip_addr = None
+        eq_antenna_rotator.port = 'ASRL1'
+        eq_antenna_rotator.antennas.append(ant_rohde)
+        eq_antenna_rotator.antennas.append(ant_noant)
+        db.session.add(eq_antenna_rotator)
         db.session.commit()
 
         '''
