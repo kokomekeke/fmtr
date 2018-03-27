@@ -99,17 +99,26 @@ class MeasureServiceGPSRequest(MeasureService):
             equipment = self.get_equipment()  # type: Equipment
 
             for row in equipment.measure(self.equipment_params):
+
+
+                print('.................................................')
+                print(self.measure_results)
+
                 self.measure_results_width.append(self.optimize_data_for_width_chart(row))
                 self.measure_results_height.append(self.optimize_data_for_height_chart(row))
                 print('gps res h' + str(self.measure_results_height))
                 print('gps res w' + str(self.measure_results_width))
+
+                min_value = min(self.measure_results_height, key=lambda point: point['x'])
+                max_value = max(self.measure_results_height, key=lambda point: point['x'])
+
                 chart_data = dict(
                     data=self.measure_results_width,
                     data_h=self.measure_results_height,
                     time_point=row['time'],
                     labels=self.measure_results,
-                    max=self.measure_results,
-                    min=self.measure_results,
+                    max=min_value,
+                    min=max_value,
                     results=row,
 
                 )
