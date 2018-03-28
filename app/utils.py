@@ -13,6 +13,7 @@ from werkzeug.routing import BuildError
 from app.label_map import LabelMap, labels
 from app.models import Equipment, Role, db_session, Antenna, GlobalVar
 import app
+
 kernel = app.kernel()
 print("utils py,some overrids for template filtsr and context processors")
 
@@ -48,13 +49,16 @@ def hertz(value):
     value = float(value)
     return ('%.' + str(MeasureService.EQUIPMENT_PARAMETER_DISPLAY_PRECISION) + 'f Hz') % value
 
+
 @kernel.app.template_filter('label')
 def labelmap_filter(value, name):
     return labels[name][value]
 
+
 @kernel.app.template_filter('increment')
 def increment_filter(value, p):
     return float(value) + p
+
 
 @kernel.app.template_filter('choices')
 def choices(key, choices):
@@ -114,12 +118,13 @@ def inject_url_for_other_page():
 @kernel.app.context_processor
 def inject_equipments():
     def get_equipments():
-        user = current_user
 
-        if kernel.app.config['SHOW_ALL_MEASUREMENT'] is True:
+        kernel.app.logger.warning('Show all measurements: %s' % kernel.app.config['SHOW_ALL_MEASUREMENT'])
+
+        if kernel.app.config['SHOW_ALL_MEASUREMENT']:
             return db_session.query(Equipment).all()
-
         else:
+            user = current_user
 
             if current_user.is_authenticated:
                 if app.all_view_permission.can():
@@ -184,4 +189,5 @@ def inject_now():
 def globalvariable():
     def _get_globalvariable(variable_slug):
         return db_session.query(GlobalVar).filter_by(slug=variable_slug).one()
+
     return dict(globalvariable=_get_globalvariable)
