@@ -119,8 +119,9 @@ def inject_url_for_other_page():
 def inject_equipments():
     def get_equipments():
 
-        if kernel.app.config['SHOW_ALL_MEASUREMENT'] is True:
-            kernel.app.logger.warning('Show all measurements')
+        kernel.app.logger.warning('Show all measurements: %s' % kernel.app.config['SHOW_ALL_MEASUREMENT'])
+
+        if kernel.app.config['SHOW_ALL_MEASUREMENT']:
             return db_session.query(Equipment).all()
         else:
             user = current_user
