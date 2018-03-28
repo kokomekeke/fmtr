@@ -116,29 +116,34 @@ def inject_equipments():
     def get_equipments():
         user = current_user
 
-        if current_user.is_authenticated:
-            if app.all_view_permission.can():
-                equipments = db_session.query(Equipment).filter_by(
-                    workstation_id=kernel.current_workstation.id
-                ).all()
-            else:
-                equipments = db_session.query(Equipment).filter_by(
-                    workstation_id=app.kernel().workstation.id
-                ).join(Equipment.roles).join(Role.users).filter_by(
-                    id=user.id
-                ).all()
-
-            kernel.app.logger.info(
-                'Inject equipments on workstation[slug=%s] as user[username=%s], result count: %d' % (
-                    kernel.workstation.slug,
-                    current_user.username,
-                    len(equipments)
-                ))
-
-            return equipments
+        if kernel.app.config['SHOW_ALL_MEASUREMENT'] is True:
+            return db_session.query(Equipment).all()
 
         else:
-            return []
+
+            if current_user.is_authenticated:
+                if app.all_view_permission.can():
+                    equipments = db_session.query(Equipment).filter_by(
+                        workstation_id=kernel.current_workstation.id
+                    ).all()
+                else:
+                    equipments = db_session.query(Equipment).filter_by(
+                        workstation_id=app.kernel().workstation.id
+                    ).join(Equipment.roles).join(Role.users).filter_by(
+                        id=user.id
+                    ).all()
+
+                kernel.app.logger.info(
+                    'Inject equipments on workstation[slug=%s] as user[username=%s], result count: %d' % (
+                        kernel.workstation.slug,
+                        current_user.username,
+                        len(equipments)
+                    ))
+
+                return equipments
+
+            else:
+                return []
 
     return dict(get_equipments=get_equipments)
 
