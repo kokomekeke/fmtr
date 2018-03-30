@@ -1,11 +1,4 @@
 <div class="col-sm-12">
-    <h5>Plisch Paraméterek</h5>
-</div>
-{% with form=adam_relay %}
-{% include 'measurements/adam_relay/dashboard.html' %}
-{% endwith %}
-
-<div class="col-sm-12">
     <h5>Yaesu</h5>
 </div>
 {% with form=antenna_rotator %}
@@ -17,6 +10,13 @@
 </div>
 {% with form=miki_selector %}
 {% include 'measurements/miki_selector/dashboard.html' %}
+{% endwith %}
+
+<div class="col-sm-12">
+    <h5>Plisch Paraméterek</h5>
+</div>
+{% with form=adam_relay %}
+{% include 'measurements/adam_relay/dashboard.html' %}
 {% endwith %}
 
 <div class="col-sm-12">

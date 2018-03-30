@@ -59,6 +59,7 @@ class EquipmentEsmbURH(Equipment):
             #choose the required measure mode
 
         self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
+        self.write_instance("SENS:FUNC 'BAND'")
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
@@ -67,12 +68,15 @@ class EquipmentEsmbURH(Equipment):
             print("data result:"+str(measurement_all))
             measurement=(measurement_all.split(','))[0]
             offset_freq=(measurement_all.split(','))[1]
+            bandw = (measurement_all.split(','))[2]
 
 
             # if float(measurement) >= 85:
             #   self.write_instance('INP:ATT:AUTO OFF')
             # else:
             self.write_instance('INP:ATT:AUTO ON')
+
+            print('measured bandwidth:' + str(bandw))
 
             att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
             if att_stat == 1:
@@ -81,7 +85,7 @@ class EquipmentEsmbURH(Equipment):
                 amp_k_fact = 0
 
 
-            yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact, offset_freq=offset_freq)
+            yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact, offset_freq=offset_freq, bandw=bandw)
 
             print("esmb urh measure results:"+str(measurement))
 

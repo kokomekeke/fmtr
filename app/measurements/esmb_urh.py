@@ -72,6 +72,7 @@ class MeasureServiceEsmbURH(MeasureService):
             'max': "%.2f dBuV/m" % max_value,
             'median': "%.2f dBuV/m" % median(values),
             'range': "%.2f dBuV/m" % (max_value - min_value),
+            'range': "%.2f dBuV/m" % (max_value - min_value),
         }
 
         return calculation
