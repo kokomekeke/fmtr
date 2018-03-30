@@ -74,6 +74,7 @@ class MeasureServiceEsmbURH(MeasureService):
             'max': "%.2f dBuV/m" % max_value,
             'median': "%.2f dBuV/m" % median(values),
             'range': "%.2f dBuV/m" % (max_value - min_value),
+
             'offset_frequency': "%.2f kHz" % (foffset),
             'bandw': "%.2f kHz" % (bandw),
 

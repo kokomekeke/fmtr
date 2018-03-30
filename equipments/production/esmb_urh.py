@@ -67,10 +67,10 @@ class EquipmentEsmbURH(Equipment):
             measurement_all = self.query_instance('SENS:DATA?')
             print("data result:"+str(measurement_all))
             measurement=(measurement_all.split(','))[0]
+
             offset_freq=float((measurement_all.split(','))[1])
             bandw = float((measurement_all.split(','))[2])
 
-            print('measured bandwidth:'+str(bandw))
 
 
             # if float(measurement) >= 85:
@@ -78,6 +78,8 @@ class EquipmentEsmbURH(Equipment):
             # else:
             # else:
             self.write_instance('INP:ATT:AUTO ON')
+
+            print('measured bandwidth:' + str(bandw))
 
             att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
             if att_stat == 1:
