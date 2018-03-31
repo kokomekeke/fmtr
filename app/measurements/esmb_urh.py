@@ -23,7 +23,16 @@ class MeasureServiceEsmbURH(MeasureService):
         'antenna_rotator':'rotator_id'
     }
 
-    equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
+    equipment_param_keys = [
+        'det_f',
+        'interval',
+        'period',
+        'frequency_f',
+        'dem_f',
+        'bw_f',
+        'divider_f',
+        'meas_time_f'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)

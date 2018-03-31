@@ -287,6 +287,8 @@ labels = {
         'amp_k_fact': 'Bemeneti osztó',
         'freq_error': 'Frekvencia hiba',
         'delay_time': 'Várakozási idő',
+        'bandw': 'Sávszélesség',
+        'offset_frequency': 'Frekvencia eltérés',
     },
     'variables': {
       'esmb_freq_error': 'ESMB Frekvencia hiba',
