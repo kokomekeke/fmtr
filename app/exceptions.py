@@ -4,7 +4,6 @@ class MeasureException(Exception):
     def __init__(self, *args, **kwargs):
         Exception.__init__(self, args, kwargs)
         # TODO: remove
-        print('Created measure exception ..................')
         print(args)
         print(kwargs)
         if 'message' not in kwargs.keys():

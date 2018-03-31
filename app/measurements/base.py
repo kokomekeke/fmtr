@@ -149,7 +149,7 @@ class MeasurementSession(object):
 
     def average(self, key):
         data_array = self.data[key]
-        return sum(data_array)/len(data_array)
+        return sum(data_array) / len(data_array)
 
     def close(self):
         for key in self.data.keys():
@@ -337,6 +337,10 @@ class MeasureService(object):
     @property
     def client_handler_name(self):
         return self._to_camel_case(self.name) + 'MeasureHandler'
+
+    @property
+    def client_result_name(self):
+        return self._to_camel_case(self.name) + 'MeasureResult'
 
     def get_schedule(self):
 
@@ -528,15 +532,16 @@ class MeasureService(object):
         # db_session.flush()
 
     def initialize_variables(self, **kwargs):
-        kernel.app.logger.info("Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
+        kernel.app.logger.info(
+            "Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
 
-        for key in kwargs.keys():
-            variable = GlobalVar()
-            variable.value = kwargs[key]
-            variable.k_factor = kwargs[key]
-            db_session.add(variable)
-            db_session.commit()
-            db_session.close()
+        # for key in kwargs.keys():
+        #     variable = GlobalVar()
+        #     variable.value = kwargs[key]
+        #     variable.k_factor = kwargs[key]
+        #     db_session.add(variable)
+        #     db_session.commit()
+        #     db_session.close()
 
     def save_globals(self, **kwargs):
         kernel.app.logger.info("Saving globals for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
@@ -748,14 +753,21 @@ class MeasureService(object):
             math.trunc(math.ceil(value)) if precision is None else '%.*f' % (precision, value))
         return map[attibute_name]['value']
 
-    def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value):
+    def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value: float, default = 0.0) -> str:
         """
         Calculate the actually displayed value.
         :param value:
         :return:
         """
-        current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
-        return str(math.ceil(current_value))
+        # TODO: ez és a strip elhagyható, ha normálisan, számokkal ábrázolunk
+        try:
+            current_value = float(value.strip()) + float(k_factor) + self.SHIFT_NUMBER
+            result = math.ceil(current_value)
+        except ValueError as e:
+            kernel.app.logger.warning('Wrong input in export stream: "%s"' % str(e))
+            result = default
+        finally:
+            return str(result)
 
     def _convert_timestamp(self, ts):
         """
