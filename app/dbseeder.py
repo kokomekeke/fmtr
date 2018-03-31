@@ -144,7 +144,7 @@ class DbSeeder(Kernel):
         # variables
 
         esmb_fft_mixer = GlobalVar()
-        esmb_fft_mixer.name = 'ESMB-FFT veszteség'
+        esmb_fft_mixer.name = 'ESMB-FFT Mixer veszteség'
         esmb_fft_mixer.k_factor = 5
         esmb_fft_mixer.slug = 'esmb_fft_mixer'
         esmb_fft_mixer.value = 5
@@ -153,7 +153,7 @@ class DbSeeder(Kernel):
         db.session.commit()
 
         ek895_fft_mixer = GlobalVar()
-        ek895_fft_mixer.name = 'EK895-FFT veszteség'
+        ek895_fft_mixer.name = 'EK895-FFT Mixer veszteség'
         ek895_fft_mixer.k_factor = 0
         ek895_fft_mixer.slug = 'ek895_fft_mixer'
         ek895_fft_mixer.value = 0

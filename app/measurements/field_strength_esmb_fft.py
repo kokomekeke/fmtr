@@ -35,7 +35,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         'stop_f',
         'no_val_f',
         'delay_time',
-        'esmb_freq_error'
+        'esmb_fft_mixer'
         # 'gpib_addr_f'
     ]
 
@@ -76,7 +76,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         # 'ip_addr_f': 24,
         # 'port_f': 25,
         'obw': 26,
-        'esmb_freq_error': 27,
+        'esmb_fft_mixer': 27,
 
         'gpib_addr_f': 28,
     }
@@ -104,7 +104,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
 
         self.equipment_params['delay_time'] = self.config['delay_time']
-        self.equipment_params['esmb_freq_error'] = db_session.query(GlobalVar).get(self.config['esmb_freq_error']).k_factor
+        self.equipment_params['esmb_fft_mixer'] = db_session.query(GlobalVar).get(self.config['esmb_fft_mixer']).value
+        #self.equipment_params['esmb_fft_mixer'] = db_session.query(GlobalVar).filter_by(slug=self.config['esmb_fft_mixer']).one().value
         # self.equipment_params['k_factor'] = 20.9
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
