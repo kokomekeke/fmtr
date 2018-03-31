@@ -151,17 +151,66 @@ def send_message(data, port):
 #test with request the temperature
 
 ch1_mod_f=1
-temperature=send_message('01000000010000000'+str(ch1_mod_f), 'tttyS1') #ch1 modulation selection, last num is mod type
-#temperature=send_message('0B04','tttyS1') #temperature req
+#temperature=send_message('01000000010000000'+str(ch1_mod_f), 'tttyS1') #ch1 modulation selection, last num is mod type
+
+#start the modulation
+send_message('1E', 'tttyS1') #continous IF2 measure
+
+
+
+temperature=send_message('0B61','tttyS1') # req
 
 print('temp data for processing:'+str(temperature))
-#processing the temperature to get an undersandable value
 
-#MEC <0x04>
-# Par1 HőmérsékletMSB
-#  Par2 Hőmérséklet LSB
-#response: \x00\xf3 -->0000 0000 1111 0011 (the last 5 bit of the LSB is neglectable)-->+
-#xf3\xf9\ -->1111 0011 1111 1001
+
+#we need compare the actual crc and calculated crc at the end of the message
+
+#message_to_crc=b'\x00\xff\x00\x13\x02\x08\x01'
+
+message_to_crc=b'\x00\xff\x00\x13\x03\x04\x25\x00'
+
+data=message_to_crc
+
+print("crc decoding:"+str(data))
+
+crc=65535
+msb = crc >> 8
+lsb = crc & 255
+i=0
+while i<len(data):
+
+            x = (data[i]) ^ msb
+            x ^= (x >> 4)
+            msb = (lsb ^ (x >> 3) ^ (x << 4)) & 255
+            lsb = (x ^ (x << 5)) & 255
+            i=i+1
+
+
+crc= bytearray.fromhex('{:0004x}'.format(((msb << 8) + lsb)))
+print("attachable crc:"+str(crc))
+
+send=message_to_crc+crc
+
+#bit stuffing algorithm
+
+
+print('crc check finished')
+
+
+'''
+figure out the right seq 
+following question which port is currently use
+b'\xfe\x00\xfd\x02\x00\x13\x02\x08\x01\xd2\xe2\xff'
+\xfe -begin char
+\x00 -seq number
+\xfd\x02 -FF number
+\x00\x13\x02
+\x08 -command no value
+\x01 -returned value
+\xd2\xe2 -crc value
+\xff -termination character
+
+'''
 
 
 '''
@@ -171,6 +220,8 @@ wbfm_noise_dam_f='00'
 send_message('0100000002000000'+str(wbfm_noise_dam_f), 'tttyS1') #ch1 wbfm_noise_dam_f choose, last two num is 0x00 or 0xFF
 nbfm_vol_f='00000000'
 send_message('0100000004'+str(nbfm_vol_f), 'tttyS1') #ch1 nbfm_noise_dam_f choose, last eight num (4 byte)is the representation of volume
+
+send_message('0B08','tttyS1') #serial port req
 
 send_message('0A', 'tttyS1') #ACK for high priority instructions
 

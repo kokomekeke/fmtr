@@ -7,6 +7,7 @@ from statistics import median
 from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
+import json
 
 
 @kernel.service_decorator('esmb_urh')
@@ -60,18 +61,23 @@ class MeasureServiceEsmbURH(MeasureService):
         return []
 
     @staticmethod
-    def get_additional_calculation(data):
+    def get_additional_calculation(data, foffset, bandw):
         print("doing addtiional calculations in esmb")
         values = [d['y'] for d in data]
 
         min_value = min(values)
         max_value = max(values)
 
+
         calculation = {
             'min': "%.2f dBuV/m" % min_value,
             'max': "%.2f dBuV/m" % max_value,
             'median': "%.2f dBuV/m" % median(values),
             'range': "%.2f dBuV/m" % (max_value - min_value),
+
+            'offset_frequency': "%.2f kHz" % (foffset),
+            'bandw': "%.2f kHz" % (bandw),
+
         }
 
         return calculation
@@ -98,13 +104,15 @@ class MeasureServiceEsmbURH(MeasureService):
         try:
             for row in equipment.measure(self.equipment_params):
                 self.amp_k_fact = row['amp_k_fact']
+                self.offset_freq = row['offset_freq']
+                self.bandw = row['bandw']
                 self.measure_results.append(self.optimize_data_for_chart(row))
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
                     additional_calculation=LabelMap.get_label_value_map('additional_calculations',
                                                                         self.get_additional_calculation(
-                                                                            self.measure_results))
+                                                                            self.measure_results, self.offset_freq, self.bandw))
                 )
                 self.save_result(row, chart_data)
                 print('data for' + str(row))
