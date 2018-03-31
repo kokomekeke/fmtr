@@ -9,7 +9,7 @@ import jsonpickle
 
 
 @kernel.service_decorator('gps_request')
-class MeasureGPSRequest(Measure):
+class MeasureServiceGPSRequest(MeasureService):
     print("gps measure")
     SHIFT_NUMBER = 0
     name = 'gps_request'
@@ -39,7 +39,7 @@ class MeasureGPSRequest(Measure):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=data
+            y=float(data)
         )
 
     def get_labels_for_chart(self):
@@ -56,7 +56,7 @@ class MeasureGPSRequest(Measure):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=data
+            y=float(data)
         )
 
     def get_labels_for_chart(self):
@@ -89,7 +89,7 @@ class MeasureGPSRequest(Measure):
             socket.emit('m_' + self.name + '_status', dict(
                 status='start',
                 labels=self.get_labels_for_chart(),
-                config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
                                               measure_config=self.get_label_value_map())
             ))
 
@@ -99,17 +99,26 @@ class MeasureGPSRequest(Measure):
             equipment = self.get_equipment()  # type: Equipment
 
             for row in equipment.measure(self.equipment_params):
+
+
+                print('.................................................')
+                print(self.measure_results)
+
                 self.measure_results_width.append(self.optimize_data_for_width_chart(row))
                 self.measure_results_height.append(self.optimize_data_for_height_chart(row))
                 print('gps res h' + str(self.measure_results_height))
                 print('gps res w' + str(self.measure_results_width))
+
+                min_value = min(self.measure_results_height, key=lambda point: point['x'])['x']
+                max_value = max(self.measure_results_height, key=lambda point: point['x'])['x']
+
                 chart_data = dict(
                     data=self.measure_results_width,
                     data_h=self.measure_results_height,
                     time_point=row['time'],
                     labels=self.measure_results,
-                    max=self.measure_results,
-                    min=self.measure_results,
+                    max=min_value,
+                    min=max_value,
                     results=row,
 
                 )
@@ -121,3 +130,13 @@ class MeasureGPSRequest(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
         finally:
             socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+
+        return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result_n'], data['result_e']]
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        return header_map

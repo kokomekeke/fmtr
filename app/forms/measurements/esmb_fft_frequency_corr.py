@@ -12,14 +12,14 @@ import app
 from app.forms import antennas, mixers
 from app.forms.measurements.base import BaseMeasureForm
 from app.label_map import TypeLabelMap
-from app.measurements.esmb_fft_frequency_corr import MeasureESMBFFTfrequencycorrection
+from app.measurements.esmb_fft_frequency_corr import MeasureServiceESMBFFTfrequencycorrection
 
 MEASUREMENT_SLUG = 'esmb_fft_frequency_corr'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
 
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureESMBFFTfrequencycorrection
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceESMBFFTfrequencycorrection
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 
@@ -44,16 +44,6 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
         default=1)
-    mixer_factor = QuerySelectField(
-        label=labels.get_label('mixer_factor'),
-        validators=[
-            DataRequired('Mixer value required.')
-        ],
-        query_factory=mixers(MEASUREMENT_SLUG),
-        get_pk=lambda x: x.id,
-        get_label=lambda x: x.name,
-        default=1
-    )
     frequency_f = IntegerField(
         labels.get_label('frequency_f'),
         validators=[
@@ -65,7 +55,7 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
         validators=[
             DataRequired('AVG time is required.')
         ],
-        default=60)
+        default=10)
     avg_mode_f = RadioField(
         labels.get_label('avg_mode_f'),
         validators=[

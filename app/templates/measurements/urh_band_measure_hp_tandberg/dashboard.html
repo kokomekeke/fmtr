@@ -1,0 +1,129 @@
+<div class="col-sm-12">
+    <h5>Tandberg Paraméterek</h5>
+</div>
+{% with form=sat_tandberg %}
+{% include 'measurements/sat_tandberg/dashboard.html' %}
+{% endwith %}
+
+<div class="col-sm-12">
+    <h5>HP Paraméterek</h5>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.antenna(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.start_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.start_f(class='form-control', type='number', min=10000, max=30000000) }}
+                <span class="input-group-addon">Hz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.stop_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.stop_f(class='form-control', type='number', min=10000, max=30000000) }}
+                <span class="input-group-addon">Hz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.rbw_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.rbw_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.det_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.det_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <p class="form-control-static input-sm">401</p>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.rbw_vbw_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.rbw_vbw_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.interval.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.interval(class='form-control input-sm', type='number', min=1, max=86400) }}
+                <span class="input-group-addon">sec</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.period.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.period(class='form-control input-sm', type='number', min=1, max=3600) }}
+                <span class="input-group-addon">sec</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.tracemode_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.tracemode_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.ref_level_f(class='form-control input-sm') }}
+                <span class="input-group-addon">dBuV/m</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.inp_att_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.inp_att_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.sweep_time.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input" readonly="true">
+            {{ form.sweep_time(class='form-control input-sm', disabled=True) }}
+        </div>
+    </div>
+</div>

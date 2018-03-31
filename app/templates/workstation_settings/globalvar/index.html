@@ -26,7 +26,7 @@
     {% for globalvar in globalvars %}
         <tr>
             <td>{{ globalvar.name }}</td>
-            <td>{{ globalvar.k_factor }}</td>
+            <td>{{ globalvar.value }}</td>
             <td>{{ globalvar.equipments|map(attribute='name')|join(', ') }}</td>
             <td class="text-right">
                 <form action="{{ url_for('workstation_settings.globalvar.delete', id=globalvar.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">

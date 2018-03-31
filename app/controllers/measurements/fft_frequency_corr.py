@@ -19,10 +19,10 @@ from app.exceptions import *
 from app.forms.measurements.field_strength_ek import FieldStrengthEKForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.field_strength_ek import MeasureFieldStrengthEK
+from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
 from app.models import db_session, Measure
 from app.utils import redirect_url
-from app.measurements.fft_frequency_corr import MeasureFFTfrequencycorrection
+from app.measurements.fft_frequency_corr import MeasureServiceFFTfrequencycorrection
 from app.scheduler import Scheduler
 
 MEASUREMENT_SLUG = 'fft_frequency_corr'
@@ -92,14 +92,14 @@ def store_edit(id):
 @blueprint.route("/measurements/" + MEASUREMENT_SLUG + "/create")
 def create_get():
     print("create get ek fft")
-    ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    ek_measure = app.kernel().service('field_strength_ek')  # type: MeasureServiceFieldStrengthEK
 
     if ek_measure.is_working:
         ek_form = FieldStrengthEKForm(**ek_measure.config, prefix='ek_')
     else:
         ek_form = FieldStrengthEKForm(prefix='ek_')
 
-    fft_measure = app.kernel().service('fft_frequency_corr')  # type: MeasureFFTfrequencycorrection
+    fft_measure = app.kernel().service('fft_frequency_corr')  # type: MeasureServiceFFTfrequencycorrection
     sched_form = SchedulerForm()
 
     if fft_measure.is_working:
@@ -139,7 +139,7 @@ def store():
         errors.update(ek_form.errors)
         return jsonify({"errors": errors})
 
-    ek_measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    ek_measure_service = app.kernel().service('field_strength_ek')  # type: MeasureServiceFieldStrengthEK
     fft_measure_service = app.kernel().service('fft_frequency_corr')  # type: MeasureFrequencyEKFFT
 
     ek_measure = MeasureFactory.create_and_save(fft_form.data['name'], ek_form.data, ek_measure_service.equipment_db.id,
@@ -190,7 +190,7 @@ def store():
 def schedule():
     print("fft frequency corr")
     fft_measure_service = app.kernel().service('fft_frequency_corr')  # type: MeasureFrequencyEKFFT
-    ek_measure_service = app.kernel().service('field_strength_ek')  # type: MeasureFieldStrengthEK
+    ek_measure_service = app.kernel().service('field_strength_ek')  # type: MeasureServiceFieldStrengthEK
     sched_form = SchedulerForm()
     fft_sched_form = deepcopy(sched_form)
     if not sched_form.validate():

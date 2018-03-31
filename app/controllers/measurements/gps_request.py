@@ -5,7 +5,7 @@ from app.exceptions import *
 from app.forms.measurements.gps_request import GPSRequestForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.gps_request import MeasureGPSRequest
+from app.measurements.gps_request import MeasureServiceGPSRequest
 from app.scheduler import Scheduler
 from app.utils import redirect_url
 from app.models import Measure
@@ -68,7 +68,7 @@ def store_edit(id):
 @blueprint.route("/measurements/gps_request/create")
 def create_get():
     print("create get gps")
-    measure = app.kernel().service('gps_request')  # type: MeasureGPSRequest
+    measure = app.kernel().service('gps_request')  # type: MeasureServiceGPSRequest
     sched_form = SchedulerForm()
 
     if measure.is_working:
@@ -101,7 +101,7 @@ def store():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure_service = app.kernel().service('gps_request')  # type: MeasureGPSRequest
+    measure_service = app.kernel().service('gps_request')  # type: MeasureServiceGPSRequest
 
     measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id, form.data['interval'] + 5)
 
@@ -133,7 +133,7 @@ def store():
 @app.all_schedule_permission.require()
 def schedule():
     print("schedule gps")
-    measure_service = app.kernel().service('gps_request')  # type: MeasureGPSRequest
+    measure_service = app.kernel().service('gps_request')  # type: MeasureServiceGPSRequest
     sched_form = SchedulerForm()
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})

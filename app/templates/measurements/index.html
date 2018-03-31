@@ -17,10 +17,10 @@
 
     <div class="text-right" style="float:right">
         <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
-       class="btn btn-primary">Új mérés</a>
+           class="btn btn-primary">Új mérés</a>
     </div>
     <h2 class="title">
-            {{ equipment.name }}
+        {{ equipment.name }}
     </h2>
 
 </div>
@@ -75,17 +75,17 @@ INDEX
                                     <tbody>
                                     {% if (equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure or
                                     equipment.slug == 'esmb_fft_frequency_corr' and measure.esmb_measure) %}
-                                    {% with fft_measure=measure, esmb_measure=measure.esmb_measure %}
+                                    {% with shift_number=shift_number, fft_measure=measure, esmb_measure=measure.esmb_measure %}
                                     {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
                                     missing %}
                                     {% endwith %}
                                     {% elif equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
-                                    {% with fft_measure=measure, ek_measure=measure.ek_measure %}
+                                    {% with shift_number=shift_number, fft_measure=measure, ek_measure=measure.ek_measure %}
                                     {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
                                     missing %}
                                     {% endwith %}
                                     {% else %}
-                                    {% with measure_config=label_map.get_label_value_map(equipment.slug,
+                                    {% with shift_number=shift_number, measure_config=label_map.get_label_value_map(equipment.slug,
                                     measure.config|from_json) %}
                                     {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore
                                     missing %}
@@ -119,21 +119,54 @@ INDEX
                             </div>
 
                             <div class="tab-pane results" id="results-{{ measure.id }}">
-                                <table class="table table-striped table-hover table-condensed table-bordered">
-                                    <tr>
-                                        <th>Kezdés dátuma</th>
-                                        <th></th>
-                                    </tr>
-                                    {% for run in measure.measure_runs %}
-                                    <tr>
-                                        <td>{{ run.start_at|datetime }}</td>
-                                        <td class="text-right">
-                                            <a href="{{ url_for('measurements.measurements.results', equipment_slug=equipment.slug, run_id=run.id) }}"
-                                               class="btn btn-default btn-xs">Eredmények mutatása</a>
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </table>
+                                <form method="post"
+                                      action="{{ url_for(
+                                            'measurements.measurements.export_all',
+                                            equipment_slug=measure.equipment.slug,
+                                            measure_id=measure.id, to_zip=False) }}">
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading">
+                                            <div class="form-group col-sm">
+                                                <label for="export_start_date">
+                                                    {{ export_form.start_date.label }}
+                                                </label>
+                                                {{ export_form.start_date(class='form-control datetimepicker',
+                                                id='from') }}
+                                            </div>
+                                            <div class="form-group col-sm">
+                                                <label for="export_end_date">
+                                                    {{ export_form.end_date.label }}
+                                                </label>
+                                                {{ export_form.end_date(class='form-control datetimepicker', id='to') }}
+                                            </div>
+                                            <div class="col-sm text-right right" style="margin-top: 12px;">
+                                                <input type="checkbox" name="to_zip" value="True"
+                                                       style="vertical-align: text-bottom">
+
+
+                                                <label>Zip</label>
+                                                <button type="submit" class="btn btn-primary btn-xs export">Exportál</button>
+                                                <button id="buttonFilter" class="btn btn-primary btn-xs" type="button">Szűrés</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <table class="table table-striped table-hover table-condensed table-bordered">
+
+                                        {% for run in
+                                        measure.get_measure_runs_by_interval(from_ts=from_time,to_ts=to_time) %}
+                                        <tr>
+                                            <td>{{ run.start_at|datetime }}</td>
+                                            <td class="text-right">
+                                                <a href="{{ url_for('measurements.measurements.results', equipment_slug=equipment.slug, run_id=run.id) }}"
+                                                   class="btn btn-default btn-xs">Részletek</a>
+                                            </td>
+                                        </tr>
+
+                                        {% endfor %}
+
+                                    </table>
+                                </form>
                             </div>
 
                         </div>
@@ -143,9 +176,7 @@ INDEX
             {% endfor %}
             </tbody>
         </table>
-        {% if pagination.pages > 1 %}
-        <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
-        {% endif %}
+
     </div>
 </div>
 {% endblock %}
@@ -201,7 +232,27 @@ INDEX
                     .data('measure-id');
                 measureList.updateScheduleList(measureId);
             });
+
+
+              // add buttonFilter onclick handler
+              console.debug("add measure-run filter button");
+              $("#buttonFilter").on("click", function() {
+                var url = '{{ url_for('measurements.measurements.index', equipment_slug = equipment.slug, from_str = 'FROM', to_str = 'TO') }}';
+
+                url = url.replace("FROM", $("#from").val().replace(" ", "_"));
+                url = url.replace("TO", $("#to").val().replace(" ", "_"));
+                console.debug("filter measure-runs from", $("#from").val(), "to", $("#to").val());
+                // reload page
+                window.location.href = url;
+              });
         })
+
+
+
+
+
+
+
 
 
 </script>

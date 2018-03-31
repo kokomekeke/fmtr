@@ -1,5 +1,5 @@
 from datetime import datetime
-from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, Field
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, Field, widgets
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 
@@ -7,8 +7,9 @@ from app.forms import antennas, mixers
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
+from app.forms.widgets import GlobalVarWidget
 from app.label_map import TypeLabelMap
-from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
+from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
 from app.models import Antenna, GlobalVar
 
 MEASUREMENT_SLUG = 'field_strength_esmb_fft'
@@ -16,7 +17,7 @@ MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
 
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureFieldStrengthESMBFFT
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceFieldStrengthESMBFFT
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 
@@ -32,24 +33,6 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
 
     esmb_id = IntegerField()
 
-    antenna = QuerySelectField(
-        label=labels.get_label('antenna'),
-        validators=[
-            DataRequired('Antenna type is required.')
-        ],
-        query_factory=antennas(MEASUREMENT_SLUG),
-        get_pk=lambda x: x.id,
-        get_label=lambda x: x.name,
-        default=1)
-
-    mixer_factor = QuerySelectField(
-        label=labels.get_label('mixer_factor'),
-        validators=[DataRequired('Mixer value required.')],
-        query_factory=mixers(MEASUREMENT_SLUG),
-        get_pk=lambda x: x.id,
-        get_label=lambda x: x.name,
-        default=1)
-
     # mixer_factor = IntegerField(labels.get_label('mixer_factor'), validators=[DataRequired('Factor is required')], default=10)
 
     frequency_f = IntegerField(
@@ -62,7 +45,7 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         validators=[
             DataRequired('AVG time is required.')
         ],
-        default=60)
+        default=10)
 
     avg_mode_f = RadioField(
         labels.get_label('avg_mode_f'),
@@ -145,3 +128,9 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
             )
         ],
         default=10)
+
+    esmb_freq_error = StringField(
+        label=labels.get_label('esmb_fft_freq_error'),
+        default=GlobalVar.get('esmb_fft_freq_error'),
+        widget=GlobalVarWidget()
+    )

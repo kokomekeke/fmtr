@@ -30,13 +30,6 @@ class EquipmentURHBandMeasureHP(Equipment):
         period = int(parameters["period"])
         no_of_values = 500
 
-
-        print('sch start in meas:'+str(self.sch_star))
-        print('sch typ in meas:' + str(self.sch_typ))
-
-
-
-
         for x in range(0, int(interval / period)):
             start_time = time.time()
 

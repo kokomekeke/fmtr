@@ -1,30 +1,147 @@
 <div class="form-group col-sm-12">
     <div class="row">
-        {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ form.antenna(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.frequency_f.label(class="col-sm-4 text-right meas-label") }}
+        {{ form.symbol_rate_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.frequency_f(class='form-control', type='number', min=10000, max=30000000) }}
-                <span class="input-group-addon">Hz</span>
+                {{ form.symbol_rate_f(class='form-control', type='number', min=1000000, max=44500000) }}
+                <span class="input-group-addon">Samp/sec</span>
             </div>
         </div>
     </div>
 </div>
 <div class="form-group col-sm-12">
     <div class="row">
-        {{ form.det_f.label(class="col-sm-4 text-right meas-label") }}
+        {{ form.fec_rate_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            {{ form.det_f(class='form-control input-sm') }}
+            {{ form.fec_rate_f(class='form-control input-sm') }}
         </div>
     </div>
 </div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.freq_set_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.freq_set_f(class='form-control', type='number', min=0, max=429000000) }}
+                <span class="input-group-addon">kHz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.lnb_freq_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.lnb_freq_f(class='form-control', type='number', min=0, max=429000000) }}
+                <span class="input-group-addon">kHz</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.freq_search_range_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.freq_search_range_f(class='form-control', type='number', min=0, max=429000000) }}
+                <span class="input-group-addon">kHz</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.pol_select_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.pol_select_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.lnb_switch_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.lnb_switch_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.input_no_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.input_no_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.lnb_22khz_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.lnb_22khz_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.lnb_boost_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.lnb_boost_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.spectr_sense_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.spectr_sense_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.inp_roll_off_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.inp_roll_off_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.inp_mod_type_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.inp_mod_type_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.outp_mode_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.outp_mode_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.range_mode_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.range_mode_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.interval.label(class="col-sm-4 text-right meas-label") }}
@@ -43,44 +160,6 @@
             <div class="input-group input-group-sm">
                 {{ form.period(class='form-control input-sm', type='number', min=1, max=60) }}
                 <span class="input-group-addon">sec</span>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.dem_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ form.dem_f(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.bw_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                {{ form.bw_f(class='form-control input-sm') }}
-                <span class="input-group-addon">Hz</span>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.divider_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ form.divider_f(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.meas_time_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                {{ form.meas_time_f(class='form-control', type='number', min=200, max=10000, step=10) }}
-                <span class="input-group-addon">millisec</span>
             </div>
         </div>
     </div>

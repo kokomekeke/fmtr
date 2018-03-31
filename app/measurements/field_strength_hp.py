@@ -2,6 +2,8 @@ from app.measurements.base import *
 import app
 import eventlet
 import datetime
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from statistics import median
 from app.label_map import LabelMap
@@ -10,7 +12,7 @@ from app import render_without_request
 
 
 @kernel.service_decorator('field_strength_hp')
-class MeasureFieldStrengthHP(Measure):
+class MeasureServiceFieldStrengthHP(MeasureService):
     print("hp fielnd strength measure class")
     name = 'field_strength_hp'
     measure_results = []
@@ -27,7 +29,7 @@ class MeasureFieldStrengthHP(Measure):
         self.config['start_f'] = self.config['stop_f'] = self.config['center_f']
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
 
         super().config_equipment(self.equipment_params)
 
@@ -37,7 +39,7 @@ class MeasureFieldStrengthHP(Measure):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
         )
 
     def get_labels_for_chart(self):
@@ -64,14 +66,14 @@ class MeasureFieldStrengthHP(Measure):
 
     def run(self):
         print("running hp field strength measure")
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
         edges = {'max': result_max, 'min': result_max - 140} #TODO GET back min result properly
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
                                           measure_config=self.get_label_value_map())
         ))
 
@@ -85,7 +87,7 @@ class MeasureFieldStrengthHP(Measure):
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time'] * 1000,
+                    sweep_time=float(row['sweep_time']) * 1000,
                     additional_calculation=LabelMap.get_label_value_map('additional_calculations',
                                                                         self.get_additional_calculation(
                                                                             self.measure_results))
@@ -97,3 +99,18 @@ class MeasureFieldStrengthHP(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time']), self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['result'])]

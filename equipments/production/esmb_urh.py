@@ -1,0 +1,91 @@
+from equipments.equipment_base import *
+import time
+
+
+@kernel.service_decorator('esmb_urh_eq')
+class EquipmentEsmbURH(Equipment):
+
+    def config(self, parameters):
+        self.check_parameters([
+            "frequency_f",
+            "ip_addr_f",
+            "port_f",
+            "det_f",
+            "meas_time_f",
+            "bw_f",
+            "dem_f",
+            "divider_f"
+        ], parameters)
+
+        frequency = float(parameters['frequency_f'])
+        ip_addr = str(parameters['ip_addr_f'])
+        port = str(parameters['port_f'])
+        meas_time = float(parameters['meas_time_f'])
+        bw = float(parameters['bw_f'])
+        dem = str(parameters['dem_f'])
+        det = str(parameters['det_f'])
+        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+                                                            write_termination='\n', read_termination='\n')
+        print('addressing' + str(ip_addr))
+        self.write_instance('FREQ ' + str(frequency) + ' HZ')
+        self.write_instance('BAND ' + str(bw) + ' Hz')
+        self.write_instance('INP:ATT:MODE AUTO')
+        self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
+        self.write_instance('DET ' + det)
+        self.write_instance('DEM ' + dem)
+        self.write_instance('*TRG')
+        self.write_instance('INP:ATT:AUTO ON')
+
+        time.sleep(0.5)
+
+    def measure(self, parameters):
+
+        self.check_parameters([
+            "ip_addr_f",
+            "port_f",
+            "interval",
+            "period"
+        ], parameters)
+
+        ip_addr = str(parameters['ip_addr_f'])
+        port = str(parameters['port_f'])
+        interval = int(parameters["interval"])
+        period = int(parameters["period"])
+
+        if self.instance is None:
+            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+                                                                write_termination='\n', read_termination='\n')
+
+            #choose the required measure mode
+
+        self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
+
+        for x in range(0, int(interval / period)):
+            start_time = time.time()
+
+            measurement_all = self.query_instance('SENS:DATA?')
+            print("data result:"+str(measurement_all))
+            measurement=(measurement_all.split(','))[0]
+            offset_freq=(measurement_all.split(','))[1]
+
+
+            # if float(measurement) >= 85:
+            #   self.write_instance('INP:ATT:AUTO OFF')
+            # else:
+            self.write_instance('INP:ATT:AUTO ON')
+
+            att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
+            if att_stat == 1:
+                amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+            else:
+                amp_k_fact = 0
+
+
+            yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact, offset_freq=offset_freq)
+
+            print("esmb urh measure results:"+str(measurement))
+
+            end_time = time.time()
+            sl = period - (end_time - start_time)
+            if sl > 0:
+                time.sleep(sl)

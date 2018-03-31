@@ -2,43 +2,87 @@ from app.measurements.base import *
 import app
 import eventlet
 from math import ceil
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
 
 
 @kernel.service_decorator('urh_band_measure_hp')
-class MeasureURHBandMeasureHP(Measure):
+class MeasureURHBandMeasureServiceHP(MeasureService):
     name = 'urh_band_measure_hp'
-    print("urh hp measure")
-    equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'no_val_f', 'interval', 'period',
-                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f', 'sweep_time']
 
-    equipment_sch=['start_time_sch', 'sch_type']
+    equipment_param_keys = [
+        'start_f',
+        'stop_f',
+        'rbw_f',
+        'det_f',
+        'no_val_f',
+        'interval',
+        'period',
+        'tracemode_f',
+        'rbw_vbw_f',
+        'ref_level_f',
+        'inp_att_f',
+        'sweep_time'
+    ]
+
+    equipment_sch = [
+        'start_time_sch',
+        'sch_type'
+    ]
+
+    adam_measure = None
+
+    related_equipments = {
+        'adam_relay': 'adam_id',
+        'antenna_rotator':'rotator_id',
+        'miki_selector': 'miki_id'
+
+    }
+
+
+
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configing eq in urh hp:"+str(config))
+        print("configing eq in urh hp:" + str(config))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
-        self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
-        '''
-        #self.equipment_params['start_time_sch']=str(time.time())
-        self.equipment_params['start_time_sch'] = str(self.get_schedule()) #TODO 2 nd case parameter not accepted
-        self.equipment_params['sch_type'] = str(self.get_sch_type()) #TODO 2nd case parameter not accepted
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        self.config['step'] = round(
+            (int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
+
+        print('full urh config:'+str(self.config))
+
+        adam_id = self.config['adam_id']
+
+        print('this is the adam id:' + str(adam_id))
+        self.adam_conf = self.get_config(adam_id)
+        print('adam config params:'+str(self.adam_conf))
+
+        miki_id = self.config['miki_id']
+        print('this is the esmb id:' + str(miki_id))
+        self.miki_conf = self.get_config(miki_id)
+
+        rotator_id = self.config['rotator_id']
+        print('this is the rotator id:' + str(rotator_id))
+        self.rotator_conf = self.get_config(rotator_id)
+
+        # self.equipment_params['start_time_sch']=str(time.time())
+        self.equipment_params['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
+        self.equipment_params['sch_type'] = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
         print('asserted:' + str(self.equipment_params['start_time_sch']))
         print('asserted type:' + str(self.equipment_params['sch_type']))
-
-        print('hp params:'+str(self.equipment_params))
-        '''
 
         if int(self.config['no_val_f']) < self.data_target_len * 2:
             self.config['data_chunks_len'] = 1
         else:
-            self.config['data_chunks_len'] = ceil(int(self.config['no_val_f'])/self.data_target_len)
+            self.config['data_chunks_len'] = ceil(int(self.config['no_val_f']) / self.data_target_len)
+
 
         super().config_equipment(self.equipment_params)
 
@@ -66,21 +110,26 @@ class MeasureURHBandMeasureHP(Measure):
         start = int(self.config['start_f'])
         step = int(self.config['step'])
 
+        current_adam_ant_addr = self.adam_measure.measure_results
+
+        print('current antenna:'+str(current_adam_ant_addr))
+
         chart_data = []
 
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step*index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    x=(start + (step * index)),
+                    y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
-                    x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    x=(start + (step * index * self.config['data_chunks_len'])),
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
+                                          self.SHIFT_NUMBER)
                 ))
                 index += 1
 
@@ -88,7 +137,13 @@ class MeasureURHBandMeasureHP(Measure):
 
     def run(self):
         print("urh hp measure run")
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+
+        self.adam_measure = app.kernel().service('adam_relay')
+        self.rotator_measure = app.kernel().service('antenna_rotator')
+        self.miki_measure = app.kernel().service('miki_selector')
+        self.esmb_measure = app.kernel().service('esmb_urh')
+
+        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
         edges = {'max': result_max, 'min': result_max - 120}
 
         socket = app.kernel().socketio
@@ -97,8 +152,7 @@ class MeasureURHBandMeasureHP(Measure):
             max=edges['max'],
             min=edges['min'],
 
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                          measure_config=self.get_label_value_map())
+            #config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER, measure_config=self.get_label_value_map())
         ))
 
         equipment = self.get_equipment()  # type: Equipment
@@ -106,28 +160,20 @@ class MeasureURHBandMeasureHP(Measure):
         self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
         self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
 
-        equipment.measure(self.equipment_params)
-
-
+        #equipment.measure(self.equipment_params, self.adam_measure)
 
         try:
-            for row in equipment.measure(self.equipment_params):
+            for row in equipment.measure(self.equipment_params, self.adam_measure):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweep' + str(row['sweep_time']))
-                self.config['sweep_time']=(row['sweep_time'])
-                print('sweep after req'+str(self.config['sweep_time']))
-                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'], min=edges['min'], sweep_time=row['sweep_time'])
-                '''
+                self.config['sweep_time'] = (row['sweep_time'])
+                print('sweep after req' + str(self.config['sweep_time']))
                 chart_data = dict(
                     data=chart_data,
                     labels=self.get_labels_for_chart(),
-                    sweep_time=row['sweep_time'],
-
                     max=edges['max'],
-                    min=edges['min']
-                )
-                self.save_result(row, chart_data)
-                '''
+                    min=edges['min'],
+                    sweep_time=float(row['sweep_time']) * 1000)
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
@@ -135,3 +181,17 @@ class MeasureURHBandMeasureHP(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=d) for d in data['result']]

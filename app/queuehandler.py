@@ -80,7 +80,7 @@ class QueueHandler:
                 if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
                     raise e
                 else:
-                    app.kernel().logger.error("an error occured %s" % e)
+                    app.kernel().app.logger.error("an error occured %s" % e)
             except BaseException as e:
                 app.kernel().app.logger.error(str(e))
                 raise e

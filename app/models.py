@@ -36,10 +36,16 @@ equipment_antennas = db.Table('equipment_antennas', db.metadata,
 
 class ModelJsonable():
 
-    def to_json(self):
+    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
         result = {}
         for key in self.__mapper__.c.keys():
-            result[key] = getattr(self, key)
+            if key not in blacklisted_attributes:
+                result[key] = getattr(self, key)
+
+        for key in additional_attributes:
+            if hasattr(self, key) and key not in blacklisted_attributes:
+                result[key] = getattr(self, key)
+
         return result
 
 
@@ -68,6 +74,7 @@ class Workstation(db.Model, ModelJsonable):
     longitude = db.Column(db.Float(precision=11))
     measures = relationship('Measure')
     equipments = relationship('Equipment', lazy='joined')
+    location_name = db.Column(db.String(255))
 
 
 class Equipment(db.Model, ModelJsonable):
@@ -89,6 +96,16 @@ class Equipment(db.Model, ModelJsonable):
 
     # Relationships
     roles = db.relationship('Role', secondary='equipment_roles')
+
+    @property
+    def first_run(self):
+        first_measure_query = db_session.query(Measure).filter_by(equipment_id=self.id).order_by(
+            'created_at desc').limit(1)
+        if first_measure_query.count() > 0:
+            first_measure_time = first_measure_query.first().created_at
+            return first_measure_time
+        else:
+            return not datetime.datetime.now()
 
     def __str__(self):
         return str(self.name)
@@ -116,16 +133,29 @@ class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    # workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    # k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
-    # date = db.Column((db.String(255)))
 
-    # workstation = relationship('Workstation')
+    slug = db.Column(db.String())
+    value = db.Column(db.Float(precision=11, default=0, null=True))
 
 
-# FIXME DLELETE THIS MOFO
+
+
+    @staticmethod
+    def get(key):
+        return db_session.query(GlobalVar).filter_by(slug=key).one()
+
+
+
+    @staticmethod
+    def active_variables():
+        variables = db_session.query(GlobalVar).all()
+        kw_variables = dict()
+        for variable in variables:
+            kw_variables[variable.slug] = {'label': variable.name, 'value': variable.value}
+        return variables
+
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
@@ -147,8 +177,46 @@ class Measure(db.Model, ModelJsonable):
         UniqueConstraint('name', name='_measurement_location_uc'),
     )
 
+    @property
+    def results_query(self):
+        return db_session.query(MeasureResult).join(MeasureRun,
+                                                    MeasureResult.measure_run_id == MeasureRun.id).filter_by(
+            measure_id=self.id)
+
+    def get_measure_runs_by_interval(self, from_ts=None, to_ts=None):
+        if from_ts is None and to_ts is None:
+            return self.measure_runs
+        elif to_ts is None and from_ts is not None:
+            end = datetime.datetime.now()
+            return self.measure_runs.filter(*[
+                MeasureRun.measure_id == self.id,
+                MeasureRun.start_at > from_ts,
+                MeasureRun.start_at < end,
+            ]).all()
+        else:
+            return db_session.query(MeasureRun).filter(*[
+                MeasureRun.measure_id == self.id,
+                MeasureRun.start_at > from_ts,
+                MeasureRun.start_at < to_ts,
+            ]).all()
+
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
+
+    @property
+    def k_factor(self):
+        if 'antenna' in self.configuration.keys():
+            return db_session.query(Antenna).get(self.configuration['antenna']).k_factor
+        else:
+            return 0
+
+    @property
+    def configuration(self):
+        return jsonpickle.decode(self.config)
+
+    @configuration.setter
+    def set_configuration(self, value):
+        self.config = jsonpickle.encode(value)
 
 
 class MeasureRun(db.Model, ModelJsonable):
@@ -162,15 +230,11 @@ class MeasureRun(db.Model, ModelJsonable):
 
     @property
     def ended_at(self):
-        return self.start_at + + datetime.timedelta(seconds=Measure.query.get(self.measure_id).run_time)
+        return self.start_at + datetime.timedelta(seconds=db_session.query(Measure).get(self.measure_id).run_time)
 
     @property
     def equipment_slug(self):
-        return Equipment.query.get(self.measure.equipment_id).slug
-
-    @property
-    def equipment_slug(self):
-        return Equipment.query.get(self.measure.equipment_id).slug
+        return db_session.query(Equipment).get(self.measure.equipment_id).slug
 
 
 class MeasureResult(db.Model, ModelJsonable):
@@ -181,6 +245,22 @@ class MeasureResult(db.Model, ModelJsonable):
     results = db.Column(db.TEXT(convert_unicode=True))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
+
+    @property
+    def measure_run(self):
+        return db_session.query(MeasureRun).get(self.measure_run_id)
+
+    @property
+    def measure(self):
+        return self.measure_run.measure
+
+    @property
+    def data(self):
+        return jsonpickle.decode(self.results)
+
+    @data.setter
+    def set_data(self, value):
+        self.results = jsonpickle.encode(value)
 
     def get_chart_data(self):
         return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))

@@ -12,8 +12,7 @@
         {{ form.frequency_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.frequency_f(class='form-control', type='number', min=10000,
-                max=30000000) }}
+                {{ form.frequency_f(class='form-control') }}
                 <span class="input-group-addon">Hz</span>
             </div>
         </div>
@@ -23,12 +22,11 @@
             {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
             <div class="col-sm-8 meas-input">
                 <div class="input-group input-group-sm">
-                    {{ form.avg_time_f(class='form-control', type='number',
-                    readonly='readonly', min=1, max=900, step=1) }}
+                    {{ form.avg_time_f(class='form-control') }}
                     <span class="input-group-addon">sec</span>
                 </div>
             </div>
-            <p class="help-block">Megegyezik az ESMB mintavételezési idejének felével.</p>
+            <p class="help-block">Megegyezik az ESMB mintavételezési idejével</p>
         </div>
     </div>
 </div>
@@ -61,47 +59,30 @@
         {{ form.obw.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.obw(class='form-control input-sm', type='number', min=0.1, max=99.9,
-                step=0.1) }}
+                {{ form.obw(class='form-control input-sm') }}
                 <span class="input-group-addon">%</span>
             </div>
         </div>
     </div>
+</div>
+<div class="form-group col-sm-12" id="field_delay_time" style='display: none;'>
     <div class="row">
-        {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
+        {{ form.delay_time.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            {{ form.antenna(class='form-control input-sm') }}
-        </div>
-    </div>
-    <div class="form-group col-sm-12">
-        <div class="row">
-            {{ form.mixer_factor.label(class="col-sm-4 text-right meas-label") }}
-            <div class="col-sm-8 meas-input">
-                {{ form.mixer_factor(class='form-control input-sm') }}
+            <div class="input-group input-group-sm">
+                {{ form.delay_time(class='form-control') }}
+                <span class="input-group-addon">sec</span>
             </div>
         </div>
     </div>
-    <div class="form-group col-sm-12" id="field_delay_time">
-        <div class="row">
-            {{ form.delay_time.label(class="col-sm-4 text-right meas-label") }}
-            <div class="col-sm-8 meas-input">
-                <div class="input-group input-group-sm">
-                    {{ form.delay_time(class='form-control', type='number',
-                    readonly='readonly', min=1, max=900, step=1) }}
-                    <span class="input-group-addon">sec</span>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="form-group col-sm-12" id="field_remain_time">
-        <div class="row">
-            {{ form.remain_time.label(class="col-sm-4 text-right meas-label") }}
-            <div class="col-sm-8 meas-input">
-                <div class="input-group input-group-sm">
-                    {{ form.remain_time(class='form-control', type='number',
-                    readonly='readonly', min=1, max=900, step=1) }}
-                    <span class="input-group-addon">sec</span>
-                </div>
+</div>
+<div class="form-group col-sm-12" id="field_remain_time">
+    <div class="row">
+        {{ form.esmb_freq_error.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.esmb_freq_error(class='form-control', readonly='readonly') }}
+                <!--<span class="input-group-addon">sec</span>-->
             </div>
         </div>
     </div>

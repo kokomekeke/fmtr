@@ -9,10 +9,10 @@ from app.forms.measurements.esmb_fft_frequency_corr import FieldStrengthESMBFFTC
 from app.forms.measurements.field_strength_esmb import FieldStrengthESMBForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.field_strength_esmb import MeasureFieldStrengthESMB
-from app.measurements.esmb_fft_frequency_corr import MeasureESMBFFTfrequencycorrection
+from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
+from app.measurements.esmb_fft_frequency_corr import MeasureServiceESMBFFTfrequencycorrection
 from app.scheduler import Scheduler
-from app.measurements.field_strength_esmb_fft import MeasureFieldStrengthESMBFFT
+from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
 
 
 blueprint = Blueprint(
@@ -25,14 +25,14 @@ blueprint = Blueprint(
 @blueprint.route("/measurements/esmb_fft_frequency_corr/create")
 def create_get():
     print("create get esmb fft")
-    esmb_measure = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    esmb_measure = app.kernel().service('field_strength_esmb')  # type: MeasureServiceFieldStrengthESMB
 
     if esmb_measure.is_working:
         esmb_form = FieldStrengthESMBForm(**esmb_measure.config, prefix='esmb_')
     else:
         esmb_form = FieldStrengthESMBForm(prefix='esmb_')
 
-    fft_measure = app.kernel().service('esmb_fft_frequency_corr')  # type: MeasureESMBFFTfrequencycorrection
+    fft_measure = app.kernel().service('esmb_fft_frequency_corr')  # type: MeasureServiceESMBFFTfrequencycorrection
     sched_form = SchedulerForm()
 
     if fft_measure.is_working:
@@ -71,8 +71,8 @@ def store():
         errors.update(esmb_form.errors)
         return jsonify({"errors": errors})
 
-    esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
-    fft_measure_service = app.kernel().service('esmb_fft_frequency_corr')  # type: MeasureFieldStrengthESMBFFT
+    esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureServiceFieldStrengthESMB
+    fft_measure_service = app.kernel().service('esmb_fft_frequency_corr')  # type: MeasureServiceFieldStrengthESMBFFT
 
     esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id, int(esmb_form.data['interval']) + 5)
     d = fft_form.data
@@ -115,8 +115,8 @@ def store():
 @app.all_schedule_permission.require()
 def schedule():
     print("schedule esmb fft")
-    fft_measure_service = app.kernel().service('esmb_fft_frequency_corr')  # type: MeasureFieldStrengthESMBFFT
-    esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureFieldStrengthESMB
+    fft_measure_service = app.kernel().service('esmb_fft_frequency_corr')  # type: MeasureServiceFieldStrengthESMBFFT
+    esmb_measure_service = app.kernel().service('field_strength_esmb')  # type: MeasureServiceFieldStrengthESMB
     sched_form = SchedulerForm()
     fft_sched_form = deepcopy(sched_form)
     if not sched_form.validate():

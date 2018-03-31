@@ -1,9 +1,12 @@
+import abc
+import json
 import re
+import traceback
+from collections import OrderedDict
+
+import math
 
 from app.scheduler import Scheduler
-
-print('IMPORT APP.MEASUREMENTS.BASE')
-
 import calendar
 import importlib
 import time
@@ -14,9 +17,9 @@ import jsonpickle
 
 import app
 from app.exceptions import MeasureException
-from app.exporters.base_measurement import BaseMeasurementExport
 from app.label_map import LabelMap
 from app.models import MeasureResult
+from app.models import Workstation
 from app.models import MeasureRun
 from app.models import Measure as MeasureModel
 from app.models import GlobalVar
@@ -28,7 +31,169 @@ from equipments.equipment_base import Equipment
 kernel = app.kernel()
 
 
-class Measure(object):
+class PhysicalValueBuilder(object):
+
+    def __init__(self, owner_builder, key, value=None, unit=None, label=None, precision=3):
+        self.owner_builder = owner_builder
+        self.key = key
+        self.label = label if label is not None else key
+        self.value = value
+        self.unit = unit
+        self.precision = precision
+
+    def __repr__(self):
+        return str({
+            'key': self.key,
+            'label': self.label,
+            'value': self.value,
+            'unit': self.unit
+        })
+
+    def __str__(self):
+        return str(self.build())
+
+    def set_key(self, key):
+        self.key = key
+        return self
+
+    def set_value(self, value):
+        self.value = value
+        return self
+
+    def set_unit(self, unit):
+        self.unit = unit
+        return self
+
+    def set_value_from_owner(self, muliply=1.0):
+        self.value = float(self.owner_builder.data_source[self.key]) * muliply
+        return self
+
+    def build(self):
+        return self.key, ('%.' + str(self.precision) + 'f %s') % (
+            self.value, self.unit if self.unit is not None else ''),
+
+    def append(self):
+        self.owner_builder.items.append(self.build())
+        return self.owner_builder
+
+
+class AdditionalCalculationBuilder(object):
+    """
+    Build additional calculation data source
+    """
+
+    def __init__(self, data_source=None, items=[], precision=3):
+        self.items = items
+        self.data_source = data_source
+        self.precision = precision
+
+    def __repr__(self):
+        return str({
+            'items': self.items,
+            'precision': self.precision
+        })
+
+    def __str__(self):
+        return str(self.build())
+
+    def set_data_source(self, data_source):
+        self.data_source = data_source
+        return self
+
+    def set_precision(self, precision):
+        self.precision = precision
+        return self
+
+    def append(self, key):
+        self.items.append((key, self.data_source[key]))
+        return self
+
+    def physical_value(self, key):
+        return PhysicalValueBuilder(owner_builder=self, key=key, precision=self.precision)
+
+    def build(self):
+        return OrderedDict(self.items)
+
+
+class MeasurementSession(object):
+
+    def __init__(self, **kwargs):
+        self.data = dict(**kwargs)
+        self.tick_index = 0
+
+    def __repr__(self):
+        return str(self.keys())
+
+    def __str__(self):
+        return str(self.data)
+
+    def declare(self, **kwargs):
+        for key in kwargs:
+            value = kwargs[key]
+
+            data_array_for_initialization = []
+            if value is not None:
+                if isinstance(value, list) or isinstance(value, tuple):
+                    data_array_for_initialization = [] + value
+                else:
+                    data_array_for_initialization = [value]
+
+            self.data[key] = data_array_for_initialization
+            return self
+
+    def tick(self, **kwargs):
+        self.tick_index = self.tick_index + 1
+        for key, value in kwargs.items():
+            self.data[key].append(value)
+        return self
+
+    def average(self, key):
+        data_array = self.data[key]
+        return sum(data_array) / len(data_array)
+
+    def close(self):
+        for key in self.data.keys():
+            self.data[key] = []
+
+
+class FftMeasureExportMixin(object):
+    export_type = 'FFTSPECTRUM'
+    # export_header_labelmap = 'fft_spectrum'
+    # export_header_keys_blacklist = [
+    #     'period',
+    #     'auto_export',
+    #     'avg_f',
+    #     'avg_mode_f',
+    #     'avg_stat',
+    #     'avg_time_f',
+    #     'interval',
+    #     'ip_addr_f',
+    #     'k_factor',
+    #     'port_f',
+    #     'ref_level_f',
+    #     'tracemode_f',
+    #     'vbw_f',
+    #     'vbw_mode_f'
+    # ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'frequency_f': 4,
+        'avg_time_f': 5,
+        'avg_mode_f': 6,
+        'span_f': 7,
+        'window_f': 8,
+        'obw': 9,
+        'start_f': 10,
+        'stop_f': 11,
+        'no_val_f': 12,
+        'delay_time': 13
+    }
+
+
+class MeasureService(object):
     # Dictionary to map environments to fmeter modules
     module_env_map = {
         'development': 'development',
@@ -36,6 +201,11 @@ class Measure(object):
         'staging': 'production',
         'production': 'production'
     }
+
+    # Default precision of additional calculations
+    ADDITIONAL_CALCULATION_PRECISION = 6
+    # Default precision of displayed equipment parameters
+    EQUIPMENT_PARAMETER_DISPLAY_PRECISION = 3
 
     labels_for_chart = None
     equipment = None
@@ -57,6 +227,29 @@ class Measure(object):
     # Idő kulcs
     time_key = 'interval'
 
+    # Filetype field of the export header
+    export_type = 'UNKNOWN'
+    # Labelmap key for special labelmap for export header
+    export_header_labelmap = None
+    # Input parameter list which NOT populated in export header
+    export_header_keys_blacklist = []
+    # Exported parameter order override
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+        'antenna': 6,
+        'rbw_f': 7,
+        'level_units': 8,
+        'date': 9,
+        'no_val_f': 10,
+        'sweep_time': 11,
+        'det_f': 12
+    }
+
     def __init__(self, frontend_enabled=True):
         self.frontend_enabled = frontend_enabled
 
@@ -65,6 +258,8 @@ class Measure(object):
         kernel.app.logger.info("Load equipment %s from database" % self.name)
 
         # self.equipment_db = kernel.workstation.equipments.filter(EquipmentModel.slug==self.name).first()
+
+        self.session = MeasurementSession()
 
     def set_measure(self, measure: MeasureModel):
         kernel.app.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
@@ -83,7 +278,8 @@ class Measure(object):
 
     def get_related_measure_foreign_key(self, related_measure_service_name):
         if self.related_equipments is not None:
-            if related_measure_service_name in self.related_equipments and self.related_equipments[related_measure_service_name] is not None:
+            if related_measure_service_name in self.related_equipments and self.related_equipments[
+                related_measure_service_name] is not None:
                 return self.related_equipments[related_measure_service_name]
         else:
             return related_measure_service_name + '_id'
@@ -95,8 +291,6 @@ class Measure(object):
                 related_services[related_equipment] = kernel.service(related_equipment + '_form_factory')
         return related_services
 
-
-
     def _get_current_module_by_environment(self):
         return self.module_env_map[kernel.environment]
 
@@ -106,6 +300,7 @@ class Measure(object):
 
             importlib.import_module('equipments.' + self._get_current_module_by_environment() + '.' + self.name)
             equipment_name = self.name + '_eq'
+            # equipment_name='adam_relay'
             self.equipment = kernel.service(equipment_name)  # type: Equipment
 
             kernel.app.logger.info("Import equipment %s to measurement deifinition %s" % (equipment_name, self.name))
@@ -142,6 +337,10 @@ class Measure(object):
     @property
     def client_handler_name(self):
         return self._to_camel_case(self.name) + 'MeasureHandler'
+
+    @property
+    def client_result_name(self):
+        return self._to_camel_case(self.name) + 'MeasureResult'
 
     def get_schedule(self):
 
@@ -248,6 +447,15 @@ class Measure(object):
 
         return run_type
 
+    def get_config(self, measure_id):
+        """
+        Get measurement configuration JSON from the database
+        :param measure_id:
+        :return:
+        """
+        return db_session.query(MeasureModel).get(measure_id).configuration
+
+    # TODO: eltávolítás, get_config metódus használata
     def get_esmb_config(self, esmb_id):
         self.esmb_id = esmb_id
         conf_row = MeasureModel.query.get((self.esmb_id))
@@ -255,6 +463,7 @@ class Measure(object):
 
         return conf_res
 
+    # TODO: eltávolítás, get_config metódus használata
     def get_ek_config(self, ek_id):
         self.ek_id = ek_id
         conf_row = MeasureModel.query.get((self.ek_id))
@@ -322,32 +531,30 @@ class Measure(object):
         db_session.commit()
         # db_session.flush()
 
-    def save_globals(self, globals):
-        kernel.app.logger.info("Saving global in measurement %s" % self.name)
+    def initialize_variables(self, **kwargs):
+        kernel.app.logger.info(
+            "Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
 
-        gl = db_session.query(GlobalVar).get(1)
-        # gl=GlobalVar()
-        # gl.name=self.measure_run.id
+        # for key in kwargs.keys():
+        #     variable = GlobalVar()
+        #     variable.value = kwargs[key]
+        #     variable.k_factor = kwargs[key]
+        #     db_session.add(variable)
+        #     db_session.commit()
+        #     db_session.close()
 
-        # FIXME: MIért nem valid a json amit a változóba teszünk?ú
-        # Javítsuk a hibákat ne fejlesszünk összevissza mindenrt tá mert csak egy nagy adag
-        korr = jsonpickle.encode(globals)
-        korrection = korr.split(" ")
-        korrection = korrection[1]
-        korrection = float(korrection.replace("}", ""))
-        # gl.id=1
-        # korrection=112
-        # gl.name="frekvencia korrekció [Hz]"
-        gl.k_factor = float(korrection)
-        # gl.date=str(datetime.now())
+    def save_globals(self, **kwargs):
+        kernel.app.logger.info("Saving globals for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
 
-        kernel.app.logger.info('Success db modify %s of measurement %s' % (korrection, self.name))
-        # db_session.add(gl)
-        db_session.commit()
-        gl = db_session.query(GlobalVar).get(1)
-        seged = str(gl.k_factor)
-        kernel.app.logger.debug('Measurement saved K-factor: %s' % seged)
-        db_session.close()
+        # readable_kwargs = LabelMap.get_label_value_map('variables', kwargs)
+
+        for key, mapped_value in kwargs.items():
+            variable = db_session.query(GlobalVar).filter_by(slug=key).one()
+            # variable.name = mapped_value.label
+            variable.value = mapped_value
+            # TODO: remove after deprecation
+            variable.k_factor = mapped_value
+            db_session.commit()
 
     def save_measure_run(self):
         run = MeasureRun()
@@ -361,6 +568,8 @@ class Measure(object):
         kernel.app.logger.info("%s saving the measure run[%s]" % (self.name, self.measure_run_id))
 
     def update_measure_config(self, config):
+
+        print('act meas config:' + str(config))
         measure_config = jsonpickle.decode(self.measure.config)
         kernel.app.logger.info("Updating measure config in measurement %s with %s" % (self.name, measure_config))
 
@@ -374,7 +583,9 @@ class Measure(object):
 
     def do_measure(self):
         try:
-            kernel.app.logger.info("Doing Measure in measurement %s" % self.name)
+            self.pre_process(measure_session=self.session)
+
+            kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
             # print("do meas inside pre")
             if self.get_is_working():
                 # print("is working excp")
@@ -388,10 +599,15 @@ class Measure(object):
             self.export()
             self.measure = None
             self.set_working(False)
+
+            self.post_process(measure_session=self.session)
         except BaseException as e:
-            kernel.app.logger.warning('An error occured in equipment %s, measuure step skipped')
+            kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
+            traceback.print_exc()
             kernel.app.logger.error(str(e))
 
+        finally:
+            self.session.close()
 
     def export(self, to_zip=True):
         kernel.app.logger.info("Exporting in measurement %s" % self.name)
@@ -401,6 +617,7 @@ class Measure(object):
         if self.config['auto_export']:
             print('available export')
 
+            from app.exporters.base_measurement import BaseMeasurementExport
             export = BaseMeasurementExport(self.measure_run_id)
             export.export_in_thread(None, to_zip)
 
@@ -408,7 +625,7 @@ class Measure(object):
         """
         Immediately scheduled measurement.
 
-        :param measure_entity: Measure model
+        :param measure_entity: MeasureService model
         :return: Scheduler instance
         """
         schedule_data = {
@@ -422,9 +639,162 @@ class Measure(object):
         scheduler.set_immediate_run_type()
         scheduler.set_schedule_data(schedule_data)
 
+        if self.related_equipments is not None:
+            for eq_name in self.related_equipments.keys():
+                rel_measure_entity = db_session.query(MeasureModel).get(
+                    measure_entity.configuration[self.related_equipments[eq_name]])
+
+                rel_scheduler = Scheduler()
+                rel_scheduler.set_measure(rel_measure_entity)
+                rel_scheduler.set_measure_time(
+                    rel_measure_entity.run_time)  # TODO mérés időtartamának számítása / becslése
+                rel_scheduler.set_schedule_data(schedule_data=schedule_data)
+                rel_scheduler.schedule()
+
         scheduler.schedule()
         kernel.app.logger.info("'%s' measurement scheduled: %s." % (self.name, schedule_data))
         return scheduler
 
     def run(self):
+        kernel.app.logger.warning('Measurement[%s] has to be override "run"' % self.name)
+        pass
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        """
+        Generate export data line from a MeasureResult entity.
+
+        Need to be overridden on special exports.
+        :param measure_result:
+        :return:
+        """
+        data = measure_result.data
+
+        return [self._convert_timestamp(data['time'])] + data['result']
+
+    @property
+    def export_labelmap_key(self):
+        return self.name if self.export_header_labelmap is None else self.export_header_labelmap
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        """
+        Generate export header from a MeasureRun entity.
+
+        Need to be overridden on special exports.
+        :param workstation:
+        :param measure_run:
+        :return:
+        """
+        header_configuration = {
+            'export_type': self.export_type,
+            'location_name': workstation.location_name.upper(),
+            'latitude': '%sN' % workstation.latitude,
+            'longitude': '%sE' % workstation.longitude,
+            'date': measure_run.start_at.strftime("%Y-%m-%d")
+        }
+
+        header_map = LabelMap.get_label_value_map('base_export_header', header_configuration)
+
+        # Make input paramters displayable in export header
+        if self.equipment_param_keys is not None:
+            # Create labelmap based on service name, if 'export_header_labelmap' not present
+            current_labelmap_key = self.export_labelmap_key
+
+            kernel.app.logger.info(
+                'Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
+
+            current_measure_configuration = measure.configuration
+            current_measure_configuration['level_units'] = 'dBuV/m'
+
+            input_data_map = LabelMap.get_label_value_map(current_labelmap_key, current_measure_configuration)
+            summarized_input_data_map = input_data_map
+
+            for measure_service_name, measure_service in self.get_related_services().items():
+                related_measure_model = db_session.query(MeasureModel).get(
+                    current_measure_configuration[self.related_equipments[measure_service.name]])
+
+                related_measurement_input_data_map = measure_service.generate_export_header(
+                    workstation=workstation,
+                    measure=related_measure_model,
+                    measure_run=measure_run)
+
+                summarized_input_data_map = {
+                    **summarized_input_data_map,
+                    **related_measurement_input_data_map
+                }
+
+            # Remove input keys from the blacklist
+            for k in self.export_header_keys_blacklist:
+                input_data_map.pop(k, None)
+
+            header_map = {
+                **summarized_input_data_map,
+                **header_map
+            }
+
+            app.kernel().app.logger.warning('Generated header: %s' % json.dumps(header_map, indent=4, sort_keys=True))
+
+        if self.export_labelmap_key is not None:
+            fields = []
+            for key in self.export_header_order_map.keys():
+                try:
+                    fields.append((key, header_map[key],))
+                except KeyError as e:
+                    app.kernel().app.logger.warning(
+                        'Key "%s" not exsists in the header mapping: %s' % (str(e), header_map))
+
+            ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
+            return OrderedDict(ordered_fiels)
+        else:
+            return header_map
+
+    def _header_map_scale_divide(self, map, attibute_name, scale, precision=None):
+        value = map[attibute_name]['value'] / scale
+        map[attibute_name]['value'] = str(
+            math.trunc(math.ceil(value)) if precision is None else '%.*f' % (precision, value))
+        return map[attibute_name]['value']
+
+    def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value: float, default = 0.0) -> str:
+        """
+        Calculate the actually displayed value.
+        :param value:
+        :return:
+        """
+        # TODO: ez és a strip elhagyható, ha normálisan, számokkal ábrázolunk
+        try:
+            current_value = float(value.strip()) + float(k_factor) + self.SHIFT_NUMBER
+            result = math.ceil(current_value)
+        except ValueError as e:
+            kernel.app.logger.warning('Wrong input in export stream: "%s"' % str(e))
+            result = default
+        finally:
+            return str(result)
+
+    def _convert_timestamp(self, ts):
+        """
+        Convert timestamp to time format
+        :param ts:
+        :return:
+        """
+        return datetime.fromtimestamp(ts).strftime('%H:%M:%S')
+
+    def create_additional_calculation_builder(self, data_source):
+        return AdditionalCalculationBuilder(
+            data_source=data_source,
+            precision=self.ADDITIONAL_CALCULATION_PRECISION
+        )
+
+    def pre_process(self, measure_session: MeasurementSession):
+        """
+        Pre processing steps after a measurement run
+        :param measure_session: Currently executed MeasureRun
+        :return:
+        """
+        pass
+
+    def post_process(self, measure_session: MeasurementSession):
+        """
+        Post processing steps after a measurement run
+        :param measure_session: Currently executed MeasureRun
+        :return:
+        """
         pass

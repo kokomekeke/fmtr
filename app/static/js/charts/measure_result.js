@@ -20,50 +20,68 @@ class BaseMeasureResult{
     }
 
     changeChart(data){
-        let result = data.result;
-        if (typeof result.min !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.min = result.min;
-        }
-        if (typeof result.max !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.max = result.max;
-        }
-        if (typeof result.labels !== 'undefined') {
-            this.chart.data.labels = result.labels;
-        }
+//        try {
+            let result = data.result;
 
 
-        this.chart.data.datasets[0].data = result.data;
-        this.chart.options.title.text = this.title_text + '  Idő: ' + data.time;
-        this.chart.update();
+//            if (typeof result.min !== 'undefined') {
+//                this.chart.options.scales.yAxes[0].ticks.min = result.min;
+//            }
+//            if (typeof result.max !== 'undefined') {
+//                this.chart.options.scales.yAxes[0].ticks.max = result.max;
+//            }
+//            if (typeof result.labels !== 'undefined') {
+//                this.chart.data.labels = result.labels;
+//            }
+//
+            this.postProcessData(data.time, result);
+
+
+            this.chart.update();
+
+//        } catch (err) {
+//            console.error(err);
+//        }
+
+    }
+
+    postProcessData(ts, data) {
+        console.debug('BaseMeasureResult.postProcessData', data);
+        this.chart.data.datasets[0].data = data.data;
+        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
     }
 
     changeCalculations(data){
-        let calculations = null;
-        if (typeof data.additional_calculation !== 'undefined' || typeof data.sweep_time !== 'undefined') {
-            calculations = data.additional_calculation ? data.additional_calculation : {};
+        try {
+            let calculations = null;
+            if (typeof data.additional_calculation !== 'undefined' || typeof data.sweep_time !== 'undefined') {
+                calculations = data.additional_calculation ? data.additional_calculation : {};
 
-            if(data.sweep_time){
-                calculations['sweep_time'] = {
-                    'label': 'Sweep time',
-                    'value': data.sweep_time + ' ms',
-                };
-            }
-        }
-
-        let results_element = $('#results');
-
-        if(calculations) {
-            let container = results_element.find('tbody');
-            let rows = [];
-
-            for (let key in calculations) {
-                rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>');
+                if(data.sweep_time){
+                    calculations['sweep_time'] = {
+                        'label': 'Sweep time',
+                        'value': data.sweep_time + ' ms',
+                    };
+                }
             }
 
-            results_element.show();
-            container.html(rows);
-        }else{
-            results_element.hide();
+            let results_element = $('#results');
+
+            if(calculations) {
+                let container = results_element.find('tbody');
+                let rows = [];
+
+                for (let key in calculations) {
+                    rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>');
+                }
+
+                results_element.show();
+                container.html(rows);
+            }else{
+                results_element.hide();
+            }
+        } catch (err) {
+            console.error(err);
         }
     }
 
@@ -97,16 +115,6 @@ class BaseMeasureResult{
             return false;
         });
 
-        $('.chart-exporter').on('click', function(e){
-            let image = that.chartToBase64Image();
-            // image = image.replace('data:image/jpeg', 'data:application/octet-stream');
-            $(this).attr({ download: that.activeResult ? that.activeResult.title : 'download' });
-            e.originalEvent.currentTarget.href = image;
-        }) //TODO this is what needs to be modified
-    }
-
-    chartToBase64Image(){
-        return this.chart.toBase64Image('image/jpeg', 1.0);
     }
 }
 
@@ -115,6 +123,22 @@ Object.assign(BaseMeasureResult.prototype, base_initiable);
 
 
 class FieldStrengthHpMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+    }
+
+    postProcessData(ts, data) {
+        console.debug('FieldStrengthHpMeasureResult.postProcessData', data);
+        this.chart.data.datasets[0].data = data.data;
+        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
+    }
+}
+
+Object.assign(FieldStrengthHpMeasureResult.prototype, general_chartable);
+Object.assign(FieldStrengthHpMeasureResult.prototype, field_strength_hp_initiable);
+
+class OccupancyHpMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -129,6 +153,11 @@ class NardaMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
+    }
+
+    postProcessData(ts, data) {
+        console.debug('NardaMeasureResult.postProcessData', data);
+        this.chart.data.datasets[0].data = data.data;
     }
 }
 
@@ -147,6 +176,62 @@ class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
 Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_esmb_initiable);
 
+class UrhDemodulationMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+
+    }
+}
+
+Object.assign(UrhDemodulationMeasureResult.prototype, general_chartable);
+Object.assign(UrhDemodulationMeasureResult.prototype, urh_demodulation_initiable);
+
+
+class AntennaRotatorMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+
+    }
+}
+
+Object.assign(AntennaRotatorMeasureResult.prototype, general_chartable);
+Object.assign(AntennaRotatorMeasureResult.prototype, field_strength_esmb_initiable);
+
+class AdamRelayMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Antenna';
+
+    }
+}
+
+Object.assign(AdamRelayMeasureResult.prototype, general_chartable);
+Object.assign(AdamRelayMeasureResult.prototype, adam_relay_initiable);
+
+class MikiSelectorMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+
+    }
+}
+
+Object.assign(MikiSelectorMeasureResult.prototype, general_chartable);
+Object.assign(MikiSelectorMeasureResult.prototype, miki_selector_initiable);
+
+class EsmbUrhMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+
+    }
+}
+
+Object.assign(EsmbUrhMeasureResult.prototype, general_chartable);
+Object.assign(EsmbUrhMeasureResult.prototype, esmb_urh_initiable);
+
 class FieldStrengthEkMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
@@ -162,55 +247,33 @@ Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_ek_initia
 class GpsRequestMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
-        this.default_options.data.datasets[0].label = 'Field strength';
+//        this.default_options.data.datasets[0].label = 'Field strength';
+//        this.default_options.data.datasets[1].label = 'Field strength';
     }
 
-    changeChart(data){
-        if (typeof data.min !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.min = data.min;
-        }
-        if (typeof data.max !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.max = data.max;
-        }
-        if (typeof data.labels !== 'undefined') {
-            this.chart.data.labels = data.labels;
-        }
 
+    postProcessData(ts, data) {
+        console.debug('GpsRequestMeasureResult.postProcessData', data);
+        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
         this.chart.data.datasets[0].data = data.data;
+        this.chart.data.datasets[1].data = data.data_h;
+        this.setXAxisAsTime(this.chart.options);
+    }
 
-
-        if (typeof data.seek_level !== 'undefined') {
-            this.chart.data.datasets[2].data = [
-                {
-                    x: 0,
-                    y: data.seek_level.data.data
-                }
-            ];
+    setXAxisAsTime(options) {
+      options.scales.xAxes = [{
+        type: "time",
+        ticks: {
+          autoSkip: true,
+          maxTicksLimit: 20
+        },
+        time: {
+          displayFormats: {
+            second: "HH:mm:ss"
+          },
+          unit: "second"
         }
-
-        if (typeof data.obw_data !== 'undefined') {
-            this.chart.data.datasets[1].data = [
-                {
-                    x: parseFloat(data.obw_data.left_freq),
-                    y: data.min
-                },
-                {
-                    x: parseFloat(data.obw_data.left_freq),
-                    y: data.max
-                },
-                {
-                    x: parseFloat(data.obw_data.right_freq),
-                    y: data.max
-                },
-                {
-                    x: parseFloat(data.obw_data.right_freq),
-                    y: data.min
-                }
-            ];
-        }
-
-
-        this.chart.update();
+      }];
     }
 }
 
@@ -281,3 +344,4 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
 
 Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, esmb_fft_initiable);
+

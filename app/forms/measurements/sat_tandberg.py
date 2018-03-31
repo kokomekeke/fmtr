@@ -6,10 +6,10 @@ from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
-from app.measurements.sat_tandberg import MeasureSATTandberg
+from app.measurements.sat_tandberg import MeasureServiceSATTandberg
 
 kernel = app.kernel()
-measure = kernel.service('sat_tandberg')  # type: MeasureSATTandberg
+measure = kernel.service('sat_tandberg')  # type: MeasureServiceSATTandberg
 labels = TypeLabelMap('sat_tandberg')
 
 
@@ -20,17 +20,86 @@ class SATTandbergFormFactory():
         return SATTandbergForm(data=data)
 
 
-def antennas():
-    print("antennas for tandberg")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
-
-
 class SATTandbergForm(BaseMeasureForm):
     print("sat form")
-    det_f = SelectField(labels.get_label('det_f'), validators=[DataRequired('Detector is required.')], default='SAMPLE', choices=[
-        ('PEAK', 'PEAK'), ('AVG', 'AVG'), ('FAST', 'FAST'), ('RMS', 'RMS')
+
+    '''
+    print("used args:self.check_parameters:ip_addr_f", "port_f", "symbol_rate_f", "fec_rate_f", "freq_set_f", "lnb_freq_f",
+                               "freq_search_range_f", "pol_select_f", "lnb_switch_f", "lnb_22khz_f", "lnb_boost_f",
+                               "spectr_sense_f", "inp_roll_off_f", "inp_mod_type_f", "outp_mode_f", "range_mode_f")
+    '''
+    fec_rate_f = SelectField(labels.get_label('symbol_rate_f'), validators=[DataRequired('FEC rate is required.')], default='SAMPLE', choices=[
+        ('1', 'None'), ('2', 'fec12'), ('3', 'fec23'), ('4', 'fec34'), ('5', 'fec56'), ('6', 'fec67'), ('7', 'fec78'), ('8', 'fec89'), ('9', 'Auto'), ('10', 'fec_0_32'), ('11', 'fec_0_45'), ('12', 'fec_0_62'), ('13', 'fec_0_69'), ('14', 'fec_0_88'), ('15', 'fec14'), ('16', 'fec13'), ('17', 'fec25'), ('18', 'fec35'), ('19', 'fec45'), ('20', 'fec910')
     ])
+
+    symbol_rate_f = IntegerField(labels.get_label('symbol_rate_f'), validators=[DataRequired('symbol is required')], default=1000000)
+
+
+    freq_set_f = IntegerField(labels.get_label('freq_set_f'), validators=[DataRequired('freq is required')], default=1000000)
+
+    lnb_freq_f = IntegerField(labels.get_label('lnb_freq_f'), validators=[DataRequired('lnb freq is required')], default=1000000)
+
+    freq_search_range_f = IntegerField(labels.get_label('freq_search_range_f'), validators=[DataRequired('freq search range is required')], default=1000000)
+
+
+    pol_select_f = SelectField(labels.get_label('pol_select_f'), validators=[DataRequired('Demodulation mode is required.')],
+                        choices=[
+                            ('1', 'PV'), ('2', 'PH')
+                        ], default='PV')
+
+    lnb_switch_f = SelectField(labels.get_label('lnb_switch_f'),
+                               validators=[DataRequired('Demodulation mode is required.')],
+                               choices=[
+                                   ('1', 'OFF'), ('2', 'ON')
+                               ], default='OFF')
+
+    lnb_22khz_f = SelectField(labels.get_label('lnb_22khz_f'),
+                               validators=[DataRequired('Demodulation mode is required.')],
+                               choices=[
+                                   ('1', 'Disabled'), ('2', 'Enabled')
+                               ], default='Disabled')
+
+    lnb_boost_f = SelectField(labels.get_label('lnb_boost_f'),
+                              validators=[DataRequired('Demodulation mode is required.')],
+                              choices=[
+                                  ('1', 'Disabled'), ('2', 'Enabled')
+                              ], default='Disabled')
+
+    spectr_sense_f = SelectField(labels.get_label('spectr_sense_f'),
+                              validators=[DataRequired('Demodulation mode is required.')],
+                              choices=[
+                                  ('1', 'Auto'), ('2', 'Normal'), ('3', 'Inverted')
+                              ], default='Normal')
+
+    inp_roll_off_f = SelectField(labels.get_label('inp_roll_off_f'),
+                                 validators=[DataRequired('Demodulation mode is required.')],
+                                 choices=[
+                                     ('1', '20%'), ('2', '35%'), ('3', '25%')
+                                 ], default='35%')
+
+    inp_mod_type_f = SelectField(labels.get_label('inp_mod_type_f'),
+                              validators=[DataRequired('Demodulation mode is required.')],
+                              choices=[
+                                  ('1', 'DVBS'), ('2', 'DVBS2')
+                              ], default='DVBS')
+
+    outp_mode_f = SelectField(labels.get_label('outp_mode_f'),
+                                 validators=[DataRequired('Demodulation mode is required.')],
+                                 choices=[
+                                     ('1', 'Normal'), ('2', 'Constellation')
+                                 ], default='Normal')
+
+    range_mode_f = SelectField(labels.get_label('range_mode_f'),
+                              validators=[DataRequired('Demodulation mode is required.')],
+                              choices=[
+                                  ('1', 'Automatic'), ('2', 'Manual')
+                              ], default='Manual')
+
+    input_no_f = SelectField(labels.get_label('input_no_f'),
+                              validators=[DataRequired('Input number is required.')],
+                              choices=[
+                                  ('1', 'Auto'), ('2', '1'), ('3', '2'), ('4', '3'), ('5', '4')
+                              ], default='Disabled')
 
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
@@ -39,30 +108,6 @@ class SATTandbergForm(BaseMeasureForm):
 
     period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
 
-    antenna = QuerySelectField(label=labels.get_label('antenna'),
-                               validators=[DataRequired('Antenna type is required.')],
-                               query_factory=antennas, get_pk=lambda x: x.id, get_label=lambda x: x.name, default=1)
 
-    frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')], default=12500000)
 
-    dem_f = SelectField(labels.get_label('dem_f'), validators=[DataRequired('Demodulation mode is required.')], choices=[
-        ('AM', 'AM'), ('CW', 'CW'), ('USB', 'USB'), ('ISB', 'ISB'), ('LSB', 'LSB')
-    ], default='AM')
 
-    bw_f = SelectField(
-        labels.get_label('bw_f'),
-        validators=[DataRequired('KF bandwidth is required.')], choices=[
-            (150, '150'), (1500, '1500'), (2500, '2500'), (3000, '3000'),
-            (4000, '4000'), (6000, '6000'), (8000, '8000'), (9000, '9000')
-        ], default=9000, coerce=int)
-
-    divider_f = SelectField(
-        labels.get_label('divider_f'),
-        validators=[DataRequired('Divider mode is required.')], choices=[
-            ('LOW NOISE', 'LOW NOISE'), ('NORMAL', 'NORMAL'),
-            ('LOW DISTORSION', 'LOW DISTORSION')
-        ], default='NORMAL')
-
-    meas_time_f = IntegerField(
-        labels.get_label('meas_time_f'),
-        validators=[DataRequired('Measurement time is required')], default=200)

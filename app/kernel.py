@@ -226,7 +226,7 @@ class Kernel(Command):
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='%s environment not exists.' % self.environment)
 
-    def  override_configuration_from_startup_parameters(self, **kwargs):
+    def override_configuration_from_startup_parameters(self, **kwargs):
         """
         Konfiguráció felülírása indítási paraméterekkel
         :param kwargs: Indítási paraméterek kulcs-érték párjai.
@@ -284,13 +284,11 @@ class Kernel(Command):
         """
         try:
             import importlib
-            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']), "ResourceManager")
-
+            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']),
+                                           "ResourceManager")
 
             import visa
             visa_backend = self.app.config['VISA_BACKEND']
-            print('QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ')
-            print(self.app.config)
             rm = ResourceManagerClass(visa_backend)
             self.register_service('rm', rm)
             logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)
@@ -307,6 +305,7 @@ class Kernel(Command):
             self.services[name] = service
 
     def service(self, name):
+        print('act service:'+str(name))
         try:
             if name not in self.service_instances:
                 self.service_instances[name] = self.services[name]()
@@ -340,52 +339,55 @@ class Server(Kernel, Command):
     help = description = 'Run FMeter server.'
 
     option_list = (
-       Option('--env', '-e',
-              dest='environment',
-              required=True,
-              choices=[
-                  'development',
-                  'staging',
-                  'deployment',
-                  'production'
-              ],
-              help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
-       Option('--workstation', '-w',
-              dest='workstation',
-              default='hun_tarnok_khrh',
-              help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
-       Option('--db-name', '-d',
-              dest='db_name',
-              default='fmeter_dev',
-              help="Set the currently used database, default=fmeter_dev"),
-       Option('--visa-backend', '-b',
-              dest='visa_backend',
-              default='@py',
-              help="Set VISA backend (@py|@ni|<simulation-file-name.yaml>@sim)"),
-       Option('--logging-level', '-l',
-              dest='logging_level',
-              default='INFO',
-              help="Set logging level, could be 'INFO', 'xxx', 'yyy'"),
-       Option('--socket-host', '-s',
-              dest='socket_host',
-              default='0.0.0.0',
-              help="Hostname or IP address of the socket server, default=localhost/0.0.0.0"),
-       Option('--eth-gpib-host', '-eh',
-              dest='eth_gpib_host',
-              default='10.0.2.4',
-              help="Hostname or IP address of the ETH-GPIB converter, default=10.0.2.4"),
-       Option('--eth-gpib-port', '-ep',
-              dest='eth_gpib_port',
-              default='1234',
-              help="Port of the ETH-GPIB converter, default=1234"),
-       Option('--resource-manager', '-rm',
-              dest='resource_manager',
-              default='visa',
-              help="Port of the ETH-GPIB converter, default=1234",
-              choices=[
-                  'visa',
-                  'eth_gpib'
-              ]),
+        Option('--env', '-e',
+               dest='environment',
+               required=True,
+               choices=[
+                   'development',
+                   'staging',
+                   'deployment',
+                   'production'
+               ],
+               help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
+        Option('--workstation', '-w',
+               dest='workstation',
+               default='hun_tarnok_khrh',
+               help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
+        Option('--show-all-measurement', '-a',
+               dest='show_all_measurement',
+               default=False,
+               help="Switch equipment filtering by workstation"),
+        Option('--db-name', '-d',
+               dest='db_name',
+               default='fmeter_dev',
+               help="Set the currently used database, default=fmeter_dev"),
+        Option('--visa-backend', '-b',
+               dest='visa_backend',
+               help="Set VISA backend (@py|@ni|<simulation-file-name.yaml>@sim)"),
+        Option('--logging-level', '-l',
+               dest='logging_level',
+               default='INFO',
+               help="Set logging level, could be 'INFO', 'xxx', 'yyy'"),
+        Option('--socket-host', '-s',
+               dest='socket_host',
+               default='0.0.0.0',
+               help="Hostname or IP address of the socket server, default=localhost/0.0.0.0"),
+        Option('--eth-gpib-host', '-eh',
+               dest='eth_gpib_host',
+               default='10.0.2.4',
+               help="Hostname or IP address of the ETH-GPIB converter, default=10.0.2.4"),
+        Option('--eth-gpib-port', '-ep',
+               dest='eth_gpib_port',
+               default='1234',
+               help="Port of the ETH-GPIB converter, default=1234"),
+        Option('--resource-manager', '-rm',
+               dest='resource_manager',
+               default='visa',
+               help="Port of the ETH-GPIB converter, default=1234",
+               choices=[
+                   'visa',
+                   'eth_gpib'
+               ]),
     )
 
     def run(self, **kwargs):
@@ -397,11 +399,7 @@ class Server(Kernel, Command):
         :return:
         """
 
-
-
         super().run(**kwargs)
-
-
 
         self.instantiate_resource_manager()
 
@@ -507,8 +505,11 @@ class Server(Kernel, Command):
                 'coalesce': True,
                 'max_instances': 30
             }
-            scheduler = BackgroundScheduler(jobstores=jobstores, executors=executors, job_defaults=job_defaults,
-                                            timezone=utc)
+            scheduler = BackgroundScheduler(
+                jobstores=jobstores,
+                executors=executors,
+                job_defaults=job_defaults,
+                timezone=utc)
             scheduler.start()
             self.register_service('scheduler', scheduler)
         except BaseException as ex:
@@ -523,12 +524,18 @@ class Server(Kernel, Command):
         from app.controllers.measurements.field_strength_hp import blueprint as field_strength_hp_blueprint
         from app.controllers.measurements.field_strength_ek import blueprint as field_strength_ek_blueprint
         from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
+        from app.controllers.measurements.esmb_urh import blueprint as esmb_urh_blueprint
+        from app.controllers.measurements.antenna_rotator import blueprint as antenna_rotator_blueprint
+        from app.controllers.measurements.adam_relay import blueprint as adam_relay_blueprint
+        from app.controllers.measurements.miki_selector import blueprint as miki_selector_blueprint
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
         from app.controllers.measurements.fft_frequency_corr import blueprint as fft_frequency_corr_blueprint
         from app.controllers.measurements.esmb_fft_frequency_corr import blueprint as esmb_fft_frequency_corr_blueprint
+        from app.controllers.measurements.urh_demodulation import blueprint as urh_demodulation_blueprint
         from app.controllers.measurements.gps_request import blueprint as gps_request_blueprint
         from app.controllers.measurements.urh_band_measure_hp import blueprint as urh_band_measure_hp_blueprint
+        from app.controllers.measurements.urh_band_measure_hp_tandberg import blueprint as urh_band_measure_hp_tandberg_blueprint
         from app.controllers.measurements.sat_tandberg import blueprint as sat_tandberg_blueprint
         from app.controllers.measurements.duodem import blueprint as duodem_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
@@ -538,21 +545,18 @@ class Server(Kernel, Command):
 
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
-        # from app.plugins.test_equipment import MEASUREMENT_SLUG as test_module_name
-        from plugins.test_equipment import measures as test_equipment_measures, forms as test_equipment_form, \
-            controllers as test_equipment_controllers
-        from plugins.test_equipment import blueprint as test_module_blueprint
-
-        from plugins.narda_test import measures as narda_test_measures, forms as narda_test_form, \
-            controllers as narda_test_controllers
-        from plugins.narda_test import blueprint as narda_test_module_blueprint
 
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
         self.app.register_blueprint(field_strength_hp_blueprint)
+        self.app.register_blueprint(antenna_rotator_blueprint)
         self.app.register_blueprint(field_strength_ek_blueprint)
         self.app.register_blueprint(field_strength_esmb_blueprint)
+        self.app.register_blueprint(adam_relay_blueprint)
+        self.app.register_blueprint(urh_demodulation_blueprint)
+        self.app.register_blueprint(esmb_urh_blueprint)
+        self.app.register_blueprint(miki_selector_blueprint)
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
         self.app.register_blueprint(frequency_ek_fft_blueprint)
         self.app.register_blueprint(fft_frequency_corr_blueprint)
@@ -560,17 +564,11 @@ class Server(Kernel, Command):
         self.app.register_blueprint(duodem_blueprint)
         self.app.register_blueprint(gps_request_blueprint)
         self.app.register_blueprint(urh_band_measure_hp_blueprint)
+        self.app.register_blueprint(urh_band_measure_hp_tandberg_blueprint)
         self.app.register_blueprint(sat_tandberg_blueprint)
         self.app.register_blueprint(ws_antenna_blueprint)
         self.app.register_blueprint(ws_globals_blueprint)
         self.app.register_blueprint(ws_equipment_blueprint)
-        #
-        #
-
-        # self.app.logger.info('Registering %s' % test_module_name)
-        self.app.register_blueprint(test_module_blueprint)
-        self.app.register_blueprint(narda_test_module_blueprint)
-        # self.app.logger.info('%s'  % test_module_name)
 
         self.app.register_blueprint(home_blueprint)
         current_app.logger.info("- %s" % home_blueprint.name)
@@ -591,6 +589,7 @@ class Server(Kernel, Command):
             self.socketio.stop()
         except BaseException as e:
             self.app.logger.error(e)
+
 
 class FmeterShell(FlaskShell, Kernel):
     help = description = 'Runs a Python shell inside Flask application context, withoout IPython and BPython.'

@@ -9,14 +9,26 @@ import jsonpickle
 
 
 @kernel.service_decorator('duodem')
-class MeasureDuodem(Measure):
+class MeasureServiceDuodem(MeasureService):
     print("duodem measure")
     SHIFT_NUMBER = 0
     name = 'duodem'
     measure_results = []
     amp_k_fact = 0
 
-    equipment_param_keys = [ 'interval', 'period']
+
+    equipment_param_keys = [
+        'interval',
+        'period',
+        'ch1_mod_f',
+        'wbfm_noise_dam_f',
+        'nbfm_noise_dam_f',
+        'nbfm_vol_f',
+        'ch2_meas_mod_f'
+        
+    ]
+
+
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -33,8 +45,8 @@ class MeasureDuodem(Measure):
 
     def optimize_data_for_width_chart(self, row):
         print("optimizing data for chart in duodem")
-        data = row['result_n'].strip("\r\n\t")
-        #data=row
+        #data = row['result_n'].strip("\r\n\t")
+        data=row
 
         print('duodem data'+str(data))
 
@@ -50,7 +62,7 @@ class MeasureDuodem(Measure):
 
     def optimize_data_for_height_chart(self, row):
         print("optimizing data for chart in duodem")
-        data = row['result_e'].strip("\r\n\t")
+        data = row['result_e']
         #data=row
 
         print('duodem data'+str(data))
@@ -90,7 +102,7 @@ class MeasureDuodem(Measure):
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
                                         measure_config=self.get_label_value_map())
         ))
 
@@ -123,3 +135,8 @@ class MeasureDuodem(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+
+        return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result_n'], data['result_e']]

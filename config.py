@@ -23,10 +23,14 @@ class Config(object):
         'esmb_fft_frequency_corr',
         'gps_request',
         'urh_band_measure_hp',
+        'urh_band_measure_hp_tandberg',
         'sat_tandberg',
         'duodem',
-        'test_equipment',
-        'narda_test'
+        'miki_selector',
+        'adam_relay',
+        'esmb_urh',
+        'antenna_rotator',
+        'urh_demodulation'
     ]
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
@@ -40,6 +44,10 @@ class Config(object):
     NO_PTIPYTHON = True
     NO_PTPYTHON = True
 
+    EXPORT_FOLDER = 'exports'
+
+    SHOW_ALL_MEASUREMENT = False
+
 
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -50,6 +58,7 @@ class DevelopmentConfig(Config):
     LOGGING_LEVEL = logging.DEBUG
     VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
     RESOURCE_MANAGER = 'visa'
+    SHOW_ALL_MEASUREMENT = True
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -59,7 +68,8 @@ class StagingConfig(Config):
     DEBUG = False
     RESOURCE_MANAGER = 'visa'
     VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
-    
+    SHOW_ALL_MEASUREMENT = True
+
 class DeploymentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     SQLALCHEMY_POOL_SIZE = 80

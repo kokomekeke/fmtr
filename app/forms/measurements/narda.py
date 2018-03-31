@@ -9,13 +9,13 @@ import app
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
-from app.measurements.narda import MeasureNarda
+from app.measurements.narda import MeasureServiceNarda
 
 MEASUREMENT_SLUG = 'narda'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureNarda
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceNarda
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 
@@ -133,7 +133,7 @@ class NardaForm(BaseMeasureForm):
             DataRequired('Number of values is required'),
             NumberRange(min=21, max=632891, message='Number of values must be between 21 and 632891.'),
         ],
-        default=2001)
+        default=6001)
 
     interval = IntegerField(
         labels.get_label('interval'),
@@ -143,12 +143,12 @@ class NardaForm(BaseMeasureForm):
         ],
         default=10)
 
-    period = StringField(
+    period = IntegerField(
         labels.get_label('period'),
         validators=[
             DataRequired('Sampling period is required.')
         ],
-        default='1')
+        default=1)
 
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),

@@ -5,12 +5,13 @@ from wtforms.validators import DataRequired
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
+from app.forms.widgets import GlobalVarWidget
 from app.label_map import TypeLabelMap
-from app.measurements.frequency_ek_fft import MeasureFrequencyEKFFT
-from app.models import Antenna
+from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
+from app.models import Antenna, GlobalVar
 
 kernel = app.kernel()
-measure = kernel.service('frequency_ek_fft')  # type: MeasureFrequencyEKFFT
+measure = kernel.service('frequency_ek_fft')  # type: MeasureServiceFrequencyEKFFT
 labels = TypeLabelMap('frequency_ek_fft')
 
 
@@ -54,7 +55,7 @@ class FrequencyEKFFTForm(BaseMeasureForm):
         validators=[
             DataRequired('AVG time is required.')
         ],
-        default=60)
+        default=10)
 
     avg_mode_f = RadioField(
         labels.get_label('avg_mode_f'),
@@ -115,3 +116,16 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             # GreaterThan('period', allow_equal=True, message='Measurement length must be greater or equal to Sampling period.')
         ],
         default=10)
+
+    delay_time = StringField(
+        labels.get_label('delay_time'),
+        validators=[
+            DataRequired('Performance bandwidth is required.')
+        ],
+        default=10)
+
+    ek_freq_error = StringField(
+        label=labels.get_label('ek895_fft_freq_error'),
+        default=GlobalVar.get('ek895_fft_freq_error'),
+        widget=GlobalVarWidget()
+    )

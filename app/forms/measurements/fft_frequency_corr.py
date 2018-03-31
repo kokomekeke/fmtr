@@ -6,13 +6,13 @@ import app
 from app.forms import antennas
 from app.forms.measurements.base import BaseMeasureForm
 from app.label_map import TypeLabelMap
-from app.measurements.fft_frequency_corr import MeasureFFTfrequencycorrection
+from app.measurements.fft_frequency_corr import MeasureServiceFFTfrequencycorrection
 
 MEASUREMENT_SLUG = 'fft_frequency_corr'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
-measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureFFTfrequencycorrection
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceFFTfrequencycorrection
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 

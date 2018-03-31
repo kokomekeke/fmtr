@@ -13,7 +13,7 @@ from app.exceptions import *
 from app.forms.measurements.duodem import DuodemForm
 from app.forms.scheduler_form import SchedulerForm
 from app.measurements.factory import MeasureFactory
-from app.measurements.duodem import MeasureDuodem
+from app.measurements.duodem import MeasureServiceDuodem
 from app.models import db_session, Measure
 from app.scheduler import Scheduler
 import logging
@@ -59,7 +59,7 @@ def store_edit(id):
     form = DuodemForm()
     if not form.validate():
         return jsonify({"errors": form.errors})
-    measure_service = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureDuodem
+    measure_service = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureServiceDuodem
     measure = db_session.query(Measure).get(id)
     if request.form['action'] == 'start2' or request.form['action'] == 'save2':
         measure = MeasureFactory.create_and_save(
@@ -93,7 +93,7 @@ def store_edit(id):
 @blueprint.route("/measurements/" + MEASUREMENT_SLUG + "/create")
 def create_get():
     print("create get occupancy hp")
-    measure = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureDuodem
+    measure = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureServiceDuodem
     sched_form = SchedulerForm()
 
     if measure.is_working:
@@ -127,7 +127,7 @@ def store():
     if not form.validate():
         return jsonify({"errors": form.errors})
 
-    measure_service = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureDuodem
+    measure_service = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureServiceDuodem
 
     measure = MeasureFactory.create_and_save(
         form.data['name'],
@@ -165,7 +165,7 @@ def store():
 @app.all_schedule_permission.require()
 def schedule():
     print("schedule duodem")
-    measure_service = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureDuodem
+    measure_service = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureServiceDuodem
     sched_form = SchedulerForm()
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})

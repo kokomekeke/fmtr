@@ -58,11 +58,14 @@ class DbSeeder(Kernel):
 
         db.create_all()
 
+        # supported worksttaions
+
         ws_tarnok = Workstation()
         ws_tarnok.name = 'Tárnok KHRH'
         ws_tarnok.slug = 'hun_tarnok_khrh'
-        ws_tarnok.latitude = '49.4234234'
-        ws_tarnok.longitude = '37.3423'
+        ws_tarnok.latitude = '47.2284'
+        ws_tarnok.longitude = '18.5264'
+        ws_tarnok.location_name = 'TARNOK'
         db.session.add(ws_tarnok)
         self.app.logger.info('Create workstation "%s"' % ws_tarnok.name)
         db.session.commit()
@@ -70,8 +73,9 @@ class DbSeeder(Kernel):
         ws_tarnok_urh = Workstation()
         ws_tarnok_urh.name = 'Tárnok URH'
         ws_tarnok_urh.slug = 'hun_tarnok_urh'
-        ws_tarnok_urh.latitude = '49.4234234'
-        ws_tarnok_urh.longitude = '37.3423'
+        ws_tarnok_urh.latitude = '47.2284'
+        ws_tarnok_urh.longitude = '18.5264'
+        ws_tarnok_urh.location_name = 'TARNOK'
         db.session.add(ws_tarnok_urh)
         self.app.logger.info('Create workstation "%s"' % ws_tarnok_urh.name)
         db.session.commit()
@@ -79,8 +83,9 @@ class DbSeeder(Kernel):
         hun_tarnok_data = Workstation()
         hun_tarnok_data.name = 'Tárnok adatgyujto'
         hun_tarnok_data.slug = 'hun_tarnok_data'
-        hun_tarnok_data.latitude = '49.4234234'
-        hun_tarnok_data.longitude = '37.3423'
+        hun_tarnok_data.latitude = '47.2284'
+        hun_tarnok_data.longitude = '18.5264'
+        hun_tarnok_data.location_name = 'TARNOK'
         db.session.add(hun_tarnok_data)
         self.app.logger.info('Create workstation "%s"' % hun_tarnok_data.name)
         db.session.commit()
@@ -91,6 +96,7 @@ class DbSeeder(Kernel):
         hun_test_sc1.slug = 'hun_bud01_test01'
         hun_test_sc1.latitude = '49.4234234'
         hun_test_sc1.longitude = '37.3423'
+        hun_test_sc1.location_name = 'BUDAPEST'
         db.session.add(hun_test_sc1)
         self.app.logger.info('Create workstation "%s"' % hun_test_sc1.name)
         db.session.commit()
@@ -98,12 +104,15 @@ class DbSeeder(Kernel):
         hun_test_sc2 = Workstation()
         hun_test_sc2.name = 'nalunk levo allomas #2'
         hun_test_sc2.slug = 'hun_bud01_test02'
-        hun_test_sc2.latitude = '49.4234234'
-        hun_test_sc2.longitude = '37.3423'
+        hun_test_sc2.latitude = '47.2284'
+        hun_test_sc2.longitude = '18.5264'
+        hun_test_sc2.location_name = 'BUDAPEST'
         db.session.add(hun_test_sc2)
         self.app.logger.info('Create workstation "%s"' % hun_test_sc2.name)
         db.session.commit()
-
+        
+        # antennas
+		
         ant_rohde = Antenna()
         ant_rohde.name = 'Rohde & Schwarz HFH2-Z1'
         ant_rohde.k_factor = 20.9
@@ -115,7 +124,6 @@ class DbSeeder(Kernel):
         ant_rohde_at_tarnok_urh.name = 'Rohde & Schwarz HFH2-Z1 #1'
         ant_rohde_at_tarnok_urh.k_factor = 20.9
         ant_rohde_at_tarnok_urh.workstation = ws_tarnok_urh
-
         db.session.add(ant_rohde_at_tarnok_urh)
         db.session.commit()
 
@@ -123,7 +131,6 @@ class DbSeeder(Kernel):
         ant2_rohde_at_tarnok_urh.name = 'Rohde & Schwarz HFH2-Z1 #2'
         ant2_rohde_at_tarnok_urh.k_factor = 20.9
         ant2_rohde_at_tarnok_urh.workstation = ws_tarnok_urh
-
         db.session.add(ant_rohde_at_tarnok_urh)
         db.session.commit()
 
@@ -134,20 +141,45 @@ class DbSeeder(Kernel):
         db.session.add(ant_noant)
         db.session.commit()
 
+        # variables
+
         esmb_fft_mixer = GlobalVar()
         esmb_fft_mixer.name = 'ESMB-FFT veszteség'
         esmb_fft_mixer.k_factor = 5
+        esmb_fft_mixer.slug = 'esmb_fft_mixer'
+        esmb_fft_mixer.value = 999
         esmb_fft_mixer.workstation = ws_tarnok
         db.session.add(esmb_fft_mixer)
         db.session.commit()
 
-
-        glob_freq_error = GlobalVar()
-        glob_freq_error.name = 'Frekvencia hiba'
-        glob_freq_error.k_factor = 20
-        glob_freq_error.workstation = ws_tarnok
-        db.session.add(glob_freq_error)
+        ek895_fft_mixer = GlobalVar()
+        ek895_fft_mixer.name = 'EK895-FFT veszteség'
+        ek895_fft_mixer.k_factor = 0
+        ek895_fft_mixer.slug = 'ek895_fft_mixer'
+        ek895_fft_mixer.value = 997
+        ek895_fft_mixer.workstation = ws_tarnok
+        db.session.add(ek895_fft_mixer)
         db.session.commit()
+
+        esmb_fft_freq_error = GlobalVar()
+        esmb_fft_freq_error.name = 'ESMB-FFT Frekvencia hiba'
+        esmb_fft_freq_error.k_factor = 20
+        esmb_fft_freq_error.slug = 'esmb_fft_freq_error'
+        esmb_fft_freq_error.value= 998
+        esmb_fft_freq_error.workstation = ws_tarnok
+        db.session.add(esmb_fft_freq_error)
+        db.session.commit()
+
+        ek895_fft_freq_error = GlobalVar()
+        ek895_fft_freq_error.name = 'EK895-FFT Frekvencia hiba'
+        ek895_fft_freq_error.k_factor = 18
+        ek895_fft_freq_error.slug = 'ek895_fft_freq_error'
+        ek895_fft_freq_error.value= 996
+        ek895_fft_freq_error.workstation = ws_tarnok
+        db.session.add(ek895_fft_freq_error)
+        db.session.commit()
+
+        #equipments KHRH
 
         eq_narda = Equipment()
         eq_narda.workstation_id = ws_tarnok.id
@@ -262,6 +294,51 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb.antennas.append(ant_noant)
         db.session.commit()
 
+        # equipemnts URH
+
+        eq_antenna_rotator= Equipment()
+        eq_antenna_rotator.workstation_id = ws_tarnok_urh.id
+        eq_antenna_rotator.slug = 'antenna_rotator'
+        eq_antenna_rotator.name = 'YAESU antenna forgató'
+        eq_antenna_rotator.ip_addr = None
+        eq_antenna_rotator.port = 'ASRL1'
+        eq_antenna_rotator.antennas.append(ant_rohde)
+        eq_antenna_rotator.antennas.append(ant_noant)
+        db.session.add(eq_antenna_rotator)
+        db.session.commit()
+
+
+        eq_miki = Equipment()
+        eq_miki.workstation_id = ws_tarnok_urh.id
+        eq_miki.slug = 'miki_selector'
+        eq_miki.name = 'MIKI 3/5 Antenna választó'
+        eq_miki.ip_addr = '15'
+        eq_miki.port = None
+        db.session.add(eq_miki)
+        db.session.commit()
+
+
+        eq_adam_relay = Equipment()
+        eq_adam_relay.workstation_id = ws_tarnok_urh.id
+        eq_adam_relay.slug = 'adam_relay'
+        eq_adam_relay.name = 'PLISCH 6/1 Antenna választó'
+        eq_adam_relay.ip_addr = '10.0.1.8'
+        eq_adam_relay.port = 5555
+        db.session.add(eq_adam_relay)
+        db.session.commit()
+
+		
+        eq_esmb_urh = Equipment()
+        eq_esmb_urh.workstation_id = ws_tarnok_urh.id
+        eq_esmb_urh.slug = 'esmb_urh'
+        eq_esmb_urh.name = 'ESMB szint és frekvencia mérés'
+        eq_esmb_urh.ip_addr = '10.0.1.6'
+        eq_esmb_urh.port = 5555
+        eq_esmb_urh.antennas.append(ant_rohde)
+        eq_esmb_urh.antennas.append(ant_noant)
+        db.session.add(eq_esmb_urh)
+        db.session.commit()
+
 
         eq_urh_hp = Equipment()
         eq_urh_hp.workstation_id = ws_tarnok_urh.id
@@ -274,16 +351,40 @@ class DbSeeder(Kernel):
         db.session.add(eq_urh_hp)
         db.session.commit()
 
+        eq_urh_hp = Equipment()
+        eq_urh_hp.workstation_id = ws_tarnok_urh.id
+        eq_urh_hp.slug = 'urh_band_measure_hp_tandberg'
+        eq_urh_hp.name = 'SAT csatorna vizsgálat'
+        eq_urh_hp.ip_addr = '20'
+        eq_urh_hp.port = None
+        eq_urh_hp.antennas.append(ant_rohde)
+        eq_urh_hp.antennas.append(ant_noant)
+        db.session.add(eq_urh_hp)
+        db.session.commit()
+
+        eq_urh_dem = Equipment()
+        eq_urh_dem.workstation_id = ws_tarnok_urh.id
+        eq_urh_dem.slug = 'urh_demodulation'
+        eq_urh_dem.name = 'FM moduláció analizis'
+        eq_urh_dem.ip_addr = '20'
+        eq_urh_dem.port = None
+        eq_urh_dem.antennas.append(ant_rohde)
+        eq_urh_dem.antennas.append(ant_noant)
+        db.session.add(eq_urh_dem)
+        db.session.commit()
+
+
         eq_sat_tand = Equipment()
         eq_sat_tand.workstation_id = ws_tarnok_urh.id
         eq_sat_tand.slug = 'sat_tandberg'
         eq_sat_tand.name = 'TT1290 SAT csatorna vizsgálat'
-        eq_sat_tand.ip_addr = '10.10.10.7'
+        eq_sat_tand.ip_addr = '172.17.11.85'
         eq_sat_tand.port = 12345
         eq_sat_tand.antennas.append(ant_rohde)
         eq_sat_tand.antennas.append(ant_noant)
         db.session.add(eq_sat_tand)
         db.session.commit()
+
 
         eq_duodem = Equipment()
         eq_duodem.workstation_id = ws_tarnok_urh.id
@@ -297,6 +398,8 @@ class DbSeeder(Kernel):
         db.session.commit()
 
 
+
+        '''
         eq_narda_at_tarnok_urh = Equipment()
         eq_narda_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
         eq_narda_at_tarnok_urh.slug = 'narda2'
@@ -304,10 +407,11 @@ class DbSeeder(Kernel):
         eq_narda_at_tarnok_urh.ip_addr = '10.0.1.7'
         eq_narda_at_tarnok_urh.port = '55555'
         eq_narda_at_tarnok_urh.antennas.append(ant2_rohde_at_tarnok_urh)
-
         db.session.add(eq_narda_at_tarnok_urh)
         db.session.commit()
+        '''
 
+        '''
         eq_occu_hp_at_tarnok_urh = Equipment()
         eq_occu_hp_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
         eq_occu_hp_at_tarnok_urh.slug = 'occupancy_hp2'
@@ -315,30 +419,9 @@ class DbSeeder(Kernel):
         eq_occu_hp_at_tarnok_urh.ip_addr = '18'
         eq_occu_hp_at_tarnok_urh.port = None
         eq_occu_hp_at_tarnok_urh.antennas.append(ant_rohde_at_tarnok_urh)
-
         db.session.add(eq_occu_hp)
         db.session.commit()
-
-        eq_test1 = Equipment()
-        eq_test1.workstation_id = hun_test_sc1.id
-        eq_test1.slug = 'test_equipment'
-        eq_test1.name = 'Teszt mérés'
-        eq_test1.ip_addr = '10.0.1.7'
-        eq_test1.port = '55555'
-        eq_test1.antennas.append(ant_rohde_at_tarnok_urh)
-        db.session.add(eq_test1)
-        db.session.commit()
-
-        eq_narda_test = Equipment()
-        eq_narda_test.workstation_id =hun_test_sc1.id
-        eq_narda_test.slug = 'narda_test'
-        eq_narda_test.name = 'NRA-3000 Sávfoglaltság vizsgálat (test)'
-        eq_narda_test.ip_addr = '10.0.1.7'
-        eq_narda_test.port = '55555'
-        eq_narda_test.antennas.append(ant_rohde)
-        eq_narda_test.antennas.append(ant_noant)
-        db.session.add(eq_narda_test)
-        db.session.commit()
+        '''
 
         """
         Define roles

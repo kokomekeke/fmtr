@@ -32,8 +32,7 @@ class EquipmentNarda(Equipment):
         self.sch_typ = sch_typ
 
     def measure(self, parameters):
-        self.check_parameters(
-            [
+        self.check_parameters([
                 "ip_addr_f",
                 "port_f",
                 "tracemode_f",
@@ -51,6 +50,7 @@ class EquipmentNarda(Equipment):
             no_of_values = int(parameters['no_val_f'])
         tracemode = str(parameters['tracemode_f'])
         interval = int(parameters['interval'])
+
         period = float(parameters['period'])
 
         ip_addr = str(parameters['ip_addr_f'])
@@ -63,9 +63,10 @@ class EquipmentNarda(Equipment):
 
             sweep_time = 500
 
-            yield dict(time=start_time, result=(
-                ', '.join([str(random.randint(-120, -80)) for k in range(no_of_values)]).strip("\r\n\t").split(',')),
-                       sweep_time=float(sweep_time))
+            yield dict(
+                time=start_time,
+                result=(', '.join([str(random.randint(-120, -80)) for k in range(no_of_values)]).strip("\r\n\t").split(',')),
+                sweep_time=float(sweep_time))
 
             end_time = time.time()
             sl = period - (end_time - start_time)
