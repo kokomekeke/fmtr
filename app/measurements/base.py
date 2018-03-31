@@ -250,14 +250,18 @@ class MeasureService(object):
         'det_f': 12
     }
 
-    def __init__(self, frontend_enabled=True):
+    def __init__(self, frontend_enabled=True, equipment_entity=None):
         self.frontend_enabled = frontend_enabled
 
         kernel.app.logger.warning("Initializing measure definition '%s'", self.name)
-        self.equipment_db = db_session.query(EquipmentModel).filter_by(slug=self.name).one()
-        kernel.app.logger.info("Load equipment %s from database" % self.name)
 
-        # self.equipment_db = kernel.workstation.equipments.filter(EquipmentModel.slug==self.name).first()
+        if equipment_entity is None:
+            self.equipment_db = db_session.query(EquipmentModel).filter_by(slug=self.name).one()
+        else:
+            self.equipment_db = equipment_entity
+        kernel.app.logger.info('Attach "%s" service to equipment[%s]' % (self.name, self.equipment_db.id))
+
+        kernel.app.logger.info("Load equipment %s from database" % self.name)
 
         self.session = MeasurementSession()
 
