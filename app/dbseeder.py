@@ -147,7 +147,7 @@ class DbSeeder(Kernel):
         esmb_fft_mixer.name = 'ESMB-FFT veszteség'
         esmb_fft_mixer.k_factor = 5
         esmb_fft_mixer.slug = 'esmb_fft_mixer'
-        esmb_fft_mixer.value = 999
+        esmb_fft_mixer.value = 5
         esmb_fft_mixer.workstation = ws_tarnok
         db.session.add(esmb_fft_mixer)
         db.session.commit()
@@ -156,7 +156,7 @@ class DbSeeder(Kernel):
         ek895_fft_mixer.name = 'EK895-FFT veszteség'
         ek895_fft_mixer.k_factor = 0
         ek895_fft_mixer.slug = 'ek895_fft_mixer'
-        ek895_fft_mixer.value = 997
+        ek895_fft_mixer.value = 0
         ek895_fft_mixer.workstation = ws_tarnok
         db.session.add(ek895_fft_mixer)
         db.session.commit()
@@ -165,7 +165,7 @@ class DbSeeder(Kernel):
         esmb_fft_freq_error.name = 'ESMB-FFT Frekvencia hiba'
         esmb_fft_freq_error.k_factor = 20
         esmb_fft_freq_error.slug = 'esmb_fft_freq_error'
-        esmb_fft_freq_error.value= 998
+        esmb_fft_freq_error.value= 0.27
         esmb_fft_freq_error.workstation = ws_tarnok
         db.session.add(esmb_fft_freq_error)
         db.session.commit()
@@ -174,7 +174,7 @@ class DbSeeder(Kernel):
         ek895_fft_freq_error.name = 'EK895-FFT Frekvencia hiba'
         ek895_fft_freq_error.k_factor = 18
         ek895_fft_freq_error.slug = 'ek895_fft_freq_error'
-        ek895_fft_freq_error.value= 996
+        ek895_fft_freq_error.value= 0.33
         ek895_fft_freq_error.workstation = ws_tarnok
         db.session.add(ek895_fft_freq_error)
         db.session.commit()
