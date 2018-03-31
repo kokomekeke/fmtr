@@ -1,12 +1,15 @@
-from wtforms import IntegerField, SelectField, RadioField, DecimalField
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 
 import app
+from app.forms.widgets import GlobalVarWidget
 from app.forms import antennas
 from app.forms.measurements.base import BaseMeasureForm
 from app.label_map import TypeLabelMap
 from app.measurements.fft_frequency_corr import MeasureServiceFFTfrequencycorrection
+from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
+from app.models import Antenna, GlobalVar
 
 MEASUREMENT_SLUG = 'fft_frequency_corr'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
@@ -100,3 +103,10 @@ class FftFrequencyCorrForm(BaseMeasureForm):
             DataRequired('Performance bandwidth is required.')
         ],
         default=99)
+
+    ek895_fft_mixer = StringField(
+        label=labels.get_label('ek895_fft_mixer'),
+        default=GlobalVar.get('ek895_fft_mixer'),
+        widget=GlobalVarWidget()
+    )
+

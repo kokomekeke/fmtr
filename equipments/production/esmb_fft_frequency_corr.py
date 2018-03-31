@@ -10,7 +10,7 @@ class EquipmentFftFrequencyCorr(Equipment):
     trac = []
     sums = []
     k_fact = 0
-    mixer_fact = 0
+    esmb_fft_mixer = 0
     start_freq = 0
     stop_freq = 0
     freq_step = 0
@@ -37,7 +37,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             'span_f',
             'k_factor',
             'obw',
-            'mixer_factor'
+            'esmb_fft_mixer'
         ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
@@ -46,7 +46,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
-        self.mixer_fact = float(parameters['mixer_factor'])
+        self.esmb_fft_mixer = float(parameters['esmb_fft_mixer'])
         self.center_freq = float(parameters['frequency_f'])
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
@@ -246,7 +246,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact + self.mixer_fact
+            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact + self.esmb_fft_mixer
             act_freq = act_freq + self.freq_step
 
         obw_sum = 0

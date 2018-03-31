@@ -37,7 +37,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         'stop_f',
         'no_val_f',
         'delay_time',
-        'ek_freq_error'
+        'ek895_fft_mixer'
     ]
 
     export_type = 'FFTSPECTRUM'
@@ -71,7 +71,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         # 'ip_addr_f': 24,
         # 'port_f': 25,
         'obw': 26,
-        'mixer_factor': 27,
+        'ek895_fft_mixer': 27,
 
         'gpib_addr_f': 28,
     }
@@ -92,7 +92,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.equipment_params['ek_freq_error'] = db_session.query(GlobalVar).get(self.config['ek_freq_error']).k_factor
+        self.equipment_params['ek895_fft_mixer'] = db_session.query(GlobalVar).get(self.config['ek895_fft_mixer']).value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         super().config_equipment(self.equipment_params)
