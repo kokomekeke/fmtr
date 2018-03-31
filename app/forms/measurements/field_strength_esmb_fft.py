@@ -129,8 +129,8 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         ],
         default=10)
 
-    esmb_freq_error = StringField(
-        label=labels.get_label('esmb_fft_freq_error'),
-        default=GlobalVar.get('esmb_fft_freq_error'),
+    esmb_fft_mixer = StringField(
+        label=labels.get_label('esmb_fft_mixer'),
+        default=GlobalVar.get('esmb_fft_mixer'),
         widget=GlobalVarWidget()
     )

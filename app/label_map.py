@@ -126,7 +126,7 @@ labels = {
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
         'obw': 'Elfoglalt sávszélesség',
-        'esmb_freq_error': 'Mixer átvitel',
+        'esmb_fft_mixer': 'Mixer átvitel',
         'k_factor': 'K factor',
         'no_val_f': 'Pontszám',
         'stop_f': 'Stop frekvencia',
@@ -170,7 +170,7 @@ labels = {
         'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
-        'ek_freq_error': 'Mixer átvitel'
+        'ek895_mixer': 'Mixer átvitel'
     },
     'fft_frequency_corr': {
         'antenna': 'Antenna típus',
@@ -181,6 +181,7 @@ labels = {
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
+        'ek895_fft_mixer': 'Mixer átvitel',
         'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
@@ -194,7 +195,7 @@ labels = {
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
-        'esmb_freq_error': 'Mixer átvitel',
+        'esmb_fft_mixer': 'Mixer átvitel',
         'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
@@ -290,7 +291,9 @@ labels = {
     },
     'variables': {
       'esmb_freq_error': 'ESMB Frekvencia hiba',
-      'ek_freq_error': 'EK Frekvencia hiba'
+      'ek895_freq_error': 'EK895 Frekvencia hiba',
+      'esmb_mixer': 'ESMB Mixer átvitel',
+      'ek895_mixer': 'EK895 Mixer átvitel',
     },
     'narda_export': {
         'start_f': 'FreqStart',

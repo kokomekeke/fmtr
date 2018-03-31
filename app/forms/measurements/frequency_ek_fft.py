@@ -124,8 +124,8 @@ class FrequencyEKFFTForm(BaseMeasureForm):
         ],
         default=10)
 
-    ek_freq_error = StringField(
-        label=labels.get_label('ek895_fft_freq_error'),
-        default=GlobalVar.get('ek895_fft_freq_error'),
+    ek895_fft_mixer = StringField(
+        label=labels.get_label('ek895_fft_mixer'),
+        default=GlobalVar.get('ek895_fft_mixer'),
         widget=GlobalVarWidget()
     )
