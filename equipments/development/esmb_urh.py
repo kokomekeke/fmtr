@@ -20,7 +20,14 @@ class EquipmentEsmbURH(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            yield dict(time=start_time, result=str(random.randint(-1400, -800) / 10), amp_k_fact=30)
+            yield dict(
+                time=start_time,
+                result=str(random.randint(-1400, -800) / 10),
+                amp_k_fact=30,
+                # TODO: kéretik pontosítani.
+                offset_freq=float(random.randint(0, 1000)),
+                bandw=float(random.randint(0, 100))
+            )
 
             end_time = time.time()
             sl = period - (end_time - start_time)
