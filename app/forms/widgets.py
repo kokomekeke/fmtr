@@ -1,4 +1,7 @@
 from flask.globals import _request_ctx_stack
+from wtforms import Field
+from wtforms.widgets import HTMLString
+
 
 class RenderTemplateWidget(object):
     """
@@ -21,6 +24,7 @@ class RenderTemplateWidget(object):
         args.update(kwargs)
         return template.render(args)
 
+
 class FieldTextWidget(RenderTemplateWidget):
     template = 'widgets/text-widget.html'
 
@@ -35,8 +39,8 @@ class FieldTextWidget(RenderTemplateWidget):
         # kwargs['data_max'] = search_filters
         return super().__call__(**kwargs)
 
-class CheckBoxWidget(RenderTemplateWidget):
 
+class CheckBoxWidget(RenderTemplateWidget):
     template = 'widgets/checkbox-widget.html'
 
     def __init__(self, **kwargs):
@@ -49,3 +53,23 @@ class CheckBoxWidget(RenderTemplateWidget):
         # kwargs['data_min'] = form_fields
         # kwargs['data_max'] = search_filters
         return super().__call__(**kwargs)
+
+
+class GlobalVarWidget(object):
+    """
+    Widget, for rendering global variable
+    """
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
+    def __call__(self, field: Field, **kwargs):
+        if 'value' not in kwargs:
+            kwargs['value'] = field._value()
+        key = field.name
+        from app.models import GlobalVar
+        variable_entity = GlobalVar.get(key=key)
+        return HTMLString('<input name="%s" type="hidden" value="%s"><label>%s</label>' % (
+            variable_entity.slug,
+            variable_entity.id,
+            variable_entity.value
+        ))

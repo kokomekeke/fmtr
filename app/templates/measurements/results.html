@@ -196,7 +196,7 @@ RESULTS
         {% elif measure.equipment.slug == 'field_strength_esmb_fft' or measure.equipment.slug == 'frequency_ek_fft' %}
             measure_result = new FieldStrengthEsmbFftMeasureResult();
         {% else %}
-            measure_result = new BaseMeasureResult();
+            measure_result = new {{ result_name }}();
         {% endif %}
 
         measure_result.equipment_type = '{{ measure.equipment.name }}'

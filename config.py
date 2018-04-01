@@ -68,7 +68,8 @@ class StagingConfig(Config):
     DEBUG = False
     RESOURCE_MANAGER = 'visa'
     VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
-    
+    SHOW_ALL_MEASUREMENT = True
+
 class DeploymentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     SQLALCHEMY_POOL_SIZE = 80
