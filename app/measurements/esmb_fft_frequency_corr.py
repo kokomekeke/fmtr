@@ -69,7 +69,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         # 'ip_addr_f': 24,
         # 'port_f': 25,
         'obw': 26,
-        'mixer_factor': 27,
+        'esmb_fft_mixer': 27,
 
         'gpib_addr_f': 28,
     }
@@ -86,7 +86,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.equipment_params['mixer_factor'] = GlobalVar.get(key='esmb_freq_error').value
+        self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         super().config_equipment(self.equipment_params)
@@ -118,7 +118,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                     x=(start + (step * index)),
                     y=self.do_calculation(v,
                                           self.equipment_params['k_factor'] + self.esmb_measure.amp_k_fact +
-                                          self.equipment_params['mixer_factor'], self.SHIFT_NUMBER)
+                                          self.equipment_params['esmb_fft_mixer'], self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
@@ -128,7 +128,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                     x=(start + (step * index * self.config['data_chunks_len'])),
                     y=self.do_calculation(max([float(i) for i in chunk]),
                                           self.equipment_params['k_factor'] + self.esmb_measure.amp_k_fact +
-                                          self.equipment_params['mixer_factor'], self.SHIFT_NUMBER)
+                                          self.equipment_params['esmb_fft_mixer '], self.SHIFT_NUMBER)
                 ))
                 index += 1
 
@@ -162,7 +162,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
         result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + self.esmb_measure.amp_k_fact + \
-                     self.equipment_params['mixer_factor']
+                     self.equipment_params['esmb_fft_mixer']
         edges = {'max': result_max, 'min': result_max - 170}
 
         esmb_measure = app.kernel().service('field_strength_esmb')
@@ -250,7 +250,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     def post_process(self, measure_session: MeasurementSession):
         avg_freq_error = measure_session.average(key='freq_error')
-        self.save_globals(esmb_freq_error=avg_freq_error)
+        self.save_globals(esmb_fft_freq_error=avg_freq_error)
         """
         Writing global variable 'freq_error' for frequency error
         :param measure_session: Currently executed MeasureRun
