@@ -290,17 +290,17 @@ class MeasureService(object):
 
     def get_related_form_factories(self):
         related_services = dict()
-        if (self.related_equipments is not None):
+        if self.related_equipments is not None:
             for related_equipment in self.related_equipments:
                 related_services[related_equipment] = kernel.service(related_equipment + '_form_factory')
         return related_services
 
     def _get_current_module_by_environment(self):
-        return self.module_env_map[kernel.environment]
+        return self.module_env_map[app.kernel().environment]
 
     def get_equipment(self):
         if self.equipment is None:
-            kernel.app.logger.info("Try to load equipment %s scripts" % self.name)
+            kernel.app.logger.info("%s Try to load equipment %s scripts" % (app.kernel().environment, self.name))
 
             importlib.import_module('equipments.' + self._get_current_module_by_environment() + '.' + self.name)
             equipment_name = self.name + '_eq'
@@ -340,10 +340,18 @@ class MeasureService(object):
 
     @property
     def client_handler_name(self):
+        """
+        Kliensoldali adat socket kliens JS osztály
+        :return:
+        """
         return self._to_camel_case(self.name) + 'MeasureHandler'
 
     @property
     def client_result_name(self):
+        """
+        Kliens oldali eredmények JS osztály
+        :return:
+        """
         return self._to_camel_case(self.name) + 'MeasureResult'
 
     def get_schedule(self):
