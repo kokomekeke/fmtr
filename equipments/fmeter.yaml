@@ -455,7 +455,7 @@ devices:
 
         setter:
           q: "SENS:DATA?"
-          r: "67, 45, 43"
+          r: "67"
 
 
       att_state_request:
