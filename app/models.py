@@ -218,6 +218,18 @@ class Measure(db.Model, ModelJsonable):
     def set_configuration(self, value):
         self.config = jsonpickle.encode(value)
 
+    @property
+    def related_measurements_map(self):
+        # TODO: ezt majd service nélk, ha a related equipments végre dbben tárolodik.
+        service = app.kernel().service(self.equipment.slug)
+
+        related_services = dict()
+        if service.related_equipments is not None:
+            for related_equipment in service.related_equipments.keys():
+                related_id = self.configuration[service.related_equipments[related_equipment]]
+                related_entity = db_session.query(Measure).get(related_id)
+                related_services[related_equipment] = related_entity
+        return related_services
 
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'
