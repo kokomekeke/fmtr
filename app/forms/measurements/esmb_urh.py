@@ -98,7 +98,7 @@ class EsmbURHForm(BaseMeasureForm):
             (250000, '250000'),
             (300000, '300000')
 
-        ], default=9000, coerce=int)
+        ], default=300000, coerce=int)
 
     divider_f = SelectField(
         labels.get_label('divider_f'),
