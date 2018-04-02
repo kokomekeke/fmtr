@@ -22,13 +22,19 @@ from app.models import Measure, db_session
 
 class ControllerTestCase(unittest.TestCase):
     SIMPLE_MEASURE_SLUG = 'narda'
-    SIMPLE_SCHEDULER_FORM_DATA = {}
+    SIMPLE_SCHEDULER_FORM_DATA = {
+        'run_date': datetime.datetime.now()
+    }
 
     COMPOSITE_MEASURE_SLUG = 'frequency_ek_fft'
-    COMPOSITE_SCHEDULER_FORM_DATA = {}
+    COMPOSITE_SCHEDULER_FORM_DATA = {
+        'run_date': datetime.datetime.now()
+    }
 
     HELPER_MEASURE_SLUG = 'field_strength_ek'
-    HELPER_SCHEDULER_FORM_DATA = {}
+    HELPER_SCHEDULER_FORM_DATA = {
+        'run_date': datetime.datetime.now()
+    }
 
     @classmethod
     def setUpClass(cls):
@@ -39,7 +45,7 @@ class ControllerTestCase(unittest.TestCase):
         cls.kernel.app.testing = True
         cls.app = cls.kernel.app.test_client()
 
-        with cls.kernel.app.app_context():
+        with cls.kernel.app.app_context() as ctx:
             cls.kernel.environment = 'development'
             cls.kernel.initial_logging()
             cls.kernel.setup_configuration(workstation='hun_tarnok_khrh', environment='development')
@@ -52,11 +58,12 @@ class ControllerTestCase(unittest.TestCase):
             cls.kernel.register_middlewares()
             cls.kernel.run_scheduler()
             cls.kernel.init_queues()
+
             # self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+            cls.kernel.socketio = cls.kernel.socketio.test_client(cls.kernel.app)
 
     def setUp(self):
         super().setUp()
-
         narda_measure_entity = Measure(
             workstation_id=1,
             equipment_id=1,
@@ -126,7 +133,7 @@ class ControllerTestCase(unittest.TestCase):
             config=json.dumps({
                 "antenna": 1,
                 "window_f": "HANNING",
-                "ek_id": 106,
+                "ek_id": self.helper_measurement_id,
                 "start_f": 872900.0,
                 "delay_time": "10",
                 "obw": {"py/reduce": [{"py/type": "decimal.Decimal"}, {"py/tuple": ["99.00"]}, None, None, None]},
