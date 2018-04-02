@@ -455,7 +455,6 @@ devices:
 
         setter:
           q: "SENS:DATA?"
-
           r: "60, 67, 417"
 
 

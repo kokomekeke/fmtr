@@ -74,6 +74,8 @@ class MeasureServiceSATTandberg(MeasureService):
 
         calculation = data
 
+        print('calculation result:'+str(calculation))
+
         return calculation
 
     def run(self):
@@ -96,6 +98,7 @@ class MeasureServiceSATTandberg(MeasureService):
 
                 self.measure_results.append(self.optimize_data_for_chart(row))
 
+                print('jsonable res:'+str(row['sum_result']))
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
