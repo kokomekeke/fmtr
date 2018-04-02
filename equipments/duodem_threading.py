@@ -2,7 +2,10 @@ import sys
 import threading
 import visa
 import time
+from app.measurements.base import app
+
 from equipments import duodem_phy, duodem_functions
+#from equipments import duodem
 
 
 class Fetch(threading.Thread):
@@ -16,12 +19,14 @@ class Fetch(threading.Thread):
 
     def run(self, seq):
         self.seq=seq
+        #my_duodem = duodem_phy.duodem()
+        my_duodem = app.kernel().service('duodem_phy')
 
         #time.sleep(0.6)
         #print('command:'+str(self.command))
         #the 0. is only for start the continous read
         if (self.seq==0):
-            read=duodem_phy.duodem.read_byte(1)
+            read=my_duodem.read_byte(1)
             print('readed:'+str(read))
         else:
             #duodem_functions.temperature_request(1)

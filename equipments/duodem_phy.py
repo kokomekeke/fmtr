@@ -37,9 +37,14 @@ class Fetch():
 
 @kernel.service_decorator('duodem_phy')
 class duodem():
-    # init serial interface
 
-    s=b'\x00'
+    s=10
+    def __init__(self):
+        self.s = 100
+        self.m="none"
+        self.pole=True
+        print("init was succeeded")
+
 
 
     def framing(self, message):
@@ -101,7 +106,7 @@ class duodem():
 
         return final_message
 
-    def deframing(message):
+    def deframing(self, message):
         mutable_bytes = bytearray(message)
 
         print('answer before decoding:' + str(mutable_bytes))
@@ -169,17 +174,23 @@ class duodem():
         ser.close()
         ser.open()
         message=''
-        self.s=b'\xff'
-        print('instance value:'+str(self.s))
-        self.s = ser.read()
+        s=b'\xff'
+        print('instance value:'+str(s))
+        s = ser.read()
         print('first read:'+str())
 
         #while(end_char!=s[0]):
+        i=0
+        cnt=0
         while(1):
-            self.s = ser.read()  # read 1 byte
-            message = message+','+str(self.s[0])
+            s = ser.read()  # read 1 byte
+            message = message+','+str(s[0])
             #time.sleep(0.1)
-            print('act readed:'+str(self.s))
+            if s[0]==37 or i>=57:
+                cnt=1
+                print('act readed:'+str(s))
+
+            i=i+cnt
 
         print('actual listened message:'+str())
 
@@ -200,22 +211,39 @@ class duodem():
 
         return 0
 
-    def read_byte(port):
+    def read_byte(self, port):
+
 
         print('try to read')
+        i = 0
+        cnt = 0
+        self.pole=True
+        trace=''
+        self.s = 50
         while(1):
-            s = ser.read()  # read 1 byte
-            message = s
-            print('reade byte:'+str(s))
-        message_dec=str(int(s[0]))
+
+            self.s = ser.read()  # read 1 byte
+            message = self.s
+            if self.s[0] == 37 or (i >= 57 and i<=72):
+                cnt=1
+                #print('reade byte:'+str(s))
+                if (i >= 57 and i<=72):
+                    trace=trace+','+str(self.s[0])
+
+            if i>72:
+                cnt=0
+                i=0
+                self.m=(trace)
+
+            self.pole=bool(1-self.pole)
 
 
-
+            i = i + cnt
 
         return (message)
 
     #query message is required when the message come back immediately, thus we avoid the byte lose
-    def query_message(data, port):
+    def query_message(self, data, port):
 
         final_message = data
         ser.write(final_message)
