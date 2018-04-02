@@ -9,6 +9,7 @@ from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
 from app.measurements.esmb_urh import MeasureServiceEsmbURH
+from app.models import Antenna
 
 MEASUREMENT_SLUG = 'esmb_urh'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
@@ -61,7 +62,7 @@ class EsmbURHForm(BaseMeasureForm):
         query_factory=antennas(MEASUREMENT_SLUG),
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
-        default=1)
+        default=Antenna.no_input_antenna())  # TODO: check when dbseed is changed
 
 
     frequency_f = IntegerField(
