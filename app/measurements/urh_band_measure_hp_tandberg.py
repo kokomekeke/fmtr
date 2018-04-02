@@ -35,7 +35,8 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
     tandberg_measure = None
 
     related_equipments = {
-        'sat_tandberg': 'tandberg_id'
+        'sat_tandberg': 'tandberg_id',
+        'adam_relay': 'adam_id'
 
     }
 
@@ -60,7 +61,6 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
 
         print('this is the tandberg id:' + str(tandberg_id))
         self.tendberg_conf = self.get_config(tandberg_id)
-        print('tandberg config params:'+str(self.tandberg_conf))
 
 
 
@@ -131,6 +131,7 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
         print("urh hp measure run")
 
         self.tandberg_measure = app.kernel().service('sat_tandberg')
+        self.adam_measure = app.kernel().service('adam_relay')
 
 
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])

@@ -3,6 +3,7 @@ import time
 from copy import deepcopy
 from datetime import timedelta
 from app.forms.measurements.sat_tandberg import SATTandbergForm
+from app.forms.measurements.adam_relay import AdamRELAYForm
 from flask import render_template
 from flask import Blueprint
 from flask import jsonify
