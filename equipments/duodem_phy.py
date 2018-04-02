@@ -1,9 +1,9 @@
 import serial
 import serial.tools.list_ports
 import binascii
-import time
+from equipments.equipment_base import kernel
 
-#init serial interface
+
 ser = serial.Serial('/dev/ttyS1')
 
 ser.parity = serial.PARITY_NONE
@@ -15,11 +15,32 @@ ser.stopbits = serial.STOPBITS_TWO
 ser.baudrate = 9600
 # ser.xonxoff=True
 ser.timeout = 200
-ser.close()
 
+
+class Fetch():
+
+
+    def run(self, command):
+        print('try to running')
+
+        self.command=command
+        while (1):
+            #time.sleep(0.6)
+            print('command:'+str(self.command))
+            if command=='reading':
+                print('duodem cont reading')
+                duodem.reading(1, 1, 1)
+            else:
+                print('duodem harvest')
+                duodem.read_byte(1)
+
+
+@kernel.service_decorator('duodem_phy')
 class duodem():
-    def __init__(self):
-       message=2
+    # init serial interface
+
+    s=b'\x00'
+
 
     def framing(self, message):
         input = message
@@ -134,14 +155,31 @@ class duodem():
     def reading(self, start_char, end_char):
         #this function can be instances
         print('start_reading')
+        ser = serial.Serial('/dev/ttyS1')
+
+        ser.parity = serial.PARITY_NONE
+        ser.bytesize = serial.EIGHTBITS
+        ser.stopbits = serial.STOPBITS_TWO
+        # serial.XOFF
+        # new_serial.rts=serial.rts
+        # new_serial.dtr=serial.dtr
+        ser.baudrate = 9600
+        # ser.xonxoff=True
+        ser.timeout = 200
+        ser.close()
         ser.open()
         message=''
-        s = ser.read()
-        print(s)
-        while(end_char!=s[0]):
-            s = ser.read()  # read 1 byte
-            message = message+','+str(s[0])
-            print(message)
+        self.s=b'\xff'
+        print('instance value:'+str(self.s))
+        self.s = ser.read()
+        print('first read:'+str())
+
+        #while(end_char!=s[0]):
+        while(1):
+            self.s = ser.read()  # read 1 byte
+            message = message+','+str(self.s[0])
+            #time.sleep(0.1)
+            print('act readed:'+str(self.s))
 
         print('actual listened message:'+str())
 
@@ -150,32 +188,35 @@ class duodem():
         return message
 
 
-    def send_message(data, port):
+    def send_message(self, data, port):
+        print('data to write:'+str(data))
 
-        ser.open()
+
         final_message=data
         ser.write(final_message)
         #ser.write(b'\xfe\x00\x00\x00\x00\x02\x0b\x04\x03\xd0\xff')
 
-        ser.close()
+
 
         return 0
 
     def read_byte(port):
-        ser.open()
 
-        s = ser.read()  # read 1 byte
-        message = s
+        print('try to read')
+        while(1):
+            s = ser.read()  # read 1 byte
+            message = s
+            print('reade byte:'+str(s))
         message_dec=str(int(s[0]))
 
 
-        ser.close()
+
 
         return (message)
 
     #query message is required when the message come back immediately, thus we avoid the byte lose
     def query_message(data, port):
-        ser.open()
+
         final_message = data
         ser.write(final_message)
 
@@ -197,122 +238,8 @@ class duodem():
             i_m = i_m + 1
 
 
-        ser.close()
+
         # message decoding function
         # request=str(binascii.b2a_hex(message))
         return message
 
-
-#test with request the temperature
-
-ch1_mod_f=1
-#temperature=send_message('01000000010000000'+str(ch1_mod_f), 'tttyS1') #ch1 modulation selection, last num is mod type
-
-#start the modulation
-#send_message('1E', 'tttyS1') #continous IF2 measure
-
-#time.sleep(30)
-
-#temperature=send_message('0B61','tttyS1') # req
-
-#print('temp data for processing:'+str(temperature))
-
-
-#we need compare the actual crc and calculated crc at the end of the message
-
-#message_to_crc=b'\x00\xff\x00\x13\x02\x08\x01'
-
-message_to_crc=b'\x00\xff\x00\x13\x03\x04\x25\x00'
-
-data=message_to_crc
-
-print("crc decoding:"+str(data))
-
-crc=65535
-msb = crc >> 8
-lsb = crc & 255
-i=0
-while i<len(data):
-
-            x = (data[i]) ^ msb
-            x ^= (x >> 4)
-            msb = (lsb ^ (x >> 3) ^ (x << 4)) & 255
-            lsb = (x ^ (x << 5)) & 255
-            i=i+1
-
-
-crc= bytearray.fromhex('{:0004x}'.format(((msb << 8) + lsb)))
-print("attachable crc:"+str(crc))
-
-send=message_to_crc+crc
-
-#bit stuffing algorithm
-
-
-print('crc check finished')
-
-
-'''
-figure out the right seq 
-following question which port is currently use
-b'\xfe\x00\xfd\x02\x00\x13\x02\x08\x01\xd2\xe2\xff'
-\xfe -begin char
-\x00 -seq number
-\xfd\x02 -FF number
-\x00\x13\x02
-\x08 -command no value
-\x01 -returned value
-\xd2\xe2 -crc value
-\xff -termination character
-
-'''
-
-
-'''
-ch1_mod_f=1
-send_message('01000000010000000'+str(ch1_mod_f), 'tttyS1') #ch1 modulation selection, last num is mod type
-wbfm_noise_dam_f='00'
-send_message('0100000002000000'+str(wbfm_noise_dam_f), 'tttyS1') #ch1 wbfm_noise_dam_f choose, last two num is 0x00 or 0xFF
-nbfm_vol_f='00000000'
-send_message('0100000004'+str(nbfm_vol_f), 'tttyS1') #ch1 nbfm_noise_dam_f choose, last eight num (4 byte)is the representation of volume
-
-send_message('0B08','tttyS1') #serial port req
-
-send_message('0A', 'tttyS1') #ACK for high priority instructions
-
-send_message('1E', 'tttyS1') #continous IF2 measure
-
-start_byte='00'
-stop_byte='FF'
-send_message('1F'+str(start_byte)+str(stop_byte), 'tttyS1') #triggered IF2 measure send_message('1F', 'tttyS1') #continous IF2 measure
-
-send_message('20', 'tttyS1') #IF2 meas stop neccesarry to wait for ack
-
-send_message('22', 'tttyS1') #IF1 meas result request
-
-#send_message('23', 'tttyS1') #IF1 meas stop neccesarry to wait for ack
-print("first point")
-send_message('24', 'tttyS1') #IF2 meas restart
-
-send_message('27', 'tttyS1') #RDS monitoring start, required to repet the 27 command in every 10 sec
-
-send_message('28', 'tttyS1') #RDS monitoring stop
-
-#refer to  ITU R-SM.128
-send_message('0B60', 'tttyS1') #peak löket distribution
-
-send_message('0B61', 'tttyS1') #spectrum
-
-#System level commands###################################################x
-#send_message('C0', 'tttyS1') #HW reset
-
-
-send_message('0B06', 'tttyS1') #device serial num request
-
-send_message('0B08', 'tttyS1') #serial port num request
-
-send_message('0B0F', 'tttyS1') #SW version request
-'''
-#print("finished")
-
-#read_message('ttyS1')

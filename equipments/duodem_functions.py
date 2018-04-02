@@ -2,8 +2,20 @@ import serial
 import serial.tools.list_ports
 import binascii
 import time
+import threading
+from equipments import duodem_controller
+
+from equipments import duodem_threading
+
 from equipments import duodem_phy
 port='ttyS1'
+
+#duodem_measure = app.kernel().service('duodem_phy')
+#print('act meas service:'+str(duodem_measure))
+
+
+#t1 = duodem_threading.Fetch('reading')
+#t2 = duodem_threading.Fetch('read_byte')
 
 
 def ch1_status(port):
@@ -26,9 +38,10 @@ def spectrum_request(port):
     #we need observe the serial port continuously
     #the observation channel is the continuously pasting port "read_from(message, char_from)"
 
-    spect_request_framed = duodem_phy.duodem.framing('0B61')  # req
-    duodem_phy.duodem.send_message(spect_request_framed, ('ttyS1'))
-    duodem_phy.duodem.send_message('0B61', port)
+    spect_request_framed = duodem_phy.duodem.framing(1, '0B61')  # req
+    duodem_phy.duodem.send_message(1, spect_request_framed, ('ttyS1'))
+    duodem_phy.duodem.send_message(1, '0B61', port)
+    '''
     s = duodem_phy.duodem.read_byte('ttyS1')
     while (s != b'\x25'):
         s =  duodem_phy.duodem.read_byte('ttyS1')  # read till not occur a spectrum
@@ -54,15 +67,42 @@ def spectrum_request(port):
 
 
     return message_dec
+    '''
 
+def worker(i):
+    """thread worker function"""
+    val=i%2
+    print (val)
 
+    if val==0:
+
+        while(1):
+            print('fft')
+            time.sleep(1)
+            duodem_phy.Fetch.run('command')
+
+    else:
+
+        while(1):
+            print('hp')
+            time.sleep(1)
+            duodem_phy.Fetch.run('command')
 
 
 def temperature_request(port):
     temperature_framed =duodem_phy.duodem.framing(1, '0B04')  # req
-    duodem_phy.duodem.send_message(temperature_framed, 'ttyS1')
-    temperature=duodem_phy.duodem.reading(1, 254, 255)
+    duodem_phy.duodem.send_message(1,  temperature_framed, 'ttyS1')
+    '''
+    temperature=duodem_phy.duodem.read_byte( 1)
+    #duodem_phy.duodem.reading(1, 'a', 'b')
+
+
+
+    temperature=1
+
     print('raw data:'+str(temperature))
+
+
     temperature=duodem_phy.duodem.deframing(temperature)
 
 
@@ -108,7 +148,9 @@ def temperature_request(port):
     print('temp final:'+str(temp_final))
 
 
+
     return temperature
+    '''
 
 def version_request(port):
 
@@ -213,7 +255,8 @@ def triggered_if2_measure(start, stop, port):
     return 0
 
 def cont_if2_measure(port):
-    duodem_phy.duodem.send_message('1E', port)
+    if2_cmd_framed = duodem_phy.duodem.framing(1, '1E')  # req
+    duodem_phy.duodem.send_message(1, if2_cmd_framed, 'ttyS1')
     #response is the results from th ch2
 
     return 0
@@ -246,7 +289,9 @@ def nbfm_noise_dam_set(port, nbfm_noise_dam_f):
     return 0
 
 
-print(temperature_request('ttyS1')) #operate
+
+#print(temperature_request('ttyS1')) #operate
 #print(version_request('ttyS1')) #operate
 #print(port_request('ttyS1')) #operate
 #print(ch2_results('ttyS1')) #operate
+#cont_if2_measure('1')
