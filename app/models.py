@@ -128,6 +128,10 @@ class Antenna(db.Model, ModelJsonable):
     def __str__(self):
         return str(self.name)
 
+    @staticmethod
+    def no_input_antenna():
+        # TODO: kocskázatos, ha seed változik, ez is.
+        return db_session.query(Antenna).get(3)
 
 class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'
