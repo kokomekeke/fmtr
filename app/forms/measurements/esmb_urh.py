@@ -64,7 +64,7 @@ class EsmbURHForm(BaseMeasureForm):
         query_factory=antennas(MEASUREMENT_SLUG),
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
-        default=Antenna.no_input_antenna())  # TODO: check when dbseed is changed
+        default=4)  # TODO: check when dbseed is changed
 
 
     frequency_f = IntegerField(
