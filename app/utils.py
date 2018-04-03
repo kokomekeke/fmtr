@@ -1,3 +1,5 @@
+from sqlalchemy import asc
+
 from app.measurements.base import MeasureService
 
 print('IMPORT APP.UTILS')
@@ -122,7 +124,7 @@ def inject_equipments():
         kernel.app.logger.warning('Show all measurements: %s' % kernel.app.config['SHOW_ALL_MEASUREMENT'])
 
         if kernel.app.config['SHOW_ALL_MEASUREMENT']:
-            return db_session.query(Equipment).all()
+            return db_session.query(Equipment).order_by(asc(Equipment.workstation_id)).all()
         else:
             user = current_user
 
