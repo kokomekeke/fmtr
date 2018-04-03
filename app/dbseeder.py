@@ -303,7 +303,7 @@ class DbSeeder(Kernel):
         eq_antenna_rotator.slug = 'antenna_rotator'
         eq_antenna_rotator.name = 'YAESU antenna forgató'
         eq_antenna_rotator.ip_addr = None
-        eq_antenna_rotator.port = 'ASRL1'
+        eq_antenna_rotator.port = 'ASRL/dev/ttyS0'
         eq_antenna_rotator.antennas.append(ant_rohde_at_tarnok_urh)
         eq_antenna_rotator.antennas.append(ant_noant_at_tarnok_urh)
         db.session.add(eq_antenna_rotator)

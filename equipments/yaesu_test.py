@@ -17,6 +17,9 @@ inst.timeout = 20000
 
 inst.parity = constants.Parity.none
 
+
+#inst.write('F')
+
 '''
 inst.write("S")
 inst.write("O")
@@ -24,5 +27,6 @@ inst.write("Y")
 '''
 
 act_pos = inst.query('C')
-print('actual position:' + str(act_pos))
+act_pos=act_pos.split('=')[1]
+print('actual position:' + str(float(act_pos)*1.208))
 

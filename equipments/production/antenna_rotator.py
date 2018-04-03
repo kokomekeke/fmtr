@@ -23,8 +23,9 @@ class EquipmentAntennaROTATOR(Equipment):
 
         port = str(parameters['port_f'])
         set_pos = float(parameters['set_pos_f'])
-        port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
-        port='ASRL4'
+        print('act port yaesu:'+str(port))
+        #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
+        #port='ASRL4'
 
         self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
                                                             write_termination='\r\n')
@@ -34,6 +35,8 @@ class EquipmentAntennaROTATOR(Equipment):
         self.instance.timeout = 20000
 
         self.instance.parity = constants.Parity.none
+
+        set_pos=float(set_pos)/1.208
 
         pos_format = str("{0:0=3d}".format(int(set_pos)))
 
@@ -45,6 +48,8 @@ class EquipmentAntennaROTATOR(Equipment):
 
         self.write_instance('M'+str(pos_format))
 
+        print('turnable pos:'+str(pos_format))
+
         #query the actual position
         act_pos = self.query_instance('C')
 
@@ -55,8 +60,23 @@ class EquipmentAntennaROTATOR(Equipment):
         #decide to which direction to start the rotator, it is neccessary to avoid the overlapping
         if (actual_rel>=int(set_pos)):
             self.write_instance('L') #begin the rotation to left
+
+            while actual_rel>=int(set_pos):
+                act_pos = self.query_instance('C')
+
+                actual_rel = int(act_pos.split("=")[1])
+                print('act L:'+str(actual_rel))
+            self.write_instance('S')
+
         else:
             self.write_instance('R')  # begin the rotation to right
+            while actual_rel<=int(set_pos):
+                act_pos = self.query_instance('C')
+                actual_rel = int(act_pos.split("=")[1])
+                print('act R:'+str(actual_rel))
+
+            self.write_instance('S')
+
 
         time.sleep(0.5)
 
@@ -75,8 +95,8 @@ class EquipmentAntennaROTATOR(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
-        port='ASRL4'
+        #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
+        #port='ASRL4'
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
