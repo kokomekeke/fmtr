@@ -164,6 +164,37 @@ class NardaMeasureResult extends BaseMeasureResult{
 Object.assign(NardaMeasureResult.prototype, general_chartable);
 Object.assign(NardaMeasureResult.prototype, narda_initiable);
 
+class UrhBandMeasureHpMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+    }
+
+    postProcessData(ts, data) {
+        console.debug('UrhBandMeasureHpMeasureResult.postProcessData', data);
+        this.chart.data.datasets[0].data = data.data;
+    }
+}
+
+Object.assign(UrhBandMeasureHpMeasureResult.prototype, general_chartable);
+Object.assign(UrhBandMeasureHpMeasureResult.prototype, urh_band_measure_hp_initiable);
+
+
+class UrhBandMeasureHpTandbergMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+    }
+
+    postProcessData(ts, data) {
+        console.debug('UrhBandMeasureHpTandbergMeasureResult.postProcessData', data);
+        this.chart.data.datasets[0].data = data.data;
+    }
+}
+
+Object.assign(UrhBandMeasureHpTandbergMeasureResult.prototype, general_chartable);
+Object.assign(UrhBandMeasureHpTandbergMeasureResult.prototype, urh_band_measure_hp_tandberg_initiable);
+
 
 class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
     initVariables(element) {
