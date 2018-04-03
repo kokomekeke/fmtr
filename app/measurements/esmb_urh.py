@@ -69,8 +69,7 @@ class MeasureServiceEsmbURH(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    @staticmethod
-    def get_additional_calculation(data, foffset, bandw):
+    def get_additional_calculation(self, data, foffset, bandw):
         print("doing addtiional calculations in esmb")
         values = [d['y'] for d in data]
 
@@ -78,17 +77,26 @@ class MeasureServiceEsmbURH(MeasureService):
         max_value = max(values)
 
         calculation = {
-            'min': "%.2f dBuV/m" % min_value,
-            'max': "%.2f dBuV/m" % max_value,
-            'median': "%.2f dBuV/m" % median(values),
-            'range': "%.2f dBuV/m" % (max_value - min_value),
-
-            'offset_frequency': "%.2f kHz" % (foffset),
-            'bandw': "%.2f kHz" % (bandw),
+            'min': min_value,
+            'max': max_value,
+            'median': median(values),
+            'range': (max_value - min_value),
+            'offset_frequency': foffset,
+            'bandw': bandw,
 
         }
 
-        return calculation
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('offset_frequency').set_value_from_owner(muliply=0.001).set_unit(unit='kHz').append() \
+            .physical_value('bandw').set_value_from_owner(muliply=0.001).set_unit(unit='kHz').append()
+
+        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
 
     def run(self):
         print("esmb running measure")
@@ -115,14 +123,16 @@ class MeasureServiceEsmbURH(MeasureService):
                 self.offset_freq = row['offset_freq']
                 self.bandw = row['bandw']
                 self.measure_results.append(self.optimize_data_for_chart(row))
+
+                calculation = self.get_additional_calculation(self.measure_results, self.offset_freq, self.bandw)
+                readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
-                                                                        self.get_additional_calculation(
-                                                                            self.measure_results, self.offset_freq,
-                                                                            self.bandw))
+                    additional_calculation=readable_calculation
                 )
+
                 self.save_result(row, chart_data)
                 print('data for' + str(row))
                 print(str(chart_data))
