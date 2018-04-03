@@ -1,32 +1,34 @@
-from flask_wtf import FlaskForm
-from wtforms import SubmitField, IntegerField, SelectField, BooleanField, StringField
+from wtforms import IntegerField, SelectField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
+
+import app
+from app.forms import antennas
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
-import app
 from app.label_map import TypeLabelMap
 from app.measurements.urh_band_measure_hp import MeasureURHBandMeasureServiceHP
-from datetime import datetime
 
-from app.models import Antenna
+MEASUREMENT_SLUG = 'urh_band_measure_hp'
+MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
+
 
 kernel = app.kernel()
-measure = kernel.service('urh_band_measure_hp')  # type: MeasureURHBandMeasureServiceHP
-labels = TypeLabelMap('urh_band_measure_hp')
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureURHBandMeasureServiceHP
+labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 
-@kernel.service_decorator('urh_band_measure_hp_form_factory')
+@kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class URHBandMeasureHPFormFactory():
     def create_form(self, data=None):
         print("creating urh hp form")
         return URHBandMeasureHPForm(data=data)
-
-
-def antennas():
-    print("getting antennas for urh hp")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
+#
+#
+# def antennas():
+#     print("getting antennas for urh hp")
+#     # return measure.equipment_db.antennas.all()
+#     return measure.equipment_db.antennas
 
 
 class URHBandMeasureHPForm(BaseMeasureForm):
@@ -84,10 +86,10 @@ class URHBandMeasureHPForm(BaseMeasureForm):
         validators=[
             DataRequired('Antenna type is required.')
         ],
-        query_factory=antennas,
+        query_factory=antennas(MEASUREMENT_SLUG),
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
-        default=Antenna.no_input_antenna())  # TODO: check when dbseed is changed
+        default=4)  # TODO: check when dbseed is changed
 
     tracemode_f = SelectField(
         labels.get_label('tracemode_f'),

@@ -36,13 +36,10 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     related_equipments = {
         'adam_relay': 'adam_id',
-        'antenna_rotator':'rotator_id',
+        'antenna_rotator': 'rotator_id',
         'miki_selector': 'miki_id'
 
     }
-
-
-
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -56,13 +53,13 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.config['step'] = round(
             (int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
 
-        print('full urh config:'+str(self.config))
+        print('full urh config:' + str(self.config))
 
         adam_id = self.config['adam_id']
 
         print('this is the adam id:' + str(adam_id))
         self.adam_conf = self.get_config(adam_id)
-        print('adam config params:'+str(self.adam_conf))
+        print('adam config params:' + str(self.adam_conf))
 
         miki_id = self.config['miki_id']
         print('this is the esmb id:' + str(miki_id))
@@ -82,7 +79,6 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             self.config['data_chunks_len'] = 1
         else:
             self.config['data_chunks_len'] = ceil(int(self.config['no_val_f']) / self.data_target_len)
-
 
         super().config_equipment(self.equipment_params)
 
@@ -112,7 +108,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
         current_adam_ant_addr = self.adam_measure.measure_results
 
-        print('current antenna:'+str(current_adam_ant_addr))
+        print('current antenna:' + str(current_adam_ant_addr))
 
         chart_data = []
 
@@ -152,7 +148,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             max=edges['max'],
             min=edges['min'],
 
-            #config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER, measure_config=self.get_label_value_map())
+            # config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER, measure_config=self.get_label_value_map())
         ))
 
         equipment = self.get_equipment()  # type: Equipment
@@ -160,7 +156,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
         self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
 
-        #equipment.measure(self.equipment_params, self.adam_measure)
+        # equipment.measure(self.equipment_params, self.adam_measure)
 
         try:
             for row in equipment.measure(self.equipment_params, self.adam_measure):
