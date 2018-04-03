@@ -246,7 +246,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     def pre_process(self, measure_session: MeasurementSession):
         initial_freq_error = 0.0
         self.initialize_variables(esmb_freq_error=initial_freq_error)
-        measure_session.declare(freq_error=initial_freq_error)
+        measure_session.declare(freq_error=None)
 
     def post_process(self, measure_session: MeasurementSession):
         avg_freq_error = measure_session.average(key='freq_error')
