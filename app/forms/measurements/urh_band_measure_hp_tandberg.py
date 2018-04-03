@@ -33,11 +33,7 @@ class URHBandMeasureHPTandbergForm(BaseMeasureForm):
     #four secondary meas
     adam_id = IntegerField()
 
-    rotator_id = IntegerField()
-
-    esmb_id = IntegerField()
-
-    miki_id = IntegerField()
+    tandberg_id=IntegerField()
 
     start_f = IntegerField(labels.get_label('start_f'), validators=[
         DataRequired('Start is required.'),
