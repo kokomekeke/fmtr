@@ -9,10 +9,12 @@ from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 
 import app
+from app.forms.widgets import GlobalVarWidget
 from app.forms import antennas, mixers
 from app.forms.measurements.base import BaseMeasureForm
 from app.label_map import TypeLabelMap
 from app.measurements.esmb_fft_frequency_corr import MeasureServiceESMBFFTfrequencycorrection
+from app.models import Antenna, GlobalVar
 
 MEASUREMENT_SLUG = 'esmb_fft_frequency_corr'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
@@ -159,7 +161,7 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
     bw_f = SelectField(
         labels.get_label('bw_f'),
         validators=[
-            DataRequired('KF bandwidth is required.')
+            DataRequired('IF bandwidth is required.')
         ],
         choices=[
             (150, '150'),
@@ -192,3 +194,9 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
             DataRequired('Measurement time is required')
         ],
         default=200)
+
+    esmb_fft_mixer = StringField(
+        label=labels.get_label('esmb_fft_mixer'),
+        default=GlobalVar.get('esmb_fft_mixer'),
+        widget=GlobalVarWidget()
+    )

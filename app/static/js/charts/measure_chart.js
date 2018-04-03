@@ -507,7 +507,7 @@ const urh_band_measure_hp_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        general_chartable.setXAxisAsTime(this.default_options.options);
+//        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };

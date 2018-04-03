@@ -34,7 +34,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             'start_f',
             'stop_f',
             'span_f',
-            'esmb_freq_error',
+            'esmb_fft_mixer',
             'k_factor',
             'obw'
         ], parameters)

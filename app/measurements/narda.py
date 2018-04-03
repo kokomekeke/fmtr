@@ -1,6 +1,4 @@
 from app.models import Antenna
-
-print('IMPORT APP.MEASUREMENTS.NARDA')
 from app.measurements.base import *
 import app
 import eventlet
@@ -64,8 +62,8 @@ class MeasureServiceNarda(MeasureService):
         'det_f': 12
     }
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, equipment_entity=None):
+        super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
 
     def config_equipment(self, config):
         app.kernel().app.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
@@ -123,7 +121,8 @@ class MeasureServiceNarda(MeasureService):
                 status='start',
                 max=edges['max'],
                 min=edges['min'],
-                config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
+                config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                              shift_number=self.SHIFT_NUMBER,
                                               measure_config=self.get_label_value_map())
             ))
 

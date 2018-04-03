@@ -722,8 +722,7 @@ def generate_forms(measure_service, forms=dict(), initial=None):
     :param forms: Dictionary of related forms
     :return:
     """
-    current_kernel.app.logger.info(
-        'Generate forms for measurement %s, with initial data: %s' % (measure_service.name, initial))
+    current_kernel.app.logger.info('Generate forms for measurement %s, with initial data: %s' % (measure_service.name, initial))
     related_form_factories = measure_service.get_related_form_factories()
     related_equipments = measure_service.get_related_services()
     print('rel eqs:' + str(related_equipments))
@@ -785,8 +784,7 @@ def create_related_forms(measure_service, form, forms=dict()):
     related_equipment_services = measure_service.get_related_services()
     if measure_service.related_equipments is not None:
         for eq_name in measure_service.related_equipments.keys():
-            current_kernel.app.logger.info(
-                'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
+            current_kernel.app.logger.info('Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
 
             related_measure = MeasureFactory.create_and_save(
                 None,
@@ -828,16 +826,19 @@ def persist_related_forms(measure_service, form, forms=dict()):
 
 def schedule_related_forms(measure_service, measure_entity: Measure, form, forms=dict()):
     # form_data_with_foreign_keys = form.data
-    current_kernel.app.logger.info('Measurement "%s" scheduler form data: %s' % (measure_service.name, form.data))
+    current_kernel.app.logger.info('Measurement "%s" scheduler form data: %s' % (measure_service.name, form.data if hasattr(form, 'data') else form))
     related_equipment_services = measure_service.get_related_services()
     if measure_service.related_equipments is not None:
+        related_measurement_map = measure_entity.related_measurements_map
+
         for eq_name in measure_service.related_equipments.keys():
-            current_kernel.app.logger.info(
-                'Measurement relation to "%s" trying to schedule: %s' % (eq_name, forms[eq_name].data))
+            current_kernel.app.logger.info('Measurement relation to "%s" trying to schedule: %s' % (eq_name, forms[eq_name].data))
+
+            related_measurement_enitity = related_measurement_map[eq_name]
 
             scheduler = Scheduler()
-            scheduler.set_measure(measure_entity)
-            scheduler.set_measure_time(measure_entity.run_time)  # TODO mérés időtartamának számítása / becslése
+            scheduler.set_measure(related_measurement_enitity)
+            scheduler.set_measure_time(related_measurement_enitity.run_time)  # TODO mérés időtartamának számítása / becslése
             scheduler.set_schedule_data(forms[eq_name].data)
 
             scheduler.schedule()
@@ -845,7 +846,6 @@ def schedule_related_forms(measure_service, measure_entity: Measure, form, forms
             current_kernel.app.logger.info('Related measurement "%s" scheduled.' % eq_name)
     else:
         current_kernel.app.logger.info('No equipment relations')
-    # return form_data_with_foreign_keys
 
 
 def initialize_persisted_data(measure_service, measure_id):

@@ -20,10 +20,19 @@ class MeasureServiceEsmbURH(MeasureService):
 
     related_equipments = {
         'miki_selector': 'miki_id',
-        'antenna_rotator':'rotator_id'
+        'antenna_rotator': 'rotator_id'
     }
 
-    equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
+    equipment_param_keys = [
+        'det_f',
+        'interval',
+        'period',
+        'frequency_f',
+        'dem_f',
+        'bw_f',
+        'divider_f',
+        'meas_time_f'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -68,7 +77,6 @@ class MeasureServiceEsmbURH(MeasureService):
         min_value = min(values)
         max_value = max(values)
 
-
         calculation = {
             'min': "%.2f dBuV/m" % min_value,
             'max': "%.2f dBuV/m" % max_value,
@@ -88,12 +96,12 @@ class MeasureServiceEsmbURH(MeasureService):
         self.miki_measure = app.kernel().service('miki_selector')
         self.rotator_measure = app.kernel().service('antenna_rotator')
 
-
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                          shift_number=self.SHIFT_NUMBER,
                                           measure_config=self.get_label_value_map())
         ))
 
@@ -112,7 +120,8 @@ class MeasureServiceEsmbURH(MeasureService):
                     labels=self.get_labels_for_chart(),
                     additional_calculation=LabelMap.get_label_value_map('additional_calculations',
                                                                         self.get_additional_calculation(
-                                                                            self.measure_results, self.offset_freq, self.bandw))
+                                                                            self.measure_results, self.offset_freq,
+                                                                            self.bandw))
                 )
                 self.save_result(row, chart_data)
                 print('data for' + str(row))
@@ -136,4 +145,4 @@ class MeasureServiceEsmbURH(MeasureService):
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
-            value=d) for d in data['result']]
+            value=data['result'])]

@@ -1,4 +1,4 @@
-from sqlalchemy import UniqueConstraint
+from sqlalchemy import UniqueConstraint, desc
 
 print('IMPORT APP.MODEL')
 
@@ -125,9 +125,16 @@ class Antenna(db.Model, ModelJsonable):
         cascade='all')
     workstation = relationship('Workstation')
 
+    def __repr__(self):
+        return 'antenna-' + str(self.id)
+
     def __str__(self):
         return str(self.name)
 
+    @staticmethod
+    def no_input_antenna():
+        # TODO: kocskázatos, ha seed változik, ez is.
+        return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(desc(Antenna.id)).first()
 
 class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'
@@ -218,6 +225,18 @@ class Measure(db.Model, ModelJsonable):
     def set_configuration(self, value):
         self.config = jsonpickle.encode(value)
 
+    @property
+    def related_measurements_map(self):
+        # TODO: ezt majd service nélk, ha a related equipments végre dbben tárolodik.
+        service = app.kernel().service(self.equipment.slug)
+
+        related_services = dict()
+        if service.related_equipments is not None:
+            for related_equipment in service.related_equipments.keys():
+                related_id = self.configuration[service.related_equipments[related_equipment]]
+                related_entity = db_session.query(Measure).get(related_id)
+                related_services[related_equipment] = related_entity
+        return related_services
 
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'
