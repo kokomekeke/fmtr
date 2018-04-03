@@ -47,6 +47,7 @@ class Config(object):
     EXPORT_FOLDER = 'exports'
 
     SHOW_ALL_MEASUREMENT = False
+    SIMULATE_MODBUS = False
 
 
 class DevelopmentConfig(Config):
@@ -59,6 +60,7 @@ class DevelopmentConfig(Config):
     VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
     RESOURCE_MANAGER = 'visa'
     SHOW_ALL_MEASUREMENT = True
+    SIMULATE_MODBUS = False
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -69,6 +71,7 @@ class StagingConfig(Config):
     RESOURCE_MANAGER = 'visa'
     VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
     SHOW_ALL_MEASUREMENT = True
+    SIMULATE_MODBUS = True
 
 class DeploymentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
