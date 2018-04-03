@@ -239,12 +239,12 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
     def pre_process(self, measure_session: MeasurementSession):
         initial_freq_error = 0.0
-        self.initialize_variables(ek_freq_error=initial_freq_error)
+        self.initialize_variables(ek895_fft_freq_error=initial_freq_error)
         measure_session.declare(freq_error=initial_freq_error)
 
     def post_process(self, measure_session: MeasurementSession):
         avg_freq_error = measure_session.average(key='freq_error')
-        self.save_globals(ek_freq_error=avg_freq_error)
+        self.save_globals(ek895_fft_freq_error=avg_freq_error)
         """
         Writing global variable 'freq_error' for frequency error
         :param measure_session: Currently executed MeasureRun
