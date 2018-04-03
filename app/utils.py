@@ -124,7 +124,7 @@ def inject_equipments():
         kernel.app.logger.warning('Show all measurements: %s' % kernel.app.config['SHOW_ALL_MEASUREMENT'])
 
         if kernel.app.config['SHOW_ALL_MEASUREMENT']:
-            return db_session.query(Equipment).order_by(asc(Equipment.workstation_id)).all()
+            return db_session.query(Equipment).order_by(asc(Equipment.workstation_id)).order_by(asc(Equipment.name)).all()
         else:
             user = current_user
 
@@ -132,13 +132,13 @@ def inject_equipments():
                 if app.all_view_permission.can():
                     equipments = db_session.query(Equipment).filter_by(
                         workstation_id=kernel.current_workstation.id
-                    ).all()
+                    ).order_by(asc(Equipment.name)).all()
                 else:
                     equipments = db_session.query(Equipment).filter_by(
                         workstation_id=app.kernel().workstation.id
                     ).join(Equipment.roles).join(Role.users).filter_by(
                         id=user.id
-                    ).all()
+                    ).order_by(asc(Equipment.name)).all()
 
                 kernel.app.logger.info(
                     'Inject equipments on workstation[slug=%s] as user[username=%s], result count: %d' % (
