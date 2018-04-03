@@ -1,4 +1,4 @@
-from sqlalchemy import UniqueConstraint
+from sqlalchemy import UniqueConstraint, desc
 
 print('IMPORT APP.MODEL')
 
@@ -131,7 +131,7 @@ class Antenna(db.Model, ModelJsonable):
     @staticmethod
     def no_input_antenna():
         # TODO: kocskázatos, ha seed változik, ez is.
-        return db_session.query(Antenna).get(3)
+        return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(desc(Antenna.id)).first()
 
 class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'

@@ -125,18 +125,25 @@ class DbSeeder(Kernel):
         db.session.add(ant_rohde_at_tarnok_urh)
         db.session.commit()
 
-        ant2_rohde_at_tarnok_urh = Antenna()
-        ant2_rohde_at_tarnok_urh.name = 'Rohde & Schwarz HFH2-Z1 #2'
-        ant2_rohde_at_tarnok_urh.k_factor = 20.9
-        ant2_rohde_at_tarnok_urh.workstation = ws_tarnok_urh
-        db.session.add(ant_rohde_at_tarnok_urh)
-        db.session.commit()
+        # ant2_rohde_at_tarnok_urh = Antenna()
+        # ant2_rohde_at_tarnok_urh.name = 'Rohde & Schwarz HFH2-Z1 #2'
+        # ant2_rohde_at_tarnok_urh.k_factor = 20.9
+        # ant2_rohde_at_tarnok_urh.workstation = ws_tarnok_urh
+        # db.session.add(ant_rohde_at_tarnok_urh)
+        # db.session.commit()
 
         ant_noant = Antenna()
         ant_noant.name = 'No antenna at input'
         ant_noant.k_factor = 0
         ant_noant.workstation = ws_tarnok
         db.session.add(ant_noant)
+        db.session.commit()
+
+        ant_noant_at_tarnok_urh = Antenna()
+        ant_noant_at_tarnok_urh.name = 'No antenna at input'
+        ant_noant_at_tarnok_urh.k_factor = 0
+        ant_noant_at_tarnok_urh.workstation = ws_tarnok_urh
+        db.session.add(ant_noant_at_tarnok_urh)
         db.session.commit()
 
         # variables
@@ -297,8 +304,8 @@ class DbSeeder(Kernel):
         eq_antenna_rotator.name = 'YAESU antenna forgató'
         eq_antenna_rotator.ip_addr = None
         eq_antenna_rotator.port = 'ASRL1'
-        eq_antenna_rotator.antennas.append(ant_rohde)
-        eq_antenna_rotator.antennas.append(ant_noant)
+        eq_antenna_rotator.antennas.append(ant_rohde_at_tarnok_urh)
+        eq_antenna_rotator.antennas.append(ant_noant_at_tarnok_urh)
         db.session.add(eq_antenna_rotator)
         db.session.commit()
 
@@ -331,8 +338,8 @@ class DbSeeder(Kernel):
             eq_esmb_urh.ip_addr = '10.10.10.7'
             eq_esmb_urh.port = 12345
 
-        eq_esmb_urh.antennas.append(ant_rohde)
-        eq_esmb_urh.antennas.append(ant_noant)
+        eq_esmb_urh.antennas.append(ant_rohde_at_tarnok_urh)
+        eq_esmb_urh.antennas.append(ant_noant_at_tarnok_urh)
         db.session.add(eq_esmb_urh)
         db.session.commit()
 
@@ -342,8 +349,8 @@ class DbSeeder(Kernel):
         eq_urh_hp.name = 'HP-4402B spektrum vizsgálat'
         eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
-        eq_urh_hp.antennas.append(ant_rohde)
-        eq_urh_hp.antennas.append(ant_noant)
+        eq_urh_hp.antennas.append(ant_rohde_at_tarnok_urh)
+        eq_urh_hp.antennas.append(ant_noant_at_tarnok_urh)
         db.session.add(eq_urh_hp)
         db.session.commit()
 
@@ -353,8 +360,8 @@ class DbSeeder(Kernel):
         eq_urh_hp.name = 'SAT csatorna vizsgálat'
         eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
-        eq_urh_hp.antennas.append(ant_rohde)
-        eq_urh_hp.antennas.append(ant_noant)
+        eq_urh_hp.antennas.append(ant_rohde_at_tarnok_urh)
+        eq_urh_hp.antennas.append(ant_noant_at_tarnok_urh)
         db.session.add(eq_urh_hp)
         db.session.commit()
 
@@ -364,8 +371,8 @@ class DbSeeder(Kernel):
         eq_urh_dem.name = 'FM moduláció analizis'
         eq_urh_dem.ip_addr = '20'
         eq_urh_dem.port = None
-        eq_urh_dem.antennas.append(ant_rohde)
-        eq_urh_dem.antennas.append(ant_noant)
+        eq_urh_dem.antennas.append(ant_rohde_at_tarnok_urh)
+        eq_urh_dem.antennas.append(ant_noant_at_tarnok_urh)
         db.session.add(eq_urh_dem)
         db.session.commit()
 
@@ -375,8 +382,8 @@ class DbSeeder(Kernel):
         eq_sat_tand.name = 'TT1290 SAT csatorna vizsgálat'
         eq_sat_tand.ip_addr = '172.17.11.85'
         eq_sat_tand.port = 12345
-        eq_sat_tand.antennas.append(ant_rohde)
-        eq_sat_tand.antennas.append(ant_noant)
+        eq_sat_tand.antennas.append(ant_rohde_at_tarnok_urh)
+        eq_sat_tand.antennas.append(ant_noant_at_tarnok_urh)
         db.session.add(eq_sat_tand)
         db.session.commit()
 
@@ -386,8 +393,8 @@ class DbSeeder(Kernel):
         eq_duodem.name = 'DUODEM FM moduláció analizis'
         eq_duodem.ip_addr = None
         eq_duodem.port = 'ASRL2'
-        eq_duodem.antennas.append(ant_rohde)
-        eq_duodem.antennas.append(ant_noant)
+        eq_duodem.antennas.append(ant_rohde_at_tarnok_urh)
+        eq_duodem.antennas.append(ant_noant_at_tarnok_urh)
         db.session.add(eq_duodem)
         db.session.commit()
 
