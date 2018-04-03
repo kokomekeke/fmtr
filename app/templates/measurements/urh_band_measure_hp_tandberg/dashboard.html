@@ -1,9 +1,4 @@
-<div class="col-sm-12">
-    <h5>Tandberg Paraméterek</h5>
-</div>
-{% with form=sat_tandberg %}
-{% include 'measurements/sat_tandberg/dashboard.html' %}
-{% endwith %}
+
 
 <div class="col-sm-12">
     <h5>HP Paraméterek</h5>
@@ -127,3 +122,10 @@
         </div>
     </div>
 </div>
+
+<div class="col-sm-12">
+    <h5>Tandberg Paraméterek</h5>
+</div>
+{% with form=sat_tandberg %}
+{% include 'measurements/sat_tandberg/dashboard.html' %}
+{% endwith %}
