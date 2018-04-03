@@ -125,6 +125,9 @@ class Antenna(db.Model, ModelJsonable):
         cascade='all')
     workstation = relationship('Workstation')
 
+    def __repr__(self):
+        return 'antenna-' + str(self.id)
+
     def __str__(self):
         return str(self.name)
 

@@ -58,7 +58,9 @@ class EsmbURHForm(BaseMeasureForm):
 
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),
-        validators=[DataRequired('Antenna type is required.')],
+        validators=[
+            DataRequired('Antenna type is required.')
+        ],
         query_factory=antennas(MEASUREMENT_SLUG),
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
