@@ -1,3 +1,5 @@
+from sqlalchemy import desc
+
 from app.models import Antenna
 from app.measurements.base import *
 import app
@@ -142,6 +144,7 @@ class MeasureServiceNarda(MeasureService):
                     max=edges['max'],
                     min=edges['min'],
                     sweep_time=float(row['sweep_time']))
+
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
@@ -156,11 +159,13 @@ class MeasureServiceNarda(MeasureService):
         self._header_map_scale_divide(header_map, 'start_f', 1000)
         # Stop frequency conversion to kHz
         self._header_map_scale_divide(header_map, 'stop_f', 1000)
-        # Scan time conversion to second
+
+        # Update sweep_time from last result and conversion to second
+        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
         self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
+
         # Resolve antenna entity
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
-
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
