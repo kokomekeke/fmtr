@@ -1,7 +1,7 @@
 from wtforms import IntegerField, StringField
 from wtforms import SelectField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired
+from wtforms.validators import DataRequired, NumberRange
 
 import app
 from app.forms import antennas
@@ -44,14 +44,17 @@ class AntennaROTATORForm(BaseMeasureForm):
         ],
         default=1)
 
-    set_pos_f = StringField(
-        labels.get_label('set_pos_f'),
+    set_pos_f = IntegerField(
+        label=labels.get_label('set_pos_f'),
         validators=[
-            DataRequired('Pos is required')
+            DataRequired(message='%s megadása szükséges' % labels.get_label('set_pos_f')),
+            NumberRange(min=0, max=360, message='Pozíció értéke 0 és 360 fok között kell legyen.')
         ], default=0)
 
-    act_pos_f = StringField(
-        labels.get_label('act_pos_f'),
+    act_pos_f = IntegerField(
+        label=labels.get_label('act_pos_f'),
         validators=[
-            DataRequired('Act is required')
-        ], default=0)
+            # DataRequired(message='%s megadása szükséges' % labels.get_label('act_pos_f')),
+            # NumberRange(min=0, max=360, message='Aktuális pozíció értéke 0 és 360 fok között kell legyen.')
+        ],
+        default=0)
