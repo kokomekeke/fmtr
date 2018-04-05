@@ -1,7 +1,9 @@
 <div class="col-sm-12">
     <h5>ESMB Paraméterek</h5>
 </div>
+{% with form=field_strength_esmb %}
 {% include 'measurements/field_strength_esmb/dashboard.html' %}
+{% endwith %}
 <div class="col-sm-12">
     <h5>FFT Paraméterek</h5>
 </div>
