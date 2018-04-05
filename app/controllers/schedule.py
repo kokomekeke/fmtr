@@ -80,6 +80,8 @@ def show(id):
     measure_config = LabelMap.get_label_value_map(schedule.equipment.slug, jsonpickle.decode(schedule.measure.config))
     measure = schedule.measure
 
+    measure_service = app.kernel().service(measure.equipment.slug)
+
     if measure.equipment.slug == 'field_strength_esmb_fft':
         conf = jsonpickle.decode(measure.config)
         if 'esmb_id' in conf:
@@ -98,7 +100,9 @@ def show(id):
                            schedule=schedule,
                            measure=measure,
                            measure_config=measure_config,
+                           handler_name=measure_service.client_handler_name,
                            now=datetime.datetime.now(),
+                           shift_number=measure_service.SHIFT_NUMBER,
                            sched_form=SchedulerForm()
                            )
 
@@ -150,6 +154,8 @@ def edit(schedule_id):
 @blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>/page/<int:page>", methods=['GET'])
 @login_required
 def detail(schedule_id, run_id, page):
+
+
     print("now showing detail for ", schedule_id, " ", run_id)
     global PER_PAGE
 
@@ -157,11 +163,15 @@ def detail(schedule_id, run_id, page):
     measure_run = db_session.query(MeasureRun).get(run_id)
     measure = schedule.measure
 
+    measure_service = app.kernel().service(measure.equipment.slug)
+
     measure_config = LabelMap.get_label_value_map(
         measure.equipment.slug,
         jsonpickle.decode(measure.config))
 
     sched_form = SchedulerForm(obj=schedule)
+
+
 
     total_count = db_session.query(func.count(MeasureResult.id)) \
         .filter(MeasureResult.measure_run_id == run_id).scalar()
@@ -186,6 +196,8 @@ def detail(schedule_id, run_id, page):
     return render_template(
         'measurements/results.html',
         schedule_id=schedule_id,
+        result_name=measure_service.client_result_name,
+        shift_number=measure_service.SHIFT_NUMBER,
         equipment_slug=measure_run.equipment_slug,
         from_str=str(measure_run.start_at),
         run_id=run_id,
