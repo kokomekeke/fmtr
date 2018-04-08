@@ -1,9 +1,13 @@
 <div class="col-sm-12">
     <h5>ESMB Paraméterek</h5>
 </div>
+
 {% with form=field_strength_esmb %}
+
 {% include 'measurements/field_strength_esmb/dashboard.html' %}
+
 {% endwith %}
+
 <div class="col-sm-12">
     <h5>FFT Paraméterek</h5>
 </div>
@@ -23,8 +27,7 @@
         {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1)
-                }}
+                {{ form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
                 <span class="input-group-addon">sec</span>
             </div>
             <p class="help-block">Megegyezik az ESMB mérési idejével.</p>
