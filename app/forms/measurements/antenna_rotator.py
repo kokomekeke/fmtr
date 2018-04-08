@@ -47,9 +47,10 @@ class AntennaROTATORForm(BaseMeasureForm):
     set_pos_f = IntegerField(
         label=labels.get_label('set_pos_f'),
         validators=[
-            DataRequired(message='%s megadása szükséges' % labels.get_label('set_pos_f')),
-            NumberRange(min=0, max=360, message='Pozíció értéke 0 és 360 fok között kell legyen.')
-        ], default=0)
+            # DataRequired(message='%s megadása szükséges' % labels.get_label('set_pos_f')),
+            NumberRange(min=-1, max=360, message='Pozíció értéke 0 és 360 fok között kell legyen.')
+        ],
+        default=0)
 
     act_pos_f = IntegerField(
         label=labels.get_label('act_pos_f'),
