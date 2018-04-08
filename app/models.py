@@ -168,7 +168,7 @@ class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    measure_runs = relationship('MeasureRun', cascade="all,delete-orphan")
+    measure_runs = relationship('MeasureRun', cascade="all,delete-orphan", order_by='desc(MeasureRun.start_at)')
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     config = db.Column(db.TEXT(convert_unicode=True))
@@ -237,6 +237,10 @@ class Measure(db.Model, ModelJsonable):
                 related_entity = db_session.query(Measure).get(related_id)
                 related_services[related_equipment] = related_entity
         return related_services
+
+    @property
+    def measure_runs_ordered(self):
+        return self.measure_runs #.order_by(desc(MeasureRun.start_at))
 
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'

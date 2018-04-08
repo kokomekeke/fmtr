@@ -82,6 +82,7 @@ def show(id):
 
     measure_service = app.kernel().service(measure.equipment.slug)
 
+    # TODO: ezt ki kell purgálni, polymorfizmussal megvalósítani
     if measure.equipment.slug == 'field_strength_esmb_fft':
         conf = jsonpickle.decode(measure.config)
         if 'esmb_id' in conf:
