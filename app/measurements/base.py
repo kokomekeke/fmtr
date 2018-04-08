@@ -787,7 +787,7 @@ class MeasureService(object):
         :param ts:
         :return:
         """
-        return datetime.fromtimestamp(ts).strftime('%Y-%m-%d %H:%M:%S')
+        return datetime.fromtimestamp(ts).strftime('%m/%d/%Y %H:%M:%S')
 
     def create_additional_calculation_builder(self, data_source):
         return AdditionalCalculationBuilder(
