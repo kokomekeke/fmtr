@@ -119,13 +119,8 @@ def main_create_measurement(equipment_slug):
     measure_service = current_kernel.service(equipment_slug)  # type: Measure
     form_factory = current_kernel.service(equipment_slug + '_form_factory')
     sched_form = SchedulerForm()
-    if measure_service.is_working:
-        form = form_factory.create_form(data=measure_service.config)
-        forms = generate_forms(measure_service, initial=initialize_running_data(measure_service))
-    else:
-        form = form_factory.create_form(
-            data={'name': '%s' % datetime.now().strftime('%Y%m%d%H%M')})
-        forms = generate_forms(measure_service)
+    form = form_factory.create_form(data={'name': '%s' % datetime.now().strftime('%Y%m%d%H%M')})
+    forms = generate_forms(measure_service)
 
     current_kernel.app.logger.info('Main form data: %s' % form.data)
 
@@ -148,16 +143,10 @@ def main_modify_measurement(equipment_slug, measure_id):
     sched_form = SchedulerForm()
 
     measurement_model = db_session.query(Measure).get(measure_id)
-
-    if measure_service.is_working:
-        model = measure_service.config
-        form = form_factory.create_form(data=measure_service.config)
-        forms = generate_forms(measure_service, initial=initialize_running_data(measure_service))
-    else:
-        model = jsonpickle.decode(measurement_model.config)
-        model['name'] = measurement_model.name
-        form = form_factory.create_form(data=model)
-        forms = generate_forms(measure_service, initial=initialize_persisted_data(measure_service, measure_id))
+    model = jsonpickle.decode(measurement_model.config)
+    model['name'] = measurement_model.name
+    form = form_factory.create_form(data=model)
+    forms = generate_forms(measure_service, initial=initialize_persisted_data(measure_service, measure_id))
 
     apply_relations_to_form(measure_service, form, model)
 
