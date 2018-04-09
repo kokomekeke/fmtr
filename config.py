@@ -9,6 +9,10 @@ class Config(object):
     # print('NORMAL CONFIG')
     SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_POOL_SIZE = 100
+    SQLALCHEMY_POOL_TIMEOUT = 100
+    SQLALCHEMY_MAX_OVERFLOW = 100
+
     WORKSTATION_ID = 1
     WTF_CSRF_ENABLED = False
     MEASUREMENTS = [
@@ -52,9 +56,9 @@ class Config(object):
 
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
-    SQLALCHEMY_POOL_SIZE = 80
-    SQLALCHEMY_POOL_TIMEOUT = 60
-    SQLALCHEMY_MAX_OVERFLOW = 80
+    # SQLALCHEMY_POOL_SIZE = 100
+    # SQLALCHEMY_POOL_TIMEOUT = 100
+    # SQLALCHEMY_MAX_OVERFLOW = 100
     DEBUG = True
     LOGGING_LEVEL = logging.DEBUG
     VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
@@ -64,9 +68,9 @@ class DevelopmentConfig(Config):
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
-    SQLALCHEMY_POOL_SIZE = 80
-    SQLALCHEMY_POOL_TIMEOUT = 60
-    SQLALCHEMY_MAX_OVERFLOW = 80
+    # SQLALCHEMY_POOL_SIZE = 100
+    # SQLALCHEMY_POOL_TIMEOUT = 100
+    # SQLALCHEMY_MAX_OVERFLOW = 100
     DEBUG = False
     RESOURCE_MANAGER = 'visa'
     VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
@@ -75,18 +79,18 @@ class StagingConfig(Config):
 
 class DeploymentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
-    SQLALCHEMY_POOL_SIZE = 80
-    SQLALCHEMY_POOL_TIMEOUT = 60
-    SQLALCHEMY_MAX_OVERFLOW = 80
+    # SQLALCHEMY_POOL_SIZE = 80
+    # SQLALCHEMY_POOL_TIMEOUT = 60
+    # SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = False
     RESOURCE_MANAGER = 'visa'
     VISA_BACKEND = '@py'
 	
 class ProductionConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
-    SQLALCHEMY_POOL_SIZE = 80
-    SQLALCHEMY_POOL_TIMEOUT = 60
-    SQLALCHEMY_MAX_OVERFLOW = 80
+    # SQLALCHEMY_POOL_SIZE = 80
+    # SQLALCHEMY_POOL_TIMEOUT = 60
+    # SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = False
     RESOURCE_MANAGER = 'eth_gpib'
     VISA_BACKEND = '@py'
@@ -94,9 +98,9 @@ class ProductionConfig(Config):
 # Issue #224 teszt konfig
 class DynamicDatabaseConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
-    SQLALCHEMY_POOL_SIZE = 80
-    SQLALCHEMY_POOL_TIMEOUT = 60
-    SQLALCHEMY_MAX_OVERFLOW = 80
+    # SQLALCHEMY_POOL_SIZE = 80
+    # SQLALCHEMY_POOL_TIMEOUT = 60
+    # SQLALCHEMY_MAX_OVERFLOW = 80
     DEVELOPMENT = True
     DEBUG = True
 
