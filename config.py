@@ -91,16 +91,16 @@ class ProductionConfig(Config):
     RESOURCE_MANAGER = 'eth_gpib'
     VISA_BACKEND = '@py'
 
-# Issue #224 teszt konfig
-class DynamicDatabaseConfig(Config):
-    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
-    SQLALCHEMY_POOL_SIZE = 80
-    SQLALCHEMY_POOL_TIMEOUT = 60
-    SQLALCHEMY_MAX_OVERFLOW = 80
-    DEVELOPMENT = True
-    DEBUG = True
-
-    @staticmethod
-    def apply(app, database_name):
-        app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
-        app.logger.warning('FMeter configuration changed to database %s' % database_name)
+# # Issue #224 teszt konfig
+# class DynamicDatabaseConfig(Config):
+#     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
+#     SQLALCHEMY_POOL_SIZE = 80
+#     SQLALCHEMY_POOL_TIMEOUT = 60
+#     SQLALCHEMY_MAX_OVERFLOW = 80
+#     DEVELOPMENT = True
+#     DEBUG = True
+#
+#     @staticmethod
+#     def apply(app, database_name):
+#         app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
+#         app.logger.warning('FMeter configuration changed to database %s' % database_name)

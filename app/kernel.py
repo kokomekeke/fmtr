@@ -241,9 +241,17 @@ class Kernel(Command):
                     # Beállítjuk a Flask configurációban
                     self.app.config[configuration_key] = kwargs[startup_parameter]
                     self.app.logger.warning('%s = %s' % (configuration_key, kwargs[startup_parameter]))
+
+                if startup_parameter == 'db_name':
+                    self.apply(database_name=kwargs[startup_parameter])
+
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Startup parameters initialization failed.')
+
+    def apply(self, database_name):
+        self.app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
+        self.app.logger.warning('FMeter configuration changed to database %s' % database_name)
 
     def _convert_underscore_to_camelcase(self, word):
         """
