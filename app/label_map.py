@@ -99,6 +99,12 @@ labels = {
         'interval': 'Mérés hossza',
         'period': 'Mintavételi idő',
         'ant_addr_f': 'Antenna cím',
+		'ant_addr_first_f': 'Alsó szint antenna',
+		'ant_addr_second_f': 'Közép szint antenna',
+		'ant_addr_third_f': 'Felső szint antenna',
+        'inst_addr_first_f': 'Alsó szint kimenet',
+		'inst_addr_second_f': 'Közép szint kimenet',
+		'inst_addr_third_f': 'Felső szint kimenet',
     },
     'adam_relay': {
         'interval': 'Mérés hossza',
