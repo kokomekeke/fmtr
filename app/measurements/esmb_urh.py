@@ -34,6 +34,8 @@ class MeasureServiceEsmbURH(MeasureService):
         'meas_time_f'
     ]
 
+    export_type = 'BANDSCAN'
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
