@@ -83,7 +83,7 @@ class QueueHandler:
                     app.kernel().app.logger.error("an error occured %s" % e)
             except BaseException as e:
                 app.kernel().app.logger.error(str(e))
-                raise e
+                self.queue.pop()
 
     def emit_queue_change(self, socketio):
         # print("emitting queu change")
