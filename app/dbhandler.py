@@ -38,7 +38,6 @@ class DbHandler:
             # self.sessions[thread_id] = self.make_new_session()
 
         def handle(*args, **kwargs):
-            print("handle in dbhandle")
             func = getattr(self.sessions[thread_id], item)
             ret = func(*args, **kwargs)
             return ret

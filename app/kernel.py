@@ -343,7 +343,6 @@ class Kernel(Command):
             self.services[name] = service
 
     def service(self, name):
-        print('act service:'+str(name))
         try:
             if name not in self.service_instances:
                 self.service_instances[name] = self.services[name]()
