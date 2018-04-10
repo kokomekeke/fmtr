@@ -45,6 +45,7 @@ class Config(object):
     NO_PTPYTHON = True
 
     EXPORT_FOLDER = 'exports'
+    LOG_FOLDER = 'logs'
 
     SHOW_ALL_MEASUREMENT = False
     SIMULATE_MODBUS = False
