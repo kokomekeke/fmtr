@@ -75,6 +75,9 @@ class Kernel(Command):
 
         self.initialize_access_protection()
 
+        self.setup_error_log()
+        self.setup_scheduler_log()
+
     def initialize_access_protection(self):
         from flask_login import LoginManager
         from flask_principal import Principal, Permission, identity_loaded
@@ -189,8 +192,33 @@ class Kernel(Command):
             level=logging.INFO
         )
 
+    def setup_error_log(self):
+        """
+        Setup error log file.
+        :return:
+        """
+        error_log_file_handler = logging.FileHandler('%s/error.log' % self.app.config['LOG_FOLDER'])
+        error_log_file_handler.setLevel(level=logging.ERROR)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        error_log_file_handler.setFormatter(formatter)
+        self.app.logger.addHandler(error_log_file_handler)
 
-        pass
+    def setup_scheduler_log(self):
+        """
+        Setup a log file for scheduler.
+        :return:
+        """
+        schedule_logger = logging.getLogger('scheduler')
+        schedule_logger.setLevel(level=logging.DEBUG)
+
+        schedule_log_file_handler = logging.FileHandler('%s/scheduler.log' % self.app.config['LOG_FOLDER'])
+        schedule_log_file_handler.setLevel(level=logging.INFO)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        schedule_log_file_handler.setFormatter(formatter)
+
+        schedule_logger.addHandler(schedule_log_file_handler)
+
+        self.app.logger.addHandler(schedule_log_file_handler)
 
     def setup_application_logging(self):
 
