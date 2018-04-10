@@ -123,9 +123,10 @@ class MeasureServiceNarda(MeasureService):
                 status='start',
                 max=edges['max'],
                 min=edges['min'],
-                config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                              shift_number=self.SHIFT_NUMBER,
-                                              measure_config=self.get_label_value_map())
+                config=render_without_request(
+                    'measurements/' + self.name + '/config_form_static.html',
+                    shift_number=self.SHIFT_NUMBER,
+                    measure_config=self.get_label_value_map())
             ))
 
             equipment = self.get_equipment()  # type: Equipment
@@ -161,7 +162,8 @@ class MeasureServiceNarda(MeasureService):
         self._header_map_scale_divide(header_map, 'stop_f', 1000)
 
         # Update sweep_time from last result and conversion to second
-        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
+        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data[
+            'sweep_time']
         self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
 
         # Resolve antenna entity

@@ -85,6 +85,15 @@ class QueueHandler:
                 app.kernel().app.logger.error(str(e))
                 raise e
 
+    def remove_job(self, schedule_id: int, measure_name: str):
+        with app.flask_app.app_context():
+            for job in self.queue:
+                if job['schedule_id'] == schedule_id:
+                    self.queue.remove(job)
+                    app.kernel().app.logger.info('Job[%s] removed %s' % (schedule_id, measure_name))
+            self.emit_queue_change(socketio=kernel.socketio)
+
+
     def emit_queue_change(self, socketio):
         # print("emitting queu change")
         socket = socketio

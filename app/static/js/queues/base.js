@@ -49,6 +49,7 @@ class QueueWidget {
     }
 
     getRow(priority, run_type, status, job) {
+        console.debug('Queue update', priority, run_type, status, job);
         let start_date = new Date(job.schedule.start_date);
         let ret = '<tr><td>'+priority+'<td>' + job.measure_name + '</td>' +
             '</td><td>'+(run_type=='immediate'?'Manual':'Scheduled')+'</td>' +
@@ -59,8 +60,7 @@ class QueueWidget {
             '<td>'+
             (status=='running'?'<span class="status-running"></span> Running':'<span class="status-pending"></span> Pending');
 
-        ret += '</td></tr>';
-
+        ret += '</td><td><form method="post" action="/job/kill"><input type="hidden" name="schedule_id" value="'+job.schedule_id+'"><button>Leállít</button></form></td></tr>';
         return ret;
     }
 
@@ -78,5 +78,4 @@ class QueueWidget {
             }
         }
     }
-
 }
