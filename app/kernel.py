@@ -188,6 +188,8 @@ class Kernel(Command):
             fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s',
             level=logging.INFO
         )
+
+
         pass
 
     def setup_application_logging(self):
