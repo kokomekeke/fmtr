@@ -129,7 +129,7 @@ class EquipmentNarda(Equipment):
 
             sweep_time = int(sweep[1])
 
-            print('meas_results' + str(measurement[3]))
+            # print('meas_results' + str(measurement[3]))
 
             yield dict(
                 time=start_time,
