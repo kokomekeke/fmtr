@@ -40,8 +40,7 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
 
     }
 
-
-
+    export_type = 'BANDSCAN'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
