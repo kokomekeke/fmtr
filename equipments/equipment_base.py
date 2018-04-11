@@ -90,4 +90,4 @@ class Equipment:
                 missing_keys.append(key)
 
         if len(missing_keys):
-            raise MeasureException('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys))
+            raise MeasureException(message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))

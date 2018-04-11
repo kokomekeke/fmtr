@@ -121,7 +121,7 @@ class EquipmentNarda(Equipment):
                     time.sleep(1)
 
             if len(measurement) < 4:
-                raise MeasureException('No result.')
+                raise MeasureException(message='No result.')
 
             sweep_req = self.query_instance('SWEEP_STATE?')
             print('sweep_stat' + str(sweep_req))

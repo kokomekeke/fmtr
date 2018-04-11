@@ -1,8 +1,8 @@
 print('IMPORT CONFIG')
 
-
 import logging
 import os
+
 
 class Config(object):
     # TODO: csak szemeteli a logot, milyen infromciótartalma van?
@@ -62,10 +62,11 @@ class DevelopmentConfig(Config):
     # SQLALCHEMY_MAX_OVERFLOW = 100
     DEBUG = True
     LOGGING_LEVEL = logging.DEBUG
-    VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
+    VISA_BACKEND = '%s@sim' % os.path.join('equipments', 'fmeter.yaml')
     RESOURCE_MANAGER = 'visa'
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = False
+
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -74,9 +75,10 @@ class StagingConfig(Config):
     # SQLALCHEMY_MAX_OVERFLOW = 100
     DEBUG = False
     RESOURCE_MANAGER = 'visa'
-    VISA_BACKEND = '%s@sim' % os.path.join('equipments','fmeter.yaml')
+    VISA_BACKEND = '%s@sim' % os.path.join('equipments', 'fmeter.yaml')
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = True
+
 
 class DeploymentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -86,7 +88,8 @@ class DeploymentConfig(Config):
     DEBUG = False
     RESOURCE_MANAGER = 'visa'
     VISA_BACKEND = '@py'
-	
+
+
 class ProductionConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
     # SQLALCHEMY_POOL_SIZE = 80
