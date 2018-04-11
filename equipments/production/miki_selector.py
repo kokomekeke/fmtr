@@ -26,7 +26,7 @@ class EquipmentMikiSELECTOR(Equipment):
         # self.cancel='200'  #second level cancel
         # self.cancel='000'  #first level cancel
 
-        self.logger.debug('miki config params:' + str(parameters['ant_addr_first_f']))
+        self.logger.debug('[%s] miki config params: %s' % (app.kernel().environment, str(parameters['ant_addr_first_f'])))
 
         ip_addr = str(parameters['ip_addr_f'])
         ant_addr_first = str(parameters['ant_addr_first_f'])
@@ -39,7 +39,7 @@ class EquipmentMikiSELECTOR(Equipment):
 
         self.instance = self.resource_manager.open_resource('GPIB::' + ip_addr + '::INSTR',
                                                             write_termination='\n', read_termination='\n')
-        self.logger.debug('addressing' + str(ant_addr_first))
+        self.logger.debug('[%s] addressing %s' % (app.kernel().environment, str(ant_addr_first)))
 
         time.sleep(1)
 
@@ -82,7 +82,7 @@ class EquipmentMikiSELECTOR(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            self.logger.debug("ant setting is running")
+            self.logger.debug("[%s] ant setting is running" % app.kernel().environment)
 
             self.logger.debug('address:' + str(ant_addr))
             measurement = str(ant_addr)
