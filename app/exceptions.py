@@ -8,6 +8,8 @@ class MeasureException(Exception):
         print(kwargs)
         if 'message' not in kwargs.keys():
             self.message = 'Kivétel történt a mérés végrehajtása közben'
+        else:
+            self.message = kwargs['message']
 
     def to_dict(self):
         rv = dict()

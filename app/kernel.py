@@ -213,6 +213,7 @@ class Kernel(Command):
         """
         schedule_logger = logging.getLogger('scheduler')
         schedule_logger.setLevel(level=logging.DEBUG)
+        logging.getLogger('apscheduler').setLevel(logging.DEBUG)
 
         schedule_log_file_handler = logging.FileHandler('%s/scheduler.log' % self.app.config['LOG_FOLDER'])
         schedule_log_file_handler.setLevel(level=logging.INFO)
@@ -548,8 +549,8 @@ class Server(Kernel, Command):
                 'processpool': ProcessPoolExecutor(20)
             }
             job_defaults = {
-                'coalesce': True,
-                'max_instances': 30
+                'coalesce': False,
+                'max_instances': 1
             }
             scheduler = BackgroundScheduler(
                 jobstores=jobstores,

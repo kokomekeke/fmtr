@@ -85,17 +85,17 @@ class QueueHandler(LoggableMixin):
                 self.measure.set_measure(schedule_db.measure)
                 self.measure.config_equipment(config=job['measure_data'])
                 self.measure.do_measure()
-
-                self.running_job = None
-                self.emit_queue_change(kernel.socketio)
             except MeasureException as e:
                 if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
                     raise e
                 else:
                     self.logger.error("an error occured %s" % e)
             except BaseException as e:
-                app.kernel().app.logger.error(str(e))
-                # self.queue.pop()
+                self.logger.error(str(e))
+                self.measure.set_working(False)
+            finally:
+                self.running_job = None
+                self.emit_queue_change(socketio=kernel.socketio)
 
     def remove_job(self, schedule_id: int):
         """

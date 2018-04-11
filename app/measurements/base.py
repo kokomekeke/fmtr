@@ -338,7 +338,7 @@ class MeasureService(LoggableMixin):
     def config_equipment(self, parameters):
         self.logger.warning("Configure equipment in measure %s: %s" % (self.name, parameters))
         if self.get_is_working():
-            raise MeasureException('Equipment %s is busy.' % self.name)
+            raise MeasureException(message=('Equipment %s is busy.' % self.name))
         self.set_working(True)
         self.labels_for_chart = None
         self.update_measure_config(self.equipment_params)
