@@ -65,7 +65,7 @@ class EquipmentAntennaROTATOR(Equipment):
                 act_pos = self.query_instance('C')
 
                 actual_rel = int(act_pos.split("=")[1])
-                print('act L:'+str(actual_rel))
+                # print('act L:'+str(actual_rel))
             self.write_instance('S')
 
         else:
@@ -73,7 +73,7 @@ class EquipmentAntennaROTATOR(Equipment):
             while actual_rel<=int(set_pos):
                 act_pos = self.query_instance('C')
                 actual_rel = int(act_pos.split("=")[1])
-                print('act R:'+str(actual_rel))
+                # print('act R:'+str(actual_rel))
 
             self.write_instance('S')
 
