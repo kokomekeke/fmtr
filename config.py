@@ -36,9 +36,10 @@ class Config(object):
     ]
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
-    LOGGING_LEVEL = logging.INFO
+    LOGGING_LEVEL = logging.DEBUG
     ETH_GPIB_HOST = '10.0.2.4'
     ETH_GPIB_PORT = '1234'
+
     RESOURCE_MANAGER = 'eth_gpib'
 
     NO_IPYTHON = True
