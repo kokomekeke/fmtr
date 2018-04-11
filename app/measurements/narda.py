@@ -162,8 +162,7 @@ class MeasureServiceNarda(MeasureService):
         self._header_map_scale_divide(header_map, 'stop_f', 1000)
 
         # Update sweep_time from last result and conversion to second
-        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data[
-            'sweep_time']
+        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
         self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
 
         # Resolve antenna entity

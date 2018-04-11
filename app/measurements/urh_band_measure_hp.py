@@ -1,3 +1,5 @@
+from sqlalchemy import desc
+
 from app.measurements.base import *
 import app
 import eventlet
@@ -183,7 +185,17 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
+        # Start frequency conversion to kHz
+        self._header_map_scale_divide(header_map, 'start_f', 1000)
+        # Stop frequency conversion to kHz
+        self._header_map_scale_divide(header_map, 'stop_f', 1000)
+
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        # Update sweep_time from last result and conversion to second
+        header_map['sweep_time']['value'] = float(measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time'])
+        # header_map['sweep_time']['value'] = 183.2
+        self._header_map_scale_divide(header_map, 'sweep_time', 1, 3)
 
         return header_map
 

@@ -95,7 +95,7 @@ class QueueHandler(LoggableMixin):
                     self.logger.error("an error occured %s" % e)
             except BaseException as e:
                 app.kernel().app.logger.error(str(e))
-                self.queue.pop()
+                # self.queue.pop()
 
     def remove_job(self, schedule_id: int):
         """
