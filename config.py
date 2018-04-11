@@ -5,8 +5,6 @@ import os
 
 
 class Config(object):
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print('NORMAL CONFIG')
     SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_POOL_SIZE = 100
@@ -48,8 +46,13 @@ class Config(object):
     NO_PTIPYTHON = True
     NO_PTPYTHON = True
 
+    # Lokális konyvtár ahová az exportok kerülnek.
     EXPORT_FOLDER = 'exports'
+    # Lokális könyvtár ahova a logok kerülnek.
     LOG_FOLDER = 'logs'
+
+    # Minden indítás előtt törli a logs könyvtárat, ha igaz
+    LOGGING_SINGLE_SHOT = False
 
     SHOW_ALL_MEASUREMENT = False
     SIMULATE_MODBUS = False
@@ -67,6 +70,9 @@ class DevelopmentConfig(Config):
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = False
 
+    # Minden indítás előtt törli a logs könyvtárat, ha igaz
+    LOGGING_SINGLE_SHOT = True
+
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -78,6 +84,9 @@ class StagingConfig(Config):
     VISA_BACKEND = '%s@sim' % os.path.join('equipments', 'fmeter.yaml')
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = True
+
+    # Minden indítás előtt törli a logs könyvtárat, ha igaz
+    LOGGING_SINGLE_SHOT = True
 
 
 class DeploymentConfig(Config):
@@ -99,16 +108,5 @@ class ProductionConfig(Config):
     RESOURCE_MANAGER = 'eth_gpib'
     VISA_BACKEND = '@py'
 
-# # Issue #224 teszt konfig
-# class DynamicDatabaseConfig(Config):
-#     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
-#     SQLALCHEMY_POOL_SIZE = 80
-#     SQLALCHEMY_POOL_TIMEOUT = 60
-#     SQLALCHEMY_MAX_OVERFLOW = 80
-#     DEVELOPMENT = True
-#     DEBUG = True
-#
-#     @staticmethod
-#     def apply(app, database_name):
-#         app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
-#         app.logger.warning('FMeter configuration changed to database %s' % database_name)
+    # Minden indítás előtt törli a logs könyvtárat, ha igaz
+    LOGGING_SINGLE_SHOT = True

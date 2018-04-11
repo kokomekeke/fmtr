@@ -1,3 +1,4 @@
+import glob
 import logging
 import signal
 
@@ -5,6 +6,8 @@ import sys
 import threading
 
 import time
+
+import os
 
 from app import DbHandler
 
@@ -236,6 +239,12 @@ class Kernel(Command):
         self.app.logger.addHandler(engine_io_logger)
 
         coloredlogs.set_level(level=self.app.config['LOGGING_LEVEL'])
+
+        # Single-shot loggolás esetán töröljük az előzőleg elkészült log fileokat.
+        if self.app.config['LOGGING_SINGLE_SHOT']:
+            files = glob.glob('%s/*' % self.app.config['LOG_FOLDER'])
+            for f in files:
+                os.remove(f)
 
     def setup_configuration(self, **kwargs):
         """
