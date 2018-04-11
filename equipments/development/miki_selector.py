@@ -2,15 +2,31 @@ from equipments.equipment_base import Equipment, kernel
 import time
 import random
 
+
 @kernel.service_decorator('field_strength_esmb_eq')
 class EquipmentMikiSELECTOR(Equipment):
 
+    def __init__(self) -> None:
+        super().__init__()
+
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
-                               "divider_f"], parameters)
+        super().config(parameters)
+        self.check_parameters([
+            "frequency_f",
+            "ip_addr_f",
+            "port_f",
+            "det_f",
+            "meas_time_f",
+            "bw_f",
+            "dem_f",
+            "divider_f"
+        ],
+            parameters)
         time.sleep(1)
 
     def measure(self, parameters):
+        super().measure(parameters)
+
         self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
 
         ipaddr = str(parameters["ip_addr_f"])

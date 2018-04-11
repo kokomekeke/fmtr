@@ -5,7 +5,12 @@ import time
 @kernel.service_decorator('miki_selector_eq')
 class EquipmentMikiSELECTOR(Equipment):
 
+    def __init__(self) -> None:
+        super().__init__()
+
     def config(self, parameters):
+        super().config(parameters)
+
         self.check_parameters([
 
             "ip_addr_f",
@@ -16,13 +21,12 @@ class EquipmentMikiSELECTOR(Equipment):
             "inst_addr_second_f",
             "inst_addr_third_f"
 
-
         ], parameters)
-        self.cancel='400' #third level cancel
-        #self.cancel='200'  #second level cancel
-        #self.cancel='000'  #first level cancel
+        self.cancel = '400'  # third level cancel
+        # self.cancel='200'  #second level cancel
+        # self.cancel='000'  #first level cancel
 
-        print('miki config params:'+str(parameters['ant_addr_first_f']))
+        self.logger.debug('miki config params:' + str(parameters['ant_addr_first_f']))
 
         ip_addr = str(parameters['ip_addr_f'])
         ant_addr_first = str(parameters['ant_addr_first_f'])
@@ -33,26 +37,27 @@ class EquipmentMikiSELECTOR(Equipment):
         inst_addr_second = str(parameters['inst_addr_second_f'])
         inst_addr_third = str(parameters['inst_addr_third_f'])
 
-        self.instance = self.resource_manager.open_resource('GPIB::' + ip_addr+ '::INSTR',
+        self.instance = self.resource_manager.open_resource('GPIB::' + ip_addr + '::INSTR',
                                                             write_termination='\n', read_termination='\n')
-        print('addressing' + str(ant_addr_first))
+        self.logger.debug('addressing' + str(ant_addr_first))
 
         time.sleep(1)
 
-        self.write_instance(str(ant_addr_first)+str(inst_addr_first))
+        self.write_instance(str(ant_addr_first) + str(inst_addr_first))
 
         time.sleep(0.5)
 
-        self.write_instance(str(ant_addr_second)+str(inst_addr_second))
+        self.write_instance(str(ant_addr_second) + str(inst_addr_second))
 
         time.sleep(0.5)
 
-        self.write_instance(str(ant_addr_third)+str(inst_addr_third))
-
+        self.write_instance(str(ant_addr_third) + str(inst_addr_third))
 
         time.sleep(0.5)
 
     def measure(self, parameters):
+        super().measure(parameters)
+
         self.check_parameters([
             "ip_addr_f",
             "interval",
@@ -77,12 +82,12 @@ class EquipmentMikiSELECTOR(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            print("ant setting is running")
+            self.logger.debug("ant setting is running")
 
-            print('address:'+str(ant_addr))
-            measurement=str(ant_addr)
+            self.logger.debug('address:' + str(ant_addr))
+            measurement = str(ant_addr)
 
-            #self.write_instance(str(ant_addr))
+            # self.write_instance(str(ant_addr))
 
             yield dict(time=start_time, result=measurement)
 
@@ -90,4 +95,3 @@ class EquipmentMikiSELECTOR(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
-
