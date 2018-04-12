@@ -11,19 +11,19 @@ $( document ).ready(function() {
 
     });
    setInterval(function startTime() {
-//    var today = new Date();
-//    var y = today.getFullYear();
-//    var mon = today.getMonth()+1;
-//    var day = today.getDate();
-//    var h = today.getHours();
-//    var m = today.getMinutes();
-//    var s = today.getSeconds();
-//    mon = checkTime(mon);
-//	day = checkTime(day);
-//	h = checkTime(h);
-//	m = checkTime(m);
-//    s = checkTime(s);
-//    $("#date").html("Rendszeridő : "+ y + "-"+ mon+"-"+day+" "+ h + ":" + m + ":" + s);
+    var today = new Date();
+    var y = today.getFullYear();
+    var mon = today.getMonth()+1;
+    var day = today.getDate();
+    var h = today.getHours();
+    var m = today.getMinutes();
+    var s = today.getSeconds();
+    mon = checkTime(mon);
+	day = checkTime(day);
+	h = checkTime(h);
+	m = checkTime(m);
+    s = checkTime(s);
+    $("#date").html("Rendszeridő : "+ y + "-"+ mon+"-"+day+" "+ h + ":" + m + ":" + s);
 
     },500);
 function checkTime(i) {
