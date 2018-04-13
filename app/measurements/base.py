@@ -6,6 +6,8 @@ from collections import OrderedDict
 
 import math
 
+import eventlet
+
 from app.common import LoggableMixin
 from app.scheduler import Scheduler
 import calendar
@@ -276,6 +278,24 @@ class MeasureService(LoggableMixin):
         :return:
         """
         return self.name
+
+    @property
+    def input_parameters(self):
+        """
+        Input parameter list to display in the socket stream.
+        :return:
+        """
+        return [{**{'name': k}, **v} for k, v in self.get_label_value_map().items()]
+
+    def output_parameters(self, results):
+        """
+        Output parameter list to display in the socket stream.
+        :param results:
+        :return:
+        """
+        additional_calculation = LabelMap.get_label_value_map('additional_calculations',
+                                                              self.get_additional_calculation(results))
+        return [{**{'name': k}, **v} for k, v in additional_calculation.items()]
 
     def set_measure(self, measure: MeasureModel):
         self.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
@@ -604,28 +624,78 @@ class MeasureService(LoggableMixin):
         db_session.commit()
 
     def do_measure(self):
+        # try:
+        #     self.pre_process(measure_session=self.session)
+        #
+        #     self.logger.info("Doing MeasureService in measurement %s" % self.name)
+        #     if self.get_is_working():
+        #         raise MeasureException('Equipment %s is busy.' % self.name)
+        #
+        #     self.set_working(True)
+        #     self.run()
+        #
+        #     self.export()
+        #     self.measure = None
+        #     self.set_working(False)
+        #
+        #     self.post_process(measure_session=self.session)
+        # except BaseException as e:
+        #     self.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
+        #     traceback.print_exc()
+        #     self.logger.error(str(e))
+        #
+        # finally:
+        #     self.session.close()
+
+        socket = app.kernel().socketio
         try:
             self.pre_process(measure_session=self.session)
+            start_status_data = self.map_start_status()
+            self.emit_data(**start_status_data)
 
-            self.logger.info("Doing MeasureService in measurement %s" % self.name)
+            kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
+
             if self.get_is_working():
                 raise MeasureException('Equipment %s is busy.' % self.name)
-
             self.set_working(True)
-            self.run()
 
-            self.export()
-            self.measure = None
-            self.set_working(False)
+            self.equipment.measure(self.equipment_params)
+
+            for row in self.equipment.measure(self.equipment_params):
+                try:
+                    chart_data = self.map_chart_data(raw_data=row)
+                    live_data = self.map_live_data(raw_data=row)
+                    self.save_result(row, chart_data)
+                    socket.emit('m_' + self.name, live_data)
+                except MeasureException as e:
+                    socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+                finally:
+                    eventlet.sleep(self.DELTA_EPSILON)
 
             self.post_process(measure_session=self.session)
-        except BaseException as e:
-            self.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
-            traceback.print_exc()
-            self.logger.error(str(e))
 
+            self.export()
+
+            end_status_data = self.map_end_status()
+            self.emit_data(**end_status_data)
+            eventlet.sleep(self.DELTA_EPSILON)
+        except MeasureException as e:
+            kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
+            kernel.app.logger.error(str(e))
+            self.emit_data(
+                status='error',
+                errors={'global': e.args[0]}
+            )
+        except BaseException as e:
+            kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
+            traceback.print_exc()
+            kernel.app.logger.error(str(e))
+            socket.emit('std_err', dict(message=str(e)))
         finally:
             self.session.close()
+            self.measure = None
+            self.set_working(False)
+            eventlet.sleep(0.001)
 
     def export(self, to_zip=True):
         kernel.app.logger.info("Exporting in measurement %s" % self.name)
