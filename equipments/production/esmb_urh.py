@@ -39,6 +39,7 @@ class EquipmentEsmbURH(Equipment):
         time.sleep(0.5)
 
     def measure(self, parameters):
+
         self.check_parameters([
             "ip_addr_f",
             "port_f",
@@ -55,32 +56,47 @@ class EquipmentEsmbURH(Equipment):
             self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
                                                                 write_termination='\n', read_termination='\n')
 
-            #choose the required measure mode
+            # choose the required measure mode
 
         self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
+        self.write_instance("SENS:FUNC 'BAND'")
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
             measurement_all = self.query_instance('SENS:DATA?')
 
-            measurement=(measurement_all.split(','))[0]
-            offset_freq=(measurement_all.split(','))[1]
+            splitted_measurement_data = measurement_all.split(',')
 
+            print("data result:" + str(measurement_all))
+
+            measurement = splitted_measurement_data[0]
+            offset_freq = float(splitted_measurement_data[1])
+            bandw = float(splitted_measurement_data[2])
 
             # if float(measurement) >= 85:
             #   self.write_instance('INP:ATT:AUTO OFF')
             # else:
+            # else:
             self.write_instance('INP:ATT:AUTO ON')
+
+            print('measured bandwidth:' + str(bandw))
 
             att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
             if att_stat == 1:
+                # TODO: akkor itt most ez is egy globális változóba íródjon?
                 amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
             else:
                 amp_k_fact = 0
 
+            yield dict(
+                time=start_time,
+                result=measurement,
+                amp_k_fact=amp_k_fact,
+                offset_freq=offset_freq,
+                bandw=bandw)
 
-            yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact, offset_freq=offset_freq)
+            print("esmb urh measure results:" + str(measurement))
 
             end_time = time.time()
             sl = period - (end_time - start_time)

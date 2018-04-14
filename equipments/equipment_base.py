@@ -1,3 +1,5 @@
+from app.common import LoggableMixin
+
 print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
 
 import datetime
@@ -14,65 +16,44 @@ kernel = app.kernel()
 # TODO áthelyezni a kernelhez.
 
 
-
-class Equipment:
+class Equipment(LoggableMixin):
     resource_manager = None
     instance = None  # type: Resource
     logging_enabled = False
 
-    def __init__(self):
+    def __init__(self) -> None:
+        super().__init__()
+
         if Equipment.resource_manager is None:
             Equipment.resource_manager = kernel.service('rm')
 
-    def config(self, parameters):
+    @property
+    def distinguised_name(self) -> str:
+        return str(self.__class__.__name__)
 
-        pass
+    def config(self, parameters):
+        self.logger.info('[%s] config %s' % (app.kernel().environment, parameters))
 
     def set_measure_schedule(self, sch_star, sch_typ):
+        self.logger.info('[%s] schedule %s' % (app.kernel().environment, sch_star, sch_typ))
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
     def measure(self, parameters):
-        pass
+        self.logger.info('[%s] measure %s' % (app.kernel().environment, parameters))
 
     def write_instance(self, command):
-        if self.logging_enabled:
-            with open('logs/equipment_calls_' + datetime.date.today().strftime('%Y_%m_%d') + '.log', 'a') as log:
-                log.write(str(dict(
-                    equipment=self.__class__.__name__,
-                    date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-                    command=command,
-                    environment=app.kernel().environment
-                )) + "\n")
-            log.close()
+        self.logger.debug('[%s] write %s' % (app.kernel().environment, command))
         self.instance.write(command)
 
     def read_instance(self):
         result = self.instance.read()
-        if self.logging_enabled:
-            with open('logs/equipment_calls_' + datetime.date.today().strftime('%Y_%m_%d') + '.log', 'a') as log:
-                log.write(str(dict(
-                    equipment=self.__class__.__name__,
-                    date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-
-                    environment=app.kernel().environment,
-                    result=str(result)
-                )) + "\n")
-            log.close()
+        self.logger.debug('[%s] read %s' % (app.kernel().environment, str(result)))
         return result
 
     def query_instance(self, command):
         result = self.instance.query(command)
-        if self.logging_enabled:
-            with open('logs/equipment_calls_' + datetime.date.today().strftime('%Y_%m_%d') + '.log', 'a') as log:
-                log.write(str(dict(
-                    equipment=self.__class__.__name__,
-                    date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-                    command=command,
-                    environment=app.kernel().environment,
-                    result=str(result)
-                )) + "\n")
-            log.close()
+        self.logger.debug('[%s] query %s -> %s' % (app.kernel().environment, command, str(result)))
         return result
 
     def enable_logging(self):
@@ -90,4 +71,5 @@ class Equipment:
                 missing_keys.append(key)
 
         if len(missing_keys):
-            raise MeasureException('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys))
+            raise MeasureException(
+                message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))

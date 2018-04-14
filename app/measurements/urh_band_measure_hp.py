@@ -1,3 +1,5 @@
+from sqlalchemy import desc
+
 from app.measurements.base import *
 import app
 import eventlet
@@ -35,9 +37,13 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     adam_measure = None
 
     related_equipments = {
-        'adam_relay': 'adam_id'
+        'adam_relay': 'adam_id',
+        'antenna_rotator': 'rotator_id',
+        'miki_selector': 'miki_id'
+
     }
 
+    export_type = 'BANDSCAN'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -51,14 +57,21 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.config['step'] = round(
             (int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
 
-        print('full urh config:'+str(self.config))
+        print('full urh config:' + str(self.config))
 
         adam_id = self.config['adam_id']
 
         print('this is the adam id:' + str(adam_id))
         self.adam_conf = self.get_config(adam_id)
-        print('adam config params:'+str(self.adam_conf))
+        print('adam config params:' + str(self.adam_conf))
 
+        miki_id = self.config['miki_id']
+        print('this is the esmb id:' + str(miki_id))
+        self.miki_conf = self.get_config(miki_id)
+
+        rotator_id = self.config['rotator_id']
+        print('this is the rotator id:' + str(rotator_id))
+        self.rotator_conf = self.get_config(rotator_id)
 
         # self.equipment_params['start_time_sch']=str(time.time())
         self.equipment_params['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
@@ -70,7 +83,6 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             self.config['data_chunks_len'] = 1
         else:
             self.config['data_chunks_len'] = ceil(int(self.config['no_val_f']) / self.data_target_len)
-
 
         super().config_equipment(self.equipment_params)
 
@@ -100,7 +112,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
         current_adam_ant_addr = self.adam_measure.measure_results
 
-        print('current antenna:'+str(current_adam_ant_addr))
+        print('current antenna:' + str(current_adam_ant_addr))
 
         chart_data = []
 
@@ -127,14 +139,9 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         print("urh hp measure run")
 
         self.adam_measure = app.kernel().service('adam_relay')
-
-
-        #adam_measure_res=(self.adam_measure.config_equipment(self.adam_conf))
-
-        #print('adam routine:'+str(adam_measure_res))
-        #self.adam_measure.
-
-
+        self.rotator_measure = app.kernel().service('antenna_rotator')
+        self.miki_measure = app.kernel().service('miki_selector')
+        self.esmb_measure = app.kernel().service('esmb_urh')
 
         result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
         edges = {'max': result_max, 'min': result_max - 120}
@@ -145,7 +152,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             max=edges['max'],
             min=edges['min'],
 
-            #config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER, measure_config=self.get_label_value_map())
+            # config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER, measure_config=self.get_label_value_map())
         ))
 
         equipment = self.get_equipment()  # type: Equipment
@@ -153,10 +160,10 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
         self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
 
-        #equipment.measure(self.equipment_params, self.adam_measure)
+        # equipment.measure(self.equipment_params, self.adam_measure)
 
         try:
-            for row in equipment.measure(self.equipment_params):
+            for row in equipment.measure(self.equipment_params, self.adam_measure):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweep' + str(row['sweep_time']))
                 self.config['sweep_time'] = (row['sweep_time'])
@@ -178,7 +185,17 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
+        # Start frequency conversion to kHz
+        self._header_map_scale_divide(header_map, 'start_f', 1000)
+        # Stop frequency conversion to kHz
+        self._header_map_scale_divide(header_map, 'stop_f', 1000)
+
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        # Update sweep_time from last result and conversion to second
+        header_map['sweep_time']['value'] = float(measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time'])
+        # header_map['sweep_time']['value'] = 183.2
+        self._header_map_scale_divide(header_map, 'sweep_time', 1, 3)
 
         return header_map
 

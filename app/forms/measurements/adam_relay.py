@@ -46,8 +46,15 @@ class AdamRELAYForm(BaseMeasureForm):
         ],
         default=1)
 
-    ant_addr_f = IntegerField(
+    ant_addr_f = SelectField(
         labels.get_label('ant_addr_f'),
-        validators=[
-            DataRequired('Ant addr is required')
-        ], default=10)
+        validators=[DataRequired('Antenna is required.')], default='5',
+		choices=[
+            ('1', 'SAT 1'),
+            ('2', 'SAT 2'),
+            ('3', 'SAT 3'),
+            ('4', 'SAT 4'),
+            ('5', 'MIKI ant. szelektor'),
+            ('6', '---')
+
+        ], coerce=str)

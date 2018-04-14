@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import datetime
 from datetime import timedelta
@@ -53,8 +54,10 @@ measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
 current_kernel = app.kernel()
 
 
-@blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1, 'from_str': None, 'to_str': None }, methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/<string:from_str>/<string:to_str>", defaults={'page': 1}, methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1, 'from_str': None, 'to_str': None},
+                 methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/<string:from_str>/<string:to_str>", defaults={'page': 1},
+                 methods=['GET'])
 @blueprint.route("/measurements/<string:equipment_slug>/<string:from_str>/<string:to_str>/<int:page>", methods=['GET'])
 def index(equipment_slug, from_str, to_str, page):
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
@@ -88,7 +91,6 @@ def index(equipment_slug, from_str, to_str, page):
 
     measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
 
-
     return render_template(
         'measurements/index.html',
         equipment=equipment,
@@ -117,13 +119,8 @@ def main_create_measurement(equipment_slug):
     measure_service = current_kernel.service(equipment_slug)  # type: Measure
     form_factory = current_kernel.service(equipment_slug + '_form_factory')
     sched_form = SchedulerForm()
-    if measure_service.is_working:
-        form = form_factory.create_form(data=measure_service.config)
-        forms = generate_forms(measure_service, initial=initialize_running_data(measure_service))
-    else:
-        form = form_factory.create_form(
-            data={'name': '%s' % datetime.now().strftime('%Y%m%d%H%M')})
-        forms = generate_forms(measure_service)
+    form = form_factory.create_form(data={'name': '%s' % datetime.now().strftime('%Y%m%d%H%M')})
+    forms = generate_forms(measure_service)
 
     current_kernel.app.logger.info('Main form data: %s' % form.data)
 
@@ -146,16 +143,10 @@ def main_modify_measurement(equipment_slug, measure_id):
     sched_form = SchedulerForm()
 
     measurement_model = db_session.query(Measure).get(measure_id)
-
-    if measure_service.is_working:
-        model = measure_service.config
-        form = form_factory.create_form(data=measure_service.config)
-        forms = generate_forms(measure_service, initial=initialize_running_data(measure_service))
-    else:
-        model = jsonpickle.decode(measurement_model.config)
-        model['name'] = measurement_model.name
-        form = form_factory.create_form(data=model)
-        forms = generate_forms(measure_service, initial=initialize_persisted_data(measure_service, measure_id))
+    model = jsonpickle.decode(measurement_model.config)
+    model['name'] = measurement_model.name
+    form = form_factory.create_form(data=model)
+    forms = generate_forms(measure_service, initial=initialize_persisted_data(measure_service, measure_id))
 
     apply_relations_to_form(measure_service, form, model)
 
@@ -173,9 +164,21 @@ def main_modify_measurement(equipment_slug, measure_id):
         **forms)
 
 
+@blueprint.route("/job/kill", methods=['POST'])
+def kill_measurement_job():
+    try:
+        job_id = request.form['job_id']
+        Scheduler().dequeue_job(schedule_id=job_id)
+        return jsonify({
+            'message': 'Mérési feladat %s kilőve' % job_id
+        })
+    except BaseException as e:
+        return jsonify({
+            'message': str(e)
+        })
+
 @blueprint.route("/measurement/apply", methods=['POST'])
 def main_apply_measurement_changes():
-
     """
     Create new measurement at POST, get new view for GET
     :param equipment_slug:
@@ -214,7 +217,7 @@ def main_apply_measurement_changes():
                 try:
                     form_data_with_foreign_keys = create_related_forms(measure_service, form, forms)
                     current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
-                        measure_service.name, form_data_with_foreign_keys))
+                        measure_service.name, json.dumps(form_data_with_foreign_keys, indent=4, sort_keys=True)))
 
                     # Save configuration to database
                     measure = MeasureFactory.create_and_save(
@@ -255,7 +258,7 @@ def main_apply_measurement_changes():
                 try:
                     form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
                     current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
-                        measure_service.name, form_data_with_foreign_keys))
+                        measure_service.name, json.dumps(form_data_with_foreign_keys, indent=4, sort_keys=True)))
 
                     # Save configuration to database
                     measure = MeasureFactory.edit_and_save(
@@ -297,7 +300,7 @@ def main_apply_measurement_changes():
                 try:
                     current_kernel.app.logger.info(
                         "Try schedule '%s' measurement immediately ..." % equipment_slug)
-                    print("scheduling immediately:"+str(measure))
+                    print("scheduling immediately:" + str(measure))
                     measure_service.schedule_immediately(measure)
                     # else:
                     return jsonify({'status': 1, 'message': scheduled_success_message})
@@ -327,17 +330,17 @@ def main_apply_measurement_changes():
 
             return jsonify({'status': 1, 'message': save_success_message})
         else:
-            error_data = jsonify(merge_errors(
+            e = merge_errors(
                 main_form=form,
                 forms=forms
-            ))
-            current_kernel.app.logger.warning("Measurement '%s' is not valid: %s" % (equipment_slug, error_data))
+            )
+            error_data = jsonify(e)
+            current_kernel.app.logger.warning("Measurement '%s' is not valid: %s" % (equipment_slug, e))
             return error_data
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/schedule", methods=['POST'])
 def main_schedule_measurement(equipment_slug):
-
     application = app.kernel()  # type: Kernel
     # Get the measurement service intance from kernel
     measure_service = application.service(equipment_slug)  # type: Measure
@@ -451,12 +454,11 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
 
-
-
     from_time = __str2time(from_str)
     to_time = __str2time(to_str)
     if to_time is None or from_time is None:
-        min_time = db_session.query(func.min(MeasureResult.created_at)).filter(MeasureResult.measure_run_id == measure_run.id).scalar()
+        min_time = db_session.query(func.min(MeasureResult.created_at)).filter(
+            MeasureResult.measure_run_id == measure_run.id).scalar()
         from_time = min_time if min_time is not None else datetime.now() - timedelta(hours=24)
         to_time = min_time + timedelta(hours=24) if min_time is not None else datetime.now()
         from_param = _datetime(from_time, '%Y-%m-%d_%H:%M:%S')
@@ -496,12 +498,13 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     if equipment_slug == 'urh_band_measure_hp':
         conf = jsonpickle.decode(measure_run.measure.config)
         if 'adam_id' in conf:
-            measure_run.measure.ek_measure = Measure.query.get(conf['adam_id'])
+            measure_run.measure.adam_measure = Measure.query.get(conf['adam_id'])
 
     return render_template(
         'measurements/results.html',
         measure_run=measure_run,
         measure=measure_run.measure,
+        result_name=measure_service.client_result_name,
         measure_config=LabelMap.get_label_value_map(
             equipment.slug, jsonpickle.decode(measure_run.measure.config)),
         measure_results=measure_results,
@@ -721,18 +724,17 @@ def generate_forms(measure_service, forms=dict(), initial=None):
     :param forms: Dictionary of related forms
     :return:
     """
-    current_kernel.app.logger.info(
-        'Generate forms for measurement %s, with initial data: %s' % (measure_service.name, initial))
+    current_kernel.app.logger.info('Generate forms for measurement %s, with initial data: %s' % (measure_service.name, initial))
     related_form_factories = measure_service.get_related_form_factories()
     related_equipments = measure_service.get_related_services()
-    print('rel eqs:'+str(related_equipments))
+    print('rel eqs:' + str(related_equipments))
     if related_equipments is not None:
         for eq_name in related_equipments:
             if initial is not None and eq_name in initial:
                 forms[eq_name] = related_form_factories[eq_name].create_form(data=initial[eq_name])
             else:
                 forms[eq_name] = related_form_factories[eq_name].create_form()
-    print('act ral eq form:'+str(forms))
+    print('act ral eq form:' + str(forms))
     return forms
 
 
@@ -784,8 +786,7 @@ def create_related_forms(measure_service, form, forms=dict()):
     related_equipment_services = measure_service.get_related_services()
     if measure_service.related_equipments is not None:
         for eq_name in measure_service.related_equipments.keys():
-            current_kernel.app.logger.info(
-                'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
+            current_kernel.app.logger.info('Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
 
             related_measure = MeasureFactory.create_and_save(
                 None,
@@ -827,16 +828,19 @@ def persist_related_forms(measure_service, form, forms=dict()):
 
 def schedule_related_forms(measure_service, measure_entity: Measure, form, forms=dict()):
     # form_data_with_foreign_keys = form.data
-    current_kernel.app.logger.info('Measurement "%s" scheduler form data: %s' % (measure_service.name, form.data))
+    current_kernel.app.logger.info('Measurement "%s" scheduler form data: %s' % (measure_service.name, form.data if hasattr(form, 'data') else form))
     related_equipment_services = measure_service.get_related_services()
     if measure_service.related_equipments is not None:
+        related_measurement_map = measure_entity.related_measurements_map
+
         for eq_name in measure_service.related_equipments.keys():
-            current_kernel.app.logger.info(
-                'Measurement relation to "%s" trying to schedule: %s' % (eq_name, forms[eq_name].data))
+            current_kernel.app.logger.info('Measurement relation to "%s" trying to schedule: %s' % (eq_name, forms[eq_name].data))
+
+            related_measurement_enitity = related_measurement_map[eq_name]
 
             scheduler = Scheduler()
-            scheduler.set_measure(measure_entity)
-            scheduler.set_measure_time(measure_entity.run_time)  # TODO mérés időtartamának számítása / becslése
+            scheduler.set_measure(related_measurement_enitity)
+            scheduler.set_measure_time(related_measurement_enitity.run_time)  # TODO mérés időtartamának számítása / becslése
             scheduler.set_schedule_data(forms[eq_name].data)
 
             scheduler.schedule()
@@ -844,7 +848,6 @@ def schedule_related_forms(measure_service, measure_entity: Measure, form, forms
             current_kernel.app.logger.info('Related measurement "%s" scheduled.' % eq_name)
     else:
         current_kernel.app.logger.info('No equipment relations')
-    # return form_data_with_foreign_keys
 
 
 def initialize_persisted_data(measure_service, measure_id):
@@ -860,7 +863,7 @@ def initialize_persisted_data(measure_service, measure_id):
     if measure_service.related_equipments is not None:
 
         for eq_name in measure_service.related_equipments.keys():
-            print('related eq:'+str(eq_name))
+            print('related eq:' + str(eq_name))
             initial_data[eq_name] = jsonpickle.decode(
                 db_session.query(Measure).get(config[measure_service.related_equipments[eq_name]]).config)
     return initial_data

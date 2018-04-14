@@ -26,8 +26,6 @@
 </div>
 {% endif %}
 
-INDEX
-
 <div class="row">
     <div class="col-sm-5">
         <div class="panel panel-default">
@@ -176,9 +174,7 @@ INDEX
             {% endfor %}
             </tbody>
         </table>
-        {% if pagination.pages > 1 %}
-        <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
-        {% endif %}
+
     </div>
 </div>
 {% endblock %}

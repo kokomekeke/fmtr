@@ -1,13 +1,14 @@
-from datetime import datetime
 from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
-from app.forms.measurements.base import BaseMeasureForm
-from app.forms.validators import *
+
 import app
+from app.forms.widgets import GlobalVarWidget
+from app.forms import antennas
+from app.forms.measurements.base import BaseMeasureForm
 from app.label_map import TypeLabelMap
 from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
-from app.models import Antenna
+from app.models import Antenna, GlobalVar
 
 kernel = app.kernel()
 measure = kernel.service('frequency_ek_fft')  # type: MeasureServiceFrequencyEKFFT
@@ -115,3 +116,16 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             # GreaterThan('period', allow_equal=True, message='Measurement length must be greater or equal to Sampling period.')
         ],
         default=10)
+
+    delay_time = StringField(
+        labels.get_label('delay_time'),
+        validators=[
+            DataRequired('Performance bandwidth is required.')
+        ],
+        default=10)
+
+    ek895_fft_mixer = StringField(
+        label=labels.get_label('ek895_fft_mixer'),
+        default=GlobalVar.get('ek895_fft_mixer'),
+        widget=GlobalVarWidget()
+    )

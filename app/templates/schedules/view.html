@@ -45,7 +45,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                    {% for measure_run in schedule.measure.measure_runs %}
+                    {% for measure_run in schedule.measure.measure_runs_ordered %}
                         <tr>
                             <td>{{ measure_run.id }}</td>
                             <td>{{ measure_run.start_at|datetime }}</td>

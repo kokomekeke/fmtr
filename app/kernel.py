@@ -1,3 +1,4 @@
+import glob
 import logging
 import signal
 
@@ -5,6 +6,8 @@ import sys
 import threading
 
 import time
+
+import os
 
 from app import DbHandler
 
@@ -74,6 +77,9 @@ class Kernel(Command):
         self.setup_application_logging()
 
         self.initialize_access_protection()
+
+        self.setup_error_log()
+        self.setup_scheduler_log()
 
     def initialize_access_protection(self):
         from flask_login import LoginManager
@@ -188,7 +194,35 @@ class Kernel(Command):
             fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s',
             level=logging.INFO
         )
-        pass
+
+    def setup_error_log(self):
+        """
+        Setup error log file.
+        :return:
+        """
+        error_log_file_handler = logging.FileHandler('%s/error.log' % self.app.config['LOG_FOLDER'])
+        error_log_file_handler.setLevel(level=logging.ERROR)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        error_log_file_handler.setFormatter(formatter)
+        self.app.logger.addHandler(error_log_file_handler)
+
+    def setup_scheduler_log(self):
+        """
+        Setup a log file for scheduler.
+        :return:
+        """
+        schedule_logger = logging.getLogger('scheduler')
+        schedule_logger.setLevel(level=logging.DEBUG)
+        logging.getLogger('apscheduler').setLevel(logging.DEBUG)
+
+        schedule_log_file_handler = logging.FileHandler('%s/scheduler.log' % self.app.config['LOG_FOLDER'])
+        schedule_log_file_handler.setLevel(level=logging.INFO)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        schedule_log_file_handler.setFormatter(formatter)
+
+        schedule_logger.addHandler(schedule_log_file_handler)
+
+        self.app.logger.addHandler(schedule_log_file_handler)
 
     def setup_application_logging(self):
 
@@ -206,6 +240,12 @@ class Kernel(Command):
         self.app.logger.addHandler(engine_io_logger)
 
         coloredlogs.set_level(level=self.app.config['LOGGING_LEVEL'])
+
+        # Single-shot loggolás esetán töröljük az előzőleg elkészült log fileokat.
+        if self.app.config['LOGGING_SINGLE_SHOT']:
+            files = glob.glob('%s/*' % self.app.config['LOG_FOLDER'])
+            for f in files:
+                os.remove(f)
 
     def setup_configuration(self, **kwargs):
         """
@@ -241,9 +281,17 @@ class Kernel(Command):
                     # Beállítjuk a Flask configurációban
                     self.app.config[configuration_key] = kwargs[startup_parameter]
                     self.app.logger.warning('%s = %s' % (configuration_key, kwargs[startup_parameter]))
+
+                if startup_parameter == 'db_name':
+                    self.apply(database_name=kwargs[startup_parameter])
+
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Startup parameters initialization failed.')
+
+    def apply(self, database_name):
+        self.app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
+        self.app.logger.warning('FMeter configuration changed to database %s' % database_name)
 
     def _convert_underscore_to_camelcase(self, word):
         """
@@ -305,7 +353,6 @@ class Kernel(Command):
             self.services[name] = service
 
     def service(self, name):
-        print('act service:'+str(name))
         try:
             if name not in self.service_instances:
                 self.service_instances[name] = self.services[name]()
@@ -353,6 +400,10 @@ class Server(Kernel, Command):
                dest='workstation',
                default='hun_tarnok_khrh',
                help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
+        Option('--show-all-measurement', '-a',
+               dest='show_all_measurement',
+               default=False,
+               help="Switch equipment filtering by workstation"),
         Option('--db-name', '-d',
                dest='db_name',
                default='fmeter_dev',
@@ -498,8 +549,8 @@ class Server(Kernel, Command):
                 'processpool': ProcessPoolExecutor(20)
             }
             job_defaults = {
-                'coalesce': True,
-                'max_instances': 30
+                'coalesce': False,
+                'max_instances': 1
             }
             scheduler = BackgroundScheduler(
                 jobstores=jobstores,
@@ -521,14 +572,17 @@ class Server(Kernel, Command):
         from app.controllers.measurements.field_strength_ek import blueprint as field_strength_ek_blueprint
         from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
         from app.controllers.measurements.esmb_urh import blueprint as esmb_urh_blueprint
+        from app.controllers.measurements.antenna_rotator import blueprint as antenna_rotator_blueprint
         from app.controllers.measurements.adam_relay import blueprint as adam_relay_blueprint
         from app.controllers.measurements.miki_selector import blueprint as miki_selector_blueprint
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
         from app.controllers.measurements.fft_frequency_corr import blueprint as fft_frequency_corr_blueprint
         from app.controllers.measurements.esmb_fft_frequency_corr import blueprint as esmb_fft_frequency_corr_blueprint
+        from app.controllers.measurements.urh_demodulation import blueprint as urh_demodulation_blueprint
         from app.controllers.measurements.gps_request import blueprint as gps_request_blueprint
         from app.controllers.measurements.urh_band_measure_hp import blueprint as urh_band_measure_hp_blueprint
+        from app.controllers.measurements.urh_band_measure_hp_tandberg import blueprint as urh_band_measure_hp_tandberg_blueprint
         from app.controllers.measurements.sat_tandberg import blueprint as sat_tandberg_blueprint
         from app.controllers.measurements.duodem import blueprint as duodem_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
@@ -543,9 +597,11 @@ class Server(Kernel, Command):
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
         self.app.register_blueprint(field_strength_hp_blueprint)
+        self.app.register_blueprint(antenna_rotator_blueprint)
         self.app.register_blueprint(field_strength_ek_blueprint)
         self.app.register_blueprint(field_strength_esmb_blueprint)
         self.app.register_blueprint(adam_relay_blueprint)
+        self.app.register_blueprint(urh_demodulation_blueprint)
         self.app.register_blueprint(esmb_urh_blueprint)
         self.app.register_blueprint(miki_selector_blueprint)
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
@@ -555,6 +611,7 @@ class Server(Kernel, Command):
         self.app.register_blueprint(duodem_blueprint)
         self.app.register_blueprint(gps_request_blueprint)
         self.app.register_blueprint(urh_band_measure_hp_blueprint)
+        self.app.register_blueprint(urh_band_measure_hp_tandberg_blueprint)
         self.app.register_blueprint(sat_tandberg_blueprint)
         self.app.register_blueprint(ws_antenna_blueprint)
         self.app.register_blueprint(ws_globals_blueprint)

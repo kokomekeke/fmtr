@@ -1,3 +1,4 @@
+import abc
 import json
 import re
 import traceback
@@ -5,6 +6,7 @@ from collections import OrderedDict
 
 import math
 
+from app.common import LoggableMixin
 from app.scheduler import Scheduler
 import calendar
 import importlib
@@ -64,7 +66,7 @@ class PhysicalValueBuilder(object):
         return self
 
     def set_value_from_owner(self, muliply=1.0):
-        self.value = self.owner_builder.data_source[self.key] * muliply
+        self.value = float(self.owner_builder.data_source[self.key]) * muliply
         return self
 
     def build(self):
@@ -114,7 +116,85 @@ class AdditionalCalculationBuilder(object):
         return OrderedDict(self.items)
 
 
-class MeasureService(object):
+class MeasurementSession(object):
+
+    def __init__(self, **kwargs):
+        self.data = dict(**kwargs)
+        self.tick_index = 0
+
+    def __repr__(self):
+        return str(self.keys())
+
+    def __str__(self):
+        return str(self.data)
+
+    def declare(self, **kwargs):
+        for key in kwargs:
+            value = kwargs[key]
+
+            data_array_for_initialization = []
+            if value is not None:
+                if isinstance(value, list) or isinstance(value, tuple):
+                    data_array_for_initialization = [] + value
+                else:
+                    data_array_for_initialization = [value]
+
+            self.data[key] = data_array_for_initialization
+            return self
+
+    def tick(self, **kwargs):
+        self.tick_index = self.tick_index + 1
+        for key, value in kwargs.items():
+            self.data[key].append(value)
+        return self
+
+    def average(self, key):
+        data_array = self.data[key]
+        return sum(data_array) / len(data_array)
+
+    def close(self):
+        for key in self.data.keys():
+            self.data[key] = []
+
+
+class FftMeasureExportMixin(object):
+    export_type = 'FFTSPECTRUM'
+    # export_header_labelmap = 'fft_spectrum'
+    # export_header_keys_blacklist = [
+    #     'period',
+    #     'auto_export',
+    #     'avg_f',
+    #     'avg_mode_f',
+    #     'avg_stat',
+    #     'avg_time_f',
+    #     'interval',
+    #     'ip_addr_f',
+    #     'k_factor',
+    #     'port_f',
+    #     'ref_level_f',
+    #     'tracemode_f',
+    #     'vbw_f',
+    #     'vbw_mode_f'
+    # ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'frequency_f': 4,
+        'avg_time_f': 5,
+        'avg_mode_f': 6,
+        'span_f': 7,
+        'window_f': 8,
+        'obw': 9,
+        'start_f': 10,
+        'stop_f': 11,
+        'no_val_f': 12,
+        'delay_time': 13
+    }
+
+
+class MeasureService(LoggableMixin):
     # Dictionary to map environments to fmeter modules
     module_env_map = {
         'development': 'development',
@@ -171,17 +251,34 @@ class MeasureService(object):
         'det_f': 12
     }
 
-    def __init__(self, frontend_enabled=True):
+    def __init__(self, frontend_enabled=True, equipment_entity=None):
+
+        super().__init__()
+
         self.frontend_enabled = frontend_enabled
 
-        kernel.app.logger.warning("Initializing measure definition '%s'", self.name)
-        self.equipment_db = db_session.query(EquipmentModel).filter_by(slug=self.name).one()
-        kernel.app.logger.info("Load equipment %s from database" % self.name)
+        self.logger.warning("Initializing measure definition '%s'", self.name)
 
-        # self.equipment_db = kernel.workstation.equipments.filter(EquipmentModel.slug==self.name).first()
+        if equipment_entity is None:
+            self.equipment_db = db_session.query(EquipmentModel).filter_by(slug=self.name).one()
+        else:
+            self.equipment_db = equipment_entity
+        self.logger.info('Attach "%s" service to equipment[%s]' % (self.name, self.equipment_db.id))
+
+        self.logger.info("Load equipment %s from database" % self.name)
+
+        self.session = MeasurementSession()
+
+    @property
+    def distinguised_name(self):
+        """
+        Textual id of the queue.
+        :return:
+        """
+        return self.name
 
     def set_measure(self, measure: MeasureModel):
-        kernel.app.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
+        self.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
         self.measure = measure
 
     def get_related_services(self):
@@ -205,31 +302,31 @@ class MeasureService(object):
 
     def get_related_form_factories(self):
         related_services = dict()
-        if (self.related_equipments is not None):
+        if self.related_equipments is not None:
             for related_equipment in self.related_equipments:
                 related_services[related_equipment] = kernel.service(related_equipment + '_form_factory')
         return related_services
 
     def _get_current_module_by_environment(self):
-        return self.module_env_map[kernel.environment]
+        return self.module_env_map[app.kernel().environment]
 
     def get_equipment(self):
         if self.equipment is None:
-            kernel.app.logger.info("Try to load equipment %s scripts" % self.name)
+            self.logger.info("%s Try to load equipment %s scripts" % (app.kernel().environment, self.name))
 
             importlib.import_module('equipments.' + self._get_current_module_by_environment() + '.' + self.name)
             equipment_name = self.name + '_eq'
             # equipment_name='adam_relay'
             self.equipment = kernel.service(equipment_name)  # type: Equipment
 
-            kernel.app.logger.info("Import equipment %s to measurement deifinition %s" % (equipment_name, self.name))
+            self.logger.info("Import equipment %s to measurement deifinition %s" % (equipment_name, self.name))
         return self.equipment
 
     def get_is_working(self):
         return self.is_working
 
     def set_working(self, status):
-        kernel.app.logger.warning("now setting work status of: %s to :%s", self.name, status)
+        self.logger.warning("now setting work status of: %s to :%s", self.name, status)
         # print("set working start")
         self.is_working = self.equipment_db.is_working = status
         # print("set working 1")
@@ -239,9 +336,9 @@ class MeasureService(object):
         # print("set working 3")
 
     def config_equipment(self, parameters):
-        kernel.app.logger.warning("Configure equipment in measure %s: %s" % (self.name, parameters))
+        self.logger.warning("Configure equipment in measure %s: %s" % (self.name, parameters))
         if self.get_is_working():
-            raise MeasureException('Equipment %s is busy.' % self.name)
+            raise MeasureException(message=('Equipment %s is busy.' % self.name))
         self.set_working(True)
         self.labels_for_chart = None
         self.update_measure_config(self.equipment_params)
@@ -255,16 +352,28 @@ class MeasureService(object):
 
     @property
     def client_handler_name(self):
+        """
+        Kliensoldali adat socket kliens JS osztály
+        :return:
+        """
         return self._to_camel_case(self.name) + 'MeasureHandler'
+
+    @property
+    def client_result_name(self):
+        """
+        Kliens oldali eredmények JS osztály
+        :return:
+        """
+        return self._to_camel_case(self.name) + 'MeasureResult'
 
     def get_schedule(self):
 
-        kernel.app.logger.info('Get schedule %s' % self.measure.id)
+        self.logger.info('Get schedule %s' % self.measure.id)
         # sch = Schedule.query.get((self.measure.id))
         # start=str(sch.start_date)
 
         measure_keys = db_session.query(Schedule).filter_by(measure_id=self.measure.id).all()
-        kernel.app.logger.info('Measurement %s keys: %s' % (self.measure.name, measure_keys))
+        self.logger.info('Measurement %s keys: %s' % (self.measure.name, measure_keys))
 
         i = 0
 
@@ -273,14 +382,14 @@ class MeasureService(object):
         while True:
             try:
 
-                kernel.app.logger.info('act time: %s' % act)
-                kernel.app.logger.info('Measurement id: %s' % measure_keys[i].id)
-                kernel.app.logger.info('Measurement start %s' % measure_keys[i].start_date)
+                self.logger.info('act time: %s' % act)
+                self.logger.info('Measurement id: %s' % measure_keys[i].id)
+                self.logger.info('Measurement start %s' % measure_keys[i].start_date)
 
                 start_time = str(measure_keys[i].start_date)
                 start = calendar.timegm(time.strptime(start_time, '%Y-%m-%d  %H:%M:%S'))
                 start_relative = float(str(start))
-                print('relative start:' + str(start_relative))
+                self.logger.debug('relative start:' + str(start_relative))
                 diff_time = act - start_relative
                 if i == 0:
                     sch_diff = diff_time
@@ -296,38 +405,38 @@ class MeasureService(object):
 
 
             except IndexError as e:
-                kernel.app.logger.warning('Schedule loop %s broken' % i)
+                self.logger.warning('Schedule loop %s broken' % i)
                 break
             i += 1
 
-        kernel.app.logger.info('Measurement schedule difference final: %s' % diff_time)
-        kernel.app.logger.info('Measurement schedule difference final: %s' % sch_diff)
-        kernel.app.logger.info('Measurement schedule start final: %s' % start_relative)
-        kernel.app.logger.info('Measurement schedule start norm final: %s' % time_norm)
+        self.logger.info('Measurement schedule difference final: %s' % diff_time)
+        self.logger.info('Measurement schedule difference final: %s' % sch_diff)
+        self.logger.info('Measurement schedule start final: %s' % start_relative)
+        self.logger.info('Measurement schedule start norm final: %s' % time_norm)
 
         time_sch = str(time_norm)
 
-        kernel.app.logger.info('Measurement schedule act_time: %s' % time_sch)
+        self.logger.info('Measurement schedule act_time: %s' % time_sch)
 
         return time_sch
 
     def get_sch_type(self):
-        kernel.app.logger.info('Measurement id: %s' % self.measure.id)
+        self.logger.info('Measurement id: %s' % self.measure.id)
         # sch = Schedule.query.get((self.measure.id))
         # start=str(sch.start_date)
 
         measure_keys = db_session.query(Schedule).filter_by(measure_id=self.measure.id).all()
-        kernel.app.logger.info('Measurement %s keys: %s' % (self.measure.name, measure_keys))
+        self.logger.info('Measurement %s keys: %s' % (self.measure.name, measure_keys))
 
         i = 0
         while True:
             try:
                 act = time.time()
 
-                kernel.app.logger.info('act time:' + str(act))
-                kernel.app.logger.info('meresi id' + str(measure_keys[i].id))
+                self.logger.info('act time:' + str(act))
+                self.logger.info('meresi id' + str(measure_keys[i].id))
 
-                kernel.app.logger.info('meresi start' + str(measure_keys[i].start_date))
+                self.logger.info('meresi start' + str(measure_keys[i].start_date))
 
                 start_time = str(measure_keys[i].start_date)
                 start = calendar.timegm(time.strptime(start_time, '%Y-%m-%d  %H:%M:%S'))
@@ -346,19 +455,19 @@ class MeasureService(object):
                     run_type = str(measure_keys[i].run_type)
 
                 # print('measure sch id:' + str(self.measure_schedule.id))
-                kernel.app.logger.info('sch difference' + str(diff_time))
-                kernel.app.logger.info('sch difference' + str(sch_diff))
-                kernel.app.logger.info('sch start' + str(start_relative))
-                kernel.app.logger.info('sch start norm' + str(time_norm))
+                self.logger.info('sch difference' + str(diff_time))
+                self.logger.info('sch difference' + str(sch_diff))
+                self.logger.info('sch start' + str(start_relative))
+                self.logger.info('sch start norm' + str(time_norm))
 
             except(IndexError):
-                kernel.app.logger.warning('Schedule type loop %s broken' % i)
+                self.logger.warning('Schedule type loop %s broken' % i)
                 break
             i = i + 1
 
-        kernel.app.logger.info('Measurement schedule final sch start: %s' % start_relative)
-        kernel.app.logger.info('Measurement schedule final sch start norm: %s' % time_norm)
-        kernel.app.logger.info('Measurement schedule type: %s' + run_type)
+        self.logger.info('Measurement schedule final sch start: %s' % start_relative)
+        self.logger.info('Measurement schedule final sch start norm: %s' % time_norm)
+        self.logger.info('Measurement schedule type: %s' + run_type)
 
         return run_type
 
@@ -387,11 +496,11 @@ class MeasureService(object):
         return conf_res
 
     def get_label_value_map(self):
-        kernel.app.logger.debug("Getting label value map, in measurement %s" % self.name)
+        self.logger.debug("Getting label value map, in measurement %s" % self.name)
         return LabelMap.get_label_value_map(self.equipment_db.slug, jsonpickle.decode(self.measure.config))
 
     def calculate_chunk_len(self, data_len):
-        kernel.app.logger.debug("Calculating chunk length in measurement %s" % self.name)
+        self.logger.debug("Calculating chunk length in measurement %s" % self.name)
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
             self.config['step'] = round(
                 (float(self.config['stop_f']) - float(self.config['start_f'])) / data_len, 4)
@@ -402,7 +511,7 @@ class MeasureService(object):
                 self.config['data_chunks_len'] = ceil(data_len / self.data_target_len)
 
     def get_labels_for_chart(self):
-        kernel.app.logger.debug("Getting labels for charts in measurement %s" % self.name)
+        self.logger.debug("Getting labels for charts in measurement %s" % self.name)
         if self.labels_for_chart is None:
             data_len = self.config['no_val_f']
             if data_len < self.data_target_len * 2:
@@ -419,8 +528,8 @@ class MeasureService(object):
         return self.labels_for_chart
 
     def chunks(self, l, n):
-        kernel.app.logger.debug("Yielding chunks from measurement: %s" % self.name)
         """Yield successive n-sized chunks from l."""
+        self.logger.debug("Yielding chunks from measurement: %s" % self.name)
         for i in range(0, len(l), n):
             yield l[i:i + n]
 
@@ -433,45 +542,42 @@ class MeasureService(object):
         return round(shift_number + float(k_factor) + float(value), 2)
 
     def save_result(self, data, chart_data):
-        kernel.app.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
+        self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
 
         mr = MeasureResult()
         mr.created_at = datetime.now()
         mr.results = jsonpickle.encode(data)
         mr.chart_data = jsonpickle.encode(chart_data)
         mr.measure_run_id = self.measure_run_id
-        print('measure run id:' + str(mr.measure_run_id))
+        self.logger.info('measure run id:' + str(mr.measure_run_id))
         db_session.add(mr)
         # m2.measure_results.append(mr)
         db_session.commit()
         # db_session.flush()
 
-    def save_globals(self, globals):
-        kernel.app.logger.info("Saving global in measurement %s" % self.name)
+    def initialize_variables(self, **kwargs):
+        self.logger.info("Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
 
-        gl = db_session.query(GlobalVar).get(1)
-        # gl=GlobalVar()
-        # gl.name=self.measure_run.id
+        # for key in kwargs.keys():
+        #     variable = GlobalVar()
+        #     variable.value = kwargs[key]
+        #     variable.k_factor = kwargs[key]
+        #     db_session.add(variable)
+        #     db_session.commit()
+        #     db_session.close()
 
-        # FIXME: MIért nem valid a json amit a változóba teszünk?ú
-        # Javítsuk a hibákat ne fejlesszünk összevissza mindenrt tá mert csak egy nagy adag
-        korr = jsonpickle.encode(globals)
-        korrection = korr.split(" ")
-        korrection = korrection[1]
-        korrection = float(korrection.replace("}", ""))
-        # gl.id=1
-        # korrection=112
-        # gl.name="frekvencia korrekció [Hz]"
-        gl.k_factor = float(korrection)
-        # gl.date=str(datetime.now())
+    def save_globals(self, **kwargs):
+        self.logger.info("Saving globals for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
 
-        kernel.app.logger.info('Success db modify %s of measurement %s' % (korrection, self.name))
-        # db_session.add(gl)
-        db_session.commit()
-        gl = db_session.query(GlobalVar).get(1)
-        seged = str(gl.k_factor)
-        kernel.app.logger.debug('Measurement saved K-factor: %s' % seged)
-        db_session.close()
+        # readable_kwargs = LabelMap.get_label_value_map('variables', kwargs)
+
+        for key, mapped_value in kwargs.items():
+            variable = db_session.query(GlobalVar).filter_by(slug=key).one()
+            # variable.name = mapped_value.label
+            variable.value = mapped_value
+            # TODO: remove after deprecation
+            variable.k_factor = mapped_value
+            db_session.commit()
 
     def save_measure_run(self):
         run = MeasureRun()
@@ -482,13 +588,12 @@ class MeasureService(object):
         db_session.commit()
 
         self.measure_run_id = run.id
-        kernel.app.logger.info("%s saving the measure run[%s]" % (self.name, self.measure_run_id))
+        self.logger.info("%s saving the measure run[%s]" % (self.name, self.measure_run_id))
 
     def update_measure_config(self, config):
 
-        print('act meas config:' + str(config))
         measure_config = jsonpickle.decode(self.measure.config)
-        kernel.app.logger.info("Updating measure config in measurement %s with %s" % (self.name, measure_config))
+        self.logger.info("Updating measure config in measurement %s with %s" % (self.name, measure_config))
 
         for key in config:
             measure_config[key] = config[key]
@@ -500,33 +605,34 @@ class MeasureService(object):
 
     def do_measure(self):
         try:
-            kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
-            # print("do meas inside pre")
+            self.pre_process(measure_session=self.session)
+
+            self.logger.info("Doing MeasureService in measurement %s" % self.name)
             if self.get_is_working():
-                # print("is working excp")
                 raise MeasureException('Equipment %s is busy.' % self.name)
 
-            # print('set working', self.name)
             self.set_working(True)
-            # print("do meas inside ppost")
             self.run()
 
             self.export()
             self.measure = None
             self.set_working(False)
+
+            self.post_process(measure_session=self.session)
         except BaseException as e:
-            kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
+            self.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
             traceback.print_exc()
-            kernel.app.logger.error(str(e))
+            self.logger.error(str(e))
+
+        finally:
+            self.session.close()
 
     def export(self, to_zip=True):
         kernel.app.logger.info("Exporting in measurement %s" % self.name)
         if 'auto_export' not in self.config:
             self.config['auto_export'] = False
-            kernel.app.logger.warking("Now in export of measurement %s contignues in base" % self)
+            self.logger.warking("Now in export of measurement %s contignues in base" % self)
         if self.config['auto_export']:
-            print('available export')
-
             from app.exporters.base_measurement import BaseMeasurementExport
             export = BaseMeasurementExport(self.measure_run_id)
             export.export_in_thread(None, to_zip)
@@ -562,11 +668,11 @@ class MeasureService(object):
                 rel_scheduler.schedule()
 
         scheduler.schedule()
-        kernel.app.logger.info("'%s' measurement scheduled: %s." % (self.name, schedule_data))
+        self.logger.info("'%s' measurement scheduled: %s." % (self.name, schedule_data))
         return scheduler
 
     def run(self):
-        kernel.app.logger.warning('Measurement[%s] has to be override "run"' % self.name)
+        self.logger.warning('Measurement[%s] has to be override "run"' % self.name)
         pass
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
@@ -608,14 +714,15 @@ class MeasureService(object):
         if self.equipment_param_keys is not None:
             # Create labelmap based on service name, if 'export_header_labelmap' not present
             current_labelmap_key = self.export_labelmap_key
-            kernel.app.logger.info('Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
+
+            self.logger.info(
+                'Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
 
             current_measure_configuration = measure.configuration
             current_measure_configuration['level_units'] = 'dBuV/m'
 
             input_data_map = LabelMap.get_label_value_map(current_labelmap_key, current_measure_configuration)
             summarized_input_data_map = input_data_map
-
 
             for measure_service_name, measure_service in self.get_related_services().items():
                 related_measure_model = db_session.query(MeasureModel).get(
@@ -626,8 +733,6 @@ class MeasureService(object):
                     measure=related_measure_model,
                     measure_run=measure_run)
 
-
-
                 summarized_input_data_map = {
                     **summarized_input_data_map,
                     **related_measurement_input_data_map
@@ -637,23 +742,24 @@ class MeasureService(object):
             for k in self.export_header_keys_blacklist:
                 input_data_map.pop(k, None)
 
-
-
             header_map = {
-                **header_map,
-                **summarized_input_data_map
+                **summarized_input_data_map,
+                **header_map
             }
 
-            app.kernel().app.logger.warning('Generated header: %s' % json.dumps(header_map, indent=4, sort_keys=True))
+            self.logger.warning('Generated header: %s' % json.dumps(header_map, indent=4, sort_keys=True))
 
-        if self.export_header_labelmap is not None:
-            try:
-                fields = [(key, header_map[key],) for key in self.export_header_order_map.keys()]
-                ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
-                return OrderedDict(ordered_fiels)
-            except KeyError as e:
-                app.kernel().app.logger.warning('Key "%s" not exsists in the header mapping: %s' % (str(e), header_map))
-                return header_map
+        if self.export_labelmap_key is not None:
+            fields = []
+            for key in self.export_header_order_map.keys():
+                try:
+                    fields.append((key, header_map[key],))
+                except KeyError as e:
+                    self.logger.warning(
+                        'Key "%s" not exsists in the header mapping: %s' % (str(e), header_map))
+
+            ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
+            return OrderedDict(ordered_fiels)
         else:
             return header_map
 
@@ -663,14 +769,21 @@ class MeasureService(object):
             math.trunc(math.ceil(value)) if precision is None else '%.*f' % (precision, value))
         return map[attibute_name]['value']
 
-    def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value):
+    def _calculate_actual_value(self, measure_result: MeasureResult, k_factor, value: float, default=0.0) -> str:
         """
         Calculate the actually displayed value.
         :param value:
         :return:
         """
-        current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
-        return str(math.ceil(current_value))
+        # TODO: ez és a strip elhagyható, ha normálisan, számokkal ábrázolunk
+        try:
+            current_value = float(value.strip()) + float(k_factor) + self.SHIFT_NUMBER
+            result = math.ceil(current_value)
+        except ValueError as e:
+            self.logger.warning('Wrong input in export stream: "%s"' % str(e))
+            result = default
+        finally:
+            return str(result)
 
     def _convert_timestamp(self, ts):
         """
@@ -678,10 +791,26 @@ class MeasureService(object):
         :param ts:
         :return:
         """
-        return datetime.fromtimestamp(ts).strftime('%H:%M:%S')
+        return datetime.fromtimestamp(ts).strftime('%m/%d/%Y %H:%M:%S')
 
     def create_additional_calculation_builder(self, data_source):
         return AdditionalCalculationBuilder(
             data_source=data_source,
             precision=self.ADDITIONAL_CALCULATION_PRECISION
         )
+
+    def pre_process(self, measure_session: MeasurementSession):
+        """
+        Pre processing steps after a measurement run
+        :param measure_session: Currently executed MeasureRun
+        :return:
+        """
+        pass
+
+    def post_process(self, measure_session: MeasurementSession):
+        """
+        Post processing steps after a measurement run
+        :param measure_session: Currently executed MeasureRun
+        :return:
+        """
+        pass

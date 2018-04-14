@@ -1,5 +1,5 @@
 from datetime import datetime
-from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, Field
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, Field, widgets
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 
@@ -7,6 +7,7 @@ from app.forms import antennas, mixers
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
+from app.forms.widgets import GlobalVarWidget
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
 from app.models import Antenna, GlobalVar
@@ -31,16 +32,6 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
     print("esmb fft form")
 
     esmb_id = IntegerField()
-
-    mixer_factor = QuerySelectField(
-        label=labels.get_label('mixer_factor'),
-        validators=[
-            DataRequired('Mixer value required.')
-        ],
-        query_factory=mixers(MEASUREMENT_SLUG),
-        get_pk=lambda x: x.id,
-        get_label=lambda x: x.k_factor,
-        default=1)
 
     # mixer_factor = IntegerField(labels.get_label('mixer_factor'), validators=[DataRequired('Factor is required')], default=10)
 
@@ -137,3 +128,9 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
             )
         ],
         default=10)
+
+    esmb_fft_mixer = StringField(
+        label=labels.get_label('esmb_fft_mixer'),
+        default=GlobalVar.get('esmb_fft_mixer'),
+        widget=GlobalVarWidget()
+    )

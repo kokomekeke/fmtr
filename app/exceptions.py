@@ -4,11 +4,12 @@ class MeasureException(Exception):
     def __init__(self, *args, **kwargs):
         Exception.__init__(self, args, kwargs)
         # TODO: remove
-        print('Created measure exception ..................')
         print(args)
         print(kwargs)
         if 'message' not in kwargs.keys():
             self.message = 'Kivétel történt a mérés végrehajtása közben'
+        else:
+            self.message = kwargs['message']
 
     def to_dict(self):
         rv = dict()

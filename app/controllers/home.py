@@ -4,6 +4,7 @@ from flask import jsonify
 from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort
 from flask_login import login_user, login_required, logout_user, current_user
 from flask_principal import Identity, identity_changed
+from sqlalchemy import asc
 
 from app.models import Equipment
 import app.forms.login_form
@@ -83,13 +84,13 @@ def get_is_working():
     if app.all_view_permission.can():
         eq_list = Equipment.query.filter_by(
             workstation_id=app.kernel().workstation.id
-        ).all()
+        ).order_by(asc(Equipment.name)).all()
     else:
         eq_list = Equipment.query.filter_by(
             workstation_id=app.kernel().workstation.id
         ).join(Equipment.roles).join(Role.users).filter_by(
             id=current_user.id
-        ).all()
+        ).order_by(asc(Equipment.name)).all()
 
     measure_list_eq = []
     for eq in eq_list:

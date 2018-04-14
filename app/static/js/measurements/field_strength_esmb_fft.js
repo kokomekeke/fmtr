@@ -45,12 +45,12 @@ class FieldStrengthEsmbFftMeasureHandler extends MeasureHandler {
 
             if (typeof d.additional_calculation !== 'undefined') {
 
-                if(d.delay_time){
-                    d.additional_calculation['delay_time'] = {
-                        'label': 'Delay time',
-                        'value': d.delay_time + ' ms',
-                    };
-                }
+//                if(d.delay_time){
+//                    d.additional_calculation['delay_time'] = {
+//                        'label': 'Delay time',
+//                        'value': d.delay_time + ' ms',
+//                    };
+//                }
                 t.showCalculations(d.additional_calculation);
 
             }

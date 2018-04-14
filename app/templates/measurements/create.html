@@ -62,13 +62,15 @@
 
                 {% with form=form %}
                 {% include 'partials/measurements/create/base_properties.html' %}
-                {% endwith %}
+
 
                 <div class="well well-sm measurement-filters">
                     <div class="row">
                         {% include 'measurements/' + service.name + '/dashboard.html' ignore missing %}
                     </div>
                 </div>
+
+                {% endwith %}
             </div>
         </div>
     </div>

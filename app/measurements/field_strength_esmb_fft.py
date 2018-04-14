@@ -15,9 +15,9 @@ from collections import OrderedDict
 
 @kernel.service_decorator('field_strength_esmb_fft')
 class MeasureServiceFieldStrengthESMBFFT(MeasureService):
-    print("esmb fft measure class")
     SHIFT_NUMBER = 120
     name = 'field_strength_esmb_fft'
+    # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük elv
     FREQ_FFT = 75000
     NO_VAL = 801
     esmb_measure = None
@@ -30,10 +30,13 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         'span_f',
         'window_f',
         'obw',
+        # 'bw_f',
         'start_f',
         'stop_f',
         'no_val_f',
-        'delay_time'
+        'delay_time',
+        'esmb_fft_mixer'
+        # 'gpib_addr_f'
     ]
 
     related_equipments = {
@@ -42,9 +45,41 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     time_key = 'avg_time_f'
 
-    export_header_keys_blacklist = [
-        'esmb_id'
-    ]
+    export_type = 'FFTSPECTRUM'
+    export_header_order_map = {
+        'export_type': 0,
+        'date': 1,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'frequency_f': 4,
+        'freq_fft_f': 5,
+        'span_f': 6,
+        'window_f': 7,
+        'no_val_f': 8,
+        'start_f': 9,
+        'stop_f': 10,
+        'avg_time_f': 11,
+        'avg_mode_f': 12,
+        'antenna': 13,
+        'k_factor': 14,
+        'level_units': 15,
+        'bw_f': 16,
+        'interval': 17,
+        'delay_time': 18,
+
+        'det_f': 19,
+        'period': 20,
+        'dem_f': 21,
+        'divider_f': 22,
+        'meas_time_f': 23,
+        # 'ip_addr_f': 24,
+        # 'port_f': 25,
+        'obw': 26,
+        'esmb_fft_mixer': 27,
+
+        'gpib_addr_f': 28,
+    }
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -69,7 +104,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
 
         self.equipment_params['delay_time'] = self.config['delay_time']
-        self.equipment_params['mixer_factor'] = db_session.query(GlobalVar).get(self.config['mixer_factor']).k_factor
+        self.equipment_params['esmb_fft_mixer'] = db_session.query(GlobalVar).get(self.config['esmb_fft_mixer']).value
+        #self.equipment_params['esmb_fft_mixer'] = db_session.query(GlobalVar).filter_by(slug=self.config['esmb_fft_mixer']).one().value
         # self.equipment_params['k_factor'] = 20.9
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
@@ -104,7 +140,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         if data_len < self.data_target_len * 2:
             for v in data:
                 current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
-                current_mixer_k_factor = self.equipment_params['mixer_factor']
+                current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
 
                 chart_data.append(dict(
                     x=(start + (step * index)),
@@ -124,7 +160,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=(start + (step * index * self.config['data_chunks_len'])),
                     y=self.do_calculation(max([float(i) for i in chunk]),
                                           current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
-                                              'mixer_factor'], self.SHIFT_NUMBER)
+                                              'esmb_fft_mixer'], self.SHIFT_NUMBER)
                     # y=self.do_calculation(max([float(i) for i in chunk]),  20.9 + self.esmb_measure.amp_k_fact,self.SHIFT_NUMBER)
 
                 ))
@@ -133,7 +169,6 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         return chart_data
 
     def get_additional_calculation(self, data):
-        print("getting adttiinonal data for calculation in esmb fft")
         values = [d['y'] for d in data['results']]
 
         min_value = min(values)
@@ -164,8 +199,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('amp_k_fact').set_value_from_owner().append()\
-            .physical_value('delay_time').set_value_from_owner(muliply=1000).set_unit(unit='s').append()
+            .physical_value('amp_k_fact').set_value_from_owner().append() \
+            .physical_value('delay_time').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 
@@ -176,7 +211,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         # TODO hogyan számoljuk ki a várható min maxot
         self.esmb_measure = app.kernel().service('field_strength_esmb')
         result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(
-            self.esmb_measure.amp_k_fact) + self.equipment_params['mixer_factor']
+            self.esmb_measure.amp_k_fact) + self.equipment_params['esmb_fft_mixer']
         # result_max = self.SHIFT_NUMBER + float(20.9 + self.esmb_measure.amp_k_fact)
 
         edges = {'max': result_max, 'min': 0}

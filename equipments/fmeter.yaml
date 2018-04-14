@@ -458,6 +458,7 @@ devices:
           r: "60"
 
 
+
       att_state_request:
 
         setter:
@@ -757,7 +758,7 @@ devices:
 
         setter:
           q: "SENS:DATA?"
-          r: "67"
+          r: "60, -77, 414000"
 
 
       att_state_request:
@@ -857,7 +858,49 @@ devices:
 
         setter:
           q: "ST_ANT {:}"
+  device 11:
 
+    eom:
+
+      ASRL INSTR:
+        q: "\r\n"
+        r: "\r\n"
+
+
+    dialogues:
+      - q: "ID?"
+        r: "YAESU232"
+    error:
+      error_queue:
+        - q: ':SYST:ERR?'
+          default: '0, No Error'
+          command_error: '1, Command error'
+    properties:
+      set_pos:
+
+        setter:
+          q: "M{:}"
+
+      req_pos:
+
+        setter:
+          q: "C"
+          r: "AZ=123"
+
+      set_speed:
+
+        setter:
+          q: "X{:}"
+
+      start_right:
+
+        setter:
+          q: "R"
+
+      start_left:
+
+        setter:
+          q: "L"
 
 resources:
 
@@ -959,5 +1002,15 @@ resources:
     device: device 10
   TCPIP2::10.10.10.7::1234::SOCKET:
     device: device 10
+
+
+  ASRL/dev/ttyS0::INSTR:
+    device: device 11
+  ASRL4::INSTR:
+    device: device 11
+  ASRL4::INSTR:
+    device: device 11
+  ASRLCOM4::INSTR:
+    device: device 11
 
 

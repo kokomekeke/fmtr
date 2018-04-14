@@ -1,4 +1,4 @@
-from sqlalchemy import UniqueConstraint
+from sqlalchemy import UniqueConstraint, desc
 
 print('IMPORT APP.MODEL')
 
@@ -99,7 +99,8 @@ class Equipment(db.Model, ModelJsonable):
 
     @property
     def first_run(self):
-        first_measure_query = db_session.query(Measure).filter_by(equipment_id=self.id).order_by('created_at desc').limit(1)
+        first_measure_query = db_session.query(Measure).filter_by(equipment_id=self.id).order_by(
+            'created_at desc').limit(1)
         if first_measure_query.count() > 0:
             first_measure_time = first_measure_query.first().created_at
             return first_measure_time
@@ -124,28 +125,50 @@ class Antenna(db.Model, ModelJsonable):
         cascade='all')
     workstation = relationship('Workstation')
 
+    def __repr__(self):
+        return 'antenna-' + str(self.id)
+
     def __str__(self):
         return str(self.name)
 
+    @staticmethod
+    def no_input_antenna():
+        # TODO: kocskázatos, ha seed változik, ez is.
+        return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(desc(Antenna.id)).first()
 
 class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    # workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
-    # k_factor = db.Column(db.Float(precision=11))
     k_factor = db.Column(db.Float(precision=11))
-    # date = db.Column((db.String(255)))
 
-    # workstation = relationship('Workstation')
+    slug = db.Column(db.String())
+    value = db.Column(db.Float(precision=11, default=0, null=True))
+
+
+
+
+    @staticmethod
+    def get(key):
+        return db_session.query(GlobalVar).filter_by(slug=key).one()
+
+
+
+    @staticmethod
+    def active_variables():
+        variables = db_session.query(GlobalVar).all()
+        kw_variables = dict()
+        for variable in variables:
+            kw_variables[variable.slug] = {'label': variable.name, 'value': variable.value}
+        return variables
 
 
 class Measure(db.Model, ModelJsonable):
     __tablename__ = 'measures'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    measure_runs = relationship('MeasureRun', cascade="all,delete-orphan")
+    measure_runs = relationship('MeasureRun', cascade="all,delete-orphan", order_by='desc(MeasureRun.start_at)')
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     config = db.Column(db.TEXT(convert_unicode=True))
@@ -163,24 +186,29 @@ class Measure(db.Model, ModelJsonable):
 
     @property
     def results_query(self):
-        return db_session.query(MeasureResult).join(MeasureRun, MeasureResult.measure_run_id == MeasureRun.id).filter_by(measure_id=self.id)
+        return db_session.query(MeasureResult).join(MeasureRun,
+                                                    MeasureResult.measure_run_id == MeasureRun.id).filter_by(
+            measure_id=self.id)
 
     def get_measure_runs_by_interval(self, from_ts=None, to_ts=None):
+        q = None
         if from_ts is None and to_ts is None:
             return self.measure_runs
         elif to_ts is None and from_ts is not None:
             end = datetime.datetime.now()
-            return self.measure_runs.filter(*[
+            q = self.measure_runs.filter(*[
                 MeasureRun.measure_id == self.id,
                 MeasureRun.start_at > from_ts,
                 MeasureRun.start_at < end,
-            ]).all()
+            ])
         else:
-            return db_session.query(MeasureRun).filter(*[
+            q = db_session.query(MeasureRun).filter(*[
                 MeasureRun.measure_id == self.id,
                 MeasureRun.start_at > from_ts,
                 MeasureRun.start_at < to_ts,
-            ]).all()
+            ])
+
+        return q.order_by(desc(MeasureRun.start_at))
 
     def get_label_value_map(self):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
@@ -200,6 +228,22 @@ class Measure(db.Model, ModelJsonable):
     def set_configuration(self, value):
         self.config = jsonpickle.encode(value)
 
+    @property
+    def related_measurements_map(self):
+        # TODO: ezt majd service nélk, ha a related equipments végre dbben tárolodik.
+        service = app.kernel().service(self.equipment.slug)
+
+        related_services = dict()
+        if service.related_equipments is not None:
+            for related_equipment in service.related_equipments.keys():
+                related_id = self.configuration[service.related_equipments[related_equipment]]
+                related_entity = db_session.query(Measure).get(related_id)
+                related_services[related_equipment] = related_entity
+        return related_services
+
+    @property
+    def measure_runs_ordered(self):
+        return self.measure_runs #.order_by(desc(MeasureRun.start_at))
 
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'

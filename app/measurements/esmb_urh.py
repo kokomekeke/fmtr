@@ -7,6 +7,7 @@ from statistics import median
 from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
+import json
 
 
 @kernel.service_decorator('esmb_urh')
@@ -17,7 +18,23 @@ class MeasureServiceEsmbURH(MeasureService):
     measure_results = []
     amp_k_fact = 0
 
-    equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
+    related_equipments = {
+        'miki_selector': 'miki_id',
+        'antenna_rotator': 'rotator_id'
+    }
+
+    equipment_param_keys = [
+        'det_f',
+        'interval',
+        'period',
+        'frequency_f',
+        'dem_f',
+        'bw_f',
+        'divider_f',
+        'meas_time_f'
+    ]
+
+    export_type = 'BANDSCAN'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -29,6 +46,14 @@ class MeasureServiceEsmbURH(MeasureService):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+
+        miki_id = self.config['miki_id']
+        print('this is the esmb id:' + str(miki_id))
+        self.miki_conf = self.get_config(miki_id)
+
+        rotator_id = self.config['rotator_id']
+        print('this is the rotator id:' + str(rotator_id))
+        self.rotator_conf = self.get_config(rotator_id)
 
         super().config_equipment(self.equipment_params)
 
@@ -46,8 +71,7 @@ class MeasureServiceEsmbURH(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    @staticmethod
-    def get_additional_calculation(data):
+    def get_additional_calculation(self, data, foffset, bandw):
         print("doing addtiional calculations in esmb")
         values = [d['y'] for d in data]
 
@@ -55,23 +79,39 @@ class MeasureServiceEsmbURH(MeasureService):
         max_value = max(values)
 
         calculation = {
-            'min': "%.2f dBuV/m" % min_value,
-            'max': "%.2f dBuV/m" % max_value,
-            'median': "%.2f dBuV/m" % median(values),
-            'range': "%.2f dBuV/m" % (max_value - min_value),
+            'min': min_value,
+            'max': max_value,
+            'median': median(values),
+            'range': (max_value - min_value),
+            'offset_frequency': foffset,
+            'bandw': bandw,
+
         }
 
-        return calculation
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('offset_frequency').set_value_from_owner(muliply=0.001).set_unit(unit='kHz').append() \
+            .physical_value('bandw').set_value_from_owner(muliply=0.001).set_unit(unit='kHz').append()
+
+        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
 
     def run(self):
         print("esmb running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
+        self.miki_measure = app.kernel().service('miki_selector')
+        self.rotator_measure = app.kernel().service('antenna_rotator')
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                          shift_number=self.SHIFT_NUMBER,
                                           measure_config=self.get_label_value_map())
         ))
 
@@ -82,14 +122,19 @@ class MeasureServiceEsmbURH(MeasureService):
         try:
             for row in equipment.measure(self.equipment_params):
                 self.amp_k_fact = row['amp_k_fact']
+                self.offset_freq = row['offset_freq']
+                self.bandw = row['bandw']
                 self.measure_results.append(self.optimize_data_for_chart(row))
+
+                calculation = self.get_additional_calculation(self.measure_results, self.offset_freq, self.bandw)
+                readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
-                                                                        self.get_additional_calculation(
-                                                                            self.measure_results))
+                    additional_calculation=readable_calculation
                 )
+
                 self.save_result(row, chart_data)
                 print('data for' + str(row))
                 print(str(chart_data))
@@ -112,4 +157,4 @@ class MeasureServiceEsmbURH(MeasureService):
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
-            value=d) for d in data['result']]
+            value=data['result'])]

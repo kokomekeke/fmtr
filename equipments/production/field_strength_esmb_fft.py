@@ -39,7 +39,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             'stop_f',
             'span_f',
             'k_factor',
-            'mixer_factor',
+            'esmb_fft_mixer',
             'obw'
         ], parameters)
 
@@ -49,7 +49,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
-        self.mixer_fact = float(parameters['mixer_factor'])
+        self.mixer_fact = float(parameters['esmb_fft_mixer'])
         self.center_freq = float(parameters['frequency_f'])
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
@@ -136,6 +136,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             'start_f',
             'stop_f',
             'span_f',
+            'esmb_fft_mixer',
             'k_factor'
         ], parameters)
 
