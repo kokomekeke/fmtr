@@ -197,6 +197,8 @@ class FftMeasureExportMixin(object):
 
 
 class MeasureService(LoggableMixin):
+    DELTA_EPSILON = 0.001
+
     # Dictionary to map environments to fmeter modules
     module_env_map = {
         'development': 'development',
@@ -576,7 +578,8 @@ class MeasureService(LoggableMixin):
         # db_session.flush()
 
     def initialize_variables(self, **kwargs):
-        self.logger.info("Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
+        self.logger.info(
+            "Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
 
         # for key in kwargs.keys():
         #     variable = GlobalVar()

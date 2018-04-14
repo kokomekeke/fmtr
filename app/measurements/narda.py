@@ -112,6 +112,23 @@ class MeasureServiceNarda(MeasureService):
         app.kernel().app.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
         return chart_data
 
+    def map_start_status(self):
+        self.result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
+        self.edges = {'max': self.result_max, 'min': self.result_max - 140}
+        return {
+            'result_max': self.result_max,
+            'edges': self.edges
+        }
+
+    def map_chart_data(self):
+        return dict(
+                    data=self.chart_data,
+                    labels=self.get_labels_for_chart(),
+                    max=self.edges['max'],
+                    min=self.edges['min'],
+                    sweep_time=float(self.row['sweep_time']))
+
+
     def run(self):
         try:
             app.kernel().app.logger.info("Run job equipment %s" % self.name)
