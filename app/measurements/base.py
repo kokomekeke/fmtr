@@ -563,6 +563,22 @@ class MeasureService(LoggableMixin):
     def do_calculation(value, k_factor, shift_number):
         return round(shift_number + float(k_factor) + float(value), 2)
 
+    @property
+    def queue_socket_name(self):
+        return 'm_%s_data' % self.name
+
+    @property
+    def live_socket_name(self):
+        return 'm_%s_live' % self.name
+
+    def emit_data(self, **kwargs):
+        socket = app.kernel().socketio
+        socket.emit(self.queue_socket_name, kwargs)
+
+    def emit_live(self, **kwargs):
+        socket = app.kernel().socketio
+        socket.emit(self.live_socket_name, kwargs)
+
     def save_result(self, data, chart_data):
         self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
 
