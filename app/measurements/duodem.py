@@ -16,7 +16,6 @@ class MeasureServiceDuodem(MeasureService):
     measure_results = []
     amp_k_fact = 0
 
-
     equipment_param_keys = [
         'interval',
         'period',
@@ -25,10 +24,8 @@ class MeasureServiceDuodem(MeasureService):
         'nbfm_noise_dam_f',
         'nbfm_vol_f',
         'ch2_meas_mod_f'
-        
+
     ]
-
-
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -40,15 +37,14 @@ class MeasureServiceDuodem(MeasureService):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
 
-
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_width_chart(self, row):
+    def optimize_data_for_avg_index(self, row):
         print("optimizing data for chart in duodem")
-        #data = row['result_n'].strip("\r\n\t")
-        data=row
+        data = row['mpx_itu_avg']
+        # data=row
 
-        print('duodem data'+str(data))
+        print('duodem data' + str(data))
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
@@ -60,12 +56,12 @@ class MeasureServiceDuodem(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    def optimize_data_for_height_chart(self, row):
+    def optimize_data_for_fast_avg(self, row):
         print("optimizing data for chart in duodem")
-        data = row['result_e']
-        #data=row
+        data = row['mpx_fast_avg']
+        # data=row
 
-        print('duodem data'+str(data))
+        print('duodem data' + str(data))
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
@@ -77,22 +73,38 @@ class MeasureServiceDuodem(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    @staticmethod
-    def get_additional_calculation(data):
-        print("doing addtiional calculations in duodem")
-        values = [d['y'] for d in data]
+    def get_additional_calculation(self, measure_fast_avg, measure_avg_index, rds_index, inputval, decoded_rds, decoded_ps, max_index, pilot_index):
+        print("doing addtiional calculations in duodem:" + str(measure_fast_avg) + ',' + str(measure_avg_index))
 
-        min_value = min(values)
-        max_value = max(values)
+        measure_avg_index = float(measure_avg_index)
+        measure_fast_avg = float(measure_fast_avg)
+
+        print('decoded ps:'+str(decoded_ps))
 
         calculation = {
-            'min': "%.2f dBuV/m" % min_value,
-            'max': "%.2f dBuV/m" % max_value,
-            'median': "%.2f dBuV/m" % median(values),
-            'range': "%.2f dBuV/m" % (max_value - min_value),
+
+            'fast_avg': measure_fast_avg,
+            'avg_index': measure_avg_index,
+            'rds_index': rds_index,
+            'max_index': max_index,
+            'inputval': inputval,
+            'pilot_index': pilot_index,
+            'decoded_ps': str(decoded_ps),
+
         }
 
-        return calculation
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('fast_avg').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('avg_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            #.physical_value('decoded_ps').set_value_from_owner().set_unit(unit='None').append() \
+
+        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
 
     def run(self):
         print("duodem running measure")
@@ -102,32 +114,34 @@ class MeasureServiceDuodem(MeasureService):
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
-                                        measure_config=self.get_label_value_map())
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                          shift_number=self.SHIFT_NUMBER,
+                                          measure_config=self.get_label_value_map())
         ))
 
-        self.measure_results_width = []
-        self.measure_results_height = []
+        self.measure_fast_avg = []
+        self.measure_avg_index = []
 
         equipment = self.get_equipment()  # type: Equipment
 
         try:
             for row in equipment.measure(self.equipment_params):
-                self.measure_results_width.append(self.optimize_data_for_width_chart(row))
-                self.measure_results_height.append(self.optimize_data_for_height_chart(row))
-                print('gps res h'+str(self.measure_results_height))
-                print('gps res w' + str(self.measure_results_width))
+                self.measure_fast_avg.append(self.optimize_data_for_fast_avg(row))
+                self.measure_avg_index.append(self.optimize_data_for_avg_index(row))
+                print('duod fast_avg' + str(self.measure_fast_avg))
+                print('duod avg_index' + str(self.measure_avg_index))
+                calculation = self.get_additional_calculation(row['mpx_fast_avg'], row['mpx_itu_avg'], row['rds_index'], row['inputval'], row['decoded_rds'], row['decoded_ps'], row['max_index'], row['pilot_index'])
+                readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+
+
                 chart_data = dict(
-                    data=self.measure_results_width,
-                    data_h=self.measure_results_height,
+                    data=self.measure_fast_avg,
+                    data_h=self.measure_avg_index,
                     time_point=row['time'],
-                    labels=self.measure_results,
-                    max=self.measure_results,
-                    min=self.measure_results,
-                    results=row,
+                    additional_calculation=readable_calculation,
 
                 )
-                print('gps chart data'+str(chart_data))
+                print('duodem chart data' + str(chart_data))
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
@@ -135,8 +149,8 @@ class MeasureServiceDuodem(MeasureService):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
 
-        return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result_n'], data['result_e']]
+        return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result_n'],
+                                                                                       data['result_e']]

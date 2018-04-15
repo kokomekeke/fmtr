@@ -759,7 +759,7 @@ const duodem_initiable = {
 
             scaleLabel: {
                 display: true,
-                labelString: 'Fok'
+                labelString: 'Rate'
             }
         }];
         this.default_options.options.scales.xAxes = [{
@@ -776,7 +776,7 @@ const duodem_initiable = {
                 [{
 
                     //type: 'line',
-                    label: 'width',
+                    label: 'Fast AVG',
                     fill: false,
                     lineTension: 0,
                     pointRadius: 5,
@@ -790,7 +790,7 @@ const duodem_initiable = {
                     xValueType: "dateTime"
                 }, {
                     //type: 'line',
-                    label: 'height',
+                    label: 'ITU AVG',
                     fill: false,
                     lineTension: 0,
                     pointRadius: 5,
