@@ -3,6 +3,8 @@ from sqlalchemy import desc
 from app.models import Antenna
 from app.measurements.base import *
 import app
+from statistics import median
+
 import eventlet
 from equipments.equipment_base import Equipment
 from app import render_without_request
@@ -80,10 +82,10 @@ class MeasureServiceNarda(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, row):
+    def optimize_data_for_chart(self, **kwargs):
         # row = row.strip("\r\n\t")
         # data = row.split(',')
-        data = row['result']
+        data = kwargs['result']
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 
@@ -109,28 +111,69 @@ class MeasureServiceNarda(MeasureService):
                 ))
                 index += 1
         app.kernel().app.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
-        return chart_data
+        return dict(chart=chart_data)
+
+    def get_additional_calculation(self, **kwargs):
+        app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        app.kernel().app.logger.warning('%s ->' % json.dumps(kwargs, indent=4, sort_keys=True))
+
+        values = [float(d['y']) for d in kwargs['data']]
+
+        min_value = min(values)
+        max_value = max(values)
+        median_value = median(values)
+        range_value = max_value - min_value
+
+        calculation = dict(
+            sweep_time=kwargs['sweep_time'],
+            min=min_value,
+            max=max_value,
+            median=median_value,
+            range=range_value
+        )
+
+        app.kernel().app.logger.debug('%s -> %s' % (kwargs, calculation))
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
+
+        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
 
     def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
+
         self.result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
-        self.edges = {'max': self.result_max, 'min': self.result_max - 140}
-        return {
-            'result_max': self.result_max,
-            'edges': self.edges
-        }
+        self.edges = dict(max=self.result_max, min=(self.result_max - 140))
+
+        return dict(
+            result_max=self.result_max,
+            edges=self.edges,
+            **base_kwargs
+        )
 
     def map_end_status(self, **kwargs):
-        return {
-            **kwargs
-        }
+        base_kwargs = super().map_end_status(**kwargs)
+
+        return dict(
+            **base_kwargs
+        )
 
     def map_chart_data(self, **kwargs):
+        print('---------------------------------------------------')
+        print(json.dumps(kwargs, indent=4, sort_keys=True))
+
         return dict(
-            data=kwargs['chart_data'],
+            data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
             max=self.edges['max'],
             min=self.edges['min'],
-            sweep_time=float(kwargs['raw_data']['sweep_time'])
+            sweep_time=float(kwargs['sweep_time'])
         )
 
     def map_live_data(self, **kwargs):

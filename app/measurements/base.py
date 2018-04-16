@@ -946,7 +946,10 @@ class MeasureService(LoggableMixin):
         :param kwargs: Values should be mapped.
         :return: Dictionary to emit queue status change
         """
-        return {**kwargs}
+        return dict(
+            # status='start',
+            **kwargs
+        )
 
     def map_end_status(self, **kwargs):
         """
@@ -954,7 +957,10 @@ class MeasureService(LoggableMixin):
         :param kwargs: Values should be mapped.
         :return: Dictionary to emit queue status change
         """
-        return {**kwargs}
+        return dict(
+            # status='stop',
+            **kwargs
+        )
 
     def map_chart_data(self, **kwargs):
         """

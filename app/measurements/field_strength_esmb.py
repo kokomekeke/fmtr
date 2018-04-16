@@ -111,19 +111,20 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         return calculation_representation_builder.build()
 
     def map_start_status(self, **kwargs):
-        return {
-            'status': 'start',
-            'labels': self.get_labels_for_chart(),
-            'config': render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                             shift_number=self.SHIFT_NUMBER,
-                                             measure_config=self.get_label_value_map())
-        }
+        base_kwargs = super().map_start_status(**kwargs)
+        return dict(
+            labels=self.get_labels_for_chart(),
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                          shift_number=self.SHIFT_NUMBER,
+                                          measure_config=self.get_label_value_map()),
+            **base_kwargs
+        )
 
     def map_end_status(self, **kwargs):
-        return {
-            'status': 'stop',
-            **kwargs
-        }
+        base_kwargs = super().map_end_status(**kwargs)
+        return dict(
+            **base_kwargs
+        )
 
     def map_chart_data(self, **kwargs):
         return dict(
