@@ -27,6 +27,13 @@ class MeasureServiceDuodem(MeasureService):
 
     ]
 
+    related_equipments = {
+        'esmb_urh': 'esmb_id',
+        'antenna_rotator':'rotator_id',
+        'miki_selector':'miki_id'
+
+    }
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 

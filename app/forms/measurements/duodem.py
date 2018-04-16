@@ -24,6 +24,9 @@ class DuodemFormFactory():
 
 
 class DuodemForm(BaseMeasureForm):
+    miki_id = IntegerField()
+    rotator_id = IntegerField()
+    esmb_id=IntegerField()
     interval = IntegerField(
         label=labels.get_label('interval'),
         validators=[
