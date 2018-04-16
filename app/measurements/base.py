@@ -365,6 +365,7 @@ class MeasureService(LoggableMixin):
         self.labels_for_chart = None
         self.update_measure_config(self.equipment_params)
         self.save_measure_run()
+
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.set_working(False)
@@ -565,11 +566,15 @@ class MeasureService(LoggableMixin):
 
     @property
     def queue_socket_name(self):
-        return 'm_%s_data' % self.name
+        return 'm_%s_status' % self.name
+
+    @property
+    def process_socket_name(self):
+        return 'm_%s_status' % self.name
 
     @property
     def live_socket_name(self):
-        return 'm_%s_live' % self.name
+        return 'process_queue_%s' % self.name
 
     def emit_data(self, **kwargs):
         socket = app.kernel().socketio
@@ -578,6 +583,19 @@ class MeasureService(LoggableMixin):
     def emit_live(self, **kwargs):
         socket = app.kernel().socketio
         socket.emit(self.live_socket_name, kwargs)
+
+    def emit_queue_change(self, queue_handler):
+        socket = app.kernel().socketio
+
+        self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
+            self.name, queue_handler.running_job, len(queue_handler.queue)))
+
+        emit_queue = list(queue_handler.queue)
+        emit_queue.reverse()
+        socket.emit('process_queue_' + self.name, dict(
+            running_job=queue_handler.running_job,
+            queue=emit_queue
+        ))
 
     def save_result(self, data, chart_data):
         self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
@@ -642,31 +660,10 @@ class MeasureService(LoggableMixin):
         db_session.merge(self.measure)
         db_session.commit()
 
-    def do_measure(self):
-        # try:
-        #     self.pre_process(measure_session=self.session)
-        #
-        #     self.logger.info("Doing MeasureService in measurement %s" % self.name)
-        #     if self.get_is_working():
-        #         raise MeasureException('Equipment %s is busy.' % self.name)
-        #
-        #     self.set_working(True)
-        #     self.run()
-        #
-        #     self.export()
-        #     self.measure = None
-        #     self.set_working(False)
-        #
-        #     self.post_process(measure_session=self.session)
-        # except BaseException as e:
-        #     self.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
-        #     traceback.print_exc()
-        #     self.logger.error(str(e))
-        #
-        # finally:
-        #     self.session.close()
+    def do_measure(self, queue_handler):
 
         socket = app.kernel().socketio
+
         try:
             self.pre_process(measure_session=self.session)
             start_status_data = self.map_start_status()
@@ -682,10 +679,12 @@ class MeasureService(LoggableMixin):
 
             for row in self.equipment.measure(self.equipment_params):
                 try:
-                    chart_data = self.map_chart_data(raw_data=row)
-                    live_data = self.map_live_data(raw_data=row)
+                    optimized_chart_data = self.optimize_data_for_chart(row['result'])
+                    chart_data = self.map_chart_data(raw_data=row, chart_data=optimized_chart_data)
+                    live_data = self.map_live_data(raw_data=row, chart_data=optimized_chart_data)
                     self.save_result(row, chart_data)
                     socket.emit('m_' + self.name, live_data)
+                    self.emit_queue_change(queue_handler=queue_handler)
                 except MeasureException as e:
                     socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
                 finally:
@@ -903,3 +902,36 @@ class MeasureService(LoggableMixin):
         :return:
         """
         pass
+
+    def map_start_status(self, **kwargs):
+        """
+        Map start status
+        :param kwargs: Values should be mapped.
+        :return: Dictionary to emit queue status change
+        """
+        return {**kwargs}
+
+    def map_end_status(self, **kwargs):
+        """
+        Map end status
+        :param kwargs: Values should be mapped.
+        :return: Dictionary to emit queue status change
+        """
+        return {**kwargs}
+
+    def map_chart_data(self, **kwargs):
+        """
+        Map data for visualization
+        :param kwargs: Values should be mapped.
+        :return: Dictionary to emit queue status change
+        """
+        return {**kwargs}
+
+    # TODO: refactor and remove
+    def map_live_data(self, **kwargs):
+        """
+        Map data for visualization
+        :param kwargs: Values should be mapped.
+        :return: Dictionary to emit queue status change
+        """
+        return {**kwargs}
