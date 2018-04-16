@@ -1,13 +1,9 @@
-from sqlalchemy import desc
-
-from app.models import Antenna
-from app.measurements.base import *
-import app
 from statistics import median
 
-import eventlet
-from equipments.equipment_base import Equipment
-from app import render_without_request
+from sqlalchemy import desc
+
+from app.measurements.base import *
+from app.models import Antenna
 
 
 @kernel.service_decorator('narda')
@@ -165,9 +161,6 @@ class MeasureServiceNarda(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
-        print('---------------------------------------------------')
-        print(json.dumps(kwargs, indent=4, sort_keys=True))
-
         return dict(
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
