@@ -115,7 +115,7 @@ class EquipmentSATTandberg(Equipment):
                            ObjectType(ObjectIdentity(f)))
                 print(g)
                 meas_result = (next(g))
-                print(meas_result)
+                print('current full:'+str(meas_result))
 
                 value = str(meas_result[3])
                 value_sp = value.split('payload')
@@ -140,7 +140,6 @@ class EquipmentSATTandberg(Equipment):
                 datas[oid[f]]=float(forwarded_data)
 
             print('dicted:'+str((datas)))
-
 
             yield dict(time=start_time, result=measurement, sum_result=datas)
 

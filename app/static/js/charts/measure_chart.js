@@ -462,14 +462,81 @@ const base_initiable = {
 
 
 const sat_tandberg_initiable = {
-    initChart(){
+    initChart() {
         let ctx = this.getCanvasContext(this.element);
+
+        /*
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
+                return tooltipItem.yLabel + ' N koordináta';
             }
         };
+        */
+        /*
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    label: function (tooltipItem, data) {
+                        return tooltipItem.yLabel + ' '+data.datasets[2].label +  ' koordináta';
+                    }
+
+        };
+        */
+
+
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    label : function(tooltipItem, data) {
+                    let label = data.datasets[tooltipItem.datasetIndex].label;
+                    //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
+                    return [label + ':' + tooltipItem.yLabel];
+                    }
+
+        };
+
+
+
+
+
+        this.default_options.data.datasets[0].type = 'line';
+        this.default_options.options.scales.yAxes = [{
+
+            scaleLabel: {
+                display: true,
+                labelString: 'Values'
+            }
+        }];
+        this.default_options.options.scales.xAxes = [{
+
+            scaleLabel: {
+                display: true,
+                labelString: 'Time'
+            }
+        }];
         general_chartable.setXAxisAsTime(this.default_options.options);
+
+        this.default_options.data.datasets =
+            this.default_options.data.datasets.concat(
+                [{
+
+                    //type: 'line',
+                    label: 'CN ratio',
+                    fill: false,
+
+                    data: [],
+                    xValueType: "dateTime"
+                }, {
+                    //type: 'line',
+                    label: 'Margin',
+                    fill: false,
+
+                    data: [],
+                    xValueType: "dateTime"
+                }]);
+        delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -778,28 +845,14 @@ const duodem_initiable = {
                     //type: 'line',
                     label: 'Fast AVG',
                     fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
+
                     data: [],
                     xValueType: "dateTime"
                 }, {
                     //type: 'line',
                     label: 'ITU AVG',
                     fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(22, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(20, 50, 30, 0.9)',
+
                     data: [],
                     xValueType: "dateTime"
                 }]);

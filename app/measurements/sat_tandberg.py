@@ -63,6 +63,27 @@ class MeasureServiceSATTandberg(MeasureService):
             y=self.do_calculation(data, 0, 0)
         )
 
+    def optimize_data_for_cn(self, row):
+        data = row['sum_result']
+        data=data['cn_ratio']
+
+
+        return dict(
+            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=data
+        )
+
+    def optimize_data_for_margin(self, row):
+        data = row['sum_result']
+        data=data['ebn_margin']
+
+
+        return dict(
+            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=data
+        )
+
+
     def get_labels_for_chart(self):
         print("getting labels for chart in sat")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
@@ -90,17 +111,25 @@ class MeasureServiceSATTandberg(MeasureService):
         ))
 
         self.measure_results = []
+        self.measure_cn=[]
+        self.measure_margin=[]
+
 
         equipment = self.get_equipment()  # type: Equipment
 
         try:
             for row in equipment.measure(self.equipment_params):
+                print('meas res:'+str(row))
 
                 self.measure_results.append(self.optimize_data_for_chart(row))
+                self.measure_cn.append(self.optimize_data_for_cn(row))
+                self.measure_margin.append(self.optimize_data_for_margin(row))
 
                 print('jsonable res:'+str(row['sum_result']))
                 chart_data = dict(
                     data=self.measure_results,
+                    data_cn=self.measure_cn,
+                    data_mg=self.measure_margin,
                     labels=self.get_labels_for_chart(),
                     additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(row['sum_result']))
                 )

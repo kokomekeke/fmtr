@@ -80,6 +80,20 @@ labels = {
         # 'k_factor': 'K faktor',
         # 'auto_export': 'Export ha kész',
     },
+    'duodem': {
+        'ch1_mod_f': '1 CH moduláció',
+        'wbfm_noise_dam_f': 'Aktuális pozíció',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+
+        'nbfm_noise_dam_f': 'Detektor',
+        'nbfm_vol_f': 'Mérés hossza',
+        'ch2_meas_mod_f': 'Mintavételi idő',
+
+        'port_f': 'Port szám',
+        # 'k_factor': 'K faktor',
+        'auto_export': 'Export ha kész',
+    },
     'esmb_urh': {
         'det_f': 'Detektor',
         'interval': 'Mérés hossza',
@@ -355,6 +369,7 @@ labels = {
         'delay_time': 'Várakozási idő',
         'bw_f': 'Elfoglalt sávszélesség'
     },
+
 
     'tracemode_f': {
         'MH': 'Max Hold',
