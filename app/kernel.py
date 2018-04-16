@@ -245,8 +245,11 @@ class Kernel(Command):
         if self.app.config['LOGGING_SINGLE_SHOT']:
             files = glob.glob('%s/*' % self.app.config['LOG_FOLDER'])
             for f in files:
-                os.remove(f)
-
+                try:
+                    os.remove(f)
+                except PermissionError as e:
+                    self.app.logger.warning(str(e))
+                    
     def setup_configuration(self, **kwargs):
         """
         Konfiguráció beállítása
