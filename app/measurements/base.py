@@ -558,8 +558,7 @@ class MeasureService(LoggableMixin):
         for i in range(0, len(l), n):
             yield l[i:i + n]
 
-    @staticmethod
-    def get_additional_calculation(data):
+    def get_additional_calculation(self, **kwargs):
         raise NotImplemented('This method must be implemented!')
 
     @staticmethod
@@ -687,7 +686,10 @@ class MeasureService(LoggableMixin):
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
                     # Adatok leképzése a vizualizációhoz
-                    chart_data = self.map_chart_data(raw_data=row, chart_data=optimized_chart_data)
+                    chart_data = self.map_chart_data(**{
+                        **row,
+                        **optimized_chart_data
+                    })
 
                     # Adatok mentése a sessionbe.
                     self.session.tick(
@@ -695,16 +697,15 @@ class MeasureService(LoggableMixin):
                         chart=optimized_chart_data
                     )
 
-
                     # Egyéb számítások
-                    calculation = self.get_additional_calculation(**row)
+                    calculation = self.get_additional_calculation(**chart_data)
                     # Adatok felcímkézése
                     readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
                     # Élő adat előállítása
                     live_data = self.map_live_data(**{
                         **row,
                         **optimized_chart_data,
-                        **readable_calculation
+                        'additional_calculation': readable_calculation
                     })
 
                     # Adatok mentése
@@ -735,6 +736,11 @@ class MeasureService(LoggableMixin):
                 status='error',
                 errors={'global': e.args[0]}
             )
+        except KeyError as e:
+            message = 'Hiba a "%s" mérési szkriptben: nem található a "%s" token' % (self.name, str(e))
+            kernel.app.logger.error(message)
+            traceback.print_exc()
+            socket.emit('std_err', dict(message=message, traceback=traceback.format_exc()))
         except BaseException as e:
             kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
             traceback.print_exc()

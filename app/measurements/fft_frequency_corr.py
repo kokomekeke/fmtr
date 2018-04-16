@@ -89,9 +89,9 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, row):
+    def optimize_data_for_chart(self, **kwargs):
         print("optimizng data for charts fft freq corr with")
-        data = row
+        data = kwargs
         data_len = len(data)
         self.calculate_chunk_len(data_len)
 
