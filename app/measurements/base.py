@@ -130,6 +130,10 @@ class MeasurementSession(object):
     def __str__(self):
         return str(self.data)
 
+    def new_variable(self, key):
+        self.data[key] = []
+        return self
+
     def declare(self, **kwargs):
         for key in kwargs:
             value = kwargs[key]
@@ -270,8 +274,6 @@ class MeasureService(LoggableMixin):
         self.logger.info('Attach "%s" service to equipment[%s]' % (self.name, self.equipment_db.id))
 
         self.logger.info("Load equipment %s from database" % self.name)
-
-        self.session = MeasurementSession()
 
     @property
     def distinguised_name(self):
@@ -664,9 +666,12 @@ class MeasureService(LoggableMixin):
 
         socket = app.kernel().socketio
 
+        self.session = MeasurementSession()
+        self.session.new_variable('raw').new_variable('chart')
         try:
+
             self.pre_process(measure_session=self.session)
-            start_status_data = self.map_start_status()
+            start_status_data = self.map_start_status(status='start')
             self.emit_data(**start_status_data)
 
             kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
@@ -679,11 +684,37 @@ class MeasureService(LoggableMixin):
 
             for row in self.equipment.measure(self.equipment_params):
                 try:
-                    optimized_chart_data = self.optimize_data_for_chart(row['result'])
+                    # Adatok grafikonhoz optimalizálása
+                    optimized_chart_data = self.optimize_data_for_chart(**row)
+                    # Adatok leképzése a vizualizációhoz
                     chart_data = self.map_chart_data(raw_data=row, chart_data=optimized_chart_data)
-                    live_data = self.map_live_data(raw_data=row, chart_data=optimized_chart_data)
-                    self.save_result(row, chart_data)
+
+                    # Adatok mentése a sessionbe.
+                    self.session.tick(
+                        raw=row,
+                        chart=optimized_chart_data
+                    )
+
+
+                    # Egyéb számítások
+                    calculation = self.get_additional_calculation(**row)
+                    # Adatok felcímkézése
+                    readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+                    # Élő adat előállítása
+                    live_data = self.map_live_data(**{
+                        **row,
+                        **optimized_chart_data,
+                        **readable_calculation
+                    })
+
+                    # Adatok mentése
+                    self.save_result(
+                        data=row,
+                        chart_data=chart_data
+                    )
+                    # Élő továbbítása a UI felé
                     socket.emit('m_' + self.name, live_data)
+                    # Státusz továbbítása
                     self.emit_queue_change(queue_handler=queue_handler)
                 except MeasureException as e:
                     socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
@@ -694,7 +725,7 @@ class MeasureService(LoggableMixin):
 
             self.export()
 
-            end_status_data = self.map_end_status()
+            end_status_data = self.map_end_status(status='stop')
             self.emit_data(**end_status_data)
             eventlet.sleep(self.DELTA_EPSILON)
         except MeasureException as e:

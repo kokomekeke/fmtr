@@ -83,7 +83,7 @@ class MeasureServiceNarda(MeasureService):
     def optimize_data_for_chart(self, row):
         # row = row.strip("\r\n\t")
         # data = row.split(',')
-        data = row
+        data = row['result']
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 

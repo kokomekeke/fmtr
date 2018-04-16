@@ -81,8 +81,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    @staticmethod
-    def get_additional_calculation(data):
+    def get_additional_calculation(self, data):
         print("doing addtiional calculations in esmb")
         values = [d['y'] for d in data]
 
@@ -98,42 +97,70 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
         return calculation
 
-    def run(self):
-        print("esmb running measure")
-        # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
+    # def run(self):
+    #     print("esmb running measure")
+    #     # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
+    #
+    #     socket = app.kernel().socketio
+    #     socket.emit('m_' + self.name + '_status', dict(
+    #         status='start',
+    #         labels=self.get_labels_for_chart(),
+    #         config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
+    #                                       measure_config=self.get_label_value_map())
+    #     ))
+    #
+    #     self.measure_results = []
+    #
+    #     equipment = self.get_equipment()  # type: Equipment
+    #
+    #     try:
+    #         for row in equipment.measure(self.equipment_params):
+    #             self.amp_k_fact = row['amp_k_fact']
+    #             self.measure_results.append(self.optimize_data_for_chart(row))
+    #             chart_data = dict(
+    #                 data=self.measure_results,
+    #                 labels=self.get_labels_for_chart(),
+    #                 additional_calculation=LabelMap.get_label_value_map('additional_calculations',
+    #                                                                     self.get_additional_calculation(
+    #                                                                         self.measure_results))
+    #             )
+    #             self.save_result(row, chart_data)
+    #             print('data for' + str(row))
+    #             print(str(chart_data))
+    #             socket.emit('m_' + self.name, chart_data)
+    #             eventlet.sleep(0.001)
+    #     except MeasureException as e:
+    #         socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+    #
+    #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
+
+    def map_start_status(self, **kwargs):
+        return {
+            'status': 'start',
+            'labels': self.get_labels_for_chart(),
+            'config': render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                                            shift_number=self.SHIFT_NUMBER,
+                                                            measure_config=self.get_label_value_map())
+        }
+
+    def map_end_status(self, **kwargs):
+        return {
+            'status': 'stop',
+            **kwargs
+        }
+
+    def map_chart_data(self, **kwargs):
+        return dict(
+            data=kwargs['chart_data'],
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
-                                          measure_config=self.get_label_value_map())
-        ))
+            additional_calculation=LabelMap.get_label_value_map(
+                'additional_calculations',
+                self.get_additional_calculation(self.session.data['raw']))
+        )
 
-        self.measure_results = []
-
-        equipment = self.get_equipment()  # type: Equipment
-
-        try:
-            for row in equipment.measure(self.equipment_params):
-                self.amp_k_fact = row['amp_k_fact']
-                self.measure_results.append(self.optimize_data_for_chart(row))
-                chart_data = dict(
-                    data=self.measure_results,
-                    labels=self.get_labels_for_chart(),
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
-                                                                        self.get_additional_calculation(
-                                                                            self.measure_results))
-                )
-                self.save_result(row, chart_data)
-                print('data for' + str(row))
-                print(str(chart_data))
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
 
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
