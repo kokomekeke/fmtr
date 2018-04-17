@@ -3,7 +3,7 @@ from equipments import duodem_functions, duodem_phy
 import time
 from app.measurements.base import app
 
-duodem_functions.cont_if2_measure(1)
+duodem_functions.hw
 '''
 my_duodem = duodem_phy.duodem()
 print( my_duodem.s)

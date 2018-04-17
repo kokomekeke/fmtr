@@ -73,6 +73,9 @@ class MeasureServiceEsmbURH(MeasureService):
 
     def get_additional_calculation(self, data, foffset, bandw):
         print("doing addtiional calculations in esmb")
+
+        print('data to calculate:'+str(data))
+
         values = [d['y'] for d in data]
 
         min_value = min(values)
@@ -89,10 +92,10 @@ class MeasureServiceEsmbURH(MeasureService):
         }
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('offset_frequency').set_value_from_owner(muliply=0.001).set_unit(unit='kHz').append() \
             .physical_value('bandw').set_value_from_owner(muliply=0.001).set_unit(unit='kHz').append()
 

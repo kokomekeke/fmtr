@@ -320,8 +320,21 @@ labels = {
         'amp_k_fact': 'Bemeneti osztó',
         'freq_error': 'Frekvencia hiba',
         'delay_time': 'Várakozási idő',
-        'bandw': 'Sávszélesség',
+        'bandw': 'Mért sávszélesség',
         'offset_frequency': 'Frekvencia eltérés',
+        'cn_ratio' : 'Jel/Zaj viszony',
+        'signal_level': 'Bemeneti jelszint',
+        'ebn_margin': 'Jel/Zaj viszony tartalék',
+        'ber': 'BER',
+        'inputval': 'Bemeneti jelszint',
+        'max_index': 'Csucsloket maximum',
+        'fast_avg': 'Pillanatnyi modulacios teljesitmeny',
+        'avg_index': '60sec atlag (ITU) modulacios teljesitmeny',
+        'pilot_index': 'Pilot loket',
+        'rds_index': 'RDS loket'
+
+
+
     },
     'variables': {
         'esmb_freq_error': 'ESMB Frekvencia hiba',

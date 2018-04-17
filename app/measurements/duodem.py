@@ -101,12 +101,12 @@ class MeasureServiceDuodem(MeasureService):
         }
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('fast_avg').set_value_from_owner().set_unit(unit='kHz').append() \
-            .physical_value('avg_index').set_value_from_owner().set_unit(unit='kHz').append() \
-            .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+            .physical_value('avg_index').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
             #.physical_value('decoded_ps').set_value_from_owner().set_unit(unit='None').append() \
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
@@ -133,6 +133,7 @@ class MeasureServiceDuodem(MeasureService):
 
         try:
             for row in equipment.measure(self.equipment_params):
+                print('results from duodem:'+str(row))
                 self.measure_fast_avg.append(self.optimize_data_for_fast_avg(row))
                 self.measure_avg_index.append(self.optimize_data_for_avg_index(row))
                 print('duod fast_avg' + str(self.measure_fast_avg))

@@ -89,15 +89,47 @@ class MeasureServiceSATTandberg(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    @staticmethod
-    def get_additional_calculation(data):
+
+    def get_additional_calculation(self, data):
         print("doing addtiional calculations in sat"+str(data))
+        cn_ratio = float((data['cn_ratio'])/100)
+        signal_level = float(data['signal_level'])
+        ebn_margin = float((data['ebn_margin'])/100)
+        ber =float( data['ber'])
 
-        calculation = data
+        data=[{'y': 57.1, 'x': '2018-04-17 19:12:08'}, {'y': 57.2, 'x': '2018-04-17 19:12:09'}, {'y': 57.0, 'x': '2018-04-17 19:12:10'}, {'y': 56.9, 'x': '2018-04-17 19:12:11'}, {'y': 57.0, 'x': '2018-04-17 19:12:12'}, {'y': 56.9, 'x': '2018-04-17 19:12:13'}]
+        values = [d['y'] for d in data]
 
-        print('calculation result:'+str(calculation))
+        min_value = min(values)
+        max_value = max(values)
 
-        return calculation
+        calculation = {
+
+            'min': min_value,
+            'max': max_value,
+            'median': median(values),
+            'range': (max_value - min_value),
+            'cn_ratio': cn_ratio,
+            'signal_level': signal_level,
+            'ebn_margin': ebn_margin,
+            'ber': ber,
+
+
+        }
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('signal_level').set_value_from_owner().set_unit(unit='dBm').append() \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBm').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBm').append() \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBm').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBm').append() \
+            .physical_value('cn_ratio').set_value_from_owner().set_unit(unit='dB').append() \
+            .physical_value('ebn_margin').set_value_from_owner().set_unit(unit='dB').append() \
+            .physical_value('ber').set_value_from_owner().set_unit(unit='').append() \
+
+        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
 
     def run(self):
         print("sat running measure")

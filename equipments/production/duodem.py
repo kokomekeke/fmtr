@@ -105,15 +105,19 @@ class EquipmentDuodem():
         while datetime.datetime.now().timestamp() - start < int(parameters['interval']):
             #time.sleep(1) #instead of this we should apply a waiting time
             self.ready.wait()
+            #time.sleep(0.2)
+            '''
             if duod.saying!=None:
-                print("finished the proc:"+duod.saying)
+                print("duodem saying:"+duod.saying)
                 print("act time:"+str(time.time))
-                act_time=time.time()
-                yield dict(time=act_time, inputval=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg   )
-           
+                '''
+            act_time=time.time()
+
+            yield dict(time=act_time, inputval=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg   )
+
             self.ready.clear()
             duodem_functions.cont_if2_measure(1)
-            print("time is over finished the process")
+        print("time is over finished the process")
 
     def calc_ch2_status(self):
         # we need process here all of the data which incuded in the channel:
