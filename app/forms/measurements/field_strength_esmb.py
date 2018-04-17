@@ -66,8 +66,7 @@ class FieldStrengthESMBForm(BaseMeasureForm):
         labels.get_label('frequency_f'),
         validators=[
             DataRequired('Frequency is required')
-        ]
-        )
+        ])
 
     dem_f = SelectField(
         labels.get_label('dem_f'),
