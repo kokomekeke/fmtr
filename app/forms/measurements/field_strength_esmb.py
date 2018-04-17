@@ -1,5 +1,6 @@
 from wtforms import IntegerField
 from wtforms import SelectField
+from app.forms.extensions import IntegerFieldWithDefault
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 
@@ -61,12 +62,12 @@ class FieldStrengthESMBForm(BaseMeasureForm):
         get_label=lambda x: x.name,
         default=1)
 
-    frequency_f = IntegerField(
+    frequency_f = IntegerFieldWithDefault(
         labels.get_label('frequency_f'),
         validators=[
             DataRequired('Frequency is required')
-        ],
-        default=873000)
+        ]
+        )
 
     dem_f = SelectField(
         labels.get_label('dem_f'),
