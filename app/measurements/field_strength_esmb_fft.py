@@ -111,19 +111,12 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         # print('finished the esmb_fft conf')
 
     def optimize_data_for_chart(self, **kwargs):
-        # print("optimizng data for charts in esmb fft: %s" % kwargs)
         data = kwargs['result']
-        # print('data from fft:' + str(data))
         data_len = len(data)
         self.calculate_chunk_len(data_len)
-
         obj = self.esmb_conf
-        # print('act freq' + str(obj))
-
         norm_form = int((obj['frequency_f']))
-
         self.esmb_freq = int(norm_form)
-
         start = float(self.esmb_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
 

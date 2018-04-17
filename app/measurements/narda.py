@@ -111,7 +111,9 @@ class MeasureServiceNarda(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning('%s ->' % json.dumps(kwargs, indent=4, sort_keys=True))
+        app.kernel().app.logger.warning(
+            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
+                                     indent=4, sort_keys=True))
 
         values = [float(d['y']) for d in kwargs['data']]
 
@@ -128,7 +130,7 @@ class MeasureServiceNarda(MeasureService):
             range=range_value
         )
 
-        app.kernel().app.logger.debug('%s -> %s' % (kwargs, calculation))
+
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
