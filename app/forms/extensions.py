@@ -4,7 +4,6 @@ from wtforms import IntegerField
 class IntegerFieldWithDefault(IntegerField):
     def __init__(self, label=None, validators=None, **kwargs):
         """
-         FrequencyField létrehozásánál fut le,
          :param label, validators:
             eltárolja késöbbre a confignál megadott értéket
          :param **kwargs:
@@ -13,16 +12,18 @@ class IntegerFieldWithDefault(IntegerField):
         self.field_config_label = label
         self.field_config_validators = validators
         self.field_config = kwargs
+        # TODO: form file-ba is lehessen defaultot állítani, de ezt felülírja a template
         super(IntegerField, self).__init__(label, validators, **self.field_config)
 
     def __call__(self, **kwargs):
         """
-         run on calling instance from template,
+         Templatebe instance meghívásánál fut le
          :param **kwargs:
-            a template-ben megadott html attr és default érték
+            a template-ben megadott html attr és default kwarg
         """
         """ Van-e mar adat és van-e default kwarg """
         if kwargs['default'] and self.field_config['_form'].frequency_f.data is None:
+            # TODO: .frequency_f. ne legyen hardcodeolva
             self.field_config['_form'].frequency_f.default = kwargs['default']
             self.field_config['_form'].frequency_f.data = kwargs['default']
             """ a form már létre van hozva a  templatenél, ezért újra kell init """
