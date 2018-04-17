@@ -35,15 +35,11 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configinq equipment in field strength ek")
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-
-        print('after ek parameter')
         super().config_equipment(self.equipment_params)
-        print('ek success config')
 
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in ek")
@@ -61,7 +57,9 @@ class MeasureServiceFieldStrengthEK(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning('%s ->' % (kwargs))
+        app.kernel().app.logger.warning(
+            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
+                                     indent=4, sort_keys=True))
 
         values = [float(d['y']) for d in self.session.data['chart']]
 
@@ -77,15 +75,13 @@ class MeasureServiceFieldStrengthEK(MeasureService):
             range=range_value
         )
 
-        app.kernel().app.logger.debug('%s -> %s' % (kwargs, calculation))
-
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
-        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+        app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 

@@ -82,7 +82,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning('Input: %s' % (kwargs))
+        app.kernel().app.logger.warning('Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),indent=4, sort_keys=True))
 
         values = [float(d['y']) for d in self.session.data['chart']]
 

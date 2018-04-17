@@ -101,6 +101,7 @@ def index(equipment_slug, from_str, to_str, page):
         ),
         from_time=from_time,
         to_time=to_time,
+        handler_name=measure_service.client_handler_name,
         sched_form=SchedulerForm(),
         shift_number=measure_service.SHIFT_NUMBER,
         pagination=pagination)
