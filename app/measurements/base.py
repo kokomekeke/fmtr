@@ -97,7 +97,7 @@ class AdditionalCalculationBuilder(object):
         })
 
     def __str__(self):
-        return str(self.build())
+        return json.dumps(self.build(), indent=4, sort_keys=True)
 
     def set_data_source(self, data_source):
         self.data_source = data_source
@@ -679,9 +679,11 @@ class MeasureService(LoggableMixin):
                 raise MeasureException('Equipment %s is busy.' % self.name)
             self.set_working(True)
 
-            self.equipment.measure(self.equipment_params)
-
-            for row in self.equipment.measure(self.equipment_params):
+            measure_dataset = self.run()
+            if measure_dataset is None:
+                self.logger.error('Empty dataset')
+                return
+            for row in measure_dataset:
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
@@ -752,6 +754,9 @@ class MeasureService(LoggableMixin):
             self.set_working(False)
             eventlet.sleep(0.001)
 
+    def run(self):
+        return self.get_equipment().measure(self.equipment_params)
+
     def export(self, to_zip=True):
         kernel.app.logger.info("Exporting in measurement %s" % self.name)
         if 'auto_export' not in self.config:
@@ -796,9 +801,7 @@ class MeasureService(LoggableMixin):
         self.logger.info("'%s' measurement scheduled: %s." % (self.name, schedule_data))
         return scheduler
 
-    def run(self):
-        self.logger.warning('Measurement[%s] has to be override "run"' % self.name)
-        pass
+
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         """
@@ -902,11 +905,14 @@ class MeasureService(LoggableMixin):
         """
         # TODO: ez és a strip elhagyható, ha normálisan, számokkal ábrázolunk
         try:
-            current_value = float(value.strip()) + float(k_factor) + self.SHIFT_NUMBER
+            current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
             result = math.ceil(current_value)
         except ValueError as e:
             self.logger.warning('Wrong input in export stream: "%s"' % str(e))
             result = default
+        except BaseException as e:
+            print('---------------------------------------------------')
+            print(str(e))
         finally:
             return str(result)
 
@@ -978,3 +984,7 @@ class MeasureService(LoggableMixin):
         :return: Dictionary to emit queue status change
         """
         return {**kwargs}
+
+
+    def dict_without_keys(self, d: dict, keys: list) -> dict:
+        return {k:v for k,v in d.items() if k not in keys}

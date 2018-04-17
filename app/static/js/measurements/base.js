@@ -205,7 +205,7 @@ class MeasureHandler {
 
                 t.showCalculations(calculations);
             }
-            t.postProcessData();
+            t.postProcessData(d);
 
 
             t.chart_data = d;

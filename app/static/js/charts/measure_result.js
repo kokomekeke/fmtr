@@ -325,7 +325,7 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
-    changeChart(data){
+    postProcessData(ts, data) {
         if (typeof data.min !== 'undefined') {
             this.chart.options.scales.yAxes[0].ticks.min = data.min;
         }
@@ -335,18 +335,8 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
         if (typeof data.labels !== 'undefined') {
             this.chart.data.labels = data.labels;
         }
-
-        this.chart.data.datasets[0].data = data.data;
-
-        if (typeof data.seek_level !== 'undefined') {
-            this.chart.data.datasets[2].data = [
-                {
-                    x: 0,
-                    y: data.seek_level.data.data
-                }
-            ];
-        }
-
+        this.chart.data.datasets[0].data = data.chart;
+//
         if (typeof data.obw_data !== 'undefined') {
             this.chart.data.datasets[1].data = [
                 {
@@ -368,8 +358,17 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
             ];
         }
 
+        if (typeof data.seek_level !== 'undefined') {
+            this.chart.data.datasets[2].data = [
+                {
+                    x: data.seek_level.seek_freq,
+                    y: data.seek_level.seek_level
+                }
+            ];
+        }
 
-        this.chart.update();
+
+//        this.chart.update();
     }
 }
 
