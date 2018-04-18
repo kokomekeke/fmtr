@@ -66,7 +66,11 @@ class QueueWidget {
 
     handleRunningJob(running_job) {
         if (running_job !== null) {
+            $('#dashboard').find('input, textarea, button, select').prop('disabled', true)
             this.e.find('tbody').prepend(this.getRow(1, running_job.run_type, 'running', running_job));
+        }
+        else {
+            $('#dashboard').find('input, textarea, button, select').prop('disabled', false)
         }
     }
 
