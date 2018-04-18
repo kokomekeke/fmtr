@@ -26,19 +26,16 @@ class EquipmentSATTandberg(Equipment):
         pol_select = int(parameters['pol_select_f'])
         lnb_switch = int(parameters['lnb_switch_f'])
         lnb_22khz = int(parameters['lnb_22khz_f'])
-        lnb_boost = int(parameters['lnb_boost_f'])
         spectr_sense = int(parameters['spectr_sense_f'])
         inp_roll_off = int(parameters['inp_roll_off_f'])
         inp_mod_type = int(parameters['inp_mod_type_f'])
-        outp_mode = int(parameters['outp_mode_f'])
-        range_mode = int(parameters['range_mode_f'])
         input_no=int(parameters['input_no_f'])
         ip_addr='10.0.1.10'
         port=161
 
         self.check_parameters(["ip_addr_f", "port_f", "symbol_rate_f", "fec_rate_f", "freq_set_f", "lnb_freq_f",
-                               "freq_search_range_f", "pol_select_f", "lnb_switch_f", "lnb_22khz_f", "lnb_boost_f",
-                               "spectr_sense_f", "inp_roll_off_f", "inp_mod_type_f", "outp_mode_f", "range_mode_f", "input_no_f"], parameters)
+                               "freq_search_range_f", "pol_select_f", "lnb_switch_f", "lnb_22khz_f",
+                               "spectr_sense_f", "inp_roll_off_f", "inp_mod_type_f", "input_no_f"], parameters)
 
 
         oid = {'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.'+str(input_no): symbol_rate,
@@ -49,12 +46,9 @@ class EquipmentSATTandberg(Equipment):
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.8.'+str(input_no): pol_select,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.10.'+str(input_no): lnb_switch,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.11.'+str(input_no): lnb_22khz,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.12.'+str(input_no): lnb_boost,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.13.'+str(input_no): spectr_sense,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.15.'+str(input_no): inp_roll_off,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.16.'+str(input_no): inp_mod_type,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.17.'+str(input_no): outp_mode,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.18.'+str(input_no): range_mode,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0': input_no}
 
         print(oid)

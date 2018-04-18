@@ -31,12 +31,9 @@ class MeasureServiceSATTandberg(MeasureService):
         "pol_select_f",
         "lnb_switch_f",
         "lnb_22khz_f",
-        "lnb_boost_f",
         "spectr_sense_f",
         "inp_roll_off_f",
         "inp_mod_type_f",
-        "outp_mode_f",
-        "range_mode_f",
         "input_no_f"
 
     ]
@@ -55,17 +52,17 @@ class MeasureServiceSATTandberg(MeasureService):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
-        print("optimizing data for chart in sat")
-        data = row['result'].strip("\r\n\t")
+        data = row['sum_result']
+        data = float(data['signal_level'])
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, 0, 0)
+            y=data
         )
 
     def optimize_data_for_cn(self, row):
         data = row['sum_result']
-        data=data['cn_ratio']
+        data=float(data['cn_ratio'])/100
 
 
         return dict(
@@ -75,7 +72,17 @@ class MeasureServiceSATTandberg(MeasureService):
 
     def optimize_data_for_margin(self, row):
         data = row['sum_result']
-        data=data['ebn_margin']
+        data=float(data['ebn_margin'])/100
+
+
+        return dict(
+            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=data
+        )
+
+    def optimize_data_for_input_level(self, row):
+        data = row['sum_result']
+        data=data['signal_level']
 
 
         return dict(
@@ -90,18 +97,25 @@ class MeasureServiceSATTandberg(MeasureService):
         return []
 
 
-    def get_additional_calculation(self, data):
+    def get_additional_calculation(self, data, input_level, cn):
         print("doing addtiional calculations in sat"+str(data))
         cn_ratio = float((data['cn_ratio'])/100)
         signal_level = float(data['signal_level'])
         ebn_margin = float((data['ebn_margin'])/100)
         ber =float( data['ber'])
 
-        data=[{'y': 57.1, 'x': '2018-04-17 19:12:08'}, {'y': 57.2, 'x': '2018-04-17 19:12:09'}, {'y': 57.0, 'x': '2018-04-17 19:12:10'}, {'y': 56.9, 'x': '2018-04-17 19:12:11'}, {'y': 57.0, 'x': '2018-04-17 19:12:12'}, {'y': 56.9, 'x': '2018-04-17 19:12:13'}]
+
+        #data=[{'y': 57.1, 'x': '2018-04-17 19:12:08'}, {'y': 57.2, 'x': '2018-04-17 19:12:09'}, {'y': 57.0, 'x': '2018-04-17 19:12:10'}, {'y': 56.9, 'x': '2018-04-17 19:12:11'}, {'y': 57.0, 'x': '2018-04-17 19:12:12'}, {'y': 56.9, 'x': '2018-04-17 19:12:13'}]
+        data=input_level
         values = [d['y'] for d in data]
 
         min_value = min(values)
         max_value = max(values)
+
+        values_cn = [d['y'] for d in cn]
+
+        min_value_cn = min(values_cn)
+        max_value_cn = max(values_cn)
 
         calculation = {
 
@@ -109,6 +123,10 @@ class MeasureServiceSATTandberg(MeasureService):
             'max': max_value,
             'median': median(values),
             'range': (max_value - min_value),
+            'min_cn': min_value_cn,
+            'max_cn': max_value_cn,
+            'median_cn': median(values_cn),
+            'range_cn': (max_value_cn - min_value_cn),
             'cn_ratio': cn_ratio,
             'signal_level': signal_level,
             'ebn_margin': ebn_margin,
@@ -124,6 +142,10 @@ class MeasureServiceSATTandberg(MeasureService):
             .physical_value('min').set_value_from_owner().set_unit(unit='dBm').append() \
             .physical_value('range').set_value_from_owner().set_unit(unit='dBm').append() \
             .physical_value('cn_ratio').set_value_from_owner().set_unit(unit='dB').append() \
+            .physical_value('max_cn').set_value_from_owner().set_unit(unit='dB').append() \
+            .physical_value('median_cn').set_value_from_owner().set_unit(unit='dB').append() \
+            .physical_value('min_cn').set_value_from_owner().set_unit(unit='dB').append() \
+            .physical_value('range_cn').set_value_from_owner().set_unit(unit='dB').append() \
             .physical_value('ebn_margin').set_value_from_owner().set_unit(unit='dB').append() \
             .physical_value('ber').set_value_from_owner().set_unit(unit='').append() \
 
@@ -145,25 +167,30 @@ class MeasureServiceSATTandberg(MeasureService):
         self.measure_results = []
         self.measure_cn=[]
         self.measure_margin=[]
+        self.measure_input_level=[]
 
 
         equipment = self.get_equipment()  # type: Equipment
 
         try:
             for row in equipment.measure(self.equipment_params):
-                print('meas res:'+str(row))
+                print('meas res:'+str(self.measure_results))
 
                 self.measure_results.append(self.optimize_data_for_chart(row))
                 self.measure_cn.append(self.optimize_data_for_cn(row))
                 self.measure_margin.append(self.optimize_data_for_margin(row))
+                self.measure_input_level.append(self.optimize_data_for_input_level(row))
 
-                print('jsonable res:'+str(row['sum_result']))
+                print('jsonable res:'+str(self.measure_results))
+                print('jsonable res:'+str(self.measure_cn))
+                print('jsonable res:'+str(self.measure_margin))
+
                 chart_data = dict(
                     data=self.measure_results,
                     data_cn=self.measure_cn,
                     data_mg=self.measure_margin,
                     labels=self.get_labels_for_chart(),
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(row['sum_result']))
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(row['sum_result'], self.measure_input_level, self.measure_cn))
                 )
                 self.save_result(row, chart_data)
                 print('data for'+str(row['sum_result']))

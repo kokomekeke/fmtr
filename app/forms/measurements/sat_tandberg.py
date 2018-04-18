@@ -32,10 +32,10 @@ class SATTandbergForm(BaseMeasureForm):
         ('1', 'None'), ('2', 'fec12'), ('3', 'fec23'), ('4', 'fec34'), ('5', 'fec56'), ('6', 'fec67'), ('7', 'fec78'), ('8', 'fec89'), ('9', 'Auto'), ('10', 'fec_0_32'), ('11', 'fec_0_45'), ('12', 'fec_0_62'), ('13', 'fec_0_69'), ('14', 'fec_0_88'), ('15', 'fec14'), ('16', 'fec13'), ('17', 'fec25'), ('18', 'fec35'), ('19', 'fec45'), ('20', 'fec910')
     ])
 
-    symbol_rate_f = IntegerField(labels.get_label('symbol_rate_f'), validators=[DataRequired('symbol is required')], default=1000000)
+    symbol_rate_f = IntegerField(labels.get_label('symbol_rate_f'), validators=[DataRequired('symbol is required')], default=27500000)
 
 
-    freq_set_f = IntegerField(labels.get_label('freq_set_f'), validators=[DataRequired('freq is required')], default=119576400)
+    freq_set_f = IntegerField(labels.get_label('freq_set_f'), validators=[DataRequired('freq is required')], default=11957640)
 
     lnb_freq_f = IntegerField(labels.get_label('lnb_freq_f'), validators=[DataRequired('lnb freq is required')], default=10600000)
 
@@ -44,8 +44,8 @@ class SATTandbergForm(BaseMeasureForm):
 
     pol_select_f = SelectField(labels.get_label('pol_select_f'), validators=[DataRequired('Demodulation mode is required.')],
                         choices=[
-                            ('1', 'PV'), ('2', 'PH')
-                        ], default='PV')
+                            ('1', 'V'), ('2', 'H')
+                        ], default='V')
 
     lnb_switch_f = SelectField(labels.get_label('lnb_switch_f'),
                                validators=[DataRequired('Demodulation mode is required.')],
@@ -59,11 +59,7 @@ class SATTandbergForm(BaseMeasureForm):
                                    ('1', 'Disabled'), ('2', 'Enabled')
                                ], default='Disabled')
 
-    lnb_boost_f = SelectField(labels.get_label('lnb_boost_f'),
-                              validators=[DataRequired('Demodulation mode is required.')],
-                              choices=[
-                                  ('1', 'Disabled'), ('2', 'Enabled')
-                              ], default='Disabled')
+
 
     spectr_sense_f = SelectField(labels.get_label('spectr_sense_f'),
                               validators=[DataRequired('Demodulation mode is required.')],
@@ -81,25 +77,15 @@ class SATTandbergForm(BaseMeasureForm):
                               validators=[DataRequired('Demodulation mode is required.')],
                               choices=[
                                   ('1', 'DVBS'), ('2', 'DVBS2')
-                              ], default='DVBS')
+                              ], default='DVBS2')
 
-    outp_mode_f = SelectField(labels.get_label('outp_mode_f'),
-                                 validators=[DataRequired('Demodulation mode is required.')],
-                                 choices=[
-                                     ('1', 'Normal'), ('2', 'Constellation')
-                                 ], default='Normal')
 
-    range_mode_f = SelectField(labels.get_label('range_mode_f'),
-                              validators=[DataRequired('Demodulation mode is required.')],
-                              choices=[
-                                  ('1', 'Automatic'), ('2', 'Manual')
-                              ], default='Manual')
 
     input_no_f = SelectField(labels.get_label('input_no_f'),
                               validators=[DataRequired('Input number is required.')],
                               choices=[
-                                  ('1', 'Auto'), ('2', '1'), ('3', '2'), ('4', '3'), ('5', '4')
-                              ], default='Disabled')
+                                  ('2', '1'), ('3', '2'), ('4', '3'), ('5', '4')
+                              ], default='5')
 
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),

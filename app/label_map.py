@@ -322,10 +322,16 @@ labels = {
         'delay_time': 'Várakozási idő',
         'bandw': 'Mért sávszélesség',
         'offset_frequency': 'Frekvencia eltérés',
-        'cn_ratio' : 'Jel/Zaj viszony',
+        #Tandberg
         'signal_level': 'Bemeneti jelszint',
+        'cn_ratio' : 'Jel/Zaj viszony',
+        'max_cn': 'Max',
+        'median_cn': 'Median',
+        'min_cn': 'Min',
+        'range_cn': 'Range',
         'ebn_margin': 'Jel/Zaj viszony tartalék',
         'ber': 'BER',
+        #Duodem
         'inputval': 'Bemeneti jelszint',
         'max_index': 'Csucsloket maximum',
         'fast_avg': 'Pillanatnyi modulacios teljesitmeny',
