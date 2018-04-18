@@ -19,6 +19,23 @@ class BaseMeasureResult{
             'Név: ' + this.name + '  Tipus: ' + this.equipment_type;
     }
 
+
+    setXAxisAsTime(options) {
+      options.scales.xAxes = [{
+        type: "time",
+        ticks: {
+          autoSkip: true,
+          maxTicksLimit: 20
+        },
+        time: {
+          displayFormats: {
+            second: "HH:mm:ss"
+          },
+          unit: "second"
+        }
+      }];
+    }
+
     changeChart(data){
 //        try {
             let result = data.result;
@@ -269,6 +286,12 @@ class FieldStrengthEkMeasureResult extends BaseMeasureResult{
         this.default_options.data.datasets[0].label = 'Field strength';
 
     }
+
+    postProcessData(ts, data) {
+        console.debug('FieldStrengthEkMeasureResult.postProcessData', data);
+        this.chart.data.datasets[0].data = data.data;
+        this.setXAxisAsTime(this.chart.options);
+    }
 }
 
 Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
@@ -291,21 +314,6 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
         this.setXAxisAsTime(this.chart.options);
     }
 
-    setXAxisAsTime(options) {
-      options.scales.xAxes = [{
-        type: "time",
-        ticks: {
-          autoSkip: true,
-          maxTicksLimit: 20
-        },
-        time: {
-          displayFormats: {
-            second: "HH:mm:ss"
-          },
-          unit: "second"
-        }
-      }];
-    }
 }
 
 Object.assign(GpsRequestMeasureResult.prototype, general_chartable);

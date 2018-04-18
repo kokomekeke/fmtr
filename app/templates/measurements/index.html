@@ -180,8 +180,7 @@
 {% endblock %}
 
 {% block head_scripts %}
-<script type="text/javascript"
-        src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
 
 {% endblock %}
@@ -190,8 +189,6 @@
 <script type="text/javascript">
         let queue = new QueueWidget('{{ equipment.slug }}', '#live-queue', socket);
         queue.init();
-
-
 
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', null, null, socket);
         console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')
@@ -229,14 +226,6 @@
                 window.location.href = url;
               });
         })
-
-
-
-
-
-
-
-
 
 </script>
 {% endblock %}
