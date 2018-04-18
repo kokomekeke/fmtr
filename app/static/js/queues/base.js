@@ -40,6 +40,13 @@ class QueueWidget {
             t.e.find('tbody').html('');
             if (typeof data.running_job !== 'undefined') {
                 t.handleRunningJob(data.running_job);
+
+                var event = new CustomEvent("current_meas_state_changed", {
+                    compose: true,
+                    bubbles: true,
+                    detail: { job_running: data.running_job !== null }
+                });
+                dispatchEvent(event);
             }
 
             if (typeof data.queue !== 'undefined') {
@@ -68,13 +75,6 @@ class QueueWidget {
         if (running_job !== null) {
             this.e.find('tbody').prepend(this.getRow(1, running_job.run_type, 'running', running_job));
         }
-        
-        var event = new CustomEvent("current_meas_state_changed", {
-            compose: true,
-            bubbles: true,
-            detail: { job_running: running_job !== null }
-        });
-        dispatchEvent(event);
     }
 
     handleQueueElements(queue) {
