@@ -31,6 +31,8 @@ class EquipmentDuodem():
     mpx_fast_avg='none'
     mpx_itu_avg='none'
     ready = Event()
+    last_max_index='none'
+    pi_bytes='none'
 
     def config(self, parameters):
         #port=parameters['port']
@@ -106,18 +108,87 @@ class EquipmentDuodem():
             #time.sleep(1) #instead of this we should apply a waiting time
             self.ready.wait()
             #time.sleep(0.2)
-            '''
-            if duod.saying!=None:
-                print("duodem saying:"+duod.saying)
-                print("act time:"+str(time.time))
-                '''
-            act_time=time.time()
 
-            yield dict(time=act_time, inputval=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg   )
+            if duod.saying!=None:
+
+                print("act time:"+str(time.time))
+
+                act_time=time.time()
+
+                yield dict(time=act_time, inputval=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg  , last_max_index=duod.last_max_index, pi_bytes=duod.pi_bytes )
+            else:
+                print('wrong frame')
+
 
             self.ready.clear()
             duodem_functions.cont_if2_measure(1)
         print("time is over finished the process")
+
+    def calc_temp(self):
+        data = my_duodem.m
+        # this service require to observe 0x04 char, if not we run this process but do nothing
+        if data[7] == 4:
+
+            print("valid data to calculate spectrum params")
+
+            spectr_data = my_duodem.m
+
+            spectr_deframed = duodem_phy.duodem.deframing(1, spectr_data)
+
+            print('distribution deframed:' + str(spectr_deframed))
+            i = 0
+
+            status_bits = ''
+            temp_data=''
+            while (1):
+                try:
+                    act_char = bytes([spectr_deframed[i]])
+                    act_char=int(act_char[0])
+
+                    if i >= 5 and i <= 181:
+                        if i == 5:
+                            spectrum = act_char
+                            temp_data =  ("{0:{fill}8b}".format(int(act_char), fill='0'))
+
+                        else:
+                            spectrum = spectrum + act_char
+                            temp_data = temp_data + ',' + ("{0:{fill}8b}".format(int(act_char), fill='0'))
+
+
+
+                except IndexError:
+                    break
+
+                i = i + 1
+
+            # temp calculation
+            print('row temp'+str(temp_data))
+            spl_temp_data = temp_data.split(',')
+            msb = spl_temp_data[0]
+
+            lsb = spl_temp_data[1]
+
+            temp_world = str(msb) + str(lsb)
+            print(msb)  # neglect the out of usage bits
+            print(lsb)  # neglecz the sign
+
+            temp_final = ''
+            i = 0
+            while (i < 11):
+                temp_final = temp_final + temp_world[i]
+                i = i + 1
+            print("tamp red:" + str(temp_final))
+
+            temp_final = (int(temp_final, 2)) * 0.125
+
+            print('temp final:' + str(temp_final))
+            result = temp_final
+
+        else:
+
+            result = 'None'
+
+        print('temp:'+str(result))
 
     def calc_ch2_status(self):
         # we need process here all of the data which incuded in the channel:
@@ -326,9 +397,10 @@ class EquipmentDuodem():
             self.pilot_index = pilot_index[0]
             self.rds_index = rds_index[0]
             # mpx calculation
-            self.mpx_fast_avg = mpx_fast_avg[0]
-            self.mpx_itu_avg = mpx_itu_avg[0]
-
+            self.mpx_fast_avg = (mpx_fast_avg[0]*10)
+            self.mpx_itu_avg = (mpx_itu_avg[0]*10)
+            self.last_max_index=last_max_index[0]
+            self.pi_bytes=pi_bytes
 
         else:
 
@@ -344,6 +416,8 @@ class EquipmentDuodem():
             # mpx calculation
             self.mpx_fast_avg =None
             self.mpx_itu_avg = None
+            self.last_max_index=None
+            self.pi_bytes=None
 
 
 

@@ -333,11 +333,12 @@ labels = {
         'ber': 'BER',
         #Duodem
         'inputval': 'Bemeneti jelszint',
-        'max_index': 'Csucsloket maximum',
-        'fast_avg': 'Pillanatnyi modulacios teljesitmeny',
-        'avg_index': '60sec atlag (ITU) modulacios teljesitmeny',
-        'pilot_index': 'Pilot loket',
-        'rds_index': 'RDS loket'
+        'last_max_index': 'Csúcslöket érték',
+        'max_index': 'Csúcslöket maximum',
+        'fast_avg': 'Pillanatnyi modulációs teljesitmény',
+        'avg_index': '60sec atlag (ITU) modulációs teljesitmény',
+        'pilot_index': 'Pilot löket',
+        'rds_index': 'RDS löket'
 
 
 

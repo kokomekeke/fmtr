@@ -8,7 +8,6 @@ from equipments.test_triggering import EventSystem
 
 
 ser = serial.Serial('/dev/ttyS1')
-#todo itt meg mindig be van hegesztve egy soros port??? nem a db bol vesszuk???
 
 ser.parity = serial.PARITY_NONE
 ser.bytesize = serial.EIGHTBITS

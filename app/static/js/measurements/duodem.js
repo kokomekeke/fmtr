@@ -25,6 +25,7 @@ class DuodemMeasureHandler extends MeasureHandler {
         if (typeof data.config !== 'undefined') {
             $('#parameters tbody').html(data.config);
         }
+        this.chart.data.datasets[0].data =data.data_last_max;
         this.chart.data.datasets[1].data =data.data;
         this.chart.data.datasets[2].data =data.data_h;
         //document.getElementById("frequency_f").value = 15;

@@ -46,6 +46,18 @@ class MeasureServiceDuodem(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
+    def optimize_data_for_last_max_index(self, row):
+        print("optimizing data for chart in duodem")
+        data = row['last_max_index']
+        # data=row
+
+        print('duodem data' + str(data))
+
+        return dict(
+            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=data
+        )
+
     def optimize_data_for_avg_index(self, row):
         print("optimizing data for chart in duodem")
         data = row['mpx_itu_avg']
@@ -80,13 +92,16 @@ class MeasureServiceDuodem(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    def get_additional_calculation(self, measure_fast_avg, measure_avg_index, rds_index, inputval, decoded_rds, decoded_ps, max_index, pilot_index):
+    def get_additional_calculation(self, measure_fast_avg, measure_avg_index, rds_index, inputval, decoded_rds, decoded_ps, max_index, pilot_index, last_max_index, pi_bytes):
         print("doing addtiional calculations in duodem:" + str(measure_fast_avg) + ',' + str(measure_avg_index))
 
+        decoded_ps=float(decoded_ps[1])
+        pi_bytes = float(pi_bytes[1])
+        print('first char of ps:'+str(decoded_ps))
         measure_avg_index = float(measure_avg_index)
         measure_fast_avg = float(measure_fast_avg)
 
-        print('decoded ps:'+str(decoded_ps))
+        print('decoded pi:'+str(pi_bytes))
 
         calculation = {
 
@@ -97,17 +112,21 @@ class MeasureServiceDuodem(MeasureService):
             'inputval': inputval,
             'pilot_index': pilot_index,
             'decoded_ps': str(decoded_ps),
+            'last_max_index':last_max_index,
+            'pi_bytes':pi_bytes,
 
         }
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('avg_index').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
-            #.physical_value('decoded_ps').set_value_from_owner().set_unit(unit='None').append() \
+            .physical_value('decoded_ps').set_value_from_owner().set_unit(unit='char').append() \
+            .physical_value('pi_bytes').set_value_from_owner().set_unit(unit='char').append() \
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 
@@ -128,6 +147,7 @@ class MeasureServiceDuodem(MeasureService):
 
         self.measure_fast_avg = []
         self.measure_avg_index = []
+        self.measure_last_max_index = []
 
         equipment = self.get_equipment()  # type: Equipment
 
@@ -136,13 +156,15 @@ class MeasureServiceDuodem(MeasureService):
                 print('results from duodem:'+str(row))
                 self.measure_fast_avg.append(self.optimize_data_for_fast_avg(row))
                 self.measure_avg_index.append(self.optimize_data_for_avg_index(row))
+                self.measure_last_max_index.append(self.optimize_data_for_last_max_index(row))
                 print('duod fast_avg' + str(self.measure_fast_avg))
                 print('duod avg_index' + str(self.measure_avg_index))
-                calculation = self.get_additional_calculation(row['mpx_fast_avg'], row['mpx_itu_avg'], row['rds_index'], row['inputval'], row['decoded_rds'], row['decoded_ps'], row['max_index'], row['pilot_index'])
+                calculation = self.get_additional_calculation(row['mpx_fast_avg'], row['mpx_itu_avg'], row['rds_index'], row['inputval'], row['decoded_rds'], row['decoded_ps'], row['max_index'], row['pilot_index'], row['last_max_index'], row['pi_bytes'])
                 readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
 
 
                 chart_data = dict(
+                    data_last_max=self.measure_last_max_index,
                     data=self.measure_fast_avg,
                     data_h=self.measure_avg_index,
                     time_point=row['time'],
