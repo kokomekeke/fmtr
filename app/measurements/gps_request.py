@@ -30,22 +30,23 @@ class MeasureServiceGPSRequest(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_width_chart(self, row):
+    def optimize_data_for_chart(self, **kwargs):
+        return dict(
+            data=self.optimize_data_for_width_chart(**kwargs),
+            data_h=self.optimize_data_for_height_chart(**kwargs)
+        )
+
+    def optimize_data_for_width_chart(self, **kwargs):
         print("optimizing data for chart in gps")
-        data = row['result_n'].strip("\r\n\t")
+        data = kwargs['result_n'].strip("\r\n\t")
         # data=row
 
         print('gps data' + str(data))
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
             y=float(data)
         )
-
-    def get_labels_for_chart(self):
-        print("getting labels for chart in gps")
-        # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
-        return []
 
     def optimize_data_for_height_chart(self, row):
         print("optimizing data for chart in gps")
@@ -64,43 +65,81 @@ class MeasureServiceGPSRequest(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    @staticmethod
-    def get_additional_calculation(data):
-        print("doing addtiional calculations in gps")
-        values = [d['y'] for d in data]
+    def get_additional_calculation(self, **kwargs):
+        app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        app.kernel().app.logger.warning(
+            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
+                                     indent=4, sort_keys=True))
+
+        values = [float(d['y']) for d in self.session.data['chart']]
 
         min_value = min(values)
         max_value = max(values)
+        median_value = median(values)
+        range_value = max_value - min_value
 
-        calculation = {
-            'min': "%.2f dBuV/m" % min_value,
-            'max': "%.2f dBuV/m" % max_value,
-            'median': "%.2f dBuV/m" % median(values),
-            'range': "%.2f dBuV/m" % (max_value - min_value),
-        }
+        calculation = dict(
+            min=min_value,
+            max=max_value,
+            median=median_value,
+            range=range_value
+        )
 
-        return calculation
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
+
+        app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
+
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
+        return dict(
+            labels=self.get_labels_for_chart(),
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                          shift_number=self.SHIFT_NUMBER,
+                                          measure_config=self.get_label_value_map()),
+            **base_kwargs
+        )
+
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
+        return dict(
+            **base_kwargs
+        )
+
+    def map_chart_data(self, **kwargs):
+        return dict(
+            **kwargs,
+            data=self.session.data['chart'],
+            data_h=self.session.data['chart_h'],
+            labels=self.get_labels_for_chart()
+        )
+
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
+
+    def process(self, raw, chart):
+        # Adatok mentése a sessionbe.
+        self.session.tick(
+            raw=raw,
+            chart=chart,
+            chart_h=chart
+        )
 
     def run(self):
         print("gps running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
         try:
-            socket = app.kernel().socketio
-            socket.emit('m_' + self.name + '_status', dict(
-                status='start',
-                labels=self.get_labels_for_chart(),
-                config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
-                                              measure_config=self.get_label_value_map())
-            ))
-
             self.measure_results_width = []
             self.measure_results_height = []
 
             equipment = self.get_equipment()  # type: Equipment
 
             for row in equipment.measure(self.equipment_params):
-
-
                 print('.................................................')
                 print(self.measure_results)
 
@@ -133,10 +172,9 @@ class MeasureServiceGPSRequest(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-
-        return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result_n'], data['result_e']]
+        return [datetime.datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [data['result_n'],
+                                                                                       data['result_e']]
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
-
         return header_map

@@ -693,11 +693,8 @@ class MeasureService(LoggableMixin):
                         **optimized_chart_data
                     })
 
-                    # Adatok mentése a sessionbe.
-                    self.session.tick(
-                        raw=row,
-                        chart=optimized_chart_data
-                    )
+                    self.process(raw=row, chart=optimized_chart_data)
+
 
                     # Egyéb számítások
                     calculation = self.get_additional_calculation(**chart_data)
@@ -928,6 +925,13 @@ class MeasureService(LoggableMixin):
         return AdditionalCalculationBuilder(
             data_source=data_source,
             precision=self.ADDITIONAL_CALCULATION_PRECISION
+        )
+
+    def process(self, raw, chart):
+        # Adatok mentése a sessionbe.
+        self.session.tick(
+            raw=raw,
+            chart=chart
         )
 
     def pre_process(self, measure_session: MeasurementSession):
