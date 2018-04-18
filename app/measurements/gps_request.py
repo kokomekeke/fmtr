@@ -130,45 +130,45 @@ class MeasureServiceGPSRequest(MeasureService):
             chart_h=chart
         )
 
-    def run(self):
-        print("gps running measure")
-        # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
-        try:
-            self.measure_results_width = []
-            self.measure_results_height = []
-
-            equipment = self.get_equipment()  # type: Equipment
-
-            for row in equipment.measure(self.equipment_params):
-                print('.................................................')
-                print(self.measure_results)
-
-                self.measure_results_width.append(self.optimize_data_for_width_chart(row))
-                self.measure_results_height.append(self.optimize_data_for_height_chart(row))
-                print('gps res h' + str(self.measure_results_height))
-                print('gps res w' + str(self.measure_results_width))
-
-                min_value = min(self.measure_results_height, key=lambda point: point['x'])['x']
-                max_value = max(self.measure_results_height, key=lambda point: point['x'])['x']
-
-                chart_data = dict(
-                    data=self.measure_results_width,
-                    data_h=self.measure_results_height,
-                    time_point=row['time'],
-                    labels=self.measure_results,
-                    max=min_value,
-                    min=max_value,
-                    results=row,
-
-                )
-                print('gps chart data' + str(chart_data))
-                self.save_result(row, chart_data)
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-        finally:
-            socket.emit('m_' + self.name + '_status', dict(status='stop'))
+    # def run(self):
+    #     print("gps running measure")
+    #     # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
+    #     try:
+    #         self.measure_results_width = []
+    #         self.measure_results_height = []
+    #
+    #         equipment = self.get_equipment()  # type: Equipment
+    #
+    #         for row in equipment.measure(self.equipment_params):
+    #             print('.................................................')
+    #             print(self.measure_results)
+    #
+    #             self.measure_results_width.append(self.optimize_data_for_width_chart(row))
+    #             self.measure_results_height.append(self.optimize_data_for_height_chart(row))
+    #             print('gps res h' + str(self.measure_results_height))
+    #             print('gps res w' + str(self.measure_results_width))
+    #
+    #             min_value = min(self.measure_results_height, key=lambda point: point['x'])['x']
+    #             max_value = max(self.measure_results_height, key=lambda point: point['x'])['x']
+    #
+    #             chart_data = dict(
+    #                 data=self.measure_results_width,
+    #                 data_h=self.measure_results_height,
+    #                 time_point=row['time'],
+    #                 labels=self.measure_results,
+    #                 max=min_value,
+    #                 min=max_value,
+    #                 results=row,
+    #
+    #             )
+    #             print('gps chart data' + str(chart_data))
+    #             self.save_result(row, chart_data)
+    #             socket.emit('m_' + self.name, chart_data)
+    #             eventlet.sleep(0.001)
+    #     except MeasureException as e:
+    #         socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+    #     finally:
+    #         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
