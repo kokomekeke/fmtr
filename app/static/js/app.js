@@ -156,3 +156,7 @@ function formatDate(date) {
 function capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
 }
+
+window.addEventListener('current_meas_state_changed', function (e) { 
+    $('#dashboard').find('input, textarea, button, select').prop('disabled', e.detail.job_running ) 
+});
