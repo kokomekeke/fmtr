@@ -401,8 +401,8 @@ class EquipmentDuodem():
             self.pilot_index = pilot_index[0]
             self.rds_index = rds_index[0]
             # mpx calculation
-            self.mpx_fast_avg =10* math.log10((float(mpx_fast_avg[0])/13.433))
-            self.mpx_itu_avg =10* math.log10((float(mpx_itu_avg[0])/13.433))
+            self.mpx_fast_avg =10* math.log10((float(mpx_fast_avg[0])/1.0))
+            self.mpx_itu_avg =10* math.log10((float(mpx_itu_avg[0])/1.0))
             self.last_max_index=last_max_index[0]
             self.pi_bytes=pi_bytes
 
