@@ -139,7 +139,7 @@ class MeasureServiceNarda(MeasureService):
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
-        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+        app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 

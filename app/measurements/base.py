@@ -563,7 +563,11 @@ class MeasureService(LoggableMixin):
 
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
-        return round(shift_number + float(k_factor) + float(value), 2)
+        print('---------------------------------')
+        print(value)
+        print(k_factor)
+        print(shift_number)
+        return round(float(shift_number) + float(k_factor) + float(value), 2)
 
     @property
     def queue_socket_name(self):
