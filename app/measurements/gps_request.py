@@ -31,6 +31,7 @@ class MeasureServiceGPSRequest(MeasureService):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, **kwargs):
+        super().optimize_data_for_chart(**kwargs)
         return dict(
             data=self.optimize_data_for_width_chart(**kwargs),
             data_h=self.optimize_data_for_height_chart(**kwargs)
@@ -48,15 +49,15 @@ class MeasureServiceGPSRequest(MeasureService):
             y=float(data)
         )
 
-    def optimize_data_for_height_chart(self, row):
+    def optimize_data_for_height_chart(self, **kwargs):
         print("optimizing data for chart in gps")
-        data = row['result_e'].strip("\r\n\t")
+        data = kwargs['result_e'].strip("\r\n\t")
         # data=row
 
         print('gps data' + str(data))
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
             y=float(data)
         )
 
@@ -67,11 +68,9 @@ class MeasureServiceGPSRequest(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning(
-            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
-                                     indent=4, sort_keys=True))
+        app.kernel().app.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
-        values = [float(d['y']) for d in self.session.data['chart']]
+        values = [float(d['y']) for d in self.session.data['data']]
 
         min_value = min(values)
         max_value = max(values)
@@ -112,22 +111,23 @@ class MeasureServiceGPSRequest(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
         return dict(
-            **kwargs,
-            data=self.session.data['chart'],
-            data_h=self.session.data['chart_h'],
+            data=self.session.data['data'],
+            data_h=self.session.data['data_h'],
             labels=self.get_labels_for_chart()
-        )
+            )
 
     def map_live_data(self, **kwargs):
+        super().map_live_data(**kwargs)
         return self.map_chart_data(**kwargs)
 
-    def process(self, raw, chart):
+    def process(self, **kwargs):
+        super().process(**kwargs)
         # Adatok mentése a sessionbe.
         self.session.tick(
-            raw=raw,
-            chart=chart,
-            chart_h=chart
+            chart=self.session.data['data'],
+            chart_h=self.session.data['data_h'],
         )
 
     # def run(self):

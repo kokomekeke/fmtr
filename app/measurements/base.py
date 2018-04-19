@@ -149,9 +149,18 @@ class MeasurementSession(object):
             return self
 
     def tick(self, **kwargs):
-        self.tick_index = self.tick_index + 1
         for key, value in kwargs.items():
-            self.data[key].append(value)
+            try:
+                self.data[key].append(value)
+            except KeyError as e:
+                if self.tick_index - 1 > 0:
+                    prepended_values = [None] * self.tick_index - 1
+                else:
+                    prepended_values = []
+                prepended_values.append(value)
+                self.data[e.args[0]] = prepended_values
+
+        self.tick_index = self.tick_index + 1
         return self
 
     def average(self, key):
@@ -691,14 +700,17 @@ class MeasureService(LoggableMixin):
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
-                    # Adatok leképzése a vizualizációhoz
-                    chart_data = self.map_chart_data(**{
+                    self.process(**{
                         **row,
                         **optimized_chart_data
                     })
 
-                    self.process(raw=row, chart=optimized_chart_data)
-
+                    # Adatok leképzése a vizualizációhoz
+                    chart_data = self.map_chart_data(**{
+                        **row,
+                        **optimized_chart_data,
+                        **self.session.data
+                    })
 
                     # Egyéb számítások
                     calculation = self.get_additional_calculation(**chart_data)
@@ -801,8 +813,6 @@ class MeasureService(LoggableMixin):
         scheduler.schedule()
         self.logger.info("'%s' measurement scheduled: %s." % (self.name, schedule_data))
         return scheduler
-
-
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         """
@@ -931,12 +941,9 @@ class MeasureService(LoggableMixin):
             precision=self.ADDITIONAL_CALCULATION_PRECISION
         )
 
-    def process(self, raw, chart):
+    def process(self, **kwargs):
         # Adatok mentése a sessionbe.
-        self.session.tick(
-            raw=raw,
-            chart=chart
-        )
+        self.session.tick(**kwargs)
 
     def pre_process(self, measure_session: MeasurementSession):
         """
@@ -982,7 +989,8 @@ class MeasureService(LoggableMixin):
         :param kwargs: Values should be mapped.
         :return: Dictionary to emit queue status change
         """
-        return {**kwargs}
+        app.kernel().app.logger.warning('Visualize data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        return kwargs
 
     # TODO: refactor and remove
     def map_live_data(self, **kwargs):
@@ -991,8 +999,12 @@ class MeasureService(LoggableMixin):
         :param kwargs: Values should be mapped.
         :return: Dictionary to emit queue status change
         """
-        return {**kwargs}
-
+        app.kernel().app.logger.warning('Stream data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        return kwargs
 
     def dict_without_keys(self, d: dict, keys: list) -> dict:
-        return {k:v for k,v in d.items() if k not in keys}
+        return {k: v for k, v in d.items() if k not in keys}
+
+    def optimize_data_for_chart(self, **kwargs):
+        app.kernel().app.logger.warning('Aggregate data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        return kwargs
