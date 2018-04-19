@@ -140,7 +140,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                 ))
                 index += 1
 
-        return chart_data
+        return dict(chart=chart_data)
 
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
@@ -209,11 +209,11 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     def map_chart_data(self, **kwargs):
         kwargs['highest']['seek_level'] = round(kwargs['highest']['seek_level'], 2)
         kwargs['highest']['seek_freq'] = round(kwargs['highest']['seek_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
+                            (self.config['frequency_f']) - float(self.ek_freq))
         kwargs['obw_data']['right_freq'] = round(kwargs['obw_data']['right_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
+                            (self.config['frequency_f']) - float(self.ek_freq))
         kwargs['obw_data']['left_freq'] = round(kwargs['obw_data']['left_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
+                            (self.config['frequency_f']) - float(self.ek_freq))
 
         return dict(
             **kwargs,
@@ -223,7 +223,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             min=self.edges['min'],
             seek_level=kwargs['highest'],
             # obw_data=kwargs['obw_data'],
-            # delay_time=kwargs['delay_time'],
+            delay_time=kwargs['delay_time'],
             # amp_k_fact=self.esmb_measure.amp_k_fact
         )
 
