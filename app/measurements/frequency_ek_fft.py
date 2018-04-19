@@ -187,7 +187,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         self.esmb_measure = app.kernel().service('field_strength_esmb')
         self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(
-            self.esmb_measure.amp_k_fact) + self.equipment_params['esmb_fft_mixer']
+            self.esmb_measure.amp_k_fact) + self.equipment_params['ek895_fft_mixer']
         self.edges = dict(max=self.result_max, min=0)
 
         return dict(
