@@ -98,6 +98,7 @@ class EquipmentAntennaROTATOR(Equipment):
         #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
         #port='ASRL4'
 
+		#itt miert kell ujra megnyitni a resource manager t?????????
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
                                                                 write_termination='\r\n')
@@ -107,7 +108,8 @@ class EquipmentAntennaROTATOR(Equipment):
             self.instance.timeout = 20000
 
             self.instance.parity = constants.Parity.none
-
+         
+        #ez a ciklus ide mar minek ha fentebb beallt az irany?????? beallitja az iranyt es itt meg var ennyit????
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
