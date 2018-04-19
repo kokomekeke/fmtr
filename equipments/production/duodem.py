@@ -12,6 +12,7 @@ import datetime
 from events import Events
 import threading
 from threading import Thread, Event
+import math
 
 
 
@@ -86,7 +87,10 @@ class EquipmentDuodem():
         #operation_mode=parameters['operation_mode_f']
         operation_mode='ch2_data'
 
+        #duodem_functions.if2_restart(1)
+        #time.sleep(2)
         duodem_functions.cont_if2_measure(1)
+
 
         my_duodem = app.kernel().service('duodem_phy')
 
@@ -397,8 +401,8 @@ class EquipmentDuodem():
             self.pilot_index = pilot_index[0]
             self.rds_index = rds_index[0]
             # mpx calculation
-            self.mpx_fast_avg = (mpx_fast_avg[0]*10)
-            self.mpx_itu_avg = (mpx_itu_avg[0]*10)
+            self.mpx_fast_avg =10* math.log10((float(mpx_fast_avg[0])/13.433))
+            self.mpx_itu_avg =10* math.log10((float(mpx_itu_avg[0])/13.433))
             self.last_max_index=last_max_index[0]
             self.pi_bytes=pi_bytes
 
