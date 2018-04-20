@@ -1,7 +1,10 @@
 from datetime import datetime
-from wtforms import IntegerField, SelectField, StringField
+from wtforms import IntegerField
+from wtforms import SelectField
+from wtforms import StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
+from app.forms.extensions import IntegerFieldWithDefault
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 import app
@@ -50,8 +53,10 @@ class FieldStrengthEKForm(BaseMeasureForm):
         get_label=lambda x: x.name,
         default=1)
 
-    frequency_f = IntegerField(labels.get_label('frequency_f'), validators=[DataRequired('Frequency is required')],
-                               default=873000)
+    frequency_f = IntegerFieldWithDefault(
+        label=labels.get_label('frequency_f'),
+        validators=[DataRequired('Frequency is required')],
+        )
 
     dem_f = SelectField(
         label=labels.get_label('dem_f'),

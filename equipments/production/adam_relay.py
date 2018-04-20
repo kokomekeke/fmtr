@@ -3,7 +3,6 @@ from pymodbus3.pdu import ModbusResponse
 
 from equipments.equipment_base import *
 import time
-from pymodbus3.client.sync import ModbusTcpClient
 
 current_kernel = app.kernel()
 
@@ -38,7 +37,6 @@ class EquipmentAdamRELAY(Equipment):
             "ant_addr_f"
         ], parameters)
 
-        from pymodbus3.client.sync import ModbusTcpClient
 
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
@@ -99,4 +97,5 @@ class EquipmentAdamRELAY(Equipment):
         if app.kernel().app.config['SIMULATE_MODBUS']:
             return MockModbusClient(ip_addr)
         else:
+            from pymodbus3.client.sync import ModbusTcpClient
             return ModbusTcpClient(ip_addr)
