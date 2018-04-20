@@ -202,7 +202,7 @@ class Kernel(Command):
         """
         error_log_file_handler = logging.FileHandler('%s/error.log' % self.app.config['LOG_FOLDER'])
         error_log_file_handler.setLevel(level=logging.ERROR)
-        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        formatter = logging.Formatter('[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s')
         error_log_file_handler.setFormatter(formatter)
         self.app.logger.addHandler(error_log_file_handler)
 
@@ -217,7 +217,7 @@ class Kernel(Command):
 
         schedule_log_file_handler = logging.FileHandler('%s/scheduler.log' % self.app.config['LOG_FOLDER'])
         schedule_log_file_handler.setLevel(level=logging.INFO)
-        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        formatter = logging.Formatter('[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s')
         schedule_log_file_handler.setFormatter(formatter)
 
         schedule_logger.addHandler(schedule_log_file_handler)
