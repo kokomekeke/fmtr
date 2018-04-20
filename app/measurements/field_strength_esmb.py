@@ -71,8 +71,10 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         print("optimizing data for chart in esmb")
         data = kwargs['result'].strip("\r\n\t")
         return dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            chart=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            )
         )
 
     def get_labels_for_chart(self):
@@ -82,7 +84,9 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning('Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),indent=4, sort_keys=True))
+        app.kernel().app.logger.warning(
+            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
+                                     indent=4, sort_keys=True))
 
         values = [float(d['y']) for d in self.session.data['chart']]
 
