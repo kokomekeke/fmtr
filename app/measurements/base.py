@@ -70,7 +70,7 @@ class PhysicalValueBuilder(object):
         return self
 
     """ 
-    eredmeny kijelzohoz megepti az erteket, ha szam, kerekit, rak hozza mertekegyseget, ha string akkor
+    eredmeny kijelzohoz megepti az erteket, ha szam, kerekit, rak hozzá mertekegyseget, ha string akkor
     csak tovabb passzolja
     """
     def build(self):
