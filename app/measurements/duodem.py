@@ -95,13 +95,13 @@ class MeasureServiceDuodem(MeasureService):
     def get_additional_calculation(self, measure_fast_avg, measure_avg_index, rds_index, inputval, decoded_rds, decoded_ps, max_index, pilot_index, last_max_index, pi_bytes):
         print("doing addtiional calculations in duodem:" + str(measure_fast_avg) + ',' + str(measure_avg_index))
 
-        decoded_ps=float(decoded_ps[1])
-        pi_bytes = float(pi_bytes[1])
-        print('first char of ps:'+str(decoded_ps))
+        #decoded_ps=float(decoded_ps[1])
+        #pi_bytes = float(pi_bytes[1])
+        #print('first char of ps:'+str(decoded_ps))
         measure_avg_index = float(measure_avg_index)
         measure_fast_avg = float(measure_fast_avg)
 
-        print('decoded pi:'+str(pi_bytes))
+        #print('decoded pi:'+str(pi_bytes))
 
         calculation = {
 
@@ -111,22 +111,24 @@ class MeasureServiceDuodem(MeasureService):
             'max_index': max_index,
             'inputval': inputval,
             'pilot_index': pilot_index,
-            'decoded_ps': str(decoded_ps),
+            'decoded_ps': str(decoded_ps.decode("utf-8")),
             'last_max_index':last_max_index,
-            'pi_bytes':pi_bytes,
+            'pi_bytes': str(pi_bytes),
 
         }
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('meas_name_1').set_value('test1').append() \
             .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('avg_index').set_value_from_owner().set_unit(unit='dBr').append() \
+            .physical_value('meas_name_2').set_value('test2').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
-            .physical_value('decoded_ps').set_value_from_owner().set_unit(unit='char').append() \
-            .physical_value('pi_bytes').set_value_from_owner().set_unit(unit='char').append() \
+            .physical_value('decoded_ps').set_value(calculation['decoded_ps']).set_unit(unit='char').append() \
+            .physical_value('pi_bytes').set_value(calculation['pi_bytes']).set_unit(unit='char').append() \
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 
