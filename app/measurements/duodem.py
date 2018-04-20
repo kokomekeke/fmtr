@@ -111,24 +111,24 @@ class MeasureServiceDuodem(MeasureService):
             'max_index': max_index,
             'inputval': inputval,
             'pilot_index': pilot_index,
+            'last_max_index': last_max_index,
             'decoded_ps': str(decoded_ps.decode("utf-8")),
-            'last_max_index':last_max_index,
             'pi_bytes': str(pi_bytes),
 
         }
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('meas_name_1').set_value('test1').append() \
+            .physical_value('meas_name_1').set_value('Duodem mérési adatok:').append() \
             .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('avg_index').set_value_from_owner().set_unit(unit='dBr').append() \
-            .physical_value('meas_name_2').set_value('test2').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
-            .physical_value('decoded_ps').set_value(calculation['decoded_ps']).set_unit(unit='char').append() \
+            .physical_value('meas_name_2').set_value('Duodem dekodolt RDS:').append() \
             .physical_value('pi_bytes').set_value(calculation['pi_bytes']).set_unit(unit='char').append() \
+            .physical_value('decoded_ps').set_value(calculation['decoded_ps']).set_unit(unit='char').append() \
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 

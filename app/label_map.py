@@ -338,7 +338,9 @@ labels = {
         'fast_avg': 'Pillanatnyi modulációs teljesitmény',
         'avg_index': '60sec atlag (ITU) modulációs teljesitmény',
         'pilot_index': 'Pilot löket',
-        'rds_index': 'RDS löket'
+        'rds_index': 'RDS löket',
+         'decoded_ps': 'RDS PS',
+         'pi_bytes': 'RDS PI'
 
 
 
