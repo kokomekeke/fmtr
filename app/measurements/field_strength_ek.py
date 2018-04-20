@@ -42,12 +42,15 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizing data for chart in ek")
+        super().optimize_data_for_chart(**kwargs)
+
         data = kwargs['result'].strip("\r\n\t")
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            chart=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            )
         )
 
     def get_labels_for_chart(self):
@@ -57,9 +60,7 @@ class MeasureServiceFieldStrengthEK(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning(
-            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
-                                     indent=4, sort_keys=True))
+        app.kernel().app.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         values = [float(d['y']) for d in self.session.data['chart']]
 
@@ -89,9 +90,10 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         base_kwargs = super().map_start_status(**kwargs)
         return dict(
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                          shift_number=self.SHIFT_NUMBER,
-                                          measure_config=self.get_label_value_map()),
+            config=render_without_request(
+                'measurements/' + self.name + '/config_form_static.html',
+                shift_number=self.SHIFT_NUMBER,
+                measure_config=self.get_label_value_map()),
             **base_kwargs
         )
 
@@ -102,6 +104,7 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
         return dict(
             **kwargs,
             data=self.session.data['chart'],

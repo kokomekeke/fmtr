@@ -116,7 +116,7 @@ class MeasureServiceGPSRequest(MeasureService):
             data=self.session.data['data'],
             data_h=self.session.data['data_h'],
             labels=self.get_labels_for_chart()
-            )
+        )
 
     def map_live_data(self, **kwargs):
         super().map_live_data(**kwargs)
