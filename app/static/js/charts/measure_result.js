@@ -172,7 +172,7 @@ class NardaMeasureResult extends BaseMeasureResult{
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
-    postProcessData(ts, data) {
+    postProcessDataf(ts, data) {
         console.debug('NardaMeasureResult.postProcessData', data);
         this.chart.data.datasets[0].data = data.data;
     }
@@ -383,3 +383,56 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
 Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, esmb_fft_initiable);
 
+class EsmbFftFrequencyCorrMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+    }
+
+    init(element){
+        this.initVariables(element);
+        this.initChart();
+        this.initEventListeners();
+
+        this.updateActiveData();
+        this.changeChart(this.activeResult);
+        this.changeCalculations(this.activeResult.result);
+    }
+
+    postProcessData(ts, data) {
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        this.chart.data.labels = data.labels;
+
+        this.chart.data.datasets[0].data = data.chart;
+
+        this.chart.data.datasets[1].data = [
+                {
+                    x: data.left_freq,
+                    y: data.min
+                },
+                {
+                    x: data.left_freq,
+                    y: data.max
+                },
+                {
+                    x: data.right_freq,
+                    y: data.max
+                },
+                {
+                    x: data.right_freq,
+                    y: data.min
+                }
+            ];
+
+        this.chart.data.datasets[2].data = [
+                {
+                    x: data.seek_freq,
+                    y: data.seek_level
+                }
+            ];
+    }
+}
+
+Object.assign(EsmbFftFrequencyCorrMeasureResult.prototype, general_chartable);
+Object.assign(EsmbFftFrequencyCorrMeasureResult.prototype, esmb_fft_frequency_corr_initiable);
