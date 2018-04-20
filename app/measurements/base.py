@@ -696,6 +696,7 @@ class MeasureService(LoggableMixin):
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
+
                     self.process(**{
                         **row,
                         **optimized_chart_data
@@ -918,8 +919,7 @@ class MeasureService(LoggableMixin):
             self.logger.warning('Wrong input in export stream: "%s"' % str(e))
             result = default
         except BaseException as e:
-            print('---------------------------------------------------')
-            print(str(e))
+            self.logger.error(str(e))
         finally:
             return str(result)
 
@@ -985,7 +985,7 @@ class MeasureService(LoggableMixin):
         :param kwargs: Values should be mapped.
         :return: Dictionary to emit queue status change
         """
-        app.kernel().app.logger.warning('Visualize data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.warning('Visualize data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
         return kwargs
 
     # TODO: refactor and remove
@@ -995,12 +995,12 @@ class MeasureService(LoggableMixin):
         :param kwargs: Values should be mapped.
         :return: Dictionary to emit queue status change
         """
-        app.kernel().app.logger.warning('Stream data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.warning('Stream data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
         return kwargs
 
     def dict_without_keys(self, d: dict, keys: list) -> dict:
         return {k: v for k, v in d.items() if k not in keys}
 
     def optimize_data_for_chart(self, **kwargs):
-        app.kernel().app.logger.warning('Aggregate data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.warning('Aggregate data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
         return kwargs

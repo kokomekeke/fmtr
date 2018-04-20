@@ -66,7 +66,7 @@ class MeasureServiceNarda(MeasureService):
         super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
 
     def config_equipment(self, config):
-        app.kernel().app.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
+        self.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
@@ -106,12 +106,12 @@ class MeasureServiceNarda(MeasureService):
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
-        app.kernel().app.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
+        self.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
         return dict(chart=chart_data)
 
     def get_additional_calculation(self, **kwargs):
-        app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning(
+        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        self.logger.warning(
             'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
                                      indent=4, sort_keys=True))
 
@@ -139,7 +139,7 @@ class MeasureServiceNarda(MeasureService):
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
-        app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
