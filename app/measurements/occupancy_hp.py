@@ -1,3 +1,5 @@
+from statistics import median
+
 from app.measurements.base import *
 import app
 import eventlet
@@ -122,41 +124,41 @@ class MeasureServiceOccupancyHP(MeasureService):
                 ))
                 index += 1
 
-        return chart_data
+        return dict(chart=chart_data)
 
-    # def get_additional_calculation(self, **kwargs):
-    #     app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-    #     app.kernel().app.logger.warning(
-    #         'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
-    #                                  indent=4, sort_keys=True))
-    #
-    #     values = [float(d['y']) for d in kwargs['data']]
-    #
-    #     min_value = min(values)
-    #     max_value = max(values)
-    #     median_value = median(values)
-    #     range_value = max_value - min_value
-    #
-    #     calculation = dict(
-    #         sweep_time=kwargs['sweep_time'],
-    #         min=min_value,
-    #         max=max_value,
-    #         median=median_value,
-    #         range=range_value
-    #     )
-    #
-    #
-    #
-    #     calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-    #         .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
-    #         .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-    #         .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-    #         .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-    #         .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
-    #
-    #     app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
-    #
-    #     return calculation_representation_builder.build()
+    def get_additional_calculation(self, **kwargs):
+        app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        app.kernel().app.logger.warning(
+            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
+                                     indent=4, sort_keys=True))
+
+        values = [float(d['y']) for d in kwargs['data']]
+
+        min_value = min(values)
+        max_value = max(values)
+        median_value = median(values)
+        range_value = max_value - min_value
+
+        calculation = dict(
+            sweep_time=kwargs['sweep_time'],
+            min=min_value,
+            max=max_value,
+            median=median_value,
+            range=range_value
+        )
+
+
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
+
+        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
 
     def map_start_status(self, **kwargs):
         base_kwargs = super().map_start_status(**kwargs)
