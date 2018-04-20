@@ -40,6 +40,13 @@ class QueueWidget {
             t.e.find('tbody').html('');
             if (typeof data.running_job !== 'undefined') {
                 t.handleRunningJob(data.running_job);
+
+                var event = new CustomEvent("current_meas_state_changed", {
+                    compose: true,
+                    bubbles: true,
+                    detail: { job_running: data.running_job !== null }
+                });
+                dispatchEvent(event);
             }
 
             if (typeof data.queue !== 'undefined') {
@@ -60,7 +67,7 @@ class QueueWidget {
             '<td>'+
             (status=='running'?'<span class="status-running"></span> Running':'<span class="status-pending"></span> Pending');
 
-        ret += '</td><td><form method="post" action="/job/kill"><input type="hidden" name="schedule_id" value="'+job.schedule_id+'"><button>Leállít</button></form></td></tr>';
+        ret += '</td><td><form method="post" action="/job/kill"><input type="hidden" name="schedule_id" value="'+job.schedule_id+'"><button class="btn btn-default btn-xs">Leállít</button></form></td></tr>';
         return ret;
     }
 
