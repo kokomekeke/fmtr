@@ -207,6 +207,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
+
         kwargs['highest']['seek_level'] = round(kwargs['highest']['seek_level'], 2)
         kwargs['highest']['seek_freq'] = round(kwargs['highest']['seek_freq'], 2) - (
                             (self.config['frequency_f']) - float(self.ek_freq))
@@ -223,7 +225,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             min=self.edges['min'],
             seek_level=kwargs['highest'],
             # obw_data=kwargs['obw_data'],
-            delay_time=kwargs['delay_time'],
+            delay_time=self.equipment_params['delay_time'],
             # amp_k_fact=self.esmb_measure.amp_k_fact
         )
 
