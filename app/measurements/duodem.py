@@ -92,16 +92,21 @@ class MeasureServiceDuodem(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
+
+    """ Egyszerű és nem túl elegáns megoldás erre: b'\xb2\x03' ==> 'b203' """
+    def decode_pi_bytes(self, input):
+        # TODO: ??better solution??
+        return str(input).replace("\\x","")[2:-1]
+
+
     def get_additional_calculation(self, measure_fast_avg, measure_avg_index, rds_index, inputval, decoded_rds, decoded_ps, max_index, pilot_index, last_max_index, pi_bytes):
         print("doing addtiional calculations in duodem:" + str(measure_fast_avg) + ',' + str(measure_avg_index))
 
-        #decoded_ps=float(decoded_ps[1])
-        #pi_bytes = float(pi_bytes[1])
-        #print('first char of ps:'+str(decoded_ps))
+
         measure_avg_index = float(measure_avg_index)
         measure_fast_avg = float(measure_fast_avg)
-
-        #print('decoded pi:'+str(pi_bytes))
+        
+        pi_bytes = self.decode_pi_bytes(pi_bytes)
 
         calculation = {
 
@@ -113,7 +118,7 @@ class MeasureServiceDuodem(MeasureService):
             'pilot_index': pilot_index,
             'last_max_index': last_max_index,
             'decoded_ps': str(decoded_ps.decode("utf-8")),
-            'pi_bytes': str(pi_bytes),
+            'pi_bytes': pi_bytes,
 
         }
 
