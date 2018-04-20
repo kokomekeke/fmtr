@@ -37,8 +37,10 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         data = kwargs['result'].strip("\r\n\t")
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(data['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            chart=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            )
         )
 
     def get_labels_for_chart(self):
