@@ -16,6 +16,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
     name = 'antenna_rotator'
     measure_results = []
     amp_k_fact = 0
+    rot_status=False
 
     # Filetype field of the export header
     export_type = 'FIELD_STRENGTH'
@@ -49,6 +50,11 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         self.equipment_params['port_f'] = self.equipment_db.port
 
         super().config_equipment(self.equipment_params)
+
+        self.rot_status=True
+        print('config rot succeded')
+        time.sleep(2)
+        self.rot_status=False
 
     def optimize_data_for_chart(self, row):
         print("optimizing data for chart in ant rot")
@@ -90,6 +96,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         try:
             for row in equipment.measure(self.equipment_params):
                 self.measure_results.append(self.optimize_data_for_chart(row))
+                print('rotator datas:'+str(row))
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),

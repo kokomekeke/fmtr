@@ -60,25 +60,28 @@ class EquipmentAntennaROTATOR(Equipment):
         #decide to which direction to start the rotator, it is neccessary to avoid the overlapping
         if (actual_rel>=int(set_pos)):
             self.write_instance('L') #begin the rotation to left
-
-            while actual_rel>=int(set_pos):
+            while actual_rel>int(set_pos):
                 act_pos = self.query_instance('C')
-
                 actual_rel = int(act_pos.split("=")[1])
-                # print('act L:'+str(actual_rel))
+                measurement = str(float(actual_rel) * 1.208)
+                #yield dict(time=start_time, result=measurement)
+                #print('act L:'+str(actual_rel))
             self.write_instance('S')
 
         else:
             self.write_instance('R')  # begin the rotation to right
-            while actual_rel<=int(set_pos):
+            while actual_rel<int(set_pos):
                 act_pos = self.query_instance('C')
                 actual_rel = int(act_pos.split("=")[1])
-                # print('act R:'+str(actual_rel))
-
+                measurement = str(float(actual_rel) * 1.208)
+                #yield dict(time=start_time, result=measurement)
+                #print('act R:'+str(actual_rel))
             self.write_instance('S')
 
 
         time.sleep(0.5)
+
+        print('rot conf process finished')
 
     def measure(self, parameters):
 
@@ -118,6 +121,8 @@ class EquipmentAntennaROTATOR(Equipment):
             print('actual position:'+str(act_pos))
 
             measurement=act_pos.split("=")[1]
+
+            measurement=str(float(measurement)*1.208)
 
             yield dict(time=start_time, result=measurement)
 

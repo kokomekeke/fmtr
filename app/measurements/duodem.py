@@ -136,6 +136,15 @@ class MeasureServiceDuodem(MeasureService):
         print("duodem running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
+        #self.rotator_measure = app.kernel().service('antenna_rotator')
+
+        #rot_status = self.rotator_measure.rot_status
+
+        #while rot_status == False:
+        #    print('act rot status:' + str(rot_status))
+        #    rot_status = self.rotator_measure.rot_status
+        #    time.sleep(1)
+
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
@@ -148,6 +157,7 @@ class MeasureServiceDuodem(MeasureService):
         self.measure_fast_avg = []
         self.measure_avg_index = []
         self.measure_last_max_index = []
+
 
         equipment = self.get_equipment()  # type: Equipment
 

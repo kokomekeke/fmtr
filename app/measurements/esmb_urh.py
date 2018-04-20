@@ -107,7 +107,17 @@ class MeasureServiceEsmbURH(MeasureService):
         print("esmb running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
         self.miki_measure = app.kernel().service('miki_selector')
+
         self.rotator_measure = app.kernel().service('antenna_rotator')
+
+        rot_status = self.rotator_measure.rot_status
+        print('act rot status:' + str(rot_status))
+
+        while rot_status == False:
+            rot_status = self.rotator_measure.rot_status
+            print('act rot status:' + str(rot_status))
+
+            time.sleep(1)
 
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
