@@ -59,7 +59,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         'level_units': 15,
         'bw_f': 16,
         'interval': 17,
-        'delay_time': 18,
+        # 'delay_time': 18,
 
         'det_f': 19,
         'period': 20,
@@ -74,8 +74,8 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         'gpib_addr_f': 28,
     }
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, equipment_entity=None):
+        super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
 
     def config_equipment(self, config):
         print("configing eq in esmb fft freq corr")
@@ -85,26 +85,37 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+
         self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
+        self.logger.info("full esmb fft config:" + str(self.config))
+        esmb_id = self.config['esmb_id']
+
+        self.logger.info('this is the esmb id:' + str(esmb_id))
+        self.esmb_conf = self.get_config(esmb_id)
+        self.logger.info('esmb config params:' + str(self.esmb_conf))
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
+
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, row):
+    def process(self, **kwargs):
+
+        # Adding current tick data to the session
+        frequency_error_forward = kwargs['freq_error']['freq_error']
+        kwargs.pop('freq_error')
+
+        # Adatok mentése a sessionbe.
+        self.session.tick(freq_error=frequency_error_forward, **kwargs)
+
+    def optimize_data_for_chart(self, **kwargs):
         print("optimizng data for charts fft freq corr")
-        data = row
+        data = kwargs['result']
         data_len = len(data)
         self.calculate_chunk_len(data_len)
-        esmb_id = ((self.config['esmb_id']))
-        # TODO emsb frekijét ki kell venni a db-ből
-        self.esmb_conf = (self.get_esmb_config(esmb_id))
 
-        obj = json.JSONDecoder().decode(self.esmb_conf)
-        print('act freq' + str(obj))
-
+        obj = self.esmb_conf
         norm_form = int((obj['frequency_f']))
-
         self.esmb_freq = int(norm_form)
 
         start = float(self.esmb_freq) - (float(self.config['span_f']) / 2)
@@ -132,18 +143,74 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                 ))
                 index += 1
 
-        return chart_data
+        return dict(chart=chart_data)
 
-    def get_additional_calculation(self, data):
-        calculation = {
-            'obw': data['obw_data']['band'],
-            'obw_left': data['obw_data']['left_freq'],
-            'obw_right': data['obw_data']['right_freq'],
-            'seek_freq': data['seek_level']['seek_freq'],
-            'seek_level': data['seek_level']['seek_level'],
-            'freq_error': data['freq_error']['freq_error'],
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
 
-        }
+        self.esmb_measure = app.kernel().service('field_strength_esmb')
+        self.result_max = self.SHIFT_NUMBER + \
+                          float(self.equipment_params['k_factor']) + \
+                          float(self.esmb_measure.amp_k_fact) + \
+                          self.equipment_params['esmb_fft_mixer']
+        self.edges = dict(max=self.result_max, min=self.result_max - 170)
+
+        return dict(
+            result_max=self.result_max,
+            edges=self.edges,
+            # TODO:???
+            max=self.edges['max'],
+            min=self.edges['min'],
+            **base_kwargs
+        )
+
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
+
+        return dict(
+            **base_kwargs
+        )
+
+    def map_chart_data(self, **kwargs):
+        # kwargs['highest']['seek_level'] = round(kwargs['highest']['seek_level'], 6)
+        # kwargs['highest']['seek_freq'] = round(kwargs['highest']['seek_freq'], 6) - (
+        #         (self.config['frequency_f']) - float(self.esmb_freq))
+        # kwargs['obw_data']['right_freq'] = round(kwargs['obw_data']['right_freq'], 6) - (
+        #         (self.config['frequency_f']) - float(self.esmb_freq))
+        # kwargs['obw_data']['left_freq'] = round(kwargs['obw_data']['left_freq'], 6) - (
+        #         (self.config['frequency_f']) - float(self.esmb_freq))
+
+        return dict(
+            **kwargs,
+            data=kwargs['chart'],
+            labels=self.get_labels_for_chart(),
+
+            max=self.edges['max'],
+            min=self.edges['min'],
+
+            seek_level=round(kwargs['highest']['seek_level'], 6),
+            seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
+
+            right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
+            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
+        )
+
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
+
+    def get_additional_calculation(self, **kwargs):
+        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+
+        calculation = dict(
+            obw=kwargs['obw_data']['band'],
+            obw_left=kwargs['obw_data']['left_freq'],
+            obw_right=kwargs['obw_data']['right_freq'],
+            seek_freq=kwargs['seek_freq'],
+            seek_level=kwargs['seek_level'],
+            freq_error=self.session.average('freq_error'),
+
+        )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
@@ -153,81 +220,85 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
             .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
 
-        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
     def run(self):
-        print("running in esmb fft")
-        # TODO hogyan számoljuk ki a várható min maxot
-        self.esmb_measure = app.kernel().service('field_strength_esmb')
-        result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + self.esmb_measure.amp_k_fact + \
-                     self.equipment_params['esmb_fft_mixer']
-        edges = {'max': result_max, 'min': result_max - 170}
-
-        esmb_measure = app.kernel().service('field_strength_esmb')
-        self.esmb_measure = app.kernel().service('field_strength_esmb')
-
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            max=edges['max'],
-            min=edges['min'],
-            # config=render_without_request('measurements/' + self.name + '/config_form_together.html', fft_measure=self.measure, esmb_measure=esmb_measure.measure)
-            # TODO this cause problem
-        ))
-
         equipment = self.get_equipment()  # type: Equipment
-        print('corr equipments:' + str(equipment))
+        return equipment.measure(self.equipment_params, self.esmb_measure)
 
-        try:
-            for row in equipment.measure(self.equipment_params, self.esmb_measure):
-                print('esmb fft corr back error' + str(row['freq_error']))
-
-                chart_data = self.optimize_data_for_chart(row['result'])
-
-                row['highest']['seek_level'] = round(row['highest']['seek_level'], 6)
-                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 6) - (
-                        (self.config['frequency_f']) - float(self.esmb_freq))
-                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 6) - (
-                        (self.config['frequency_f']) - float(self.esmb_freq))
-                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 6) - (
-                        (self.config['frequency_f']) - float(self.esmb_freq))
-
-                calculation = self.get_additional_calculation({
-                    'results': chart_data,
-                    'obw_data': row['obw_data'],
-                    'seek_level': row['highest'],
-                    'freq_error': row['freq_error']
-                })
-
-                readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
-
-                chart_data = dict(
-                    seek_level=row['highest'],
-                    obw_data=row['obw_data'],
-                    data=chart_data,
-                    labels=self.get_labels_for_chart(),
-                    max=edges['max'],
-                    min=edges['min'],
-                    additional_calculation=readable_calculation,
-                )
-                # Adding current tick data to the session
-                frequency_error_forward = (row['freq_error']['freq_error'])
-
-                # app.kernel().app.logger.warning('Current "%s" session: %s' % (self.name, self.session))
-                self.session.tick(freq_error=frequency_error_forward)
-
-                self.save_result(row, chart_data)
-
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-
-
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+    # def run(self):
+    #     print("running in esmb fft")
+    #     # TODO hogyan számoljuk ki a várható min maxot
+    #     self.esmb_measure = app.kernel().service('field_strength_esmb')
+    #     result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + self.esmb_measure.amp_k_fact + \
+    #                  self.equipment_params['esmb_fft_mixer']
+    #     edges = {'max': result_max, 'min': result_max - 170}
+    #
+    #     esmb_measure = app.kernel().service('field_strength_esmb')
+    #     self.esmb_measure = app.kernel().service('field_strength_esmb')
+    #
+    #     socket = app.kernel().socketio
+    #     socket.emit('m_' + self.name + '_status', dict(
+    #         status='start',
+    #         max=edges['max'],
+    #         min=edges['min'],
+    #         # config=render_without_request('measurements/' + self.name + '/config_form_together.html', fft_measure=self.measure, esmb_measure=esmb_measure.measure)
+    #         # TODO this cause problem
+    #     ))
+    #
+    #     equipment = self.get_equipment()  # type: Equipment
+    #     print('corr equipments:' + str(equipment))
+    #
+    #     try:
+    #         for row in equipment.measure(self.equipment_params, self.esmb_measure):
+    #             print('esmb fft corr back error' + str(row['freq_error']))
+    #
+    #             chart_data = self.optimize_data_for_chart(row['result'])
+    #
+    #             row['highest']['seek_level'] = round(row['highest']['seek_level'], 6)
+    #             row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 6) - (
+    #                     (self.config['frequency_f']) - float(self.esmb_freq))
+    #             row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 6) - (
+    #                     (self.config['frequency_f']) - float(self.esmb_freq))
+    #             row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 6) - (
+    #                     (self.config['frequency_f']) - float(self.esmb_freq))
+    #
+    #             calculation = self.get_additional_calculation({
+    #                 'results': chart_data,
+    #                 'obw_data': row['obw_data'],
+    #                 'seek_level': row['highest'],
+    #                 'freq_error': row['freq_error']
+    #             })
+    #
+    #             readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+    #
+    #             chart_data = dict(
+    #                 seek_level=row['highest'],
+    #                 obw_data=row['obw_data'],
+    #                 data=chart_data,
+    #                 labels=self.get_labels_for_chart(),
+    #                 max=edges['max'],
+    #                 min=edges['min'],
+    #                 additional_calculation=readable_calculation,
+    #             )
+    #             # Adding current tick data to the session
+    #             frequency_error_forward = (row['freq_error']['freq_error'])
+    #
+    #             # app.kernel().app.logger.warning('Current "%s" session: %s' % (self.name, self.session))
+    #             self.session.tick(freq_error=frequency_error_forward)
+    #
+    #             self.save_result(row, chart_data)
+    #
+    #             socket.emit('m_' + self.name, chart_data)
+    #             eventlet.sleep(0.001)
+    #
+    #
+    #     except MeasureException as e:
+    #         socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+    #
+    #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)

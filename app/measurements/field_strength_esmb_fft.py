@@ -84,21 +84,19 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configin eq in esmb_fft" + str(config))
         self.config = config
-        print("configin eq in esmb_fft" + str(self.config))
         self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
 
-        print("full esmb fft config:" + str(self.config))
+        self.logger.info("full esmb fft config:" + str(self.config))
         esmb_id = self.config['esmb_id']
 
-        print('this is the esmb id:' + str(esmb_id))
+        self.logger.info('this is the esmb id:' + str(esmb_id))
         self.esmb_conf = self.get_config(esmb_id)
-        print('esmb config params:' + str(self.esmb_conf))
+        self.logger.info('esmb config params:' + str(self.esmb_conf))
 
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
 
@@ -155,10 +153,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         return dict(chart=chart_data)
 
     def get_additional_calculation(self, **kwargs):
-        app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning(
-            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
-                                     indent=4, sort_keys=True))
+        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        self.logger.warning('Input: %s' % json.dumps(kwargs,indent=4, sort_keys=True))
 
         values = [d['y'] for d in kwargs['data']]
 
@@ -194,7 +190,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             .physical_value('amp_k_fact').set_value_from_owner().append() \
             .physical_value('delay_time').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
 
-        app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
@@ -223,12 +219,14 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
-        kwargs['highest']['seek_level'] = round(kwargs['highest']['seek_level'], 2)
-        kwargs['highest']['seek_freq'] = round(kwargs['highest']['seek_freq'], 2) - (
+        super().map_chart_data(**kwargs)
+
+        kwargs['highest']['seek_level'] = round(kwargs['highest']['seek_level'], 6)
+        kwargs['highest']['seek_freq'] = round(kwargs['highest']['seek_freq'], 6) - (
                             (self.config['frequency_f']) - float(self.esmb_freq))
-        kwargs['obw_data']['right_freq'] = round(kwargs['obw_data']['right_freq'], 2) - (
+        kwargs['obw_data']['right_freq'] = round(kwargs['obw_data']['right_freq'], 6) - (
                             (self.config['frequency_f']) - float(self.esmb_freq))
-        kwargs['obw_data']['left_freq'] = round(kwargs['obw_data']['left_freq'], 2) - (
+        kwargs['obw_data']['left_freq'] = round(kwargs['obw_data']['left_freq'], 6) - (
                             (self.config['frequency_f']) - float(self.esmb_freq))
 
         return dict(
