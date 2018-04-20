@@ -572,10 +572,6 @@ class MeasureService(LoggableMixin):
 
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
-        print('---------------------------------')
-        print(value)
-        print(k_factor)
-        print(shift_number)
         return round(float(shift_number) + float(k_factor) + float(value), 2)
 
     @property
@@ -709,7 +705,7 @@ class MeasureService(LoggableMixin):
                     chart_data = self.map_chart_data(**{
                         **row,
                         **optimized_chart_data,
-                        **self.session.data
+                        # **self.session.data
                     })
 
                     # Egyéb számítások

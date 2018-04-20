@@ -163,6 +163,7 @@ class MeasureServiceNarda(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
         return dict(
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
