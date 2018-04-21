@@ -1,14 +1,8 @@
-from app.measurements.base import *
-import app
-import eventlet
-import datetime
-
-from app.models import Antenna
-from equipments.equipment_base import Equipment
 from statistics import median
-from app.label_map import LabelMap
-from app.utils import hertz as format_hertz
+
 from app import render_without_request
+from app.measurements.base import *
+from app.models import Antenna
 
 
 @kernel.service_decorator('field_strength_hp')
@@ -17,8 +11,18 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     name = 'field_strength_hp'
     measure_results = []
 
-    equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'interval', 'period',
-                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
+    equipment_param_keys = [
+        'start_f',
+        'stop_f',
+        'rbw_f',
+        'det_f',
+        'interval',
+        'period',
+        'tracemode_f',
+        'rbw_vbw_f',
+        'ref_level_f',
+        'inp_att_f'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -38,7 +42,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
         return dict(
             chart=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
             )
         )
@@ -48,11 +52,13 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
+    def run(self):
+        self.begin_time = datetime.now()
+        return super().run()
+
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning(
-            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
-                                     indent=4, sort_keys=True))
+        app.kernel().app.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         values = [float(d['y']) for d in self.session.data['chart']]
 
@@ -98,7 +104,8 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         return dict(
             **kwargs,
             data=self.session.data['chart'],
-            labels=self.get_labels_for_chart()
+            labels=self.get_labels_for_chart(),
+            begin_time=self.begin_time
         )
 
     def map_live_data(self, **kwargs):
