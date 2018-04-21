@@ -33,7 +33,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         'start_f',
         'stop_f',
         'no_val_f',
-        'delay_time',
+        # 'delay_time',
         'esmb_fft_mixer'
         # 'gpib_addr_f'
     ]
@@ -99,9 +99,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.logger.info('esmb config params:' + str(self.esmb_conf))
 
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
-
-        self.equipment_params['delay_time'] = self.config['delay_time']
-        self.equipment_params['esmb_fft_mixer'] = db_session.query(GlobalVar).get(self.config['esmb_fft_mixer']).value
+        # TODO: recheck
+        self.equipment_params['delay_time'] = self.esmb_conf['interval'] + 5
+        self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         # print('during the esmb_fft conf')
@@ -166,11 +166,11 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             max=max_value,
             median=median(values),
             range=(max_value - min_value),
-            obw_left=kwargs['obw_data']['left_freq'],
-            obw_right=kwargs['obw_data']['right_freq'],
-            obw=kwargs['obw_data']['band'],
-            seek_freq=kwargs['seek_level']['seek_freq'],
-            seek_level=kwargs['seek_level']['seek_level'],
+            obw_left=kwargs['left_freq'],
+            obw_right=kwargs['right_freq'],
+            obw=kwargs['band'],
+            seek_freq=kwargs['seek_freq'],
+            seek_level=kwargs['seek_level'],
             amp_k_fact=kwargs['amp_k_fact'],
             # amp_k_fact= self.esmb_measure.amp_k_fact,
 
@@ -221,24 +221,21 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
 
-        kwargs['highest']['seek_level'] = round(kwargs['highest']['seek_level'], 6)
-        kwargs['highest']['seek_freq'] = round(kwargs['highest']['seek_freq'], 6) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
-        kwargs['obw_data']['right_freq'] = round(kwargs['obw_data']['right_freq'], 6) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
-        kwargs['obw_data']['left_freq'] = round(kwargs['obw_data']['left_freq'], 6) - (
-                            (self.config['frequency_f']) - float(self.esmb_freq))
-
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
+
             max=self.edges['max'],
             min=self.edges['min'],
-            seek_level=kwargs['highest'],
-            # obw_data=kwargs['obw_data'],
-            # delay_time=kwargs['delay_time'],
-            # amp_k_fact=self.esmb_measure.amp_k_fact
+
+            seek_level=round(kwargs['highest']['seek_level'], 6),
+            seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
+
+            right_freq=round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
+            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
+
+            band=round(kwargs['obw_data']['band'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
         )
 
     def map_live_data(self, **kwargs):

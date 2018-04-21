@@ -351,49 +351,37 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
     }
 
     postProcessData(ts, data) {
-        if (typeof data.min !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.min = data.min;
-        }
-        if (typeof data.max !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.max = data.max;
-        }
-        if (typeof data.labels !== 'undefined') {
-            this.chart.data.labels = data.labels;
-        }
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        this.chart.data.labels = data.labels;
+
         this.chart.data.datasets[0].data = data.chart;
-//
-        if (typeof data.obw_data !== 'undefined') {
-            this.chart.data.datasets[1].data = [
+
+        this.chart.data.datasets[1].data = [
                 {
-                    x: parseFloat(data.obw_data.left_freq),
+                    x: data.left_freq,
                     y: data.min
                 },
                 {
-                    x: parseFloat(data.obw_data.left_freq),
+                    x: data.left_freq,
                     y: data.max
                 },
                 {
-                    x: parseFloat(data.obw_data.right_freq),
+                    x: data.right_freq,
                     y: data.max
                 },
                 {
-                    x: parseFloat(data.obw_data.right_freq),
+                    x: data.right_freq,
                     y: data.min
                 }
             ];
-        }
 
-        if (typeof data.seek_level !== 'undefined') {
-            this.chart.data.datasets[2].data = [
+        this.chart.data.datasets[2].data = [
                 {
-                    x: data.seek_level.seek_freq,
-                    y: data.seek_level.seek_level
+                    x: data.seek_freq,
+                    y: data.seek_level
                 }
             ];
-        }
-
-
-//        this.chart.update();
     }
 }
 
