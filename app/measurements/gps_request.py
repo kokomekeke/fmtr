@@ -16,7 +16,10 @@ class MeasureServiceGPSRequest(MeasureService):
     measure_results = []
     amp_k_fact = 0
 
-    equipment_param_keys = ['interval', 'period']
+    equipment_param_keys = [
+        'interval',
+        'period'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -33,8 +36,8 @@ class MeasureServiceGPSRequest(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         super().optimize_data_for_chart(**kwargs)
         return dict(
-            data=self.optimize_data_for_width_chart(**kwargs),
-            data_h=self.optimize_data_for_height_chart(**kwargs)
+            chart_e=self.optimize_data_for_width_chart(**kwargs),
+            chart_n=self.optimize_data_for_height_chart(**kwargs)
         )
 
     def optimize_data_for_width_chart(self, **kwargs):
@@ -69,8 +72,7 @@ class MeasureServiceGPSRequest(MeasureService):
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         app.kernel().app.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-
-        values = [float(d['y']) for d in self.session.data['data']]
+        values = [float(d['y']) for d in (self.session.data['chart_e'] + self.session.data['chart_n'])]
 
         min_value = min(values)
         max_value = max(values)
@@ -113,8 +115,9 @@ class MeasureServiceGPSRequest(MeasureService):
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
         return dict(
-            data=self.session.data['data'],
-            data_h=self.session.data['data_h'],
+            **kwargs,
+            data=self.session.data['chart_e'],
+            data_h=self.session.data['chart_n'],
             labels=self.get_labels_for_chart()
         )
 
@@ -122,13 +125,13 @@ class MeasureServiceGPSRequest(MeasureService):
         super().map_live_data(**kwargs)
         return self.map_chart_data(**kwargs)
 
-    def process(self, **kwargs):
-        super().process(**kwargs)
-        # Adatok mentése a sessionbe.
-        self.session.tick(
-            chart=self.session.data['data'],
-            chart_h=self.session.data['data_h'],
-        )
+    # def process(self, **kwargs):
+    #     super().process(**kwargs)
+    #     # Adatok mentése a sessionbe.
+    #     self.session.tick(
+    #         chart=self.session.data['data'],
+    #         chart_h=self.session.data['data_h'],
+    #     )
 
     # def run(self):
     #     print("gps running measure")
