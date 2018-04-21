@@ -1,13 +1,7 @@
 from statistics import median
 
 from app.measurements.base import *
-import app
-import eventlet
-from math import ceil
-
 from app.models import Antenna
-from equipments.equipment_base import Equipment
-from app import render_without_request
 
 
 @kernel.service_decorator('occupancy_hp')
@@ -127,12 +121,10 @@ class MeasureServiceOccupancyHP(MeasureService):
         return dict(chart=chart_data)
 
     def get_additional_calculation(self, **kwargs):
-        app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning(
-            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
-                                     indent=4, sort_keys=True))
+        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        self.logger.warning('Input: %s' % json.dumps(kwargs,indent=4, sort_keys=True))
 
-        values = [float(d['y']) for d in kwargs['data']]
+        values = [float(d['y']) for d in kwargs['chart']]
 
         min_value = min(values)
         max_value = max(values)
@@ -156,7 +148,7 @@ class MeasureServiceOccupancyHP(MeasureService):
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
-        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
