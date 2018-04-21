@@ -170,7 +170,7 @@ class MeasureHandler {
 
             for(let key in calculations){
                 if (key.includes('meas_name_')){
-                    rows.push('<tr class="info"><th class="lead">' + calculations[key].value + '</th><td>' + '</td></tr>')
+                    rows.push('<tr class="info"><th class="lead" colspan="2">' + calculations[key].value + '</th></tr>')
                 } else {
                     rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>')
                 }
