@@ -18,6 +18,7 @@
     <td>{{ values.run_type }}</td>
     <td>{{ values.status }}</td>
     <td class="text-right">
+        <a href="{{ url_for('schedule.show', id=values.id|int) }}" class="btn btn-default btn-xs">Részletek</a>
         <form action="{{ url_for('schedule.delete', id=values.id) }}" class="inline-form delete {{ '' if (schedule and schedule.start_date.timestamp() > now().timestamp()) else 'hidden' }}" method="POST" onsubmit="return confirm('Are you sure?')">
             <input type="hidden" name="_method" value="DELETE" />
             <button type="submit" class="btn btn-danger btn-sm">Delete</button>
