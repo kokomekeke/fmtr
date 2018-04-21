@@ -63,8 +63,8 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         return super().run()
 
     def get_additional_calculation(self, **kwargs):
-        app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         values = [float(d['y']) for d in self.session.data['chart']]
 
@@ -86,7 +86,7 @@ class MeasureServiceFieldStrengthEK(MeasureService):
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
-        app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
