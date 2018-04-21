@@ -1,14 +1,8 @@
-from app.measurements.base import *
-import app
-import eventlet
-import datetime
-
-from app.models import Antenna
-from equipments.equipment_base import Equipment
 from statistics import median
-from app.label_map import LabelMap
-from app.utils import hertz as format_hertz
+
 from app import render_without_request
+from app.measurements.base import *
+from app.models import Antenna
 
 
 @kernel.service_decorator('field_strength_hp')
@@ -17,8 +11,18 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     name = 'field_strength_hp'
     measure_results = []
 
-    equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'interval', 'period',
-                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
+    equipment_param_keys = [
+        'start_f',
+        'stop_f',
+        'rbw_f',
+        'det_f',
+        'interval',
+        'period',
+        'tracemode_f',
+        'rbw_vbw_f',
+        'ref_level_f',
+        'inp_att_f'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -33,13 +37,14 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, row):
-        print("optiming data for hp field ctrength")
-        data = row['result'].strip("\r\n\t")
+    def optimize_data_for_chart(self, **kwargs):
+        data = kwargs['result'].strip("\r\n\t")
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            chart=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            )
         )
 
     def get_labels_for_chart(self):
@@ -47,59 +52,64 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    @staticmethod
-    def get_additional_calculation(data):
-        print("doing additional calculations in hp field strength")
-        values = [d['y'] for d in data]
+    def run(self):
+        self.begin_time = datetime.now()
+        return super().run()
+
+    def get_additional_calculation(self, **kwargs):
+        app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        app.kernel().app.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+
+        values = [float(d['y']) for d in self.session.data['chart']]
 
         min_value = min(values)
         max_value = max(values)
+        median_value = median(values)
+        range_value = max_value - min_value
 
-        calculation = {
-            'min': "%.2f dBuV/m" % min_value,
-            'max': "%.2f dBuV/m" % max_value,
-            'median': "%.2f dBuV/m" % median(values),
-            'range': "%.2f dBuV/m" % (max_value - min_value),
-        }
+        calculation = dict(
+            min=min_value,
+            max=max_value,
+            median=median_value,
+            range=range_value
+        )
 
-        return calculation
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
-    def run(self):
-        print("running hp field strength measure")
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
-        edges = {'max': result_max, 'min': result_max - 140} #TODO GET back min result properly
+        app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
 
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
+        return calculation_representation_builder.build()
+
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
+        return dict(
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
-                                          measure_config=self.get_label_value_map())
-        ))
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+                                          shift_number=self.SHIFT_NUMBER,
+                                          measure_config=self.get_label_value_map()),
+            **base_kwargs
+        )
 
-        self.measure_results = []
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
+        return dict(
+            **base_kwargs
+        )
 
-        equipment = self.get_equipment()  # type: Equipment
+    def map_chart_data(self, **kwargs):
+        return dict(
+            **kwargs,
+            data=self.session.data['chart'],
+            labels=self.get_labels_for_chart(),
+            begin_time=self.begin_time
+        )
 
-        try:
-            for row in equipment.measure(self.equipment_params):
-                self.measure_results.append(self.optimize_data_for_chart(row))
-                chart_data = dict(
-                    data=self.measure_results,
-                    labels=self.get_labels_for_chart(),
-                    sweep_time=float(row['sweep_time']) * 1000,
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
-                                                                        self.get_additional_calculation(
-                                                                            self.measure_results))
-                )
-                self.save_result(row, chart_data)
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
-
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)

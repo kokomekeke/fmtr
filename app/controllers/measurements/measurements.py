@@ -1,5 +1,6 @@
 import json
 import os
+import traceback
 from datetime import datetime
 from datetime import timedelta
 
@@ -101,6 +102,7 @@ def index(equipment_slug, from_str, to_str, page):
         ),
         from_time=from_time,
         to_time=to_time,
+        handler_name=measure_service.client_handler_name,
         sched_form=SchedulerForm(),
         shift_number=measure_service.SHIFT_NUMBER,
         pagination=pagination)
@@ -205,7 +207,9 @@ def main_apply_measurement_changes():
 
         current_kernel.app.logger.info("Measurement '%s' action[%s] ..." % (equipment_slug, request.form['action']))
 
-        if form.validate() and validate_forms(forms):
+
+
+        if validate_forms(forms) and form.validate():
 
             # If the user not have permission to modify then show 403
             if not app.all_modify_permission.can():
@@ -256,6 +260,8 @@ def main_apply_measurement_changes():
 
             if request.form['action'] == 'save' or request.form['action'] == 'start':
                 try:
+
+
                     form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
                     current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
                         measure_service.name, json.dumps(form_data_with_foreign_keys, indent=4, sort_keys=True)))
@@ -283,6 +289,7 @@ def main_apply_measurement_changes():
 
                 except Exception as e:
                     current_kernel.app.logger.error(str(e))
+                    current_kernel.app.logger.info(traceback.print_exc())
                     current_kernel.app.logger.warning("Measurement '%s' save failed." % equipment_slug)
                     # flash(save_fail_message)
 
@@ -765,7 +772,8 @@ def validate_forms(forms=dict()):
     :return:
     """
     for key in forms.keys():
-        if not forms[key].validate():
+        is_valid = forms[key].validate()
+        if not is_valid:
             return False
     return True
 
@@ -805,9 +813,11 @@ def create_related_forms(measure_service, form, forms=dict()):
 
 def persist_related_forms(measure_service, form, forms=dict()):
     form_data_with_foreign_keys = form.data
+
     current_kernel.app.logger.info('Measurement "%s" form data: %s' % (measure_service.name, form.data))
     related_equipment_services = measure_service.get_related_services()
     if measure_service.related_equipments is not None:
+
         for eq_name in measure_service.related_equipments.keys():
             current_kernel.app.logger.info(
                 'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))

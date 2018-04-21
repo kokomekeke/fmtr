@@ -1,3 +1,4 @@
+import app
 from app.forms.widgets import FieldTextWidget, CheckBoxWidget
 
 print('IMPORT APP.FORMS.MEASUREMENTS.BASE')
@@ -43,3 +44,9 @@ class BaseMeasureForm(FlaskForm):
             return pl(**kwargs)
         except Exception as e:
             return key + ':none-label'
+
+    def validate(self):
+        is_valid = super().validate()
+        app.kernel().app.logger.warning('Validate form for %s: %s' % (self._prefix, is_valid))
+        return is_valid
+

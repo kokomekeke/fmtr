@@ -188,16 +188,7 @@
 
 {% block scripts %}
 <script type="text/javascript">
-        {% if measure.equipment.slug == 'field_strength_hp' %}
-            measure_result = new FieldStrengthHpMeasureResult();
-        {% elif measure.equipment.slug == 'field_strength_esmb' %}
-            measure_result = new FieldStrengthEsmbMeasureResult();
-        {% elif measure.equipment.slug == 'field_strength_esmb_fft' or measure.equipment.slug == 'frequency_ek_fft' %}
-            measure_result = new FieldStrengthEsmbFftMeasureResult();
-        {% else %}
-            measure_result = new {{ result_name }}();
-        {% endif %}
-
+        measure_result = new {{ result_name }}();
         measure_result.equipment_type = '{{ measure.equipment.name }}'
         measure_result.name = '{{ measure.name }}'
         measure_result.init('chart');

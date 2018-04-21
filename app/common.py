@@ -4,7 +4,6 @@ import app
 
 
 class LoggableMixin(object):
-
     loggers = []
 
     def __init__(self) -> None:
@@ -12,15 +11,18 @@ class LoggableMixin(object):
         self.logger = self.create_logger()
 
         if self.distinguised_name not in self.loggers:
-            fh = self.create_file_handler()
-            self.logger.addHandler(fh)
+            if ('LOG_FOLDER' in app.kernel().app.config.keys()):
+                fh = self.create_file_handler()
+                self.logger.addHandler(fh)
             self.loggers.append(self.distinguised_name)
         # app.kernel().app.logger.addHandler(fh)
         # app.kernel().app.logger.addHandler(self.logger)
 
-
     def create_logger(self, level=logging.DEBUG) -> logging.Logger:
-        logger = logging.getLogger(self.distinguised_name)
+        if ('LOG_FOLDER' in app.kernel().app.config.keys()):
+            logger = logging.getLogger(self.distinguised_name)
+        else:
+            logger = logging.getLogger(__name__)
         logger.setLevel(level=level)
         return logger
 
@@ -33,7 +35,7 @@ class LoggableMixin(object):
 
     @property
     def formatter_string(self) -> str:
-        return '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+        return '[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s'
 
     @property
     def distinguised_name(self) -> str:

@@ -91,26 +91,22 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.equipment_params['ek895_fft_mixer'] = db_session.query(GlobalVar).get(self.config['ek895_fft_mixer']).value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
+
+        ek_id = self.config['ek_id']
+        self.ek_conf = self.get_config(ek_id)
+
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.ek_conf['antenna']).k_factor
+        self.equipment_params['ek895_fft_mixer'] = GlobalVar.get(key='ek895_fft_mixer').value
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, row):
-        # self.globalis = self.gl.k_factor
-        # print('get correction'+str(self.globalis))
-        print("optimizng data for charts in ek fft right")
-        data = row
+    def optimize_data_for_chart(self, **kwargs):
+        data = kwargs['result']
         data_len = len(data)
         self.calculate_chunk_len(data_len)
 
-        ek_id = ((self.config['ek_id']))
-        # TODO emsb frekijét ki kell venni a db-ből
-        self.ek_conf = (self.get_ek_config(ek_id))
-
-        obj = json.JSONDecoder().decode(self.ek_conf)
-        # print('act freq'+str(obj))
+        obj = self.ek_conf
 
         norm_form = int((obj['frequency_f']))
 
@@ -145,27 +141,73 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                 ))
                 index += 1
 
-        return chart_data
+        return dict(chart=chart_data)
 
-    def get_additional_calculation(self, data):
-        print("doing additional calc in ek fft")
-        values = [d['y'] for d in data['results']]
+
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
+
+        self.esmb_measure = app.kernel().service('field_strength_esmb')
+        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(self.esmb_measure.amp_k_fact) + self.equipment_params['ek895_fft_mixer']
+        self.edges = dict(max=self.result_max, min=0)
+
+        return dict(
+            result_max=self.result_max,
+            edges=self.edges,
+            # TODO:???
+            max=self.edges['max'],
+            min=self.edges['min'],
+            **base_kwargs
+        )
+
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
+
+        return dict(
+            **base_kwargs
+        )
+
+    def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
+
+        return dict(
+            **kwargs,
+            data=kwargs['chart'],
+            labels=self.get_labels_for_chart(),
+            max=self.edges['max'],
+            min=self.edges['min'],
+            delay_time=self.equipment_params['delay_time'],
+            seek_level = round(kwargs['highest']['seek_level'], 6),
+            seek_freq = round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
+            right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
+            left_freq = round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
+            band = kwargs['obw_data']['band'],
+        )
+
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
+
+    def get_additional_calculation(self, **kwargs):
+        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+
+        values = [d['y'] for d in kwargs['data']]
 
         min_value = min(values)
         max_value = max(values)
 
-        calculation = {
-            'min': min_value,
-            'max': max_value,
-            'median': median(values),
-            'range': (max_value - min_value),
-            'obw_left': (data['obw_data']['left_freq']),
-            'obw_right': (data['obw_data']['right_freq']),
-            'obw': (data['obw_data']['band']),
-            'seek_freq': (data['seek_level']['seek_freq']),
-            'seek_level': data['seek_level']['seek_level'],
-            'delay_time': data['delay_time'],
-        }
+        calculation = dict(
+            min=min_value,
+            max=max_value,
+            median=median(values),
+            range=(max_value - min_value),
+            obw_left=kwargs['left_freq'],
+            obw_right=kwargs['right_freq'],
+            obw=kwargs['band'],
+            seek_freq=kwargs['seek_freq'],
+            seek_level=kwargs['seek_level'],
+            delay_time=kwargs['delay_time']
+        )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
@@ -179,68 +221,71 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('delay_time').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
 
-        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
-    def run(self):
-        print("running in ek fft")
-        # TODO hogyan számoljuk ki a várható min maxot
-        result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
-        edges = {'max': result_max, 'min': result_max - 170}
 
-        ek_measure = app.kernel().service('field_strength_ek')
-
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            max=edges['max'],
-            min=edges['min'],
-            # config=render_without_request('measurements/' + self.name + '/config_form_together.html',fft_measure=self.measure, ek_measure=ek_measure.measure)
-            # TODO this is controll the ek895?, why went wrong the controll
-        ))
-
-        equipment = self.get_equipment()  # type: Equipment
-
-        try:
-            for row in equipment.measure(self.equipment_params):
-                chart_data = self.optimize_data_for_chart(row['result'])
-                # print('data in ek_fft:'+str(chart_data))
-                row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
-                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - (
-                        (self.config['frequency_f']) - float(self.ek_freq))
-                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - (
-                        (self.config['frequency_f']) - float(self.ek_freq))
-                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
-                        (self.config['frequency_f']) - float(self.ek_freq))
-
-                calculation = self.get_additional_calculation({
-                    'results': chart_data,
-                    'obw_data': row['obw_data'],
-                    'seek_level': row['highest'],
-                    'delay_time': self.equipment_params['delay_time'],
-                })
-
-                readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
-
-                chart_data = dict(
-                    seek_level=row['highest'],
-                    obw_data=row['obw_data'],
-                    data=chart_data,
-                    labels=self.get_labels_for_chart(),
-                    max=edges['max'],
-                    min=edges['min'],
-                    additional_calculation=readable_calculation
-                )
-
-
-                self.save_result(row, chart_data)
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+    #
+    #
+    # def run(self):
+    #     print("running in ek fft")
+    #     # TODO hogyan számoljuk ki a várható min maxot
+    #     result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
+    #     edges = {'max': result_max, 'min': result_max - 170}
+    #
+    #     ek_measure = app.kernel().service('field_strength_ek')
+    #
+    #     socket = app.kernel().socketio
+    #     socket.emit('m_' + self.name + '_status', dict(
+    #         status='start',
+    #         max=edges['max'],
+    #         min=edges['min'],
+    #         # config=render_without_request('measurements/' + self.name + '/config_form_together.html',fft_measure=self.measure, ek_measure=ek_measure.measure)
+    #         # TODO this is controll the ek895?, why went wrong the controll
+    #     ))
+    #
+    #     equipment = self.get_equipment()  # type: Equipment
+    #
+    #     try:
+    #         for row in equipment.measure(self.equipment_params):
+    #             chart_data = self.optimize_data_for_chart(row['result'])
+    #             # print('data in ek_fft:'+str(chart_data))
+    #             row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
+    #             row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - (
+    #                     (self.config['frequency_f']) - float(self.ek_freq))
+    #             row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - (
+    #                     (self.config['frequency_f']) - float(self.ek_freq))
+    #             row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
+    #                     (self.config['frequency_f']) - float(self.ek_freq))
+    #
+    #             calculation = self.get_additional_calculation({
+    #                 'results': chart_data,
+    #                 'obw_data': row['obw_data'],
+    #                 'seek_level': row['highest'],
+    #                 'delay_time': self.equipment_params['delay_time'],
+    #             })
+    #
+    #             readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+    #
+    #             chart_data = dict(
+    #                 seek_level=row['highest'],
+    #                 obw_data=row['obw_data'],
+    #                 data=chart_data,
+    #                 labels=self.get_labels_for_chart(),
+    #                 max=edges['max'],
+    #                 min=edges['min'],
+    #                 additional_calculation=readable_calculation
+    #             )
+    #
+    #
+    #             self.save_result(row, chart_data)
+    #             socket.emit('m_' + self.name, chart_data)
+    #             eventlet.sleep(0.001)
+    #     except MeasureException as e:
+    #         socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+    #
+    #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
