@@ -97,7 +97,7 @@ def index(equipment_slug, from_str, to_str, page):
         equipment=equipment,
         measures=measures,
         export_form=ExportForm(
-            start_date=equipment.first_run,
+            start_date=datetime.now()-timedelta(days=1),
             end_date=datetime.now()
         ),
         from_time=from_time,
