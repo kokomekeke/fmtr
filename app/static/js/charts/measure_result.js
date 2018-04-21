@@ -342,6 +342,13 @@ class DuodemMeasureResult extends GpsRequestMeasureResult {
 Object.assign(DuodemMeasureResult.prototype, general_chartable);
 Object.assign(DuodemMeasureResult.prototype, duodem_initiable);
 
+class SatTandbergMeasureResult extends GpsRequestMeasureResult {
+
+}
+
+Object.assign(SatTandbergMeasureResult.prototype, general_chartable);
+Object.assign(SatTandbergMeasureResult.prototype, sat_tandberg_initiable);
+
 
 class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
     initVariables(element) {

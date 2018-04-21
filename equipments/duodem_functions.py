@@ -223,6 +223,13 @@ def rds_stop(port):
 
     return 0
 
+def hw_reset(port):
+    version_framed = duodem_phy.duodem.framing(1, 'C0')
+    duodem_phy.duodem.send_message(1, version_framed, port)
+
+    return 0
+
+
 def rds_start(port):
     duodem_phy.duodem.send_message('27', port)
     #in every 10 sec we need repetition
@@ -295,3 +302,4 @@ def nbfm_noise_dam_set(port, nbfm_noise_dam_f):
 #print(port_request('ttyS1')) #operate
 #print(ch2_results('ttyS1')) #operate
 #cont_if2_measure('1')
+#print(hw_reset('ttyS1'))

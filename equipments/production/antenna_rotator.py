@@ -60,25 +60,28 @@ class EquipmentAntennaROTATOR(Equipment):
         #decide to which direction to start the rotator, it is neccessary to avoid the overlapping
         if (actual_rel>=int(set_pos)):
             self.write_instance('L') #begin the rotation to left
-
-            while actual_rel>=int(set_pos):
+            while actual_rel>int(set_pos):
                 act_pos = self.query_instance('C')
-
                 actual_rel = int(act_pos.split("=")[1])
-                # print('act L:'+str(actual_rel))
+                measurement = str(float(actual_rel) * 1.208)
+                #yield dict(time=start_time, result=measurement)
+                #print('act L:'+str(actual_rel))
             self.write_instance('S')
 
         else:
             self.write_instance('R')  # begin the rotation to right
-            while actual_rel<=int(set_pos):
+            while actual_rel<int(set_pos):
                 act_pos = self.query_instance('C')
                 actual_rel = int(act_pos.split("=")[1])
-                # print('act R:'+str(actual_rel))
-
+                measurement = str(float(actual_rel) * 1.208)
+                #yield dict(time=start_time, result=measurement)
+                #print('act R:'+str(actual_rel))
             self.write_instance('S')
 
 
         time.sleep(0.5)
+
+        print('rot conf process finished')
 
     def measure(self, parameters):
 
@@ -98,6 +101,7 @@ class EquipmentAntennaROTATOR(Equipment):
         #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
         #port='ASRL4'
 
+		#itt miert kell ujra megnyitni a resource manager t?????????
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
                                                                 write_termination='\r\n')
@@ -107,7 +111,8 @@ class EquipmentAntennaROTATOR(Equipment):
             self.instance.timeout = 20000
 
             self.instance.parity = constants.Parity.none
-
+         
+        #ez a ciklus ide mar minek ha fentebb beallt az irany?????? beallitja az iranyt es itt meg var ennyit????
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
@@ -116,6 +121,8 @@ class EquipmentAntennaROTATOR(Equipment):
             print('actual position:'+str(act_pos))
 
             measurement=act_pos.split("=")[1]
+
+            measurement=str(float(measurement)*1.208)
 
             yield dict(time=start_time, result=measurement)
 

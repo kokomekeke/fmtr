@@ -71,9 +71,13 @@ class PhysicalValueBuilder(object):
         self.value = float(self.owner_builder.data_source[self.key]) * muliply
         return self
 
+    """ 
+    eredmeny kijelzohoz megepti az erteket, ha szam, kerekit, rak hozzá mertekegyseget, ha string akkor
+    csak tovabb passzolja
+    """
     def build(self):
-        return self.key, ('%.' + str(self.precision) + 'f %s') % (
-            self.value, self.unit if self.unit is not None else ''),
+        return self.key, (('%.' + str(self.precision) + 'f %s') % (
+            self.value, self.unit if self.unit is not None else '')) if not isinstance(self.value, str) else self.value
 
     def append(self):
         self.owner_builder.items.append(self.build())

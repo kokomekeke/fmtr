@@ -32,13 +32,13 @@ class EsmbURHForm(BaseMeasureForm):
     print("create only esmb form")
     det_f = SelectField(
         labels.get_label('det_f'),
-        validators=[DataRequired('Detector is required.')], default='SAMPLE',
+        validators=[DataRequired('Detector is required.')],
         choices=[
             ('PEAK', 'PEAK'),
             ('AVG', 'AVG'),
             ('FAST', 'FAST'),
             ('RMS', 'RMS')
-        ])
+        ], default = 'RMS')
 
     interval = IntegerField(
         labels.get_label('interval'), validators=[
@@ -47,14 +47,13 @@ class EsmbURHForm(BaseMeasureForm):
                 'period',
                 allow_equal=True,
                 message='Measurment length must be greater or equal to Sampling period.')
-        ], default=10)
+        ], default=120)
 
     period = IntegerField(
         labels.get_label('period'),
         validators=[
             DataRequired('Sampling period is required.')
-        ],
-        default=1)
+        ], default=1)
 
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),
@@ -64,7 +63,7 @@ class EsmbURHForm(BaseMeasureForm):
         query_factory=antennas(MEASUREMENT_SLUG),
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
-        default=4)  # TODO: check when dbseed is changed
+        default=2)  # TODO: check when dbseed is changed
 
 
     frequency_f = IntegerField(
@@ -72,7 +71,7 @@ class EsmbURHForm(BaseMeasureForm):
         validators=[
             DataRequired('Frequency is required')
         ],
-        default=105000000)
+        default=107800000)
 
     dem_f = SelectField(
         labels.get_label('dem_f'),
