@@ -172,13 +172,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
-        # kwargs['highest']['seek_level'] = round(kwargs['highest']['seek_level'], 6)
-        # kwargs['highest']['seek_freq'] = round(kwargs['highest']['seek_freq'], 6) - (
-        #         (self.config['frequency_f']) - float(self.esmb_freq))
-        # kwargs['obw_data']['right_freq'] = round(kwargs['obw_data']['right_freq'], 6) - (
-        #         (self.config['frequency_f']) - float(self.esmb_freq))
-        # kwargs['obw_data']['left_freq'] = round(kwargs['obw_data']['left_freq'], 6) - (
-        #         (self.config['frequency_f']) - float(self.esmb_freq))
+        super().map_chart_data(**kwargs)
 
         return dict(
             **kwargs,
@@ -192,7 +186,9 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
             seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
 
             right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
-            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
+            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
+
+            band=round(kwargs['obw_data']['band'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
         )
 
     def map_live_data(self, **kwargs):
