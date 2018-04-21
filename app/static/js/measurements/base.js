@@ -56,6 +56,7 @@ class MeasureHandler {
     }
 
     setStatus(status) {
+        
 /*
         this.status = status;
         if (status) {
@@ -209,14 +210,13 @@ class MeasureHandler {
 
 
             t.chart_data = d;
-            t.chart.data.datasets[0].data = d.data;
             t.calibrateChart(d);
             t.updateData(d);
         });
     }
 
     postProcessData(data) {
-
+        this.chart.data.datasets[0].data = data.chart;
     }
 }
 

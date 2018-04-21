@@ -58,6 +58,10 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
+    def run(self):
+        self.begin_time = datetime.datetime.now()
+        return super().run()
+
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         app.kernel().app.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
@@ -108,7 +112,8 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         return dict(
             **kwargs,
             data=self.session.data['chart'],
-            labels=self.get_labels_for_chart()
+            labels=self.get_labels_for_chart(),
+            begin_time=self.begin_time
         )
 
     def map_live_data(self, **kwargs):
