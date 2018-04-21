@@ -123,8 +123,7 @@ class MeasureServiceOccupancyHP(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.warning('Input: %s' % json.dumps(kwargs,indent=4, sort_keys=True))
-
-        values = [float(d['y']) for d in kwargs['chart']]
+        values = [float(d['y']) for d in kwargs['data']]
 
         min_value = min(values)
         max_value = max(values)

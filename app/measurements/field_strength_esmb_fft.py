@@ -171,8 +171,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             obw=kwargs['band'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
-            amp_k_fact=kwargs['amp_k_fact'],
-            # amp_k_fact= self.esmb_measure.amp_k_fact,
+            amp_k_fact= self.esmb_measure.amp_k_fact,
 
             delay_time=kwargs['delay_time']
         )
