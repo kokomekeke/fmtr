@@ -30,7 +30,7 @@ class MeasurementList{
             'end_date': formatDate(new Date(data.end_date.replace('GMT', ''))),
             'next_run_time': data.next_run_time ? formatDate(new Date(data.next_run_time.replace('GMT', ''))) : 'Never',
             'type': data.type === 'date' ? 'Exact date' : 'Periodical',
-            'type_meta': data.type === 'date' ? '' : 'runs every '+data.trigger_metadata_parsed.period_value+' '+data.trigger_metadata_parsed.period_unit,
+            'type_meta': data.type === 'date' ? '' : data.trigger_metadata_parsed.period_value+' '+data.trigger_metadata_parsed.period_unit,
             'run_type': capitalize(data.run_type),
             'status': (data.status ? 'Enabled' : 'Disabled' ),
         };
