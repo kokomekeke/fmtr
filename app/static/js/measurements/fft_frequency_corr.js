@@ -1,4 +1,5 @@
 class FftFrequencyCorrMeasureHandler extends MeasureHandler {
+
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
         this.dataset_label = 'Térerősség [dBuV/m]';
@@ -22,7 +23,7 @@ class FftFrequencyCorrMeasureHandler extends MeasureHandler {
 
 
     postProcessData(data) {
-        console.debug('EsmbFftFrequencyCorrMeasureHandler.postProcessData', data);
+        console.debug('FftFrequencyCorrMeasureHandler.postProcessData', data);
 
         let t = this;
         let chart_min = data.min;

@@ -91,12 +91,13 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.equipment_params['ek895_fft_mixer'] = db_session.query(GlobalVar).get(self.config['ek895_fft_mixer']).value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         ek_id = self.config['ek_id']
         self.ek_conf = self.get_config(ek_id)
+
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.ek_conf['antenna']).k_factor
+        self.equipment_params['ek895_fft_mixer'] = GlobalVar.get(key='ek895_fft_mixer').value
 
         super().config_equipment(self.equipment_params)
 
@@ -142,52 +143,12 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         return dict(chart=chart_data)
 
-    def get_additional_calculation(self, **kwargs):
-        app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning(
-            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
-                                     indent=4, sort_keys=True))
-
-        values = [d['y'] for d in kwargs['data']]
-
-        min_value = min(values)
-        max_value = max(values)
-
-        calculation = dict(
-            min=min_value,
-            max=max_value,
-            median=median(values),
-            range=(max_value - min_value),
-            obw_left=kwargs['obw_data']['left_freq'],
-            obw_right=kwargs['obw_data']['right_freq'],
-            obw=kwargs['obw_data']['band'],
-            seek_freq=kwargs['seek_level']['seek_freq'],
-            seek_level=kwargs['seek_level']['seek_level'],
-            delay_time=kwargs['delay_time']
-        )
-
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('delay_time').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
-
-        app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
-
-        return calculation_representation_builder.build()
 
     def map_start_status(self, **kwargs):
         base_kwargs = super().map_start_status(**kwargs)
 
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(
-            self.esmb_measure.amp_k_fact) + self.equipment_params['ek895_fft_mixer']
+        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(self.esmb_measure.amp_k_fact) + self.equipment_params['ek895_fft_mixer']
         self.edges = dict(max=self.result_max, min=0)
 
         return dict(
@@ -209,28 +170,61 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
 
-        kwargs['highest']['seek_level'] = round(kwargs['highest']['seek_level'], 2)
-        kwargs['highest']['seek_freq'] = round(kwargs['highest']['seek_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.ek_freq))
-        kwargs['obw_data']['right_freq'] = round(kwargs['obw_data']['right_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.ek_freq))
-        kwargs['obw_data']['left_freq'] = round(kwargs['obw_data']['left_freq'], 2) - (
-                            (self.config['frequency_f']) - float(self.ek_freq))
-
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
             max=self.edges['max'],
             min=self.edges['min'],
-            seek_level=kwargs['highest'],
-            # obw_data=kwargs['obw_data'],
             delay_time=self.equipment_params['delay_time'],
-            # amp_k_fact=self.esmb_measure.amp_k_fact
+            seek_level = round(kwargs['highest']['seek_level'], 6),
+            seek_freq = round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
+            right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
+            left_freq = round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
+            band = kwargs['obw_data']['band'],
         )
 
     def map_live_data(self, **kwargs):
         return self.map_chart_data(**kwargs)
+
+    def get_additional_calculation(self, **kwargs):
+        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+
+        values = [d['y'] for d in kwargs['data']]
+
+        min_value = min(values)
+        max_value = max(values)
+
+        calculation = dict(
+            min=min_value,
+            max=max_value,
+            median=median(values),
+            range=(max_value - min_value),
+            obw_left=kwargs['left_freq'],
+            obw_right=kwargs['right_freq'],
+            obw=kwargs['band'],
+            seek_freq=kwargs['seek_freq'],
+            seek_level=kwargs['seek_level'],
+            delay_time=kwargs['delay_time']
+        )
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('delay_time').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
+
+        self.logger.warning('Output %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
+
 
     #
     #
