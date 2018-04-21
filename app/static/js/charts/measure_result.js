@@ -213,16 +213,7 @@ Object.assign(UrhBandMeasureHpTandbergMeasureResult.prototype, general_chartable
 Object.assign(UrhBandMeasureHpTandbergMeasureResult.prototype, urh_band_measure_hp_tandberg_initiable);
 
 
-class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
-    initVariables(element) {
-        super.initVariables(element);
-        this.default_options.data.datasets[0].label = 'Field strength';
 
-    }
-}
-
-Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
-Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_esmb_initiable);
 
 class UrhDemodulationMeasureResult extends BaseMeasureResult{
     initVariables(element) {
@@ -280,6 +271,27 @@ class EsmbUrhMeasureResult extends BaseMeasureResult{
 Object.assign(EsmbUrhMeasureResult.prototype, general_chartable);
 Object.assign(EsmbUrhMeasureResult.prototype, esmb_urh_initiable);
 
+class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+
+    }
+
+    postProcessData(ts, data) {
+        console.debug('FieldStrengthEsmbMeasureResult.postProcessData', data);
+        this.chart.data.labels = data.labels;
+
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+
+        this.chart.data.datasets[0].data = data.data;
+    }
+}
+
+Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
+Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_esmb_initiable);
+
 class FieldStrengthEkMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
@@ -289,20 +301,7 @@ class FieldStrengthEkMeasureResult extends BaseMeasureResult{
 
     postProcessData(ts, data) {
         console.debug('FieldStrengthEkMeasureResult.postProcessData', data);
-//        this.chart.data.datasets[0].data = data.chart;
-//        this.setXAxisAsTime(this.chart.options);
-//        this.chart.options.scales.yAxes[0].ticks.min = data.min;
-//        this.chart.options.scales.yAxes[0].ticks.max = data.max;
         this.chart.data.labels = data.labels;
-
-
-//        let now = new Date(data.begin_time);
-//        // TODO: Miért kell ez bele?
-//        let start = new Date(now.getTime() - 2000);
-//        let end = new Date(start.getTime() + parseInt($('#interval').val()) * 1000 + 1000);
-
-//        this.chart.options.scales.xAxes[0].time.min = start;
-//        this.chart.options.scales.xAxes[0].time.max = end;
 
         this.chart.options.scales.yAxes[0].ticks.min = data.min;
         this.chart.options.scales.yAxes[0].ticks.max = data.max;

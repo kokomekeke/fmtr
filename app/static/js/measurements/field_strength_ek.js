@@ -6,6 +6,8 @@ class FieldStrengthEkMeasureHandler extends MeasureHandler {
     }
 
     postProcessData(data) {
+        console.debug('FieldStrengthEkMeasureHandler.postProcessData', data);
+
         let now = new Date(data.begin_time);
         // TODO: Miért kell ez bele?
         let start = new Date(now.getTime() - 2000);

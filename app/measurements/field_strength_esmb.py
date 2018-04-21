@@ -82,11 +82,13 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
+    def run(self):
+        self.begin_time = datetime.datetime.now()
+        return super().run()
+
     def get_additional_calculation(self, **kwargs):
-        app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        app.kernel().app.logger.warning(
-            'Input: %s' % json.dumps(self.dict_without_keys(kwargs, ['data', 'labels', 'chart', 'freqs', 'result']),
-                                     indent=4, sort_keys=True))
+        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         values = [float(d['y']) for d in self.session.data['chart']]
 
@@ -108,7 +110,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
-        app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
@@ -132,7 +134,8 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         return dict(
             **kwargs,
             data=self.session.data['chart'],
-            labels=self.get_labels_for_chart()
+            labels=self.get_labels_for_chart(),
+            begin_time=self.begin_time
         )
 
     def map_live_data(self, **kwargs):
