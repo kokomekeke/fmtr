@@ -15,8 +15,13 @@ class SchedulerForm(FlaskForm):
             self.start_date.validators.append(DataRequired('Start Date is required.'))
             self.start_date.validators.append(GreaterThanValue(now, message='Start Date must be in the future.'))
             self.end_date.validators.append(DataRequired('End Date is required.'))
-            self.end_date.validators.append(
-                GreaterThan('start_date', message='End Date must be later than Start Date.'))
+            self.end_date.validators.append(GreaterThan('start_date', message='End Date must be later than Start Date.'))
+            self.period_value.validators.append(DataRequired('Period is required.'))
+            self.period_unit.validators.append(DataRequired('Period Unit is required.'))
+
+        if field.data == 'infinite':
+            self.start_date.validators.append(DataRequired('Start Date is required.'))
+            self.start_date.validators.append(GreaterThanValue(now, message='Start Date must be in the future.'))
             self.period_value.validators.append(DataRequired('Period is required.'))
             self.period_unit.validators.append(DataRequired('Period Unit is required.'))
 
