@@ -173,7 +173,7 @@
                                         </tr>
                                         {% endfor %}
                                         {% if paginators[measure.id].pages > 1 %}
-                                        <div class="text-center">{{ render_pagination(paginators[measure.id], outer_page=pagination.page) }}</div>
+                                        <div class="text-center">{{ render_pagination(paginators[measure.id], outer_page=pagination.page, opened_measure_id=measure.id) }}</div>
                                         {% endif %}
                                     </table>
                                 </form>

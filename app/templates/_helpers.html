@@ -1,7 +1,7 @@
-{% macro render_pagination(pagination, outer_page=None) %}
+{% macro render_pagination(pagination, opened_measure_id=None, outer_page=None) %}
     <ul class="pagination pagination-sm">
         {% if pagination.has_prev %}
-            <li><a href="{{ url_for_other_page(pagination.page - 1, outer_page=outer_page) }}">&laquo;</a></li>
+            <li><a href="{{ url_for_other_page(pagination.page - 1, opened_measure_id=opened_measure_id, outer_page=outer_page) }}">&laquo;</a></li>
         {% else %}
             <li class="disabled"><span>&laquo;</span></li>
         {% endif %}
@@ -9,7 +9,7 @@
         {%- for page in pagination.iter_pages() %}
             {% if page %}
                 {% if page != pagination.page %}
-                    <li><a href="{{ url_for_other_page(page, outer_page=outer_page) }}">{{ page }}</a></li>
+                    <li><a href="{{ url_for_other_page(page, opened_measure_id=opened_measure_id, outer_page=outer_page) }}">{{ page }}</a></li>
                 {% else %}
                     <li class="active"><span>{{ page }}</span></li>
                 {% endif %}
@@ -19,7 +19,7 @@
         {%- endfor %}
 
         {% if pagination.has_next %}
-            <li><a href="{{ url_for_other_page(pagination.page + 1, outer_page=outer_page) }}">&raquo;</a></li>
+            <li><a href="{{ url_for_other_page(pagination.page + 1, opened_measure_id=opened_measure_id, outer_page=outer_page) }}">&raquo;</a></li>
         {% else %}
             <li class="disabled"><span>&raquo;</span></li>
         {% endif %}

@@ -109,12 +109,13 @@ def inject_label_map():
 # TODO: Ez itt mindenképp általánosítani kell
 @kernel.app.context_processor
 def inject_url_for_other_page():
-    def url_for_other_page(page, outer_page=None):
+    def url_for_other_page(page, opened_measure_id=None, outer_page=None):
         args = request.view_args.copy()
         
-        if outer_page:
+        if outer_page and opened_measure_id:
             args['active_result_page'] = page
             args['page'] = outer_page
+            args['opened_measure_id'] = opened_measure_id
         else:
             args['page'] = page
 
