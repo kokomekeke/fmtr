@@ -58,7 +58,10 @@ current_kernel = app.kernel()
                  methods=['GET'])
 @blueprint.route("/measurements/<string:equipment_slug>/<string:from_str>/<string:to_str>", defaults={'page': 1},
                  methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/<string:from_str>/<string:to_str>/<int:page>", methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/<string:from_str>/<string:to_str>/<int:page>",
+                 methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/paginator/<int:page>", defaults={'from_str': None, 'to_str': None},
+                 methods=['GET'])
 def index(equipment_slug, from_str, to_str, page):
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
 
@@ -67,7 +70,7 @@ def index(equipment_slug, from_str, to_str, page):
 
     # TODO: modelhez
     total_count = db_session.query(func.count(Measure.id)).join(Equipment).filter(Equipment.id == equipment.id).scalar()
-    pagination = Pagination(total_count, page, PER_PAGE)
+    pagination = Pagination(total_count, page, per_page=PER_PAGE)
     if not pagination.is_valid:
         page = 1
 
