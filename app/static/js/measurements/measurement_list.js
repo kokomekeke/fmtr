@@ -25,9 +25,9 @@ class MeasurementList{
         let values = {
             'id': data.id,
             'start_date': formatDate(new Date(data.start_date.replace('GMT', ''))),
-            'end_date': formatDate(new Date(data.end_date.replace('GMT', ''))),
+            'end_date': (data.type === 'infinite'? 'Végtelen' : formatDate(new Date(data.end_date.replace('GMT', '')))),
             'next_run_time': data.next_run_time ? formatDate(new Date(data.next_run_time.replace('GMT', ''))) : 'Never',
-            'type': (data.type === 'date'? 'Exact date' : 'Periodical'),
+            'type': (data.type === 'date'? 'Exact date' : (data.type === 'infinite' ? 'Végtelen': 'Periodical')),
             'run_type': capitalize(data.run_type),
             'status': (data.status ? 'Enabled' : 'Disabled' ),
         };
