@@ -149,7 +149,7 @@
                                                     // add buttonFilter onclick handler
                                                     console.debug("add measure-run filter button");
                                                     $("#buttonFilter-{{ measure.id }}").on("click", function() {
-                                                        var url = '{{ url_for('measurements.measurements.index', page=page, active_result_page=paginators[measure.id].page, opened_measure_id=measure.id, equipment_slug = equipment.slug, from_str = 'FROM', to_str = 'TO') }}';
+                                                        var url = '{{ url_for('measurements.measurements.index', page=page, active_result_page=1, opened_measure_id=measure.id, equipment_slug = equipment.slug, from_str = 'FROM', to_str = 'TO') }}';
 
                                                         url = url.replace("FROM", $("#from").val().replace(" ", "_"));
                                                         url = url.replace("TO", $("#to").val().replace(" ", "_"));
