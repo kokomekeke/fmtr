@@ -106,12 +106,18 @@ def to_name(equipment_slug):
 def inject_label_map():
     return dict(label_map=LabelMap)
 
-
+# TODO: Ez itt mindenképp általánosítani kell
 @kernel.app.context_processor
 def inject_url_for_other_page():
-    def url_for_other_page(page):
+    def url_for_other_page(page, outer_page=None):
         args = request.view_args.copy()
-        args['page'] = page
+        
+        if outer_page:
+            args['active_result_page'] = page
+            args['page'] = outer_page
+        else:
+            args['page'] = page
+
         return url_for(request.endpoint, **args)
 
     return dict(url_for_other_page=url_for_other_page)
