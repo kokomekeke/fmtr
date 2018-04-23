@@ -8,6 +8,7 @@ import threading
 import time
 
 import os
+from logging.handlers import RotatingFileHandler
 
 from app import DbHandler
 
@@ -226,10 +227,10 @@ class Kernel(Command):
 
     def setup_application_logging(self):
 
-        # file_handler = RotatingFileHandler('logs/python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
-        # file_handler.setLevel(self.app.config['LOGGING_LEVEL'])
+        file_handler = RotatingFileHandler('logs/fmeter.log', maxBytes=1024 * 1024 * 100, backupCount=20)
+        file_handler.setLevel(self.app.config['LOGGING_LEVEL'])
         self.app.logger.setLevel(self.app.config['LOGGING_LEVEL'])
-        # self.app.logger.addHandler(file_handler)
+        self.app.logger.addHandler(file_handler)
 
         # fmeter_logger = logging.getLogger('fmeter')
         # fmeter_logger.setLevel(logging.DEBUG)
