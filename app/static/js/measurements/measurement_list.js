@@ -22,12 +22,15 @@ class MeasurementList{
     }
 
     addScheduleRecord(parent, data){
+        // TODO: triger_metadata dupla stringelés kiszedése backenden
+        data.trigger_metadata_parsed = JSON.parse(data.trigger_metadata)
         let values = {
             'id': data.id,
             'start_date': formatDate(new Date(data.start_date.replace('GMT', ''))),
             'end_date': (data.type === 'infinite'? 'Végtelen' : formatDate(new Date(data.end_date.replace('GMT', '')))),
             'next_run_time': data.next_run_time ? formatDate(new Date(data.next_run_time.replace('GMT', ''))) : 'Never',
             'type': (data.type === 'date'? 'Exact date' : (data.type === 'infinite' ? 'Végtelen': 'Periodical')),
+            'type_meta': data.type === 'date' ? '' : data.trigger_metadata_parsed.period_value+' '+data.trigger_metadata_parsed.period_unit,
             'run_type': capitalize(data.run_type),
             'status': (data.status ? 'Enabled' : 'Disabled' ),
         };

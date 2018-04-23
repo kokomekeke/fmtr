@@ -55,12 +55,22 @@ measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
 current_kernel = app.kernel()
 
 
-@blueprint.route("/measurements/<string:equipment_slug>", defaults={'page': 1, 'from_str': None, 'to_str': None},
+@blueprint.route("/measurements/<string:equipment_slug>/",
+                 defaults={'page': 1, 'from_str': None, 'to_str': None, 'opened_measure_id': None, 'active_result_page': None},
                  methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/<string:from_str>/<string:to_str>", defaults={'page': 1},
+@blueprint.route("/measurements/<string:equipment_slug>/<int:page>",
+                 defaults={'from_str': None, 'to_str': None, 'opened_measure_id': None, 'active_result_page': None},
                  methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/<string:from_str>/<string:to_str>/<int:page>", methods=['GET'])
-def index(equipment_slug, from_str, to_str, page):
+@blueprint.route("/measurements/<string:equipment_slug>/<int:page>/<int:active_result_page>",
+                 defaults={'from_str': None, 'to_str': None, 'opened_measure_id': None},
+                 methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/<int:page>/<int:active_result_page>/<int:opened_measure_id>/",
+                 defaults={'from_str': None, 'to_str': None},
+                 methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/<int:page>/<int:active_result_page>/<int:opened_measure_id>/<string:from_str>/<string:to_str>",
+                 defaults={},
+                 methods=['GET'])
+def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_result_page):
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
 
     from_time = __str2time(from_str)
@@ -68,9 +78,10 @@ def index(equipment_slug, from_str, to_str, page):
 
     # TODO: modelhez
     total_count = db_session.query(func.count(Measure.id)).join(Equipment).filter(Equipment.id == equipment.id).scalar()
-    pagination = Pagination(total_count, page, PER_PAGE)
+    pagination = Pagination(total_count, page, per_page=PER_PAGE)
     if not pagination.is_valid:
         page = 1
+
 
     offset = (page - 1) * PER_PAGE
     # TODO: modelhez
@@ -91,6 +102,21 @@ def index(equipment_slug, from_str, to_str, page):
                     x.ek_measure = Measure.query.get(conf['ek_id'])
 
     measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
+    
+    """ Paginatorok a eredmenyekhez """
+    paginators = dict()
+    paginated_runs = dict()
+    for measure in measures:
+        """ A jelenleg aktiv oldal lapozasa, a tobbi a nulladik oldalra """
+        active_result_page = 1 if active_result_page is None else active_result_page
+        offset_val = 0 if opened_measure_id != measure.id else (active_result_page - 1) * PER_PAGE
+        """ eredmenyek szurese datum alapjan, es csak az adott paginated page szürése """
+        all_in_interval = measure.get_measure_runs_by_interval(from_ts=from_time,to_ts=to_time)
+        tc = all_in_interval.count() if from_time and to_time else len(all_in_interval)
+        paginated_runs[measure.id] = all_in_interval[offset_val:offset_val+PER_PAGE]
+        """ külön paginator minden eredmenynek """
+        pagination_instance = Pagination(tc,active_result_page,PER_PAGE)
+        paginators[measure.id] = pagination_instance
 
     return render_template(
         'measurements/index.html',
@@ -100,12 +126,16 @@ def index(equipment_slug, from_str, to_str, page):
             start_date=datetime.now()-timedelta(days=1),
             end_date=datetime.now()
         ),
+        page=page,
+        opened_measure_id=opened_measure_id,
         from_time=from_time,
         to_time=to_time,
         handler_name=measure_service.client_handler_name,
         sched_form=SchedulerForm(),
         shift_number=measure_service.SHIFT_NUMBER,
-        pagination=pagination)
+        paginated_runs=paginated_runs,
+        pagination=pagination,
+        paginators=paginators)
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['POST'])
