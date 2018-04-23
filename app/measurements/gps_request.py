@@ -72,25 +72,25 @@ class MeasureServiceGPSRequest(MeasureService):
     def get_additional_calculation(self, **kwargs):
         app.kernel().app.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         app.kernel().app.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-        values = [float(d['y']) for d in (self.session.data['chart_e'] + self.session.data['chart_n'])]
-
-        min_value = min(values)
-        max_value = max(values)
-        median_value = median(values)
-        range_value = max_value - min_value
-
+        # values = [float(d['y']) for d in (self.session.data['chart_e'] + self.session.data['chart_n'])]
+        #
+        # min_value = min(values)
+        # max_value = max(values)
+        # median_value = median(values)
+        # range_value = max_value - min_value
+        #
         calculation = dict(
-            min=min_value,
-            max=max_value,
-            median=median_value,
-            range=range_value
+        #     min=min_value,
+        #     max=max_value,
+        #     median=median_value,
+        #     range=range_value
         )
 
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
+            # .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            # .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            # .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            # .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
         app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
 
