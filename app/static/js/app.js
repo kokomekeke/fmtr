@@ -157,6 +157,13 @@ function capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
-window.addEventListener('current_meas_state_changed', function (e) { 
-    $('#dashboard').find('input, textarea, button, select').prop('disabled', e.detail.job_running ) 
+window.addEventListener('current_meas_state_changed', function (e) {
+    $('#dashboard, #base_properties').find('input, textarea, button, select').prop('disabled', e.detail.job_running )
+    if (e.detail.job_running){
+        $('#form-buttons-top').addClass('hidden')
+        $('#form-buttons-disabled').removeClass('hidden')
+    } else {
+        $('#form-buttons-top').removeClass('hidden')
+        $('#form-buttons-disabled').addClass('hidden')
+    }
 });
