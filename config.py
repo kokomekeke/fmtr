@@ -98,7 +98,7 @@ class DeploymentConfig(Config):
     # SQLALCHEMY_POOL_TIMEOUT = 60
     # SQLALCHEMY_MAX_OVERFLOW = 80
     DEBUG = False
-    RESOURCE_MANAGER = 'visa'
+    RESOURCE_MANAGER = 'eth_gpib'
     VISA_BACKEND = '@py'
 
 
