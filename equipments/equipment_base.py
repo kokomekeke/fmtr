@@ -1,77 +1,59 @@
-import visa
-#import eth_gpib_thread
-from pyvisa.resources import Resource
+from app.common import LoggableMixin
+
+print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
+
 import datetime
+
+from flask import current_app
+from pyvisa.resources import Resource
+
 import app
 from app.exceptions import MeasureException
-import eth_gpib
-import logging
+
 kernel = app.kernel()
 
 
-
-class Equipment:
-    logging.getLogger('app').info('now in eq')
-    #eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.2.4',port='1234')
-    if kernel.environment == 'development':
-        resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
-    elif kernel.environment == 'production':
-        #resource_manager = visa.ResourceManager('equipments/fmeter.yaml@sim')
-        resource_manager = eth_gpib.ResourceManager('@py')  # own visa gpib
-        eth_gpib.ResourceManager.gpib_virtual_pipe(self=1,ip_address='10.0.1.5', ip_address_1='10.0.1.8',port='1234') #provide for the gpib-eth adapter the pipe
-        
-    else:
-        resource_manager = None
+# TODO áthelyezni a kernelhez.
 
 
+class Equipment(LoggableMixin):
+    resource_manager = None
     instance = None  # type: Resource
     logging_enabled = False
 
-    def config(self, parameters):
+    def __init__(self) -> None:
+        super().__init__()
 
-        pass
+        if Equipment.resource_manager is None:
+            Equipment.resource_manager = kernel.service('rm')
+
+    @property
+    def distinguised_name(self) -> str:
+        return str(self.__class__.__name__)
+
+    def config(self, parameters):
+        self.logger.info('[%s] config %s' % (app.kernel().environment, parameters))
+
+    def set_measure_schedule(self, sch_star, sch_typ):
+        self.logger.info('[%s] schedule %s' % (app.kernel().environment, sch_star, sch_typ))
+        self.sch_star = sch_star
+        self.sch_typ = sch_typ
 
     def measure(self, parameters):
-        pass
+        self.logger.info('[%s] measure %s' % (app.kernel().environment, parameters))
 
     def write_instance(self, command):
-        if self.logging_enabled:
-            with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
-                log.write(str(dict(
-                    equipment=self.__class__.__name__,
-                    date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-                    command=command,
-                    environment=app.kernel().environment
-                )) + "\n")
-            log.close()
+        self.logger.debug('[%s] write %s' % (app.kernel().environment, command))
         self.instance.write(command)
+
     def read_instance(self):
         result = self.instance.read()
-        if self.logging_enabled:
-            with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
-                log.write(str(dict(
-                    equipment=self.__class__.__name__,
-                    date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-
-                    environment=app.kernel().environment,
-                    result=str(result)
-                )) + "\n")
-            log.close()
+        self.logger.debug('[%s] read %s' % (app.kernel().environment, str(result)))
         return result
-
 
     def query_instance(self, command):
         result = self.instance.query(command)
-        if self.logging_enabled:
-            with open('logs/equipment_calls_'+datetime.date.today().strftime('%Y_%m_%d')+'.log', 'a') as log:
-                log.write(str(dict(
-                    equipment=self.__class__.__name__,
-                    date=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-                    command=command,
-                    environment=app.kernel().environment,
-                    result=str(result)
-                )) + "\n")
-            log.close()
+        self.logger.debug('[%s] query %s -> %s' % (app.kernel().environment, command, str(result)))
         return result
 
     def enable_logging(self):
@@ -89,4 +71,5 @@ class Equipment:
                 missing_keys.append(key)
 
         if len(missing_keys):
-            raise MeasureException('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys))
+            raise MeasureException(
+                message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))

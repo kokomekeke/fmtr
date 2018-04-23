@@ -1,10 +1,9 @@
+print('IMPORT APP.FORMS.VALIDATORS')
 from flask import current_app
 from wtforms.validators import ValidationError
 
 
 class GreaterThan(object):
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("greater than validator")
     """
     Compares the values of two fields.
 

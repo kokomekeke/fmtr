@@ -1,3 +1,6 @@
+from sqlalchemy import desc
+
+from app.models import Antenna
 from app.measurements.base import *
 import app
 import eventlet
@@ -6,31 +9,79 @@ from app import render_without_request
 
 
 @kernel.service_decorator('narda')
-class MeasureNarda(Measure):
+class MeasureServiceNarda(MeasureService):
     name = 'narda'
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("narda measure class")
 
-    equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'vbw_f', 'vbw_mode_f', 'avg_f',
-                            'interval', 'period',
-                            'avg_mode_f', 'avg_f', 'avg_time_f', 'ref_level_f', 'tracemode_f', 'det_f', 'no_val_f']
+    equipment_param_keys = [
+        'start_f',
+        'stop_f',
+        'rbw_f',
+        'vbw_f',
+        'vbw_mode_f',
+        'avg_f',
+        'interval',
+        'period',
+        'avg_mode_f',
+        'avg_f',
+        'avg_time_f',
+        'ref_level_f',
+        'tracemode_f',
+        'det_f',
+        'no_val_f'
+    ]
+
+    export_type = 'BANDSCAN'
+    export_header_labelmap = 'narda_export'
+    export_header_keys_blacklist = [
+        'period',
+        'auto_export',
+        'avg_f',
+        'avg_mode_f',
+        'avg_stat',
+        'avg_time_f',
+        'interval',
+        'ip_addr_f',
+        'k_factor',
+        'port_f',
+        'ref_level_f',
+        'tracemode_f',
+        'vbw_f',
+        'vbw_mode_f'
+    ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+        'antenna': 6,
+        'rbw_f': 7,
+        'level_units': 8,
+        'date': 9,
+        'no_val_f': 10,
+        'sweep_time': 11,
+        'det_f': 12
+    }
+
+    def __init__(self, equipment_entity=None):
+        super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
 
     def config_equipment(self, config):
-        print("configin eq in narda")
+        app.kernel().app.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
-		
-        #self.equipment_params['start_time']=self.get_schedule()
-        #self.equipment_params['schedule_type']=self.get_sch_type()
-        #print('ez a tipus'+str(self.get_sch_type()))
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+
+        # self.equipment_params['start_time']=self.get_schedule()
+        # self.equipment_params['schedule_type']=self.get_sch_type()
+        # print('ez a tipus'+str(self.get_sch_type()))
 
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):
-        print("optimizing data for chart sin narda")
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = row
@@ -47,49 +98,54 @@ class MeasureNarda(Measure):
             for v in data:
                 chart_data.append(dict(
                     x=(start + (step * index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
                     x=(start + (step * index * self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor,
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
-        print('narda k fact' + str(self.config['antenna'].k_factor))
-        print('narda data' + str(chart_data))
+        app.kernel().app.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
         return chart_data
 
     def run(self):
-        print("running narda")
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
-        edges = {'max': result_max, 'min': result_max - 140}
-
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            max=edges['max'],
-            min=edges['min'],
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                          measure_config=self.get_label_value_map())
-        ))
-
-        equipment = self.get_equipment()  # type: Equipment
-
-        self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
-        self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
-
-        equipment.measure_schedule(self.sch_start, self.sch_type)
-
-
         try:
+            app.kernel().app.logger.info("Run job equipment %s" % self.name)
+            result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
+            edges = {'max': result_max, 'min': result_max - 140}
+
+            socket = app.kernel().socketio
+            socket.emit('m_' + self.name + '_status', dict(
+                status='start',
+                max=edges['max'],
+                min=edges['min'],
+                config=render_without_request(
+                    'measurements/' + self.name + '/config_form_static.html',
+                    shift_number=self.SHIFT_NUMBER,
+                    measure_config=self.get_label_value_map())
+            ))
+
+            equipment = self.get_equipment()  # type: Equipment
+
+            self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
+            self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+
+            equipment.measure(self.equipment_params)
+
             for row in equipment.measure(self.equipment_params):
                 chart_data = self.optimize_data_for_chart(row['result'])
                 print('sweepeles_nra' + str(row['sweep_time']))
-                chart_data = dict(data=chart_data, labels=self.get_labels_for_chart(), max=edges['max'],
-                                  min=edges['min'], sweep_time=row['sweep_time'])
+                chart_data = dict(
+                    data=chart_data,
+                    labels=self.get_labels_for_chart(),
+                    max=edges['max'],
+                    min=edges['min'],
+                    sweep_time=float(row['sweep_time']))
+
                 self.save_result(row, chart_data)
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
@@ -97,3 +153,25 @@ class MeasureNarda(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+        # Start frequency conversion to kHz
+        self._header_map_scale_divide(header_map, 'start_f', 1000)
+        # Stop frequency conversion to kHz
+        self._header_map_scale_divide(header_map, 'stop_f', 1000)
+
+        # Update sweep_time from last result and conversion to second
+        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
+        self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
+
+        # Resolve antenna entity
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=d) for d in data['result']]

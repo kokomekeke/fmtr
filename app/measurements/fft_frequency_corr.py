@@ -1,25 +1,79 @@
-from app.label_map import LabelMap
-from app.measurements.base import *
-import app
-import eventlet
-from statistics import median
-from equipments.equipment_base import Equipment
-from app.utils import hertz as format_hertz
-from app import render_without_request
 import json
 from collections import OrderedDict
 
+import eventlet
+
+from app.measurements.base import *
+from app.models import Antenna
+from app.utils import hertz as format_hertz
+from equipments.equipment_base import Equipment
 
 
 @kernel.service_decorator('fft_frequency_corr')
-class MeasureFFTfrequencycorrection(Measure):
+class MeasureServiceFFTfrequencycorrection(MeasureService):
     print("frequency corr measure")
     SHIFT_NUMBER = 120
     name = 'fft_frequency_corr'
     FREQ_FFT = 12000
     NO_VAL = 801
 
-    equipment_param_keys = ['frequency_f', 'avg_time_f', 'avg_mode_f', 'span_f', 'window_f', 'obw', 'start_f', 'stop_f', 'no_val_f']
+    equipment_param_keys = [
+        'frequency_f',
+        'avg_time_f',
+        'avg_mode_f',
+        'span_f',
+        'window_f',
+        'obw',
+        'start_f',
+        'stop_f',
+        'no_val_f'
+    ]
+
+    related_equipments = {
+        'field_strength_ek': 'ek_id'
+    }
+
+    time_key = 'avg_time_f'
+
+
+    export_type = 'FFTSPECTRUM'
+    export_header_order_map = {
+        'export_type': 0,
+        'date': 1,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'frequency_f': 4,
+        'freq_fft_f': 5,
+        'span_f': 6,
+        'window_f': 7,
+        'no_val_f': 8,
+        'start_f': 9,
+        'stop_f': 10,
+        'avg_time_f': 11,
+        'avg_mode_f': 12,
+        'antenna': 13,
+        'k_factor': 14,
+        'level_units': 15,
+        'bw_f': 16,
+        'interval': 17,
+        'delay_time': 18,
+
+        'det_f': 19,
+        'period': 20,
+        'dem_f': 21,
+        'divider_f': 22,
+        'meas_time_f': 23,
+        # 'ip_addr_f': 24,
+        # 'port_f': 25,
+        'obw': 26,
+        'mixer_factor': 27,
+
+        'gpib_addr_f': 28,
+    }
+
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
         print("configing eq in  fft freq corr")
@@ -30,7 +84,7 @@ class MeasureFFTfrequencycorrection(Measure):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         super().config_equipment(self.equipment_params)
@@ -64,44 +118,50 @@ class MeasureFFTfrequencycorrection(Measure):
         if data_len < self.data_target_len * 2:
             for v in data:
                 chart_data.append(dict(
-                    x=(start + (step*index)),
-                    y=self.do_calculation(v, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    x=(start + (step * index)),
+                    y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 # print(start, step, index, self.config['data_chunks_len'])
                 chart_data.append(dict(
-                    x=(start + (step*index*self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+                    x=(start + (step * index * self.config['data_chunks_len'])),
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
+                                          self.SHIFT_NUMBER)
                 ))
                 index += 1
 
         return chart_data
 
-    @staticmethod
-    def get_additional_calculation(data):
-        print("doing additional calc in ek fft")
-        values = [d['y'] for d in data['results']]
-
-        min_value = min(values)
-        max_value = max(values)
-
+    def get_additional_calculation(self, data):
         calculation = {
-            #'frequency_error': "%.2f Hz" % data['error_freq']['error_freq'],
-            'obw': format_hertz(data['obw_data']['band']),
-            'seek_freq': format_hertz(data['seek_level']['seek_freq']),
-            'seek_level': "%.2f dBuV/m" % data['seek_level']['seek_level'],
-            'freq_error': "%.2f Hz" % data['freq_error']['freq_error'],
+            # 'frequency_error': "%.2f Hz" % data['error_freq']['error_freq'],
+            'obw': data['obw_data']['band'],
+            'obw_left': data['obw_data']['left_freq'],
+            'obw_right': data['obw_data']['right_freq'],
+            'seek_freq': data['seek_level']['seek_freq'],
+            'seek_level': data['seek_level']['seek_level'],
+            'freq_error': data['freq_error']['freq_error'],
 
         }
 
-        return calculation
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
+
+        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
 
     def run(self):
         print("running in ek fft")
         # TODO hogyan számoljuk ki a várható min maxot
-        result_max = self.SHIFT_NUMBER + float(self.config['antenna'].k_factor)
+        result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
         edges = {'max': result_max, 'min': result_max - 170}
 
         ek_measure = app.kernel().service('field_strength_ek')
@@ -111,21 +171,33 @@ class MeasureFFTfrequencycorrection(Measure):
             status='start',
             max=edges['max'],
             min=edges['min'],
-            #config=render_without_request('measurements/' + self.name + '/config_form_together.html', fft_measure=self.measure, ek_measure=ek_measure.measure)
-            #TODO this cause problem
+            # config=render_without_request('measurements/' + self.name + '/config_form_together.html', fft_measure=self.measure, ek_measure=ek_measure.measure)
+            # TODO this cause problem
         ))
 
         equipment = self.get_equipment()  # type: Equipment
 
         try:
             for row in equipment.measure(self.equipment_params):
-
                 chart_data = self.optimize_data_for_chart(row['result'])
 
-                row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
-                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
-                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
-                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - ((self.config['frequency_f']) - float(self.ek_freq))
+                row['highest']['seek_level'] = round(row['highest']['seek_level'], )
+                row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 6) - (
+                        (self.config['frequency_f']) - float(self.ek_freq))
+                row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 6) - (
+                        (self.config['frequency_f']) - float(self.ek_freq))
+                row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 6) - (
+                        (self.config['frequency_f']) - float(self.ek_freq))
+
+                calculation = self.get_additional_calculation({
+                    'results': chart_data,
+                    'obw_data': row['obw_data'],
+                    'seek_level': row['highest'],
+                    'freq_error': row['freq_error']
+                })
+
+                readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+
                 chart_data = dict(
                     seek_level=row['highest'],
                     obw_data=row['obw_data'],
@@ -133,34 +205,49 @@ class MeasureFFTfrequencycorrection(Measure):
                     labels=self.get_labels_for_chart(),
                     max=edges['max'],
                     min=edges['min'],
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation({
-                        'results': chart_data,
-                        'obw_data': row['obw_data'],
-                        'seek_level': row['highest'],
-                        'freq_error': row['freq_error']
-                    }))
+                    additional_calculation=readable_calculation
                 )
-                frequency_error_forward=(row['freq_error'])
-                print('ez a freki error'+str(frequency_error_forward))
+                # Adding current tick data to the session
+                frequency_error_forward = (row['freq_error']['freq_error'])
 
-                datas = (chart_data['additional_calculation'])
-
-                print('before ordering:' + str(datas))
-
-                calculation = (OrderedDict([("obw", datas["obw"]),
-                                            ("seek_freq", datas["seek_freq"]), ("seek_level", datas["seek_level"]),
-                                            ("freq_error", datas["freq_error"])]))
-
-                print('calc test:' + str(calculation))
-
-                chart_data['additional_calculation'] = (calculation)
+                # app.kernel().app.logger.warning('Current "%s" session: %s' % (self.name, self.session))
+                self.session.tick(freq_error=frequency_error_forward)
 
                 self.save_result(row, chart_data)
 
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
-                self.save_globals(frequency_error_forward)
+                # self.save_globals(frequency_error_forward)
         except MeasureException as e:
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        # header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=d) for d in data['result']]
+
+    def pre_process(self, measure_session: MeasurementSession):
+        initial_freq_error = 0.0
+        self.initialize_variables(ek895_fft_freq_error=initial_freq_error)
+        measure_session.declare(freq_error=None)
+
+    def post_process(self, measure_session: MeasurementSession):
+        avg_freq_error = measure_session.average(key='freq_error')
+        self.save_globals(ek895_fft_freq_error=avg_freq_error)
+        """
+        Writing global variable 'freq_error' for frequency error
+        :param measure_session: Currently executed MeasureRun
+        :return:
+        """
+        return

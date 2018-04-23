@@ -1,16 +1,19 @@
 from equipments.equipment_base import *
-from pyvisa import  constants
+from pyvisa import constants
 import time
-
+current_kernel = app.kernel()
 
 @kernel.service_decorator('field_strength_esmb_fft_eq')
 class EquipmentFieldStrengthESMBFFT(Equipment):
+
+    current_kernel.app.logger.info('FFT config running.')
+
     count = 0
     values = []
     trac = []
     sums = []
     k_fact = 0
-    mixer_fact=0
+    mixer_fact = 0
     start_freq = 0
     stop_freq = 0
     freq_step = 0
@@ -23,9 +26,22 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def config(self, parameters):
         print('fft conf start')
+        current_kernel.app.logger.info('ESMB config running.')
         self.count = 0
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor','mixer_factor', 'obw'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_time_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'esmb_fft_mixer',
+            'obw'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_time = float(parameters['avg_time_f'])
@@ -33,7 +49,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
-        self.mixer_fact = float(parameters['mixer_factor'])
+        self.mixer_fact = float(parameters['esmb_fft_mixer'])
         self.center_freq = float(parameters['frequency_f'])
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
@@ -52,17 +68,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
-        self.write_instance('FMT0') #ASCII mode
+        self.write_instance('FMT0')  # ASCII mode
         self.write_instance('HED1')  # header mode
 
-
-        print('measure type'+str(self.query_instance('MEAS?')))
+        print('measure type' + str(self.query_instance('MEAS?')))
 
         self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 0\n' + window)
 
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
-        print('lower band value:'+str(self.start_req))
+        print('lower band value:' + str(self.start_req))
 
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
@@ -76,33 +91,28 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         if (float(self.stop_freq) < float(self.start_stat)):
 
-
             self.write_instance('STRFHZ ' + str(self.start_freq))
-
 
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         else:
 
-
             self.write_instance('STPFHZ ' + str(self.stop_freq))
-
 
             self.write_instance('STRFHZ ' + str(self.start_freq))
 
             # end of frequency req and set
 
-        #self.write_instance('STRFHZ ' + str((self.start_freq)))
-        #self.write_instance('STPFHZ ' + str((self.stop_freq)))
+        # self.write_instance('STRFHZ ' + str((self.start_freq)))
+        # self.write_instance('STPFHZ ' + str((self.stop_freq)))
 
         # SRQ settings is required to get the status information from the instrument
         self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-        #print(self.read_instance(),"throwin away data")
+        # print(self.read_instance(),"throwin away data")
 
         # self.write_instance('START')  # it will start the averaging method
         print('fft conf end')
-
 
     def init_results(self, no_val):
         self.no_val = no_val
@@ -113,17 +123,29 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def measure(self, parameters, esmb_measure):
 
-
         self.esmb_measure = esmb_measure
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor'], parameters)
+        print('esmb measurement object:'+str(self.esmb_measure))
+
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_time_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'esmb_fft_mixer',
+            'k_factor'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
-                                                            write_termination='\n',
-                                                            read_termination='\n')
+                                                                write_termination='\n',
+                                                                read_termination='\n')
 
         start = datetime.datetime.now().timestamp()
         first_run = True
@@ -136,17 +158,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.init_results(self.no_val)
                 self.fft_delay = self.no_val / self.span
                 print('fft_delay', self.fft_delay)
-                time.sleep(self.fft_delay+5)
+                time.sleep(self.fft_delay + 5)
 
             first_run = False
 
-
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT')
-            print('fft trac'+str(trac))
+            print('fft trac' + str(trac))
             trac = trac.split(' ')
             # print('trac', trac)
-            print('eredmeny'+str(trac))
+            print('eredmeny' + str(trac))
 
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
@@ -168,7 +189,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            yield dict(time=time.time(), result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest, amp_k_fact=self.esmb_measure.amp_k_fact, delay_time=self.fft_delay)
+
+
+            yield dict(
+                time=time.time(),
+                result=self.values,
+                freqs=self.freqs,
+                obw_data=self.obw_data,
+                highest=self.highest,
+                amp_k_fact=self.esmb_measure.amp_k_fact,
+                delay_time=self.fft_delay)
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
@@ -198,7 +228,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact+self.mixer_fact
+            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact + self.mixer_fact
             act_freq = act_freq + self.freq_step
 
         obw_sum = 0
@@ -213,7 +243,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         left_freq = 0
         while left_pow < border_value_mw:
             left_value_dbm = obw[i]
-            left_value_mw = 10 ** (left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            left_value_mw = 10 ** (
+                    left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             left_pow += left_value_mw
             left_freq = self.start_freq + (i * self.freq_step)
             i += 1
@@ -223,27 +254,31 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # right frequency calculation
         right_pow = 0.0
         right_freq = 0
-        i = self.no_val-1
+        i = self.no_val - 1
         while right_pow < border_value_mw:
             right_value_dbm = obw[i]
-            right_value_mw = 10 ** (right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            right_value_mw = 10 ** (
+                    right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             right_pow += right_value_mw
-            right_freq = self.stop_freq - ((self.no_val-1-i) * self.freq_step)
+            right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
             i -= 1
 
         self.obw_data['right_freq'] = right_freq
         self.obw_data['band'] = right_freq - left_freq
 
     def calculate_highest_level(self):
-        # polinominal interpolation
+        # instead polinominal interpolation the result will be iterated
         # calculate in dBuV
         # calculate the highest level
         trac_interpolation = self.trac
-        first_max_level = 0.0
+        first_max_level = 0.0 #init the min level
+        second_max_level=0.0
         first_max_freq = 0
+        second_max_freq=0
         start_freq_max = self.start_freq
         freq_step_max = self.freq_step
         i_max = 0
+        i_max_second=0
 
         for i, v in enumerate(trac_interpolation):
             if v >= first_max_level:
@@ -251,84 +286,57 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 first_max_freq = start_freq_max + (i * freq_step_max)
                 i_max = i
 
-        # calculate the second highest level
-        if trac_interpolation[i_max - 1] >= trac_interpolation[i_max + 1]:
-            i_max_second = i_max - 1
+        #we need determine on which is the upper/downer frequency
+        print('fft new max level and freq:'+str(first_max_level)+','+str(first_max_freq))
+
+
+        for i, v in enumerate(trac_interpolation):
+            if (v >= second_max_level and i!=i_max):
+                second_max_level = v
+                second_max_freq = start_freq_max + (i * freq_step_max)
+                i_max_second = i
+
+        print('fft new max level and freq:' + str(second_max_level) + ',' + str(second_max_freq))
+
+        #initialize the lookup tables
+        delta_level_corr_lookup="1.42,1.33,1.23,1.14,1.05,0.97,0.89,0.81,0.74,0.67,0.61,0.55,0.49,0.43,0.38,0.33,0.29,0.25,0.21,0.18,0.14,0.12,0.09,0.07,0.05,0.04,0.02,0.01,0.01,0.00,0.00" #these corrections are in dB
+        delta_freq_corr_lookup="0.50,0.48,0.47,0.45,0.43,0.41,0.40,0.38,0.36,0.35,0.33,0.31,0.29,0.28,0.26,0.24,0.23,0.21,0.19,0.18,0.16,0.14,0.13,0.11,0.10,0.08,0.06,0.05,0.03,0.02,0.00" #these corrections are in propagation so we need multiply by the freq_step
+
+
+        #crate the delta freq lookup table
+        delta_level_lookup_part=0
+        delta_level_lookup=""
+        min_diff=6
+
+        amp_diff=first_max_level-second_max_level
+
+        index = 0
+        interpolation_index=0
+        while delta_level_lookup_part <= 6:
+            if index == 0:
+                delta_level_lookup = str(delta_level_lookup_part)
+            else:
+                delta_level_lookup = str(delta_level_lookup) + ',' + str(delta_level_lookup_part)
+            amp_interpol_diff=amp_diff-delta_level_lookup_part
+            if (abs(amp_interpol_diff)<=min_diff):
+                min_diff=abs(amp_interpol_diff)
+                interpolation_index=index
+
+            delta_level_lookup_part = round(delta_level_lookup_part + 0.2, 2)
+            index = index + 1  # determine the resolution of the lookup tables
+
+
+        level_correction=float((delta_level_corr_lookup.split(","))[interpolation_index])
+        frequency_correction=float(freq_step_max)*(float(((delta_freq_corr_lookup.split(","))[interpolation_index])))
+
+        if first_max_freq<=second_max_freq:
+            self.highest['seek_freq'] = first_max_freq + frequency_correction
         else:
-            i_max_second = i_max + 1
+            self.highest['seek_freq'] = first_max_freq - frequency_correction
 
-        second_max_freq = start_freq_max + (i_max_second * freq_step_max)
+        self.highest['seek_level'] = first_max_level+level_correction
 
-        if i_max_second > i_max:
-            # polinominal interpolation
-            x0 = (i_max - 1)
-            x1 = i_max
-            x2 = i_max_second
-            x3 = (i_max_second + 1)
-            x4 = (i_max_second + 2)
-
-            # level values
-            y0 = float(trac_interpolation[i_max - 1])
-            y1 = float(trac_interpolation[i_max])
-            y2 = float(trac_interpolation[i_max_second])
-            y3 = float(trac_interpolation[i_max_second + 1])
-            y4 = float(trac_interpolation[i_max_second + 2])
-            seek_start_freq = first_max_freq
-        else:
-            x0 = (i_max_second - 1)
-            x1 = i_max_second
-            x2 = i_max
-            x3 = (i_max + 1)
-            x4 = (i_max + 2)
-
-            # level values
-            y0 = float(trac_interpolation[i_max_second - 1])
-            y1 = float(trac_interpolation[i_max_second])
-            y2 = float(trac_interpolation[i_max])
-            y3 = float(trac_interpolation[i_max + 1])
-            y4 = float(trac_interpolation[i_max + 2])
-            seek_start_freq = second_max_freq
-
-
-        print('interpolated spaces:'+str(x0)+','+str(x1)+','+str(x2)+','+str(x2)+','+str(x3)+','+str(x4))
-        print('interpolated levels:' + str(y0) + ',' + str(y1) + ',' + str(y2) + ',' + str(y2) + ',' + str(
-            y3) + ',' + str(y4))
-        print('full trace:'+str(trac_interpolation))
-
-        f0 = float(((self.span / self.no_val) * x0) + self.start_freq)
-        f1 = float(((self.span / self.no_val) * x1) + self.start_freq)
-        f2 = float(((self.span / self.no_val) * x2) + self.start_freq)
-        f3 = float(((self.span / self.no_val) * x3) + self.start_freq)
-        f4 = float(((self.span / self.no_val) * x4) + self.start_freq)
-
-        seek_resolution = 100
-        seek_level = 0
-        seek_freq = 0
-
-        # print(x0, x1, x2, x3, x4, y0, y1, y2, y3, y4, f0, f1, f2, f3, f4)
-
-        for i in range(0, seek_resolution - 1):
-            fx = seek_start_freq + (i * (freq_step_max / seek_resolution))
-
-            # we need to use the Lagrange polynomal to calculate the coefficients of the polinomal equation p(x) = a_n x^n + a_{n-1} x^{n-1} + ... + a_2 x^2 + a_1 x + a_0
-            # we use 3rd order polinom p(x) = a_3 x^3 + a_2 x^2 + a_1 x + a_0
-            # Lagrange coefficients valid for a frequency point
-            # between the two highest point we need to solve the equation more than one point
-
-            L0x = ((fx - f1) * (fx - f2) * (fx - f3) * (fx - f4)) / ((f0 - f1) * (f0 - f2) * (f0 - f3) * (f0 - f4))
-            L1x = ((fx - f0) * (fx - f2) * (fx - f3) * (fx - f4)) / ((f1 - f0) * (f1 - f2) * (f1 - f3) * (f1 - f4))
-            L2x = ((fx - f0) * (fx - f1) * (fx - f3) * (fx - f4)) / ((f2 - f0) * (f2 - f1) * (f2 - f3) * (f2 - f4))
-            L3x = ((fx - f0) * (fx - f1) * (fx - f2) * (fx - f4)) / ((f3 - f0) * (f3 - f1) * (f3 - f2) * (f3 - f4))
-            L4x = ((fx - f0) * (fx - f1) * (fx - f2) * (fx - f3)) / ((f4 - f0) * (f4 - f1) * (f4 - f2) * (f4 - f3))
-            y = (y0 * L0x) + (y1 * L1x) + (y2 * L2x) + (y3 * L3x) + (y4 * L4x)
-
-            if y >= seek_level:
-                seek_level = y
-                seek_freq = fx
-
-        self.highest['seek_level'] = seek_level
-        self.highest['seek_freq'] = seek_freq
-        #print('esmb seek level'+str(seek_level))
+        # print('esmb seek level'+str(seek_level))
         # print(seek_freq)
 
         # interpolation end

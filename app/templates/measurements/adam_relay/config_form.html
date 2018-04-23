@@ -1,0 +1,32 @@
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ adam_form.interval.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ adam_form.interval(class='form-control input-sm', type='number', min=1, max=900) }}
+                <span class="input-group-addon">sec</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ adam_form.period.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ adam_form.period(class='form-control input-sm', type='number', min=1, max=60) }}
+                <span class="input-group-addon">sec</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ adam_form.ant_addr_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ adam_form.ant_addr_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+
+
+<tr><th>{{ measure_config.start_f.label }}</th>
+<td>{{ measure_config.start_f.value|hertz }}</td></tr>
+
+<tr><th>{{ measure_config.stop_f.label }}</th>
+<td>{{ measure_config.stop_f.value|hertz }}</td></tr>
+
+<tr><th>{{ measure_config.rbw_f.label }}</th>
+<td>{{ measure_config.rbw_f.value|hertz }}</td></tr>
+
+<tr><th>{{ measure_config.det_f.label }}</th>
+<td>{{ measure_config.det_f.value }}</td></tr>
+
+<tr><th>{{ measure_config.no_val_f.label }}</th>
+<td>{{ measure_config.no_val_f.value }}</td></tr>
+
+<tr><th>{{ measure_config.rbw_vbw_f.label }}</th>
+<td>{{ measure_config.rbw_vbw_f.value }}</td></tr>
+
+<tr><th>{{ measure_config.interval.label }}</th>
+<td>{{ measure_config.interval.value }} sec</td></tr>
+
+<tr><th>{{ measure_config.period.label }}</th>
+<td>{{ measure_config.period.value }} sec</td></tr>
+
+<tr><th>{{ measure_config.antenna.label }}</th>
+<td>{{ measure_config.antenna.value|antenna }}</td></tr>
+
+<tr><th>{{ measure_config.tracemode_f.label }}</th>
+<td>{{ measure_config.tracemode_f.value|label('tracemode_f') }}</td></tr>
+
+<tr><th>{{ measure_config.ref_level_f.label }}</th>
+<td>{{ measure_config.ref_level_f.value|increment(shift_number) }} dBuV/m</td></tr>
+
+<tr><th>{{ measure_config.inp_att_f.label }}</th>
+<td>{{ measure_config.inp_att_f.value }}</td></tr>

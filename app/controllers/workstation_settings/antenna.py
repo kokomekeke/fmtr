@@ -1,5 +1,7 @@
+print('IMPORT APP.CONTROLLERS.WORKSTATION_SETTINGS.ANTENNA')
+
 from flask import render_template, Blueprint, redirect, url_for, flash,current_app
-from app.models import db_session, Antenna
+from app.models import Antenna, db_session
 from app.forms.antenna import AntennaForm
 from app import kernel
 import logging
@@ -12,8 +14,8 @@ blueprint = Blueprint(
 
 @blueprint.route("/workstation-settings/antenna", methods=['GET'])
 def index():
-    antennas = Antenna.query.all()
-
+    antennas = db_session.query(Antenna).filter_by(workstation_id = kernel().workstation.id).all()
+    print(">>some_other_method_name()")
     return render_template('workstation_settings/antenna/index.html', antennas=antennas)
 
 
@@ -29,7 +31,7 @@ def create_get():
 
 @blueprint.route("/workstation-settings/antenna/<int:id>/edit", methods=['GET'])
 def edit(id):
-    antenna = Antenna.query.get(id)
+    antenna = db_session.query(Antenna).filter_by(id = id).first()
     form = AntennaForm(obj=antenna)
     if  form.validate():
         return render_template('workstation_settings/antenna/create.html', antenna=antenna, form=form)
@@ -48,7 +50,7 @@ def store():
     #     return render_template('workstation_settings/antenna/create.html', antenna=antenna, form=form)
 
     form.populate_obj(antenna)
-    db_session.add(antenna)
+    db_session.merge(antenna)
     db_session.commit()
     flash('Antenna was saved successfully', 'success')
 
@@ -57,15 +59,15 @@ def store():
 
 @blueprint.route("/workstation-settings/antenna/<int:id>", methods=['POST'])
 def update(id):
-    antenna = Antenna.query.get(id)
+    antenna = db_session.query(Antenna).get(id)
     form = AntennaForm()
-
     if not form.validate():
         return render_template('workstation_settings/antenna/edit.html', antenna=antenna, form=form)
-
     form.populate_obj(antenna)
+    db_session.merge(antenna)
     db_session.commit()
-    db_session.flush()
+
+    # TODO: Itt most miért változna?
     db_session.refresh(antenna)
     flash('Antenna was saved successfully', 'success')
 
@@ -74,14 +76,14 @@ def update(id):
 
 @blueprint.route("/workstation-settings/antenna/<int:id>", methods=['GET'])
 def show(id):
-    antenna = Antenna.query.get(id)
+    antenna = db_session.query(Antenna).get(id)
 
     return render_template('workstation_settings/antenna/view.html', antenna=antenna)
 
 
 @blueprint.route("/workstation-settings/antenna/<int:id>", methods=['DELETE'])
 def delete(id):
-    antenna = Antenna.query.get(id)
+    antenna = db_session.query(Antenna).get(id)
     db_session.delete(antenna)
     db_session.commit()
 

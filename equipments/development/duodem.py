@@ -2,8 +2,8 @@ from equipments.equipment_base import Equipment, kernel
 import time
 import random
 
-@kernel.service_decorator('duodem')
-class EquipmentFieldStrengthESMB(Equipment):
+@kernel.service_decorator('duodem_eq')
+class EquipmentDuodem(Equipment):
 
     def config(self, parameters):
         self.check_parameters([ "ip_addr_f", "port_f" ], parameters)

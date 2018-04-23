@@ -1,0 +1,76 @@
+<div class="col-sm-12">
+    <h5>EK Paraméterek</h5>
+</div>
+{% with form=field_strength_ek %}
+{% include 'measurements/fft_frequency_corr/dashboard_ek.html' %}
+{% endwith %}
+<div class="col-sm-12">
+    <h5>FFT Paraméterek</h5>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.frequency_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.frequency_f(class='form-control', type='number', min=10000, max=30000000) }}
+                <span class="input-group-addon">Hz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12" id="field_avg_time_f">
+    <div class="row">
+        {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1)
+                }}
+                <span class="input-group-addon">sec</span>
+            </div>
+            <p class="help-block">Megegyezik az EK mérési idejével.</p>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.avg_mode_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.avg_mode_f(class='list-inline') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.span_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.span_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.window_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.window_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.obw.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.obw(class='form-control input-sm', type='number', min=0.1, max=99.9, step=0.1) }}
+                <span class="input-group-addon">%</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        <label class="col-sm-4 text-right meas-label">{{ globalvariable('ek895_fft_mixer').name }}</label>
+        <div class="col-sm-8 meas-input">
+            <div class="">{{ globalvariable('ek895_fft_mixer').value }}</div>
+        </div>
+    </div>
+</div>

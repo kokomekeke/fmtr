@@ -1,64 +1,38 @@
-import logging
+import eventlet
+
+__version__ = '0.9.0'
+
+from collections import namedtuple
 from datetime import datetime
 from decimal import Decimal
-import logging
-from werkzeug.debug import DebuggedApplication
+from functools import partial
 from json import JSONEncoder as JSONEncoder2
 
 from flask import Flask
+from flask_principal import Permission, RoleNeed
 from simplejson import JSONEncoder
 
+from app.dbhandler import DbHandler
 from app.dbseeder import DbSeeder
-from app.kernel import Server, Shell
-
-
-class KernelRegistry:
-    # TODO: csak szemeteli a logot, maximum külön file-ba, a debug log csatorna is használható.
-    # print("kernel registry class")
-    commands = {}
-    current_kernel = None
-
-    def set_current_kernel(self, _kernel):
-
-        self.current_kernel = _kernel
-
-    def get_current_kernel(self):
-        return self.current_kernel
-
-
-kernel_registry = KernelRegistry()
-
-
-def kernel():
-    global kernel_registry
-    return kernel_registry.get_current_kernel()
-
-
-# Add main logger file, from debug log.
-flask_app = Flask(__name__)
-from logging.handlers import RotatingFileHandler
-file_handler = RotatingFileHandler('logs/python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
-file_handler.setLevel(logging.DEBUG)
-flask_app.logger.setLevel(logging.DEBUG)
-flask_app.logger.addHandler(file_handler)
-
-# Fmeter package add to logging
-fmeter_logger = logging.getLogger('fmeter')
-fmeter_logger.setLevel(logging.DEBUG)
-flask_app.logger.addHandler(fmeter_logger)
-# SQL Alchemy logger add to logging
-flask_app.logger.addHandler(logging.getLogger('sqlalchemy'))
-
-flask_app.logger.info("initing flask app")
-server = Server(flask_app, kernel_registry)
-dbseed = DbSeeder(flask_app, kernel_registry)
-shell = Shell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
+from app.kernel import KernelRegistry
+from app.kernel import Server
+from app.kernel import FmeterShell
 
 """ Module that monkey-patches json module when it's imported so
 JSONEncoder.default() automatically checks for a special "to_json()"
 method and uses it to encode the object if found.
 """
 
+
+
+def kernel():
+    return kernel_registry.get_current_kernel()
+
+global kernel_registry
+
+kernel_registry = KernelRegistry()
+
+eventlet.monkey_patch()
 
 def _default(self, obj):
     if isinstance(obj, datetime):
@@ -72,11 +46,89 @@ def _default(self, obj):
         return str(obj)
 
 
+# Add main logger file, from debug log.
+flask_app = Flask(__name__)
+
+EquipmentNeed = namedtuple('equipment', ['method', 'value'])
+AllViewNeed = partial(EquipmentNeed, 'view', 'all')
+AllCreateNeed = partial(EquipmentNeed, 'create', 'all')
+AllModifyNeed = partial(EquipmentNeed, 'modify', 'all')
+AllDeleteNeed = partial(EquipmentNeed, 'delete', 'all')
+AllRunNeed = partial(EquipmentNeed, 'run', 'all')
+AllScheduleNeed = partial(EquipmentNeed, 'schedule', 'all')
+AllExportNeed = partial(EquipmentNeed, 'export', 'all')
+
+EquipmentNeed = namedtuple('equipment', ['method', 'value'])
+EquipmentViewNeed = partial(EquipmentNeed, 'view')
+EquipmentCreateNeed = partial(EquipmentNeed, 'create')
+EquipmentModifyNeed = partial(EquipmentNeed, 'modify')
+EquipmentDeleteNeed = partial(EquipmentNeed, 'delete')
+EquipmentRunNeed = partial(EquipmentNeed, 'run')
+EquipmentScheduleNeed = partial(EquipmentNeed, 'schedule')
+EquipmentExportNeed = partial(EquipmentNeed, 'export')
+
+class EquipmentPermission(Permission):
+    def __init__(self, equipment_id):
+        super(EquipmentPermission, self).__init__(
+            EquipmentCreateNeed(str(equipment_id)),
+            EquipmentRunNeed(str(equipment_id)),
+            EquipmentScheduleNeed(str(equipment_id)),
+            EquipmentModifyNeed(str(equipment_id)),
+            EquipmentDeleteNeed(str(equipment_id)),
+            EquipmentExportNeed(str(equipment_id)),
+        )
+
+administrator_permission = Permission(
+    RoleNeed('administrator'),
+    AllViewNeed(),
+    AllCreateNeed(),
+    AllModifyNeed(),
+    AllDeleteNeed(),
+    AllRunNeed(),
+    AllScheduleNeed(),
+    AllExportNeed()
+)
+operator_permission = Permission(
+    RoleNeed('operator'),
+    AllViewNeed(),
+    AllRunNeed(),
+    AllScheduleNeed(),
+    AllExportNeed()
+)
+all_view_permission = Permission(AllViewNeed())
+all_run_permission = Permission(AllRunNeed())
+all_schedule_permission = Permission(AllScheduleNeed())
+all_create_permission = Permission(AllCreateNeed())
+all_modify_permission = Permission(AllModifyNeed())
+all_delete_permission = Permission(AllDeleteNeed())
+all_export_permission = Permission(AllExportNeed())
+
+# from logging.handlers import RotatingFileHandler
+#
+# file_handler = RotatingFileHandler('logs/python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
+# file_handler.setLevel(logging.DEBUG)
+# flask_app.logger.setLevel(logging.DEBUG)
+# flask_app.logger.addHandler(file_handler)
+
+# Fmeter package add to logging
+# fmeter_logger = logging.getLogger('fmeter')
+# fmeter_logger.setLevel(logging.DEBUG)
+# flask_app.logger.addHandler(fmeter_logger)
+# SQL Alchemy logger add to logging
+# flask_app.logger.addHandler(logging.getLogger('sqlalchemy'))
+
 _default.default = JSONEncoder.default  # Save unmodified default.
 JSONEncoder.default = _default  # replacement
 JSONEncoder2.default = _default  # replacement
 
 
 def render_without_request(template_name, **template_vars):
+    from app.models import Antenna, Equipment, Workstation, User, Measure, MeasureRun, MeasureResult, Schedule, \
+        ScheduleMeasure, ScheduledJob
     template = flask_app.jinja_env.get_template(template_name)
     return template.render(**template_vars)
+
+
+dbseed = DbSeeder(flask_app, kernel_registry)
+shell = FmeterShell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
+server = Server(flask_app, kernel_registry)

@@ -1,35 +1,86 @@
-from flask_wtf import FlaskForm
-from wtforms import IntegerField
+from wtforms import IntegerField, SelectField
 from wtforms.validators import DataRequired
+
 import app
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
-from app.measurements.duodem import MeasureDuodem
+from app.measurements.duodem import MeasureServiceDuodem
+
+MEASUREMENT_SLUG = 'duodem'
+MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
-measure = kernel.service('duodem')  # type: MeasureDuodem
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceDuodem
+# TODO: recheck
 labels = TypeLabelMap('gps_request')
 
 
-@kernel.service_decorator('duodem_form_factory')
+@kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class DuodemFormFactory():
     def create_form(self, data=None):
         print("creating duodem form")
         return DuodemForm(data=data)
 
 
-def antennas():
-    print("antennas for duodem")
-    # return measure.equipment_db.antennas.all()
-    return measure.equipment_db.antennas
-
-
 class DuodemForm(BaseMeasureForm):
+    interval = IntegerField(
+        label=labels.get_label('interval'),
+        validators=[
+            DataRequired('Measurement length is required.'),
+            GreaterThan(
+                'period',
+                allow_equal=True,
+                message='Measurment length must be greater or equal to Sampling period.'
+            )
+        ],
+        default=10)
 
-    interval = IntegerField(labels.get_label('interval'), validators=[
-        DataRequired('Measurement length is required.'),
-        GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')
-    ], default=10)
+    period = IntegerField(
+        label=labels.get_label('period'),
+        validators=[
+            DataRequired('Sampling period is required.')
+        ],
+        default=1)
 
-    period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
+
+    ch1_mod_f = SelectField(labels.get_label('ch1_mod_f'),
+                             validators=[DataRequired('Input number is required.')],
+                             choices=[
+                                 ('1', 'WFM'), ('2', 'NFM'), ('3', 'AM'), ('4', '#2')
+                             ], default='AM')
+
+
+    wbfm_noise_dam_f = SelectField(labels.get_label('wbfm_noise_dam_f'),
+                          validators=[DataRequired('Input number is required.')],
+                          choices=[
+                              ('1', 'ON'), ('2', 'OFF')
+                          ], default='OFF')
+
+    nbfm_noise_dam_f = SelectField(labels.get_label('nbfm_noise_dam_f'),
+                                   validators=[DataRequired('Input number is required.')],
+                                   choices=[
+                                       ('1', 'ON'), ('2', 'OFF')
+                                   ], default='OFF')
+
+
+    nbfm_vol_f = IntegerField(
+        label=labels.get_label('nbfm_vol_f'),
+        validators=[
+            DataRequired('Volume is required.')
+        ],
+        default=1)
+
+    ch2_meas_mod_f = SelectField(labels.get_label('ch2_meas_mod_f'),
+                                   validators=[DataRequired('Input number is required.')],
+                                   choices=[
+                                       ('1', 'ON'), ('2', 'OFF')
+                                   ], default='OFF')
+
+    '''
+    ch2_meas_mod_f = SelectField(labels.get_label('ch2_meas_mod_f'),
+                          validators=[DataRequired('Input number is required.')],
+                          choices=[
+                              ('1', 'CONTINUOUS'), ('2', 'TRIGGERED')
+                          ], default='TRIGGERED')
+    '''

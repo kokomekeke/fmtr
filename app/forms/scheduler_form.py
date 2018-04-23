@@ -8,7 +8,7 @@ from app.forms.validators import GreaterThan, GreaterThanValue
 
 class SchedulerForm(FlaskForm):
     def validate_type(self, field):
-        print("validating type in scheduler form with ",field)
+        print("validating type in scheduler form with ", field)
         now = datetime.now()
 
         if field.data == 'interval':
@@ -19,23 +19,44 @@ class SchedulerForm(FlaskForm):
             self.period_value.validators.append(DataRequired('Period is required.'))
             self.period_unit.validators.append(DataRequired('Period Unit is required.'))
 
+        if field.data == 'infinite':
+            self.start_date.validators.append(DataRequired('Start Date is required.'))
+            self.start_date.validators.append(GreaterThanValue(now, message='Start Date must be in the future.'))
+            self.period_value.validators.append(DataRequired('Period is required.'))
+            self.period_unit.validators.append(DataRequired('Period Unit is required.'))
+
         if field.data == 'date':
             self.run_date.validators.append(DataRequired('Run Date is required.'))
             self.run_date.validators.append(GreaterThanValue(now, message='Run Date must be in the future.'))
 
     type = SelectField(
-        'Ütemezés típusa', validators=[DataRequired('Type is required.')],
-        choices=Schedule.TYPES, default='date')
+        label='Ütemezés típusa',
+        validators=[
+            DataRequired('Type is required.')
+        ],
+        choices=Schedule.TYPES,
+        default='date'
+    )
 
     run_date = DateTimeField('Indítás időpontja')
+
     start_date = DateTimeField('Start Date')
+
     end_date = DateTimeField('Befejezés időpontja')
 
-    period_value = IntegerField('Period Value', default=1)
-    period_unit = SelectField('Period Unit', choices=[
-        ('seconds', 'seconds'),
-        ('minutes', 'minutes'),
-        ('hours', 'hours'),
-        ('days', 'days'),
-        ('weeks', 'weeks')
-    ], default='days')
+    period_value = IntegerField(
+        label='Period Value',
+        default=1
+    )
+
+    period_unit = SelectField(
+        label='Period Unit',
+        choices=[
+            ('seconds', 'seconds'),
+            ('minutes', 'minutes'),
+            ('hours', 'hours'),
+            ('days', 'days'),
+            ('weeks', 'weeks')
+        ],
+        default='days'
+    )

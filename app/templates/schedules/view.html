@@ -4,7 +4,7 @@
 
 {% block body %}
 
-    <h2 class="title" >{{ measure.equipment.name }}</h2>
+    <h2 class="title" >{{ measure.name }} (#{{ schedule.id }})</h2>
 
     <div class="well well-sm text-right">
         {% if schedule.start_date.timestamp() > now.timestamp() %}
@@ -45,7 +45,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                    {% for measure_run in schedule.measure.measure_runs %}
+                    {% for measure_run in schedule.measure.measure_runs_ordered %}
                         <tr>
                             <td>{{ measure_run.id }}</td>
                             <td>{{ measure_run.start_at|datetime }}</td>
@@ -108,6 +108,11 @@
                         {% with fft_measure=measure, ek_measure=measure.ek_measure %}
                             {% include 'measurements/'+measure.equipment.slug+'/config_form_together.html' ignore missing %}
                         {% endwith %}
+                    {% elif measure.equipment.slug == 'urh_band_measure_hp' and measure.adam_measure %}
+                        {% with hp_measure=measure, adam_measure=measure.adam_measure %}
+                            {% include 'measurements/'+measure.equipment.slug+'/config_form_together.html' ignore missing %}
+                        {% endwith %}
+
                     {% else %}
                         {% with measure_config=measure_config %}
                             {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore missing %}

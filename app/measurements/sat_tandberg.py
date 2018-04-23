@@ -3,6 +3,8 @@ import app
 import eventlet
 import datetime
 from statistics import median
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
 
@@ -10,14 +12,37 @@ from app import render_without_request
 
 
 @kernel.service_decorator('sat_tandberg')
-class MeasureSATTandberg(Measure):
+class MeasureServiceSATTandberg(MeasureService):
     print("sat measure")
     SHIFT_NUMBER = 0
     name = 'sat_tandberg'
     measure_results = []
-    amp_k_fact = 0
 
-    equipment_param_keys = ['det_f', 'interval', 'period', 'frequency_f', 'dem_f', 'bw_f', 'divider_f', 'meas_time_f']
+
+    equipment_param_keys = [
+
+        'interval',
+        'period',
+        "symbol_rate_f",
+        "fec_rate_f",
+        "freq_set_f",
+        "lnb_freq_f",
+        "freq_search_range_f",
+        "pol_select_f",
+        "lnb_switch_f",
+        "lnb_22khz_f",
+        "lnb_boost_f",
+        "spectr_sense_f",
+        "inp_roll_off_f",
+        "inp_mod_type_f",
+        "outp_mode_f",
+        "range_mode_f",
+        "input_no_f"
+
+    ]
+
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
         print("configin tandberg"+str(config))
@@ -25,7 +50,7 @@ class MeasureSATTandberg(Measure):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+
 
         super().config_equipment(self.equipment_params)
 
@@ -35,7 +60,7 @@ class MeasureSATTandberg(Measure):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+            y=self.do_calculation(data, 0, 0)
         )
 
     def get_labels_for_chart(self):
@@ -45,18 +70,11 @@ class MeasureSATTandberg(Measure):
 
     @staticmethod
     def get_additional_calculation(data):
-        print("doing addtiional calculations in sat")
-        values = [d['y'] for d in data]
+        print("doing addtiional calculations in sat"+str(data))
 
-        min_value = min(values)
-        max_value = max(values)
+        calculation = data
 
-        calculation = {
-            'min': "%.2f dBuV/m" % min_value,
-            'max': "%.2f dBuV/m" % max_value,
-            'median': "%.2f dBuV/m" % median(values),
-            'range': "%.2f dBuV/m" % (max_value - min_value),
-        }
+        print('calculation result:'+str(calculation))
 
         return calculation
 
@@ -68,7 +86,7 @@ class MeasureSATTandberg(Measure):
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',measure_config=self.get_label_value_map())
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,measure_config=self.get_label_value_map())
         ))
 
         self.measure_results = []
@@ -77,15 +95,18 @@ class MeasureSATTandberg(Measure):
 
         try:
             for row in equipment.measure(self.equipment_params):
-                self.amp_k_fact = row['amp_k_fact']
+
                 self.measure_results.append(self.optimize_data_for_chart(row))
+
+                print('jsonable res:'+str(row['sum_result']))
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(row['sum_result']))
                 )
                 self.save_result(row, chart_data)
-                print('data for'+str(row))
+                print('data for'+str(row['sum_result']))
+
                 print(str(chart_data))
                 socket.emit('m_' + self.name, chart_data)
                 eventlet.sleep(0.001)
@@ -93,3 +114,17 @@ class MeasureSATTandberg(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+
+        return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+
+            value=d) for d in data['result']]

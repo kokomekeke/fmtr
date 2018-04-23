@@ -5,10 +5,11 @@ import app
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
-from app.measurements.gps_request import MeasureGPSRequest
+from app.measurements.gps_request import MeasureServiceGPSRequest
 from app.models import Antenna
+
 kernel = app.kernel()
-measure = kernel.service('gps_request')  # type: MeasureGPSRequest
+measure = kernel.service('gps_request')  # type: MeasureServiceGPSRequest
 labels = TypeLabelMap('gps_request')
 
 
@@ -26,10 +27,18 @@ def antennas():
 
 
 class GPSRequestForm(BaseMeasureForm):
+    interval = IntegerField(
+        labels.get_label('interval'),
+        validators=[
+            DataRequired('Measurement length is required.'),
+            GreaterThan('period', allow_equal=True,
+                        message='Measurment length must be greater or equal to Sampling period.')
+        ],
+        default=10)
 
-    interval = IntegerField(labels.get_label('interval'), validators=[
-        DataRequired('Measurement length is required.'),
-        GreaterThan('period', allow_equal=True, message='Measurment length must be greater or equal to Sampling period.')
-    ], default=10)
-
-    period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
+    period = IntegerField(
+        labels.get_label('period'),
+        validators=[
+            DataRequired('Sampling period is required.')
+        ],
+        default=1)

@@ -6,12 +6,14 @@ from app.measurements.base import *
 import app
 import eventlet
 import datetime, time
+
+from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
 
 
 @kernel.service_decorator('field_strength_ek')
-class MeasureFieldStrengthEK(Measure):
+class MeasureServiceFieldStrengthEK(MeasureService):
     print("field strength measure class")
     SHIFT_NUMBER = 0
     name = 'field_strength_ek'
@@ -19,12 +21,15 @@ class MeasureFieldStrengthEK(Measure):
 
     equipment_param_keys = ["frequency_f", "meas_time_f", "bw_f", "dem_f", "interval", "period"]
 
+    def __init__(self):
+        super().__init__(frontend_enabled=False)
+
     def config_equipment(self, config):
         print("configinq equipment in field strength ek")
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['port_f'] = self.equipment_db.port
-        self.equipment_params['k_factor'] = self.config['antenna'].k_factor
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
 
         print('after ek parameter')
         super().config_equipment(self.equipment_params)
@@ -36,8 +41,7 @@ class MeasureFieldStrengthEK(Measure):
 
         return dict(
             x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
-            # y = self.do_calculation(data, self.config['antenna'].k_factor, self.SHIFT_NUMBER)
+            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
         )
 
     def get_labels_for_chart(self):
@@ -66,12 +70,11 @@ class MeasureFieldStrengthEK(Measure):
         current_app.logger.info("Run measurement '%s'" % self.name)
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
-
         socket = app.kernel().socketio
         socket.emit('m_' + self.name + '_status', dict(
             status='start',
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
                                           measure_config=self.get_label_value_map())
         ))
 
@@ -87,7 +90,9 @@ class MeasureFieldStrengthEK(Measure):
                 chart_data = dict(
                     data=self.measure_results,
                     labels=self.get_labels_for_chart(),
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(self.measure_results))
+                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
+                                                                        self.get_additional_calculation(
+                                                                            self.measure_results))
                 )
                 self.save_result(row, chart_data)
                 current_app.logger.debug('data for' + str(row))
@@ -98,3 +103,17 @@ class MeasureFieldStrengthEK(Measure):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+
+        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+
+        return header_map
+
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data = measure_result.data
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+            measure_result=measure_result,
+            k_factor=k_factor,
+            value=data['result'])]

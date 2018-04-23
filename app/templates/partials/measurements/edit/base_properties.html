@@ -1,0 +1,26 @@
+<div class="well well-sm measurement-filters">
+    <div class="row">
+        <div class="form-group col-sm-12">
+            <div class="row">
+                {{ form.name.label(class="col-sm-4 text-right meas-label") }}
+                <div class="col-sm-8 meas-input">
+                    {{ form.name(class='form-control input-sm') }}
+                </div>
+            </div>
+        </div>
+        <div class="form-group col-sm-12">
+            <div class="row">
+                {{ form.auto_export.label(class="col-sm-4 text-right meas-label") }}
+                <div class="col-sm-8 meas-input">
+                    {{ form.auto_export() }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% if service.related_equipments %}
+    {% for key in service.related_equipments.keys() %}
+    <input type="hidden" name="{{ service.related_equipments[key] }}"
+           value="{{ config[service.related_equipments[key]] or 0 }}">
+    {% endfor %}
+    {% endif %}
+</div>

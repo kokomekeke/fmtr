@@ -3,7 +3,7 @@ import time
 import random
 
 @kernel.service_decorator('gps_request_eq')
-class EquipmentFieldStrengthESMB(Equipment):
+class EquipmentGPSRequest(Equipment):
 
     def config(self, parameters):
         self.check_parameters([ "ip_addr_f", "port_f" ], parameters)

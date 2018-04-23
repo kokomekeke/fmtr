@@ -1,52 +1,351 @@
+import glob
 import logging
-import logging.handlers
+import signal
+
+import sys
+import threading
+
+import time
+
+import os
+
+from app import DbHandler
+
+print('IMPORT APP.KERNEL')
+
+import base64
+
+import coloredlogs
 import eventlet
-from apscheduler.executors.pool import ThreadPoolExecutor, ProcessPoolExecutor
+from apscheduler.executors.pool import ProcessPoolExecutor
+from apscheduler.executors.pool import ThreadPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import current_app
-from flask_script import Command, Shell as FlaskShell, Option
+from flask_script import Command
+from flask_script import Shell as FlaskShell
+from flask_script import Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
+
+from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 
 
 class Kernel(Command):
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("kernel class derived from the command class")
     app = None
     kernel_registry = None
     services = {}
     service_instances = {}
     environment = None
     workstation = None
-
-    option_list = (
-        Option('--env', '-e', dest='environment', default='development'),
-        Option('--workstation', '-w', dest='workstation', default='tarnok'),
-    )
+    visa_backend = None
 
     def __init__(self, app, kernel_registry):
 
         self.app = app
         self.kernel_registry = kernel_registry
+        self.kernel_registry.set_current_kernel(self)
 
         super().__init__()
 
+    @property
+    def state(self):
+        return 'running'
+
+    def run(self, **kwargs):
+
+        self.initial_logging()
+
+        self.startup_parameter_validation(kwargs)
+
+        # Konfiguráció beállítása a config.py-ból
+        self.app.logger.info('Initialize configuration variables')
+        self.setup_configuration(**kwargs)
+        # Indítási paraméterek leképezése és beállítása
+        self.app.logger.info('Override configuration variables from startup parameters')
+        self.override_configuration_from_startup_parameters(**kwargs)
+        # Adatbázis szervíz inicializálása
+        self.app.logger.info('Initialize database')
+        self.init_persistence()
+        if 'workstation' in kwargs:
+            # Állomásvezérlő beállítás
+            self.app.logger.info('Initialize workstation')
+            self.init_workstation(workstation=kwargs['workstation'])
+
+        self.setup_application_logging()
+
+        self.initialize_access_protection()
+
+        self.setup_error_log()
+        self.setup_scheduler_log()
+
+    def initialize_access_protection(self):
+        from flask_login import LoginManager
+        from flask_principal import Principal, Permission, identity_loaded
+
+        # Flask-Login modul inicializálása
+        login_manager = LoginManager(app=self.app)
+
+        # A saját felületünkre reagálunk
+        login_manager.login_view = "home.login"
+
+        # Principal(app)
+        auth_logger = self.app.logger
+
+        # Felhasználók betöltése az adatbázisból
+        @login_manager.user_loader
+        def load_user(user_id):
+            from app.models import db_session
+            from app.models import User
+            return db_session.query(User).get(user_id)
+
+        # API kulcs alapján fejlécből is beállítható authentikációs token.
+        @login_manager.request_loader
+        def load_user_from_request(request):
+            from app.models import db_session
+            from app.models import User
+
+            # Először megpróbálunk api_key alapján url argból bejelentkezni
+            api_key = request.args.get('api_key')
+            if api_key:
+                user = db_session.query(User).filter_by(api_key=api_key).first()
+                if user:
+                    return user
+
+            # Ha nem iskerült, akkor megpróbáljuk HTTP authorizációs fejléc alapján
+            api_key = request.headers.get('Authorization')
+            if api_key:
+                api_key = api_key.replace('Basic ', '', 1)
+                try:
+                    api_key = base64.b64decode(api_key)
+                except TypeError:
+                    pass
+                user = db_session.query(User).filter_by(api_key=api_key).first()
+                if user:
+                    return user
+
+            # None, ha minden erőfeszítésünket bukás kísérte
+            return None
+
+        self.app.logger.info('Login management initialized, authentication working.')
+
+        principals = Principal(self.app)
+
+        self.app.logger.info('Access management initialized, authorization.')
+
+        @identity_loaded.connect_via(self.app)
+        def on_identity_loaded(sender, identity):
+            # Identity felhasználó beállítása
+            from flask_login import current_user
+            import app
+            identity.user = current_user
+
+            def has_equipment_permission(equipment_id):
+                return identity.can(EquipmentPermission(str(equipment_id)))
+
+            def has_role(role):
+                return identity.can(Permission(RoleNeed(role)))
+
+            identity.user.has_role = has_role
+            identity.user.has_equipment_permission = has_equipment_permission
+
+            # UserNeed az identitinek
+            if hasattr(current_user, 'id'):
+                from flask_principal import UserNeed
+                identity.provides.add(UserNeed(current_user.id))
+
+                # Eszköz szintű jogosultságok frissítése
+                from app import EquipmentPermission
+                from app.models import User, EquipmentRoles, Role
+                for right in EquipmentRoles.query.join(Role).join(Role.users).filter_by(id=current_user.id):
+                    identity.provides.add(app.EquipmentCreateNeed(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentModifyNeed(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentDeleteNeed(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentRunNeed(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentExportNeed(str(right.equipment_id)))
+                    identity.provides.add(app.EquipmentScheduleNeed(str(right.equipment_id)))
+
+            # Szerepkörök frissítése adatbázisból
+            if hasattr(current_user, 'roles'):
+                from flask_principal import RoleNeed
+
+                for role in current_user.roles:
+                    identity.provides.add(RoleNeed(role.name))
+
+                    if ('administrator' == role.name):
+                        identity.provides.add(app.AllRunNeed())
+                        identity.provides.add(app.AllScheduleNeed())
+                    if ('administrator' == role.name or 'operator' == role.name):
+                        identity.provides.add(app.AllViewNeed())
+                        identity.provides.add(app.AllExportNeed())
+                        identity.provides.add(app.AllCreateNeed())
+                        identity.provides.add(app.AllModifyNeed())
+                        identity.provides.add(app.AllDeleteNeed())
+
+            if hasattr(current_user, 'id'):
+                permissions = ",".join(str(p) for p in identity.provides)
+                auth_logger.debug('Permissions of %s: %s' % (current_user.username, permissions))
+
+    def initial_logging(self):
+        coloredlogs.install(
+            logger=self.app.logger,
+            fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s',
+            level=logging.INFO
+        )
+
+    def setup_error_log(self):
+        """
+        Setup error log file.
+        :return:
+        """
+        error_log_file_handler = logging.FileHandler('%s/error.log' % self.app.config['LOG_FOLDER'])
+        error_log_file_handler.setLevel(level=logging.ERROR)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        error_log_file_handler.setFormatter(formatter)
+        self.app.logger.addHandler(error_log_file_handler)
+
+    def setup_scheduler_log(self):
+        """
+        Setup a log file for scheduler.
+        :return:
+        """
+        schedule_logger = logging.getLogger('scheduler')
+        schedule_logger.setLevel(level=logging.DEBUG)
+        logging.getLogger('apscheduler').setLevel(logging.DEBUG)
+
+        schedule_log_file_handler = logging.FileHandler('%s/scheduler.log' % self.app.config['LOG_FOLDER'])
+        schedule_log_file_handler.setLevel(level=logging.INFO)
+        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        schedule_log_file_handler.setFormatter(formatter)
+
+        schedule_logger.addHandler(schedule_log_file_handler)
+
+        self.app.logger.addHandler(schedule_log_file_handler)
+
+    def setup_application_logging(self):
+
+        # file_handler = RotatingFileHandler('logs/python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
+        # file_handler.setLevel(self.app.config['LOGGING_LEVEL'])
+        self.app.logger.setLevel(self.app.config['LOGGING_LEVEL'])
+        # self.app.logger.addHandler(file_handler)
+
+        # fmeter_logger = logging.getLogger('fmeter')
+        # fmeter_logger.setLevel(logging.DEBUG)
+        # flask_app.logger.addHandler(fmeter_logger)
+        # SQL Alchemy logger add to logging
+        engine_io_logger = logging.getLogger('engineio')
+        engine_io_logger.setLevel(logging.ERROR)
+        self.app.logger.addHandler(engine_io_logger)
+
+        coloredlogs.set_level(level=self.app.config['LOGGING_LEVEL'])
+
+        # Single-shot loggolás esetán töröljük az előzőleg elkészült log fileokat.
+        if self.app.config['LOGGING_SINGLE_SHOT']:
+            files = glob.glob('%s/*' % self.app.config['LOG_FOLDER'])
+            for f in files:
+                try:
+                    os.remove(f)
+                except PermissionError as e:
+                    self.app.logger.warning(str(e))
+                    
+    def setup_configuration(self, **kwargs):
+        """
+        Konfiguráció beállítása
+        :param kwargs: Paraméter kulcs-érték párok
+        :return:
+        """
+        try:
+            self.environment = kwargs['environment']
+            self.app.logger.info('Environment set to %s' % self.environment)
+            current_configuration_name = 'config.%sConfig' % self.environment.title()
+            self.app.config.from_object(current_configuration_name)
+            self.app.logger.info('Setup %s configuration variables' % self.environment)
+            for configuration_key in sorted(self.app.config.keys()):
+                self.app.logger.info('%s = %s' % (configuration_key, self.app.config[configuration_key]))
+        except BaseException as ex:
+            self.app.logger.exception("message")
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='%s environment not exists.' % self.environment)
+
+    def override_configuration_from_startup_parameters(self, **kwargs):
+        """
+        Konfiguráció felülírása indítási paraméterekkel
+        :param kwargs: Indítási paraméterek kulcs-érték párjai.
+        :return:
+        """
+        try:
+            for startup_parameter in sorted(kwargs.keys()):
+                # Csak a valid paramétereket írjuk felül
+                if kwargs[startup_parameter] is not None:
+                    # A paramétert átkonvertáljuk környezeti változóvá a konfigurációhoz
+                    configuration_key = self._convert_underscore_to_camelcase(startup_parameter)
+                    # Beállítjuk a Flask configurációban
+                    self.app.config[configuration_key] = kwargs[startup_parameter]
+                    self.app.logger.warning('%s = %s' % (configuration_key, kwargs[startup_parameter]))
+
+                if startup_parameter == 'db_name':
+                    self.apply(database_name=kwargs[startup_parameter])
+
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Startup parameters initialization failed.')
+
+    def apply(self, database_name):
+        self.app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
+        self.app.logger.warning('FMeter configuration changed to database %s' % database_name)
+
+    def _convert_underscore_to_camelcase(self, word):
+        """
+        A xx-xxx-xx forméban megadot sztringet XX_XXX_XX formájúvá konvertálja.
+        :return: Körnxezeti változóként elfogadható token
+        """
+        return ''.join(x.upper() or '-' for x in word.split('-'))
+
+    def init_persistence(self):
+        """
+        Adatbáziskezelő szervíz elindítása
+        :return:
+        """
+        try:
+            self.app.logger.info('Connect to database: %s' % self.app.config['SQLALCHEMY_DATABASE_URI'])
+            db = SQLAlchemy(self.app)
+            self.register_service('db', db)
+
+            db_session = DbHandler(self.app)
+            self.register_service('db_session', db_session)
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Database initialization failed.')
+
     def init_workstation(self, workstation):
+        """
+        Állomásvezérlő felállítása, és kapcsolása az adatbázishoz
+        :param workstation: Állomásvezérlő neve (slug)
+        :return:
+        """
+        pass
 
-        from app.models import Workstation
-        self.workstation = Workstation.query.filter_by(slug=workstation).first()
-        self.app.logger.info('Initialize workstation: %s' % workstation)
+    def instantiate_resource_manager(self):
+        """
+        Resource manager instantiation and exception handling forthe VISA subsystem.
+        :param backend:
+        :return:
+        """
+        try:
+            import importlib
+            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']),
+                                           "ResourceManager")
 
-    def run(self, environment="production"):
-        self.environment = environment
-        self.visa = 'default.yaml@sim'
-        self.app.logger.info('Using VISA backend: %s' % self.visa)
-        self.app.config.from_object("config.DevConfig" if environment == 'development' else "config.ProdConfig")
-        db = SQLAlchemy(self.app)
-        self.register_service('db', db)
+            import visa
+            visa_backend = self.app.config['VISA_BACKEND']
+            rm = ResourceManagerClass(visa_backend)
+            self.register_service('rm', rm)
+            logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)
+        except OSError as e:
+            raise ApplicationException(e, 'Could not initialize VISA backend[%s]!' % visa_backend)
+        return rm
 
     def register_service(self, name, service):
         self.app.logger.info("registering service with name: %s" % name)
@@ -57,116 +356,257 @@ class Kernel(Command):
             self.services[name] = service
 
     def service(self, name):
-        if name not in self.service_instances:
-            self.service_instances[name] = self.services[name]()
+        try:
+            if name not in self.service_instances:
+                self.service_instances[name] = self.services[name]()
 
-        return self.service_instances[name]
+            return self.service_instances[name]
+        except BaseException as e:
+            self.app.logger.error(str(e))
+            raise ApplicationException(cause=e, message='Missing services, please check your installation.')
 
     def service_decorator(self, name, **options):
 
         def decorator(f):
+            self.app.logger.warning('Register measurement class %s' % str())
             self.register_service(name, f())
             return f
+
         return decorator
+
+    def startup_parameter_validation(self, kwargs):
+        pass
+
+    def shutdown(self):
+        self.app.logger.info('Manual shutdown')
+        from app.models import db_session
+        db_session.close_all()
 
 
 class Server(Kernel, Command):
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("server class derived from kernel and command classes")
     socketio = None
+    db_session = None
+    help = description = 'Run FMeter server.'
 
+    option_list = (
+        Option('--env', '-e',
+               dest='environment',
+               required=True,
+               choices=[
+                   'development',
+                   'staging',
+                   'deployment',
+                   'production'
+               ],
+               help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
+        Option('--workstation', '-w',
+               dest='workstation',
+               default='hun_tarnok_khrh',
+               help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
+        Option('--show-all-measurement', '-a',
+               dest='show_all_measurement',
+               default=False,
+               help="Switch equipment filtering by workstation"),
+        Option('--db-name', '-d',
+               dest='db_name',
+               default='fmeter_dev',
+               help="Set the currently used database, default=fmeter_dev"),
+        Option('--visa-backend', '-b',
+               dest='visa_backend',
+               help="Set VISA backend (@py|@ni|<simulation-file-name.yaml>@sim)"),
+        Option('--logging-level', '-l',
+               dest='logging_level',
+               default='INFO',
+               help="Set logging level, could be 'INFO', 'xxx', 'yyy'"),
+        Option('--socket-host', '-s',
+               dest='socket_host',
+               default='0.0.0.0',
+               help="Hostname or IP address of the socket server, default=localhost/0.0.0.0"),
+        Option('--eth-gpib-host', '-eh',
+               dest='eth_gpib_host',
+               default='10.0.2.4',
+               help="Hostname or IP address of the ETH-GPIB converter, default=10.0.2.4"),
+        Option('--eth-gpib-port', '-ep',
+               dest='eth_gpib_port',
+               default='1234',
+               help="Port of the ETH-GPIB converter, default=1234"),
+        Option('--resource-manager', '-rm',
+               dest='resource_manager',
+               default='visa',
+               help="Port of the ETH-GPIB converter, default=1234",
+               choices=[
+                   'visa',
+                   'eth_gpib'
+               ]),
+    )
 
+    def run(self, **kwargs):
+        """
+        Main entry point of kernel
+        :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
+        :param environment: Startup parameter of system running mode
+        :param workstation: Startup parameter, which identifies the host of the system.
+        :return:
+        """
+
+        super().run(**kwargs)
+
+        self.instantiate_resource_manager()
+
+        # from app.extensions import login_manager
+        # login_manager.init_app(self.app)
+        self.app.logger.info('Initialize socket communication')
+        self.init_socket_communication()
+
+        self.app.logger.info('Initialize blueprints')
+        self.register_blueprints()
+
+        self.app.logger.info('Initialize middlewares')
+        self.register_middlewares()
+
+        self.app.logger.info('Run scheduler')
+        self.run_scheduler()
+
+        self.app.logger.info('Initialize queues')
+        self.init_queues()
+
+        def signal_handler(signal, frame):
+            import app
+            kernel = app.kernel()
+            kernel.shutdown()
+            sys.exit(0)
+
+        signal.signal(signal.SIGINT, signal_handler)
+
+        self.app.logger.info('Running sockets ...')
+        self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+
+    @property
+    def current_workstation(self):
+        if self.workstation is None:
+            from app.models import Workstation, db_session
+            self.workstation = db_session.query(Workstation).filter_by(slug=self.workstation_slug).first()
+        return self.workstation
+
+    def init_workstation(self, workstation):
+        """
+        Állomásvezérlő felállítása, és kapcsolása az adatbázishoz
+        :param workstation: Állomásvezérlő neve (slug)
+        :return:
+        """
+        try:
+            self.app.logger.info('Set workstation: %s' % workstation)
+            self.workstation_slug = workstation
+            from app.models import Workstation, db_session
+            self.workstation = db_session.query(Workstation).filter_by(slug=workstation).first()
+            if self.workstation is None:
+                raise ApplicationException(message='No workstation found with name "%s"' % workstation)
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Workstation initialization failed')
+
+    def startup_parameter_validation(self, kwargs):
+        if 'workstation' not in kwargs.keys():
+            raise ApplicationException(message='Parameter "workstation" is missing')
+        elif 'environment' not in kwargs.keys():
+            raise ApplicationException(message='Parameter "env" is missing')
+        else:
+            current_app.logger.warning("Run %s[env=%s, workstation=%s]" % (
+                str(self.__class__.__name__), kwargs['environment'], kwargs['workstation']))
+
+    def init_socket_communication(self):
+        try:
+            # self.socketio = SocketIO(async_mode="threading")
+            self.socketio = SocketIO()
+            self.socketio.init_app(self.app)
+            self.app.logger.info('Connect sockets to host %s' % self.app.config['SOCKET_HOST'])
+
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Socket communication initialization failed')
 
     def init_queues(self):
+        try:
 
-        from app.queuehandler import QueueHandler
-        for measurement in self.app.config['MEASUREMENTS']:
-            queue_handler = QueueHandler(measurement)
-            queue_handler.start_worker()
-            self.register_service('queue_handler_'+measurement, queue_handler)
+            from app.queuehandler import QueueHandler
+            for measurement in self.app.config['MEASUREMENTS']:
+                self.app.logger.warning('Try to make connections for equipment "%s"' % measurement)
+                queue_handler = QueueHandler(
+                    socketio=self.socketio,
+                    measure_name=measurement
+                )
+                queue_handler.start_worker()
+                self.register_service('queue_handler_' + measurement, queue_handler)
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Measurement queues initialization failed')
 
     def run_scheduler(self):
-
-        db = self.service('db')  # type: SQLAlchemy
-        jobstores = {
-            'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
-        }
-        executors = {
-            'default': ThreadPoolExecutor(20),
-            'processpool': ProcessPoolExecutor(20)
-        }
-        job_defaults = {
-            'coalesce': True,
-            'max_instances': 30
-        }
-        scheduler = BackgroundScheduler(jobstores=jobstores, executors=executors, job_defaults=job_defaults,
-                                        timezone=utc)
-        scheduler.start()
-        self.register_service('scheduler', scheduler)
-
-
-
-
-    def run(self, environment="production", workstation="tarnok"):
-        applogger = logging.getLogger('app')
-        applogger.setLevel('DEBUG')
-        rfh = logging.handlers.TimedRotatingFileHandler(filename='logs/app.log', when='D', backupCount=14)
-        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s -in file: %(filename)s -in function: %(funcName)s -on line: %(lineno)d -on thread: %(threadName)s')
-        rfh.setFormatter(formatter)
-        rfh.setLevel('DEBUG')
-        applogger.addHandler(rfh)
-        self.kernel_registry.set_current_kernel(self)
-        super().run(environment)
-        self.init_workstation(workstation)
-        eventlet.monkey_patch()
-        self.socketio = SocketIO()
-        self.socketio.init_app(self.app)
-        self.register_blueprints()
-        self.register_middlewares()
-        self.run_scheduler()
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("got this far")
-        # TODO: Ez miért van itt? Nem használjuk és nem látható
-        werkzeug_logger = logging.getLogger('werkzeug')
-        werkzeug_logger.setLevel(logging.ERROR)
-        self.init_queues()
-        self.socketio.run(self.app,host='0.0.0.0')
-
-        from app.extensions import login_manager
-        login_manager.init_app(self.app)
-
-
+        try:
+            db = self.service('db')  # type: SQLAlchemy
+            jobstores = {
+                'default': SQLAlchemyJobStore(engine=db.engine, tablename='scheduled_jobs')
+            }
+            executors = {
+                'default': ThreadPoolExecutor(20),
+                'processpool': ProcessPoolExecutor(20)
+            }
+            job_defaults = {
+                'coalesce': False,
+                'max_instances': 1
+            }
+            scheduler = BackgroundScheduler(
+                jobstores=jobstores,
+                executors=executors,
+                job_defaults=job_defaults,
+                timezone=utc)
+            scheduler.start()
+            self.register_service('scheduler', scheduler)
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Scheduler initialization failed')
 
     def register_blueprints(self):
         current_app.logger.info("Registering blueprints ...")
-        from app.controllers.home import blueprint as home_blueprint
+
         from app.controllers.measurements.narda import blueprint as narda_blueprint
         from app.controllers.measurements.occupancy_hp import blueprint as occupancy_hp_blueprint
         from app.controllers.measurements.field_strength_hp import blueprint as field_strength_hp_blueprint
         from app.controllers.measurements.field_strength_ek import blueprint as field_strength_ek_blueprint
         from app.controllers.measurements.field_strength_esmb import blueprint as field_strength_esmb_blueprint
+        from app.controllers.measurements.esmb_urh import blueprint as esmb_urh_blueprint
+        from app.controllers.measurements.antenna_rotator import blueprint as antenna_rotator_blueprint
+        from app.controllers.measurements.adam_relay import blueprint as adam_relay_blueprint
+        from app.controllers.measurements.miki_selector import blueprint as miki_selector_blueprint
         from app.controllers.measurements.field_strength_esmb_fft import blueprint as field_strength_esmb_fft_blueprint
         from app.controllers.measurements.frequency_ek_fft import blueprint as frequency_ek_fft_blueprint
         from app.controllers.measurements.fft_frequency_corr import blueprint as fft_frequency_corr_blueprint
         from app.controllers.measurements.esmb_fft_frequency_corr import blueprint as esmb_fft_frequency_corr_blueprint
+        from app.controllers.measurements.urh_demodulation import blueprint as urh_demodulation_blueprint
         from app.controllers.measurements.gps_request import blueprint as gps_request_blueprint
         from app.controllers.measurements.urh_band_measure_hp import blueprint as urh_band_measure_hp_blueprint
+        from app.controllers.measurements.urh_band_measure_hp_tandberg import blueprint as urh_band_measure_hp_tandberg_blueprint
         from app.controllers.measurements.sat_tandberg import blueprint as sat_tandberg_blueprint
         from app.controllers.measurements.duodem import blueprint as duodem_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint
         from app.controllers.workstation_settings.globalvar import blueprint as ws_globals_blueprint
         from app.controllers.workstation_settings.equipment import blueprint as ws_equipment_blueprint
-        from app.controllers.schedule import blueprint as schedule_blueprint
         from app.controllers.measurements.measurements import blueprint as measurements_blueprint
 
-        self.app.register_blueprint(home_blueprint)
-        current_app.logger.info("- %s" % home_blueprint)
+        from app.controllers.home import blueprint as home_blueprint
+        from app.controllers.schedule import blueprint as schedule_blueprint
+
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
         self.app.register_blueprint(field_strength_hp_blueprint)
+        self.app.register_blueprint(antenna_rotator_blueprint)
         self.app.register_blueprint(field_strength_ek_blueprint)
         self.app.register_blueprint(field_strength_esmb_blueprint)
+        self.app.register_blueprint(adam_relay_blueprint)
+        self.app.register_blueprint(urh_demodulation_blueprint)
+        self.app.register_blueprint(esmb_urh_blueprint)
+        self.app.register_blueprint(miki_selector_blueprint)
         self.app.register_blueprint(field_strength_esmb_fft_blueprint)
         self.app.register_blueprint(frequency_ek_fft_blueprint)
         self.app.register_blueprint(fft_frequency_corr_blueprint)
@@ -174,28 +614,73 @@ class Server(Kernel, Command):
         self.app.register_blueprint(duodem_blueprint)
         self.app.register_blueprint(gps_request_blueprint)
         self.app.register_blueprint(urh_band_measure_hp_blueprint)
+        self.app.register_blueprint(urh_band_measure_hp_tandberg_blueprint)
         self.app.register_blueprint(sat_tandberg_blueprint)
         self.app.register_blueprint(ws_antenna_blueprint)
         self.app.register_blueprint(ws_globals_blueprint)
         self.app.register_blueprint(ws_equipment_blueprint)
+
+        self.app.register_blueprint(home_blueprint)
+        current_app.logger.info("- %s" % home_blueprint.name)
         self.app.register_blueprint(schedule_blueprint)
 
     def register_middlewares(self):
         self.app.logger.info("registering the middlewares")
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
+    def shutdown(self):
+        self.app.logger.warning('Application shut down')
 
-class Shell(FlaskShell, Kernel):
+        scheduler = self.service('scheduler')
+        scheduler.shutdown()
+
+        super().shutdown()
+        try:
+            self.socketio.stop()
+        except BaseException as e:
+            self.app.logger.error(e)
+
+
+class FmeterShell(FlaskShell, Kernel):
+    help = description = 'Runs a Python shell inside Flask application context, withoout IPython and BPython.'
+
+    option_list = Kernel.option_list
 
     def __init__(self, app, kernel_registry, banner=None, make_context=None, use_ipython=True, use_bpython=True):
         # TODO: csak szemeteli a logot, milyen infromciótartalma van?
         # print("initing the flask shell")
-        Shell.__bases__[1].__init__(self, app, kernel_registry)
-        Shell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
+        FmeterShell.__bases__[1].__init__(self, app, kernel_registry)
+        FmeterShell.__bases__[0].__init__(self, banner, make_context, use_ipython, use_bpython)
 
-    def run(self, no_ipython=True, no_bpython=True, environment="production", workstation="tarnok", no_ptipython=True, no_ptpython=True ):
-        print("running the flask shell")
-        self.kernel_registry.set_current_kernel(self)
-        Shell.__bases__[1].run(self, environment)
-        self.init_workstation(workstation)
-        Shell.__bases__[0].run(self, no_ipython, no_bpython, no_ptipython, no_ptpython)
+    def run(self, **kwargs):
+        """
+        Main entry point of shell
+        :param db_name: Startup parameter, select the database which the system connected (only active in env=dynamicdb)
+        :param environment: Startup parameter of system running mode
+        :param workstation: Startup parameter, which identifies the host of the system.
+        :param no_ipython: Startup parameter, flag to enable IPython
+        :param no_bpython: Startup parameter, flag to enable BPython
+        :return:
+        """
+        current_app.logger.warning("Run shell ...")
+        FmeterShell.__bases__[1].run(self, **kwargs)
+        FmeterShell.__bases__[0].run(
+            self,
+            self.app.config['NO_IPYTHON'],
+            self.app.config['NO_BPYTHON'],
+            self.app.config['NO_PTIPYTHON'],
+            self.app.config['NO_PTPYTHON']
+        )
+
+
+class KernelRegistry:
+    # TODO: csak szemeteli a logot, maximum külön file-ba, a debug log csatorna is használható.
+    # print("kernel registry class")
+    commands = {}
+    current_kernel = None
+
+    def set_current_kernel(self, _kernel):
+        self.current_kernel = _kernel
+
+    def get_current_kernel(self):
+        return self.current_kernel

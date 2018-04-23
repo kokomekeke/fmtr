@@ -1,34 +1,81 @@
-from equipments.equipment_base import *
+import time
 import time
 import pysnmp
+from pysnmp.hlapi import *
+from equipments.equipment_base import *
+from pprint import pprint
+import json
+
+
+SNMP_PORT = 161
+
 
 
 @kernel.service_decorator('sat_tandberg_eq')
-class EquipmentFieldStrengthESMB(Equipment):
+class EquipmentSATTandberg(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
-                               "divider_f"], parameters)
-
-        frequency = float(parameters['frequency_f'])
+        print('config init pars:'+str(parameters))
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
-        meas_time = float(parameters['meas_time_f'])
-        bw = float(parameters['bw_f'])
-        dem = str(parameters['dem_f'])
-        det = str(parameters['det_f'])
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                            write_termination='\n', read_termination='\n')
-        print('addressing' + str(ip_addr))
-        self.write_instance('FREQ ' + str(frequency) + ' HZ')
-        self.write_instance('BAND ' + str(bw) + ' Hz')
-        self.write_instance('INP:ATT:MODE AUTO')
-        self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
-        self.write_instance('DET ' + det)
-        self.write_instance('DEM ' + dem)
-        self.write_instance('*TRG')
-        self.write_instance('INP:ATT:AUTO ON')
-        time.sleep(0.5)
+        symbol_rate =int(parameters['symbol_rate_f'])
+        fec_rate = int(parameters['fec_rate_f'])
+        freq_set = int(parameters['freq_set_f'])
+        lnb_freq = int(parameters['lnb_freq_f'])
+        freq_search_range = int(parameters['freq_search_range_f'])
+        pol_select = int(parameters['pol_select_f'])
+        lnb_switch = int(parameters['lnb_switch_f'])
+        lnb_22khz = int(parameters['lnb_22khz_f'])
+        lnb_boost = int(parameters['lnb_boost_f'])
+        spectr_sense = int(parameters['spectr_sense_f'])
+        inp_roll_off = int(parameters['inp_roll_off_f'])
+        inp_mod_type = int(parameters['inp_mod_type_f'])
+        outp_mode = int(parameters['outp_mode_f'])
+        range_mode = int(parameters['range_mode_f'])
+        input_no=int(parameters['input_no_f'])
+        ip_addr='10.0.1.10'
+        port=161
+
+        self.check_parameters(["ip_addr_f", "port_f", "symbol_rate_f", "fec_rate_f", "freq_set_f", "lnb_freq_f",
+                               "freq_search_range_f", "pol_select_f", "lnb_switch_f", "lnb_22khz_f", "lnb_boost_f",
+                               "spectr_sense_f", "inp_roll_off_f", "inp_mod_type_f", "outp_mode_f", "range_mode_f", "input_no_f"], parameters)
+
+
+        oid = {'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.'+str(input_no): symbol_rate,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.3.'+str(input_no): fec_rate,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.5.'+str(input_no): freq_set,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.6.'+str(input_no): lnb_freq,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.7.'+str(input_no): freq_search_range,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.8.'+str(input_no): pol_select,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.10.'+str(input_no): lnb_switch,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.11.'+str(input_no): lnb_22khz,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.12.'+str(input_no): lnb_boost,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.13.'+str(input_no): spectr_sense,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.15.'+str(input_no): inp_roll_off,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.16.'+str(input_no): inp_mod_type,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.17.'+str(input_no): outp_mode,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.18.'+str(input_no): range_mode,
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0': input_no}
+
+        print(oid)
+
+        for f in oid:
+            print(f)
+            g = setCmd(SnmpEngine(),
+                       # UsmUserData('usr-md5-des', 'authkey1', 'privkey1'),
+                       CommunityData('private', mpModel=0),
+
+                       # CommunityData('public'),
+                       UdpTransportTarget((str(ip_addr), int(port))),
+                       ContextData(),
+                       ObjectType(ObjectIdentity(f), Integer(oid[f])))
+            print(g)
+            print(next(g))
+
+
+
+        print('config the eq')
+
 
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
@@ -37,28 +84,65 @@ class EquipmentFieldStrengthESMB(Equipment):
         port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
+        port=161
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                                write_termination='\n', read_termination='\n')
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            measurement = self.query_instance('SENS:DATA?')
+            oid = {# BER request
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0':'ber',
+                    # EBN margin request
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0':'ebn_margin',
 
-            #if float(measurement) >= 85:
-            #   self.write_instance('INP:ATT:AUTO OFF')
-            #else:
-            self.write_instance('INP:ATT:AUTO ON')
+                    # Special status for only S2 card
+                    # s2 signal level request
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.4.0':'signal_level',
+                    # Signal to noise ratio request (CNR)
+                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0':'cn_ratio'}
 
-            att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
-            if att_stat == 1:
-                amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
-            else:
-                amp_k_fact = 0
+            sum_result=""
+            i=0
+            datas = dict()
+            for f in oid:
+                g = getCmd(SnmpEngine(),
+                           # UsmUserData('usr-md5-des', 'authkey1', 'privkey1'),
+                           CommunityData('public', mpModel=0),
 
-            yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
+                           # CommunityData('public'),
+                           UdpTransportTarget(('10.0.1.10', 161)),
+                           ContextData(),
+                           ObjectType(ObjectIdentity(f)))
+                print(g)
+                meas_result = (next(g))
+                print(meas_result)
+
+                value = str(meas_result[3])
+                value_sp = value.split('payload')
+                value_data = (value_sp[2]).split('>')
+                value_data = value_data[0]
+                print(value_data)
+                forwarded_data = value_data.replace(']', ' ')
+                forwarded_data = forwarded_data.replace('[', ' ')
+
+                print('act forward value:'+str(forwarded_data)+str(oid[f]))
+                print('act forward value:' + str(forwarded_data))
+
+                measurement=str(forwarded_data)
+
+                if i!=0:
+                    sum_result=sum_result+', '+str(oid[f])+'='+str(float(forwarded_data))
+                else:
+                    sum_result=str(oid[f])+'='+str(float(forwarded_data))
+
+                i=i+1
+
+                datas[oid[f]]=float(forwarded_data)
+
+            print('dicted:'+str((datas)))
+
+
+            yield dict(time=start_time, result=measurement, sum_result=datas)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

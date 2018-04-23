@@ -83,7 +83,6 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         self.write_instance('MODE ' + str(mode))
 
-
         self.write_instance(':INIT:CONT ON')  # TODO we need restart the scanning
 
         buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
@@ -98,42 +97,23 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
-    def measure(self, parameters):
-        self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
+    def measure(self, parameters, adam_measure):
+        self.adam_measure = adam_measure
 
+        self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
+        print('agilent inst is ready to measure'+str(adam_measure))
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
-
-        sch_start_time = str(self.sch_star)
-        print('indulas' + str(sch_start_time))
-        sch_type = str(self.sch_typ)
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
-        act = time.time()
+        print('agilent almost ready')
 
-        print('act time:' + str(act))
 
-        sch_epoch = float(calendar.timegm(time.strptime(str(sch_start_time), '%Y-%m-%d  %H:%M:%S')))
-
-        print('start date' + str(sch_epoch))
-        print('actual date' + str(act))
-
-        sch_sl = 0
-        sch_i = 0
-        while (act > sch_epoch):
-            sch_epoch = sch_epoch + (sch_i * 10)
-            sch_sl = sch_epoch - act
-            sch_i = sch_i + 1
-
-        if sch_type != 'immediate':
-            time.sleep(sch_sl)  # wait for the schedule
         start_time = time.time()
-
-        print('hp begin the meas +sleep:' + str(sch_sl))
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
@@ -148,10 +128,12 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
 
-            yield dict(time=start_time, result=result.strip("\r\n\t").split(','), sweep_time=sweep_time)
+            yield dict(
+                time=start_time,
+                result=result.strip("\r\n\t").split(','),
+                sweep_time=sweep_time)
 
             end_time = time.time()
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
-

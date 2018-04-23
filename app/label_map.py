@@ -1,7 +1,16 @@
+from collections import OrderedDict
+
 labels = {
     'base_measure': {
         'name': 'Mérés neve',
         'auto_export': 'Export ha kész',
+    },
+    'base_export_header': {
+        'export_type': 'Filetype',
+        'location_name': 'LocationName',
+        'latitude': 'Latitude',
+        'longitude': 'Longitude',
+        'date': 'Date'
     },
     'narda': {
         'start_f': 'Start frekvencia',
@@ -51,6 +60,57 @@ labels = {
         'k_factor': 'K faktor',
         'auto_export': 'Export ha kész',
     },
+    'antenna_rotator': {
+        'set_pos_f': 'Pozíció',
+        'act_pos_f': 'Aktuális pozíció',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        # TODO: validálni
+        # 'det_f': 'Detektor',
+        # 'interval': 'Mérés hossza',
+        # 'period': 'Mintavételi idő',
+        # 'antenna': 'Antenna típus',
+        # 'frequency_f': 'Vételi frekvencia',
+        # 'dem_f': 'Demodulátor mód',
+        # 'bw_f': 'Sávszélesség',
+        # 'divider_f': 'Bemeneti osztó',
+        # 'meas_time_f': 'Detektor időállandó',
+        # 'ip_addr_f': 'IP cím',
+        # 'port_f': 'Port szám',
+        # 'k_factor': 'K faktor',
+        # 'auto_export': 'Export ha kész',
+    },
+    'esmb_urh': {
+        'det_f': 'Detektor',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'antenna': 'Antenna típus',
+        'frequency_f': 'Vételi frekvencia',
+        'dem_f': 'Demodulátor mód',
+        'bw_f': 'Sávszélesség',
+        'divider_f': 'Bemeneti osztó',
+        'meas_time_f': 'Detektor időállandó',
+        'ip_addr_f': 'IP cím',
+        'port_f': 'Port szám',
+        'k_factor': 'K faktor',
+        'auto_export': 'Export ha kész',
+    },
+    'miki_selector': {
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'ant_addr_f': 'Antenna cím',
+		'ant_addr_first_f': 'Alsó szint antenna',
+		'ant_addr_second_f': 'Közép szint antenna',
+		'ant_addr_third_f': 'Felső szint antenna',
+        'inst_addr_first_f': 'Alsó szint kimenet',
+		'inst_addr_second_f': 'Közép szint kimenet',
+		'inst_addr_third_f': 'Felső szint kimenet',
+    },
+    'adam_relay': {
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'ant_addr_f': 'Antenna cím',
+    },
     'sat_tandberg': {
         'det_f': 'Detektor',
         'interval': 'Mérés hossza',
@@ -76,8 +136,8 @@ labels = {
         'divider_f': 'ESMB bemeneti osztó',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
-        'obw': 'OBW',
-        'mixer_factor': 'Mixer átvitel',
+        'obw': 'Elfoglalt sávszélesség',
+        'esmb_fft_mixer': 'Mixer átvitel',
         'k_factor': 'K factor',
         'no_val_f': 'Pontszám',
         'stop_f': 'Stop frekvencia',
@@ -86,6 +146,11 @@ labels = {
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
+    },
+    'urh_demodulation': {
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+
     },
     'field_strength_hp': {
         'center_f': 'Vételi frekvencia',
@@ -112,10 +177,11 @@ labels = {
         'dem_f': 'Demodulátor mód',
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
-        'window_f': 'FFT ablakozási függvény',
+        'window_f': 'FFT ablakozás',
         'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
+        'ek895_mixer': 'Mixer átvitel'
     },
     'fft_frequency_corr': {
         'antenna': 'Antenna típus',
@@ -125,8 +191,9 @@ labels = {
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
-        'window_f': 'FFT ablakozási függvény',
-        'obw': 'Elfogllat sávszélesség',
+        'window_f': 'FFT ablakozás',
+        'ek895_fft_mixer': 'Mixer átvitel',
+        'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
     },
@@ -138,9 +205,9 @@ labels = {
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
-        'window_f': 'FFT ablakozási függvény',
-        'mixer_factor': 'Mixer átvitel',
-        'obw': 'Elfogllat sávszélesség',
+        'window_f': 'FFT ablakozás',
+        'esmb_fft_mixer': 'Mixer átvitel',
+        'obw': 'Elfoglalt sávszélesség',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
     },
@@ -163,6 +230,23 @@ labels = {
         'auto_export': 'Export ha kész',
     },
     'urh_band_measure_hp': {
+        'start_f': 'Start frekvencia',
+        'stop_f': 'Stop frekvencia',
+        'rbw_f': 'RBW',
+        'det_f': 'Detektor',
+        'no_val_f': 'Pontszám',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'antenna': 'Antenna típus',
+        'tracemode_f': 'Kijelző mód',
+        'rbw_vbw_f': 'VBW/RBW arány',
+        'ref_level_f': 'Referencia szint',
+        'inp_att_f': 'Bemeneti csillapító',
+        'k_factor': 'K faktor',
+        'gpib_addr_f': 'GPIB cím',
+        'auto_export': 'Export ha kész',
+    },
+    'urh_band_measure_hp_tandberg': {
         'start_f': 'Start frekvencia',
         'stop_f': 'Stop frekvencia',
         'rbw_f': 'RBW',
@@ -209,37 +293,94 @@ labels = {
         'median': 'Median',
         'obw_left': 'OBW alsó frekvencia ',
         'obw_right': 'OBW felső frekvencia',
-        'obw': 'OBW sávszélesség',
+        'obw': 'Elfoglalt sávszélesség',
         'seek_freq': 'Csúcs frekvencia',
-        'seek_level': 'Interpolált mért érték',
-        'amp_k_fact': 'Bemenei osztó',
-        'freq_error': 'Frekvencia hiba'
+        'seek_level': 'Csúcs érték',
+        'amp_k_fact': 'Bemeneti osztó',
+        'freq_error': 'Frekvencia hiba',
+        'delay_time': 'Várakozási idő',
+        'bandw': 'Sávszélesség',
+        'offset_frequency': 'Frekvencia eltérés',
+    },
+    'variables': {
+        'esmb_freq_error': 'ESMB Frekvencia hiba',
+        'ek895_freq_error': 'EK895 Frekvencia hiba',
+        'esmb_mixer': 'ESMB Mixer átvitel',
+        'ek895_mixer': 'EK895 Mixer átvitel',
     },
     'narda_export': {
-    'start_f': 'FreqStart',
-    'stop_f': 'FreqStop',
-    'antenna': 'Antenna type',
-    'rbw_f': 'RBW',
-    'no_val_f': 'DataPoints',
-    'period': 'Sampling period',
-    'det_f': 'Detector',
-    'sweep_time': 'ScanTime',
-    #'period': 'ScanTime',
-}
+        'start_f': 'FreqStart',
+        'stop_f': 'FreqStop',
+        'antenna': 'AntennaType',
+        'rbw_f': 'FilterBandwidth',
+        'no_val_f': 'DataPoints',
+        'period': 'Sampling period',
+        'det_f': 'Detector',
+        'sweep_time': 'SweepTime',
+        'level_units': 'LevelUnits'
+    },
+    'hp_export': {
+        'start_f': 'FreqStart',
+        'stop_f': 'FreqStop',
+        'antenna': 'AntennaType',
+        'rbw_f': 'FilterBandwidth',
+        'no_val_f': 'DataPoints',
+        'period': 'Sampling period',
+        'det_f': 'Detector',
+        'sweep_time': 'SweepTime',
+        'level_units': 'LevelUnits'
+    },
+    'field_strength_esmb_export': {
+        'antenna': 'Antenna',
+        'frequency_f': 'Vételi frekvencia',
+        'det_f': 'Detektor',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+        'dem_f': 'Demodulátor mód',
+        'bw_f': 'Sávszélesség',
+        'divider_f': 'Bemeneti osztó',
+        'meas_time_f': 'Detektor időállandó',
+    },
+    'fft_spectrum': {
+        'antenna': 'Antenna típus',
+        'frequency_f': 'Vételi frekvencia',
+        'avg_time_f': 'Átlagolási idő',
+        'avg_mode_f': 'Átlagolási mód',
+        'dem_f': 'Demodulátor mód',
+        'bw_f': 'EK sávszélesség',
+        'span_f': 'FFT Sávszélesség',
+        'window_f': 'FFT ablakozás',
+        'obw': 'Elfoglalt sávszélesség',
+        'auto_export': 'Export ha kész',
+        'delay_time': 'Várakozási idő',
+        'bw_f': 'Elfoglalt sávszélesség'
+    },
+
+    'tracemode_f': {
+        'MH': 'Max Hold',
+        'OFF': 'OFF',
+        'WRIT': 'CLEAR/WRITE',
+        'MAXH': 'MAXHOLD',
+        'MINH': 'MINHOLD',
+        'VIEW': 'VIEW',
+        'BLAN': 'BLANK',
+        'ACT': 'ACT',
+        'AVG': 'AVG',
+        'MAX': 'MAX',
+        'MAX_AVG': 'MAX_AVG',
+        'MIN': 'MIN',
+        'MIN_AVG': 'MIN_AVG'
+    }
 }
 
 
 class LabelMap:
     @staticmethod
     def get_labels(type):
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("getting labels")
         return labels[type] if type in labels else []
 
     @staticmethod
     def get_label(type, key, default=None):
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        # print("getting a singla label for type: ",type)
         labels = LabelMap.get_labels(type)
         if key in labels:
             return labels[key]
@@ -250,17 +391,13 @@ class LabelMap:
 
     @staticmethod
     def get_label_value_map(type, key_values):
-        # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-        print("getting label value maps")
-        label_value_map = {}
-
+        label_value_map = OrderedDict()
 
         for key, value in key_values.items():
             label_value_map[key] = {
                 'label': LabelMap.get_label(type, key),
                 'value': value
             }
-
         return label_value_map
 
 

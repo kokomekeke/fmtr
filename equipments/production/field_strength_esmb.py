@@ -1,13 +1,27 @@
 from equipments.equipment_base import *
 import time
 
+current_kernel = app.kernel()
+
+
 
 @kernel.service_decorator('field_strength_esmb_eq')
 class EquipmentFieldStrengthESMB(Equipment):
+    current_kernel.app.logger.info('ESMB config running.')
 
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "ip_addr_f", "port_f", "det_f", "meas_time_f", "bw_f", "dem_f",
-                               "divider_f"], parameters)
+
+        print('config esmb with this params:'+str(parameters))
+        self.check_parameters([
+            "frequency_f",
+            "ip_addr_f",
+            "port_f",
+            "det_f",
+            "meas_time_f",
+            "bw_f",
+            "dem_f",
+            "divider_f"
+        ], parameters)
 
         frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_f'])
@@ -30,7 +44,12 @@ class EquipmentFieldStrengthESMB(Equipment):
         time.sleep(0.5)
 
     def measure(self, parameters):
-        self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
+        self.check_parameters([
+            "ip_addr_f",
+            "port_f",
+            "interval",
+            "period"
+        ], parameters)
 
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
@@ -46,9 +65,9 @@ class EquipmentFieldStrengthESMB(Equipment):
 
             measurement = self.query_instance('SENS:DATA?')
 
-            #if float(measurement) >= 85:
+            # if float(measurement) >= 85:
             #   self.write_instance('INP:ATT:AUTO OFF')
-            #else:
+            # else:
             self.write_instance('INP:ATT:AUTO ON')
 
             att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
@@ -59,8 +78,9 @@ class EquipmentFieldStrengthESMB(Equipment):
 
             yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
 
+            print('esmb single result:' + str(measurement))
+
             end_time = time.time()
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
-

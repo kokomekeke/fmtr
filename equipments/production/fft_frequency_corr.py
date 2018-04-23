@@ -1,13 +1,12 @@
-from equipments.equipment_base import *
-from pyvisa import  constants
-import time
 import datetime
 from app.models import db_session, Antenna
+import time
 
+from equipments.equipment_base import *
 
 
 @kernel.service_decorator('fft_frequency_corr_eq')
-class EquipmentFrequencyEKFFT(Equipment):
+class EquipmentFftFrequencyCorr(Equipment):
     count = 0
     values = []
     trac = []
@@ -46,12 +45,13 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.obw = float(parameters['obw'])
 
         self.init_results(self.no_val)
-        print('fft addr' + str(gpib_addr))
-        self.instance = self.resource_manager.open_resource('GPIB::'+str(gpib_addr)+'::INSTR',
-                                                            write_termination='\n',
-                                                            read_termination='\n')
+        self.instance = self.resource_manager.open_resource(
+            'GPIB::'+str(gpib_addr)+'::INSTR',
+            write_termination='\n',
+            read_termination='\n')
 
         # self.instance.timeout = 5000 #tmo in ms
+        # TODO: nem sok ez?
         self.instance.timeout = 20000000  # tmo in ms
 
 

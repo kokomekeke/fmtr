@@ -1,5 +1,9 @@
-from flask import render_template, Blueprint, redirect, url_for, flash
-from app.models import db_session, Equipment
+print('IMPORT APP.CONTROLLERS.WORKSTATION_SETTINGS.EQUIPMENT')
+from flask import render_template, Blueprint, redirect, url_for, flash, current_app
+from flask_login import current_user, login_required
+
+import app
+from app.models import Equipment, db_session, User, Role, EquipmentRoles
 from app.forms.equipment import EquipmentForm
 from app import kernel
 from slugify import slugify
@@ -12,8 +16,25 @@ blueprint = Blueprint(
 
 
 @blueprint.route("/workstation-settings/equipment", methods=['GET'])
+@login_required
 def index():
-    equipments = Equipment.query.all()
+
+    if app.all_view_permission.can():
+        equipments = Equipment.query.filter_by(
+            workstation_id=app.kernel().workstation.id
+        ).all()
+    else:
+        equipments = Equipment.query.filter_by(
+            workstation_id=app.kernel().workstation.id
+        ).join(Equipment.roles).join(Role.users).filter_by(
+            id=current_user.id
+        ).all()
+
+    kernel().app.logger.info('Index equipments on workstation[slug=%s] as user[username=%s], result count: %d' % (
+        kernel().workstation.slug,
+        current_user.username,
+        len(equipments)
+    ))
     return render_template('workstation_settings/equipment/index.html', equipments=equipments)
 
 
@@ -38,11 +59,6 @@ def store():
         return render_template('workstation_settings/equipment/create.html', equipment=equipment, form=form)
 
     form.populate_obj(equipment)
-
-
-
-
-
 
     flash('Equipment was saved successfully', 'success')
 
@@ -84,8 +100,6 @@ def update(id):
         return render_template('workstation_settings/equipment/edit.html', equipment=equipment, form=form)
 
     form.populate_obj(equipment)
-
-
 
     db_session.commit()
     db_session.flush()
