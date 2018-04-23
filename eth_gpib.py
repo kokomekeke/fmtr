@@ -220,7 +220,7 @@ class ResourceManager(Thread):
             return 'succes'
 
         def query(self, string_qr):
-            print(str(datetime.datetime.now()) + ' ' + string_qr)
+            print('query'+str(datetime.datetime.now()) + ' ' + string_qr)
 
             if (self.gpib_d == ('GPIB2')):
                 print('0 board query')
@@ -236,7 +236,7 @@ class ResourceManager(Thread):
                 print(str('qr result') + ',' + str(self.read_str) + ',' + str(string_qr))
 
             elif (self.gpib_d == ('GPIB1')):
-                print('1 board query')
+                print('1 board query:'+str(string_qr))
 
                 # buff = self.card.query('++read eoi')
 

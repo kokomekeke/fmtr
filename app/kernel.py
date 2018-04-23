@@ -455,7 +455,6 @@ class Server(Kernel, Command):
                help="Port of the ETH-GPIB1 converter"),
         Option('--resource-manager', '-rm',
                dest='resource_manager',
-               default='visa',
                help="Resource manager namespace",
                choices=[
                    'visa',
