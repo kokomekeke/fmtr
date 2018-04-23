@@ -231,10 +231,11 @@
 
         })
         
-        // jelenleg aktiv panel nyitasa
+        // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda
         if ($(document).ready){
             $('#trigger_meas_pane-{{ opened_measure_id }}').click();
             $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').tab('show');
+            $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').get(0).scrollIntoView();
         }
 
 </script>

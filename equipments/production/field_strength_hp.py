@@ -20,7 +20,7 @@ class EquipmentFieldStrengthHP(Equipment):
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
+        self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
         self.instance.timeout = 2000000
 
         self.write_instance('IP')
@@ -73,7 +73,7 @@ class EquipmentFieldStrengthHP(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
         for x in range(0, int(interval / period)):

@@ -27,6 +27,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     def config(self, parameters):
         print('fft conf start')
         current_kernel.app.logger.info('ESMB config running.')
+        print('fft con begin')
         self.count = 0
         self.check_parameters([
             'gpib_addr_f',
@@ -66,6 +67,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
+        #print('reqdt fft' + str(self.query_instance('REQDTN')))
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
         self.write_instance('FMT0')  # ASCII mode
