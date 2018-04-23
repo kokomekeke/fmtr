@@ -33,8 +33,12 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
         self.center_freq = float(parameters['frequency_f'])
+        print('center:'+str(self.center_freq))
+        #self.center_freq=12000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
+
+
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
@@ -48,6 +52,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
+        print('config freq:'+str(self.start_freq)+','+str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
 
@@ -58,12 +63,12 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
-        print(float(self.start_stat))
+        print('start'+str(float(self.start_stat)))
 
         self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
-        print(float(self.stop_stat))
+        print('stop'+str(float(self.stop_stat)))
 
         if (float(self.stop_freq) < float(self.start_stat)):
 

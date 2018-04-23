@@ -84,7 +84,7 @@ class QueueHandler(LoggableMixin):
                 schedule_db = db_session.query(Schedule).get(int(job['schedule_id']))
                 self.measure.set_measure(schedule_db.measure)
                 self.measure.config_equipment(config=job['measure_data'])
-                self.measure.do_measure()
+                self.measure.do_measure(queue_handler=self)
             except MeasureException as e:
                 if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
                     raise e

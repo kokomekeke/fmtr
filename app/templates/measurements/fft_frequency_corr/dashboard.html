@@ -2,11 +2,17 @@
     <h5>EK Paraméterek</h5>
 </div>
 {% with form=field_strength_ek %}
+
 {% include 'measurements/fft_frequency_corr/dashboard_ek.html' %}
+
 {% endwith %}
+
 <div class="col-sm-12">
     <h5>FFT Paraméterek</h5>
 </div>
+
+{{ form.ek_id(type='hidden') }}
+
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.frequency_f.label(class="col-sm-4 text-right meas-label") }}
@@ -23,8 +29,7 @@
         {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1)
-                }}
+                {{ form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
                 <span class="input-group-addon">sec</span>
             </div>
             <p class="help-block">Megegyezik az EK mérési idejével.</p>

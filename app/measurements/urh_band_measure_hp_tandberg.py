@@ -35,7 +35,6 @@ class MeasureURHBandMeasureServiceHPTandberg(MeasureService):
     tandberg_measure = None
 
     related_equipments = {
-        'sat_tandberg': 'tandberg_id',
         'adam_relay': 'adam_id'
 
     }

@@ -205,7 +205,7 @@ class Kernel(Command):
         """
         error_log_file_handler = logging.FileHandler('%s/error.log' % self.app.config['LOG_FOLDER'])
         error_log_file_handler.setLevel(level=logging.ERROR)
-        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        formatter = logging.Formatter('[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s')
         error_log_file_handler.setFormatter(formatter)
         self.app.logger.addHandler(error_log_file_handler)
 
@@ -220,7 +220,7 @@ class Kernel(Command):
 
         schedule_log_file_handler = logging.FileHandler('%s/scheduler.log' % self.app.config['LOG_FOLDER'])
         schedule_log_file_handler.setLevel(level=logging.INFO)
-        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        formatter = logging.Formatter('[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s')
         schedule_log_file_handler.setFormatter(formatter)
 
         schedule_logger.addHandler(schedule_log_file_handler)
@@ -348,16 +348,16 @@ class Kernel(Command):
 
             if self.app.config['RESOURCE_MANAGER'] == 'eth_gpib':
                 rm.gpib_virtual_pipe(
-                    ip_address=self.app.config['ETH_GPIB0_HOST'],
-                    port=self.app.config['ETH_GPIB0_PORT'],
+                    ip_address=self.app.config['ETH_GPIB2_HOST'],
+                    port=self.app.config['ETH_GPIB2_PORT'],
                     ip_address_1=self.app.config['ETH_GPIB1_HOST'],
                     port1=self.app.config['ETH_GPIB1_PORT']
                 )
-                logging.warning('ETH-GPIB0: %s:%s' % (self.app.config['ETH_GPIB0_HOST'], self.app.config['ETH_GPIB0_PORT']))
+                logging.warning('ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
                 logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
 
             self.register_service('rm', rm)
-            logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)
+            logging.warning('Instantiated %s resource manager with backend: %s' % (ResourceManagerClass, visa_backend))
         except OSError as e:
             raise ApplicationException(e, 'Could not initialize VISA backend[%s]!' % visa_backend)
         return rm
@@ -437,25 +437,20 @@ class Server(Kernel, Command):
                dest='socket_host',
                default='0.0.0.0',
                help="Hostname or IP address of the socket server, default=localhost/0.0.0.0"),
-        Option('--eth-gpib0-host', '-eh0',
-               dest='eth_gpib0_host',
-               # default='10.0.2.4',
-               help="Hostname or IP address of the ETH-GPIB0 converter"),
-        Option('--eth-gpib0-port', '-ep0',
-               dest='eth_gpib0_port',
-               # default='1234',
-               help="Port of the ETH-GPIB0 converter"),
+        Option('--eth-gpib2-host', '-eh2',
+               dest='eth_gpib2_host',
+               help="Hostname or IP address of the ETH-GPIB2 converter"),
+        Option('--eth-gpib2-port', '-ep2',
+               dest='eth_gpib2_port',
+               help="Port of the ETH-GPIB2 converter"),
         Option('--eth-gpib1-host', '-eh1',
                dest='eth_gpib1_host',
-               # default='10.0.2.4',
                help="Hostname or IP address of the ETH-GPIB1 converter"),
         Option('--eth-gpib1-port', '-ep1',
                dest='eth_gpib1_port',
-               # default='1234',
                help="Port of the ETH-GPIB1 converter"),
         Option('--resource-manager', '-rm',
                dest='resource_manager',
-               default='visa',
                help="Resource manager namespace",
                choices=[
                    'visa',

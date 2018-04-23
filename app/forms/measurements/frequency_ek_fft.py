@@ -1,4 +1,4 @@
-from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 
@@ -10,52 +10,41 @@ from app.label_map import TypeLabelMap
 from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
 from app.models import Antenna, GlobalVar
 
+MEASUREMENT_SLUG = 'frequency_ek_fft'
+MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 kernel = app.kernel()
-measure = kernel.service('frequency_ek_fft')  # type: MeasureServiceFrequencyEKFFT
-labels = TypeLabelMap('frequency_ek_fft')
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceFrequencyEKFFT
+labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 
-@kernel.service_decorator('frequency_ek_fft_form_factory')
+@kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class FreqEKFFTFormFactory():
     def create_form(self, data=None):
-        print("creating ek fft form")
-        return FrequencyEKFFTForm(data=data)
-
-
-def antennas():
-    sess = kernel.service("db").session
-    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
-    return antennak
+        return FrequencyEKFFTForm(prefix=MEASUREMENT_SLUG, data=data)
 
 
 class FrequencyEKFFTForm(BaseMeasureForm):
-    print("ek fft form")
-
-    ek_id = IntegerField()
-
-    antenna = QuerySelectField(
-        label=labels.get_label('antenna'),
+    ek_id = IntegerField(
         validators=[
-            DataRequired('Antenna type is required.')
-        ],
-        query_factory=antennas,
-        get_pk=lambda x: x.id,
-        get_label=lambda x: x.name,
-        default=1)
+            validators.optional()
+        ]
+    )
 
     frequency_f = IntegerField(
         labels.get_label('frequency_f'),
         validators=[
             DataRequired('Frequency is required')
         ],
-        default=12000)
+        default=12000
+    )
 
     avg_time_f = IntegerField(
         labels.get_label('avg_time_f'),
         validators=[
             DataRequired('AVG time is required.')
         ],
-        default=10)
+        default=10
+    )
 
     avg_mode_f = RadioField(
         labels.get_label('avg_mode_f'),
@@ -65,7 +54,9 @@ class FrequencyEKFFTForm(BaseMeasureForm):
         choices=[
             ('LINEAR', 'LINEAR'),
             ('MAXHOLD', 'MAXHOLD')
-        ], default='LINEAR')
+        ],
+        default='LINEAR'
+    )
 
     span_f = SelectField(
         labels.get_label('span_f'),
@@ -88,10 +79,11 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             (10000, '10000')
         ],
         coerce=int,
-        default=200)
+        default=200
+    )
 
     window_f = SelectField(
-        labels.get_label('window_f'),
+        label=labels.get_label('window_f'),
         validators=[
             DataRequired('FFT window function')
         ],
@@ -100,29 +92,25 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             ('RECT', 'RECT'),
             ('FLATPASS', 'FLATPASS'),
             ('MINIMUM', 'MINIMUM')
-        ], default='HANNING')
+        ],
+        default='HANNING'
+    )
 
     obw = DecimalField(
-        labels.get_label('obw'),
+        label=labels.get_label('obw'),
         validators=[
             DataRequired('Performance bandwidth is required.')
         ],
-        default=99)
-
-    interval = IntegerField(
-        labels.get_label('interval'),
-        validators=[
-            DataRequired('Measurement length is required.'),
-            # GreaterThan('period', allow_equal=True, message='Measurement length must be greater or equal to Sampling period.')
-        ],
-        default=10)
+        default=99
+    )
 
     delay_time = StringField(
         labels.get_label('delay_time'),
         validators=[
             DataRequired('Performance bandwidth is required.')
         ],
-        default=10)
+        default=10
+    )
 
     ek895_fft_mixer = StringField(
         label=labels.get_label('ek895_fft_mixer'),

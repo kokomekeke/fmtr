@@ -1,4 +1,4 @@
-from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 
@@ -13,7 +13,6 @@ from app.models import Antenna, GlobalVar
 
 MEASUREMENT_SLUG = 'fft_frequency_corr'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
-
 kernel = app.kernel()
 measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceFFTfrequencycorrection
 labels = TypeLabelMap(MEASUREMENT_SLUG)
@@ -23,34 +22,31 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 class FftFrequencyCorrFormFactory():
 
     def create_form(self, data=None):
-        print("creating ek fft form")
-        return FftFrequencyCorrForm(data=data)
+        return FftFrequencyCorrForm(prefix=MEASUREMENT_SLUG, data=data)
 
 
 class FftFrequencyCorrForm(BaseMeasureForm):
-    print("ek cal fft form")
-
-    ek_id = IntegerField()
-
-    antenna = QuerySelectField(
-        label=labels.get_label('antenna'),
+    ek_id = IntegerField(
         validators=[
-            DataRequired('Antenna type is required.')
-        ],
-        query_factory=antennas(MEASUREMENT_SLUG),
-        get_pk=lambda x: x.id,
-        get_label=lambda x: x.name,
-        default=1)
+            validators.optional()
+        ]
+    )
 
     frequency_f = IntegerField(
-        labels.get_label('frequency_f'),
-        validators=[DataRequired('Frequency is required')],
-        default=12000)
+        label=labels.get_label('frequency_f'),
+        validators=[
+            DataRequired('Frequency is required')
+        ],
+        default=12000
+    )
 
     avg_time_f = IntegerField(
-        labels.get_label('avg_time_f'),
-        validators=[DataRequired('AVG time is required.')],
-        default=10)
+        label=labels.get_label('avg_time_f'),
+        validators=[
+            DataRequired('AVG time is required.')
+        ],
+        default=10
+    )
 
     avg_mode_f = RadioField(
         labels.get_label('avg_mode_f'),
@@ -60,7 +56,9 @@ class FftFrequencyCorrForm(BaseMeasureForm):
         choices=[
             ('LINEAR', 'LINEAR'),
             ('MAXHOLD', 'MAXHOLD')
-        ], default='LINEAR')
+        ],
+        default='LINEAR'
+    )
 
     span_f = SelectField(
         labels.get_label('span_f'),
@@ -82,7 +80,8 @@ class FftFrequencyCorrForm(BaseMeasureForm):
             (10000, '10000')
         ],
         coerce=int,
-        default=200)
+        default=200
+    )
 
     window_f = SelectField(
         labels.get_label('window_f'),
@@ -95,18 +94,19 @@ class FftFrequencyCorrForm(BaseMeasureForm):
             ('FLATPASS', 'FLATPASS'),
             ('MINIMUM', 'MINIMUM')
         ],
-        default='HANNING')
+        default='HANNING'
+    )
 
     obw = DecimalField(
         labels.get_label('obw'),
         validators=[
             DataRequired('Performance bandwidth is required.')
         ],
-        default=99)
+        default=99
+    )
 
     ek895_fft_mixer = StringField(
         label=labels.get_label('ek895_fft_mixer'),
         default=GlobalVar.get('ek895_fft_mixer'),
         widget=GlobalVarWidget()
     )
-

@@ -4,7 +4,7 @@
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 {{ tandberg_form.symbol_rate_f(class='form-control', type='number', min=1000000, max=44500000) }}
-                <span class="input-group-addon">Samp/sec</span>
+                <span class="input-group-addon">Sym/sec</span>
             </div>
         </div>
     </div>
@@ -88,14 +88,6 @@
     </div>
 </div>
 
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ tandberg_form.lnb_boost_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ tandberg_form.lnb_boost_f(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
 
 <div class="form-group col-sm-12">
     <div class="row">
@@ -120,24 +112,6 @@
         {{ tandberg_form.inp_mod_type_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             {{ tandberg_form.inp_mod_type_f(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
-
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ tandberg_form.outp_mode_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ tandberg_form.outp_mode_f(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
-
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ tandberg_form.range_mode_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ tandberg_form.range_mode_f(class='form-control input-sm') }}
         </div>
     </div>
 </div>

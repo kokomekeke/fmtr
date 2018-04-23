@@ -13,7 +13,6 @@ from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
 
 MEASUREMENT_SLUG = 'field_strength_esmb'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
-
 kernel = app.kernel()
 measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceFieldStrengthESMB
 labels = TypeLabelMap(MEASUREMENT_SLUG)
@@ -23,11 +22,12 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 class FieldStrengthESMBFormFactory():
     def create_form(self, data=None):
         print("creating esmb form")
-        return FieldStrengthESMBForm(data=data)
+        return FieldStrengthESMBForm(prefix=MEASUREMENT_SLUG, data=data)
 
 
 class FieldStrengthESMBForm(BaseMeasureForm):
     print("create only esmb form")
+
     det_f = SelectField(
         labels.get_label('det_f'),
         validators=[DataRequired('Detector is required.')],
@@ -96,7 +96,9 @@ class FieldStrengthESMBForm(BaseMeasureForm):
             (6000, '6000'),
             (8000, '8000'),
             (9000, '9000')
-        ], default=9000, coerce=int)
+        ],
+        default=9000,
+        coerce=int)
 
     divider_f = SelectField(
         labels.get_label('divider_f'),
@@ -110,4 +112,5 @@ class FieldStrengthESMBForm(BaseMeasureForm):
         labels.get_label('meas_time_f'),
         validators=[
             DataRequired('Measurement time is required')
-        ], default=200)
+        ],
+        default=200)
