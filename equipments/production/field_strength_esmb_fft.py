@@ -67,7 +67,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
-        print('reqdt fft' + str(self.query_instance('REQDTN')))
+        #print('reqdt fft' + str(self.query_instance('REQDTN')))
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
         self.write_instance('FMT0')  # ASCII mode

@@ -122,9 +122,11 @@ class ResourceManager(Thread):
 
                 self.card.write(self.addressing)
 
-                buff = self.card.query('++read eoi')
+                #buff = self.card.query('++read eoi')
 
-                print(buff)
+                #print(buff)
+
+                print("end of 1 board init")
 
                 lock.release()
 
@@ -248,6 +250,7 @@ class ResourceManager(Thread):
 
                 lock.release()
 
+                print('query answer 1:'+str(self.read_str))
                 # print(str('qr result') + ',' + str(self.read_str)+','+str(string_qr))
 
 
