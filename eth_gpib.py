@@ -15,6 +15,7 @@ class ResourceManager(Thread):
         global be
         be = backend
         Thread.__init__(self)
+        print('eth gpib card')
 
         # global ip_add
         # ip_addr=ip_add
@@ -56,9 +57,9 @@ class ResourceManager(Thread):
 
             print('first char of the addr:' + str(self.gpib_d[0]))
 
-            if (self.gpib_d == ('GPIB0')):
+            if (self.gpib_d == ('GPIB2')):
 
-                print('0 board init')
+                print('2 board init')
 
                 lock.acquire()
                 self.card = rm.open_resource('TCPIP::' + ip_addr + '::' + prt + '::SOCKET', write_termination='\n',
@@ -118,7 +119,7 @@ class ResourceManager(Thread):
 
                 lock.release()
 
-            elif (self.gpib_d == ('GPIB2')):
+            elif (self.gpib_d == ('GPIB0')):
                 self.card = rm.open_resource(addr, read_termination=read_termination,
                                              write_termination=write_termination)
 
@@ -148,7 +149,7 @@ class ResourceManager(Thread):
         def write(self, string_wr):
 
 
-            if (self.gpib_d == ('GPIB0')):
+            if (self.gpib_d == ('GPIB2')):
 
                 print('0 board write')
                 lock.acquire()
@@ -215,7 +216,7 @@ class ResourceManager(Thread):
         def query(self, string_qr):
             print(str(datetime.datetime.now()) + ' ' + string_qr)
 
-            if (self.gpib_d == ('GPIB0')):
+            if (self.gpib_d == ('GPIB2')):
                 print('0 board query')
 
 
@@ -283,7 +284,7 @@ class ResourceManager(Thread):
 
             print('first char of the addr rd:' + str(self.gpib_d[0]))
 
-            if (self.gpib_d == ('GPIB0')):
+            if (self.gpib_d == ('GPIB2')):
                 print('0 and 1 board read')
 
 

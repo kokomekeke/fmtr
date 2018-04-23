@@ -342,12 +342,12 @@ class Kernel(Command):
 
             if self.app.config['RESOURCE_MANAGER'] == 'eth_gpib':
                 rm.gpib_virtual_pipe(
-                    ip_address=self.app.config['ETH_GPIB0_HOST'],
-                    port=self.app.config['ETH_GPIB0_PORT'],
+                    ip_address=self.app.config['ETH_GPIB2_HOST'],
+                    port=self.app.config['ETH_GPIB2_PORT'],
                     ip_address_1=self.app.config['ETH_GPIB1_HOST'],
                     port1=self.app.config['ETH_GPIB1_PORT']
                 )
-                logging.warning('ETH-GPIB0: %s:%s' % (self.app.config['ETH_GPIB0_HOST'], self.app.config['ETH_GPIB0_PORT']))
+                logging.warning('ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
                 logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
 
             self.register_service('rm', rm)
@@ -431,14 +431,14 @@ class Server(Kernel, Command):
                dest='socket_host',
                default='0.0.0.0',
                help="Hostname or IP address of the socket server, default=localhost/0.0.0.0"),
-        Option('--eth-gpib0-host', '-eh0',
-               dest='eth_gpib0_host',
+        Option('--eth-gpib2-host', '-eh2',
+               dest='eth_gpib2_host',
                # default='10.0.2.4',
-               help="Hostname or IP address of the ETH-GPIB0 converter"),
-        Option('--eth-gpib0-port', '-ep0',
-               dest='eth_gpib0_port',
+               help="Hostname or IP address of the ETH-GPIB2 converter"),
+        Option('--eth-gpib2-port', '-ep2',
+               dest='eth_gpib2_port',
                # default='1234',
-               help="Port of the ETH-GPIB0 converter"),
+               help="Port of the ETH-GPIB2 converter"),
         Option('--eth-gpib1-host', '-eh1',
                dest='eth_gpib1_host',
                # default='10.0.2.4',

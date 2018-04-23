@@ -18,6 +18,7 @@ class EquipmentGPSRequest(Equipment):
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
                                                             write_termination='\r', read_termination='\r')
 
+        print('gps conf succeded')
         print('gps coordinates'+str(self.instance.query('CCGPQ,RMC')))
 
     def measure(self, parameters):
