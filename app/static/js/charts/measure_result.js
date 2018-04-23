@@ -19,6 +19,23 @@ class BaseMeasureResult{
             'Név: ' + this.name + '  Tipus: ' + this.equipment_type;
     }
 
+
+    setXAxisAsTime(options) {
+      options.scales.xAxes = [{
+        type: "time",
+        ticks: {
+          autoSkip: true,
+          maxTicksLimit: 20
+        },
+        time: {
+          displayFormats: {
+            second: "HH:mm:ss"
+          },
+          unit: "second"
+        }
+      }];
+    }
+
     changeChart(data){
 //        try {
             let result = data.result;
@@ -155,7 +172,7 @@ class NardaMeasureResult extends BaseMeasureResult{
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
-    postProcessData(ts, data) {
+    postProcessDataf(ts, data) {
         console.debug('NardaMeasureResult.postProcessData', data);
         this.chart.data.datasets[0].data = data.data;
     }
@@ -196,16 +213,7 @@ Object.assign(UrhBandMeasureHpTandbergMeasureResult.prototype, general_chartable
 Object.assign(UrhBandMeasureHpTandbergMeasureResult.prototype, urh_band_measure_hp_tandberg_initiable);
 
 
-class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
-    initVariables(element) {
-        super.initVariables(element);
-        this.default_options.data.datasets[0].label = 'Field strength';
 
-    }
-}
-
-Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
-Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_esmb_initiable);
 
 class UrhDemodulationMeasureResult extends BaseMeasureResult{
     initVariables(element) {
@@ -263,16 +271,47 @@ class EsmbUrhMeasureResult extends BaseMeasureResult{
 Object.assign(EsmbUrhMeasureResult.prototype, general_chartable);
 Object.assign(EsmbUrhMeasureResult.prototype, esmb_urh_initiable);
 
+class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+
+    }
+
+    postProcessData(ts, data) {
+        console.debug('FieldStrengthEsmbMeasureResult.postProcessData', data);
+        this.chart.data.labels = data.labels;
+
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+
+        this.chart.data.datasets[0].data = data.data;
+    }
+}
+
+Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
+Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_esmb_initiable);
+
 class FieldStrengthEkMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
 
     }
+
+    postProcessData(ts, data) {
+        console.debug('FieldStrengthEkMeasureResult.postProcessData', data);
+        this.chart.data.labels = data.labels;
+
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+
+        this.chart.data.datasets[0].data = data.data;
+    }
 }
 
-Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
-Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_ek_initiable);
+Object.assign(FieldStrengthEkMeasureResult.prototype, general_chartable);
+Object.assign(FieldStrengthEkMeasureResult.prototype, field_strength_ek_initiable);
 
 
 class GpsRequestMeasureResult extends BaseMeasureResult{
@@ -291,21 +330,6 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
         this.setXAxisAsTime(this.chart.options);
     }
 
-    setXAxisAsTime(options) {
-      options.scales.xAxes = [{
-        type: "time",
-        ticks: {
-          autoSkip: true,
-          maxTicksLimit: 20
-        },
-        time: {
-          displayFormats: {
-            second: "HH:mm:ss"
-          },
-          unit: "second"
-        }
-      }];
-    }
 }
 
 Object.assign(GpsRequestMeasureResult.prototype, general_chartable);
@@ -318,6 +342,13 @@ class DuodemMeasureResult extends GpsRequestMeasureResult {
 Object.assign(DuodemMeasureResult.prototype, general_chartable);
 Object.assign(DuodemMeasureResult.prototype, duodem_initiable);
 
+class SatTandbergMeasureResult extends GpsRequestMeasureResult {
+
+}
+
+Object.assign(SatTandbergMeasureResult.prototype, general_chartable);
+Object.assign(SatTandbergMeasureResult.prototype, sat_tandberg_initiable);
+
 
 class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
     initVariables(element) {
@@ -325,54 +356,203 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
-    changeChart(data){
-        if (typeof data.min !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.min = data.min;
-        }
-        if (typeof data.max !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.max = data.max;
-        }
-        if (typeof data.labels !== 'undefined') {
-            this.chart.data.labels = data.labels;
-        }
+    postProcessData(ts, data) {
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        this.chart.data.labels = data.labels;
 
-        this.chart.data.datasets[0].data = data.data;
+        this.chart.data.datasets[0].data = data.chart;
 
-        if (typeof data.seek_level !== 'undefined') {
-            this.chart.data.datasets[2].data = [
+        this.chart.data.datasets[1].data = [
                 {
-                    x: 0,
-                    y: data.seek_level.data.data
-                }
-            ];
-        }
-
-        if (typeof data.obw_data !== 'undefined') {
-            this.chart.data.datasets[1].data = [
-                {
-                    x: parseFloat(data.obw_data.left_freq),
+                    x: data.left_freq,
                     y: data.min
                 },
                 {
-                    x: parseFloat(data.obw_data.left_freq),
+                    x: data.left_freq,
                     y: data.max
                 },
                 {
-                    x: parseFloat(data.obw_data.right_freq),
+                    x: data.right_freq,
                     y: data.max
                 },
                 {
-                    x: parseFloat(data.obw_data.right_freq),
+                    x: data.right_freq,
                     y: data.min
                 }
             ];
-        }
 
-
-        this.chart.update();
+        this.chart.data.datasets[2].data = [
+                {
+                    x: data.seek_freq,
+                    y: data.seek_level
+                }
+            ];
     }
 }
 
 Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, esmb_fft_initiable);
 
+class EsmbFftFrequencyCorrMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+    }
+
+    init(element){
+        this.initVariables(element);
+        this.initChart();
+        this.initEventListeners();
+
+        this.updateActiveData();
+        this.changeChart(this.activeResult);
+        this.changeCalculations(this.activeResult.result);
+    }
+
+    postProcessData(ts, data) {
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        this.chart.data.labels = data.labels;
+
+        this.chart.data.datasets[0].data = data.chart;
+
+        this.chart.data.datasets[1].data = [
+                {
+                    x: data.left_freq,
+                    y: data.min
+                },
+                {
+                    x: data.left_freq,
+                    y: data.max
+                },
+                {
+                    x: data.right_freq,
+                    y: data.max
+                },
+                {
+                    x: data.right_freq,
+                    y: data.min
+                }
+            ];
+
+        this.chart.data.datasets[2].data = [
+                {
+                    x: data.seek_freq,
+                    y: data.seek_level
+                }
+            ];
+    }
+}
+
+Object.assign(EsmbFftFrequencyCorrMeasureResult.prototype, general_chartable);
+Object.assign(EsmbFftFrequencyCorrMeasureResult.prototype, esmb_fft_frequency_corr_initiable);
+
+class FftFrequencyCorrMeasureResult extends BaseMeasureResult{
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+    }
+
+    init(element){
+        this.initVariables(element);
+        this.initChart();
+        this.initEventListeners();
+
+        this.updateActiveData();
+        this.changeChart(this.activeResult);
+        this.changeCalculations(this.activeResult.result);
+    }
+
+    postProcessData(ts, data) {
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        this.chart.data.labels = data.labels;
+
+        this.chart.data.datasets[0].data = data.chart;
+
+        this.chart.data.datasets[1].data = [
+                {
+                    x: data.left_freq,
+                    y: data.min
+                },
+                {
+                    x: data.left_freq,
+                    y: data.max
+                },
+                {
+                    x: data.right_freq,
+                    y: data.max
+                },
+                {
+                    x: data.right_freq,
+                    y: data.min
+                }
+            ];
+
+        this.chart.data.datasets[2].data = [
+                {
+                    x: data.seek_freq,
+                    y: data.seek_level
+                }
+            ];
+    }
+}
+
+Object.assign(FftFrequencyCorrMeasureResult.prototype, general_chartable);
+Object.assign(FftFrequencyCorrMeasureResult.prototype, fft_frequency_corr_initiable);
+
+class FrequencyEkFftMeasureResult extends BaseMeasureResult{
+
+    initVariables(element) {
+        super.initVariables(element);
+        this.default_options.data.datasets[0].label = 'Field strength';
+    }
+
+    init(element){
+        this.initVariables(element);
+        this.initChart();
+        this.initEventListeners();
+
+        this.updateActiveData();
+        this.changeChart(this.activeResult);
+        this.changeCalculations(this.activeResult.result);
+    }
+
+    postProcessData(ts, data) {
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        this.chart.data.labels = data.labels;
+
+        this.chart.data.datasets[0].data = data.chart;
+
+        this.chart.data.datasets[1].data = [
+                {
+                    x: data.left_freq,
+                    y: data.min
+                },
+                {
+                    x: data.left_freq,
+                    y: data.max
+                },
+                {
+                    x: data.right_freq,
+                    y: data.max
+                },
+                {
+                    x: data.right_freq,
+                    y: data.min
+                }
+            ];
+
+        this.chart.data.datasets[2].data = [
+                {
+                    x: data.seek_freq,
+                    y: data.seek_level
+                }
+            ];
+    }
+}
+
+Object.assign(FrequencyEkFftMeasureResult.prototype, general_chartable);
+Object.assign(FrequencyEkFftMeasureResult.prototype, frequency_ek_fft_initiable);

@@ -56,6 +56,7 @@ class MeasureHandler {
     }
 
     setStatus(status) {
+        
 /*
         this.status = status;
         if (status) {
@@ -169,7 +170,11 @@ class MeasureHandler {
             let rows = [];
 
             for(let key in calculations){
-                rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>')
+                if (key.includes('meas_name_')){
+                    rows.push('<tr class="info"><th class="lead" colspan="2">' + calculations[key].value + '</th></tr>')
+                } else {
+                    rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>')
+                }
             }
 
             container.html(rows);
@@ -205,18 +210,17 @@ class MeasureHandler {
 
                 t.showCalculations(calculations);
             }
-            t.postProcessData();
+            t.postProcessData(d);
 
 
             t.chart_data = d;
-            t.chart.data.datasets[0].data = d.data;
             t.calibrateChart(d);
             t.updateData(d);
         });
     }
 
     postProcessData(data) {
-
+        this.chart.data.datasets[0].data = data.chart;
     }
 }
 

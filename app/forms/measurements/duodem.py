@@ -13,7 +13,7 @@ MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 kernel = app.kernel()
 measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceDuodem
 # TODO: recheck
-labels = TypeLabelMap('gps_request')
+labels = TypeLabelMap('duodem')
 
 
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
@@ -24,6 +24,9 @@ class DuodemFormFactory():
 
 
 class DuodemForm(BaseMeasureForm):
+    miki_id = IntegerField()
+    rotator_id = IntegerField()
+    esmb_id=IntegerField()
     interval = IntegerField(
         label=labels.get_label('interval'),
         validators=[

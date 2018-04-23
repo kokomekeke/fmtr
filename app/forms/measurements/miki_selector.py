@@ -68,7 +68,7 @@ class MikiSELECTORForm(BaseMeasureForm):
 
     ant_addr_second_f = SelectField(
         labels.get_label('ant_addr_second_f'),
-        validators=[DataRequired('Antenna is required.')], default='30',
+        validators=[DataRequired('Antenna is required.')], default='27',
         choices=[
             ('20', 'Torles'),
             ('21', '---'),

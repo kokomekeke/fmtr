@@ -1,11 +1,9 @@
-from app.measurements.base import *
-import app
-import eventlet
-from math import ceil
+from statistics import median
 
+from sqlalchemy import desc
+
+from app.measurements.base import *
 from app.models import Antenna
-from equipments.equipment_base import Equipment
-from app import render_without_request
 
 
 @kernel.service_decorator('occupancy_hp')
@@ -92,11 +90,11 @@ class MeasureServiceOccupancyHP(MeasureService):
 
         super().give_schedule(self.equipment_sch)
 
-    def optimize_data_for_chart(self, row):
+    def optimize_data_for_chart(self, **kwargs):
         print("optimizng data for charts in occupancy hp")
         # row = row.strip("\r\n\t")
         # data = row.split(',')
-        data = row
+        data = kwargs['result']
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 
@@ -122,50 +120,67 @@ class MeasureServiceOccupancyHP(MeasureService):
                 ))
                 index += 1
 
-        return chart_data
+        return dict(chart=chart_data)
 
-    def run(self):
-        print("occupancy hp measure run")
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
-        edges = {'max': result_max, 'min': result_max - 120}
+    def get_additional_calculation(self, **kwargs):
+        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        values = [float(d['y']) for d in kwargs['data']]
 
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            max=edges['max'],
-            min=edges['min'],
+        min_value = min(values)
+        max_value = max(values)
+        median_value = median(values)
+        range_value = max_value - min_value
 
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
+        calculation = dict(
+            sweep_time=kwargs['sweep_time'],
+            min=min_value,
+            max=max_value,
+            median=median_value,
+            range=range_value
+        )
 
-                measure_config=self.get_label_value_map())
-        ))
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
-        equipment = self.get_equipment()  # type: Equipment
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
-        self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
-        self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+        return calculation_representation_builder.build()
 
-        equipment.measure(self.equipment_params)
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
 
-        try:
-            for row in equipment.measure(self.equipment_params):
-                chart_data = self.optimize_data_for_chart(row['result'])
-                print('sweep' + str(row['sweep_time']))
-                self.config['sweep_time'] = (row['sweep_time'])
-                print('sweep after req' + str(self.config['sweep_time']))
-                chart_data = dict(
-                    data=chart_data,
-                    labels=self.get_labels_for_chart(),
-                    max=edges['max'],
-                    min=edges['min'],
-                    sweep_time=float(row['sweep_time']) * 1000)
-                self.save_result(row, chart_data)
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+        self.result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
+        self.edges = dict(max=self.result_max, min=(self.result_max - 140))
 
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+        return dict(
+            result_max=self.result_max,
+            edges=self.edges,
+            **base_kwargs
+        )
+
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
+
+        return dict(
+            **base_kwargs
+        )
+
+    def map_chart_data(self, **kwargs):
+        return dict(
+            data=kwargs['chart'],
+            labels=self.get_labels_for_chart(),
+            max=self.edges['max'],
+            min=self.edges['min'],
+            sweep_time=float(kwargs['sweep_time'])
+        )
+
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
@@ -175,6 +190,9 @@ class MeasureServiceOccupancyHP(MeasureService):
         # Stop frequency conversion to kHz
         self._header_map_scale_divide(header_map, 'stop_f', 1000)
         # Scan time conversion to second
+        # Update sweep_time from last result and conversion to second
+        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
+
         self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
         # Resolve antenna entity
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name

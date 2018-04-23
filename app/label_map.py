@@ -80,6 +80,20 @@ labels = {
         # 'k_factor': 'K faktor',
         # 'auto_export': 'Export ha kész',
     },
+    'duodem': {
+        'ch1_mod_f': '1 CH moduláció',
+        'wbfm_noise_dam_f': 'Aktuális pozíció',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+
+        'nbfm_noise_dam_f': 'Detektor',
+        'nbfm_vol_f': 'Mérés hossza',
+        'ch2_meas_mod_f': 'Mintavételi idő',
+
+        'port_f': 'Port szám',
+        # 'k_factor': 'K faktor',
+        'auto_export': 'Export ha kész',
+    },
     'esmb_urh': {
         'det_f': 'Detektor',
         'interval': 'Mérés hossza',
@@ -112,18 +126,25 @@ labels = {
         'ant_addr_f': 'Antenna cím',
     },
     'sat_tandberg': {
-        'det_f': 'Detektor',
+        'fec_rate_f': 'FEC sebesség',
+        'symbol_rate_f': 'Szimbólum sebesség',
         'interval': 'Mérés hossza',
         'period': 'Mintavételi idő',
-        'antenna': 'Antenna típus',
-        'frequency_f': 'Vételi frekvencia',
-        'dem_f': 'Demodulátor mód',
-        'bw_f': 'Sávszélesség',
-        'divider_f': 'Bemeneti osztó',
-        'meas_time_f': 'Detektor időállandó',
+        'freq_set_f': 'Vevő frekvencia',
+        'lnb_freq_f': 'LNB frekvencia',
+        'freq_search_range_f': 'Keresési tartomány',
+        'pol_select_f': 'Polarizáció választás',
+        'lnb_switch_f': 'LNB kapcsoló',
+        'input_no_f': 'Bemenet kapcsoló',
+        'lnb_22khz_f': 'LNB 22kHz kapcsoló',
+        'lnb_boost_f': 'Boost kapcsoló',
+        'spectr_sense_f': 'Spect sens kapcsoló',
+        'inp_roll_off_f': 'Bemeneti roll off kapcsoló',
+        'inp_mod_type_f': 'Moduláció típusa',
+        'outp_mode_f': 'Kimenet típusa',
+        'range_mode_f': 'Tartomány választás módja',
         'ip_addr_f': 'IP cím',
         'port_f': 'Port szám',
-        'k_factor': 'K faktor',
         'auto_export': 'Export ha kész',
     },
     'field_strength_esmb_fft': {
@@ -299,8 +320,30 @@ labels = {
         'amp_k_fact': 'Bemeneti osztó',
         'freq_error': 'Frekvencia hiba',
         'delay_time': 'Várakozási idő',
-        'bandw': 'Sávszélesség',
+        'bandw': 'Mért sávszélesség',
         'offset_frequency': 'Frekvencia eltérés',
+        #Tandberg
+        'signal_level': 'Bemeneti jelszint',
+        'cn_ratio' : 'Jel/Zaj viszony',
+        'max_cn': 'Max',
+        'median_cn': 'Median',
+        'min_cn': 'Min',
+        'range_cn': 'Range',
+        'ebn_margin': 'Jel/Zaj viszony tartalék',
+        'ber': 'BER',
+        #Duodem
+        'inputval': 'Bemeneti jelszint',
+        'last_max_index': 'Csúcslöket érték',
+        'max_index': 'Csúcslöket maximum',
+        'fast_avg': 'Pillanatnyi modulációs teljesitmény',
+        'avg_index': '60sec atlag (ITU) modulációs teljesitmény',
+        'pilot_index': 'Pilot löket',
+        'rds_index': 'RDS löket',
+         'decoded_ps': 'RDS PS',
+         'pi_bytes': 'RDS PI'
+
+
+
     },
     'variables': {
         'esmb_freq_error': 'ESMB Frekvencia hiba',
@@ -355,6 +398,7 @@ labels = {
         'delay_time': 'Várakozási idő',
         'bw_f': 'Elfoglalt sávszélesség'
     },
+
 
     'tracemode_f': {
         'MH': 'Max Hold',
