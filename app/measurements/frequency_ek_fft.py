@@ -143,12 +143,12 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         return dict(chart=chart_data)
 
-
     def map_start_status(self, **kwargs):
         base_kwargs = super().map_start_status(**kwargs)
 
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(self.esmb_measure.amp_k_fact) + self.equipment_params['ek895_fft_mixer']
+        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(
+            self.esmb_measure.amp_k_fact) + self.equipment_params['ek895_fft_mixer']
         self.edges = dict(max=self.result_max, min=0)
 
         return dict(
@@ -169,7 +169,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
-
+        right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq))
+        left_freq = round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq))
         return dict(
             **kwargs,
             data=kwargs['chart'],
@@ -177,11 +178,13 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             max=self.edges['max'],
             min=self.edges['min'],
             delay_time=self.equipment_params['delay_time'],
-            seek_level = round(kwargs['highest']['seek_level'], 6),
-            seek_freq = round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
-            right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
-            left_freq = round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
-            band = kwargs['obw_data']['band'],
+            seek_level=round(kwargs['highest']['seek_level'], 6),
+            seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
+
+            right_freq=right_freq,
+            left_freq=left_freq,
+
+            band=kwargs['obw_data']['band'],
         )
 
     def map_live_data(self, **kwargs):
@@ -224,7 +227,6 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
-
 
     #
     #
