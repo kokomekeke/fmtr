@@ -357,7 +357,7 @@ class Kernel(Command):
                 logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
 
             self.register_service('rm', rm)
-            logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)
+            logging.warning('Instantiated %s resource manager with backend: %s' % (ResourceManagerClass, visa_backend))
         except OSError as e:
             raise ApplicationException(e, 'Could not initialize VISA backend[%s]!' % visa_backend)
         return rm
