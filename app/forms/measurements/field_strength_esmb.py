@@ -39,7 +39,7 @@ class FieldStrengthESMBForm(BaseMeasureForm):
             ('FAST', 'FAST'),
             ('RMS', 'RMS')
         ],
-        default='PEAK'
+        default='RMS'
     )
 
     interval = IntegerField(
