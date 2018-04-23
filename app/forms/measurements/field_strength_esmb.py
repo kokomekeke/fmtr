@@ -30,7 +30,7 @@ class FieldStrengthESMBForm(BaseMeasureForm):
     print("create only esmb form")
     det_f = SelectField(
         labels.get_label('det_f'),
-        validators=[DataRequired('Detector is required.')], default='RMS',
+        validators=[DataRequired('Detector is required.')], default='AVG',
         choices=[
             ('PEAK', 'PEAK'),
             ('AVG', 'AVG'),
