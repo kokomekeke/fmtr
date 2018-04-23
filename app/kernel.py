@@ -335,12 +335,19 @@ class Kernel(Command):
         """
         try:
             import importlib
-            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']),
-                                           "ResourceManager")
+            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']),"ResourceManager")
 
-            import visa
             visa_backend = self.app.config['VISA_BACKEND']
             rm = ResourceManagerClass(visa_backend)
+
+            if self.app.config['RESOURCE_MANAGER'] == 'eth_gpib':
+                rm.gpib_virtual_pipe(
+                    ip_address=self.app.config['ETH_GPIB0_HOST'],
+                    port=self.app.config['ETH_GPIB0_PORT'],
+                    ip_address_1=self.app.config['ETH_GPIB1_HOST'],
+                    port1=self.app.config['ETH_GPIB1_PORT']
+                )
+
             self.register_service('rm', rm)
             logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)
         except OSError as e:

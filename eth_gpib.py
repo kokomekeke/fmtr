@@ -26,7 +26,7 @@ class ResourceManager(Thread):
         list_res = rm.list_resources()
         return list_res
 
-    def gpib_virtual_pipe(self, ip_address,ip_address_1, port):
+    def gpib_virtual_pipe(self, ip_address, port ,ip_address_1, port1):
         global ip_addr
         ip_addr = ip_address
         global ip_addr_1
@@ -34,6 +34,8 @@ class ResourceManager(Thread):
 
         global prt
         prt = port
+        global prt1
+        prt1 = port1
 
     class open_resource(Thread):
 
