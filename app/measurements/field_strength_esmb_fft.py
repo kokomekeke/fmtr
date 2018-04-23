@@ -154,7 +154,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs,indent=4, sort_keys=True))
+        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         values = [d['y'] for d in kwargs['data']]
 
@@ -171,7 +171,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             obw=kwargs['band'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
-            amp_k_fact= self.esmb_measure.amp_k_fact,
+            amp_k_fact=self.esmb_measure.amp_k_fact,
 
             delay_time=kwargs['delay_time']
         )
@@ -219,7 +219,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
-
+        right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
+        left_freq = round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
         return dict(
             **kwargs,
             data=kwargs['chart'],
@@ -231,10 +232,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
 
-            right_freq=round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
-            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
+            right_freq=right_freq,
+            left_freq=left_freq,
 
-            band=round(kwargs['obw_data']['band'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
+            band=kwargs['obw_data']['band']
         )
 
     def map_live_data(self, **kwargs):
