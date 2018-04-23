@@ -347,6 +347,8 @@ class Kernel(Command):
                     ip_address_1=self.app.config['ETH_GPIB1_HOST'],
                     port1=self.app.config['ETH_GPIB1_PORT']
                 )
+                logging.warning('ETH-GPIB0: %s:%s' % (self.app.config['ETH_GPIB0_HOST'], self.app.config['ETH_GPIB0_PORT']))
+                logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
 
             self.register_service('rm', rm)
             logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)
@@ -429,18 +431,26 @@ class Server(Kernel, Command):
                dest='socket_host',
                default='0.0.0.0',
                help="Hostname or IP address of the socket server, default=localhost/0.0.0.0"),
-        Option('--eth-gpib-host', '-eh',
-               dest='eth_gpib_host',
+        Option('--eth-gpib0-host', '-eh0',
+               dest='eth_gpib0_host',
                default='10.0.2.4',
-               help="Hostname or IP address of the ETH-GPIB converter, default=10.0.2.4"),
-        Option('--eth-gpib-port', '-ep',
-               dest='eth_gpib_port',
+               help="Hostname or IP address of the ETH-GPIB0 converter"),
+        Option('--eth-gpib0-port', '-ep0',
+               dest='eth_gpib0_port',
                default='1234',
-               help="Port of the ETH-GPIB converter, default=1234"),
+               help="Port of the ETH-GPIB0 converter"),
+        Option('--eth-gpib1-host', '-eh1',
+               dest='eth_gpib1_host',
+               default='10.0.2.4',
+               help="Hostname or IP address of the ETH-GPIB1 converter"),
+        Option('--eth-gpib1-port', '-ep1',
+               dest='eth_gpib1_port',
+               default='1234',
+               help="Port of the ETH-GPIB1 converter"),
         Option('--resource-manager', '-rm',
                dest='resource_manager',
                default='visa',
-               help="Port of the ETH-GPIB converter, default=1234",
+               help="Resource manager namespace",
                choices=[
                    'visa',
                    'eth_gpib'
