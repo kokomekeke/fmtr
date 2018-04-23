@@ -188,7 +188,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
             right_freq=round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
             left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
 
-            band=round(kwargs['obw_data']['band'], 6) - (self.config['frequency_f'] - float(self.ek_freq))
+            band=round(kwargs['obw_data']['band'], 6),
         )
 
     def map_live_data(self, **kwargs):

@@ -184,7 +184,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             right_freq=right_freq,
             left_freq=left_freq,
 
-            band=kwargs['obw_data']['band'],
+
+            band=round(kwargs['obw_data']['band'], 6),
         )
 
     def map_live_data(self, **kwargs):
