@@ -1,5 +1,7 @@
 from statistics import median
 
+from sqlalchemy import desc
+
 from app.measurements.base import *
 from app.models import Antenna
 
@@ -122,7 +124,7 @@ class MeasureServiceOccupancyHP(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs,indent=4, sort_keys=True))
+        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
         values = [float(d['y']) for d in kwargs['data']]
 
         min_value = min(values)
@@ -137,8 +139,6 @@ class MeasureServiceOccupancyHP(MeasureService):
             median=median_value,
             range=range_value
         )
-
-
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
@@ -182,7 +182,6 @@ class MeasureServiceOccupancyHP(MeasureService):
     def map_live_data(self, **kwargs):
         return self.map_chart_data(**kwargs)
 
-
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
@@ -191,6 +190,9 @@ class MeasureServiceOccupancyHP(MeasureService):
         # Stop frequency conversion to kHz
         self._header_map_scale_divide(header_map, 'stop_f', 1000)
         # Scan time conversion to second
+        # Update sweep_time from last result and conversion to second
+        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
+
         self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
         # Resolve antenna entity
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
