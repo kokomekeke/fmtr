@@ -8,6 +8,7 @@ import threading
 import time
 
 import os
+from logging.handlers import RotatingFileHandler
 
 from app import DbHandler
 
@@ -195,6 +196,8 @@ class Kernel(Command):
             level=logging.INFO
         )
 
+
+
     def setup_error_log(self):
         """
         Setup error log file.
@@ -226,10 +229,20 @@ class Kernel(Command):
 
     def setup_application_logging(self):
 
-        # file_handler = RotatingFileHandler('logs/python.log', maxBytes=1024 * 1024 * 100, backupCount=20)
-        # file_handler.setLevel(self.app.config['LOGGING_LEVEL'])
-        self.app.logger.setLevel(self.app.config['LOGGING_LEVEL'])
-        # self.app.logger.addHandler(file_handler)
+        # Single-shot loggolás esetán töröljük az előzőleg elkészült log fileokat.
+        if self.app.config['LOGGING_SINGLE_SHOT']:
+            files = glob.glob('%s/*' % self.app.config['LOG_FOLDER'])
+            for f in files:
+                try:
+                    os.remove(f)
+                except PermissionError as e:
+                    self.app.logger.warning(str(e))
+
+        file_handler = logging.FileHandler('logs/output.log')
+        file_handler.setLevel(level=logging.INFO)
+        self.app.logger.setLevel(level=logging.INFO)
+        self.app.logger.addHandler(file_handler)
+
 
         # fmeter_logger = logging.getLogger('fmeter')
         # fmeter_logger.setLevel(logging.DEBUG)
@@ -241,14 +254,7 @@ class Kernel(Command):
 
         coloredlogs.set_level(level=self.app.config['LOGGING_LEVEL'])
 
-        # Single-shot loggolás esetán töröljük az előzőleg elkészült log fileokat.
-        if self.app.config['LOGGING_SINGLE_SHOT']:
-            files = glob.glob('%s/*' % self.app.config['LOG_FOLDER'])
-            for f in files:
-                try:
-                    os.remove(f)
-                except PermissionError as e:
-                    self.app.logger.warning(str(e))
+
                     
     def setup_configuration(self, **kwargs):
         """
@@ -351,7 +357,7 @@ class Kernel(Command):
                 logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
 
             self.register_service('rm', rm)
-            logging.warning('Instantiated VISA resource manager with backend: %s' % visa_backend)
+            logging.warning('Instantiated %s resource manager with backend: %s' % (ResourceManagerClass, visa_backend))
         except OSError as e:
             raise ApplicationException(e, 'Could not initialize VISA backend[%s]!' % visa_backend)
         return rm
