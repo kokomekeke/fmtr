@@ -52,7 +52,7 @@ class NardaForm(BaseMeasureForm):
         validators=[
             DataRequired('RBW is required.')
         ],
-        default=30,
+        default=100,
         choices=[
             ('10', '10 Hz'),
             ('20', '20 Hz'),
@@ -75,7 +75,7 @@ class NardaForm(BaseMeasureForm):
         validators=[
             DataRequired('VBW is required.')
         ],
-        default=100,
+        default=300,
         choices=[
             ('10', '10 Hz'),
             ('20', '20 Hz'),
@@ -187,7 +187,7 @@ class NardaForm(BaseMeasureForm):
             ('10', '117'),
             ('0', '127')
         ],
-        default='-10')
+        default='0')
 
     avg_time_f = IntegerField(
         labels.get_label('avg_time_f'),
