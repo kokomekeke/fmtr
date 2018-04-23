@@ -1,7 +1,4 @@
 from apscheduler.jobstores.base import JobLookupError
-
-print('IMPORT APP.SCHEDULER')
-
 import datetime
 from datetime import timedelta
 import pytz
@@ -22,26 +19,26 @@ class Scheduler:
     run_type = Schedule.RUN_TYPE_SCHEDULED
 
     def __init__(self) -> None:
-        print("initing the scheduler")
+        app.kernel().app.logger.info("initing the scheduler")
         super().__init__()
         self.bg_scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
         self.errors = {}
 
     def set_immediate_run_type(self):
-        print("setting immadete run type")
+        app.kernel().app.logger.info("setting immadete run type")
         self.run_type = Schedule.RUN_TYPE_IMMEDIATE
 
     def set_measure(self, measure):
-        print("setting measure")
+        app.kernel().app.logger.info("setting measure")
         self.measure_data = jsonpickle.decode(measure.config)
         self.measure = measure
 
     def set_measure_time(self, measure_time):
-        print("setting measure time")
+        app.kernel().app.logger.info("setting measure time")
         self.measure_time = measure_time
 
     def set_schedule_data(self, schedule_data):
-        print("setting shcedule data")
+        app.kernel().app.logger.info("setting shcedule data")
         self.schedule_data = schedule_data
 
     def schedule(self):
@@ -76,7 +73,6 @@ class Scheduler:
             trigger = self.get_trigger(schedule_entity.start_date, schedule_entity.end_date)
 
             if schedule_entity.start_date < datetime.datetime.now():
-
                 self.bg_scheduler.reschedule_job(schedule_entity.id, trigger)
 
         except JobLookupError as e:
@@ -89,7 +85,7 @@ class Scheduler:
             # self._make_job_from_schedule_and_queue(schedule_db=schedule_entity)
 
     def get_trigger(self, start_date, end_date=None):
-        print("getting triggers in scheduler calss")
+        app.kernel().app.logger.info("getting triggers in scheduler calss")
         trigger = None
         if self.schedule_data['type'] == 'interval':
             args = {
@@ -97,10 +93,20 @@ class Scheduler:
                 'end_date': end_date,
                 self.schedule_data['period_unit']: self.schedule_data['period_value']
             }
+            app.kernel().app.logger.warning('Interval trigger generated: %s' % args)
+            trigger = IntervalTrigger(**args)
+        elif self.schedule_data['type'] == Schedule.TYPE_INFINITE:
+            args = {
+                'start_date': start_date,
+                self.schedule_data['period_unit']: self.schedule_data['period_value']
+            }
+            app.kernel().app.logger.warning('Inifinite trigger generated: %s' % args)
             trigger = IntervalTrigger(**args)
 
         elif self.schedule_data['type'] == 'date':
             args = {'run_date': start_date}
+
+            app.kernel().app.logger.warning('Date trigger generated: %s' % args)
             trigger = DateTrigger(**args)
 
         return trigger
@@ -134,7 +140,7 @@ class Scheduler:
                 self.run_type)
 
     def validate_schedule_period_in_measure_time(self):
-        print("validating schedule periond,in measure time")
+        app.kernel().app.logger.info("validating schedule periond,in measure time")
         if self.schedule_data['type'] == 'interval':
             delta = {
                 self.schedule_data['period_unit']: float(self.schedule_data['period_value'])
@@ -145,7 +151,7 @@ class Scheduler:
                     str(self.measure_time) + ' seconds.']
 
     def validate_exact_date_overlap(self):
-        print("validatin if the exact dates overlap")
+        app.kernel().app.logger.info("validatin if the exact dates overlap")
         # validating exact date schedule
         current_job_start = pytz.utc.localize(self.schedule_data['run_date'])
         current_job_end = current_job_start + timedelta(seconds=self.measure_time)
@@ -197,7 +203,7 @@ class Scheduler:
             del self.errors['sched_date_run_date']
 
     def _get_periodical_run_times(self, start_date, end_date, trigger):
-        print("getting periodical run times")
+        app.kernel().app.logger.info("getting periodical run times")
         run_times = []
         next_run_time = start_date
         while next_run_time and next_run_time <= end_date:
@@ -207,7 +213,7 @@ class Scheduler:
         return run_times
 
     def validate_periodical_overlap(self):
-        print("validating periodcal overlaps")
+        app.kernel().app.logger.info("validating periodcal overlaps")
         # validating periodical schedule
         _start_date = self.schedule_data['start_date'].replace(tzinfo=pytz.UTC)
         _end_date = self.schedule_data['end_date'].replace(tzinfo=pytz.UTC)
@@ -268,6 +274,8 @@ class Scheduler:
         if self.schedule_data['type'] == 'interval':
             schedule.start_date = self.schedule_data['start_date']
             schedule.end_date = self.schedule_data['end_date']
+        elif self.schedule_data['type'] == Schedule.TYPE_INFINITE:
+            schedule.start_date = self.schedule_data['start_date']
         else:
             schedule.start_date = self.schedule_data['run_date']
             schedule.end_date = self.schedule_data['run_date'] \
@@ -288,7 +296,7 @@ class Scheduler:
                               run_type=run_type)
 
     def dequeue_job(self, schedule_id, eq_name):
-        schedule_db = db_session.query(Schedule).get(int(schedule_id)) # type: Schedule
+        schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
 
         app.kernel().app.logger.info('Dequeue job[%s][%s] from %s' % (measure_name, schedule_id, eq_name))

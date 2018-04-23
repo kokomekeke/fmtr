@@ -134,7 +134,9 @@ class Antenna(db.Model, ModelJsonable):
     @staticmethod
     def no_input_antenna():
         # TODO: kocskázatos, ha seed változik, ez is.
-        return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(desc(Antenna.id)).first()
+        return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(
+            desc(Antenna.id)).first()
+
 
 class GlobalVar(db.Model, ModelJsonable):
     __tablename__ = 'globalvars'
@@ -146,14 +148,9 @@ class GlobalVar(db.Model, ModelJsonable):
     slug = db.Column(db.String())
     value = db.Column(db.Float(precision=11, default=0, null=True))
 
-
-
-
     @staticmethod
     def get(key):
         return db_session.query(GlobalVar).filter_by(slug=key).one()
-
-
 
     @staticmethod
     def active_variables():
@@ -243,7 +240,8 @@ class Measure(db.Model, ModelJsonable):
 
     @property
     def measure_runs_ordered(self):
-        return self.measure_runs #.order_by(desc(MeasureRun.start_at))
+        return self.measure_runs  # .order_by(desc(MeasureRun.start_at))
+
 
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'
@@ -322,13 +320,18 @@ class Schedule(db.Model, ModelJsonable):
     # measures = relationship("Measure", secondary="schedule_measures")
     measure = relationship("Measure")
 
+    TYPE_INFINITE = 'infinite'
     TYPES = [
-        ('date', 'Exact date'), ('interval', 'Periodical')
+        ('date', 'Exact date'),
+        ('interval', 'Periodical'),
+        (TYPE_INFINITE, 'Végtelen'),
     ]
+
     RUN_TYPE_IMMEDIATE = 'immediate'
     RUN_TYPE_SCHEDULED = 'scheduled'
     RUN_TYPES = [
-        (RUN_TYPE_IMMEDIATE, 'Immediate'), (RUN_TYPE_SCHEDULED, 'Scheduled'),
+        (RUN_TYPE_IMMEDIATE, 'Immediate'),
+        (RUN_TYPE_SCHEDULED, 'Scheduled'),
     ]
 
     def get_run_type(self):
