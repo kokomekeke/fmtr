@@ -288,7 +288,7 @@ class DbSeeder(Kernel):
         eq_gpsnmea = Equipment()
         eq_gpsnmea.workstation_id = ws_tarnok.id
         eq_gpsnmea.slug = 'gps_request'
-        eq_gpsnmea.name = 'GPSNMEA Koordináta lekérdezés'
+        eq_gpsnmea.name = 'GPSNMEA állapot lekérdezés'
         eq_gpsnmea.ip_addr = '10.0.2.18'
         eq_gpsnmea.port = 1234
         db.session.add(eq_gpsnmea)
