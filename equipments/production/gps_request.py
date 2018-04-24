@@ -1,5 +1,6 @@
 from equipments.equipment_base import *
 import time
+import socket
 
 
 @kernel.service_decorator('gps_request_eq')
@@ -10,8 +11,56 @@ class EquipmentGPSRequest(Equipment):
 
         #ip_addr = str(parameters['ip_addr_f'])
         #port = str(parameters['port_f'])
+        # Here we set the 129000 Baud rate
+
         ip_addr='10.0.1.4'
+        TCP_IP = '10.0.1.4'
         port='1001'
+        print("config tibbo")
+
+        BUFFER_SIZE = 1000
+        TCP_PORT=23 #config via telnet
+
+        string = 'PBR4/admin' #fix the required baud rate
+        termination_char = '\x0D'
+        begin_char = '\x02'
+        inband_escape = '\xFF'
+
+        message = bytes(string.encode())
+
+        termination_char = bytes(termination_char.encode())
+
+        begin_char = bytes(begin_char.encode())
+
+        inband_escape = bytes(inband_escape.encode())
+
+
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+        s.connect((TCP_IP, TCP_PORT))
+
+        # s.send(inband_escape)
+        # print(inband_escape)
+        s.send(begin_char)
+        print(begin_char)
+
+        s.send(message)
+        print(message)
+        s.send(termination_char)
+        print(termination_char)
+
+
+        data = s.recv(BUFFER_SIZE)
+        s.close()
+
+        print("received data:", data)
+
+        stringdata = data.decode('utf-8')
+        print("tibbo converter finished with:"+str(stringdata))
+
+        #time.sleep('2') #TODO miért nem lehet késleltetni
+
+
         print("config gps")
 
 
