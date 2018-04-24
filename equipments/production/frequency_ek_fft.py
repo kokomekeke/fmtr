@@ -57,7 +57,12 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.instance.timeout = 20000000  # tmo in ms
 
 
-        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nCHANNEL 1\n' + window)
+        self.write_instance('UNITVAL 10')
+        self.write_instance('STOP/C')
+        self.write_instance('MSPECTRM')
+        self.write_instance('LINFRES')
+        self.write_instance('CHANNEL 1')
+        self.write_instance(str(window))
 
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
@@ -84,7 +89,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             # end of frequency req and set
 
-
+        #self.write_instance('START')
         #self.write_instance('STRFHZ ' + str(self.start_freq))
         #self.write_instance('STPFHZ ' + str(self.stop_freq))
 
@@ -113,19 +118,23 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         start = datetime.datetime.now().timestamp()
         first_run = True
+        parameters['avg_time_f']=200 #TODO beágetve ki kell venni később
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
+            fft_delay = self.no_val / self.span
             if first_run:
                 self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
                 self.init_results(self.no_val)
-                fft_delay = self.no_val / self.span
                 print('fft_delay', fft_delay)
                 time.sleep(fft_delay)
 
             first_run = False
+            time.sleep(fft_delay/10)
 
 
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT')
+            print('trac:'+str(trac))
+
             trac = trac.split(' ')
             # print('trac', trac)
 

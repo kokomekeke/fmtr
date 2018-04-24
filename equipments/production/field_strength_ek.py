@@ -130,6 +130,7 @@ class EquipmentFieldStrengthEK(Equipment):
 
         # parity setting
         # it can be "even" "odd" "none"
+
         if parity_value == "odd":
             self.instance.parity = constants.Parity.odd
 
@@ -139,18 +140,23 @@ class EquipmentFieldStrengthEK(Equipment):
         if parity_value == "even":
             self.instance.parity = constants.Parity.even
 
+        measurement = self.query_instance('A00L?')
+        print('unstripped result:' + str(measurement))
+
         for x in range(0, int(interval / period)):
             _start = datetime.datetime.now()
             start_time = time.time()
             _start2 = datetime.datetime.now()
-            measurement = self.query_instance('A00L?')
-            print('unstripped result:'+str(measurement))
-            print('query_instance', datetime.datetime.now() - _start2)
-            print(measurement)
-            measurement = str(measurement).strip('\nLP')
+            measurement='D'
+            while measurement[0]=='D':
+                measurement = self.query_instance('A00L?')
+                print('unstripped result:'+str(measurement))
+                print('query_instance', datetime.datetime.now() - _start2)
+                print(measurement)
+                measurement = str(measurement).strip('\nLP')
 
             print("ek measurement send to:"+str(measurement))
-            yield dict(time=start_time, result=measurement, amp_k_fact=0)
+            yield dict(time=start_time, result=(measurement), amp_k_fact=0)
 
 
             print('xxx', datetime.datetime.now() - _start)
