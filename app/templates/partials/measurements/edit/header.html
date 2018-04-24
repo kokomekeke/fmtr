@@ -38,7 +38,8 @@
         <div id="form-buttons" class="form-group">
             <a class="command-button btn btn-sm btn-primary"
                 href="{{ url_for( 'measurements.measurements.index', equipment_slug=equipment_slug ) }}">Vissza</a>
-            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="create">Létrehozás</button>
+            <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
+                class="btn btn-primary">Létrehozás</a>
             <button type="submit" class="start btn btn-success btn-sm btn-block" name="action" value="start">
                 <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
                 Indítás

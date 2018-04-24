@@ -322,8 +322,8 @@ class Schedule(db.Model, ModelJsonable):
 
     TYPE_INFINITE = 'infinite'
     TYPES = [
-        ('date', 'Exact date'),
-        ('interval', 'Periodical'),
+        ('date', 'Pontos dátum'),
+        ('interval', 'Periodikus'),
         (TYPE_INFINITE, 'Végtelen'),
     ]
 
