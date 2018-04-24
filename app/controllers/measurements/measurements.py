@@ -77,7 +77,8 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
     to_time = __str2time(to_str)
 
     # TODO: modelhez
-    total_count = db_session.query(func.count(Measure.id)).join(Equipment).filter(Equipment.id == equipment.id).scalar()
+    total_count = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
+        Equipment.id == equipment.id).count()
     pagination = Pagination(total_count, page, per_page=PER_PAGE)
     if not pagination.is_valid:
         page = 1
@@ -134,6 +135,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         sched_form=SchedulerForm(),
         shift_number=measure_service.SHIFT_NUMBER,
         paginated_runs=paginated_runs,
+        total_count=total_count,
         pagination=pagination,
         paginators=paginators)
 
