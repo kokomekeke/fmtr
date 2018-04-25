@@ -6,12 +6,12 @@ import jsonpickle
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
 import app
-from app.models import Schedule, db_session
+from app.models import Schedule, db_session, Measure
 
 
 class Scheduler:
     measure = None
-    measure_data = None
+    measure_configuration = None
     measure_time = 0
     schedule_data = None
     bg_scheduler = None
@@ -28,9 +28,9 @@ class Scheduler:
         app.kernel().app.logger.info("setting immadete run type")
         self.run_type = Schedule.RUN_TYPE_IMMEDIATE
 
-    def set_measure(self, measure):
+    def set_measure(self, measure: Measure):
         app.kernel().app.logger.info("setting measure")
-        self.measure_data = jsonpickle.decode(measure.config)
+        self.measure_configuration = measure.configuration
         self.measure = measure
 
     def set_measure_time(self, measure_time):
@@ -125,7 +125,7 @@ class Scheduler:
                     schedule_db.id,
                     self.measure.equipment.slug,
                     self.measure.name,
-                    self.measure_data,
+                    self.measure_configuration,
                     self.run_type
                 ]
             )
@@ -136,7 +136,7 @@ class Scheduler:
                 schedule_db.id,
                 self.measure.equipment.slug,
                 self.measure.name,
-                self.measure_data,
+                self.measure_configuration,
                 self.run_type)
 
     def validate_schedule_period_in_measure_time(self):
