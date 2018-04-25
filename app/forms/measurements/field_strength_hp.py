@@ -62,7 +62,7 @@ class FieldStrengthHPForm(BaseMeasureForm):
         default='SAMPLE',
         choices=[
             ('SAMPLE', 'SAMPLE'),
-            ('PEAK', 'PEAK')
+            ('AVG', 'AVG')
         ])
 
     interval = IntegerField(
@@ -98,9 +98,9 @@ class FieldStrengthHPForm(BaseMeasureForm):
         validators=[DataRequired('Trace mode is required.')],
         choices=[
             ('MH', 'Max Hold'),
-            ('OFF', 'OFF')
+            ('CW', 'Clear Write')
         ],
-        default='OFF')
+        default='CW')
 
     rbw_vbw_f = SelectField(
         labels.get_label('rbw_vbw_f'),
