@@ -164,6 +164,4 @@ class OccupancyHPForm(BaseMeasureForm):
         ],
         default='-1 (AUTO)')
 
-    sweep_time = IntegerField(
-        labels.get_label('sweep_time'),
-        default=100)
+

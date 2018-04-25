@@ -21,8 +21,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         'tracemode_f',
         'rbw_vbw_f',
         'ref_level_f',
-        'inp_att_f',
-        'sweep_time'
+        'inp_att_f'
     ]
 
     equipment_sch = [
@@ -101,11 +100,15 @@ class MeasureServiceOccupancyHP(MeasureService):
         start = int(self.config['start_f'])
         step = int(self.config['step'])
 
+        print('occ chart data:'+str(data))
+
         chart_data = []
 
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
+                print('actual chart variable:'+str(v))
+
                 chart_data.append(dict(
                     x=(start + (step * index)),
                     y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
@@ -132,15 +135,19 @@ class MeasureServiceOccupancyHP(MeasureService):
         median_value = median(values)
         range_value = max_value - min_value
 
+        print('all data:'+str(kwargs['sweep_time']))
+
         calculation = dict(
+            attenuator=kwargs['attenuator'],
             sweep_time=kwargs['sweep_time'],
             min=min_value,
             max=max_value,
             median=median_value,
             range=range_value
         )
-
+        #TODO nem jelenik meg  sweep_time on kívűl semmi
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('attenuator').set_value_from_owner().set_unit(unit='s').append() \
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
             .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
@@ -148,6 +155,8 @@ class MeasureServiceOccupancyHP(MeasureService):
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
+
+        print("json builded:"+str(calculation_representation_builder.build))
 
         return calculation_representation_builder.build()
 
@@ -176,7 +185,8 @@ class MeasureServiceOccupancyHP(MeasureService):
             labels=self.get_labels_for_chart(),
             max=self.edges['max'],
             min=self.edges['min'],
-            sweep_time=float(kwargs['sweep_time'])
+            sweep_time=float(kwargs['sweep_time']),
+            attenuator=float(kwargs['attenuator'])
         )
 
     def map_live_data(self, **kwargs):

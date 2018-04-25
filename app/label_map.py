@@ -249,6 +249,7 @@ labels = {
         'sweep_time': 'Sweepelési idő',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'attenuator':'Csillapító',
     },
     'urh_band_measure_hp': {
         'start_f': 'Start frekvencia',
