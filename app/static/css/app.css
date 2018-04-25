@@ -266,3 +266,12 @@ table tr td:last-child.text-right{
 .rotate {
                 animation: 1.5s linear spin infinite;
             }
+
+select[readonly]{
+  background: #eee;
+  cursor:no-drop;
+}
+
+select[readonly] option{
+  display:none;
+}
