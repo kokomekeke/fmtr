@@ -18,7 +18,7 @@ class EquipmentFieldStrengthEK(Equipment):
 
         # communication config
 
-        baud_rate = 9600
+        baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
         port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
@@ -53,7 +53,7 @@ class EquipmentFieldStrengthEK(Equipment):
         #     print('eq freq', self.query_instance(('A00F?')))
         # except IOError:
         #     print("error in querying instance")
-        self.write_instance('A00W' + str(bw/1000))
+        self.write_instance('A00W' + str(bw))
         self.write_instance('A00R0')
         self.write_instance('A00DWC' + str(meas_time))
         self.write_instance(" ")
@@ -100,6 +100,7 @@ class EquipmentFieldStrengthEK(Equipment):
         #measurement=10
         self.instance.write('A00R1') #set to DGC
         self.instance.write('A00D'+str(measurement))
+        print('actual mode:'+str(self.query_instance('A00R?')))
 
         print('erosites' + str(self.query_instance('A00D?')))
 
@@ -116,7 +117,7 @@ class EquipmentFieldStrengthEK(Equipment):
         print('ek measure port:'+str(port))
         port='ASRL1'
 
-        baud_rate = 9600
+        baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
 
@@ -130,6 +131,7 @@ class EquipmentFieldStrengthEK(Equipment):
 
         # parity setting
         # it can be "even" "odd" "none"
+
         if parity_value == "odd":
             self.instance.parity = constants.Parity.odd
 
@@ -139,18 +141,23 @@ class EquipmentFieldStrengthEK(Equipment):
         if parity_value == "even":
             self.instance.parity = constants.Parity.even
 
+        measurement = self.query_instance('A00L?')
+        print('unstripped result:' + str(measurement))
+
         for x in range(0, int(interval / period)):
             _start = datetime.datetime.now()
             start_time = time.time()
             _start2 = datetime.datetime.now()
-            measurement = self.query_instance('A00L?')
-            print('unstripped result:'+str(measurement))
-            print('query_instance', datetime.datetime.now() - _start2)
-            print(measurement)
-            measurement = str(measurement).strip('\nLP')
+            measurement='D'
+            while measurement[0]=='D':
+                measurement = self.query_instance('A00L?')
+                print('unstripped result:'+str(measurement))
+                print('query_instance', datetime.datetime.now() - _start2)
+                print(measurement)
+                measurement = str(measurement).strip('\nLP')
 
             print("ek measurement send to:"+str(measurement))
-            yield dict(time=start_time, result=measurement, amp_k_fact=0)
+            yield dict(time=start_time, result=(measurement), amp_k_fact=0)
 
 
             print('xxx', datetime.datetime.now() - _start)

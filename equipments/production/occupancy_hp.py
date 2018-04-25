@@ -21,8 +21,7 @@ class EquipmentOccupancyHP(Equipment):
             "rbw_vbw_f",
             "ref_level_f",
             "tracemode_f",
-            "inp_att_f",
-            "sweep_time"
+            "inp_att_f"
         ], parameters)
 
         start_freq = float(parameters['start_f'])
@@ -30,7 +29,6 @@ class EquipmentOccupancyHP(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
-        print('sweep_from_lab' + str((parameters['sweep_time'])))
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
@@ -131,9 +129,9 @@ class EquipmentOccupancyHP(Equipment):
 
             self.write_instance('MKOFF ALL')
 
-            self.write_instance('RL ' + str(mk_lev + 20))  # set the required reference level
+            self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
 
-            print('act ref level:' + str(self.instance.query('RL?')))
+            attenuator=str(self.instance.query('RL?'))
 
             st_num = float(self.instance.query('ST?'))
 
@@ -142,11 +140,12 @@ class EquipmentOccupancyHP(Equipment):
             sweep_time = str(sweep_time)
 
             result = self.instance.query('TRA?')
-
+            start_time=time.time()
             yield dict(
                 time=start_time,
                 result=result.strip("\r\n\t").split(','),
-                sweep_time=sweep_time)
+                sweep_time=sweep_time,
+                attenuator=attenuator)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

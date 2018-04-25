@@ -76,15 +76,24 @@ class EquipmentFieldStrengthHP(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
+        first_run=True
+        start_time = time.time()
         for x in range(0, int(interval / period)):
-            start_time = time.time()
+
             self.write_instance('MKPK HI')
             sweep_time = self.query_instance("ST?")
             measurement = self.query_instance('MKA?')
             self.write_instance('MKOFF ALL')
 
-            yield dict(time=start_time, result=measurement, sweep_time=float(sweep_time))
+            if first_run==True:
+                result=str(self.instance.query('TRA?'))
+            else:
+                result =result +','+str(self.instance.query('TRA?'))
 
+            act_time = time.time()
+            yield dict(start_time=start_time,  time=act_time, result=measurement, time_domain_result=result.strip("\r\n\t").split(','), sweep_time=float(sweep_time))
+
+            first_run=False
             end_time = time.time()
             sl = period - (end_time - start_time)
             if sl > 0:
