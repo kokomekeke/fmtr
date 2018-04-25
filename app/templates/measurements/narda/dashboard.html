@@ -109,7 +109,9 @@
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12">
+
+<!-- TODO: egyelore elrejtve -->
+<div class="form-group col-sm-12" style="display: none;">
     <div class="row">
         {{ form.avg_mode_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
@@ -117,6 +119,7 @@
         </div>
     </div>
 </div>
+<!-- id="field_avg_time_f" -->
 <div class="form-group col-sm-12" id="field_avg_time_f" style="display: none;">
     <div class="row">
         {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
@@ -128,7 +131,8 @@
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12" id="field_avg_f" style="display: none;">
+<!-- id="field_avg_f" -->
+<div class="form-group col-sm-12" style="display: none;">
     <div class="row">
         {{ form.avg_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
