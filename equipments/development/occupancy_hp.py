@@ -56,7 +56,8 @@ class EquipmentOccupancyHP(Equipment):
                 time=start_time,
                 result=(', '.join([str(random.randint(-120, -80)) for k in range(no_of_values)]).strip("\r\n\t").split(
                     ',')),
-                sweep_time=random.randint(0, 100)
+                sweep_time=random.randint(0, 100),
+                attenuator=random.randint(0, 100)
             )
 
             end_time = time.time()
