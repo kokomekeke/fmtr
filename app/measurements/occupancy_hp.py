@@ -58,7 +58,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.config['step'] = round(
-            (int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
+            (int(self.config['stop_f']) - int(self.config['start_f'])) / (int(self.config['no_val_f'])-1), 2)
         '''
         #self.equipment_params['start_time_sch']=str(time.time())
         self.equipment_params['start_time_sch'] = str(self.get_schedule()) #TODO 2 nd case parameter not accepted
