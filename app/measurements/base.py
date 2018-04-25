@@ -416,6 +416,7 @@ class MeasureService(LoggableMixin):
         i = 0
 
         act = time.time()
+        act = time.time()
 
         while True:
             try:
@@ -663,16 +664,23 @@ class MeasureService(LoggableMixin):
 
     def update_measure_config(self, config):
 
-        measure_config = jsonpickle.decode(self.measure.config)
-        self.logger.info("Updating measure config in measurement %s with %s" % (self.name, measure_config))
+        measure_config = config
 
-        for key in config:
-            measure_config[key] = config[key]
+        for key in self.measure.configuration:
+            measure_config[key] = self.measure.configuration[key]
 
-        self.measure.config = jsonpickle.encode(measure_config)
+        self.logger.warning("Updating measure config in measurement[%s] with %s -> %s = %s" % (
+            self.name,
+            json.dumps(self.measure.configuration, indent=4, sort_keys=True),
+            json.dumps(config, indent=4, sort_keys=True),
+            json.dumps(measure_config, indent=4, sort_keys=True)
+        ))
 
-        db_session.merge(self.measure)
-        db_session.commit()
+        # self.measure.configuration = measure_config
+        self.config = measure_config
+
+        # db_session.merge(self.measure)
+        # db_session.commit()
 
     def do_measure(self, queue_handler):
 
@@ -766,7 +774,7 @@ class MeasureService(LoggableMixin):
             self.session.close()
             self.measure = None
             self.set_working(False)
-            eventlet.sleep(0.001)
+            eventlet.sleep(self.DELTA_EPSILON)
 
     def run(self):
         return self.get_equipment().measure(self.equipment_params)

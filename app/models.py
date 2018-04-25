@@ -222,7 +222,7 @@ class Measure(db.Model, ModelJsonable):
         return jsonpickle.decode(self.config)
 
     @configuration.setter
-    def set_configuration(self, value):
+    def configuration(self, value):
         self.config = jsonpickle.encode(value)
 
     @property
