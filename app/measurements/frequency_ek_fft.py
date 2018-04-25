@@ -205,9 +205,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             max=max_value,
             median=median(values),
             range=(max_value - min_value),
-            obw_left=kwargs['left_freq'],
-            obw_right=kwargs['right_freq'],
-            obw=kwargs['band'],
+            # TODO: https://bitbucket.org/sgx/fmeter/issues/585/ek895-fft-freki-kalibralas-meresbe-nem
+            # obw_left=kwargs['left_freq'],
+            # obw_right=kwargs['right_freq'],
+            # obw=kwargs['band'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
             delay_time=kwargs['delay_time']
@@ -220,10 +221,12 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('delay_time').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
+        # TODO: https://bitbucket.org/sgx/fmeter/issues/585/ek895-fft-freki-kalibralas-meresbe-nem
+        # .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
+        # .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
+        # .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
+
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
