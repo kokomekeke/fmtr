@@ -139,9 +139,11 @@
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.sweep_time.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input" readonly>
-
-            {{ form.sweep_time(class='form-control input-sm', disabled=True) }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.sweep_time(class='form-control input-sm', readonly='readonly') }}
+                <span class="input-group-addon">ms</span>
+            </div>
         </div>
     </div>
 </div>
