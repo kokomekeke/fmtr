@@ -2,7 +2,7 @@
     <div class="row">
         {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            {{ form.antenna(class='form-control input-sm') }}
+            {{ form.antenna(class='form-control input-sm disabled', disabled=True, readonly='readonly') }}
         </div>
     </div>
 </div>
