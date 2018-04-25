@@ -181,6 +181,7 @@ class MeasureServiceOccupancyHP(MeasureService):
 
     def map_chart_data(self, **kwargs):
         return dict(
+            **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
             max=self.edges['max'],

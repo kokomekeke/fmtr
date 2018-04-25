@@ -127,3 +127,5 @@ env/
 exports/
 msgpack-c/
 app/static/node_modules/
+
+**/*.log
