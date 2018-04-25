@@ -113,12 +113,12 @@ labels = {
         'interval': 'Mérés hossza',
         'period': 'Mintavételi idő',
         'ant_addr_f': 'Antenna cím',
-		'ant_addr_first_f': 'Alsó szint antenna',
-		'ant_addr_second_f': 'Közép szint antenna',
-		'ant_addr_third_f': 'Felső szint antenna',
+        'ant_addr_first_f': 'Alsó szint antenna',
+        'ant_addr_second_f': 'Közép szint antenna',
+        'ant_addr_third_f': 'Felső szint antenna',
         'inst_addr_first_f': 'Alsó szint kimenet',
-		'inst_addr_second_f': 'Közép szint kimenet',
-		'inst_addr_third_f': 'Felső szint kimenet',
+        'inst_addr_second_f': 'Közép szint kimenet',
+        'inst_addr_third_f': 'Felső szint kimenet',
     },
     'adam_relay': {
         'interval': 'Mérés hossza',
@@ -249,7 +249,7 @@ labels = {
         'sweep_time': 'Sweepelési idő',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
-        'attenuator':'Csillapító',
+        'attenuator': 'Csillapító',
     },
     'urh_band_measure_hp': {
         'start_f': 'Start frekvencia',
@@ -323,16 +323,16 @@ labels = {
         'delay_time': 'Várakozási idő',
         'bandw': 'Mért sávszélesség',
         'offset_frequency': 'Frekvencia eltérés',
-        #Tandberg
+        # Tandberg
         'signal_level': 'Bemeneti jelszint',
-        'cn_ratio' : 'Jel/Zaj viszony',
+        'cn_ratio': 'Jel/Zaj viszony',
         'max_cn': 'Max',
         'median_cn': 'Median',
         'min_cn': 'Min',
         'range_cn': 'Range',
         'ebn_margin': 'Jel/Zaj viszony tartalék',
         'ber': 'BER',
-        #Duodem
+        # Duodem
         'inputval': 'Bemeneti jelszint',
         'last_max_index': 'Csúcslöket érték',
         'max_index': 'Csúcslöket maximum',
@@ -340,10 +340,11 @@ labels = {
         'avg_index': '60sec atlag (ITU) modulációs teljesitmény',
         'pilot_index': 'Pilot löket',
         'rds_index': 'RDS löket',
-         'decoded_ps': 'RDS PS',
-         'pi_bytes': 'RDS PI'
+        'decoded_ps': 'RDS PS',
+        'pi_bytes': 'RDS PI',
 
-
+        # HP 8591
+        'attenuator': 'Csillapító',
 
     },
     'variables': {
@@ -399,7 +400,6 @@ labels = {
         'delay_time': 'Várakozási idő',
         'bw_f': 'Elfoglalt sávszélesség'
     },
-
 
     'tracemode_f': {
         'MH': 'Max Hold',
