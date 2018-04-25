@@ -212,8 +212,8 @@ class ResourceManager(Thread):
                 constants.VI_ASRL_FLOW_RTS_CTS
 
                 self.card.parity = constants.Parity.odd
-                # self.card.baud_rate = 9600
-                # self.card.data_bits = 7
+                #self.card.baud_rate = 2400
+                #self.card.data_bits = 7
                 self.card.write(string_wr)
 
             else:
@@ -276,8 +276,8 @@ class ResourceManager(Thread):
                     print('the inst has not get parity:' + str(self.parity))
 
                 self.card.parity = constants.Parity.odd
-                # self.card.baud_rate = 9600
-                # self.card.data_bits = 7
+                #self.card.baud_rate = 2400
+                #self.card.data_bits = 7
                 self.read_str = self.card.query(string_qr)
 
 
