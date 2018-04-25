@@ -104,7 +104,7 @@ class NardaForm(BaseMeasureForm):
         validators=[
             DataRequired('Detector is required.')
         ],
-        default='RMS',
+        default='OFF',
         choices=[
             ('OFF', 'OFF'),
             ('RMS', 'RMS'),
