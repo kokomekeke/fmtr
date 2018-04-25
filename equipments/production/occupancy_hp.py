@@ -131,15 +131,15 @@ class EquipmentOccupancyHP(Equipment):
 
             self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
 
-            attenuator=str(self.instance.query('RL?'))
+            attenuator=float(self.query_instance("RL?"))
 
-            st_num = float(self.instance.query('ST?'))
+            st_num = float(self.query_instance('ST?'))
 
             sweep_time = float(('%f' % st_num))
             print('st' + str(sweep_time))
             sweep_time = str(sweep_time)
 
-            result = self.instance.query('TRA?')
+            result = self.query_instance('TRA?')
             start_time=time.time()
             yield dict(
                 time=start_time,

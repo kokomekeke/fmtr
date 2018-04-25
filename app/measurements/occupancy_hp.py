@@ -180,14 +180,13 @@ class MeasureServiceOccupancyHP(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
             max=self.edges['max'],
             min=self.edges['min'],
-            sweep_time=float(kwargs['sweep_time']),
-            attenuator=float(kwargs['attenuator'])
         )
 
     def map_live_data(self, **kwargs):

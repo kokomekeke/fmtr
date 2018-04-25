@@ -40,20 +40,20 @@ class Equipment(LoggableMixin):
         self.sch_typ = sch_typ
 
     def measure(self, parameters):
-        self.logger.info('[%s] measure %s' % (app.kernel().environment, parameters))
+        self.logger.info('[%s] measure "%s"' % (app.kernel().environment, parameters))
 
     def write_instance(self, command):
-        self.logger.debug('[%s] write %s' % (app.kernel().environment, command))
+        self.logger.info('[%s] write "%s"' % (app.kernel().environment, command))
         self.instance.write(command)
 
     def read_instance(self):
         result = self.instance.read()
-        self.logger.debug('[%s] read %s' % (app.kernel().environment, str(result)))
+        self.logger.info('[%s] read "%s"' % (app.kernel().environment, str(result)))
         return result
 
     def query_instance(self, command):
         result = self.instance.query(command)
-        self.logger.debug('[%s] query %s -> %s' % (app.kernel().environment, command, str(result)))
+        self.logger.info('[%s] query "%s" -> "%s"' % (app.kernel().environment, command, str(result)))
         return result
 
     def enable_logging(self):

@@ -91,7 +91,7 @@ class FieldStrengthEKForm(BaseMeasureForm):
             (9000, '9000'),
 
         ],
-        default=8000,
+        default=9000,
         coerce=int)
 
     meas_time_f = IntegerField(
