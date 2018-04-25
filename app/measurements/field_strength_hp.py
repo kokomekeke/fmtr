@@ -78,9 +78,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         return dict(chart=chart_data)
 
     def run(self):
-        self.begin_time = datetime.datetime.now()
 
-        print('now time:'+str(self.begin_time))
         return super().run()
 
     def get_additional_calculation(self, **kwargs):
