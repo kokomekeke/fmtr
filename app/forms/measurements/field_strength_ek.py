@@ -89,7 +89,6 @@ class FieldStrengthEKForm(BaseMeasureForm):
             (6000, '6000'),
             (8000, '8000'),
             (9000, '9000'),
-
         ],
         default=9000,
         coerce=int)
