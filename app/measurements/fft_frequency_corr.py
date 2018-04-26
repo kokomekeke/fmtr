@@ -154,7 +154,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         self.result_max = self.SHIFT_NUMBER + \
                           float(self.equipment_params['k_factor']) + \
                           float(self.esmb_measure.amp_k_fact) + \
-                          self.equipment_params['ek895_fft_mixer']
+                          float(self.equipment_params['ek895_fft_mixer'])
         self.edges = dict(max=self.result_max, min=self.result_max - 170)
 
         return dict(

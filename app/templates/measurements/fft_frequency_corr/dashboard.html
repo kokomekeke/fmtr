@@ -75,7 +75,7 @@
     <div class="row">
         <label class="col-sm-4 text-right meas-label">{{ globalvariable('ek895_fft_mixer').name }}</label>
         <div class="col-sm-8 meas-input">
-            <div class="">{{ globalvariable('ek895_fft_mixer').value }}</div>
+            {{ form.ek895_fft_mixer(class='form-control', value=globalvariable('ek895_fft_mixer').value) }}
         </div>
     </div>
 </div>

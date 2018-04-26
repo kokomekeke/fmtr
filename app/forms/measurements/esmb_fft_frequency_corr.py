@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from wtforms import IntegerField, validators
+from wtforms import IntegerField, validators, FloatField
 from wtforms import SelectField
 from wtforms import RadioField
 from wtforms import DecimalField
@@ -154,7 +154,7 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
         ],
         default=99)
 
-    esmb_fft_mixer = StringField(
+    esmb_fft_mixer = FloatField(
         label=labels.get_label('esmb_fft_mixer'),
         default=GlobalVar.get('esmb_fft_mixer'),
         widget=GlobalVarWidget()
