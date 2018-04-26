@@ -1,5 +1,6 @@
 import threading
 import time
+import traceback
 from collections import deque
 
 import app
@@ -85,12 +86,14 @@ class QueueHandler(LoggableMixin):
                 self.measure.config_equipment(config=job['measure_data'])
                 self.measure.do_measure(queue_handler=self)
             except MeasureException as e:
+                traceback.print_exc()
                 if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
                     raise e
                 else:
                     self.logger.error("an error occured %s" % e)
             except BaseException as e:
                 self.logger.error(str(e))
+                traceback.print_exc()
                 self.measure.set_working(False)
             finally:
                 self.running_job = None
