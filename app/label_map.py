@@ -34,6 +34,7 @@ labels = {
         'k_factor': 'K factor',
         'sweep_time': 'Sweepelési idő',
         'auto_export': 'Export ha kész',
+        'inp_att_f': 'Bemeneti csillapító'
     },
     'field_strength_ek': {
         'interval': 'Mérés hossza',
@@ -249,6 +250,7 @@ labels = {
         'sweep_time': 'Sweepelési idő',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'avg_f': 'Átlagolási szám',
         'attenuator': 'Csillapító',
     },
     'urh_band_measure_hp': {

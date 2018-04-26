@@ -189,6 +189,21 @@ class NardaForm(BaseMeasureForm):
         ],
         default='0')
 
+    inp_att_f = SelectField(
+        labels.get_label('inp_att_f'),
+        validators=[
+            DataRequired('Input damping is required.')
+        ],
+        choices=[
+            ('-1 (AUTO)', '-1 (AUTO)'),
+            ('0', '0'),
+            ('10', '10'),
+            ('20', '20'),
+            ('30', '30'),
+            ('40', '40')
+        ],
+        default='-1 (AUTO)')
+
     avg_time_f = IntegerField(
         labels.get_label('avg_time_f'),
         validators=[
@@ -219,4 +234,14 @@ class NardaForm(BaseMeasureForm):
     sweep_time = IntegerField(
         labels.get_label('sweep_time'),
         default=100)
+
+    ref_level_f_sent = IntegerField(
+        labels.get_label('ref_level_f'),
+        validators=[],
+        default='0')
+
+    inp_att_f_sent = IntegerField(
+        labels.get_label('inp_att_f'),
+        validators=[],
+        default=0)
 
