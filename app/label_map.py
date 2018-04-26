@@ -361,7 +361,7 @@ labels = {
         'no_val_f': 'DataPoints',
         'period': 'Sampling period',
         'det_f': 'Detector',
-        'sweep_time': 'SweepTime',
+        'sweep_time': 'ScanTime',
         'level_units': 'LevelUnits'
     },
     'hp_export': {
@@ -372,7 +372,7 @@ labels = {
         'no_val_f': 'DataPoints',
         'period': 'Sampling period',
         'det_f': 'Detector',
-        'sweep_time': 'SweepTime',
+        'sweep_time': 'ScanTime',
         'level_units': 'LevelUnits'
     },
     'field_strength_esmb_export': {
