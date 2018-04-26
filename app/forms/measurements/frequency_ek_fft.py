@@ -79,7 +79,7 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             (10000, '10000')
         ],
         coerce=int,
-        default=200
+        default=20
     )
 
     window_f = SelectField(
