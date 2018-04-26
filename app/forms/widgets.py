@@ -72,7 +72,7 @@ class GlobalVarWidget(object):
         from app.models import GlobalVar
         variable_entity = GlobalVar.get(key=key)
         return HTMLString('<input name="%s" type="hidden" value="%s"><label>%s</label>' % (
-            variable_entity.slug,
-            variable_entity.id,
+            field.name,
+            variable_entity.value,
             variable_entity.value
         ))

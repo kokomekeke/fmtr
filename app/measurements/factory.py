@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 import jsonpickle
 from sqlalchemy.exc import IntegrityError
@@ -80,7 +81,11 @@ class MeasureFactory:
                 major=major)
             db_session.merge(measurement)
             db_session.commit()
-            kernel.app.logger.info("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))
+            kernel.app.logger.warning("Measurement %s edited and saved with id %s, configuration: %s" % (
+                measurement.name,
+                measurement.id,
+                json.dumps(measurement.configuration, indent=4, sort_keys=True)
+            ))
             return measurement
         except IntegrityError as e:
             db_session.act_sess().rollback()
@@ -94,7 +99,11 @@ class MeasureFactory:
             #                                   major=major)
             db_session.merge(measurement)
             db_session.commit()
-            kernel.app.logger.info("Measurement %s edited and saved with id %s" % (measurement.name, measurement.id))
+            kernel.app.logger.warning("Measurement %s edited and saved with id %s, configuration: %s" % (
+                measurement.name,
+                measurement.id,
+                json.dumps(measurement.configuration, indent=4, sort_keys=True)
+            ))
             return measurement
         except IntegrityError as e:
             db_session.act_sess().rollback()
@@ -108,7 +117,11 @@ class MeasureFactory:
                                                 major=major)
             db_session.add(measurement)
             db_session.commit()
-            kernel.app.logger.info("Measurement %s created and saved with id %s" % (measurement.name, measurement.id))
+            kernel.app.logger.warning("Measurement %s created and saved with id %s, configuration: %s" % (
+                measurement.name,
+                measurement.id,
+                json.dumps(measurement.configuration, indent=4, sort_keys=True)
+            ))
             return measurement
         except IntegrityError as e:
             db_session.act_sess().rollback()
@@ -119,5 +132,9 @@ class MeasureFactory:
         measurement = db_session.query(Measure).get(measure_id)
         db_session.delete(measurement)
         db_session.commit()
-        kernel.app.logger.debug("Measurement %s[id=%s] deleted." % (measurement.name, measurement.id))
+        kernel.app.logger.warning("Measurement %s[id=%s] deleted, configuration: %s." % (
+            measurement.name,
+            measurement.id,
+            json.dumps(measurement.configuration, indent=4, sort_keys=True)
+        ))
         return measurement

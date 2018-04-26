@@ -192,6 +192,7 @@
         measure_result.equipment_type = '{{ measure.equipment.name }}'
         measure_result.name = '{{ measure.name }}'
         measure_result.init('chart');
+        console.info('{{ measure.name }} result-handler {{result_name}} initialized.');
 
 /////////////////////////////////////////////////////////////////////////////
 function CDateTimeFilter(element) {

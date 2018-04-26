@@ -378,7 +378,7 @@ class MeasureService(LoggableMixin):
             raise MeasureException(message=('Equipment %s is busy.' % self.name))
         self.set_working(True)
         self.labels_for_chart = None
-        self.update_measure_config(self.equipment_params)
+        self.update_measure_config(parameters)
         self.save_measure_run()
 
         equipment = self.get_equipment()  # type: Equipment

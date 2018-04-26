@@ -1,4 +1,4 @@
-from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators, FloatField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 
@@ -105,7 +105,7 @@ class FftFrequencyCorrForm(BaseMeasureForm):
         default=99
     )
 
-    ek895_fft_mixer = StringField(
+    ek895_fft_mixer = FloatField(
         label=labels.get_label('ek895_fft_mixer'),
         default=GlobalVar.get('ek895_fft_mixer'),
         widget=GlobalVarWidget()
