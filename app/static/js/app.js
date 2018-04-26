@@ -157,12 +157,21 @@ function capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
+
+$( document ).ready(function() {
+    window.readonly_on_load = $("[readonly*='readonly']")
+})
+
 window.addEventListener('current_meas_state_changed', function (e) {
-    $('#dashboard, #base_properties').find('input, textarea, button, select').prop('disabled', e.detail.job_running )
+    let inputs_to_disable = $('#dashboard, #base_properties')
+                            .find('input, textarea, button, select')
+                            .not(readonly_on_load)
     if (e.detail.job_running){
+        inputs_to_disable.attr('readonly', 'readonly')
         $('#form-buttons-top').addClass('hidden')
-        $('#form-buttons-disabled').removeClass('hidden')
+        $('#form-buttons-disabled').removeClass('hidden').not()
     } else {
+        inputs_to_disable.removeAttr('readonly', 'readonly')
         $('#form-buttons-top').removeClass('hidden')
         $('#form-buttons-disabled').addClass('hidden')
     }
