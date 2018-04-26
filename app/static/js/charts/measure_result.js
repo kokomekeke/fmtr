@@ -56,6 +56,8 @@ class BaseMeasureResult{
 
             this.chart.update();
 
+            $('#parameters tbody').html(result.config);
+
 //        } catch (err) {
 //            console.error(err);
 //        }
@@ -160,10 +162,15 @@ class OccupancyHpMeasureResult extends BaseMeasureResult{
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
     }
+
+    postProcessData(ts, data) {
+        console.debug('OccupancyHpMeasureResult.postProcessData', data);
+        this.chart.data.datasets[0].data = data.chart;
+    }
 }
 
-Object.assign(FieldStrengthHpMeasureResult.prototype, general_chartable);
-Object.assign(FieldStrengthHpMeasureResult.prototype, field_strength_hp_initiable);
+Object.assign(OccupancyHpMeasureResult.prototype, general_chartable);
+Object.assign(OccupancyHpMeasureResult.prototype, occupancy_hp_initiable);
 
 
 class NardaMeasureResult extends BaseMeasureResult{
@@ -172,9 +179,10 @@ class NardaMeasureResult extends BaseMeasureResult{
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
-    postProcessDataf(ts, data) {
+    postProcessData(ts, data) {
         console.debug('NardaMeasureResult.postProcessData', data);
-        this.chart.data.datasets[0].data = data.data;
+        this.chart.data.datasets[0].data = data.chart;
+
     }
 }
 
@@ -236,7 +244,7 @@ class AntennaRotatorMeasureResult extends BaseMeasureResult{
 }
 
 Object.assign(AntennaRotatorMeasureResult.prototype, general_chartable);
-Object.assign(AntennaRotatorMeasureResult.prototype, field_strength_esmb_initiable);
+Object.assign(AntennaRotatorMeasureResult.prototype, antenna_rotator_initiable);
 
 class AdamRelayMeasureResult extends BaseMeasureResult{
     initVariables(element) {
