@@ -145,8 +145,12 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
+                current_x = (start + (step * index * self.config['data_chunks_len']))
+                # Frekvencia korrekció a kimért változóból
+                frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
+
                 chart_data.append(dict(
-                    x=(start + (step * index * self.config['data_chunks_len'])),
+                    x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=max([float(i) for i in chunk]),
                         k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
@@ -160,8 +164,6 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-
-        values = [d['y'] for d in kwargs['chart']]
 
         calculation = dict(
             freq_error=self.equipment_params['esmb_fft_freq_error'],
