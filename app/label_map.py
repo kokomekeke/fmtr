@@ -392,7 +392,6 @@ labels = {
         'avg_time_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
-        'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
         'obw': 'Elfoglalt sávszélesség',
