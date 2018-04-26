@@ -200,10 +200,12 @@ class MeasureHandler {
 
             if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
                 let calculations = d.additional_calculation ? d.additional_calculation : {};
-                // console.log("--------------------ADD----------------");
-                // console.log(calculations.attenuator.value);
-                $('#ref_level_f').val(d.additional_calculation.reference.value)
-                $('#inp_att_f').val(d.additional_calculation.attenuator.value)
+
+                if (typeof d.additional_calculation.reference !== 'undefined'){
+                    $('#ref_level_f_sent').val(d.additional_calculation.reference.value)
+                    $('#inp_att_f').val(d.additional_calculation.attenuator.value)
+                }
+
                 if(d.sweep_time){
                     calculations['sweep_time'] = {
                         'label': 'Sweep time',

@@ -81,6 +81,7 @@ class EquipmentNarda(Equipment):
         tracemode = str(parameters['tracemode_f'])
         interval = int(parameters['interval'])
         period = float(parameters['period'])
+        reference_level = str(parameters['ref_level_f'])
 
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
@@ -123,18 +124,25 @@ class EquipmentNarda(Equipment):
             if len(measurement) < 4:
                 raise MeasureException(message='No result.')
 
+
             sweep_req = self.query_instance('SWEEP_STATE?')
             print('sweep_stat' + str(sweep_req))
             sweep = sweep_req.split(',')
 
             sweep_time = int(sweep[1])
 
+            reference=int(reference_level)+107
+
+            attenuator=float(10)
+
             # print('meas_results' + str(measurement[3]))
 
             yield dict(
                 time=start_time,
                 result=measurement[3].rstrip(',').strip("\r\n\t").split(','),
-                sweep_time=float(sweep_time)
+                sweep_time=float(sweep_time),
+                attenuator = attenuator,
+                reference = reference
             )
 
             end_time = time.time()
