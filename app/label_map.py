@@ -413,7 +413,8 @@ labels = {
         'MAX': 'MAX',
         'MAX_AVG': 'MAX_AVG',
         'MIN': 'MIN',
-        'MIN_AVG': 'MIN_AVG'
+        'MIN_AVG': 'MIN_AVG',
+        'CW': 'CLEAR/WRITE'
     }
 }
 
