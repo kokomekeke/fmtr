@@ -57,8 +57,8 @@ class MeasureServiceOccupancyHP(MeasureService):
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.config['step'] = round(
-            (int(self.config['stop_f']) - int(self.config['start_f'])) / (int(self.config['no_val_f'])-1), 2)
+
+
         '''
         #self.equipment_params['start_time_sch']=str(time.time())
         self.equipment_params['start_time_sch'] = str(self.get_schedule()) #TODO 2 nd case parameter not accepted
@@ -99,6 +99,7 @@ class MeasureServiceOccupancyHP(MeasureService):
 
         start = int(self.config['start_f'])
         step = int(self.config['step'])
+
 
         print('occ chart data:'+str(data))
 
@@ -147,7 +148,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         )
         #TODO nem jelenik meg  sweep_time on kívűl semmi
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('attenuator').set_value_from_owner().set_unit(unit='s').append() \
+            .physical_value('attenuator').set_value_from_owner().set_unit(unit='dB').append() \
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
             .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \

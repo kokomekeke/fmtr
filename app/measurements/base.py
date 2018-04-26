@@ -540,9 +540,12 @@ class MeasureService(LoggableMixin):
 
     def calculate_chunk_len(self, data_len):
         self.logger.debug("Calculating chunk length in measurement %s" % self.name)
+        print('data len:'+str(data_len)+','+str(self.config['stop_f'])+','+str(self.config['start_f']))
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
             self.config['step'] = round(
-                (float(self.config['stop_f']) - float(self.config['start_f'])) / data_len, 4)
+                (float(self.config['stop_f']) - (float(self.config['start_f']))) / (data_len-1), 4)
+
+            print('act calc step:'+str(self.config['step']))
 
             if data_len < self.data_target_len * 2:
                 self.config['data_chunks_len'] = 1
