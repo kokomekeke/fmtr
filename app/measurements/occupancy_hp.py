@@ -184,9 +184,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         return dict(
             **kwargs,
             data=kwargs['chart'],
-            labels=self.get_labels_for_chart(),
-            max=self.edges['max'],
-            min=self.edges['min'],
+            labels=self.get_labels_for_chart()
         )
 
     def map_live_data(self, **kwargs):

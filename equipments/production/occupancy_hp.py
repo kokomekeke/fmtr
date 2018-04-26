@@ -35,7 +35,7 @@ class EquipmentOccupancyHP(Equipment):
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
-        self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR', write_termination='\n',
+        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n',
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
@@ -92,6 +92,12 @@ class EquipmentOccupancyHP(Equipment):
         # input impedance config to 50 OHm
         self.write_instance('INZ 50')
 
+        self.write_instance('RL 0')
+
+        time.sleep(2)
+
+
+
     def measure(self, parameters):
         self.check_parameters([
             "gpib_addr_f",
@@ -105,7 +111,7 @@ class EquipmentOccupancyHP(Equipment):
 
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
         act = time.time()
@@ -132,6 +138,8 @@ class EquipmentOccupancyHP(Equipment):
             self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
 
             attenuator=float(self.query_instance("RL?"))
+
+            time.sleep(period/2)
 
             st_num = float(self.query_instance('ST?'))
 
