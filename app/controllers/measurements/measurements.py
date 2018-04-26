@@ -142,9 +142,9 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['POST'])
 def main_delete_measurement(equipment_slug, measure_id):
-    measure = MeasureFactory.delete(measure_id=measure_id)
-    flash('Mérés "%s" törölve')
-    redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
+    measure = MeasureFactory.delete(measure_id)
+    flash('Mérés "#{}" törölve'.format(measure_id))
+    return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
