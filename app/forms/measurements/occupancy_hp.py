@@ -164,4 +164,14 @@ class OccupancyHPForm(BaseMeasureForm):
         ],
         default='-1 (AUTO)')
 
+    inp_att_f_sent = IntegerField(
+        labels.get_label('no_val_f'),
+        validators=[],
+        default=0)
+
+    ref_level_f_sent = IntegerField(
+        labels.get_label('no_val_f'),
+        validators=[],
+        default=0)
+
 
