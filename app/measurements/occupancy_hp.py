@@ -2,6 +2,7 @@ from statistics import median
 
 from sqlalchemy import desc
 
+from app.label_map import TypeLabelMap
 from app.measurements.base import *
 from app.models import Antenna
 
@@ -58,7 +59,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.config['step'] = round(
-            (int(self.config['stop_f']) - int(self.config['start_f'])) / (int(self.config['no_val_f'])-1), 2)
+            (int(self.config['stop_f']) - int(self.config['start_f'])) / (int(self.config['no_val_f']) - 1), 2)
         '''
         #self.equipment_params['start_time_sch']=str(time.time())
         self.equipment_params['start_time_sch'] = str(self.get_schedule()) #TODO 2 nd case parameter not accepted
@@ -100,14 +101,14 @@ class MeasureServiceOccupancyHP(MeasureService):
         start = int(self.config['start_f'])
         step = int(self.config['step'])
 
-        print('occ chart data:'+str(data))
+        print('occ chart data:' + str(data))
 
         chart_data = []
 
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
-                print('actual chart variable:'+str(v))
+                print('actual chart variable:' + str(v))
 
                 chart_data.append(dict(
                     x=(start + (step * index)),
@@ -135,7 +136,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         median_value = median(values)
         range_value = max_value - min_value
 
-        print('all data:'+str(kwargs['sweep_time']))
+        print('all data:' + str(kwargs['sweep_time']))
 
         calculation = dict(
             attenuator=kwargs['attenuator'],
@@ -145,7 +146,7 @@ class MeasureServiceOccupancyHP(MeasureService):
             median=median_value,
             range=range_value
         )
-        #TODO nem jelenik meg  sweep_time on kívűl semmi
+        # TODO nem jelenik meg  sweep_time on kívűl semmi
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('attenuator').set_value_from_owner().set_unit(unit='s').append() \
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
@@ -156,7 +157,7 @@ class MeasureServiceOccupancyHP(MeasureService):
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
-        print("json builded:"+str(calculation_representation_builder.build))
+        print("json builded:" + str(calculation_representation_builder.build))
 
         return calculation_representation_builder.build()
 
@@ -202,10 +203,12 @@ class MeasureServiceOccupancyHP(MeasureService):
         # Scan time conversion to second
         # Update sweep_time from last result and conversion to second
 
-
-        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
-
+        header_map['sweep_time'] = dict(
+            label=TypeLabelMap('hp_export').get_label(key='sweep_time', default=''),
+            value=measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
+        )
         self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
+
         # Resolve antenna entity
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 

@@ -246,7 +246,7 @@ labels = {
         'ref_level_f': 'Referencia szint',
         'inp_att_f': 'Bemeneti csillapító',
         'k_factor': 'K faktor',
-        'sweep_time': 'Sweepelési idő',
+        'sweep_time': 'Scannelési idő',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
         'attenuator': 'Csillapító',
