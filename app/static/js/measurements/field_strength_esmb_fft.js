@@ -1,7 +1,7 @@
 class FieldStrengthEsmbFftMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
-        this.dataset_label = 'Térerősség [dBuV/m]';
+        this.dataset_label = 'Térerősség [dBuV]';
     }
 
 //    setRemainTime() {
@@ -28,37 +28,38 @@ class FieldStrengthEsmbFftMeasureHandler extends MeasureHandler {
         let chart_max = data.max;
         let d = data;
 
-        t.showCalculations(d.additional_calculation);
-
         t.chart_data = d;
 
         t.chart.data.datasets[0].data = d.data;
 
-        t.chart.data.datasets[1].data = [
-            {
-                x: d.left_freq,
-                y: chart_min
-            },
-            {
-                x: d.left_freq,
-                y: chart_max
-            },
-            {
-                x: d.right_freq,
-                y: chart_max
-            },
-            {
-                x: d.right_freq,
-                y: chart_min
-            }
-        ];
+//        t.chart.data.datasets[1].data = [
+//            {
+//                x: d.left_freq,
+//                y: chart_min
+//            },
+//            {
+//                x: d.left_freq,
+//                y: chart_max
+//            },
+//            {
+//                x: d.right_freq,
+//                y: chart_max
+//            },
+//            {
+//                x: d.right_freq,
+//                y: chart_min
+//            }
+//        ];
+//
+//        t.chart.data.datasets[2].data = [
+//            {
+//                x: d.seek_freq,
+//                y: d.seek_level
+//            }
+//        ];
 
-        t.chart.data.datasets[2].data = [
-            {
-                x: d.seek_freq,
-                y: d.seek_level
-            }
-        ];
+//        this.chart.options.scales.yAxes[0].ticks.min = chart_min;
+//        this.chart.options.scales.yAxes[0].ticks.max = chart_max;
     }
 
 //
