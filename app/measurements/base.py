@@ -904,7 +904,7 @@ class MeasureService(LoggableMixin):
                     fields.append((key, header_map[key],))
                 except KeyError as e:
                     self.logger.warning(
-                        'Key "%s" not exsists in the header mapping: %s' % (str(e), header_map))
+                        'Key "%s" not exsists in the header mapping: %s' % (str(e), json.dumps(header_map, indent=4, sort_keys=True)))
 
             ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
             return OrderedDict(ordered_fiels)
