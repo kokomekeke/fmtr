@@ -201,6 +201,8 @@ class MeasureServiceOccupancyHP(MeasureService):
         self._header_map_scale_divide(header_map, 'stop_f', 1000)
         # Scan time conversion to second
         # Update sweep_time from last result and conversion to second
+
+
         header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
 
         self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
@@ -211,7 +213,7 @@ class MeasureServiceOccupancyHP(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]
