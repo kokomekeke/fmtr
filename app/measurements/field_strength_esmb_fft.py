@@ -102,6 +102,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         # TODO: recheck
         self.equipment_params['delay_time'] = self.esmb_conf['interval'] + 5
         self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
+        self.equipment_params['esmb_fft_freq_error'] = GlobalVar.get(key='esmb_fft_freq_error').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         # print('during the esmb_fft conf')
@@ -130,8 +131,12 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                 current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
                 current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
 
+                current_x = (start + (step * index))
+                # Frekvencia korrekció a kimért változóból
+                frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
+
                 chart_data.append(dict(
-                    x=(start + (step * index)),
+                    x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=v,
                         k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
@@ -156,38 +161,18 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
-        values = [d['y'] for d in kwargs['data']]
-
-        min_value = min(values)
-        max_value = max(values)
+        values = [d['y'] for d in kwargs['chart']]
 
         calculation = dict(
-            min=min_value,
-            max=max_value,
-            median=median(values),
-            range=(max_value - min_value),
-            obw_left=kwargs['left_freq'],
-            obw_right=kwargs['right_freq'],
-            obw=kwargs['band'],
+            freq_error=self.equipment_params['esmb_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
-            amp_k_fact=self.esmb_measure.amp_k_fact,
-
-            delay_time=kwargs['delay_time']
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('amp_k_fact').set_value_from_owner().append() \
-            .physical_value('delay_time').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
+            .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -221,6 +206,13 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         super().map_chart_data(**kwargs)
         right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
         left_freq = round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
+        seek_freq = round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
+
+        # Frekvencia korrekció a kimért változóból
+        frequency_corrected_left_freq = left_freq + self.equipment_params['esmb_fft_freq_error']
+        frequency_corrected_right_freq = right_freq + self.equipment_params['esmb_fft_freq_error']
+        frequency_corrected_seek_freq = seek_freq + self.equipment_params['esmb_fft_freq_error']
+
         return dict(
             **kwargs,
             data=kwargs['chart'],
@@ -230,10 +222,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             min=self.edges['min'],
 
             seek_level=round(kwargs['highest']['seek_level'], 6),
-            seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
+            seek_freq=frequency_corrected_seek_freq,
 
-            right_freq=right_freq,
-            left_freq=left_freq,
+            right_freq=frequency_corrected_right_freq,
+            left_freq=frequency_corrected_left_freq,
 
             band=round(kwargs['obw_data']['band'], 6),
         )
