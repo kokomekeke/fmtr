@@ -75,7 +75,7 @@ class NardaForm(BaseMeasureForm):
         validators=[
             DataRequired('VBW is required.')
         ],
-        default=300,
+        default=100,
         choices=[
             ('10', '10 Hz'),
             ('20', '20 Hz'),
@@ -104,7 +104,7 @@ class NardaForm(BaseMeasureForm):
         validators=[
             DataRequired('Detector is required.')
         ],
-        default='RMS',
+        default='OFF',
         choices=[
             ('OFF', 'OFF'),
             ('RMS', 'RMS'),
@@ -185,7 +185,7 @@ class NardaForm(BaseMeasureForm):
             ('-10', '97'),
             ('0', '107'),
             ('10', '117'),
-            ('0', '127')
+            ('20', '127')
         ],
         default='0')
 

@@ -132,7 +132,7 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
             (10000, '10000')
         ],
         coerce=int,
-        default=200)
+        default=2)
 
     window_f = SelectField(
         labels.get_label('window_f'),

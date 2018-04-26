@@ -64,10 +64,10 @@ class OccupancyHPForm(BaseMeasureForm):
         validators=[
             DataRequired('Detector is required.')
         ],
-        default='PEAK',
+        default='SAMPLE',
         choices=[
             ('SAMPLE', 'SAMPLE'),
-            ('PEAK', 'AVG detector')
+            ('AVG', 'AVG')
         ])
 
     no_val_f = IntegerField(
@@ -114,9 +114,9 @@ class OccupancyHPForm(BaseMeasureForm):
         ],
         choices=[
             ('MH', 'Max Hold'),
-            ('OFF', 'Clear Write')
+            ('CW', 'Clear Write')
         ],
-        default='OFF')
+        default='CW')
 
     rbw_vbw_f = SelectField(
         labels.get_label('rbw_vbw_f'),
