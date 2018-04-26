@@ -52,8 +52,27 @@
                         <div class="col-xs-12">
                             <button id="trigger_meas_pane-{{ measure.id }}" href="#measure-data-{{ measure.id }}" class="btn btn-default btn-xs"
                                data-toggle="collapse">+</button>
+
+
                             {{ measure.name }}
-                            <a class="btn btn-default btn-xs pull-right" href="{{ url_for('measurements.measurements.main_modify_measurement', equipment_slug =  measure.equipment.slug, measure_id=measure.id) }}">Szerkesztés</a>
+                            <form method="post"
+                                  class="inline-form pull-right"
+                                  style="margin-right:10px"
+                                  action="{{ url_for('measurements.measurements.main_delete_measurement',
+                                                        equipment_slug =  measure.equipment.slug,
+                                                        measure_id=measure.id) }}">
+                                <span class="label label-info">ID: {{ measure.id }}</span>
+
+                                <a class="btn btn-default btn-xs"
+                                   href="{{ url_for('measurements.measurements.main_modify_measurement',
+                                   equipment_slug =  measure.equipment.slug,
+                                   measure_id=measure.id) }}">
+                                    <span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
+                                    Szerkesztés</a>
+
+                                <button type="submit" class="btn btn-danger btn-xs">
+                                    <span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Törlés</button>
+                            </form>
                         </div>
                     </div>
                     <div id="measure-data-{{ measure.id }}" class="collapse">
@@ -230,6 +249,8 @@
 
 
         })
+
+
         
         // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda
         if ($(document).ready){
