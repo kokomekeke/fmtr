@@ -148,13 +148,13 @@
                                                     {{ export_form.start_date.label }}
                                                 </label>
                                                 {{ export_form.start_date(class='form-control datetimepicker',
-                                                id='from') }}
+                                                id='from-'+measure.id|string) }}
                                             </div>
                                             <div class="form-group col-sm">
                                                 <label for="export_end_date">
                                                     {{ export_form.end_date.label }}
                                                 </label>
-                                                {{ export_form.end_date(class='form-control datetimepicker', id='to') }}
+                                                {{ export_form.end_date(class='form-control datetimepicker', id="to-"+measure.id|string) }}
                                             </div>
                                             <div class="col-sm text-right right" style="margin-top: 12px;">
                                                 <input type="checkbox" name="to_zip" value="True"
@@ -166,13 +166,12 @@
                                                 <button id="buttonFilter-{{ measure.id }}" class="btn btn-primary btn-xs" type="button">Szűrés</button>
                                                 <script>
                                                     // add buttonFilter onclick handler
-                                                    console.debug("add measure-run filter button");
                                                     $("#buttonFilter-{{ measure.id }}").on("click", function() {
                                                         var url = '{{ url_for('measurements.measurements.index', page=page, active_result_page=1, opened_measure_id=measure.id, equipment_slug = equipment.slug, from_str = 'FROM', to_str = 'TO') }}';
 
-                                                        url = url.replace("FROM", $("#from").val().replace(" ", "_"));
-                                                        url = url.replace("TO", $("#to").val().replace(" ", "_"));
-                                                        console.debug("filter measure-runs from", $("#from").val(), "to", $("#to").val());
+                                                        url = url.replace("FROM", $("#from-{{ measure.id }}").val().replace(" ", "_"));
+                                                        url = url.replace("TO", $("#to-{{ measure.id }}").val().replace(" ", "_"));
+                                                        console.debug("filter measure-runs from", $("#from-{{ measure.id }}").val(), "to", $("#to-{{ measure.id }}").val());
                                                         // reload page
                                                         window.location.href = url;
                                                     });
