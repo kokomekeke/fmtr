@@ -18,7 +18,9 @@ from sqlalchemy import func
 
 import app
 from app.exceptions import MeasureException, PersistenceException
-from app.exporters.base_measurement import BaseMeasurementExport, SingleMeasurementExport, MassMeasurementExport
+from app.exporters.base_measurement import BaseMeasurementExport
+from app.exporters.base_measurement import SingleMeasurementExport
+from app.exporters.base_measurement import MassMeasurementExport
 from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
@@ -120,14 +122,16 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         pagination_instance = Pagination(tc, active_result_page, PER_PAGE)
         paginators[measure.id] = pagination_instance
 
+    export_form = ExportForm(
+        start_date=from_time if from_str else datetime.now() - timedelta(days=1),
+        end_date=to_time if to_str else datetime.now()
+    )
+
     return render_template(
         'measurements/index.html',
         equipment=equipment,
         measures=measures,
-        export_form=ExportForm(
-            start_date=datetime.now() - timedelta(days=1),
-            end_date=datetime.now()
-        ),
+        export_form=export_form,
         page=page,
         opened_measure_id=opened_measure_id,
         from_time=from_time,
