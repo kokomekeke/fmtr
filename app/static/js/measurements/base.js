@@ -12,6 +12,7 @@ class MeasureHandler {
         this.form = $(this.form_element);
         this.results_element = results_element ? $(results_element) : null;
         this.status = false;
+        this.measureRunId = null;
         console.debug('New MeasureHandler', this.name, this.dataset_label)
     }
 
@@ -56,6 +57,10 @@ class MeasureHandler {
     }
 
     setStatus(status) {
+        if (!status) {
+            this.measureRunId = null;
+        }
+
         
 /*
         this.status = status;
@@ -102,6 +107,7 @@ class MeasureHandler {
         }
 
         if (!only_validating) {
+            t.measureRunId = null;
             if (t.status) {
                 return false;
             }
@@ -120,6 +126,7 @@ class MeasureHandler {
         if(button){
             data += '&' + encodeURI(button.attr('name')) + '=' + encodeURI(button.attr('value'));
         }
+
 
         $.post(action_url, data, function (response) {
             if (response && typeof response.errors !== "undefined") {
@@ -161,6 +168,16 @@ class MeasureHandler {
         $('#sweep_time span').html(sweep_time+' ms');
     }
 
+    showIndicators(indicators){
+        console.debug('MeasureHandler[' + this.name + ']','show indicators', indicators);
+        $.each(indicators, function(index, indicator) {
+            let indicator_field = $('#'+index);
+            if(indicator_field.length ){
+                indicator_field.val(indicator.value);
+            }
+        });
+    }
+
     showCalculations(calculations){
         console.debug('MeasureHandler[' + this.name + ']','show calculations', calculations);
 
@@ -189,6 +206,10 @@ class MeasureHandler {
             if (data.status == 'stop') {
                 t.setStatus(false);
             } else if (data.status == 'start') {
+                if (t.measureRunId === null) {
+                    t.measureRunId = data.measure_run_id;
+                    console.debug('Open channel to', t.name, t.measureRunId);
+                }
                 t.calibrateChart(data);
                 t.setStatus(true);
             } else if (data.status == 'error') {
@@ -198,26 +219,25 @@ class MeasureHandler {
 
         this.socket.on('m_' + this.name, function (d) {
 
-            if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
+
+            if (t.measureRunId !== d.measure_run_id) return;
+
+//            if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
                 let calculations = d.additional_calculation ? d.additional_calculation : {};
 
-                $.each(d.indicators, function(index, indicator) {
-                    let indicator_field = $('#'+index)
-                    if( indicator_field.length ){
-                        indicator_field.val(indicator.value)
-                    }
-                });
 
 
-                if(d.sweep_time){
-                    calculations['sweep_time'] = {
-                        'label': 'Sweep time',
-                        'value': d.sweep_time + ' s',
-                    };
-                }
 
+//                if(d.sweep_time){
+//                    calculations['sweep_time'] = {
+//                        'label': 'Sweep time',
+//                        'value': d.sweep_time + ' s',
+//                    };
+//                }
+
+                t.showIndicators(d.indicators)
                 t.showCalculations(calculations);
-            }
+//            }
             t.postProcessData(d);
 
 
