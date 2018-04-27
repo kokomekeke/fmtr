@@ -612,13 +612,18 @@ class MeasureService(LoggableMixin):
             queue=emit_queue
         ))
 
-    def save_result(self, data, chart_data):
+    def save_result(self, data, chart_data, additional_calculation):
         self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
 
         mr = MeasureResult()
         mr.created_at = datetime.now()
+        # FIXME: miért nem az entitás property-ja kodolja?
         mr.results = jsonpickle.encode(data)
+        # FIXME: miért nem az entitás property-ja kodolja?
         mr.chart_data = jsonpickle.encode(chart_data)
+
+        mr.additional_calculation = additional_calculation
+
         mr.measure_run_id = self.measure_run_id
         self.logger.info('measure run id:' + str(mr.measure_run_id))
         db_session.add(mr)
@@ -735,7 +740,8 @@ class MeasureService(LoggableMixin):
                     # Adatok mentése
                     self.save_result(
                         data=row,
-                        chart_data=chart_data
+                        chart_data=chart_data,
+                        additional_calculation = readable_calculation
                     )
                     # Élő továbbítása a UI felé
                     socket.emit('m_' + self.name, live_data)
