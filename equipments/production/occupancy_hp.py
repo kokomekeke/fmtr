@@ -158,15 +158,15 @@ class EquipmentOccupancyHP(Equipment):
 
             sweep_time = float(('%f' % st_num))
             print('st' + str(sweep_time))
-            sweep_time = str(sweep_time)
+            sweep_time = sweep_time
 
             result = self.query_instance('TRA?')
             start_time=time.time()
             yield dict(
                 time=start_time,
                 result=result.strip("\r\n\t").split(','),
-                sweep_time=sweep_time,
                 attenuator=attenuator,
+                sweep_time=sweep_time,
                 reference=reference)
 
             end_time = time.time()
