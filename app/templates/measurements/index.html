@@ -138,7 +138,7 @@
                             <div class="tab-pane results" id="results-{{ measure.id }}">
                                 <form method="post"
                                       action="{{ url_for(
-                                            'measurements.measurements.export_all',
+                                            'measurements.measurements.export_by_date',
                                             equipment_slug=measure.equipment.slug,
                                             measure_id=measure.id, to_zip=False) }}">
                                     <div class="panel panel-default">
