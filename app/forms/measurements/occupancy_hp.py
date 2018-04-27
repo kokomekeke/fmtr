@@ -1,4 +1,6 @@
-from wtforms import IntegerField, SelectField
+from wtforms import IntegerField
+from wtforms import SelectField
+from wtforms import FloatField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
 
@@ -163,5 +165,31 @@ class OccupancyHPForm(BaseMeasureForm):
             ('40', '40')
         ],
         default='-1 (AUTO)')
+
+    inp_att_f_sent = FloatField(
+        labels.get_label('no_val_f'),
+        validators=[],
+        default=0)
+
+    ref_level_f_sent = FloatField(
+        labels.get_label('no_val_f'),
+        validators=[],
+        default=0)
+
+    avg_f = SelectField(
+        labels.get_label('avg_f'),
+        validators=[
+            DataRequired('AVG numer is required.')
+        ],
+        default=4,
+        choices=[
+            ('4', '4'),
+            ('8', '8'),
+            ('16', '16'),
+            ('32', '32'),
+            ('64', '64'),
+            ('128', '128'),
+            ('256', '256')
+        ])
 
 

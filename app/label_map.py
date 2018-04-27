@@ -34,6 +34,7 @@ labels = {
         'k_factor': 'K factor',
         'sweep_time': 'Sweepelési idő',
         'auto_export': 'Export ha kész',
+        'inp_att_f': 'Bemeneti csillapító'
     },
     'field_strength_ek': {
         'interval': 'Mérés hossza',
@@ -249,6 +250,7 @@ labels = {
         'sweep_time': 'Scannelési idő',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'avg_f': 'Átlagolási szám',
         'attenuator': 'Csillapító',
     },
     'urh_band_measure_hp': {
@@ -445,12 +447,12 @@ class LabelMap:
     @staticmethod
     def get_label_value_map(type, key_values):
         label_value_map = OrderedDict()
-
-        for key, value in key_values.items():
-            label_value_map[key] = {
-                'label': LabelMap.get_label(type, key),
-                'value': value
-            }
+        if key_values is not None:
+            for key, value in key_values.items():
+                label_value_map[key] = {
+                    'label': LabelMap.get_label(type, key),
+                    'value': value
+                }
         return label_value_map
 
 
