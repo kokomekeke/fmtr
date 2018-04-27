@@ -276,7 +276,7 @@ class MeasureResult(db.Model, ModelJsonable):
 
     @property
     def additional_calculation(self) -> list:
-        return json.loads(self.serialized_additional_calculation)
+        return jsonpickle.decode(self.serialized_additional_calculation)
 
     @additional_calculation.setter
     def additional_calculation(self, value: OrderedDict):
@@ -286,7 +286,7 @@ class MeasureResult(db.Model, ModelJsonable):
                 label=value[key]['label'],
                 value=value[key]['value'],
             ))
-        self.serialized_additional_calculation = json.dumps(data)
+        self.serialized_additional_calculation = jsonpickle.encode(data)
 
     @property
     def measure_run(self):
