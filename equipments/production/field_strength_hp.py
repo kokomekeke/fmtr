@@ -14,6 +14,8 @@ class EquipmentFieldStrengthHP(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
+        #sweep_time = str(parameters['sweep_time_f'])
+        sweep_time=int(parameters["period"])
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
@@ -42,7 +44,10 @@ class EquipmentFieldStrengthHP(Equipment):
         else:
             self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
 
-        self.write_instance('VBR ' + vbw_rbw)
+        self.write_instance('ST ' + sweep_time)
+
+        #TODO vbw ratio not need
+        #self.write_instance('VBR ' + vbw_rbw)
 
         if inp_att != "-1":
             self.write_instance('AT ' + inp_att)

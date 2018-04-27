@@ -1,3 +1,6 @@
+import json
+from collections import OrderedDict
+
 from sqlalchemy import UniqueConstraint, desc
 
 print('IMPORT APP.MODEL')
@@ -268,7 +271,22 @@ class MeasureResult(db.Model, ModelJsonable):
     measure_run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
     results = db.Column(db.TEXT(convert_unicode=True))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
+    serialized_additional_calculation = db.Column(db.TEXT(convert_unicode=True), default='[]')
     created_at = db.Column(db.DateTime(timezone=False))
+
+    @property
+    def additional_calculation(self) -> list:
+        return jsonpickle.decode(self.serialized_additional_calculation)
+
+    @additional_calculation.setter
+    def additional_calculation(self, value: OrderedDict):
+        data = []
+        for key in sorted(value.keys()):
+            data.append(dict(
+                label=value[key]['label'],
+                value=value[key]['value'],
+            ))
+        self.serialized_additional_calculation = jsonpickle.encode(data)
 
     @property
     def measure_run(self):

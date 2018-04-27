@@ -131,7 +131,7 @@ class EquipmentOccupancyHP(Equipment):
 
             self.write_instance('MKPK HI')
 
-            mk_lev = int(round(float(self.query_instance("MKA?")), 0))
+            mk_lev = int(round(float(str(self.query_instance("MKA?"))), 0))
 
             print('act mk lev:' + str(mk_lev))
 

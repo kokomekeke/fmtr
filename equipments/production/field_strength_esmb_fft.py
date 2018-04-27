@@ -27,7 +27,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     def config(self, parameters):
         print('fft conf start')
         current_kernel.app.logger.info('ESMB config running.')
-        print('fft con begin')
         self.count = 0
         self.check_parameters([
             'gpib_addr_f',
@@ -67,7 +66,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
-        #print('reqdt fft' + str(self.query_instance('REQDTN')))
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
         self.write_instance('FMT0')  # ASCII mode
@@ -118,10 +116,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def init_results(self, no_val):
         self.no_val = no_val
-        self.freq_step = self.span / no_val
+        self.freq_step = self.span / (no_val)
         self.values = [None] * no_val
         self.freqs = [None] * no_val
         self.sums = [0] * no_val
+        print('data req init:'+str(self.values))
+
 
     def measure(self, parameters, esmb_measure):
 
@@ -153,7 +153,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         first_run = True
         while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
 
-            # print('fft start')
+            print('fft start')
 
             if first_run:
                 self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
@@ -166,10 +166,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             _start = datetime.datetime.now()
             trac = self.query_instance('REQDT')
-            # print('fft trac' + str(trac))
+            print('fft trac' + str(trac))
             trac = trac.split(' ')
             # print('trac', trac)
-            # print('eredmeny' + str(trac))
+            print('eredmeny' + str(trac))
 
             spectrum = trac[1].strip('\r\n')
             # print('s1', spectrum)
@@ -211,12 +211,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             else:
                 self.sums[i] += v
                 self.values[i] = self.sums[i] / self.count
+        print('data req avg lin:'+str(self.values))
+
 
     def average_maxhold(self, spectrum):
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None or v > float(self.values[i]):
                 self.values[i] = v
+        print('data req avg:'+str(self.values))
+
 
     def calculate_obw(self):
         obw = [None] * self.no_val
@@ -224,6 +228,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
+        print('data req obw:'+str(self.values))
         for i, v in enumerate(self.values):
             level = v
             level_dbuv = level + 120
