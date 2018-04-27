@@ -143,6 +143,24 @@ class MeasureServiceNarda(MeasureService):
 
         return calculation_representation_builder.build()
 
+    def get_indicators(self, **kwargs):
+        self.logger.warning("%s[%s] indicators" % (self.name, self.measure.name))
+
+        calculation = dict(
+            attenuator=kwargs['attenuator'],
+            reference=kwargs['reference'],
+            sweep_time=kwargs['sweep_time']
+        )
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('attenuator').set_value_from_owner().append() \
+            .physical_value('reference').set_value_from_owner().append() \
+            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
+
+        self.logger.warning('Indicator output %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
+
     def map_start_status(self, **kwargs):
         base_kwargs = super().map_start_status(**kwargs)
 

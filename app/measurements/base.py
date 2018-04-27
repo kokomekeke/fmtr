@@ -67,15 +67,19 @@ class PhysicalValueBuilder(object):
         self.unit = unit
         return self
 
-    def set_value_from_owner(self, muliply=1.0):
-        self.value = float(self.owner_builder.data_source[self.key]) * muliply
+    def set_value_from_owner(self, muliply=None):
+        if muliply is None:
+            self.value = self.owner_builder.data_source[self.key]
+        else:
+            self.value = float(self.owner_builder.data_source[self.key]) * muliply
         return self
 
-    """ 
-    eredmeny kijelzohoz megepti az erteket, ha szam, kerekit, rak hozzá mertekegyseget, ha string akkor
-    csak tovabb passzolja
-    """
     def build(self):
+        """
+        eredmeny kijelzohoz megepti az erteket, ha szam, kerekit, rak hozzá mertekegyseget, ha string akkor
+        csak tovabb passzolja
+        """
+
         return self.key, (('%.' + str(self.precision) + 'f %s') % (
             self.value, self.unit if self.unit is not None else '')) if not isinstance(self.value, str) else self.value
 
@@ -540,9 +544,12 @@ class MeasureService(LoggableMixin):
 
     def calculate_chunk_len(self, data_len):
         self.logger.debug("Calculating chunk length in measurement %s" % self.name)
+        #print('data len:'+str(data_len)+','+str(self.config['stop_f'])+','+str(self.config['start_f']))
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
             self.config['step'] = round(
-                (float(self.config['stop_f']) - float(self.config['start_f'])) / data_len, 4)
+                (float(self.config['stop_f']) - (float(self.config['start_f']))) / (data_len-1), 4)
+
+            #print('act calc step:'+str(self.config['step']))
 
             if data_len < self.data_target_len * 2:
                 self.config['data_chunks_len'] = 1
@@ -574,6 +581,10 @@ class MeasureService(LoggableMixin):
 
     def get_additional_calculation(self, **kwargs):
         raise NotImplemented('This method must be implemented!')
+
+    def get_indicators(self, **kwargs):
+        # raise NotImplemented('This method must be implemented!')
+        pass
 
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
@@ -723,13 +734,16 @@ class MeasureService(LoggableMixin):
 
                     # Egyéb számítások
                     calculation = self.get_additional_calculation(**chart_data)
+                    indicators = self.get_indicators(**chart_data)
                     # Adatok felcímkézése
                     readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+                    readable_indicators = LabelMap.get_label_value_map('indicators', indicators)
                     # Élő adat előállítása
                     live_data = self.map_live_data(**{
                         **row,
                         **optimized_chart_data,
-                        'additional_calculation': readable_calculation
+                        'additional_calculation': readable_calculation,
+                        'indicators': readable_indicators
                     })
 
                     # Adatok mentése

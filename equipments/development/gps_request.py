@@ -27,8 +27,16 @@ class EquipmentGPSRequest(Equipment):
             res_n=str(random.randint(-1400, -800) / 10)
             res_e=str(random.randint(-1400, -800) / 10)
 
+            lock_choices = ['A', 'V']
+            locked = random.choice(lock_choices)
 
-            yield dict(time=start_time, result_n=res_n, result_e=res_e)
+
+            yield dict(
+                time=start_time,
+                locked=locked,
+                result_n=res_n,
+                result_e=res_e
+            )
 
 
             end_time = time.time()

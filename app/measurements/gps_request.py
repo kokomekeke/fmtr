@@ -1,3 +1,4 @@
+from app.label_map import TypeLabelMap
 from app.measurements.base import *
 import app
 import eventlet
@@ -79,15 +80,18 @@ class MeasureServiceGPSRequest(MeasureService):
         # median_value = median(values)
         # range_value = max_value - min_value
         #
+
+
+        locked = TypeLabelMap('gps_locked').get_label(kwargs['locked'])
+
         calculation = dict(
-        #     min=min_value,
+            locked=locked,
         #     max=max_value,
         #     median=median_value,
         #     range=range_value
         )
 
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
-            # .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation).physical_value('locked').set_value_from_owner().append()
             # .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             # .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             # .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
