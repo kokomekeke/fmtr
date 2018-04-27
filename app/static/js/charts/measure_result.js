@@ -10,7 +10,7 @@ class BaseMeasureResult{
 
         this.updateActiveData();
         this.changeChart(this.activeResult);
-        this.changeCalculations(this.activeResult.result);
+        this.changeCalculations(this.activeResult.additionalCalculation);
     }
 
     initVariables(element) {
@@ -58,6 +58,8 @@ class BaseMeasureResult{
 
             $('#parameters tbody').html(result.config);
 
+//            this.changeCalculations(data);
+
 //        } catch (err) {
 //            console.error(err);
 //        }
@@ -70,29 +72,33 @@ class BaseMeasureResult{
         this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
     }
 
-    changeCalculations(data){
+    changeCalculations(additional_calculation){
         try {
+            console.debug('BaseMeasureResult.changeCalculations', additional_calculation);
+
             let calculations = null;
-            if (typeof data.additional_calculation !== 'undefined' || typeof data.sweep_time !== 'undefined') {
-                calculations = data.additional_calculation ? data.additional_calculation : {};
-
-                if(data.sweep_time){
-                    calculations['sweep_time'] = {
-                        'label': 'Sweep time',
-                        'value': data.sweep_time + ' ms',
-                    };
-                }
-            }
-
+//            if (typeof data.additional_calculation !== 'undefined' || typeof data.sweep_time !== 'undefined') {
+//                calculations = data.additional_calculation ? data.additional_calculation : {};
+//
+//                if(data.sweep_time){
+//                    calculations['sweep_time'] = {
+//                        'label': 'Sweep time',
+//                        'value': data.sweep_time + ' ms',
+//                    };
+//                }
+//            }
+//
             let results_element = $('#results');
+
+            calculations = additional_calculation ? additional_calculation : {}
 
             if(calculations) {
                 let container = results_element.find('tbody');
                 let rows = [];
 
-                for (let key in calculations) {
-                    rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>');
-                }
+                calculations.forEach(function (c) {
+                    rows.push('<tr><th class="col-xs-4 text-right">' + c.label + '</th><td>' + c.value + '</td></tr>');
+                }, this);
 
                 results_element.show();
                 container.html(rows);
@@ -108,10 +114,14 @@ class BaseMeasureResult{
         let activeItem = $('.measure-result-chart .list-group-item.active .chart-data-loader');
 
         if(activeItem){
+            // FIXME: Valamiért szerver oldalrol mindig egy string jon JSON lista helyett, utána kell nézni.
+            let magic = activeItem.data().additionalCalculation.replace(/\'/g, "\"");
+            let calcs = JSON.parse(magic);
             this.activeResult = {
                 title: activeItem.data('result-title'),
                 result: activeItem.data('chart-data'),
-                time: activeItem.data('time')
+                time: activeItem.data('time'),
+                additionalCalculation: calcs
             };
         }else{
             this.activeResult = null;
@@ -129,7 +139,7 @@ class BaseMeasureResult{
             that.setActive($(this));
             that.updateActiveData();
             that.changeChart(that.activeResult);
-            that.changeCalculations(that.activeResult.result);
+            that.changeCalculations(that.activeResult.additionalCalculation);
 
             return false;
         });
