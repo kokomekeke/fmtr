@@ -346,6 +346,9 @@ labels = {
         # HP 8591
         'attenuator': 'Csillapító',
 
+        # GPS
+        'locked': 'LOCK'
+
     },
     'variables': {
         'esmb_freq_error': 'ESMB Frekvencia hiba',
@@ -415,6 +418,11 @@ labels = {
         'MIN': 'MIN',
         'MIN_AVG': 'MIN_AVG',
         'CW': 'CLEAR/WRITE'
+    },
+
+    'gps_locked': {
+        'A': 'IGEN',
+        'V': 'NEM'
     }
 }
 
