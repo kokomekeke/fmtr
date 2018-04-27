@@ -347,7 +347,7 @@ labels = {
         'attenuator': 'Csillapító',
 
         # GPS
-        'locked': 'Foglalt'
+        'locked': 'LOCK'
 
     },
     'variables': {
@@ -421,8 +421,8 @@ labels = {
     },
 
     'gps_locked': {
-        'A': 'foglalt',
-        'V': 'szabad'
+        'A': 'IGEN',
+        'V': 'NEM'
     }
 }
 
