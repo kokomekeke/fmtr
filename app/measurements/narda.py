@@ -123,8 +123,6 @@ class MeasureServiceNarda(MeasureService):
         range_value = max_value - min_value
 
         calculation = dict(
-            attenuator=kwargs['attenuator'],
-            reference=kwargs['reference'],
             sweep_time=kwargs['sweep_time'],
             min=min_value,
             max=max_value,
@@ -135,8 +133,6 @@ class MeasureServiceNarda(MeasureService):
 
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('attenuator').set_value_from_owner().append() \
-            .physical_value('reference').set_value_from_owner().append() \
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
             .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
