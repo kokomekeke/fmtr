@@ -67,15 +67,19 @@ class PhysicalValueBuilder(object):
         self.unit = unit
         return self
 
-    def set_value_from_owner(self, muliply=1.0):
-        self.value = float(self.owner_builder.data_source[self.key]) * muliply
+    def set_value_from_owner(self, muliply=None):
+        if muliply is None:
+            self.value = self.owner_builder.data_source[self.key]
+        else:
+            self.value = float(self.owner_builder.data_source[self.key]) * muliply
         return self
 
-    """ 
-    eredmeny kijelzohoz megepti az erteket, ha szam, kerekit, rak hozzá mertekegyseget, ha string akkor
-    csak tovabb passzolja
-    """
     def build(self):
+        """
+        eredmeny kijelzohoz megepti az erteket, ha szam, kerekit, rak hozzá mertekegyseget, ha string akkor
+        csak tovabb passzolja
+        """
+
         return self.key, (('%.' + str(self.precision) + 'f %s') % (
             self.value, self.unit if self.unit is not None else '')) if not isinstance(self.value, str) else self.value
 
