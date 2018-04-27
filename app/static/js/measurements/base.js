@@ -201,10 +201,13 @@ class MeasureHandler {
             if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
                 let calculations = d.additional_calculation ? d.additional_calculation : {};
 
-                if (typeof d.additional_calculation.reference !== 'undefined'){
-                    $('#ref_level_f_sent').val(d.additional_calculation.reference.value)
-                    $('#inp_att_f').val(d.additional_calculation.attenuator.value)
-                }
+                $.each(d.indicators, function(index, indicator) {
+                    let indicator_field = $('#'+index)
+                    if( indicator_field.length ){
+                        indicator_field.val(indicator.value)
+                    }
+                });
+
 
                 if(d.sweep_time){
                     calculations['sweep_time'] = {

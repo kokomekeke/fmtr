@@ -106,10 +106,14 @@
 
 <div class="form-group col-sm-12">
     <div class="row">
-        {{ form.ref_level_f_sent.label(class="col-sm-4 text-right meas-label") }}
+        <label class="col-sm-4 text-right meas-label">Referencia szint</label>
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.ref_level_f_sent(class='form-control input-sm', id='ref_level_f_sent', readonly='readonly') }}
+                <input class='form-control input-sm',
+                       id='reference',
+                       readonly='readonly'
+                       >
+                </input>
                 <span class="input-group-addon">dBuV</span>
             </div>
         </div>
@@ -117,10 +121,14 @@
 </div>
 <div class="form-group col-sm-12">
     <div class="row">
-        {{ form.inp_att_f.label(class="col-sm-4 text-right meas-label") }}
+        <label class="col-sm-4 text-right meas-label">Bemeneti csillapító</label>
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.inp_att_f_sent(class='form-control input-sm', id='inp_att_f', readonly='readonly') }}
+                <input class='form-control input-sm',
+                       id='attenuator',
+                       readonly='readonly'
+                       >
+                </input>
                 <span class="input-group-addon">dB</span>
             </div>
         </div>

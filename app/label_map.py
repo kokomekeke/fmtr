@@ -439,12 +439,12 @@ class LabelMap:
     @staticmethod
     def get_label_value_map(type, key_values):
         label_value_map = OrderedDict()
-
-        for key, value in key_values.items():
-            label_value_map[key] = {
-                'label': LabelMap.get_label(type, key),
-                'value': value
-            }
+        if key_values is not None:
+            for key, value in key_values.items():
+                label_value_map[key] = {
+                    'label': LabelMap.get_label(type, key),
+                    'value': value
+                }
         return label_value_map
 
 

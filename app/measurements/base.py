@@ -578,6 +578,10 @@ class MeasureService(LoggableMixin):
     def get_additional_calculation(self, **kwargs):
         raise NotImplemented('This method must be implemented!')
 
+    def get_indicators(self, **kwargs):
+        # raise NotImplemented('This method must be implemented!')
+        pass
+
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
         return round(float(shift_number) + float(k_factor) + float(value), 2)
@@ -726,13 +730,16 @@ class MeasureService(LoggableMixin):
 
                     # Egyéb számítások
                     calculation = self.get_additional_calculation(**chart_data)
+                    indicators = self.get_indicators(**chart_data)
                     # Adatok felcímkézése
                     readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+                    readable_indicators = LabelMap.get_label_value_map('indicators', indicators)
                     # Élő adat előállítása
                     live_data = self.map_live_data(**{
                         **row,
                         **optimized_chart_data,
-                        'additional_calculation': readable_calculation
+                        'additional_calculation': readable_calculation,
+                        'indicators': readable_indicators
                     })
 
                     # Adatok mentése
