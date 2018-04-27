@@ -143,27 +143,36 @@
                                             measure_id=measure.id, to_zip=False) }}">
                                     <div class="panel panel-default">
                                         <div class="panel-heading">
-                                            <div class="form-group col-sm">
-                                                <label for="export_start_date">
+
+                                            <form class="form-horizontal">
+                                              <div class="form-group">
+                                                <label for="export_start_date" class="col-sm-2 control-label">
                                                     {{ export_form.start_date.label }}
                                                 </label>
-                                                {{ export_form.start_date(class='form-control datetimepicker',
-                                                id='from-'+measure.id|string) }}
-                                            </div>
-                                            <div class="form-group col-sm">
-                                                <label for="export_end_date">
+                                                <div class="col-sm-10">
+                                                     {{ export_form.start_date(class='form-control datetimepicker',
+                                                                               id='from-'+measure.id|string) }}
+                                                </div>
+                                              </div>
+                                              <div class="form-group">
+                                                <label for="export_end_date" class="col-sm-2 control-label">
                                                     {{ export_form.end_date.label }}
                                                 </label>
-                                                {{ export_form.end_date(class='form-control datetimepicker', id="to-"+measure.id|string) }}
-                                            </div>
+                                                <div class="col-sm-10">
+                                                  {{ export_form.end_date(class='form-control datetimepicker',
+                                                                          id="to-"+measure.id|string) }}
+                                                </div>
+                                              </div>
+                                            </form>
+
                                             <div class="col-sm text-right right" style="margin-top: 12px;">
+                                                <button id="buttonFilter-{{ measure.id }}" class="btn btn-primary btn-xs" type="button">Szűrés</button>
                                                 <input type="checkbox" name="to_zip" value="True"
                                                        style="vertical-align: text-bottom">
-
-
+                                                
                                                 <label>Zip</label>
                                                 <button type="submit" class="btn btn-primary btn-xs export">Exportál</button>
-                                                <button id="buttonFilter-{{ measure.id }}" class="btn btn-primary btn-xs" type="button">Szűrés</button>
+
                                                 <script>
                                                     // add buttonFilter onclick handler
                                                     $("#buttonFilter-{{ measure.id }}").on("click", function() {
