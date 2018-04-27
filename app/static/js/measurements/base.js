@@ -13,7 +13,8 @@ class MeasureHandler {
         this.results_element = results_element ? $(results_element) : null;
         this.status = false;
         this.measureRunId = null;
-        console.debug('New MeasureHandler', this.name, this.dataset_label)
+        this.channelBound = false;
+        console.debug('New MeasureHandler', this.name, this.dataset_label);
     }
 
     init() {
@@ -22,6 +23,13 @@ class MeasureHandler {
         this.initForm();
         this.initStream();
         this.postProcessData(this.chart_data);
+    }
+
+    /**
+        Ha igazra állítjuk, akkor csak az utána következőleg elindított mérést adja ki a grafikonra.
+    */
+    setChannelBound(value){
+        this.channelBound = value;
     }
 
     setLabels(labels) {
@@ -56,11 +64,19 @@ class MeasureHandler {
         }
     }
 
-    setStatus(status) {
+    setStatus(status, measureRunId) {
         if (!status) {
+            console.debug('Close channel to', this.name, this.measureRunId);
             this.measureRunId = null;
         }
 
+
+        if (measureRunId !== undefined && this.measureRunId === null && this.status === true) {
+            this.measureRunId = measureRunId;
+            console.debug('Open channel to', this.name, this.measureRunId);
+        }
+
+        this.status = status;
         
 /*
         this.status = status;
@@ -107,7 +123,6 @@ class MeasureHandler {
         }
 
         if (!only_validating) {
-            t.measureRunId = null;
             if (t.status) {
                 return false;
             }
@@ -203,52 +218,74 @@ class MeasureHandler {
         let t = this;
 
         this.socket.on('m_' + this.name + '_status', function (data) {
-            if (data.status == 'stop') {
-                t.setStatus(false);
-            } else if (data.status == 'start') {
-                if (t.measureRunId === null) {
-                    t.measureRunId = data.measure_run_id;
-                    console.debug('Open channel to', t.name, t.measureRunId);
-                }
-                t.calibrateChart(data);
-                t.setStatus(true);
-            } else if (data.status == 'error') {
-                t.handleErrors(data.errors);
-            }
+            t.onStateSocket(data)
         });
 
         this.socket.on('m_' + this.name, function (d) {
-
-
-            if (t.measureRunId !== d.measure_run_id) return;
-
-//            if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
-                let calculations = d.additional_calculation ? d.additional_calculation : {};
-
-
-
-
-//                if(d.sweep_time){
-//                    calculations['sweep_time'] = {
-//                        'label': 'Sweep time',
-//                        'value': d.sweep_time + ' s',
-//                    };
-//                }
-
-                t.showIndicators(d.indicators)
-                t.showCalculations(calculations);
-//            }
-            t.postProcessData(d);
-
-
-            t.chart_data = d;
-            t.calibrateChart(d);
-            t.updateData(d);
+            t.onDataSocket(d);
         });
     }
 
     postProcessData(data) {
         this.chart.data.datasets[0].data = data.chart;
+    }
+
+    onDataSocket(data){
+        if (this.channelBound) {
+            if (data.measure_run_id !== this.measureRunId) {
+                return;
+            }
+        }
+
+        this.postProcessData(data);
+
+        let calculations = data.additional_calculation ? data.additional_calculation : {};
+        this.showCalculations(calculations);
+        this.showIndicators(data.indicators);
+
+        this.chart_data = data;
+        this.calibrateChart(data);
+        this.updateData(data);
+    }
+
+    onStateSocket(data){
+        if (data.status == 'stop') {
+            this.setStatus(false);
+
+//            if (this.channelBound) {
+//                if (data.measure_run_id === this.measureRunId) {
+                    let event = new CustomEvent("current_meas_state_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: {
+                            job_running: false
+                        }
+                     });
+                     dispatchEvent(event);
+//                }
+//            }
+
+
+        } else if (data.status == 'start') {
+            this.calibrateChart(data);
+            this.setStatus(true, data.measure_run_id);
+
+            if (this.channelBound) {
+                if (data.measure_run_id === this.measureRunId) {
+                    let event = new CustomEvent("current_meas_state_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: {
+                            job_running: true
+                        }
+                     });
+                     dispatchEvent(event);
+                }
+            }
+
+        } else if (data.status == 'error') {
+            this.handleErrors(data.errors);
+        }
     }
 }
 
