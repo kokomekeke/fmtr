@@ -529,6 +529,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     else:
         measure_results = None
 
+    # FIXME: Ez megint itt mi? Miért nem a measureservice leszármazottban definiáljuk?
     if equipment_slug == 'field_strength_esmb_fft':
         conf = jsonpickle.decode(measure_run.measure.config)
         if 'esmb_id' in conf:
@@ -547,8 +548,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         measure_run=measure_run,
         measure=measure_run.measure,
         result_name=measure_service.client_result_name,
-        measure_config=LabelMap.get_label_value_map(
-            equipment.slug, jsonpickle.decode(measure_run.measure.config)),
+        measure_config=LabelMap.get_label_value_map(equipment.slug, jsonpickle.decode(measure_run.measure.config)),
         measure_results=measure_results,
         pagination=pagination,
         exports=exports,
