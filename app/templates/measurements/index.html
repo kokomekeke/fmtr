@@ -138,7 +138,7 @@
                             <div class="tab-pane results" id="results-{{ measure.id }}">
                                 <form method="post"
                                       action="{{ url_for(
-                                            'measurements.measurements.export_by_date',
+                                            'measurements.measurements.export_all',
                                             equipment_slug=measure.equipment.slug,
                                             measure_id=measure.id, to_zip=False) }}">
                                     <div class="panel panel-default">
@@ -154,7 +154,7 @@
                                                                                id='from-'+measure.id|string) }}
                                                 </div>
                                               </div>
-                                              <div class="form-group">
+                                              <div class="form-group" style="margin-top: 3em">
                                                 <label for="export_end_date" class="col-sm-2 control-label">
                                                     {{ export_form.end_date.label }}
                                                 </label>
@@ -165,7 +165,7 @@
                                               </div>
                                             </form>
 
-                                            <div class="col-sm text-right right" style="margin-top: 12px;">
+                                            <div class="col-sm text-right right" style="margin-top: 7em">
                                                 <button id="buttonFilter-{{ measure.id }}" class="btn btn-primary btn-xs" type="button">Szűrés</button>
                                                 <input type="checkbox" name="to_zip" value="True"
                                                        style="vertical-align: text-bottom">

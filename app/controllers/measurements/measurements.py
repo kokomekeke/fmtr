@@ -589,26 +589,6 @@ def export(equipment_slug, run_id, to_zip=False):
         return meas_export.download_response()
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:measure_id>/exportbydate", methods=['POST'])
-def export_by_date(equipment_slug, measure_id, to_zip=False):
-    measure_run = MeasureRun.query.get(measure_id)
-    to_zip = request.form.get("to_zip")
-    to_zip = bool(to_zip)
-    from_time = __str2time(request.form.get("from-{}".format(measure_id)), '%Y-%m-%d %H:%M:%S')
-    to_time = __str2time(request.form.get("to-{}".format(measure_id)), '%Y-%m-%d %H:%M:%S')
-    meas_export = SingleMeasurementExport(
-        measure_run_id=measure_run.id,
-        from_time=from_time,
-        to_time=to_time,
-        workstation_id=measure_run.measure.workstation_id,
-        to_zip=to_zip)
-    meas_export.export_in_thread()
-    if to_zip:
-        return meas_export.download_response_zipped()
-    else:
-        return meas_export.download_response()
-
-
 @blueprint.route("/measurements/<string:equipment_slug>/<int:measure_id>/export_all", methods=['POST'])
 def export_all(equipment_slug, measure_id, to_zip=False):  #
     measure = db_session.query(Measure).get(measure_id)
