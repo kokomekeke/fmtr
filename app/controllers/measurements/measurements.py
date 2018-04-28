@@ -209,10 +209,12 @@ def kill_measurement_job(job_id):
         # job_id = request.form['schedule_id']
         Scheduler().dequeue_job(job_id)
         return jsonify({
+            'msg_class': "alert-success",
             'message': 'Mérési feladat %s kilőve' % job_id
         })
     except BaseException as e:
         return jsonify({
+            'msg_class': "alert-danger",
             'message': str(e)
         })
 

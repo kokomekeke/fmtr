@@ -6,9 +6,15 @@ class QueueWidget {
         this.e = $(this.element);
         this.socket = socket;
 
+        this.queu_msg_template = 
+            `<div class="alert [[TYPE]] alert-dismissible">
+                <a href="#" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+                [[MSG]]
+            </div>`
+
         this.template =
-                        /*<th>Schedule Time</th>*/
-            `<div class="queue-widget panel panel-default">
+          `<alert></alert>
+           <div class="queue-widget panel panel-default">
                   <div class="panel-heading">Mérési sor</div>
                     <table class="table table-striped table-hover">
                         <thead>
@@ -67,7 +73,7 @@ class QueueWidget {
             '<td>'+
             (status=='running'?'<span class="status-running"></span> Running':'<span class="status-pending"></span> Pending');
 
-        ret += '</td><td><a onclick="$.handleJobKill('+ job.schedule.id +')" class="btn btn-default btn-xs">Leállít</a></td></tr>';
+        ret += '</td><td><a onclick="queue.handleJobKill('+job.schedule.id+')" class="btn btn-default btn-xs">Leállít</button></a></td></tr>';
         return ret;
     }
 
@@ -75,6 +81,18 @@ class QueueWidget {
         if (running_job !== null) {
             this.e.find('tbody').prepend(this.getRow(1, running_job.run_type, 'running', running_job));
         }
+    }
+
+    handleJobKill(id) {
+        let t = this;
+        $.ajax({
+            type: "POST",
+            url: "/job/kill/"+id
+        }).done( function (data) {
+            t.e.find('alert').html(t.queu_msg_template
+                                    .replace("[[TYPE]]", data.msg_class)
+                                    .replace("[[MSG]]", data.message));
+        });
     }
 
     handleQueueElements(queue) {

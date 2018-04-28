@@ -177,13 +177,3 @@ window.addEventListener('current_meas_state_changed', function (e) {
     }
 });
 
-
-// TODO: ez így nem túl jó willfix
-jQuery.handleJobKill = function(id) {
-    var o = $(this[0])
-    $.ajax({
-        type: "POST",
-        url: "/job/kill/"+id
-    })
-    return this;
-};
