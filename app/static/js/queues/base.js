@@ -67,7 +67,7 @@ class QueueWidget {
             '<td>'+
             (status=='running'?'<span class="status-running"></span> Running':'<span class="status-pending"></span> Pending');
 
-        ret += '</td><td><form method="post" action="/job/kill"><input type="hidden" name="schedule_id" value="'+job.schedule_id+'"><button class="btn btn-default btn-xs">Leállít</button></form></td></tr>';
+        ret += '</td><td><a onclick="$.handleJobKill('+ job.schedule.id +')" class="btn btn-default btn-xs">Leállít</a></td></tr>';
         return ret;
     }
 
