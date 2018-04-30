@@ -970,6 +970,7 @@ class MeasureService(LoggableMixin):
     def create_additional_calculation_builder(self, data_source):
         return AdditionalCalculationBuilder(
             data_source=data_source,
+            items=[],
             precision=self.ADDITIONAL_CALCULATION_PRECISION
         )
 
