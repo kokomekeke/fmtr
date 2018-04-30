@@ -233,6 +233,7 @@ class MeasureHandler {
     onDataSocket(data){
         if (this.channelBound) {
             if (data.measure_run_id !== this.measureRunId) {
+                console.debug('Trying to handle message from channel[', data.measure_run_id, '] on channel[',this.measureRunId,']');
                 return;
             }
         }

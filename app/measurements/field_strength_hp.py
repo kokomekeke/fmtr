@@ -1,11 +1,9 @@
 from statistics import median
 
-from app import render_without_request
+from sqlalchemy import desc
+
 from app.measurements.base import *
 from app.models import Antenna
-from sqlalchemy import desc
-import datetime
-
 
 
 @kernel.service_decorator('field_strength_hp')
@@ -47,29 +45,27 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         data = kwargs['time_domain_result']
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
-        sweep_time=1000 #TODO obtain the sweep time
+        sweep_time = 1000  # TODO obtain the sweep time
+        #
+        # sweep_start=time.time()
 
-        sweep_start=time.time()
-
-
-        print('field strength chart data:'+str(datetime.datetime.fromtimestamp(float(sweep_start))))
+        start = int(self.config['start_f'])
+        step = sweep_time / 400
 
         chart_data = []
 
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
-
-
                 chart_data.append(dict(
-                    x=sweep_start+(index*(sweep_time/400)),
+                    x=start + (index * step),
                     y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
-                    x=sweep_start+(index*(sweep_time/400)),
+                    x=start + (index * step),
                     y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
                                           self.SHIFT_NUMBER)
                 ))
@@ -128,8 +124,8 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
-        print('current chart data:'+str(kwargs['chart']))
         return dict(
+            **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
             begin_time=kwargs['start_time']
@@ -147,7 +143,8 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         self._header_map_scale_divide(header_map, 'stop_f', 1000)
         # Scan time conversion to second
         # Update sweep_time from last result and conversion to second
-        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
+        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data[
+            'sweep_time']
 
         self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
         # Resolve antenna entity
