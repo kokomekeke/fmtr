@@ -7,6 +7,7 @@ import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
 from app.models import Schedule, db_session
+from app.alert import AlertPlayer
 
 kernel = app.kernel()
 
@@ -80,6 +81,9 @@ class QueueHandler(LoggableMixin):
         with app.flask_app.app_context():
             self.running_job = job
             self.emit_queue_change(socketio=kernel.socketio)
+            """ alert lejátszása a job indulásánál """
+            alert = AlertPlayer()
+            alert("meas_started")
             try:
                 schedule_db = db_session.query(Schedule).get(int(job['schedule_id']))
                 self.measure.set_measure(schedule_db.measure)
