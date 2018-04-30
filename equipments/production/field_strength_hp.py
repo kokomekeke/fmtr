@@ -44,7 +44,7 @@ class EquipmentFieldStrengthHP(Equipment):
         else:
             self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
 
-        self.write_instance('ST ' + sweep_time)
+        self.write_instance('ST ' + str(sweep_time))
 
         #TODO vbw ratio not need
         #self.write_instance('VBR ' + vbw_rbw)
@@ -96,7 +96,13 @@ class EquipmentFieldStrengthHP(Equipment):
                 result =result +','+str(self.instance.query('TRA?'))
 
             act_time = time.time()
-            yield dict(start_time=start_time,  time=act_time, result=measurement, time_domain_result=result.strip("\r\n\t").split(','), sweep_time=float(sweep_time))
+            yield dict(
+                start_time=start_time,
+                time=act_time,
+                result=measurement,
+                time_domain_result=result.strip("\r\n\t").split(','),
+                sweep_time=float(sweep_time)
+            )
 
             first_run=False
             end_time = time.time()
