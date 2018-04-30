@@ -325,6 +325,9 @@ labels = {
         'delay_time': 'Várakozási idő',
         'bandw': 'Mért sávszélesség',
         'offset_frequency': 'Frekvencia eltérés',
+
+        'sweep_time': 'ScanTime',
+
         # Tandberg
         'signal_level': 'Bemeneti jelszint',
         'cn_ratio': 'Jel/Zaj viszony',
