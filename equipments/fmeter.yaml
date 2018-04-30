@@ -279,13 +279,6 @@ devices:
         q: "\n"
         r: "\n"
 
-    error:
-      response:
-        command_error: "HP8591_INVALID_COMMAND"
-      status_register:
-        - q: "*ESR?"
-          command_error: 32
-          query_error: 4
     properties:
       st_req:
         setter:
