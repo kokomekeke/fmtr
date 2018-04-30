@@ -211,4 +211,4 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
-            value=d) for d in data['result']]
+            value=d) for d in data['time_domain_result']]
