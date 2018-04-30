@@ -99,6 +99,7 @@
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', '#form', '#results', socket);
         console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')
         chart.init();
+        chart.setChannelBound(true);
 
         $('#det_f').change(function() {
             if ($(this).val() == 'OFF') {
