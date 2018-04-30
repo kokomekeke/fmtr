@@ -381,7 +381,7 @@ labels = {
         'period': 'Sampling period',
         'det_f': 'Detector',
         'sweep_time': 'ScanTime',
-        'level_units': 'LevelUnits'
+        'level_units': 'LevelUnits',
     },
     'hp_export': {
         'start_f': 'FreqStart',
@@ -439,7 +439,7 @@ labels = {
     'gps_locked': {
         'A': 'IGEN',
         'V': 'NEM'
-    }
+    },
 }
 
 

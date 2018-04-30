@@ -921,6 +921,7 @@ class MeasureService(LoggableMixin):
             self.logger.warning('Generated header: %s' % json.dumps(header_map, indent=4, sort_keys=True))
 
         if self.export_labelmap_key is not None:
+            self.logger.info('Order header for export measurement[%s]' % self.name)
             fields = []
             for key in self.export_header_order_map.keys():
                 try:
