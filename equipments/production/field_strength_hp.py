@@ -6,23 +6,33 @@ import time
 class EquipmentFieldStrengthHP(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
-                                "tracemode_f", "inp_att_f"], parameters)
+        self.check_parameters([
+            "start_f",
+            "stop_f",
+            "gpib_addr_f",
+            "det_f",
+            "rbw_f",
+            "rbw_vbw_f",
+            "ref_level_f",
+            "tracemode_f",
+            "inp_att_f"
+        ], parameters)
 
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
         gpib_addr = str(parameters['gpib_addr_f'])
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
-        #sweep_time = str(parameters['sweep_time_f'])
-        sweep_time=int(parameters["period"])
+        # sweep_time = str(parameters['sweep_time_f'])
+        sweep_time = int(parameters["period"])
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
-        self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR', write_termination='\n', read_termination='\n')
+        self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR', write_termination='\n',
+                                                            read_termination='\n')
         self.instance.timeout = 2000000
 
         self.write_instance('IP')
@@ -46,8 +56,8 @@ class EquipmentFieldStrengthHP(Equipment):
 
         self.write_instance('ST ' + str(sweep_time))
 
-        #TODO vbw ratio not need
-        #self.write_instance('VBR ' + vbw_rbw)
+        # TODO vbw ratio not need
+        # self.write_instance('VBR ' + vbw_rbw)
 
         if inp_att != "-1":
             self.write_instance('AT ' + inp_att)
@@ -71,7 +81,11 @@ class EquipmentFieldStrengthHP(Equipment):
         self.write_instance('INZ 50')
 
     def measure(self, parameters):
-        self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
+        self.check_parameters([
+            "gpib_addr_f",
+            "interval",
+            "period"
+        ], parameters)
 
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
@@ -81,7 +95,7 @@ class EquipmentFieldStrengthHP(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
-        first_run=True
+        first_run = True
         start_time = time.time()
         for x in range(0, int(interval / period)):
 
@@ -90,10 +104,10 @@ class EquipmentFieldStrengthHP(Equipment):
             measurement = self.query_instance('MKA?')
             self.write_instance('MKOFF ALL')
 
-            if first_run==True:
-                result=str(self.instance.query('TRA?'))
+            if first_run == True:
+                result = str(self.query_instance('TRA?'))
             else:
-                result =result +','+str(self.instance.query('TRA?'))
+                result = result + ',' + str(self.query_instance('TRA?'))
 
             act_time = time.time()
             yield dict(
@@ -104,9 +118,8 @@ class EquipmentFieldStrengthHP(Equipment):
                 sweep_time=float(sweep_time)
             )
 
-            first_run=False
+            first_run = False
             end_time = time.time()
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
-
