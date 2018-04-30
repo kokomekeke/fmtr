@@ -580,11 +580,10 @@ class MeasureService(LoggableMixin):
             yield l[i:i + n]
 
     def get_additional_calculation(self, **kwargs):
-        raise NotImplemented('This method must be implemented!')
+        return {}
 
     def get_indicators(self, **kwargs):
-        # raise NotImplemented('This method must be implemented!')
-        pass
+        return {}
 
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
