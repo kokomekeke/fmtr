@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import IntegerField, SelectField, BooleanField, StringField
+from wtforms import IntegerField, SelectField, BooleanField, StringField, validators
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
 
@@ -137,3 +137,10 @@ class FieldStrengthHPForm(BaseMeasureForm):
             ('40', '40')
         ],
         default='0')
+
+    no_val_f = IntegerField(
+        labels.get_label('no_val_f'), validators=[
+            DataRequired('Pontok számának megadása kötelező'),
+            NumberRange(min=1, message='Legalább 1 adatpont szükséges.'),
+        ],
+        default=401)
