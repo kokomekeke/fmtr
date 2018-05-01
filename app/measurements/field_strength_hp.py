@@ -10,6 +10,9 @@ from app.models import Antenna
 @kernel.service_decorator('field_strength_hp')
 class MeasureServiceFieldStrengthHP(MeasureService):
 
+    # Data calculation precision
+    DATA_PRECISION = 2
+
     name = 'field_strength_hp'
     measure_results = []
 

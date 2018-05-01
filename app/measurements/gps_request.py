@@ -11,7 +11,10 @@ import jsonpickle
 
 @kernel.service_decorator('gps_request')
 class MeasureServiceGPSRequest(MeasureService):
-    print("gps measure")
+
+    # Data calculation precision
+    DATA_PRECISION = 8
+
     SHIFT_NUMBER = 0
     name = 'gps_request'
     measure_results = []

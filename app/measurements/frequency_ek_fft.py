@@ -14,7 +14,10 @@ from collections import OrderedDict
 
 @kernel.service_decorator('frequency_ek_fft')
 class MeasureServiceFrequencyEKFFT(MeasureService):
-    print("ek fft measure")
+
+    # Data calculation precision
+    DATA_PRECISION = 6
+
     SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'
     # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük el
@@ -113,15 +116,11 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         self.ek_freq = int(norm_form)
 
-        # print('ek freki: ' + str(self.ek_freq))
-
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
 
         # start = float(self.config['start_f'])
         # step = float(float(self.config['span_f']) / data_len)
-
-        # TODO hogyan számoljuk ki a frekvenciatartományt?
 
         chart_data = []
         index = 0
