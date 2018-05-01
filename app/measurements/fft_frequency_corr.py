@@ -210,7 +210,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append()
