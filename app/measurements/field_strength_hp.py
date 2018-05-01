@@ -10,6 +10,9 @@ from app.models import Antenna
 @kernel.service_decorator('field_strength_hp')
 class MeasureServiceFieldStrengthHP(MeasureService):
 
+    # Data calculation precision
+    DATA_PRECISION = 2
+
     name = 'field_strength_hp'
     measure_results = []
 
@@ -69,6 +72,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        self.equipment_params['no_val_f'] = self.config['no_val_f']
 
         super().config_equipment(self.equipment_params)
 
@@ -84,7 +88,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         # sweep_start=time.time()
 
         start = int(self.config['start_f'])
-        step = sweep_time / 400
+        step = sweep_time / (self.config['no_val_f'] - 1)
 
         chart_data = []
 
@@ -106,10 +110,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
                 index += 1
 
         return dict(chart=chart_data)
-
-    def run(self):
-
-        return super().run()
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
@@ -185,11 +185,11 @@ class MeasureServiceFieldStrengthHP(MeasureService):
             label=mapper.get_label('stop_f'),
             value=center_frequency
         )})
-        # Add data points
-        header_map.update({'no_val_f': dict(
-            label=mapper.get_label('no_val_f'),
-            value=401 # FIXME: nem beégetni, https://bitbucket.org/sgx/fmeter/issues/658/hp-t-rer-ss-g-m-r-s-adatpontok-sz-ma-hi
-        )})
+        # # Add data points
+        # header_map.update({'no_val_f': dict(
+        #     label=mapper.get_label('no_val_f'),
+        #     value=401 # FIXME: nem beégetni, https://bitbucket.org/sgx/fmeter/issues/658/hp-t-rer-ss-g-m-r-s-adatpontok-sz-ma-hi
+        # )})
 
         # Az rendezés helyreállítása
         header_map.move_to_end('antenna')
