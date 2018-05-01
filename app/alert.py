@@ -1,8 +1,9 @@
 import wave
 import threading
+import app
 
 from pyaudio import PyAudio
-from flask import current_app
+
 
 
 class AlertPlayer(PyAudio):
@@ -16,16 +17,17 @@ class AlertPlayer(PyAudio):
         super(AlertPlayer, self).__init__()
 
     def __call__(self, alert_name):
-        thread = threading.Thread(target=self.play, args=([alert_name]))
-        thread.daemon = True
-        thread.start()
+        if app.kernel().app.config['ALERTS']:
+            thread = threading.Thread(target=self.play, args=([alert_name]))
+            thread.daemon = True
+            thread.start()
 
     """ lejatsza az audiot """
     def play(self, alert_name):
         try:
             self.load_file(self.base_path+self.alerts[alert_name])
         except KeyError:
-            current_app.logger.error("Nincs ilyen alert regisztralva.")
+            app.kernel().app.logger.warning("Nincs ilyen alert regisztralva.")
         self.open_stream()
         self.play_stream()
         self.terminate()
