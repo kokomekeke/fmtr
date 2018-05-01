@@ -292,7 +292,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
-        data = measure_result.data
+        data = measure_result.visualization_data
         return [self._convert_timestamp(data['time']), str(data['freq_error']['freq_error'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,

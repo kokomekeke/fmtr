@@ -304,6 +304,14 @@ class MeasureResult(db.Model, ModelJsonable):
     def set_data(self, value):
         self.results = jsonpickle.encode(value)
 
+    @property
+    def visualization_data(self):
+        return jsonpickle.decode(self.chart_data)
+
+    @visualization_data.setter
+    def visualization_data(self, value):
+        self.chart_data = jsonpickle.encode(value)
+
     def get_chart_data(self):
         return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))
 
