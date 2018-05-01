@@ -55,7 +55,7 @@
 
 
                             {{ measure.name }}
-                            <form class="inline-form pull-right"
+                            <div class="inline-form pull-right"
                                   style="margin-right:10px">
 
                                 <span class="label label-info">ID: {{ measure.id }}</span>
@@ -68,11 +68,23 @@
                                     Szerkesztés
                                 </a>
 
-                                <a class="schedule btn btn-default btn-xs"
-                                   onclick="$('#schedule-modal').modal()">
+                                <button type="button" class="btn btn-default btn-xs"
+                                        onclick="
+                                                $.ajax({
+                                                    type: 'POST',
+                                                    url: '{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}'
+                                                });
+                                                ">
+                                    <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+                                    Indítás most
+                                </button>
+
+                                <button type="button"
+                                        class="schedule btn btn-default btn-xs"
+                                        data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">
                                     <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
                                     Ütemezés
-                                </a>
+                                </button>
 
                                 <a class="btn btn-danger btn-xs"
                                    data-href="{{ url_for('measurements.measurements.main_delete_measurement',
@@ -81,10 +93,9 @@
                                     data-toggle="modal" 
                                     data-target="#confirm-delete">
                                     <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
-                                    Törlés
                                 </a>
 
-                            </form>
+                            </div>
                         </div>
                     </div>
                     <div id="measure-data-{{ measure.id }}" class="collapse">
@@ -143,8 +154,6 @@
                                     {% endfor %}
                                     </tbody>
                                 </table>
-                                <!--   <button type="button" class="btn btn-primary btn-xs pull-right" data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">Ütemezés hozzáadása</button>
-                                  <a href="{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}"> <button type="button" class="btn btn-primary btn-xs pull-right" >Indítás most</button></a>  TODO: Ezt vissa kell tenni idovel -->
                             </div>
 
                             <div class="tab-pane results" id="results-{{ measure.id }}">
@@ -269,6 +278,7 @@
 
 
         })
+
 
 
 
