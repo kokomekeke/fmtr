@@ -1,7 +1,7 @@
 <div id="schedule-modal" class="modal fade" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <form id="schedule-form" method="post" action="{{ url_for('measurements.measurements.main_schedule_measurement', equipment_slug=equipment.slug) }}">
+            <form id="schedule-form" method="post" action="#">
                 {% if measure %}
                 <input type="hidden" name="measure_id" value="{{ measure.id }}">
                 {% endif %}
