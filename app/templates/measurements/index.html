@@ -55,12 +55,9 @@
 
 
                             {{ measure.name }}
-                            <form method="post"
-                                  class="inline-form pull-right"
-                                  style="margin-right:10px"
-                                  action="{{ url_for('measurements.measurements.main_delete_measurement',
-                                                        equipment_slug =  measure.equipment.slug,
-                                                        measure_id=measure.id) }}">
+                            <form class="inline-form pull-right"
+                                  style="margin-right:10px">
+
                                 <span class="label label-info">ID: {{ measure.id }}</span>
 
                                 <a class="btn btn-default btn-xs"
@@ -68,10 +65,25 @@
                                    equipment_slug =  measure.equipment.slug,
                                    measure_id=measure.id) }}">
                                     <span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
-                                    Szerkesztés</a>
+                                    Szerkesztés
+                                </a>
 
-                                <button type="submit" class="btn btn-danger btn-xs">
-                                    <span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Törlés</button>
+                                <a class="schedule btn btn-default btn-xs"
+                                   onclick="$('#schedule-modal').modal()">
+                                    <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
+                                    Ütemezés
+                                </a>
+
+                                <a class="btn btn-danger btn-xs"
+                                   data-href="{{ url_for('measurements.measurements.main_delete_measurement',
+                                                          equipment_slug =  measure.equipment.slug,
+                                                          measure_id=measure.id) }}"
+                                    data-toggle="modal" 
+                                    data-target="#confirm-delete">
+                                    <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+                                    Törlés
+                                </a>
+
                             </form>
                         </div>
                     </div>
@@ -259,7 +271,7 @@
         })
 
 
-        
+
         // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda
         {% if opened_measure_id %}
             if ($(document).ready){
@@ -274,4 +286,5 @@
 
 {% block modals %}
 {% include 'partials/schedule_modal.html' %}
+{% include 'partials/delete_confirm_modal.html'%}
 {% endblock %}

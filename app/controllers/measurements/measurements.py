@@ -145,7 +145,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         paginators=paginators)
 
 
-@blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['POST'])
+@blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
 def main_delete_measurement(equipment_slug, measure_id):
     measure = MeasureFactory.delete(measure_id)
     flash('Mérés "#{}" törölve'.format(measure_id))
