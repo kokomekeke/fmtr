@@ -81,10 +81,10 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
