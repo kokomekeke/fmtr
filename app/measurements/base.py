@@ -956,7 +956,8 @@ class MeasureService(LoggableMixin):
         # TODO: ez és a strip elhagyható, ha normálisan, számokkal ábrázolunk
         try:
             current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
-            result = math.ceil(current_value)
+            #TODO not work: result = math.ceil(current_value)
+            result = (current_value)
         except ValueError as e:
             self.logger.warning('Wrong input in export stream: "%s"' % str(e))
             result = default
