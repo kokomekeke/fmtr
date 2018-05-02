@@ -45,10 +45,13 @@ class EquipmentNarda(Equipment):
         self.instance = self.resource_manager.open_resource('TCPIP0::' + ip_addr + '::' + port + '::SOCKET',
                                                             write_termination=';', read_termination=';')
 
+
+
         config = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
             'ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
 
-        print(config)
+        print('narda config:' + str(config))
+
         print('narda finished')
         print(self.query_instance(config))
 

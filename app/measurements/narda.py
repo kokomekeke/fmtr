@@ -124,7 +124,7 @@ class MeasureServiceNarda(MeasureService):
 
         calculation = dict(
             attenuator=kwargs['attenuator'],
-            reference=kwargs['reference'],
+            reference=float(kwargs['reference'])+self.equipment_params['k_factor'],
             sweep_time=kwargs['sweep_time'],
         )
 
