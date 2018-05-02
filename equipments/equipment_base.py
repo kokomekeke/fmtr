@@ -46,6 +46,10 @@ class Equipment(LoggableMixin):
         self.logger.info('[%s] write "%s"' % (app.kernel().environment, command))
         self.instance.write(command)
 
+    def wait_for_srq(self):
+        self.logger.info('[%s] write "%s"' % (app.kernel().environment, 'srq waiting'))
+        self.instance.srq_wait()
+
     def read_instance(self):
         result = self.instance.read()
         self.logger.info('[%s] read "%s"' % (app.kernel().environment, str(result)))

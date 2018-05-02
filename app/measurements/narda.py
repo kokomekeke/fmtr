@@ -124,14 +124,14 @@ class MeasureServiceNarda(MeasureService):
 
         calculation = dict(
             attenuator=kwargs['attenuator'],
-            reference=kwargs['reference'],
+            reference=float(kwargs['reference'])+self.equipment_params['k_factor'],
             sweep_time=kwargs['sweep_time'],
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('attenuator').set_value_from_owner().append() \
             .physical_value('reference').set_value_from_owner().append() \
-            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append()
+            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='ms').append()
 
         return calculation_representation_builder.build()
 
