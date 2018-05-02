@@ -55,12 +55,9 @@
 
 
                             {{ measure.name }}
-                            <form method="post"
-                                  class="inline-form pull-right"
-                                  style="margin-right:10px"
-                                  action="{{ url_for('measurements.measurements.main_delete_measurement',
-                                                        equipment_slug =  measure.equipment.slug,
-                                                        measure_id=measure.id) }}">
+                            <div class="inline-form pull-right"
+                                  style="margin-right:10px">
+
                                 <span class="label label-info">ID: {{ measure.id }}</span>
 
                                 <a class="btn btn-default btn-xs"
@@ -68,15 +65,41 @@
                                    equipment_slug =  measure.equipment.slug,
                                    measure_id=measure.id) }}">
                                     <span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
-                                    Szerkesztés</a>
+                                    Szerkesztés
+                                </a>
 
-                                <button type="submit" class="btn btn-danger btn-xs">
-                                    <span class="glyphicon glyphicon-trash" aria-hidden="true"></span> Törlés</button>
-                            </form>
+                                <button type="button" class="btn btn-default btn-xs"
+                                        onclick="
+                                                $.ajax({
+                                                    type: 'POST',
+                                                    url: '{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}'
+                                                });
+                                                ">
+                                    <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+                                    Indítás most
+                                </button>
+
+                                <button type="button"
+                                        class="schedule btn btn-default btn-xs"
+                                        data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">
+                                    <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
+                                    Ütemezés
+                                </button>
+
+                                <a class="btn btn-danger btn-xs"
+                                   data-href="{{ url_for('measurements.measurements.main_delete_measurement',
+                                                          equipment_slug =  measure.equipment.slug,
+                                                          measure_id=measure.id) }}"
+                                    data-toggle="modal" 
+                                    data-target="#confirm-delete">
+                                    <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+                                </a>
+
+                            </div>
                         </div>
                     </div>
                     <div id="measure-data-{{ measure.id }}" class="collapse">
-
+                        <hr>
                         <ul class="nav nav-tabs nav-justified" role="tablist">
                             <li class="active"><a href="#parameters-{{ measure.id }}" data-toggle="tab">Paraméterek</a>
                             </li>
@@ -131,8 +154,6 @@
                                     {% endfor %}
                                     </tbody>
                                 </table>
-                                <!--   <button type="button" class="btn btn-primary btn-xs pull-right" data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">Ütemezés hozzáadása</button>
-                                  <a href="{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}"> <button type="button" class="btn btn-primary btn-xs pull-right" >Indítás most</button></a>  TODO: Ezt vissa kell tenni idovel -->
                             </div>
 
                             <div class="tab-pane results" id="results-{{ measure.id }}">
@@ -259,7 +280,8 @@
         })
 
 
-        
+
+
         // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda
         {% if opened_measure_id %}
             if ($(document).ready){
@@ -274,4 +296,5 @@
 
 {% block modals %}
 {% include 'partials/schedule_modal.html' %}
+{% include 'partials/delete_confirm_modal.html'%}
 {% endblock %}
