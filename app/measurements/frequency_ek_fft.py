@@ -298,7 +298,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
-        return [self._convert_timestamp(data['time']), str(data['seek_freq'])] + [self._calculate_actual_value(
+        return [self._convert_timestamp(data['time']), str(self._convert_data(data['seek_level']))] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]

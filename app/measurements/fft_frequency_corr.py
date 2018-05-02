@@ -11,7 +11,6 @@ from equipments.equipment_base import Equipment
 
 @kernel.service_decorator('fft_frequency_corr')
 class MeasureServiceFFTfrequencycorrection(MeasureService):
-
     # Data calculation precision
     DATA_PRECISION = 6
 
@@ -177,7 +176,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
-       return dict(
+        return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
@@ -296,7 +295,10 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
-        return [self._convert_timestamp(data['time']), str(data['freq_error']['freq_error'])] + [self._calculate_actual_value(
+        return [
+                   self._convert_timestamp(data['time']),
+                   str(self._convert_data(data['freq_error']['freq_error']))
+               ] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]

@@ -963,7 +963,10 @@ class MeasureService(LoggableMixin):
         except BaseException as e:
             self.logger.error(str(e))
         finally:
-            return ('%.' + str(self.DATA_PRECISION) + 'f') % result
+            return self._convert_data(value=current_value)
+
+    def _convert_data(self, value):
+        return ('%.' + str(self.DATA_PRECISION) + 'f') % value
 
     def _convert_timestamp(self, ts):
         """
