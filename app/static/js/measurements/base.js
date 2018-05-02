@@ -180,7 +180,7 @@ class MeasureHandler {
     setSweepTime(sweep_time) {
         console.debug('MeasureHandler[' + this.name + ']','set sweep time', sweep_time);
 
-        $('#sweep_time span').html(sweep_time+' s');
+        $('#sweep_time span').html(sweep_time+' ms');
     }
 
     showIndicators(indicators){
