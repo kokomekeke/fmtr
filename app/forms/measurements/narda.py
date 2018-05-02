@@ -14,6 +14,8 @@ from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
 from app.measurements.narda import MeasureServiceNarda
+from app.models import Antenna
+from app.measurements.base import *
 
 MEASUREMENT_SLUG = 'narda'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
@@ -33,6 +35,8 @@ class NardaFormFactory():
 # TODO: the antenna name should be a uuid.
 
 class NardaForm(BaseMeasureForm):
+    k_fact = db_session.query(Antenna).get(1).k_factor
+
     print("narda form")
     start_f = IntegerField(
         labels.get_label('start_f'),
@@ -164,6 +168,7 @@ class NardaForm(BaseMeasureForm):
         get_label=lambda x: x.name,
         default=1)
 
+
     tracemode_f = SelectField(
         labels.get_label('tracemode_f'),
         validators=[
@@ -180,18 +185,21 @@ class NardaForm(BaseMeasureForm):
         default='ACT')
 
     ref_level_f = SelectField(
+
+
+
         labels.get_label('ref_level_f'),
         validators=[
             DataRequired('Reference level is required.')
         ],
         choices=[
-            ('-20', '87'),
-            ('-10', '97'),
-            ('0', '107'),
-            ('10', '117'),
-            ('20', '127')
+            ('-20', str(87+k_fact)),
+            ('-10', str(97+k_fact)),
+            ('0', str(107+k_fact)),
+            ('10', str(117+k_fact)),
+            ('20', str(127+k_fact))
         ],
-        default='107')
+        default=str(107+k_fact))
 
     inp_att_f = SelectField(
         labels.get_label('inp_att_f'),
