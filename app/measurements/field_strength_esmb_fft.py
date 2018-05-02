@@ -15,6 +15,10 @@ from collections import OrderedDict
 
 @kernel.service_decorator('field_strength_esmb_fft')
 class MeasureServiceFieldStrengthESMBFFT(MeasureService):
+
+    # Data calculation precision
+    DATA_PRECISION = 6
+
     SHIFT_NUMBER = 120
     name = 'field_strength_esmb_fft'
     # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük elv
@@ -316,8 +320,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
-        data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+        data = measure_result.visualization_data
+        return [self._convert_timestamp(data['time']), str(data['seek_level'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]

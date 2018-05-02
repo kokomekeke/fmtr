@@ -14,7 +14,10 @@ from collections import OrderedDict
 
 @kernel.service_decorator('esmb_fft_frequency_corr')
 class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
-    print("frequency corr measure")
+
+    # Data calculation precision
+    DATA_PRECISION = 6
+
     SHIFT_NUMBER = 120
     name = 'esmb_fft_frequency_corr'
     FREQ_FFT = 12000
@@ -185,9 +188,9 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
 
-            right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
+            right_freq=round(kwargs['obw_data']['right_freq'], 6) - (
+                        self.config['frequency_f'] - float(self.esmb_freq)),
             left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
-
 
             band=round(kwargs['obw_data']['band'], 6),
         )
@@ -305,11 +308,12 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
-        data = measure_result.data
-        return [self._convert_timestamp(data['time']), str(data['freq_error']['freq_error'])] + [self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=d) for d in data['result']]
+        data = measure_result.visualization_data
+        return [self._convert_timestamp(data['time']), str(data['freq_error']['freq_error'])] + [
+            self._calculate_actual_value(
+                measure_result=measure_result,
+                k_factor=k_factor,
+                value=d) for d in data['result']]
 
     def pre_process(self, measure_session: MeasurementSession):
         initial_freq_error = 0.0

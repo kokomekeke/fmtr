@@ -190,6 +190,7 @@ labels = {
         'start_f': 'Start Frekvencia',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'no_val_f': 'Pontszám',
     },
     'frequency_ek_fft': {
         'antenna': 'Antenna típus',

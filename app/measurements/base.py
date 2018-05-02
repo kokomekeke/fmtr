@@ -220,6 +220,9 @@ class FftMeasureExportMixin(object):
 class MeasureService(LoggableMixin):
     DELTA_EPSILON = 0.001
 
+    # Data calculation precision
+    DATA_PRECISION = 0
+
     # Dictionary to map environments to fmeter modules
     module_env_map = {
         'development': 'development',
@@ -948,6 +951,8 @@ class MeasureService(LoggableMixin):
         :param value:
         :return:
         """
+        result = None
+
         # TODO: ez és a strip elhagyható, ha normálisan, számokkal ábrázolunk
         try:
             current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
@@ -958,7 +963,7 @@ class MeasureService(LoggableMixin):
         except BaseException as e:
             self.logger.error(str(e))
         finally:
-            return str(result)
+            return ('%.' + str(self.DATA_PRECISION) + 'f') % result
 
     def _convert_timestamp(self, ts):
         """
