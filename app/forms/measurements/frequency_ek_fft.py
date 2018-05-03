@@ -55,7 +55,7 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             ('SUM', 'SUM'),
             ('EXP', 'EXP')
         ],
-        default='LINEAR'
+        default='SUM'
     )
 
     span_f = SelectField(
@@ -79,7 +79,7 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             (10000, '10000')
         ],
         coerce=int,
-        default=20
+        default=200
     )
 
     window_f = SelectField(
