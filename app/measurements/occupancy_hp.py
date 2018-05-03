@@ -48,6 +48,21 @@ class MeasureServiceOccupancyHP(MeasureService):
         'vbw_f',
         'vbw_mode_f'
     ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+        'antenna': 6,
+        'rbw_f': 7,
+        'level_units': 8,
+        'date': 9,
+        'no_val_f': 10,
+        'sweep_time': 11,
+        'det_f': 12
+    }
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -127,35 +142,12 @@ class MeasureServiceOccupancyHP(MeasureService):
         return dict(chart=chart_data)
 
     def get_additional_calculation(self, **kwargs):
-        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-        values = [float(d['y']) for d in kwargs['data']]
-
-        min_value = min(values)
-        max_value = max(values)
-        median_value = median(values)
-        range_value = max_value - min_value
-
-        print('all data:' + str(kwargs['sweep_time']))
 
         calculation = dict(
-            sweep_time=kwargs['sweep_time'],
-            min=min_value,
-            max=max_value,
-            median=median_value,
-            range=range_value
+            sweep_time=kwargs['sweep_time']
         )
-        # TODO nem jelenik meg  sweep_time on kívűl semmi
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
-            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
-
-        self.logger.warning('Output %s' % calculation_representation_builder)
-
-        print("json builded:" + str(calculation_representation_builder.build))
+            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append()
 
         return calculation_representation_builder.build()
 

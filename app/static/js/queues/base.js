@@ -47,12 +47,7 @@ class QueueWidget {
             if (typeof data.running_job !== 'undefined') {
                 t.handleRunningJob(data.running_job);
 
-                var event = new CustomEvent("current_meas_state_changed", {
-                    compose: true,
-                    bubbles: true,
-                    detail: { job_running: data.running_job !== null }
-                });
-                dispatchEvent(event);
+
             }
 
             if (typeof data.queue !== 'undefined') {

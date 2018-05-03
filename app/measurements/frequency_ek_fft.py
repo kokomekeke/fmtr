@@ -14,7 +14,10 @@ from collections import OrderedDict
 
 @kernel.service_decorator('frequency_ek_fft')
 class MeasureServiceFrequencyEKFFT(MeasureService):
-    print("ek fft measure")
+
+    # Data calculation precision
+    DATA_PRECISION = 6
+
     SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'
     # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük el
@@ -113,15 +116,11 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         self.ek_freq = int(norm_form)
 
-        # print('ek freki: ' + str(self.ek_freq))
-
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
 
         # start = float(self.config['start_f'])
         # step = float(float(self.config['span_f']) / data_len)
-
-        # TODO hogyan számoljuk ki a frekvenciatartományt?
 
         chart_data = []
         index = 0
@@ -221,7 +220,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('freq_error').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
 
 
@@ -298,8 +297,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
-        data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+        data = measure_result.visualization_data
+        return [self._convert_timestamp(data['time']), str(self._convert_data(data['seek_level']))] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]

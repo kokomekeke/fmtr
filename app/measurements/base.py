@@ -220,6 +220,9 @@ class FftMeasureExportMixin(object):
 class MeasureService(LoggableMixin):
     DELTA_EPSILON = 0.001
 
+    # Data calculation precision
+    DATA_PRECISION = 0
+
     # Dictionary to map environments to fmeter modules
     module_env_map = {
         'development': 'development',
@@ -544,12 +547,12 @@ class MeasureService(LoggableMixin):
 
     def calculate_chunk_len(self, data_len):
         self.logger.debug("Calculating chunk length in measurement %s" % self.name)
-        #print('data len:'+str(data_len)+','+str(self.config['stop_f'])+','+str(self.config['start_f']))
+        # print('data len:'+str(data_len)+','+str(self.config['stop_f'])+','+str(self.config['start_f']))
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
             self.config['step'] = round(
-                (float(self.config['stop_f']) - (float(self.config['start_f']))) / (data_len-1), 4)
+                (float(self.config['stop_f']) - (float(self.config['start_f']))) / (data_len - 1), 4)
 
-            #print('act calc step:'+str(self.config['step']))
+            # print('act calc step:'+str(self.config['step']))
 
             if data_len < self.data_target_len * 2:
                 self.config['data_chunks_len'] = 1
@@ -580,11 +583,10 @@ class MeasureService(LoggableMixin):
             yield l[i:i + n]
 
     def get_additional_calculation(self, **kwargs):
-        raise NotImplemented('This method must be implemented!')
+        return {}
 
     def get_indicators(self, **kwargs):
-        # raise NotImplemented('This method must be implemented!')
-        pass
+        return {}
 
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
@@ -707,7 +709,10 @@ class MeasureService(LoggableMixin):
         try:
 
             self.pre_process(measure_session=self.session)
-            start_status_data = self.map_start_status(status='start')
+            start_status_data = self.map_start_status(
+                status='start',
+                measure_run_id=self.measure_run_id
+            )
             self.emit_data(**start_status_data)
 
             kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
@@ -744,12 +749,13 @@ class MeasureService(LoggableMixin):
                     readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
                     readable_indicators = LabelMap.get_label_value_map('indicators', indicators)
                     # Élő adat előállítása
-                    live_data = self.map_live_data(**{
+                    live_data = self.map_live_data(**dict(
                         **row,
                         **optimized_chart_data,
-                        'additional_calculation': readable_calculation,
-                        'indicators': readable_indicators
-                    })
+                        additional_calculation=readable_calculation,
+                        indicators=readable_indicators,
+                        measure_run_id=self.measure_run_id,
+                    ))
 
                     # Adatok mentése
                     self.save_result(
@@ -918,13 +924,15 @@ class MeasureService(LoggableMixin):
             self.logger.warning('Generated header: %s' % json.dumps(header_map, indent=4, sort_keys=True))
 
         if self.export_labelmap_key is not None:
+            self.logger.info('Order header for export measurement[%s]' % self.name)
             fields = []
             for key in self.export_header_order_map.keys():
                 try:
                     fields.append((key, header_map[key],))
                 except KeyError as e:
                     self.logger.warning(
-                        'Key "%s" not exsists in the header mapping: %s' % (str(e), json.dumps(header_map, indent=4, sort_keys=True)))
+                        'Key "%s" not exsists in the header mapping: %s' % (
+                            str(e), json.dumps(header_map, indent=4, sort_keys=True)))
 
             ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
             return OrderedDict(ordered_fiels)
@@ -943,17 +951,23 @@ class MeasureService(LoggableMixin):
         :param value:
         :return:
         """
+        result = None
+
         # TODO: ez és a strip elhagyható, ha normálisan, számokkal ábrázolunk
         try:
             current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
-            result = math.ceil(current_value)
+            #TODO not work: result = math.ceil(current_value)
+            result = (current_value)
         except ValueError as e:
             self.logger.warning('Wrong input in export stream: "%s"' % str(e))
             result = default
         except BaseException as e:
             self.logger.error(str(e))
         finally:
-            return str(result)
+            return self._convert_data(value=current_value)
+
+    def _convert_data(self, value):
+        return ('%.' + str(self.DATA_PRECISION) + 'f') % value
 
     def _convert_timestamp(self, ts):
         """
@@ -961,11 +975,12 @@ class MeasureService(LoggableMixin):
         :param ts:
         :return:
         """
-        return datetime.fromtimestamp(ts).strftime('%m/%d/%Y %H:%M:%S')
+        return datetime.fromtimestamp(ts).strftime('%Y.%m.%d %H:%M:%S')
 
     def create_additional_calculation_builder(self, data_source):
         return AdditionalCalculationBuilder(
             data_source=data_source,
+            items=[],
             precision=self.ADDITIONAL_CALCULATION_PRECISION
         )
 

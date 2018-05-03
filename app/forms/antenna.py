@@ -4,6 +4,7 @@ from wtforms import StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectMultipleField
 from wtforms.validators import DataRequired, InputRequired
 
+
 from app.models import Equipment
 
 

@@ -159,7 +159,7 @@ class FieldStrengthHpMeasureResult extends BaseMeasureResult{
 
     postProcessData(ts, data) {
         console.debug('FieldStrengthHpMeasureResult.postProcessData', data);
-        this.chart.data.datasets[0].data = data.data;
+        this.chart.data.datasets[0].data = data.chart;
         this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
     }
 }

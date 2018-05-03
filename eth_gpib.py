@@ -3,6 +3,7 @@ print('IMPORT ETH_GPIB')
 import datetime
 import threading
 from threading import *
+import time
 
 import visa
 from visa import constants
@@ -339,13 +340,38 @@ class ResourceManager(Thread):
 
             return self.read_str
 
-        '''
-        class Parity(enum.IntEnum):
-            """The parity types to use with every frame transmitted and received on a serial session.
-            """
-            none = VI_ASRL_PAR_NONE
-            odd = VI_ASRL_PAR_ODD
-            even = VI_ASRL_PAR_EVEN
-            mark = VI_ASRL_PAR_MARK
-            space = VI_ASRL_PAR_SPACE
-        '''
+        def srq_wait(self):
+            #this function
+            print('first char of the addr srq:' + str(self.gpib_d[0]))
+
+            if (self.gpib_d == ('GPIB2')):
+                print('2 board srq')
+
+                # buff = self.card.query('++read eoi')
+
+                lock.acquire()
+                srq=0
+                while srq==0:
+                    self.card.write('++srq')
+                    srq = self.card.read()
+                    time.sleep(0.1)
+
+                lock.release()
+
+            elif (self.gpib_d == ('GPIB1')):
+                print('1 board srq')
+
+                # buff = self.card.query('++read eoi')
+
+                lock.acquire()
+
+                srq = 0
+                while srq == 0:
+                    self.card.write('++srq')
+                    srq = self.card.read()
+                    time.sleep(0.1)
+
+                lock.release()
+
+            else:
+                print('there is no available srq')

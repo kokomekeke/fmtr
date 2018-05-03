@@ -81,46 +81,56 @@
 </div>
 
 <!-- id="field_avg_f" -->
-<div class="form-group col-sm-12" id="field_avg_f_on_AVG" style="display: none;">
+
+
+
+<div class="form-group col-sm-12">
     <div class="row">
-        {{ form.avg_f.label(class="col-sm-4 text-right meas-label") }}
+        {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            {{ form.avg_f(class='form-control input-sm') }}
+            <div class="input-group input-group-sm">
+            {{ form.ref_level_f(class='form-control input-sm') }}
+            <span class="input-group-addon">dBuV/m</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.inp_att_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+            {{ form.inp_att_f(class='form-control input-sm') }}
+            <span class="input-group-addon">dB</span>
+            </div>
         </div>
     </div>
 </div>
 
 
-<div class="hidden form-group col-sm-12">
+
+
+
+<div class="form-group col-sm-12">
     <div class="row">
-        {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
+        <!-- FIXME: Miért nem labelmapból vesszük?-->
+        <label class="col-sm-4 text-right meas-label">Referencia szint</label>
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.ref_level_f(class='form-control input-sm') }}
+                <input class='form-control input-sm',
+                       id='ref_level_f',
+                       readonly='readonly'
+                       >
+                </input>
                 <span class="input-group-addon">dBuV/m</span>
             </div>
         </div>
     </div>
 </div>
-
-
 <div class="form-group col-sm-12">
     <div class="row">
-        <label class="col-sm-4 text-right meas-label">Referencia szint</label>
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                <input class='form-control input-sm',
-                       id='reference',
-                       readonly='readonly'
-                       >
-                </input>
-                <span class="input-group-addon">dBuV</span>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
+        <!-- FIXME: Miért nem labelmapból vesszük?-->
         <label class="col-sm-4 text-right meas-label">Bemeneti csillapító</label>
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">

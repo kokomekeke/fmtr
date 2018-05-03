@@ -190,6 +190,7 @@ labels = {
         'start_f': 'Start Frekvencia',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'no_val_f': 'Pontszám',
     },
     'frequency_ek_fft': {
         'antenna': 'Antenna típus',
@@ -325,6 +326,9 @@ labels = {
         'delay_time': 'Várakozási idő',
         'bandw': 'Mért sávszélesség',
         'offset_frequency': 'Frekvencia eltérés',
+
+        'sweep_time': 'ScanTime',
+
         # Tandberg
         'signal_level': 'Bemeneti jelszint',
         'cn_ratio': 'Jel/Zaj viszony',
@@ -368,6 +372,17 @@ labels = {
         'det_f': 'Detector',
         'sweep_time': 'ScanTime',
         'level_units': 'LevelUnits'
+    },
+    'field_strength_hp_export': {
+        'start_f': 'FreqStart',
+        'stop_f': 'FreqStop',
+        'antenna': 'AntennaType',
+        'rbw_f': 'FilterBandwidth',
+        'no_val_f': 'DataPoints',
+        'period': 'Sampling period',
+        'det_f': 'Detector',
+        'sweep_time': 'ScanTime',
+        'level_units': 'LevelUnits',
     },
     'hp_export': {
         'start_f': 'FreqStart',
@@ -425,7 +440,7 @@ labels = {
     'gps_locked': {
         'A': 'IGEN',
         'V': 'NEM'
-    }
+    },
 }
 
 

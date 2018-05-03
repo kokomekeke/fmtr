@@ -3,6 +3,7 @@ from app.common import LoggableMixin
 print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
 
 import datetime
+import time
 
 from flask import current_app
 from pyvisa.resources import Resource
@@ -46,6 +47,10 @@ class Equipment(LoggableMixin):
         self.logger.info('[%s] write "%s"' % (app.kernel().environment, command))
         self.instance.write(command)
 
+    def wait_for_srq(self):
+        self.logger.info('[%s] write "%s"' % (app.kernel().environment, 'srq waiting'))
+        self.instance.srq_wait()
+
     def read_instance(self):
         result = self.instance.read()
         self.logger.info('[%s] read "%s"' % (app.kernel().environment, str(result)))
@@ -73,3 +78,12 @@ class Equipment(LoggableMixin):
         if len(missing_keys):
             raise MeasureException(
                 message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))
+
+    def fft_delay_proc(self):
+        """  801 pont - 1 a kerek értékekért """
+        delay = (self.no_val-1) / self.span
+        elapsed_time = 0
+        while elapsed_time <= delay:
+            app.kernel().socketio.emit('fft_delay_time', delay - elapsed_time)
+            elapsed_time += 1
+            time.sleep(1)
