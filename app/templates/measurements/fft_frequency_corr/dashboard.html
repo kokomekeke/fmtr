@@ -46,12 +46,13 @@
 </div>
 <div class="form-group col-sm-12">
     <div class="row">
-        {{ form.span_f.label(class="col-sm-4 text-right meas-label") }}
+        {{ form.span_f.label(class="col-sm-4 text-right meas-label", id="span_f") }}
         <div class="col-sm-8 meas-input">
-            {{ form.span_f(class='form-control input-sm') }}
+            {{ form.span_f(class='form-control input-sm', id="span_f_select_field") }}
         </div>
     </div>
 </div>
+{% include 'widgets/fft_time_span.html' %}
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.window_f.label(class="col-sm-4 text-right meas-label") }}

@@ -125,7 +125,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                 self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
                 self.init_results(self.no_val)
                 print('fft_delay', fft_delay)
-                time.sleep(fft_delay)
+                self.fft_delay_proc()
 
             first_run = False
             time.sleep(fft_delay/10)
