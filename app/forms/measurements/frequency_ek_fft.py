@@ -38,8 +38,8 @@ class FrequencyEKFFTForm(BaseMeasureForm):
         default=12000
     )
 
-    avg_time_f = IntegerField(
-        labels.get_label('avg_time_f'),
+    avg_no_f = IntegerField(
+        labels.get_label('avg_no_f'),
         validators=[
             DataRequired('AVG time is required.')
         ],
@@ -52,8 +52,8 @@ class FrequencyEKFFTForm(BaseMeasureForm):
             DataRequired('AVG mode is required.')
         ],
         choices=[
-            ('LINEAR', 'LINEAR'),
-            ('MAXHOLD', 'MAXHOLD')
+            ('SUM', 'SUM'),
+            ('EXP', 'EXP')
         ],
         default='LINEAR'
     )

@@ -21,8 +21,8 @@ class EquipmentFieldStrengthEK(Equipment):
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
-        #port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
-        port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
+        port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
+        #port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
         #print('act port'+str(port))
 
         self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r\n')
@@ -85,9 +85,9 @@ class EquipmentFieldStrengthEK(Equipment):
             try:
                 self.compensation_level=(self.query_instance('A00L?'))
                 print(self.compensation_level)
-                if self.compensation_level=='P0':
+                if self.compensation_level.strip('\n')[1]=='P0':
                     self.compensation_level = (self.query_instance('A00L?'))
-                elif self.compensation_level=='P1':
+                elif self.compensation_level.strip('\n')[1]=='P1':
                     self.compensation_level = (self.query_instance('A00L?'))
                 else:
                     break
@@ -101,8 +101,16 @@ class EquipmentFieldStrengthEK(Equipment):
         print('ez a dgc szintje'+measurement)
 
         #measurement=10
-        self.instance.write('A00R1') #set to DGC
-        self.instance.write('A00D'+str(measurement))
+        self.instance.write('A00R2') #set to DGC
+
+        if int(measurement)<40 and int(measurement)>=20:
+            self.instance.write('A00D'+str(80))
+        if int(measurement) < 60 and int(measurement) >= 40:
+            self.instance.write('A00D' + str(60))
+        if int(measurement) < 80 and int(measurement) >= 60:
+            self.instance.write('A00D' + str(40))
+        if int(measurement) >= 80:
+            self.instance.write('A00D00')
 
         #ezek nincsennek a sim/yaml ben definialva....
         #print('actual mode:'+str(self.query_instance('A00R?')))
@@ -120,8 +128,8 @@ class EquipmentFieldStrengthEK(Equipment):
         period = int(parameters["period"])
         print('ek measure port:'+str(port))
 
-        #port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
-        port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
+        port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
+        #port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
 
         baud_rate = 2400
         parity_value = 'odd'

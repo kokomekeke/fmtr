@@ -30,7 +30,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     equipment_param_keys = [
         'frequency_f',
-        'avg_time_f',
+        'avg_no_f',
         'avg_mode_f',
         'span_f',
         'window_f',
@@ -57,7 +57,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         'no_val_f': 8,
         'start_f': 9,
         'stop_f': 10,
-        'avg_time_f': 11,
+        'avg_no_f': 11,
         'avg_mode_f': 12,
         'antenna': 13,
         'k_factor': 14,
@@ -79,7 +79,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         'gpib_addr_f': 28,
     }
 
-    time_key = 'avg_time_f'
+    time_key = 'avg_no_f'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
