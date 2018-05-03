@@ -28,6 +28,8 @@ class Equipment(LoggableMixin):
         if Equipment.resource_manager is None:
             Equipment.resource_manager = kernel.service('rm')
 
+        self.terminated = False
+
     @property
     def distinguised_name(self) -> str:
         return str(self.__class__.__name__)
@@ -83,7 +85,10 @@ class Equipment(LoggableMixin):
         """  801 pont - 1 a kerek értékekért """
         delay = (self.no_val-1) / self.span
         elapsed_time = 0
-        while elapsed_time <= delay:
+        while elapsed_time <= delay or not self.terminated:
             app.kernel().socketio.emit('fft_delay_time', delay - elapsed_time)
             elapsed_time += 1
             time.sleep(1)
+
+    def terminate(self):
+        self.terminated = True

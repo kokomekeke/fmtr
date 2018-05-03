@@ -395,6 +395,7 @@ class MeasureService(LoggableMixin):
         self.set_working(False)
 
         self.terminated = False
+        equipment.terminated = False
 
     def _to_camel_case(self, s):
         return re.sub('_([A-Za-z])', lambda match: match.group(1).upper(), s[0].upper() + s[1:])
@@ -1063,5 +1064,12 @@ class MeasureService(LoggableMixin):
         return kwargs
 
     def close(self):
+
+        self.logger.warning('Close measurement %s[%s]' % (self.name, self.measure_run_id))
+
+        if self.related_equipments is not None:
+            for related_equipment in self.related_equipments.keys():
+                kernel.service(related_equipment).close()
+
         self.set_working(False)
-        self.terminated = True;
+        self.terminated = True
