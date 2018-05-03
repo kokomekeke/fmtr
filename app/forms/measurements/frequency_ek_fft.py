@@ -41,7 +41,7 @@ class FrequencyEKFFTForm(BaseMeasureForm):
     avg_no_f = IntegerField(
         labels.get_label('avg_no_f'),
         validators=[
-            DataRequired('AVG time is required.')
+            DataRequired('AVG number is required.')
         ],
         default=10
     )
