@@ -22,5 +22,9 @@
                             }
             setDelayTime();
             $('#span_f_select_field').on('change', setDelayTime );
+            socket.on('fft_delay_time', function(data){
+                console.log(data);
+                $('#fft_time_span_indicator').val(data);
+            });
         });
 </script>
