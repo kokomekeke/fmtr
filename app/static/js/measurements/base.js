@@ -231,6 +231,13 @@ class MeasureHandler {
     }
 
     onDataSocket(data){
+        let event = new CustomEvent("current_context_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: data.context
+                     });
+                     dispatchEvent(event);
+
         if (this.channelBound) {
             if (data.measure_run_id !== this.measureRunId) {
                 console.debug('Trying to handle message from channel[', data.measure_run_id, '] on channel[',this.measureRunId,']');

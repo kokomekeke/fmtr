@@ -7,6 +7,7 @@ from collections import OrderedDict
 import math
 
 import eventlet
+from flask_socketio import disconnect
 
 from app.common import LoggableMixin
 from app.scheduler import Scheduler
@@ -1064,4 +1065,6 @@ class MeasureService(LoggableMixin):
 
     def close(self):
         self.set_working(False)
-        self.terminated = True;
+        self.terminated = True
+        self.get_equipment().terminate_delay()
+        self.emit_data(status='stop')

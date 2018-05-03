@@ -384,7 +384,10 @@ class Kernel(Command):
 
         def decorator(f):
             self.app.logger.warning('Register measurement class %s' % str())
-            self.register_service(name, f())
+            if 'slug'in options:
+                self.register_service(name, f(name=options['slug']))
+            else:
+                self.register_service(name, f())
             return f
 
         return decorator

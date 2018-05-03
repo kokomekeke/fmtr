@@ -1,9 +1,11 @@
+import datetime
+
 from equipments.equipment_base import *
 from pyvisa import constants
 import time
 current_kernel = app.kernel()
 
-@kernel.service_decorator('field_strength_esmb_fft_eq')
+@kernel.service_decorator('field_strength_esmb_fft_eq', slug='field_strength_esmb_fft')
 class EquipmentFieldStrengthESMBFFT(Equipment):
 
     current_kernel.app.logger.info('FFT config running.')
