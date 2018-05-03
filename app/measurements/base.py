@@ -295,6 +295,8 @@ class MeasureService(LoggableMixin):
 
         self.logger.info("Load equipment %s from database" % self.name)
 
+        self.terminated = False
+
     @property
     def distinguised_name(self):
         """
@@ -391,6 +393,13 @@ class MeasureService(LoggableMixin):
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.set_working(False)
+
+        self.terminated = False
+        equipment.terminated = False
+
+        if self.related_equipments is not None:
+            for related_equipment in self.related_equipments.keys():
+                kernel.service(related_equipment).equipment.terminated = False
 
     def _to_camel_case(self, s):
         return re.sub('_([A-Za-z])', lambda match: match.group(1).upper(), s[0].upper() + s[1:])
@@ -702,6 +711,8 @@ class MeasureService(LoggableMixin):
 
     def do_measure(self, queue_handler):
 
+        # self.terminated = False;
+
         socket = app.kernel().socketio
 
         self.session = MeasurementSession()
@@ -726,6 +737,10 @@ class MeasureService(LoggableMixin):
                 self.logger.error('Empty dataset')
                 return
             for row in measure_dataset:
+
+                if self.terminated:
+                    return
+
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
@@ -761,7 +776,7 @@ class MeasureService(LoggableMixin):
                     self.save_result(
                         data=row,
                         chart_data=chart_data,
-                        additional_calculation = readable_calculation
+                        additional_calculation=readable_calculation
                     )
                     # Élő továbbítása a UI felé
                     socket.emit('m_' + self.name, live_data)
@@ -956,7 +971,7 @@ class MeasureService(LoggableMixin):
         # TODO: ez és a strip elhagyható, ha normálisan, számokkal ábrázolunk
         try:
             current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
-            #TODO not work: result = math.ceil(current_value)
+            # TODO not work: result = math.ceil(current_value)
             result = (current_value)
         except ValueError as e:
             self.logger.warning('Wrong input in export stream: "%s"' % str(e))
@@ -1051,3 +1066,15 @@ class MeasureService(LoggableMixin):
     def optimize_data_for_chart(self, **kwargs):
         self.logger.warning('Aggregate data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
         return kwargs
+
+    def close(self):
+
+        self.logger.warning('Close measurement %s[%s]' % (self.name, self.measure_run_id))
+
+        if self.related_equipments is not None:
+            for related_equipment in self.related_equipments.keys():
+                kernel.service(related_equipment).close()
+
+        self.set_working(False)
+        self.terminated = True
+        self.equipment.terminate()
