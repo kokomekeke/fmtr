@@ -295,6 +295,8 @@ class MeasureService(LoggableMixin):
 
         self.logger.info("Load equipment %s from database" % self.name)
 
+        self.terminated = False
+
     @property
     def distinguised_name(self):
         """
@@ -391,6 +393,8 @@ class MeasureService(LoggableMixin):
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.set_working(False)
+
+        self.terminated = False
 
     def _to_camel_case(self, s):
         return re.sub('_([A-Za-z])', lambda match: match.group(1).upper(), s[0].upper() + s[1:])
@@ -702,6 +706,8 @@ class MeasureService(LoggableMixin):
 
     def do_measure(self, queue_handler):
 
+        # self.terminated = False;
+
         socket = app.kernel().socketio
 
         self.session = MeasurementSession()
@@ -726,6 +732,10 @@ class MeasureService(LoggableMixin):
                 self.logger.error('Empty dataset')
                 return
             for row in measure_dataset:
+
+                if self.terminated:
+                    return
+
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
@@ -1051,3 +1061,7 @@ class MeasureService(LoggableMixin):
     def optimize_data_for_chart(self, **kwargs):
         self.logger.warning('Aggregate data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
         return kwargs
+
+    def close(self):
+        self.set_working(False)
+        self.terminated = True;

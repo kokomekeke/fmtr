@@ -108,11 +108,11 @@ class QueueHandler(LoggableMixin):
         """
         with app.flask_app.app_context():
             if self.running_job['schedule_id'] == schedule_id:
-                self.measure.set_working(False)
+                self.measure.close()
                 self.running_job = None
                 self.logger.warning("Running job %s[%s] killed" % (self.measure_name, schedule_id))
             else:
-                for job in self.queue:
+                for job in list(self.queue):
                     if job['schedule_id'] == schedule_id:
                         self.queue.remove(job)
                         self.logger.info('Job[%s] removed %s' % (schedule_id, self.measure_name))
