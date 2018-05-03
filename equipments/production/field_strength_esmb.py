@@ -41,6 +41,8 @@ class EquipmentFieldStrengthESMB(Equipment):
         self.write_instance('DEM ' + dem)
         self.write_instance('*TRG')
         self.write_instance('INP:ATT:AUTO ON')
+        detector=self.query_instance('DET?')
+        #print('act det:'+str(detector))
         time.sleep(0.5)
 
     def measure(self, parameters):
