@@ -399,7 +399,7 @@ class MeasureService(LoggableMixin):
 
         if self.related_equipments is not None:
             for related_equipment in self.related_equipments.keys():
-                kernel.service(related_equipment).equipment.terminated = False
+                kernel.service(related_equipment).get_equipment().terminated = False
 
     def _to_camel_case(self, s):
         return re.sub('_([A-Za-z])', lambda match: match.group(1).upper(), s[0].upper() + s[1:])
@@ -1069,7 +1069,7 @@ class MeasureService(LoggableMixin):
 
     def close(self):
 
-        self.logger.warning('Close measurement %s[%s]' % (self.name, self.measure_run_id))
+        self.logger.warning('Close measurement %s' % (self.name))
 
         if self.related_equipments is not None:
             for related_equipment in self.related_equipments.keys():
