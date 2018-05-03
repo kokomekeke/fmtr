@@ -1,3 +1,5 @@
+import datetime
+
 from equipments.equipment_base import *
 import time
 from pyvisa import constants
