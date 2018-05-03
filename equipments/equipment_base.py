@@ -22,12 +22,12 @@ class Equipment(LoggableMixin):
     instance = None  # type: Resource
     logging_enabled = False
 
-    def __init__(self, name) -> None:
+    def __init__(self, **kwargs) -> None:
         super().__init__()
 
         if Equipment.resource_manager is None:
             Equipment.resource_manager = kernel.service('rm')
-        self.name = name
+        self.name = kwargs['name'] if 'name' in kwargs else None
         self.terminated = False
 
     @property
