@@ -1,9 +1,11 @@
+import datetime
+
 from equipments.equipment_base import *
 from pyvisa import constants
 import time
 
 
-@kernel.service_decorator('esmb_fft_frequency_corr_eq')
+@kernel.service_decorator('esmb_fft_frequency_corr_eq',slug='esmb_fft_frequency_corr')
 class EquipmentFftFrequencyCorr(Equipment):
     count = 0
     values = []
