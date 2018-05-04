@@ -58,8 +58,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.write_instance('CHANNEL 1')
         self.write_instance('SENSA0')
-        self.write_instance('SENSADV0')
-        self.write_instance('YSCAUTO')
+        self.write_instance('SENSADV20')
         self.write_instance('UNITVAL 10')
         self.write_instance('STOP/C')
         self.write_instance('MSPECTRM')
@@ -102,6 +101,8 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
             self.write_instance('STRFHZ ' + str(self.start_freq))
+
+        self.write_instance('YSCAUTO')
 
             # end of frequency req and set
 
