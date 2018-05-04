@@ -25,15 +25,26 @@
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12" id="field_avg_time_f">
+<div class="form-group col-sm-12">
     <div class="row">
-        {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
+        {{ form.span_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1) }}
-                <span class="input-group-addon">sec</span>
+                {{ form.span_f(class='form-control input-sm', id="span_f_select_field") }}
+                <span class="input-group-addon">Hz</span>
             </div>
-            <p class="help-block">Megegyezik az ESMB mérési idejével.</p>
+        </div>
+    </div>
+</div>
+{% include 'widgets/fft_time_span.html' %}
+<div class="form-group col-sm-12" id="field_avg_time_f">
+    <div class="row">
+        {{ form.avg_no_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.avg_no_f(class='form-control', type='number', min=1, max=900, step=1) }}
+                <span class="input-group-addon">db</span>
+            </div>
         </div>
     </div>
 </div>
@@ -47,23 +58,13 @@
 </div>
 <div class="form-group col-sm-12">
     <div class="row">
-        {{ form.span_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ form.span_f(class='form-control input-sm', id="span_f_select_field") }}
-        </div>
-    </div>
-</div>
-{% include 'widgets/fft_time_span.html' %}
-
-<div class="form-group col-sm-12">
-    <div class="row">
         {{ form.window_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             {{ form.window_f(class='form-control input-sm') }}
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12">
+<div class="form-group col-sm-12 hidden">
     <div class="row">
         {{ form.obw.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">

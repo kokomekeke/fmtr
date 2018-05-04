@@ -39,10 +39,10 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         default=75000
     )
 
-    avg_time_f = IntegerField(
-        labels.get_label('avg_time_f'),
+    avg_no_f = IntegerField(
+        labels.get_label('avg_no_f'),
         validators=[
-            DataRequired('AVG time is required.')
+            DataRequired('AVG number is required.')
         ],
         default=10
     )
@@ -53,10 +53,10 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
             DataRequired('AVG mode is required.')
         ],
         choices=[
-            ('LINEAR', 'LINEAR'),
-            ('MAXHOLD', 'MAXHOLD')
+            ('SUM', 'SUM'),
+            ('EXP', 'EXP')
         ],
-        default='LINEAR'
+        default='SUM'
     )
 
     span_f = SelectField(
@@ -80,7 +80,7 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
             (10000, '10000')
         ],
         coerce=int,
-        default=20
+        default=200
     )
 
     window_f = SelectField(

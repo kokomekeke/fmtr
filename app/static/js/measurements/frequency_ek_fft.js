@@ -2,7 +2,7 @@ class FrequencyEkFftMeasureHandler extends MeasureHandler {
 
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
-        this.dataset_label = 'Térerősség [dBuV/m]';
+        this.dataset_label = 'Térerősség [dBuV]';
         this.default_options.options.scales.yAxes[0].scaleLabel =  { display: true, labelString: 'dBuV' };
     }
 

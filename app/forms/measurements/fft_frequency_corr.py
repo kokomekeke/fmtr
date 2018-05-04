@@ -40,10 +40,10 @@ class FftFrequencyCorrForm(BaseMeasureForm):
         default=12000
     )
 
-    avg_time_f = IntegerField(
-        label=labels.get_label('avg_time_f'),
+    avg_no_f = IntegerField(
+        label=labels.get_label('avg_no_f'),
         validators=[
-            DataRequired('AVG time is required.')
+            DataRequired('AVG number is required.')
         ],
         default=10
     )
@@ -54,10 +54,10 @@ class FftFrequencyCorrForm(BaseMeasureForm):
             DataRequired('AVG mode is required.')
         ],
         choices=[
-            ('LINEAR', 'LINEAR'),
-            ('MAXHOLD', 'MAXHOLD')
+            ('SUM', 'SUM'),
+            ('EXP', 'EXP')
         ],
-        default='LINEAR'
+        default='EXP'
     )
 
     span_f = SelectField(
