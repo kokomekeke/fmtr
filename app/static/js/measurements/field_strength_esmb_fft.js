@@ -58,8 +58,10 @@ class FieldStrengthEsmbFftMeasureHandler extends MeasureHandler {
 //            }
 //        ];
 
-//        this.chart.options.scales.yAxes[0].ticks.min = chart_min;
-//        this.chart.options.scales.yAxes[0].ticks.max = chart_max;
+        this.chart.options.scales.yAxes[0].ticks.min = 14;
+        this.chart.options.scales.yAxes[0].ticks.max = 126;
+        this.chart.options.scales.yAxes[0].ticks.steps = 5;
+        this.chart.options.scales.yAxes[0].ticks.stepValue= 20;
     }
 
 //
