@@ -29,7 +29,6 @@ class FrequencyEkFftMeasureHandler extends MeasureHandler {
         let chart_min = data.min;
         let chart_max = data.max;
         let d = data;
-
         t.showCalculations(d.additional_calculation);
 
         t.chart_data = d;
