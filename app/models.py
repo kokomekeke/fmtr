@@ -180,9 +180,9 @@ class Measure(db.Model, ModelJsonable):
     equipment = relationship("Equipment")
     schedules = relationship("Schedule", cascade="all,delete-orphan")
 
-    __table_args__ = (
-        UniqueConstraint('name', name='_measurement_location_uc'),
-    )
+    # __table_args__ = (
+    #     UniqueConstraint('name', name='_measurement_location_uc'),
+    # )
 
     @property
     def results_query(self):
