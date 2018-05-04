@@ -52,7 +52,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.instance.timeout = 20000000  # tmo in ms
 
-        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nCHANNEL 1\n' + window)
+        #self.write_instance('UNITVAL 10')
+
+        self.write_instance('SINGLET')
+
+        self.write_instance('MSPECTRM')
+
+        self.write_instance('CHANNEL 1')
+
+        self.write_instance('SENSA0')
+        self.write_instance('SENSADV-30')
 
         self.write_instance('AVGOVLMX')
 
@@ -68,6 +77,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.write_instance('AVGNO ' + str(avg_no))
 
         self.write_instance('AVGLIMIT ' + str(avg_no))
+
+        self.write_instance('STOP/C')
 
         print('act no2' + str(avg_no))
 
@@ -94,6 +105,18 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
             self.write_instance('STRFHZ ' + str(self.start_freq))
+
+        #self.write_instance('YSCAUTO')
+
+        self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
+        self.start_stat = self.start_req.split(' ')
+        self.start_stat = self.start_stat[1]
+        print('start freq'+str(float(self.start_stat)))
+
+        self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
+        self.stop_stat = self.stop_req.split(' ')
+        self.stop_stat = self.stop_stat[1]
+        print('stop freq:'+str(float(self.stop_stat)))
 
             # end of frequency req and set
 
