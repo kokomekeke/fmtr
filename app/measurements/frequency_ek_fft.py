@@ -182,18 +182,23 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         left_freq = round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq))
         seek_freq = round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq))
 
+
+
         # Frekvencia korrekció a kimért változóból
         frequency_corrected_left_freq = left_freq + self.equipment_params['ek895_fft_freq_error']
         frequency_corrected_right_freq = right_freq + self.equipment_params['ek895_fft_freq_error']
         frequency_corrected_seek_freq = seek_freq + self.equipment_params['ek895_fft_freq_error']
 
+        values = [float(d['y']) for d in kwargs['chart']]
+        min_value = min(values)
+        max_value = max(values)
 
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
-            max=self.edges['max'],
-            min=self.edges['min'],
+            max=max_value,
+            min=min_value,
             delay_time=self.equipment_params['delay_time'],
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=frequency_corrected_seek_freq,
