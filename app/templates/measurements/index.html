@@ -78,14 +78,14 @@
                                     <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
                                     Indítás most
                                 </button>
-
+                                {#
                                 <button type="button"
                                         class="schedule btn btn-default btn-xs"
                                         data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">
                                     <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
                                     Ütemezés
                                 </button>
-
+                                #}
                                 <a class="btn btn-danger btn-xs"
                                    data-href="{{ url_for('measurements.measurements.main_delete_measurement',
                                                           equipment_slug =  measure.equipment.slug,
