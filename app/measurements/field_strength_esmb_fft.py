@@ -187,8 +187,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         base_kwargs = super().map_start_status(**kwargs)
 
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(
-            self.esmb_measure.amp_k_fact) + self.equipment_params['esmb_fft_mixer']
+        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(self.esmb_measure.amp_k_fact) + self.equipment_params['esmb_fft_mixer']
         self.edges = dict(max=self.result_max, min=0)
 
         return dict(
@@ -218,13 +217,17 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         frequency_corrected_right_freq = right_freq + self.equipment_params['esmb_fft_freq_error']
         frequency_corrected_seek_freq = seek_freq + self.equipment_params['esmb_fft_freq_error']
 
+        values = [float(d['y']) for d in kwargs['chart']]
+        min_value = min(values)
+        max_value = max(values)
+
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
 
-            max=self.edges['max'],
-            min=self.edges['min'],
+            max=min_value,
+            min=max_value,
 
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=frequency_corrected_seek_freq,
