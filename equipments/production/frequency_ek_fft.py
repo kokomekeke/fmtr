@@ -111,8 +111,6 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         # SRQ settings is required to get the status information from the instrument
 
-        self.write_instance('MSK 251\nCES\nCSB')
-
         self.write_instance('SRQ 1')
 
         time.sleep(2)

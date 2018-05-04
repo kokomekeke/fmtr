@@ -27,7 +27,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     equipment_param_keys = [
         'frequency_f',
-        'avg_time_f',
+        'avg_no_f',
         'avg_mode_f',
         'span_f',
         'window_f',
@@ -45,7 +45,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         'field_strength_esmb': 'esmb_id'
     }
 
-    time_key = 'avg_time_f'
+    time_key = 'avg_no_f'
 
     export_type = 'FFTSPECTRUM'
     export_header_order_map = {
@@ -61,7 +61,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         'no_val_f': 8,
         'start_f': 9,
         'stop_f': 10,
-        'avg_time_f': 11,
+        'avg_no_f': 11,
         'avg_mode_f': 12,
         'antenna': 13,
         'k_factor': 14,

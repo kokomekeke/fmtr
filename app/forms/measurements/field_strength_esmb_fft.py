@@ -39,7 +39,7 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         default=75000
     )
 
-    avg_time_f = IntegerField(
+    avg_no_f = IntegerField(
         labels.get_label('avg_time_f'),
         validators=[
             DataRequired('AVG time is required.')
