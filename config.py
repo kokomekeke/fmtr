@@ -50,9 +50,9 @@ class Config(object):
     NO_PTPYTHON = True
 
     # Lokális konyvtár ahová az exportok kerülnek.
-    EXPORT_FOLDER = 'exports'
+    EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
     # Lokális könyvtár ahova a logok kerülnek.
-    LOG_FOLDER = 'logs'
+    LOG_FOLDER = '/mnt/Data/fmeter_logs'
 
     # Minden indítás előtt törli a logs könyvtárat, ha igaz
     LOGGING_SINGLE_SHOT = False

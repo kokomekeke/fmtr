@@ -111,7 +111,6 @@ class ResourceManager(Thread):
 
                 print('1 board addr:' + str(addr) + str(ip_addr_1))
 
-                self.card.write('++auto 0')
                 self.card.write('++eos 3')
                 self.card.write('++eoi 1')
                 self.card.write('++read_tmo_ms 3000')

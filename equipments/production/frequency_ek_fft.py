@@ -56,15 +56,24 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
 
+        self.write_instance('SRQ 1')
+        time.sleep(0.5)
         self.write_instance('CHANNEL 1')
+        time.sleep(0.5)
         self.write_instance('SENSA0')
+        time.sleep(0.5)
         self.write_instance('SENSADV20')
+        time.sleep(0.5)
         self.write_instance('UNITVAL 10')
+        time.sleep(0.5)
         self.write_instance('STOP/C')
+        time.sleep(0.5)
         self.write_instance('MSPECTRM')
+        time.sleep(0.5)
         self.write_instance('LINFRES')
+        time.sleep(0.5)
         self.write_instance('AVGOVLMX')
-
+        time.sleep(0.5)
 
 
         self.write_instance(str(window))
@@ -73,9 +82,11 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.write_instance('AVGSUM')
         else:
             self.write_instance('AVGEXP')
+        time.sleep(0.5)
 
-        avg_no = 'AVGNO ' + str(avg_no)
-        self.write_instance(avg_no)
+        self.write_instance('AVGNO ' + str(avg_no))
+
+        time.sleep(0.5)
 
         self.write_instance('AVGLIMIT ' + str(avg_no))
 
@@ -93,6 +104,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         if (float(self.stop_freq) < float(self.start_stat)):
 
             self.write_instance('STRFHZ ' + str(self.start_freq))
+            time.sleep(0.5)
 
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
@@ -100,8 +112,11 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
+            time.sleep(0.5)
+
             self.write_instance('STRFHZ ' + str(self.start_freq))
 
+        time.sleep(0.5)
         self.write_instance('YSCAUTO')
 
             # end of frequency req and set
@@ -111,8 +126,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
-
-        self.write_instance('SRQ 1')
 
         time.sleep(2)
 
@@ -133,7 +146,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         avg_no = str(parameters['avg_no_f'])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -141,7 +154,8 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         fft_delay = self.no_val / self.span
 
-        self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        #self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        self.no_val=801
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
         self.fft_delay_proc()
