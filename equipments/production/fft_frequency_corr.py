@@ -24,50 +24,73 @@ class EquipmentFftFrequencyCorr(Equipment):
 
     def config(self, parameters):
         self.count = 0
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
+        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
-        avg_time = float(parameters['avg_time_f'])
+        avg_no = float(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
         self.center_freq = float(parameters['frequency_f'])
+        print('center:'+str(self.center_freq))
+        #self.center_freq=12000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
+
+
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
-        self.freq_error=dict()
 
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
 
         self.init_results(self.no_val)
-        self.instance = self.resource_manager.open_resource(
-            'GPIB::'+str(gpib_addr)+'::INSTR',
-            write_termination='\n',
-            read_termination='\n')
 
+        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+                                                            write_termination='\n',
+                                                            read_termination='\n')
+
+        print('config freq:'+str(self.start_freq)+','+str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
-        # TODO: nem sok ez?
         self.instance.timeout = 20000000  # tmo in ms
 
+        self.write_instance('CHANNEL 1')
+        self.write_instance('SENSA0')
+        self.write_instance('SENSADV0')
+        self.write_instance('YSCAUTO')
+        self.write_instance('UNITVAL 10')
+        self.write_instance('STOP/C')
+        self.write_instance('MSPECTRM')
+        self.write_instance('LINFRES')
+        self.write_instance('AVGOVLMX')
 
-        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nCHANNEL 1\n' + window)
 
-        print('meas type fft:'+self.query_instance('MEAS?'))
+
+        self.write_instance(str(window))
+
+        if parameters['avg_mode_f'] == 'SUM':
+            self.write_instance('AVGSUM')
+        else:
+            self.write_instance('AVGEXP')
+
+        avg_no = 'AVGNO ' + str(avg_no)
+        self.write_instance(avg_no)
+
+        self.write_instance('AVGLIMIT ' + str(avg_no))
+
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
-        print(float(self.start_stat))
+        print('start' + str(float(self.start_stat)))
 
         self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
-        print(float(self.stop_stat))
+        print('stop' + str(float(self.stop_stat)))
 
         if (float(self.stop_freq) < float(self.start_stat)):
 
@@ -83,14 +106,18 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             # end of frequency req and set
 
-
-        #self.write_instance('STRFHZ ' + str(self.start_freq))
-        #self.write_instance('STPFHZ ' + str(self.stop_freq))
+        # self.write_instance('START')
+        # self.write_instance('STRFHZ ' + str(self.start_freq))
+        # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
-        self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-        # self.write_instance('START')  # it will start the averaging method
+        self.write_instance('SRQ 1')
+
+        time.sleep(2)
+
+        self.write_instance('START')
+
 
     def init_results(self, no_val):
         self.no_val = no_val
@@ -100,10 +127,11 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.sums = [0] * no_val
 
     def measure(self, parameters):
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_time_f', 'avg_mode_f',
+        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
+        avg_no = str(parameters['avg_no_f'])
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB::' + gpib_addr + '::INSTR',
@@ -111,45 +139,48 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                             read_termination='\n')
 
         start = datetime.datetime.now().timestamp()
-        first_run = True
-        while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
-            if first_run:
-                self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
-                self.init_results(self.no_val)
-                fft_delay = self.no_val / self.span
-                print('fft_delay', fft_delay)
-                self.fft_delay_proc()
 
-            first_run = False
+        fft_delay = self.no_val / self.span
+
+        self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        self.init_results(self.no_val)
+        print('fft_delay', fft_delay)
+        self.fft_delay_proc()
+        time.sleep(fft_delay)
+
+        time.sleep(int(avg_no)) #TODO it is the same with the mo of avaraged samples
 
 
-            _start = datetime.datetime.now()
-            trac = self.query_instance('REQDT')
-            trac = trac.split(' ')
-            # print('trac', trac)
+        _start = datetime.datetime.now()
+        trac = self.query_instance('REQDT')
+        print('trac:'+str(trac))
 
-            spectrum = trac[1].strip('\r\n')
-            # print('s1', spectrum)
-            spectrum = spectrum.split(",")
-            # print('s2', spectrum)
-            # print('len spectrum', len(spectrum))
+        trac = trac.split(' ')
+        # print('trac', trac)
 
-            if len(spectrum) != self.no_val:
-                self.init_results(len(spectrum))
+        spectrum = trac[1].strip('\r\n')
+         #print('s1', spectrum)
+        spectrum = spectrum.split(",")
 
-            self.count += 1
-            if parameters['avg_mode_f'] == 'LINEAR':
-                self.average_linear(spectrum)
-            else:
-                self.average_maxhold(spectrum)
 
-            # obw számítás, polinomiálás
-            self.calculate_obw()
-            interpolated_freq=self.calculate_highest_level()
+        if len(spectrum) != self.no_val:
+            self.init_results(len(spectrum))
 
-            self.freq_error=self.calc_frequency_error(spectrum, interpolated_freq)
+        self.count += 1
+        if parameters['avg_mode_f'] == 'LINEAR':
+            self.average_linear(spectrum)
+        else:
+            self.average_maxhold(spectrum)
 
-            yield dict(time=time.time(),freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+        # obw számítás, polinomiálás
+        self.calculate_obw()
+        self.calculate_highest_level()
+
+        interpolated_freq=self.calculate_highest_level()
+
+        self.freq_error=self.calc_frequency_error(spectrum, interpolated_freq)
+
+        yield dict(time=time.time(),freq_error=self.freq_error, result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
 
     def calc_frequency_error(self, spectrum, interpolated):
         self.max_value = -200
