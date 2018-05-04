@@ -146,7 +146,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
         self.fft_delay_proc()
-        time.sleep(fft_delay)
+
 
         time.sleep(int(avg_no)) #TODO it is the same with the mo of avaraged samples
 
@@ -336,7 +336,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         else:
             seek_freq=self.highest['seek_freq'] = first_max_freq - frequency_correction
 
-        seek_freq=self.highest['seek_level'] = first_max_level+level_correction
+        seek_level=self.highest['seek_level'] = first_max_level+level_correction
 
         # print('esmb seek level'+str(seek_level))
         # print(seek_freq)
