@@ -77,7 +77,7 @@ def store():
     esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id, int(esmb_form.data['interval']) + 5)
     d = fft_form.data
     d['esmb_id'] = esmb_measure.id
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f']) + 5)
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_no_f']) + 5)
 
     current_app.logger.info("'ESMB FFT frequency correction' measurement inputs saved.")
 
@@ -128,7 +128,7 @@ def schedule():
     esmb_measure = MeasureFactory.create_and_save(fft_form.data['name'], esmb_form.data, esmb_measure_service.equipment_db.id, int(esmb_form.data['interval'])+5)
     d = fft_form.data
     d['esmb_id'] = esmb_measure.id
-    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_time_f'])+5)
+    fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id, int(fft_form.data['avg_no_f'])+5)
 
     esmb_scheduler = Scheduler()
     esmb_scheduler.set_measure(esmb_measure)
