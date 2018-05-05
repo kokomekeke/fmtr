@@ -105,6 +105,8 @@ class EquipmentFieldStrengthEK(Equipment):
         #measurement=10
         self.instance.write('A00R2') #set to DGC
 
+        if int(measurement)<20:
+            self.instance.write('A00D'+str(99))
         if int(measurement)<40 and int(measurement)>=20:
             self.instance.write('A00D'+str(80))
         if int(measurement) < 60 and int(measurement) >= 40:

@@ -80,7 +80,7 @@ class FftFrequencyCorrForm(BaseMeasureForm):
             (10000, '10000')
         ],
         coerce=int,
-        default=2
+        default=200
     )
 
     window_f = SelectField(

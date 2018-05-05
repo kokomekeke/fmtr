@@ -691,7 +691,7 @@ const field_strength_ek_initiable = {
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
+                return tooltipItem.yLabel + ' dBuV';
             }
         };
         this.setXAxisAsTime(this.default_options.options);

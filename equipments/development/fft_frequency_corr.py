@@ -27,7 +27,7 @@ class EquipmentEsmbFftCorr(Equipment):
         self.check_parameters([
             'gpib_addr_f',
             'frequency_f',
-            'avg_time_f',
+            'avg_no_f',
             'avg_mode_f',
             'window_f',
             'no_val_f',
@@ -39,7 +39,7 @@ class EquipmentEsmbFftCorr(Equipment):
         ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
-        avg_time = float(parameters['avg_time_f'])
+        avg_time = float(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
@@ -115,7 +115,7 @@ class EquipmentEsmbFftCorr(Equipment):
         self.check_parameters([
             'gpib_addr_f',
             'frequency_f',
-            'avg_time_f',
+            'avg_no_f',
             'avg_mode_f',
             'window_f',
             'no_val_f',
@@ -134,7 +134,7 @@ class EquipmentEsmbFftCorr(Equipment):
 
         start = datetime.datetime.now().timestamp()
         first_run = True
-        while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
+        while datetime.datetime.now().timestamp() - start < int(parameters['avg_no_f']):
             if first_run:
 
                 self.init_results(self.no_val)

@@ -21,7 +21,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
     equipment_param_keys = [
         'frequency_f',
-        'avg_time_f',
+        'avg_no_f',
         'avg_mode_f',
         'span_f',
         'window_f',
@@ -35,7 +35,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         'field_strength_ek': 'ek_id'
     }
 
-    time_key = 'avg_time_f'
+    time_key = 'avg_no_f'
 
     export_type = 'FFTSPECTRUM'
     export_header_order_map = {
@@ -51,7 +51,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         'no_val_f': 8,
         'start_f': 9,
         'stop_f': 10,
-        'avg_time_f': 11,
+        'avg_no_f': 11,
         'avg_mode_f': 12,
         'antenna': 13,
         'k_factor': 14,
@@ -176,13 +176,17 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
+        values = [float(d['y']) for d in kwargs['chart']]
+        min_value = min(values)
+        max_value = max(values)
+
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
 
-            max=self.edges['max'],
-            min=self.edges['min'],
+            max=max_value,
+            min=min_value,
 
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),

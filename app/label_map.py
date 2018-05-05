@@ -151,7 +151,7 @@ labels = {
     'field_strength_esmb_fft': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
         'bw_f': 'ESMB sávszélesség',
@@ -196,7 +196,7 @@ labels = {
     'frequency_ek_fft': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
         'bw_f': 'EK sávszélesség',
@@ -211,7 +211,7 @@ labels = {
     'fft_frequency_corr': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
@@ -226,7 +226,7 @@ labels = {
     'esmb_fft_frequency_corr': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
@@ -413,7 +413,7 @@ labels = {
     'fft_spectrum': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
         'span_f': 'FFT Sávszélesség',
