@@ -181,7 +181,7 @@ class Measure(db.Model, ModelJsonable):
     schedules = relationship("Schedule", cascade="all,delete-orphan")
 
     __table_args__ = (
-        UniqueConstraint('name', name='_measurement_location_uc'),
+        UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
     )
 
     @property
