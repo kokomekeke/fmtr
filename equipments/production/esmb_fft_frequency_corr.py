@@ -67,22 +67,21 @@ class EquipmentFftFrequencyCorr(Equipment):
         else:
             self.write_instance('AVGEXP')
 
+
         self.write_instance('AVGNO ' + str(avg_no))
 
         self.write_instance('AVGLIMIT ' + str(avg_no))
 
-
-        print('meas type fft:' + self.query_instance('MEAS?'))
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
-        print(float(self.start_stat))
+        print('start' + str(float(self.start_stat)))
 
         self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
-        print(float(self.stop_stat))
+        print('stop' + str(float(self.stop_stat)))
 
         if (float(self.stop_freq) < float(self.start_stat)):
 
@@ -96,12 +95,20 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             self.write_instance('STRFHZ ' + str(self.start_freq))
 
+        self.write_instance('YSCAUTO')
+
             # end of frequency req and set
 
+        # self.write_instance('START')
         # self.write_instance('STRFHZ ' + str(self.start_freq))
         # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
+
+        #self.write_instance('SRQ 1')
+
+        time.sleep(2)
+
         self.write_instance('START')
 
     def init_results(self, no_val):

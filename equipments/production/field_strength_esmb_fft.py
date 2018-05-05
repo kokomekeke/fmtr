@@ -54,49 +54,86 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         #self.write_instance('UNITVAL 10')
 
+        '''
         self.write_instance('SINGLET')
-
+        '''
         self.write_instance('MSPECTRM')
 
-        self.write_instance('CHANNEL 1')
+        time.sleep(1)
 
-        self.write_instance('SENSA0')
-        self.write_instance('SENSADV-30')
+        #self.write_instance('CHANNEL 1')
+
+        #self.write_instance('SENSA0')
+        #self.write_instance('SENSADV-30')
 
         self.write_instance('AVGOVLMX')
 
+        time.sleep(1)
+
         self.write_instance(str(window))
+
+        time.sleep(1)
 
         if parameters['avg_mode_f'] == 'SUM':
             self.write_instance('AVGSUM')
         else:
             self.write_instance('AVGEXP')
 
+        time.sleep(1)
+
         print('act no'+str(avg_no))
 
         self.write_instance('AVGNO ' + str(avg_no))
 
+        time.sleep(1)
+
         self.write_instance('AVGLIMIT ' + str(avg_no))
+
+        time.sleep(1)
 
         self.write_instance('STOP/C')
 
+        time.sleep(1)
+
         print('act no2' + str(avg_no))
 
-        print('meas type fft:' + self.query_instance('MEAS?'))
+
+        if parameters['avg_mode_f'] == 'SUM':
+            self.write_instance('AVGSUM')
+        else:
+            self.write_instance('AVGEXP')
+
+        time.sleep(1)
+
+
+        self.write_instance('AVGNO ' + str(avg_no))
+
+        time.sleep(1)
+
+        self.write_instance('AVGLIMIT ' + str(avg_no))
+
+        time.sleep(1)
+
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
-        print(float(self.start_stat))
+        print('start' + str(float(self.start_stat)))
+
+        time.sleep(1)
 
         self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
-        print(float(self.stop_stat))
+        print('stop' + str(float(self.stop_stat)))
+
+        time.sleep(1)
 
         if (float(self.stop_freq) < float(self.start_stat)):
 
             self.write_instance('STRFHZ ' + str(self.start_freq))
+
+            time.sleep(1)
 
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
@@ -104,26 +141,24 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
+            time.sleep(1)
+
             self.write_instance('STRFHZ ' + str(self.start_freq))
 
-        #self.write_instance('YSCAUTO')
-
-        self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
-        self.start_stat = self.start_req.split(' ')
-        self.start_stat = self.start_stat[1]
-        print('start freq'+str(float(self.start_stat)))
-
-        self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
-        self.stop_stat = self.stop_req.split(' ')
-        self.stop_stat = self.stop_stat[1]
-        print('stop freq:'+str(float(self.stop_stat)))
+        self.write_instance('YSCAUTO')
 
             # end of frequency req and set
 
+        # self.write_instance('START')
         # self.write_instance('STRFHZ ' + str(self.start_freq))
         # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
+
+        #self.write_instance('SRQ 1')
+
+        time.sleep(2)
+
         self.write_instance('START')
 
 
