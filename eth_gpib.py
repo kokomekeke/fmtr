@@ -6,7 +6,7 @@ from threading import *
 import time
 
 import visa
-from visa import constants
+from visa import *
 
 lock = threading.Lock()
 
@@ -357,8 +357,8 @@ class ResourceManager(Thread):
 
                 lock.release()
 
-            elif (self.gpib_d == ('GPIB1')):
-                print('1 board srq')
+            elif (self.gpib_d == ('GPIB0')):
+                print('0 board srq')
 
                 # buff = self.card.query('++read eoi')
 
@@ -366,9 +366,9 @@ class ResourceManager(Thread):
 
                 srq = 0
                 while srq == 0:
-                    self.card.write('++srq')
-                    srq = self.card.read()
-                    time.sleep(0.1)
+                    srq=int(self.card.get_visa_attribute(visa.constants.VI_ATTR_GPIB_SRQ_STATE))
+                    print('act srq:'+str(srq))
+                    time.sleep(0.01)
 
                 lock.release()
 

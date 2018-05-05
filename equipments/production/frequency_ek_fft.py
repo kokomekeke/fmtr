@@ -56,7 +56,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 20000000  # tmo in ms
 
-        self.write_instance('SRQ 1')
         time.sleep(0.5)
         self.write_instance('CHANNEL 1')
         time.sleep(0.5)
@@ -101,6 +100,8 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.stop_stat = self.stop_stat[1]
         print('stop' + str(float(self.stop_stat)))
 
+        time.sleep(0.5)
+
         if (float(self.stop_freq) < float(self.start_stat)):
 
             self.write_instance('STRFHZ ' + str(self.start_freq))
@@ -126,7 +127,16 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
+        time.sleep(1)
 
+        #TODO towards better triggering we should use srq
+        '''
+        self.write_instance('MSK')
+        self.write_instance('251')
+        self.write_instance('CES')
+        self.write_instance('CSB')
+        self.write_instance('SRQ 1')
+        '''
         time.sleep(2)
 
         self.write_instance('START')
@@ -155,15 +165,15 @@ class EquipmentFrequencyEKFFT(Equipment):
         fft_delay = self.no_val / self.span
 
         #self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+
         self.no_val=801
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
         self.fft_delay_proc()
-        time.sleep(fft_delay)
 
         time.sleep(int(avg_no)) #TODO it is the same with the mo of avaraged samples
 
-
+        #self.wait_for_srq()
         _start = datetime.datetime.now()
         trac = self.query_instance('REQDT')
         print('trac:'+str(trac))
