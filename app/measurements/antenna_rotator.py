@@ -16,7 +16,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
     name = 'antenna_rotator'
     measure_results = []
     amp_k_fact = 0
-    rot_status=False
+    rot_status = False
 
     # Filetype field of the export header
     export_type = 'FIELD_STRENGTH'
@@ -30,7 +30,6 @@ class MeasureServiceAntennaROTATOR(MeasureService):
     export_header_order_map = {
         'export_type': 0,
         'act_pos_f': 1,
-
 
     }
 
@@ -51,17 +50,17 @@ class MeasureServiceAntennaROTATOR(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-        self.rot_status=True
+        self.rot_status = True
         print('config rot succeded')
         time.sleep(2)
-        self.rot_status=False
+        self.rot_status = False
 
-    def optimize_data_for_chart(self, row):
+    def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in ant rot")
-        data = row['result'].strip("\r\n\t")
+        data = kwargs['result'].strip("\r\n\t")
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
             y=self.do_calculation(data, 0, 0)
         )
 
@@ -70,48 +69,46 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    @staticmethod
-    def get_additional_calculation(data):
+    def get_additional_calculation(self, **kwargs):
         print("doing addtiional calculations in ant rot")
-        values = [d['y'] for d in data]
 
-        return 0
+        calculation = dict()
 
-    def run(self):
-        print("ant rot running measure")
-        # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
 
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
-                                          measure_config=self.get_label_value_map())
-        ))
+        return calculation_representation_builder.build()
 
-        self.measure_results = []
+    def get_indicators(self, **kwargs):
+        calculation = dict()
 
-        equipment = self.get_equipment()  # type: Equipment
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
 
-        try:
-            for row in equipment.measure(self.equipment_params):
-                self.measure_results.append(self.optimize_data_for_chart(row))
-                print('rotator datas:'+str(row))
-                chart_data = dict(
-                    data=self.measure_results,
-                    labels=self.get_labels_for_chart(),
+        return calculation_representation_builder.build()
 
-                )
-                self.save_result(row, chart_data)
-                print('data for' + str(row))
-                print(str(chart_data))
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
 
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+        return dict(
+            **base_kwargs
+        )
 
+    def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
+        return dict(
+            **kwargs,
+            data=kwargs['chart'],
+            labels=self.get_labels_for_chart()
+        )
+
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
+
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
+
+        return dict(
+            **base_kwargs
+        )
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
@@ -124,3 +121,39 @@ class MeasureServiceAntennaROTATOR(MeasureService):
             measure_result=measure_result,
             k_factor=0,
             value=data['result'])]
+
+    # def run(self):
+    #     print("ant rot running measure")
+    #     # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
+    #
+    #     socket = app.kernel().socketio
+    #     socket.emit('m_' + self.name + '_status', dict(
+    #         status='start',
+    #         labels=self.get_labels_for_chart(),
+    #         config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+    #                                       shift_number=self.SHIFT_NUMBER,
+    #                                       measure_config=self.get_label_value_map())
+    #     ))
+    #
+    #     self.measure_results = []
+    #
+    #     equipment = self.get_equipment()  # type: Equipment
+    #
+    #     try:
+    #         for row in equipment.measure(self.equipment_params):
+    #             self.measure_results.append(self.optimize_data_for_chart(row))
+    #             print('rotator datas:' + str(row))
+    #             chart_data = dict(
+    #                 data=self.measure_results,
+    #                 labels=self.get_labels_for_chart(),
+    #
+    #             )
+    #             self.save_result(row, chart_data)
+    #             print('data for' + str(row))
+    #             print(str(chart_data))
+    #             socket.emit('m_' + self.name, chart_data)
+    #             eventlet.sleep(0.001)
+    #     except MeasureException as e:
+    #         socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+    #
+    #     socket.emit('m_' + self.name + '_status', dict(status='stop'))

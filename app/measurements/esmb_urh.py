@@ -57,112 +57,63 @@ class MeasureServiceEsmbURH(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, row):
-        print("optimizing data for chart in esmb")
-        data = row['result'].strip("\r\n\t")
+    def optimize_data_for_chart(self, **kwargs):
+        print("optimizing data for chart in ant rot")
+        data = kwargs['result'].strip("\r\n\t")
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=self.do_calculation(data, 0, 0)
         )
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in esmb")
+        print("getting labels for chart in ant rot")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    def get_additional_calculation(self, data, foffset, bandw):
-        print("doing addtiional calculations in esmb")
+    def get_additional_calculation(self, **kwargs):
+        print("doing addtiional calculations in ant rot")
 
-        print('data to calculate:'+str(data))
+        calculation = dict()
 
-        values = [d['y'] for d in data]
-
-        min_value = min(values)
-        max_value = max(values)
-
-        calculation = {
-            'min': min_value,
-            'max': max_value,
-            'median': median(values),
-            'range': (max_value - min_value),
-            'offset_frequency': foffset,
-            'bandw': bandw,
-
-        }
-
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('meas_name_0').set_value('ESMB mérési adatok:').append() \
-            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV').append() \
-            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV').append() \
-            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV').append() \
-            .physical_value('offset_frequency').set_value_from_owner(muliply=0.001).set_unit(unit='kHz').append() \
-            .physical_value('bandw').set_value_from_owner(muliply=0.001).set_unit(unit='kHz').append()
-
-        app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
 
         return calculation_representation_builder.build()
 
-    def run(self):
-        print("esmb running measure")
-        # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
-        self.miki_measure = app.kernel().service('miki_selector')
+    def get_indicators(self, **kwargs):
+        calculation = dict()
 
-        self.rotator_measure = app.kernel().service('antenna_rotator')
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
 
-        rot_status = self.rotator_measure.rot_status
-        print('act rot status:' + str(rot_status))
+        return calculation_representation_builder.build()
 
-        while rot_status == False:
-            rot_status = self.rotator_measure.rot_status
-            print('act rot status:' + str(rot_status))
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
 
-            time.sleep(1)
+        return dict(
+            **base_kwargs
+        )
 
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-                                          shift_number=self.SHIFT_NUMBER,
-                                          measure_config=self.get_label_value_map())
-        ))
+    def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
+        return dict(
+            **kwargs,
+            data=kwargs['chart'],
+            labels=self.get_labels_for_chart()
+        )
 
-        self.measure_results = []
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
 
-        equipment = self.get_equipment()  # type: Equipment
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
 
-        try:
-            for row in equipment.measure(self.equipment_params):
-                self.amp_k_fact = row['amp_k_fact']
-                self.offset_freq = row['offset_freq']
-                self.bandw = row['bandw']
-                self.measure_results.append(self.optimize_data_for_chart(row))
-
-                calculation = self.get_additional_calculation(self.measure_results, self.offset_freq, self.bandw)
-                readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
-
-                chart_data = dict(
-                    data=self.measure_results,
-                    labels=self.get_labels_for_chart(),
-                    additional_calculation=readable_calculation
-                )
-
-                self.save_result(row, chart_data)
-                print('data for' + str(row))
-                print(str(chart_data))
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+        return dict(
+            **base_kwargs
+        )
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
-
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
 
@@ -170,5 +121,121 @@ class MeasureServiceEsmbURH(MeasureService):
         data = measure_result.data
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
-            k_factor=k_factor,
+            k_factor=0,
             value=data['result'])]
+    #
+    # def optimize_data_for_chart(self, row):
+    #     print("optimizing data for chart in esmb")
+    #     data = row['result'].strip("\r\n\t")
+    #
+    #     return dict(
+    #         x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+    #         y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+    #     )
+    #
+    # def get_labels_for_chart(self):
+    #     print("getting labels for chart in esmb")
+    #     # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
+    #     return []
+    #
+    # def get_additional_calculation(self, data, foffset, bandw):
+    #     print("doing addtiional calculations in esmb")
+    #
+    #     print('data to calculate:'+str(data))
+    #
+    #     values = [d['y'] for d in data]
+    #
+    #     min_value = min(values)
+    #     max_value = max(values)
+    #
+    #     calculation = {
+    #         'min': min_value,
+    #         'max': max_value,
+    #         'median': median(values),
+    #         'range': (max_value - min_value),
+    #         'offset_frequency': foffset,
+    #         'bandw': bandw,
+    #
+    #     }
+    #
+    #     calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+    #         .physical_value('meas_name_0').set_value('ESMB mérési adatok:').append() \
+    #         .physical_value('max').set_value_from_owner().set_unit(unit='dBuV').append() \
+    #         .physical_value('median').set_value_from_owner().set_unit(unit='dBuV').append() \
+    #         .physical_value('min').set_value_from_owner().set_unit(unit='dBuV').append() \
+    #         .physical_value('range').set_value_from_owner().set_unit(unit='dBuV').append() \
+    #         .physical_value('offset_frequency').set_value_from_owner(muliply=0.001).set_unit(unit='kHz').append() \
+    #         .physical_value('bandw').set_value_from_owner(muliply=0.001).set_unit(unit='kHz').append()
+    #
+    #     app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
+    #
+    #     return calculation_representation_builder.build()
+    #
+    # def run(self):
+    #     print("esmb running measure")
+    #     # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
+    #     self.miki_measure = app.kernel().service('miki_selector')
+    #
+    #     self.rotator_measure = app.kernel().service('antenna_rotator')
+    #
+    #     rot_status = self.rotator_measure.rot_status
+    #     print('act rot status:' + str(rot_status))
+    #
+    #     while rot_status == False:
+    #         rot_status = self.rotator_measure.rot_status
+    #         print('act rot status:' + str(rot_status))
+    #
+    #         time.sleep(1)
+    #
+    #     socket = app.kernel().socketio
+    #     socket.emit('m_' + self.name + '_status', dict(
+    #         status='start',
+    #         labels=self.get_labels_for_chart(),
+    #         config=render_without_request('measurements/' + self.name + '/config_form_static.html',
+    #                                       shift_number=self.SHIFT_NUMBER,
+    #                                       measure_config=self.get_label_value_map())
+    #     ))
+    #
+    #     self.measure_results = []
+    #
+    #     equipment = self.get_equipment()  # type: Equipment
+    #
+    #     try:
+    #         for row in equipment.measure(self.equipment_params):
+    #             self.amp_k_fact = row['amp_k_fact']
+    #             self.offset_freq = row['offset_freq']
+    #             self.bandw = row['bandw']
+    #             self.measure_results.append(self.optimize_data_for_chart(row))
+    #
+    #             calculation = self.get_additional_calculation(self.measure_results, self.offset_freq, self.bandw)
+    #             readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+    #
+    #             chart_data = dict(
+    #                 data=self.measure_results,
+    #                 labels=self.get_labels_for_chart(),
+    #                 additional_calculation=readable_calculation
+    #             )
+    #
+    #             self.save_result(row, chart_data)
+    #             print('data for' + str(row))
+    #             print(str(chart_data))
+    #             socket.emit('m_' + self.name, chart_data)
+    #             eventlet.sleep(0.001)
+    #     except MeasureException as e:
+    #         socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+    #
+    #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
+    #
+    # def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+    #     header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    #
+    #     header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+    #
+    #     return header_map
+    #
+    # def generate_export_item(self, measure_result: MeasureResult, k_factor):
+    #     data = measure_result.data
+    #     return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+    #         measure_result=measure_result,
+    #         k_factor=k_factor,
+    #         value=data['result'])]
