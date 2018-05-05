@@ -211,7 +211,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(int(avg_no)) #TODO it is the same with the no of avaraged samples
 
         self.write_instance('CHAPWSPA')
-        time.sleep(2.5)
+        time.sleep(5.5)
 
         #self.write_instance('YSCAUTO')
         #time.sleep(0.5)

@@ -35,11 +35,10 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
         self.center_freq = float(parameters['frequency_f'])
-        print('center:'+str(self.center_freq))
-        #self.center_freq=12000
+        print('center:' + str(self.center_freq))
+        # self.center_freq=12000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
-
 
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
@@ -54,43 +53,60 @@ class EquipmentFrequencyEKFFT(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
-        print('config freq:'+str(self.start_freq)+','+str(self.stop_freq))
+        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
-        self.instance.timeout = 20000000  # tmo in ms
+        self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
-        time.sleep(0.5)
-        self.write_instance('CHANNEL 1')
+        # self.write_instance('SRQ1')
+        # time.sleep(0.5)
+        self.write_instance('CHANNEL1')
         time.sleep(0.5)
         self.write_instance('SENSA0')
         time.sleep(0.5)
         self.write_instance('SENSADV20')
         time.sleep(0.5)
-        self.write_instance('UNITVAL 10')
-        time.sleep(0.5)
-        self.write_instance('STOP/C')
+        # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
+        # time.sleep(0.5)
+        # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
+        self.write_instance('STOP')
         time.sleep(0.5)
         self.write_instance('MSPECTRM')
         time.sleep(0.5)
+        self.write_instance('POWERSCP')
+        time.sleep(0.5)
         self.write_instance('LINFRES')
         time.sleep(0.5)
-        self.write_instance('AVGOVLMX')
+        self.write_instance('SINGLET')  # single display mode
         time.sleep(0.5)
-
+        self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
+        time.sleep(0.5)
+        self.write_instance('CHASPCTI')
+        time.sleep(0.5)
 
         self.write_instance(str(window))
+        # self.write_instance('LAGWHANN')
+        # self.write_instance('LAGWRECT')
+        time.sleep(0.5)
 
+        '''
         if parameters['avg_mode_f'] == 'SUM':
             self.write_instance('AVGSUM')
+            time.sleep(0.5)
+            self.write_instance('AVGNO' + str(avg_no))
+            time.sleep(0.5)
         else:
             self.write_instance('AVGEXP')
+            time.sleep(0.5)
+            self.write_instance('AVGNO' + str(avg_no))
+            time.sleep(0.5)
+            self.write_instance('AVGLIMIT' + str(avg_no))
+            time.sleep(0.5)
+
+        self.write_instance('AVGOVLMX')
         time.sleep(0.5)
+        '''
 
-        self.write_instance('AVGNO ' + str(avg_no))
-
-        time.sleep(0.5)
-
-        self.write_instance('AVGLIMIT ' + str(avg_no))
-
+        '''
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
         self.start_stat = self.start_req.split(' ')
@@ -101,8 +117,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
         print('stop' + str(float(self.stop_stat)))
-
-        time.sleep(0.5)
 
         if (float(self.stop_freq) < float(self.start_stat)):
 
@@ -117,31 +131,27 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             time.sleep(0.5)
 
-            self.write_instance('STRFHZ ' + str(self.start_freq))
+            self.write_instance('STRFHZ ' + str(self.start_freq))      
+        '''
+        self.write_instance('STRFHZ' + str(self.start_freq))
+        time.sleep(2.5)
+        self.write_instance('STPFHZ' + str(self.stop_freq))
+        time.sleep(2.5)
 
-        time.sleep(0.5)
-        self.write_instance('YSCAUTO')
+        # self.write_instance('YSCAUTO')
+        # time.sleep(2.5)
 
-            # end of frequency req and set
+        # end of frequency req and set
 
         # self.write_instance('START')
         # self.write_instance('STRFHZ ' + str(self.start_freq))
         # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
-        time.sleep(1)
 
-        #TODO towards better triggering we should use srq
-        '''
-        self.write_instance('MSK')
-        self.write_instance('251')
-        self.write_instance('CES')
-        self.write_instance('CSB')
-        self.write_instance('SRQ 1')
-        '''
-        time.sleep(2)
+        # self.write_instance('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
+        # time.sleep(0.5)
 
-        self.write_instance('START')
 
     def init_results(self, no_val):
         self.no_val = no_val
@@ -158,24 +168,50 @@ class EquipmentFrequencyEKFFT(Equipment):
         avg_no = str(parameters['avg_no_f'])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
+        if parameters['avg_mode_f'] == 'SUM':
+            self.write_instance('AVGSUM')
+            time.sleep(2.5)
+            self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
+        else:
+            self.write_instance('AVGEXP')
+            time.sleep(2.5)
+            self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
+            self.write_instance('AVGLIMIT' + avg_no)
+            time.sleep(2.5)
+
+        self.write_instance('AVGREJEC0')
+        time.sleep(2.5)
+        self.write_instance('AVGOVLMX')
+        time.sleep(2.5)
+        self.write_instance('START') #itt inditjuk az atlagolast
+        time.sleep(0.5)
+
+
+
         start = datetime.datetime.now().timestamp()
-
         fft_delay = self.no_val / self.span
-
+        #fft_delay = fft_delay+int(avg_no)
+        #fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         #self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
-
-        self.no_val=801
+        self.no_val=801 #TODO ez itt megint egy jol beegetett parameter :(
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
         self.fft_delay_proc()
+        #itt kezdodik a varakozas es visszaszamlalas (?)
+        time.sleep(int(avg_no)) #TODO it is the same with the no of avaraged samples
 
-        time.sleep(int(avg_no)) #TODO it is the same with the mo of avaraged samples
+        self.write_instance('CHAPWSPA')
+        time.sleep(5.5)
 
-        #self.wait_for_srq()
+        self.write_instance('YSCAUTO')
+        time.sleep(0.5)
+
         _start = datetime.datetime.now()
         trac = self.query_instance('REQDT')
         print('trac:'+str(trac))
@@ -184,7 +220,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         # print('trac', trac)
 
         spectrum = trac[1].strip('\r\n')
-         #print('s1', spectrum)
+        # print('s1', spectrum)
         spectrum = spectrum.split(",")
 
 
