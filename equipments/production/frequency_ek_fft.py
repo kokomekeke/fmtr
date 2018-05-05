@@ -152,6 +152,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.write_instance('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
         # time.sleep(0.5)
 
+
     def init_results(self, no_val):
         self.no_val = no_val
         self.freq_step = self.span / no_val
