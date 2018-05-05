@@ -1,11 +1,11 @@
+from flask_socketio import disconnect
+
 from app.common import LoggableMixin
 
 print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
 
-import datetime
 import time
 
-from flask import current_app
 from pyvisa.resources import Resource
 
 import app
@@ -22,11 +22,13 @@ class Equipment(LoggableMixin):
     instance = None  # type: Resource
     logging_enabled = False
 
-    def __init__(self) -> None:
+    def __init__(self, **kwargs) -> None:
         super().__init__()
 
         if Equipment.resource_manager is None:
             Equipment.resource_manager = kernel.service('rm')
+        self.name = kwargs['name'] if 'name' in kwargs else None
+        self.terminated = False
 
     @property
     def distinguised_name(self) -> str:
@@ -40,7 +42,7 @@ class Equipment(LoggableMixin):
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
-    def measure(self, parameters):
+    def measure(self, parameters, measurement_service):
         self.logger.info('[%s] measure "%s"' % (app.kernel().environment, parameters))
 
     def write_instance(self, command):
@@ -79,11 +81,20 @@ class Equipment(LoggableMixin):
             raise MeasureException(
                 message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))
 
-    def fft_delay_proc(self):
+    def fft_delay_proc(self, **kwargs):
         """  801 pont - 1 a kerek értékekért """
-        delay = (self.no_val-1) / self.span
+        delay = (self.no_val - 1) / self.span
         elapsed_time = 0
-        while elapsed_time <= delay:
-            app.kernel().socketio.emit('fft_delay_time', delay - elapsed_time)
+        self.terminated = False
+        while elapsed_time <= delay and delay - elapsed_time >= 0 and not self.terminated:
+            socket = app.kernel().socketio
+            socket.emit('m_' + self.name, dict(
+                context=dict(current_delay_time=delay - elapsed_time),
+                **kwargs
+            ))
+            self.logger.warning('Left %s from delay' % (delay - elapsed_time))
             elapsed_time += 1
             time.sleep(1)
+
+    def terminate_delay(self):
+        self.terminated = True
