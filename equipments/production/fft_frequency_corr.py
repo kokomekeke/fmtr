@@ -81,6 +81,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
         time.sleep(0.5)
+        self.write_instance('CHASPCTI')
+        time.sleep(0.5)
 
         self.write_instance(str(window))
         #self.write_instance('LAGWHANN')
@@ -141,8 +143,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.write_instance('STPFHZ' + str(self.stop_freq))
         time.sleep(2.5)
 
-        self.write_instance('YSCAUTO')
-        time.sleep(2.5)
+        #self.write_instance('YSCAUTO')
+        #time.sleep(2.5)
 
         # end of frequency req and set
 
@@ -209,10 +211,10 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(int(avg_no)) #TODO it is the same with the no of avaraged samples
 
         self.write_instance('CHAPWSPA')
-        time.sleep(0.5)
+        time.sleep(2.5)
 
-        self.write_instance('YSCAUTO')
-        time.sleep(0.5)
+        #self.write_instance('YSCAUTO')
+        #time.sleep(0.5)
 
         _start = datetime.datetime.now()
         trac = self.query_instance('REQDT')
