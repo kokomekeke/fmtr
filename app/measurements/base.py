@@ -396,6 +396,11 @@ class MeasureService(LoggableMixin):
         self.set_working(False)
 
         self.terminated = False
+        equipment.terminated = False
+
+        if self.related_equipments is not None:
+            for related_equipment in self.related_equipments.keys():
+                kernel.service(related_equipment).get_equipment().terminated = False
 
     def _to_camel_case(self, s):
         return re.sub('_([A-Za-z])', lambda match: match.group(1).upper(), s[0].upper() + s[1:])
@@ -772,7 +777,7 @@ class MeasureService(LoggableMixin):
                     self.save_result(
                         data=row,
                         chart_data=chart_data,
-                        additional_calculation = readable_calculation
+                        additional_calculation=readable_calculation
                     )
                     # Élő továbbítása a UI felé
                     socket.emit('m_' + self.name, live_data)
@@ -967,7 +972,7 @@ class MeasureService(LoggableMixin):
         # TODO: ez és a strip elhagyható, ha normálisan, számokkal ábrázolunk
         try:
             current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
-            #TODO not work: result = math.ceil(current_value)
+            # TODO not work: result = math.ceil(current_value)
             result = (current_value)
         except ValueError as e:
             self.logger.warning('Wrong input in export stream: "%s"' % str(e))
@@ -1064,6 +1069,13 @@ class MeasureService(LoggableMixin):
         return kwargs
 
     def close(self):
+
+        self.logger.warning('Close measurement %s' % (self.name))
+
+        if self.related_equipments is not None:
+            for related_equipment in self.related_equipments.keys():
+                kernel.service(related_equipment).close()
+
         self.set_working(False)
         self.terminated = True
         self.get_equipment().terminate_delay()

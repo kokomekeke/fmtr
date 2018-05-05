@@ -30,6 +30,8 @@ class Equipment(LoggableMixin):
         self.name = kwargs['name'] if 'name' in kwargs else None
         self.terminated = False
 
+        self.terminated = False
+
     @property
     def distinguised_name(self) -> str:
         return str(self.__class__.__name__)
