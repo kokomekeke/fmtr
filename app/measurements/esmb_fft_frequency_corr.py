@@ -176,13 +176,17 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
 
+        values = [float(d['y']) for d in kwargs['chart']]
+        min_value = min(values)
+        max_value = max(values)
+
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
 
-            max=self.edges['max'],
-            min=self.edges['min'],
+            max=max_value,
+            min=min_value,
 
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
