@@ -295,11 +295,11 @@ class Scheduler:
         queue_handler.add_job(schedule_id=schedule_id, measure_name=measure_name, measure_data=measure_data,
                               run_type=run_type)
 
-    def dequeue_job(self, schedule_id, eq_name):
+    def dequeue_job(self, schedule_id):
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
-
+        eq_name = schedule_db.equipment.slug
         app.kernel().app.logger.info('Dequeue job[%s][%s] from %s' % (measure_name, schedule_id, eq_name))
 
         queue_handler = app.kernel().service('queue_handler_' + eq_name)  # type: QueueHandler
-        queue_handler.remove_job(schedule_id=schedule_db.id, measure_name=measure_name)
+        queue_handler.remove_job(schedule_id=schedule_db.id)

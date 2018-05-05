@@ -5,7 +5,7 @@ import time
 from equipments.equipment_base import *
 
 
-@kernel.service_decorator('fft_frequency_corr_eq')
+@kernel.service_decorator('fft_frequency_corr_eq', slug='fft_frequency_corr')
 class EquipmentFftFrequencyCorr(Equipment):
     count = 0
     values = []

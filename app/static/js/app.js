@@ -176,3 +176,4 @@ window.addEventListener('current_meas_state_changed', function (e) {
         $('#form-buttons-disabled').addClass('hidden')
     }
 });
+

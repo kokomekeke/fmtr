@@ -203,16 +203,18 @@ def main_modify_measurement(equipment_slug, measure_id):
         **forms)
 
 
-@blueprint.route("/job/kill", methods=['POST'])
-def kill_measurement_job():
+@blueprint.route("/job/kill/<int:job_id>", methods=['POST','GET'])
+def kill_measurement_job(job_id):
     try:
-        job_id = request.form['job_id']
-        Scheduler().dequeue_job(schedule_id=job_id)
+        # job_id = request.form['schedule_id']
+        Scheduler().dequeue_job(job_id)
         return jsonify({
+            'msg_class': "alert-success",
             'message': 'Mérési feladat %s kilőve' % job_id
         })
     except BaseException as e:
         return jsonify({
+            'msg_class': "alert-danger",
             'message': str(e)
         })
 

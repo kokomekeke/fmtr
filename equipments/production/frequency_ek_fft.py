@@ -1,10 +1,12 @@
+import datetime
+
 from equipments.equipment_base import *
 from pyvisa import  constants
 import time
 import eth_gpib
 
 
-@kernel.service_decorator('frequency_ek_fft_eq')
+@kernel.service_decorator('frequency_ek_fft_eq', slug='frequency_ek_fft')
 class EquipmentFrequencyEKFFT(Equipment):
     count = 0
     values = []
