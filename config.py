@@ -50,9 +50,9 @@ class Config(object):
     NO_PTPYTHON = True
 
     # Lokális konyvtár ahová az exportok kerülnek.
-    EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
+    EXPORT_FOLDER = 'exports'
     # Lokális könyvtár ahova a logok kerülnek.
-    LOG_FOLDER = '/mnt/Data/fmeter_logs'
+    LOG_FOLDER = 'logs'
 
     # Minden indítás előtt törli a logs könyvtárat, ha igaz
     LOGGING_SINGLE_SHOT = False
@@ -101,6 +101,11 @@ class DeploymentConfig(Config):
     RESOURCE_MANAGER = 'eth_gpib'
     VISA_BACKEND = '@py'
 
+    # RAID HDD mnt konyvtár ahová az exportok kerülnek.
+    EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
+    # RAID HDD mnt könyvtár ahova a logok kerülnek.
+    LOG_FOLDER = '/mnt/Data/fmeter_logs'
+
 
 class ProductionConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
@@ -113,3 +118,8 @@ class ProductionConfig(Config):
 
     # Minden indítás előtt törli a logs könyvtárat, ha igaz
     LOGGING_SINGLE_SHOT = True
+
+    # RAID HDD mnt konyvtár ahová az exportok kerülnek.
+    EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
+    # RAID HDD mnt könyvtár ahova a logok kerülnek.
+    LOG_FOLDER = '/mnt/Data/fmeter_logs'
