@@ -11,7 +11,6 @@ import jsonpickle
 
 @kernel.service_decorator('gps_request')
 class MeasureServiceGPSRequest(MeasureService):
-
     # Data calculation precision
     DATA_PRECISION = 8
 
@@ -84,20 +83,20 @@ class MeasureServiceGPSRequest(MeasureService):
         # range_value = max_value - min_value
         #
 
-
         locked = TypeLabelMap('gps_locked').get_label(kwargs['locked'])
 
         calculation = dict(
             locked=locked,
-        #     max=max_value,
-        #     median=median_value,
-        #     range=range_value
+            #     max=max_value,
+            #     median=median_value,
+            #     range=range_value
         )
 
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation).physical_value('locked').set_value_from_owner().append()
-            # .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            # .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            # .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation).physical_value(
+            'locked').set_value_from_owner().append()
+        # .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+        # .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+        # .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
         app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -181,8 +180,16 @@ class MeasureServiceGPSRequest(MeasureService):
     #         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
-        data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [data['result_n'], data['result_e']]
+        data = measure_result.visualization_data
+
+        locked = TypeLabelMap('gps_locked').get_label(data['locked'])
+
+        return [
+            self._convert_timestamp(data['time']),
+            locked,
+            data['result_n'],
+            data['result_e']
+        ]
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
