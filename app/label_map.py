@@ -151,7 +151,7 @@ labels = {
     'field_strength_esmb_fft': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
         'bw_f': 'ESMB sávszélesség',
@@ -166,6 +166,7 @@ labels = {
         'start_f': 'Start Frekvencia',
         'freq_fft_f': 'FFT centerfrekvencia',
         'gpib_addr_f': 'GPIB cím',
+        'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
     },
@@ -190,17 +191,19 @@ labels = {
         'start_f': 'Start Frekvencia',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'no_val_f': 'Pontszám',
     },
     'frequency_ek_fft': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
         'obw': 'Elfoglalt sávszélesség',
+        'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
         'ek895_mixer': 'Mixer átvitel'
@@ -208,7 +211,7 @@ labels = {
     'fft_frequency_corr': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
@@ -216,13 +219,14 @@ labels = {
         'window_f': 'FFT ablakozás',
         'ek895_fft_mixer': 'Mixer átvitel',
         'obw': 'Elfoglalt sávszélesség',
+        'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
     },
     'esmb_fft_frequency_corr': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
@@ -230,6 +234,7 @@ labels = {
         'window_f': 'FFT ablakozás',
         'esmb_fft_mixer': 'Mixer átvitel',
         'obw': 'Elfoglalt sávszélesség',
+        'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
     },
@@ -325,6 +330,9 @@ labels = {
         'delay_time': 'Várakozási idő',
         'bandw': 'Mért sávszélesség',
         'offset_frequency': 'Frekvencia eltérés',
+
+        'sweep_time': 'ScanTime',
+
         # Tandberg
         'signal_level': 'Bemeneti jelszint',
         'cn_ratio': 'Jel/Zaj viszony',
@@ -369,6 +377,17 @@ labels = {
         'sweep_time': 'ScanTime',
         'level_units': 'LevelUnits'
     },
+    'field_strength_hp_export': {
+        'start_f': 'FreqStart',
+        'stop_f': 'FreqStop',
+        'antenna': 'AntennaType',
+        'rbw_f': 'FilterBandwidth',
+        'no_val_f': 'DataPoints',
+        'period': 'Sampling period',
+        'det_f': 'Detector',
+        'sweep_time': 'ScanTime',
+        'level_units': 'LevelUnits',
+    },
     'hp_export': {
         'start_f': 'FreqStart',
         'stop_f': 'FreqStop',
@@ -394,7 +413,7 @@ labels = {
     'fft_spectrum': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
         'span_f': 'FFT Sávszélesség',
@@ -425,7 +444,7 @@ labels = {
     'gps_locked': {
         'A': 'IGEN',
         'V': 'NEM'
-    }
+    },
 }
 
 

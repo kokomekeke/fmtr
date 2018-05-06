@@ -14,7 +14,9 @@ from collections import OrderedDict
 
 @kernel.service_decorator('esmb_fft_frequency_corr')
 class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
-    print("frequency corr measure")
+    # Data calculation precision
+    DATA_PRECISION = 6
+
     SHIFT_NUMBER = 120
     name = 'esmb_fft_frequency_corr'
     FREQ_FFT = 12000
@@ -22,7 +24,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     equipment_param_keys = [
         'frequency_f',
-        'avg_time_f',
+        'avg_no_f',
         'avg_mode_f',
         'span_f',
         'window_f',
@@ -36,7 +38,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         'field_strength_esmb': 'esmb_id'
     }
 
-    time_key = 'avg_time_f'
+    time_key = 'avg_no_f'
 
     export_type = 'FFTSPECTRUM'
     export_header_order_map = {
@@ -52,7 +54,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         'no_val_f': 8,
         'start_f': 9,
         'stop_f': 10,
-        'avg_time_f': 11,
+        'avg_no_f': 11,
         'avg_mode_f': 12,
         'antenna': 13,
         'k_factor': 14,
@@ -174,20 +176,24 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
 
+        values = [float(d['y']) for d in kwargs['chart']]
+        min_value = min(values)
+        max_value = max(values)
+
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
 
-            max=self.edges['max'],
-            min=self.edges['min'],
+            max=max_value,
+            min=min_value,
 
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
 
-            right_freq = round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
+            right_freq=round(kwargs['obw_data']['right_freq'], 6) - (
+                    self.config['frequency_f'] - float(self.esmb_freq)),
             left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)),
-
 
             band=round(kwargs['obw_data']['band'], 6),
         )
@@ -200,9 +206,9 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
-            obw=kwargs['obw_data']['band'],
-            obw_left=kwargs['obw_data']['left_freq'],
-            obw_right=kwargs['obw_data']['right_freq'],
+            # obw=kwargs['obw_data']['band'],
+            # obw_left=kwargs['obw_data']['left_freq'],
+            # obw_right=kwargs['obw_data']['right_freq'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
             freq_error=self.session.average('freq_error'),
@@ -212,10 +218,10 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
+            # .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
+            # .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
+            # .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -305,11 +311,15 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
-        data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=d) for d in data['result']]
+        data = measure_result.visualization_data
+        return [
+                   self._convert_timestamp(data['time']),
+                   str(self._convert_data(data['freq_error']['freq_error']))
+               ] + [
+                   self._calculate_actual_value(
+                       measure_result=measure_result,
+                       k_factor=k_factor,
+                       value=d) for d in data['result']]
 
     def pre_process(self, measure_session: MeasurementSession):
         initial_freq_error = 0.0

@@ -1,0 +1,34 @@
+<div class="form-group col-sm-12">
+    <div class="row">
+        <!-- FIXME: Miért nem labelmapból vesszük?-->
+        <label class="col-sm-4 text-right meas-label">FFT időtartam:</label>
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                <input class='form-control input-sm',
+                        id='fft_time_span_indicator',
+                        readonly='readonly'
+                        >
+                </input>
+                <span class="input-group-addon">sec</span>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+        $(function () {
+
+
+
+            let setDelayTime = function() {
+                                let delay_time = 1/($('#span_f_select_field').val()/800);
+                                $('#fft_time_span_indicator').val(delay_time);
+                            }
+            setDelayTime();
+            $('#span_f_select_field').on('change', setDelayTime);
+
+            window.addEventListener('current_context_changed', function (e) {
+                $('#fft_time_span_indicator').val(e.detail.current_delay_time);
+                console.debug('Context changed', e.detail);
+            });
+        });
+</script>

@@ -63,10 +63,17 @@ class EquipmentNarda(Equipment):
 
             sweep_time = 500
 
+            reference = int(random.randint(1000, 2000)) + 107
+
+            attenuator = float(random.randint(100, 200))
+
             yield dict(
                 time=start_time,
                 result=(', '.join([str(random.randint(-120, -80)) for k in range(no_of_values)]).strip("\r\n\t").split(',')),
-                sweep_time=float(sweep_time))
+                sweep_time=float(sweep_time),
+                attenuator=attenuator,
+                reference=reference
+            )
 
             end_time = time.time()
             sl = period - (end_time - start_time)

@@ -80,12 +80,12 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group col-sm-12" id="field_avg_time_f">
+                            <div class="form-group col-sm-12" id="field_avg_no_f">
                                 <div class="row">
-                                    {{ fft_form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
+                                    {{ fft_form.avg_no_f.label(class="col-sm-4 text-right meas-label") }}
                                     <div class="col-sm-8 meas-input">
                                         <div class="input-group input-group-sm">
-                                            {{ fft_form.avg_time_f(class='form-control', type='number',
+                                            {{ fft_form.avg_no_f(class='form-control', type='number',
                                             readonly='readonly', min=1, max=900, step=1) }}
                                             <span class="input-group-addon">sec</span>
                                         </div>
@@ -185,8 +185,8 @@
         queue.init();
 
         $('#esmb_interval').bind('keyup mouseup change', function() {
-            //$('#fft_avg_time_f').val(String(parseInt(Number($(this).val())/2)+1));
-            $('#fft_avg_time_f').val($(this).val());
+            //$('#fft_avg_no_f').val(String(parseInt(Number($(this).val())/2)+1));
+            $('#fft_avg_no_f').val($(this).val());
         });
         $('#fft_delay_time').bind('keyup mouseup change', function() {
             let fft_delay_time = Number(801 /($(this).val()));

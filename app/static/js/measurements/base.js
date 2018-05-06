@@ -12,7 +12,9 @@ class MeasureHandler {
         this.form = $(this.form_element);
         this.results_element = results_element ? $(results_element) : null;
         this.status = false;
-        console.debug('New MeasureHandler', this.name, this.dataset_label)
+        this.measureRunId = null;
+        this.channelBound = false;
+        console.debug('New MeasureHandler', this.name, this.dataset_label);
     }
 
     init() {
@@ -21,6 +23,13 @@ class MeasureHandler {
         this.initForm();
         this.initStream();
         this.postProcessData(this.chart_data);
+    }
+
+    /**
+        Ha igazra állítjuk, akkor csak az utána következőleg elindított mérést adja ki a grafikonra.
+    */
+    setChannelBound(value){
+        this.channelBound = value;
     }
 
     setLabels(labels) {
@@ -55,7 +64,19 @@ class MeasureHandler {
         }
     }
 
-    setStatus(status) {
+    setStatus(status, measureRunId) {
+        if (!status) {
+            console.debug('Close channel to', this.name, this.measureRunId);
+            this.measureRunId = null;
+        }
+
+
+        if (measureRunId !== undefined && this.measureRunId === null && this.status === true) {
+            this.measureRunId = measureRunId;
+            console.debug('Open channel to', this.name, this.measureRunId);
+        }
+
+        this.status = status;
         
 /*
         this.status = status;
@@ -121,6 +142,7 @@ class MeasureHandler {
             data += '&' + encodeURI(button.attr('name')) + '=' + encodeURI(button.attr('value'));
         }
 
+
         $.post(action_url, data, function (response) {
             if (response && typeof response.errors !== "undefined") {
                 if (!only_validating) {
@@ -161,6 +183,16 @@ class MeasureHandler {
         $('#sweep_time span').html(sweep_time+' ms');
     }
 
+    showIndicators(indicators){
+        console.debug('MeasureHandler[' + this.name + ']','show indicators', indicators);
+        $.each(indicators, function(index, indicator) {
+            let indicator_field = $('#'+index);
+            if(indicator_field.length ){
+                indicator_field.val(indicator.value);
+            }
+        });
+    }
+
     showCalculations(calculations){
         console.debug('MeasureHandler[' + this.name + ']','show calculations', calculations);
 
@@ -186,49 +218,82 @@ class MeasureHandler {
         let t = this;
 
         this.socket.on('m_' + this.name + '_status', function (data) {
-            if (data.status == 'stop') {
-                t.setStatus(false);
-            } else if (data.status == 'start') {
-                t.calibrateChart(data);
-                t.setStatus(true);
-            } else if (data.status == 'error') {
-                t.handleErrors(data.errors);
-            }
+            t.onStateSocket(data)
         });
 
         this.socket.on('m_' + this.name, function (d) {
-
-            if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
-                let calculations = d.additional_calculation ? d.additional_calculation : {};
-
-                $.each(d.indicators, function(index, indicator) {
-                    let indicator_field = $('#'+index)
-                    if( indicator_field.length ){
-                        indicator_field.val(indicator.value)
-                    }
-                });
-
-
-                if(d.sweep_time){
-                    calculations['sweep_time'] = {
-                        'label': 'Sweep time',
-                        'value': d.sweep_time + ' s',
-                    };
-                }
-
-                t.showCalculations(calculations);
-            }
-            t.postProcessData(d);
-
-
-            t.chart_data = d;
-            t.calibrateChart(d);
-            t.updateData(d);
+            t.onDataSocket(d);
         });
     }
 
     postProcessData(data) {
         this.chart.data.datasets[0].data = data.chart;
+    }
+
+    onDataSocket(data){
+        let event = new CustomEvent("current_context_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: data.context
+                     });
+                     dispatchEvent(event);
+
+        if (this.channelBound) {
+            if (data.measure_run_id !== this.measureRunId) {
+                console.debug('Trying to handle message from channel[', data.measure_run_id, '] on channel[',this.measureRunId,']');
+                return;
+            }
+        }
+
+        this.postProcessData(data);
+
+        let calculations = data.additional_calculation ? data.additional_calculation : {};
+        this.showCalculations(calculations);
+        this.showIndicators(data.indicators);
+
+        this.chart_data = data;
+        this.calibrateChart(data);
+        this.updateData(data);
+    }
+
+    onStateSocket(data){
+        if (data.status == 'stop') {
+            this.setStatus(false);
+
+//            if (this.channelBound) {
+//                if (data.measure_run_id === this.measureRunId) {
+                    let event = new CustomEvent("current_meas_state_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: {
+                            job_running: false
+                        }
+                     });
+                     dispatchEvent(event);
+//                }
+//            }
+
+
+        } else if (data.status == 'start') {
+            this.calibrateChart(data);
+            this.setStatus(true, data.measure_run_id);
+
+            if (this.channelBound) {
+                if (data.measure_run_id === this.measureRunId) {
+                    let event = new CustomEvent("current_meas_state_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: {
+                            job_running: true
+                        }
+                     });
+                     dispatchEvent(event);
+                }
+            }
+
+        } else if (data.status == 'error') {
+            this.handleErrors(data.errors);
+        }
     }
 }
 

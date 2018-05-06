@@ -147,7 +147,7 @@ def store():
     d = fft_form.data
     d['ek_id'] = ek_measure.id
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id,
-                                                 int(fft_form.data['avg_time_f']) + 5)
+                                                 int(fft_form.data['avg_no_f']) + 5)
 
     current_app.logger.info("'FFT frequency correction' measurement inputs saved.")
 
@@ -204,7 +204,7 @@ def schedule():
     d = fft_form.data
     d['ek_id'] = ek_measure.id
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id,
-                                                 int(fft_form.data['avg_time_f']) + 5)
+                                                 int(fft_form.data['avg_no_f']) + 5)
 
     ek_scheduler = Scheduler()
     ek_scheduler.set_measure(ek_measure)

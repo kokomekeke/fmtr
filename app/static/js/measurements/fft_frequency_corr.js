@@ -2,7 +2,8 @@ class FftFrequencyCorrMeasureHandler extends MeasureHandler {
 
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
-        this.dataset_label = 'Térerősség [dBuV/m]';
+        this.dataset_label = 'Térerősség [dBuV]';
+        this.default_options.options.scales.yAxes[0].scaleLabel =  { display: true, labelString: 'dBuV' };
     }
 
 //    setRemainTime() {
@@ -36,31 +37,7 @@ class FftFrequencyCorrMeasureHandler extends MeasureHandler {
 
         t.chart.data.datasets[0].data = d.data;
 
-        t.chart.data.datasets[1].data = [
-            {
-                x: d.left_freq,
-                y: chart_min
-            },
-            {
-                x: d.left_freq,
-                y: chart_max
-            },
-            {
-                x: d.right_freq,
-                y: chart_max
-            },
-            {
-                x: d.right_freq,
-                y: chart_min
-            }
-        ];
 
-        t.chart.data.datasets[2].data = [
-            {
-                x: d.seek_freq,
-                y: d.seek_level
-            }
-        ];
     }
 
 }

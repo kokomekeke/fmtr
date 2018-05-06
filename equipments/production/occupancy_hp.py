@@ -131,7 +131,7 @@ class EquipmentOccupancyHP(Equipment):
 
             self.write_instance('MKPK HI')
 
-            mk_lev = int(round(float(self.query_instance("MKA?")), 0))
+            mk_lev = int(round(float(str(self.query_instance("MKA?"))), 0))
 
             print('act mk lev:' + str(mk_lev))
 
@@ -159,6 +159,9 @@ class EquipmentOccupancyHP(Equipment):
             sweep_time = float(('%f' % st_num))
             print('st' + str(sweep_time))
             sweep_time = sweep_time
+
+            #TODO waiting for srq event
+            self.wait_for_srq()
 
             result = self.query_instance('TRA?')
             start_time=time.time()

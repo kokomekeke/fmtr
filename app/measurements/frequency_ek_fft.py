@@ -14,7 +14,9 @@ from collections import OrderedDict
 
 @kernel.service_decorator('frequency_ek_fft')
 class MeasureServiceFrequencyEKFFT(MeasureService):
-    print("ek fft measure")
+    # Data calculation precision
+    DATA_PRECISION = 6
+
     SHIFT_NUMBER = 120
     name = 'frequency_ek_fft'
     # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük el
@@ -27,7 +29,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     equipment_param_keys = [
         'frequency_f',
-        'avg_time_f',
+        'avg_no_f',
         'avg_mode_f',
         'span_f',
         'window_f',
@@ -54,7 +56,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         'no_val_f': 8,
         'start_f': 9,
         'stop_f': 10,
-        'avg_time_f': 11,
+        'avg_no_f': 11,
         'avg_mode_f': 12,
         'antenna': 13,
         'k_factor': 14,
@@ -76,7 +78,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         'gpib_addr_f': 28,
     }
 
-    time_key = 'avg_time_f'
+    time_key = 'avg_no_f'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -113,15 +115,11 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         self.ek_freq = int(norm_form)
 
-        # print('ek freki: ' + str(self.ek_freq))
-
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
 
         # start = float(self.config['start_f'])
         # step = float(float(self.config['span_f']) / data_len)
-
-        # TODO hogyan számoljuk ki a frekvenciatartományt?
 
         chart_data = []
         index = 0
@@ -188,20 +186,22 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         frequency_corrected_right_freq = right_freq + self.equipment_params['ek895_fft_freq_error']
         frequency_corrected_seek_freq = seek_freq + self.equipment_params['ek895_fft_freq_error']
 
+        values = [float(d['y']) for d in kwargs['chart']]
+        min_value = min(values)
+        max_value = max(values)
 
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
-            max=self.edges['max'],
-            min=self.edges['min'],
+            max=max_value,
+            min=min_value,
             delay_time=self.equipment_params['delay_time'],
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=frequency_corrected_seek_freq,
 
             right_freq=frequency_corrected_right_freq,
             left_freq=frequency_corrected_left_freq,
-
 
             band=round(kwargs['obw_data']['band'], 6),
         )
@@ -214,16 +214,15 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
-            freq_error=self.equipment_params['ek895_fft_freq_error'],
+            # freq_error=self.equipment_params['ek895_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('freq_error').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
-
+            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV').append() \
+            # .physical_value('freq_error').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -298,8 +297,12 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
-        data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+        data = measure_result.visualization_data
+        return [
+                   self._convert_timestamp(data['time']),
+                   str(self._convert_data(data['seek_freq'])),
+                   str(self._convert_data(data['seek_level']))
+               ] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]

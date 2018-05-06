@@ -26,8 +26,7 @@
     <td class="text-center">
         <div class="btn-group-vertical" role="group">
             <a href="/schedule/{{ values.id }}" class="btn btn-default btn-xs">Részletek</a>
-            <br>
-            <form action="{{ url_for('schedule.delete', id=values.id) }}" class="inline-form delete {{ '' if (schedule and schedule.start_date.timestamp() > now().timestamp()) else 'hidden' }}" method="POST" onsubmit="return confirm('Biztosan szeretné törölni?')">
+            <form action="{{ url_for('schedule.delete', id=values.id) }}" class="inline-form delete" method="POST" onsubmit="return confirm('Biztosan szeretné törölni?')">
                 <input type="hidden" name="_method" value="DELETE" />
                 <button type="submit" class="btn btn-danger btn-xs">Törlés</button>
             </form>

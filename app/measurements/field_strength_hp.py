@@ -1,16 +1,18 @@
 from statistics import median
 
-from app import render_without_request
+from sqlalchemy import desc
+
+from app.label_map import TypeLabelMap
 from app.measurements.base import *
 from app.models import Antenna
-from sqlalchemy import desc
-import datetime
-
 
 
 @kernel.service_decorator('field_strength_hp')
 class MeasureServiceFieldStrengthHP(MeasureService):
-    print("hp fielnd strength measure class")
+
+    # Data calculation precision
+    DATA_PRECISION = 2
+
     name = 'field_strength_hp'
     measure_results = []
 
@@ -27,6 +29,39 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         'inp_att_f'
     ]
 
+    export_type = 'FIELDSTRENGTH'
+    export_header_labelmap = 'field_strength_hp_export'
+
+    # export_header_keys_blacklist = [
+    #     'period',
+    #     'auto_export',
+    #     'avg_f',
+    #     'avg_mode_f',
+    #     'avg_stat',
+    #     'avg_time_f',
+    #     'interval',
+    #     'ip_addr_f',
+    #     'k_factor',
+    #     'port_f',
+    #     'ref_level_f',
+    #     'tracemode_f',
+    #     'vbw_f',
+    #     'vbw_mode_f'
+    # ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+        'antenna': 6,
+        'rbw_f': 7,
+        'level_units': 8,
+        'date': 9,
+        'no_val_f': 10,
+    }
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -37,6 +72,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        self.equipment_params['no_val_f'] = self.config['no_val_f']
 
         super().config_equipment(self.equipment_params)
 
@@ -47,39 +83,33 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         data = kwargs['time_domain_result']
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
-        sweep_time=1000 #TODO obtain the sweep time
+        sweep_time = 1000  # TODO obtain the sweep time
+        #
+        # sweep_start=time.time()
 
-        sweep_start=time.time()
-
-
-        print('field strength chart data:'+str(datetime.datetime.fromtimestamp(float(sweep_start))))
+        start = int(self.config['start_f'])
+        step = sweep_time / (self.config['no_val_f'] - 1)
 
         chart_data = []
 
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
-
-
                 chart_data.append(dict(
-                    x=sweep_start+(index*(sweep_time/400)),
+                    x=start + (index * step),
                     y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
-                    x=sweep_start+(index*(sweep_time/400)),
+                    x=start + (index * step),
                     y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
 
         return dict(chart=chart_data)
-
-    def run(self):
-
-        return super().run()
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
@@ -128,8 +158,8 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
-        print('current chart data:'+str(kwargs['chart']))
         return dict(
+            **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
             begin_time=kwargs['start_time']
@@ -141,15 +171,36 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
-        # Start frequency conversion to kHz
-        self._header_map_scale_divide(header_map, 'start_f', 1000)
-        # Stop frequency conversion to kHz
-        self._header_map_scale_divide(header_map, 'stop_f', 1000)
-        # Scan time conversion to second
-        # Update sweep_time from last result and conversion to second
-        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
+        mapper = TypeLabelMap('field_strength_hp')
 
-        self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
+        center_frequency = float(measure.configuration['center_f'])
+
+        # Start frequency conversion to kHz
+        header_map.update({'start_f': dict(
+            label=mapper.get_label('start_f'),
+            value=center_frequency
+        )})
+        # Stop frequency conversion to kHz
+        header_map.update({'stop_f': dict(
+            label=mapper.get_label('stop_f'),
+            value=center_frequency
+        )})
+        # # Add data points
+        # header_map.update({'no_val_f': dict(
+        #     label=mapper.get_label('no_val_f'),
+        #     value=401 # FIXME: nem beégetni, https://bitbucket.org/sgx/fmeter/issues/658/hp-t-rer-ss-g-m-r-s-adatpontok-sz-ma-hi
+        # )})
+
+        # Az rendezés helyreállítása
+        header_map.move_to_end('antenna')
+        header_map.move_to_end('rbw_f')
+        header_map.move_to_end('level_units')
+        header_map.move_to_end('date')
+        header_map.move_to_end('no_val_f')
+
+        self._header_map_scale_divide(header_map, 'start_f', 1000, 3)
+        self._header_map_scale_divide(header_map, 'stop_f', 1000, 3)
+
         # Resolve antenna entity
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
@@ -160,4 +211,4 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
-            value=d) for d in data['result']]
+            value=d) for d in data['time_domain_result']]

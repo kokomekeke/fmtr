@@ -160,7 +160,7 @@ def store():
         fft_form.data['name'],
         fft_from_data_with_esmb_id,
         fft_measure_service.equipment_db.id,
-        int(fft_form.data['avg_time_f']) + 5)
+        int(fft_form.data['avg_no_f']) + 5)
 
     current_app.logger.info("'Field strength ESMB FFT' measurement inputs saved.")
 
@@ -221,7 +221,7 @@ def schedule():
     d['esmb_id'] = esmb_measure.id
     print('esmb id:'+str(d['esmb_id']))
     fft_measure = MeasureFactory.create_and_save(fft_form.data['name'], d, fft_measure_service.equipment_db.id,
-                                                 int(fft_form.data['avg_time_f']) + 5)
+                                                 int(fft_form.data['avg_no_f']) + 5)
 
     esmb_scheduler = Scheduler()
     esmb_scheduler.set_measure(esmb_measure)

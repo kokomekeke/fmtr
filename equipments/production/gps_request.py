@@ -13,10 +13,15 @@ class EquipmentGPSRequest(Equipment):
         # port = str(parameters['port_f'])
         # Here we set the 129000 Baud rate
 
+        #TODO miert van ez itt behegesztve es miert nem a felso sorokbol veszi?
         ip_addr = '10.0.1.4'
         TCP_IP = '10.0.1.4'
         port = '1001'
-        print("config tibbo")
+
+        #-----------------------------------------------------------------------
+        #itt bele van hegesztve h minden meres elejen teleneten konfiguralja fel
+        #a Tibbo eth-serial interfeszt, hogy jo legyen a bitsebessege
+        #print("config tibbo")
 
         BUFFER_SIZE = 1000
         TCP_PORT = 23  # config via telnet
@@ -38,8 +43,8 @@ class EquipmentGPSRequest(Equipment):
 
         s.connect((TCP_IP, TCP_PORT))
 
-        # s.send(inband_escape)
-        # print(inband_escape)
+        s.send(inband_escape)
+        print(inband_escape)
         s.send(begin_char)
         print(begin_char)
 
@@ -57,17 +62,18 @@ class EquipmentGPSRequest(Equipment):
         print("tibbo converter finished with:" + str(stringdata))
 
         # time.sleep('2') #TODO miért nem lehet késleltetni
+        #-----------------------------------------------------------------------
 
-        print("config gps")
+        #print("config gps")
 
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
                                                             write_termination='\r', read_termination='\r')
 
-        print('gps conf succeded')
-        print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
+        #print('gps conf succeded')
+        #print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
 
     def measure(self, parameters):
-        print('gps during measure')
+        #print('gps during measure')
 
         self.check_parameters([
             "ip_addr_f",
@@ -83,8 +89,6 @@ class EquipmentGPSRequest(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-
-
         '''
         print('read from gps')
         ip_addr = '10.0.1.4'
@@ -100,7 +104,9 @@ class EquipmentGPSRequest(Equipment):
 
             gps_coordinates = self.query_instance('CCGPQ,RMC')
             measure_splitted = gps_coordinates.split(',')
-            # Lockolt állapot, A=lockolt, V=szabad
+            # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
+            # ez a valasz mondat yaml ben:
+            # "$GPRMC,161403.00,A,4722.84,N,01852.64,E,0.0,0.0,040118,0.0,E*56"
             locked = measure_splitted[2]
             measure_result_n = float((measure_splitted[3]))
             measure_result_e = float((measure_splitted[5]))
