@@ -205,9 +205,9 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
-            obw=kwargs['band'],
-            obw_left=kwargs['left_freq'],
-            obw_right=kwargs['right_freq'],
+            # obw=kwargs['band'],
+            # obw_left=kwargs['left_freq'],
+            # obw_right=kwargs['right_freq'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
             freq_error=self.session.average('freq_error'),
@@ -216,10 +216,10 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV').append() \
-            .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
+            # .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
+            # .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
+            # .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
