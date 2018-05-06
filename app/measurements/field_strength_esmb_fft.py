@@ -169,7 +169,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
-            freq_error=self.equipment_params['esmb_fft_freq_error'],
+            #freq_error=self.equipment_params['esmb_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
         )
@@ -177,7 +177,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
+            #.physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
