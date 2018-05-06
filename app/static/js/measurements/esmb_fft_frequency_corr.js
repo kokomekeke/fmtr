@@ -37,32 +37,6 @@ class EsmbFftFrequencyCorrMeasureHandler extends MeasureHandler {
         t.chart_data = d;
 
         t.chart.data.datasets[0].data = d.data;
-
-        t.chart.data.datasets[1].data = [
-            {
-                x: d.left_freq,
-                y: chart_min
-            },
-            {
-                x: d.left_freq,
-                y: chart_max
-            },
-            {
-                x: d.right_freq,
-                y: chart_max
-            },
-            {
-                x: d.right_freq,
-                y: chart_min
-            }
-        ];
-
-        t.chart.data.datasets[2].data = [
-            {
-                x: d.seek_freq,
-                y: d.seek_level
-            }
-        ];
     }
 
 }
