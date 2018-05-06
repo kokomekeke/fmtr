@@ -60,6 +60,9 @@ class Config(object):
     SHOW_ALL_MEASUREMENT = False
     SIMULATE_MODBUS = False
 
+    # Hangjelzések kiadása, ha igaz
+    ALERTS = True
+
 
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -76,6 +79,9 @@ class DevelopmentConfig(Config):
     # Minden indítás előtt törli a logs könyvtárat, ha igaz
     LOGGING_SINGLE_SHOT = True
 
+    # Hangjelzések kiadása, ha igaz
+    ALERTS = False
+
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -91,6 +97,10 @@ class StagingConfig(Config):
     # Minden indítás előtt törli a logs könyvtárat, ha igaz
     LOGGING_SINGLE_SHOT = True
 
+    # Hangjelzések kiadása, ha igaz
+    ALERTS = False
+
+
 
 class DeploymentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -105,6 +115,10 @@ class DeploymentConfig(Config):
     EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
     # RAID HDD mnt könyvtár ahova a logok kerülnek.
     LOG_FOLDER = '/mnt/Data/fmeter_logs'
+    # Hangjelzések kiadása, ha igaz
+    ALERTS = True
+
+
 
 
 class ProductionConfig(Config):
@@ -123,3 +137,6 @@ class ProductionConfig(Config):
     EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
     # RAID HDD mnt könyvtár ahova a logok kerülnek.
     LOG_FOLDER = '/mnt/Data/fmeter_logs'
+
+    # Hangjelzések kiadása, ha igaz
+    ALERTS = True
