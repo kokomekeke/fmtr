@@ -5,11 +5,9 @@ from pyvisa import constants
 import time
 current_kernel = app.kernel()
 
+
 @kernel.service_decorator('field_strength_esmb_fft_eq', slug='field_strength_esmb_fft')
 class EquipmentFieldStrengthESMBFFT(Equipment):
-
-    current_kernel.app.logger.info('FFT config running.')
-
     count = 0
     values = []
     trac = []
@@ -27,6 +25,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     esmb_measure = None
 
     def config(self, parameters):
+        self.count = 0
+        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
+                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
+
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = int(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
@@ -35,7 +37,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.k_fact = float(parameters['k_factor'])
         self.center_freq = float(parameters['frequency_f'])
         print('center:' + str(self.center_freq))
-        # self.center_freq=12000
+        # self.center_freq=75000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
 
@@ -52,90 +54,75 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
-        self.instance.timeout = 20000000  # tmo in ms
+        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+        # self.instance.timeout = 5000 #tmo in ms
+        self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
-        #self.write_instance('UNITVAL 10')
-
-        '''
-        self.write_instance('SINGLET')
-        '''
+        # self.write_instance('SRQ1')
+        # time.sleep(0.5)
+        self.write_instance('CHANNEL1')
+        time.sleep(0.5)
+        self.write_instance('SENSA0')
+        time.sleep(0.5)
+        self.write_instance('SENSADV20')
+        time.sleep(0.5)
+        # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
+        # time.sleep(0.5)
+        # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
+        self.write_instance('STOP')
+        time.sleep(0.5)
         self.write_instance('MSPECTRM')
-
-        time.sleep(1)
-
-        #self.write_instance('CHANNEL 1')
-
-        #self.write_instance('SENSA0')
-        #self.write_instance('SENSADV-30')
-
-        self.write_instance('AVGOVLMX')
-
-        time.sleep(1)
+        time.sleep(0.5)
+        self.write_instance('POWERSCP')
+        time.sleep(0.5)
+        self.write_instance('LINFRES')
+        time.sleep(0.5)
+        self.write_instance('SINGLET')  # single display mode
+        time.sleep(0.5)
+        self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
+        time.sleep(0.5)
+        self.write_instance('CHASPCTI')
+        time.sleep(0.5)
 
         self.write_instance(str(window))
+        # self.write_instance('LAGWHANN')
+        # self.write_instance('LAGWRECT')
+        time.sleep(0.5)
 
-        time.sleep(1)
-
+        '''
         if parameters['avg_mode_f'] == 'SUM':
             self.write_instance('AVGSUM')
+            time.sleep(0.5)
+            self.write_instance('AVGNO' + str(avg_no))
+            time.sleep(0.5)
         else:
             self.write_instance('AVGEXP')
+            time.sleep(0.5)
+            self.write_instance('AVGNO' + str(avg_no))
+            time.sleep(0.5)
+            self.write_instance('AVGLIMIT' + str(avg_no))
+            time.sleep(0.5)
 
-        time.sleep(1)
+        self.write_instance('AVGOVLMX')
+        time.sleep(0.5)
+        '''
 
-        print('act no'+str(avg_no))
-
-        self.write_instance('AVGNO ' + str(avg_no))
-
-        time.sleep(1)
-
-        self.write_instance('AVGLIMIT ' + str(avg_no))
-
-        time.sleep(1)
-
-        self.write_instance('STOP/C')
-
-        time.sleep(1)
-
-        print('act no2' + str(avg_no))
-
-
-        if parameters['avg_mode_f'] == 'SUM':
-            self.write_instance('AVGSUM')
-        else:
-            self.write_instance('AVGEXP')
-
-        time.sleep(1)
-
-
-        self.write_instance('AVGNO ' + str(avg_no))
-
-        time.sleep(1)
-
-        self.write_instance('AVGLIMIT ' + str(avg_no))
-
-        time.sleep(1)
-
+        '''
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
         print('start' + str(float(self.start_stat)))
 
-        time.sleep(1)
-
         self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
         print('stop' + str(float(self.stop_stat)))
 
-        time.sleep(1)
-
         if (float(self.stop_freq) < float(self.start_stat)):
 
             self.write_instance('STRFHZ ' + str(self.start_freq))
-
-            time.sleep(1)
+            time.sleep(0.5)
 
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
@@ -143,13 +130,19 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             self.write_instance('STPFHZ ' + str(self.stop_freq))
 
-            time.sleep(1)
+            time.sleep(0.5)
 
-            self.write_instance('STRFHZ ' + str(self.start_freq))
+            self.write_instance('STRFHZ ' + str(self.start_freq))      
+        '''
+        self.write_instance('STRFHZ' + str(self.start_freq))
+        time.sleep(2.5)
+        self.write_instance('STPFHZ' + str(self.stop_freq))
+        time.sleep(2.5)
 
-        self.write_instance('YSCAUTO')
+        # self.write_instance('YSCAUTO')
+        # time.sleep(2.5)
 
-            # end of frequency req and set
+        # end of frequency req and set
 
         # self.write_instance('START')
         # self.write_instance('STRFHZ ' + str(self.start_freq))
@@ -157,12 +150,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # SRQ settings is required to get the status information from the instrument
 
-        #self.write_instance('SRQ 1')
-
-        time.sleep(2)
-
-        self.write_instance('START')
-
+        # self.write_instance('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
+        # time.sleep(0.5)
 
     def init_results(self, no_val):
         self.no_val = no_val
@@ -172,24 +161,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.sums = [0] * no_val
         print('data req init:'+str(self.values))
 
-
     def measure(self, parameters, esmb_measure):
-
-        print('meas the esmb fft freq corr')
-
-        self.esmb_measure = esmb_measure
-        self.check_parameters([
-            'gpib_addr_f',
-            'frequency_f',
-            'avg_no_f',
-            'avg_mode_f',
-            'window_f',
-            'no_val_f',
-            'start_f',
-            'stop_f',
-            'span_f',
-            'k_factor'
-        ], parameters)
+        #self.esmb_measure = esmb_measure
+        self.check_parameters([ 'gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
+            'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = str(parameters['avg_no_f'])
