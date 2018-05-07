@@ -15,15 +15,16 @@
 {% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
 <div class="well well-smt">
     <div class="form-inline pull-right">
-            <div class="form-group text-right">
-                    <a href="{{ url_for(
-                                        'measurements.measurements.export_by_measure',
-                                        equipment_slug=equipment.slug,
-                                        equipment_id=equipment.id,
-                                        to_zip=True,
-                                        batch_mode=True) }}"
-                       class="btn btn-primary">Export</a>
-            </div>
+            <form action="{{ url_for('measurements.measurements.export_batch',
+                                      equipment_slug=equipment.slug,
+                                      equipment_id=equipment.id) }}"
+                  method="POST"
+                  class="form-group text-right">
+                <button class="btn btn-primary"
+                        type="submit">
+                    Export
+                </button>
+            </form>
         <div class="form-group text-right">
             <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
                class="btn btn-primary">Új mérés</a>
