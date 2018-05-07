@@ -162,7 +162,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('data req init:'+str(self.values))
 
     def measure(self, parameters, esmb_measure):
-        #self.esmb_measure = esmb_measure
+        self.esmb_measure = esmb_measure
         self.check_parameters([ 'gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
             'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor'], parameters)
 

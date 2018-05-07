@@ -161,7 +161,7 @@ class EquipmentOccupancyHP(Equipment):
             sweep_time = sweep_time
 
             #TODO waiting for srq event
-            self.wait_for_srq()
+            #self.wait_for_srq()
 
             result = self.query_instance('TRA?')
             start_time=time.time()
