@@ -104,6 +104,11 @@ class MeasureHandler {
             }
         }
         $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
+
+        let event = new CustomEvent("current_meas_state_changed", { compose: true, bubbles: true, detail: {
+            job_running: false
+        }});
+        dispatchEvent(event);
     }
 
     handleSuccess(message) {
