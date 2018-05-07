@@ -15,7 +15,6 @@ from collections import OrderedDict
 
 @kernel.service_decorator('field_strength_esmb_fft')
 class MeasureServiceFieldStrengthESMBFFT(MeasureService):
-
     # Data calculation precision
     DATA_PRECISION = 2
     SHIFT_NUMBER = 120
@@ -169,7 +168,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
-            freq_error=self.equipment_params['esmb_fft_freq_error'],
+            #freq_error=self.equipment_params['esmb_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
         )
@@ -177,7 +176,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
+            #.physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -187,7 +186,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         base_kwargs = super().map_start_status(**kwargs)
 
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(self.esmb_measure.amp_k_fact) + self.equipment_params['esmb_fft_mixer']
+        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(
+            self.esmb_measure.amp_k_fact) + self.equipment_params['esmb_fft_mixer']
         self.edges = dict(max=self.result_max, min=0)
 
         return dict(
@@ -323,7 +323,11 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
-        return [self._convert_timestamp(data['time']), str(self._convert_data(data['seek_level']))] + [self._calculate_actual_value(
+        return [
+                   self._convert_timestamp(data['time']),
+                   str(self._convert_data(data['seek_freq'])),
+                   str(self._convert_data(data['seek_level']))
+               ] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]

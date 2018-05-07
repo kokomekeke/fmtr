@@ -380,32 +380,6 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
-
-        this.chart.data.datasets[1].data = [
-                {
-                    x: data.left_freq,
-                    y: data.min
-                },
-                {
-                    x: data.left_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.min
-                }
-            ];
-
-        this.chart.data.datasets[2].data = [
-                {
-                    x: data.seek_freq,
-                    y: data.seek_level
-                }
-            ];
     }
 }
 
@@ -434,32 +408,6 @@ class EsmbFftFrequencyCorrMeasureResult extends BaseMeasureResult{
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
-
-        this.chart.data.datasets[1].data = [
-                {
-                    x: data.left_freq,
-                    y: data.min
-                },
-                {
-                    x: data.left_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.min
-                }
-            ];
-
-        this.chart.data.datasets[2].data = [
-                {
-                    x: data.seek_freq,
-                    y: data.seek_level
-                }
-            ];
     }
 }
 
@@ -488,32 +436,6 @@ class FftFrequencyCorrMeasureResult extends BaseMeasureResult{
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
-
-        this.chart.data.datasets[1].data = [
-                {
-                    x: data.left_freq,
-                    y: data.min
-                },
-                {
-                    x: data.left_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.min
-                }
-            ];
-
-        this.chart.data.datasets[2].data = [
-                {
-                    x: data.seek_freq,
-                    y: data.seek_level
-                }
-            ];
     }
 }
 
@@ -543,32 +465,6 @@ class FrequencyEkFftMeasureResult extends BaseMeasureResult{
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
-
-        this.chart.data.datasets[1].data = [
-                {
-                    x: data.left_freq,
-                    y: data.min
-                },
-                {
-                    x: data.left_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.min
-                }
-            ];
-
-        this.chart.data.datasets[2].data = [
-                {
-                    x: data.seek_freq,
-                    y: data.seek_level
-                }
-            ];
     }
 }
 

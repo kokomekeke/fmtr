@@ -37,7 +37,7 @@ class FieldStrengthESMBForm(BaseMeasureForm):
             ('FAST', 'FAST'),
             ('RMS', 'RMS')
         ],
-        default='AVG')
+        default='PAV')
 
     interval = IntegerField(
         labels.get_label('interval'), validators=[

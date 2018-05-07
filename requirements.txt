@@ -63,3 +63,4 @@ wcwidth==0.1.7
 Werkzeug==0.12.2
 WTForms==2.1
 pymodbus3==1.0.0
+pyaudio==0.2.11
