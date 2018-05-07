@@ -110,37 +110,37 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         '''
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
+        time.sleep(0.5)
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
         print('start' + str(float(self.start_stat)))
 
         self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
+        time.sleep(0.5)
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
         print('stop' + str(float(self.stop_stat)))
-
         if (float(self.stop_freq) < float(self.start_stat)):
-
             self.write_instance('STRFHZ ' + str(self.start_freq))
             time.sleep(0.5)
-
             self.write_instance('STPFHZ ' + str(self.stop_freq))
-
-        else:
-
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-
             time.sleep(0.5)
-
-            self.write_instance('STRFHZ ' + str(self.start_freq))      
+        else:
+            self.write_instance('STPFHZ ' + str(self.stop_freq))
+            time.sleep(0.5)
+            self.write_instance('STRFHZ ' + str(self.start_freq))
+            time.sleep(0.5)
         '''
+
+        self.write_instance('FRANGKHZ80')  #set up the upper frequency range to 80KHz
+        time.sleep(2.5)
         self.write_instance('STRFHZ' + str(self.start_freq))
         time.sleep(2.5)
         self.write_instance('STPFHZ' + str(self.stop_freq))
         time.sleep(2.5)
 
-        # self.write_instance('YSCAUTO')
-        # time.sleep(2.5)
+        #self.write_instance('YSCAUTO')
+        #time.sleep(2.5)
 
         # end of frequency req and set
 
@@ -159,7 +159,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.values = [None] * no_val
         self.freqs = [None] * no_val
         self.sums = [0] * no_val
-        print('data req init:'+str(self.values))
 
     def measure(self, parameters, esmb_measure):
         self.esmb_measure = esmb_measure
@@ -174,17 +173,45 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
+        if parameters['avg_mode_f'] == 'SUM':
+            self.write_instance('AVGSUM')
+            time.sleep(2.5)
+            self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
+        else:
+            self.write_instance('AVGEXP')
+            time.sleep(2.5)
+            self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
+            self.write_instance('AVGLIMIT' + avg_no)
+            time.sleep(2.5)
+
+        self.write_instance('AVGREJEC0')
+        time.sleep(2.5)
+        self.write_instance('AVGOVLMX')
+        time.sleep(2.5)
+        self.write_instance('START') #itt inditjuk az atlagolast
+        time.sleep(0.5)
+
+
+
         start = datetime.datetime.now().timestamp()
-
         fft_delay = self.no_val / self.span
-
-        self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        # fft_delay = fft_delay+int(avg_no)
+        # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
+        # self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
         self.fft_delay_proc()
+        # itt kezdodik a varakozas es visszaszamlalas (?)
+        time.sleep(int(avg_no))  # TODO it is the same with the no of avaraged samples
 
+        self.write_instance('CHAPWSPA')
+        time.sleep(5.5)
 
-        time.sleep(int(avg_no))  # TODO it is the same with the mo of avaraged samples
+        self.write_instance('YSCAUTO')
+        time.sleep(0.5)
 
         _start = datetime.datetime.now()
         trac = self.query_instance('REQDT')
@@ -220,6 +247,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 highest=self.highest,
                 amp_k_fact=self.esmb_measure.amp_k_fact,
                 delay_time=fft_delay)
+
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):

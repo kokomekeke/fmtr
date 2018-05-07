@@ -133,6 +133,9 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             self.write_instance('STRFHZ ' + str(self.start_freq))      
         '''
+
+        self.write_instance('FRANGKHZ20')  # set up the upper frequency range to 80KHz
+        time.sleep(2.5)
         self.write_instance('STRFHZ' + str(self.start_freq))
         time.sleep(2.5)
         self.write_instance('STPFHZ' + str(self.stop_freq))
@@ -161,6 +164,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.sums = [0] * no_val
 
     def measure(self, parameters):
+        #self.esmb_measure = esmb_measure #TODO ide majd az EK meres kell
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
 
@@ -168,7 +172,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         avg_no = str(parameters['avg_no_f'])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -237,7 +241,16 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.calculate_obw()
         self.calculate_highest_level()
 
-        yield dict(time=time.time(),result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+
+        yield dict(
+            time=time.time(),
+            result=self.values,
+            freqs=self.freqs,
+            obw_data=self.obw_data,
+            highest=self.highest)
+
+
+
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
