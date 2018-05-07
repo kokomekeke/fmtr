@@ -3,6 +3,8 @@ import datetime
 from equipments.equipment_base import *
 from pyvisa import constants
 import time
+import numpy as np
+
 current_kernel = app.kernel()
 
 
@@ -61,33 +63,33 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
         self.write_instance('CHANNEL1')
-        time.sleep(0.5)
+        time.sleep(1.5)
         self.write_instance('SENSA0')
-        time.sleep(0.5)
+        time.sleep(1.5)
         self.write_instance('SENSADV20')
-        time.sleep(0.5)
+        time.sleep(1.5)
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.write_instance('STOP')
-        time.sleep(0.5)
+        time.sleep(1.5)
         self.write_instance('MSPECTRM')
-        time.sleep(0.5)
+        time.sleep(1.5)
         self.write_instance('POWERSCP')
-        time.sleep(0.5)
+        time.sleep(1.5)
         self.write_instance('LINFRES')
-        time.sleep(0.5)
+        time.sleep(1.5)
         self.write_instance('SINGLET')  # single display mode
-        time.sleep(0.5)
+        time.sleep(1.5)
         self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
-        time.sleep(0.5)
+        time.sleep(1.5)
         self.write_instance('CHASPCTI')
-        time.sleep(0.5)
+        time.sleep(1.5)
 
         self.write_instance(str(window))
         # self.write_instance('LAGWHANN')
         # self.write_instance('LAGWRECT')
-        time.sleep(0.5)
+        time.sleep(1.5)
 
         '''
         if parameters['avg_mode_f'] == 'SUM':
@@ -102,7 +104,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             time.sleep(0.5)
             self.write_instance('AVGLIMIT' + str(avg_no))
             time.sleep(0.5)
-
+            
         self.write_instance('AVGOVLMX')
         time.sleep(0.5)
         '''
@@ -132,12 +134,13 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             time.sleep(0.5)
         '''
 
-        self.write_instance('FRANGKHZ80')  #set up the upper frequency range to 80KHz
+        #self.write_instance('FRANGKHZ80')  #set up the upper frequency range to 80KHz
+        #time.sleep(2.5)
+        self.write_instance('STPFHZ' + str(self.stop_freq))
         time.sleep(2.5)
         self.write_instance('STRFHZ' + str(self.start_freq))
         time.sleep(2.5)
-        self.write_instance('STPFHZ' + str(self.stop_freq))
-        time.sleep(2.5)
+
 
         #self.write_instance('YSCAUTO')
         #time.sleep(2.5)
@@ -191,7 +194,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.write_instance('AVGOVLMX')
         time.sleep(2.5)
         self.write_instance('START') #itt inditjuk az atlagolast
-        time.sleep(0.5)
+        time.sleep(1.5)
 
 
 
@@ -211,32 +214,39 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         time.sleep(5.5)
 
         self.write_instance('YSCAUTO')
-        time.sleep(0.5)
+        time.sleep(1.5)
 
         _start = datetime.datetime.now()
-        trac = self.query_instance('REQDT')
-        print('trac:' + str(trac))
+        trace = self.query_instance('REQDT')
+        print('trace:' + str(trace))
 
-        trac = trac.split(' ')
-        # print('trac', trac)
+        trac = trace.split(' ')[1].strip('\r\n').strip('\r').strip('\n')
+        print('trac: ', trac)
 
-        spectrum = trac[1].strip('\r\n')
+        try:
+            splitted_trac = trac.split(",")
+            spectrum_array = np.array(splitted_trac,dtype=float)
+        except ValueError as e:
+            print('float konvertalasi hiba: ', e)
+            return #esetleg continue
+
+        #spectrum = trac
         # print('s1', spectrum)
-        spectrum = spectrum.split(",")
+        #spectrum_array = spectrum.split(",")
+        print('spectrum_array: ', spectrum_array)
 
-        if len(spectrum) != self.no_val:
-            self.init_results(len(spectrum))
+        if len(spectrum_array) != self.no_val:
+            self.init_results(len(spectrum_array))
 
         self.count += 1
         if parameters['avg_mode_f'] == 'LINEAR':
-            self.average_linear(spectrum)
+            self.average_linear(spectrum_array)
         else:
-            self.average_maxhold(spectrum)
+            self.average_maxhold(spectrum_array)
 
-            # obw számítás, polinomiálás
+        # obw számítás, polinomiálás
         self.calculate_obw()
         self.calculate_highest_level()
-
 
 
         yield dict(

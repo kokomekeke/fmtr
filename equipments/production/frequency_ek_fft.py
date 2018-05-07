@@ -23,6 +23,7 @@ class EquipmentFrequencyEKFFT(Equipment):
     highest = dict()
     ek_frequency=0
 
+
     def config(self, parameters):
         self.count = 0
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
@@ -109,36 +110,33 @@ class EquipmentFrequencyEKFFT(Equipment):
         '''
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
+        time.sleep(0.5)
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
         print('start' + str(float(self.start_stat)))
 
         self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
+        time.sleep(0.5)
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
         print('stop' + str(float(self.stop_stat)))
-
         if (float(self.stop_freq) < float(self.start_stat)):
-
             self.write_instance('STRFHZ ' + str(self.start_freq))
             time.sleep(0.5)
-
             self.write_instance('STPFHZ ' + str(self.stop_freq))
-
-        else:
-
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-
             time.sleep(0.5)
-
-            self.write_instance('STRFHZ ' + str(self.start_freq))      
+        else:
+            self.write_instance('STPFHZ ' + str(self.stop_freq))
+            time.sleep(0.5)
+            self.write_instance('STRFHZ ' + str(self.start_freq))
+            time.sleep(0.5)
         '''
 
-        self.write_instance('FRANGKHZ20')  # set up the upper frequency range to 80KHz
+        #self.write_instance('FRANGKHZ20')  # set up the upper frequency range to 80KHz
+        #time.sleep(2.5)
+        self.write_instance('STPFHZ' + str(self.stop_freq))
         time.sleep(2.5)
         self.write_instance('STRFHZ' + str(self.start_freq))
-        time.sleep(2.5)
-        self.write_instance('STPFHZ' + str(self.stop_freq))
         time.sleep(2.5)
 
         # self.write_instance('YSCAUTO')
@@ -218,7 +216,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         _start = datetime.datetime.now()
         trac = self.query_instance('REQDT')
-        print('trac:'+str(trac))
+        print('trace:'+str(trac))
 
         trac = trac.split(' ')
         # print('trac', trac)
