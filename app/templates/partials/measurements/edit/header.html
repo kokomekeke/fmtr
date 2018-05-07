@@ -4,46 +4,36 @@
         <h2 class="title">{{ title }}</h2>
         <label>{{ subtitle }}</label>
         {% else %}
-            <h2 class="title">{{ subtitle }}</h2>
+        <h2 class="title">{{ subtitle }}</h2>
         {% endif %}
     </div>
-    <div id="form-buttons-top" class="col-sm-6 text-right">
-        <div id="form-buttons" class="form-group">
-            <a class="command-button btn btn-sm btn-primary"
-               href="{{ url_for( 'measurements.measurements.index', equipment_slug=equipment_slug ) }}">Vissza</a>
+    <!--<div id="form-buttons-top" class="col-sm-6 text-right">-->
+    <div id="form-buttons" class="form-group col-sm-6 text-right">
+        <a class="command-button btn btn-sm btn-primary"
+           href="{{ url_for( 'measurements.measurements.index', equipment_slug=equipment_slug ) }}">Vissza</a>
 
-            {% if measure.id %}
-            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save">Mentés</button>
-            {% else %}
-            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="create">Létrehozás</button>
-            {% endif %}
-            {% if measure.id %}
-            <button type="submit" class="start btn btn-success btn-sm btn-block" name="action" value="start">
-                <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
-                Indítás
-            </button>
-            <button type="button" class="schedule btn btn-success btn-sm btn-block" name="action" value="schedule">
-                Ütemezés
-            </button>
-            {% endif %}
-
-        </div>
-
-    </div>
-    <!-- futo meres gombok - ez alapbol rejtve van - ha van running job ez jelenik meg -->
-    <div id="form-buttons-disabled" class="hidden col-sm-6 text-right">
-        <div id="form-buttons" class="form-group">
-            <a class="command-button btn btn-sm btn-primary"
-                href="{{ url_for( 'measurements.measurements.index', equipment_slug=equipment_slug ) }}">Vissza</a>
-            <button type="submit" class="save btn btn-success btn-sm btn-block" name="action" value="save" disabled>Mentés</button>
-            <button type="submit" class="start btn btn-success btn-sm btn-block" name="action" value="start">
-                <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
-                Indítás
-            </button>
-            <button type="button" class="schedule btn btn-success btn-sm btn-block" name="action" value="schedule">
-                Ütemezés
-            </button>
-        </div>
+        {% if measure.id %}
+        <button id="saveMeasurementButton" type="submit" class="save btn btn-success btn-sm btn-block" name="action"
+                value="save">Mentés
+        </button>
+        {% else %}
+        <button id="createMeasurementButton" type="submit" class="save btn btn-success btn-sm btn-block" name="action"
+                value="create">Létrehozás
+        </button>
+        {% endif %}
+        {% if measure.id %}
+        <button id="startMeasurementButton" type="submit" class="start btn btn-success btn-sm btn-block" name="action"
+                value="start">
+            <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
+            Indítás
+        </button>
+        <button id="scheduleMeasurementButton" type="button" class="schedule btn btn-success btn-sm btn-block"
+                name="action" value="schedule">
+            Ütemezés
+        </button>
+        {% endif %}
 
     </div>
+
+    <!--</div>-->
 </div>
