@@ -618,13 +618,12 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
 @blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
 def export_batch(equipment_slug):
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
-
     measures_query = db_session.query(Measure).filter_by(major=True)\
                                               .join(Equipment)\
                                               .filter(Equipment.id == equipment.id)\
                                               .order_by(asc(Measure.name))
     measures = measures_query.all()
-    folder_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
+    batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
     # from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
     # to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
     for measure in measures:
@@ -638,8 +637,8 @@ def export_batch(equipment_slug):
                 to_zip=False,
                 batch_mode=True,
                 batch_mode_folder="{}-{}".format(
-                                                 equipment_slug,
-                                                 folder_date
+                                                 equipment.name,
+                                                 batch_date
                                                 )
             )
             meas_export.export_in_thread()

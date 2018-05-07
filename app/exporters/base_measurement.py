@@ -2,6 +2,7 @@ import glob
 import os.path
 import threading
 import zipfile
+import unicodedata
 import shutil
 from collections import OrderedDict
 from datetime import datetime
@@ -268,7 +269,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
         self.measure_run = db_session.query(MeasureRun).filter_by(measure_id=measure_id).first()
         self.measure = db_session.query(Measure).get(measure_id)
         self.batch_mode = batch_mode
-        self.batch_mode_folder = batch_mode_folder
+        self.batch_mode_folder = self.fs_friendly_formatter(batch_mode_folder)
         self.zip_file_path = None
 
         super().__init__(workstation_id,
@@ -283,7 +284,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
         Generate export file name
         :return: Generated export file name based on export date.
         """
-        return "{}.csv".format(self.measure_run.id)
+        return "{}.csv".format(self.fs_friendly_formatter(self.measure.name))
 
     def _get_export_path(self, measure_run: MeasureRun):
         """
@@ -312,3 +313,10 @@ class BatchMeasurementExport(BaseMeasurementExport):
         return send_file(os.path.realpath(zip_file_path+".zip"),
                             mimetype='application/zip',
                             as_attachment=True)
+
+    @staticmethod
+    def fs_friendly_formatter(input_str):
+        nfkd_form = unicodedata.normalize('NFKD', input_str)
+        return u"".join([c for c in nfkd_form if not unicodedata.combining(c)])\
+                .replace(" ","_")\
+                .lower()
