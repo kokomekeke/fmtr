@@ -205,6 +205,14 @@ class BaseMeasurementExport:
         os.makedirs(path, exist_ok=True)
         return open(os.path.join(path, name), mode, encoding='utf-8')
 
+    @staticmethod
+    def fs_friendly_formatter(input_str):
+        nfkd_form = unicodedata.normalize('NFKD', input_str)
+        return u"".join([c for c in nfkd_form if not unicodedata.combining(c)])\
+                .replace(" ","_")\
+                .lower()
+
+
 
 class SingleMeasurementExport(BaseMeasurementExport):
     """
@@ -313,10 +321,3 @@ class BatchMeasurementExport(BaseMeasurementExport):
         return send_file(os.path.realpath(zip_file_path+".zip"),
                             mimetype='application/zip',
                             as_attachment=True)
-
-    @staticmethod
-    def fs_friendly_formatter(input_str):
-        nfkd_form = unicodedata.normalize('NFKD', input_str)
-        return u"".join([c for c in nfkd_form if not unicodedata.combining(c)])\
-                .replace(" ","_")\
-                .lower()
