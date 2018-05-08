@@ -33,8 +33,9 @@ def fs_friendly_str(input_str):
     """
     nfkd_form = unicodedata.normalize('NFKD', input_str)
     return u"".join([c for c in nfkd_form if not unicodedata.combining(c)])\
-            .replace(" ","_")\
-            .lower()
+              .replace(" ", "_")\
+              .replace(":", "_")\
+              .lower()
 
 
 @kernel.app.template_filter('datetime')

@@ -2,7 +2,6 @@ import glob
 import os.path
 import threading
 import zipfile
-import unicodedata
 import shutil
 from collections import OrderedDict
 from datetime import datetime
@@ -14,6 +13,7 @@ import app
 from app.measurements.base import MeasureService
 from app.models import MeasureResult, Workstation
 from app.models import MeasureRun, Measure, db_session
+from app.utils import fs_friendly_str
 
 kernel = app.kernel()
 
@@ -192,7 +192,12 @@ class BaseMeasurementExport:
         Generate export file name
         :return: Generated export file name based on export date.
         """
-        return "%s.csv" % datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
+        if self.from_time and self.to_time:
+            return fs_friendly_str("{}__ETTOL_{}-EDDIG_{}.csv".format(self.measure.name,
+                                                                      self.from_time,
+                                                                      self.to_time))
+        else:
+            return "{}.csv".format(fs_friendly_str(self.measure.name))
 
     def _open_file(self, path, name, mode='w'):
         """
@@ -204,14 +209,6 @@ class BaseMeasurementExport:
         """
         os.makedirs(path, exist_ok=True)
         return open(os.path.join(path, name), mode, encoding='utf-8')
-
-    @staticmethod
-    def fs_friendly_formatter(input_str):
-        nfkd_form = unicodedata.normalize('NFKD', input_str)
-        return u"".join([c for c in nfkd_form if not unicodedata.combining(c)])\
-                .replace(" ","_")\
-                .lower()
-
 
 
 class SingleMeasurementExport(BaseMeasurementExport):
@@ -264,21 +261,20 @@ class BatchMeasurementExport(BaseMeasurementExport):
     """
     Create an export process to export data items from multiple MeasureRun connected to a similar Measure
     """
-
+    
     def __init__(self, workstation_id,
                  measure_run_id=None,
                  measure_id=None,
                  from_time=None,
                  to_time=None,
                  to_zip=False,
-                 batch_mode=False,
                  batch_mode_folder=None):
 
         self.measure_run = db_session.query(MeasureRun).filter_by(measure_id=measure_id).first()
         self.measure = db_session.query(Measure).get(measure_id)
-        self.batch_mode = batch_mode
-        self.batch_mode_folder = self.fs_friendly_formatter(batch_mode_folder)
+
         self.zip_file_path = None
+        self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
 
         super().__init__(workstation_id,
                      measure_run_id,
@@ -287,16 +283,9 @@ class BatchMeasurementExport(BaseMeasurementExport):
                      to_time,
                      to_zip)
 
-    def _generate_file_name(self):
-        """
-        Generate export file name
-        :return: Generated export file name based on export date.
-        """
-        return "{}.csv".format(self.fs_friendly_formatter(self.measure.name))
-
     def _get_export_path(self, measure_run: MeasureRun):
         """
-        Determine export root folder
+        Determine batch_mode folder
         :param measure_run: Measure run entity
         :return: Export path
         """
@@ -313,11 +302,13 @@ class BatchMeasurementExport(BaseMeasurementExport):
         :return:
         """
         zip_file_path = os.path.join(kernel.app.config['EXPORT_FOLDER'],
-                                           'batch_mode',
-                                           'zipped',
-                                           self.batch_mode_folder)
+                                                       'batch_mode',
+                                                       'zipped',
+                                                       self.batch_mode_folder)
+
         shutil.make_archive(zip_file_path, "zip", self.export_path)
         app.kernel().app.logger.info('New zipped batch export "/batch_mode/zipped/%s" created' % self.filename)
+
         return send_file(os.path.realpath(zip_file_path+".zip"),
                             mimetype='application/zip',
                             as_attachment=True)
