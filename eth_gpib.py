@@ -251,7 +251,7 @@ class ResourceManager(Thread):
                 time.sleep(2.5)
                 self.read_str = self.card.read()
                 time.sleep(2.5)
-                
+
                 lock.release()
 
                 print('query answer 1:'+str(self.read_str))

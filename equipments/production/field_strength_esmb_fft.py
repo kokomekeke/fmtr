@@ -98,7 +98,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.write_instance(str(window))
         # self.write_instance('LAGWHANN')
         # self.write_instance('LAGWRECT')
-        time.sleep(2.5)
+        time.sleep(5.5)
 
         '''
         if parameters['avg_mode_f'] == 'SUM':
@@ -145,10 +145,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.write_instance('FRANGKHZ80')  #set up the upper frequency range to 80KHz
         # time.sleep(2.5)
-        self.write_instance('STPFHZ' + str(self.stop_freq))
-        time.sleep(2.5)
         self.write_instance('STRFHZ' + str(self.start_freq))
-        time.sleep(2.5)
+        time.sleep(5.5)
+        self.write_instance('STPFHZ' + str(self.stop_freq))
+        time.sleep(5.5)
 
         # self.write_instance('YSCAUTO')
         # time.sleep(2.5)
