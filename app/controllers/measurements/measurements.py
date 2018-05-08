@@ -21,6 +21,7 @@ from app.exceptions import MeasureException, PersistenceException
 from app.exporters.base_measurement import BaseMeasurementExport
 from app.exporters.base_measurement import SingleMeasurementExport
 from app.exporters.base_measurement import MassMeasurementExport
+from app.exporters.base_measurement import BatchMeasurementExport
 from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
@@ -612,6 +613,36 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
         return meas_export.download_response_zipped()
     else:
         return meas_export.download_response()
+
+
+@blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
+def export_batch(equipment_slug):
+    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+    measures_query = db_session.query(Measure).filter_by(major=True)\
+                                              .join(Equipment)\
+                                              .filter(Equipment.id == equipment.id)\
+                                              .order_by(asc(Measure.name))
+    measures = measures_query.all()
+    batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
+    from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
+    to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
+    for measure in measures:
+        runs = measure.get_measure_runs_by_interval(from_ts=None, to_ts=None)
+        if runs:
+            meas_export = BatchMeasurementExport(
+                measure_id=measure.id,
+                from_time=from_time,
+                to_time=to_time,
+                workstation_id=measure.workstation_id,
+                to_zip=False,
+                batch_mode=True,
+                batch_mode_folder="{}-{}".format(
+                                                 equipment.name,
+                                                 batch_date
+                                                )
+            )
+            meas_export.export_in_thread()
+    return meas_export.download_batch_zip()
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>",

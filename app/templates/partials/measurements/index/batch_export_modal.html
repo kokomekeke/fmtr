@@ -1,0 +1,54 @@
+<div id="batch_export-modal" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+                <form method="post"
+                      action="{{ url_for('measurements.measurements.export_batch',
+                                        equipment_slug=equipment.slug,
+                                        equipment_id=equipment.id) }}">
+
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                            aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title">Kötegelt exportálás:</h4>
+                </div>
+                <div class="modal-body">
+                        <div class="row">
+                            <div class="form-horizontal">
+                                <div class="form-group">
+                                    <label for="export_start_date" class="col-sm-2 control-label">
+                                        {{ export_form.start_date.label }}
+                                    </label>
+                                    <div class="col-sm-10">
+                                            {{ export_form.start_date(class='form-control padding-md datetimepicker',
+                                                                    id="from") }}
+                                    </div>
+                                </div>
+                                <hr>
+                                <div class="form-group">
+                                    <label for="export_end_date" class="col-sm-2 control-label">
+                                        {{ export_form.end_date.label }}
+                                    </label>
+                                    <div class="col-sm-10">
+                                        {{ export_form.end_date(class='form-control padding-md datetimepicker',
+                                                                id="to") }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+                <div class="modal-footer" stlye="margin-top:20px">
+                    <div class="form-inline">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">
+                            Bezárás
+                        </button>
+                        <button type="submit"
+                                class="btn btn-primary">
+                            <i class="loader hidden gly-spin glyphicon glyphicon-cog"></i>
+                            Exportálás!
+                        </button>  
+                    </div>
+                </div>
+            </form>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
