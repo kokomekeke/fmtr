@@ -79,11 +79,11 @@ class ResourceManager(Thread):
                 addr = addr.split('::')
                 addr = addr[1]
 
-                self.card.write('++auto 0')
+
                 self.card.write('++eos 3')
                 self.card.write('++eoi 1')
                 self.card.write('++read_tmo_ms 3000')
-                self.card.write('++addr 8')
+                self.card.write('++addr 18')
                 self.card.write('++eot_enable 0')
                 self.card.write('++mode 1')
                 self.card.write('++read eoi')
@@ -114,7 +114,7 @@ class ResourceManager(Thread):
                 self.card.write('++eos 3')
                 self.card.write('++eoi 1')
                 self.card.write('++read_tmo_ms 3000')
-                self.card.write('++addr 29')
+                self.card.write('++addr 8')
                 self.card.write('++eot_enable 0')
                 self.card.write('++mode 1')
                 self.card.write('++read eoi')
@@ -163,7 +163,7 @@ class ResourceManager(Thread):
             if (self.gpib_d == ('GPIB2')):
 
 
-                print('0 board write')
+                print('2 board write'+ str(string_wr))
                 lock.acquire()
 
                 print('gpib write cmd:' + str(self.addressing))
@@ -179,12 +179,13 @@ class ResourceManager(Thread):
 
             elif (self.gpib_d == ('GPIB1')):
 
-                print('1 board write')
+                print('1 board write'+ str(string_wr))
                 lock.acquire()
 
                 print('gpib write cmd:' + str(self.addressing))
 
                 self.card.write(self.addressing)
+
                 self.card.write('++auto 0')
 
                 self.card.write(string_wr)
@@ -225,7 +226,7 @@ class ResourceManager(Thread):
             print('query'+str(datetime.datetime.now()) + ' ' + string_qr)
 
             if (self.gpib_d == ('GPIB2')):
-                print('0 board query')
+                print('2 board query'+str(string_qr))
 
                 lock.acquire()
 
@@ -240,10 +241,8 @@ class ResourceManager(Thread):
             elif (self.gpib_d == ('GPIB1')):
                 print('1 board query:'+str(string_qr))
 
-                # buff = self.card.query('++read eoi')
-
                 lock.acquire()
-
+                #a query itt van megcsinalva egy write/read kombinacioban de vszeg ezt sem lehet ilyen gyorsan kiadni a muszernek...
                 self.card.write('++auto 1')
 
                 self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
@@ -292,7 +291,7 @@ class ResourceManager(Thread):
             print('first char of the addr rd:' + str(self.gpib_d[0]))
 
             if (self.gpib_d == ('GPIB2')):
-                print('0 and 1 board read')
+                print('2 board read')
 
                 # buff = self.card.query('++read eoi')
 
@@ -306,7 +305,7 @@ class ResourceManager(Thread):
                 lock.release()
 
             elif (self.gpib_d == ('GPIB1')):
-                print('0 and 1 board read')
+                print('1 board read')
 
                 # buff = self.card.query('++read eoi')
 
@@ -357,8 +356,8 @@ class ResourceManager(Thread):
 
                 lock.release()
 
-            elif (self.gpib_d == ('GPIB0')):
-                print('0 board srq')
+            elif (self.gpib_d == ('GPIB1')):
+                print('1 board srq')
 
                 # buff = self.card.query('++read eoi')
 
