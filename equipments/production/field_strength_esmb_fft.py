@@ -72,33 +72,33 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
         self.write_instance('CHANNEL1')
-        time.sleep(1.5)
+        time.sleep(0.5)
         self.write_instance('SENSA0')
-        time.sleep(1.5)
+        time.sleep(0.5)
         self.write_instance('SENSADV20')
-        time.sleep(1.5)
+        time.sleep(0.5)
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.write_instance('STOP')
-        time.sleep(1.5)
+        time.sleep(0.5)
         self.write_instance('MSPECTRM')
-        time.sleep(1.5)
+        time.sleep(0.5)
         self.write_instance('POWERSCP')
-        time.sleep(1.5)
+        time.sleep(0.5)
         self.write_instance('LINFRES')
-        time.sleep(1.5)
+        time.sleep(0.5)
         self.write_instance('SINGLET')  # single display mode
-        time.sleep(1.5)
+        time.sleep(0.5)
         self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
-        time.sleep(1.5)
+        time.sleep(0.5)
         self.write_instance('CHASPCTI')
-        time.sleep(1.5)
+        time.sleep(0.5)
 
         self.write_instance(str(window))
         # self.write_instance('LAGWHANN')
         # self.write_instance('LAGWRECT')
-        time.sleep(1.5)
+        time.sleep(0.5)
 
         '''
         if parameters['avg_mode_f'] == 'SUM':
@@ -202,7 +202,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.write_instance('AVGOVLMX')
         time.sleep(2.5)
         self.write_instance('START')  # itt inditjuk az atlagolast
-        time.sleep(1.5)
+        time.sleep(2.5)
 
         start = datetime.datetime.now().timestamp()
         fft_delay = self.no_val / self.span
@@ -220,7 +220,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         time.sleep(5.5)
 
         self.write_instance('YSCAUTO')
-        time.sleep(1.5)
+        time.sleep(2.5)
 
         _start = datetime.datetime.now()
         trace = self.query_instance('REQDT')

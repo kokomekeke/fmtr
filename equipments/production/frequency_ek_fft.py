@@ -26,8 +26,19 @@ class EquipmentFrequencyEKFFT(Equipment):
 
     def config(self, parameters):
         self.count = 0
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_no_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'obw'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = float(parameters['avg_no_f'])
@@ -153,7 +164,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.write_instance('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
         # time.sleep(0.5)
 
-
     def init_results(self, no_val):
         self.no_val = no_val
         self.freq_step = self.span / no_val
@@ -192,7 +202,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.write_instance('AVGOVLMX')
         time.sleep(2.5)
         self.write_instance('START') #itt inditjuk az atlagolast
-        time.sleep(0.5)
+        time.sleep(2.5)
 
 
 
@@ -212,7 +222,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         time.sleep(5.5)
 
         self.write_instance('YSCAUTO')
-        time.sleep(0.5)
+        time.sleep(2.5)
 
         _start = datetime.datetime.now()
         trac = self.query_instance('REQDT')
