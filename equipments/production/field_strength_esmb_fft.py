@@ -75,7 +75,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         time.sleep(2.5)
         self.write_instance('SENSA0')
         time.sleep(2.5)
-        self.write_instance('SENSADV20')
+        self.write_instance('SENSADV10')
         time.sleep(2.5)
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
@@ -216,13 +216,17 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # itt kezdodik a varakozas es visszaszamlalas (?)
         time.sleep(int(avg_no))  # TODO it is the same with the no of avaraged samples
 
-        self.write_instance('CHAPWSPA')
+        #self.write_instance('CHAPWSPA')
+        self.write_instance('CHASPCTI')
         time.sleep(5.5)
 
         #self.write_instance('YSCAUTO')
         #time.sleep(2.5)
 
         _start = datetime.datetime.now()
+        #buff  = self.query_instance('REQDTN')
+        #print('buff.:', buff)
+        #time.sleep(5.5)
         trace = self.query_instance('REQDT')
         print('trace:' + str(trace))
 
