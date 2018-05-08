@@ -190,7 +190,7 @@ class ResourceManager(Thread):
 
                 self.card.write(string_wr)
 
-                self.card.write('++auto 1')
+                #self.card.write('++auto 1')
 
                 lock.release()
                 print('send message to fft:' + str(string_wr))
@@ -243,10 +243,15 @@ class ResourceManager(Thread):
 
                 lock.acquire()
                 #a query itt van megcsinalva egy write/read kombinacioban de vszeg ezt sem lehet ilyen gyorsan kiadni a muszernek...
-                self.card.write('++auto 1')
+                self.card.write('++auto 0')
 
-                self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
-
+                #self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
+                buff = self.card.write(string_qr)
+                print('query write return...:', buff)
+                time.sleep(2.5)
+                self.read_str = self.card.read()
+                time.sleep(2.5)
+                
                 lock.release()
 
                 print('query answer 1:'+str(self.read_str))
