@@ -624,15 +624,15 @@ def export_batch(equipment_slug):
                                               .order_by(asc(Measure.name))
     measures = measures_query.all()
     batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
-    # from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
-    # to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
+    from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
+    to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
     for measure in measures:
         runs = measure.get_measure_runs_by_interval(from_ts=None, to_ts=None)
         if runs:
             meas_export = BatchMeasurementExport(
                 measure_id=measure.id,
-                from_time=None,
-                to_time=None,
+                from_time=from_time,
+                to_time=to_time,
                 workstation_id=measure.workstation_id,
                 to_zip=False,
                 batch_mode=True,
