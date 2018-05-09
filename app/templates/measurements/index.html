@@ -15,14 +15,6 @@
 {% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
 <div class="well well-smt">
     <div class="form-inline pull-right">
-            {% if measures %}
-                <a class="btn btn-default"
-                   data-toggle="modal" 
-                   data-target="#batch_export-modal">
-                   <span class="glyphicon glyphicon-export" aria-hidden="true"></span>
-                   Export
-                </a>
-            {% endif %}
         <div class="form-group text-right">
             <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
                class="btn btn-primary">Új mérés</a>
@@ -49,7 +41,17 @@
         <table class="table table-bordered">
             <thead>
             <tr>
-                <th>Mérések <span class="badge pull-right">{{ total_count }} db</span></th>
+                <th>
+                    <div>
+                        <div class="lead">Mérések <span class="badge pull-right">{{ total_count }} db</span></div>
+                    </div>
+                    <hr>
+                    {% if measures %}
+                        {% include 'partials/measurements/index/export_well.html' %}
+                    {% else %}
+                        <p>Még nincs felvett mérés.</p>
+                    {% endif %}
+                </th>
             </tr>
             </thead>
             <tbody>
@@ -59,7 +61,7 @@
                     <div class="row">
                         <div class="col-xs-12">
                             <button id="trigger_meas_pane-{{ measure.id }}" href="#measure-data-{{ measure.id }}" class="btn btn-default btn-xs"
-                               data-toggle="collapse">+</button>
+                               data-toggle="collapse"><span class="	glyphicon glyphicon-folder-open" aria-hidden="true"></span></button>
 
 
                             {{ measure.name }}
@@ -165,7 +167,7 @@
                             </div>
 
                             <div class="tab-pane results" id="results-{{ measure.id }}">
-                                <form method="post"
+                               {# <form method="post"
                                       action="{{ url_for(
                                             'measurements.measurements.export_all',
                                             equipment_slug=measure.equipment.slug,
@@ -198,7 +200,7 @@
                                                 <button id="buttonFilter-{{ measure.id }}" class="btn btn-primary btn-xs" type="button">Szűrés</button>
                                                 <input type="checkbox" name="to_zip" value="True"
                                                        style="vertical-align: text-bottom">
-                                                
+
                                                 <label>Zip</label>
                                                 <button type="submit" class="btn btn-primary btn-xs export">Exportál</button>
 
@@ -217,6 +219,7 @@
                                             </div>
                                         </div>
                                     </div>
+                            </form> #}
 
                                     <table class="table table-striped table-hover table-condensed table-bordered">
                                         {% for run in paginated_runs[measure.id] %}
@@ -232,7 +235,6 @@
                                         <div class="text-center">{{ render_pagination(paginators[measure.id], outer_page=pagination.page, opened_measure_id=measure.id) }}</div>
                                         {% endif %}
                                     </table>
-                                </form>
                             </div>
 
                         </div>
@@ -304,6 +306,5 @@
 
 {% block modals %}
 {% include 'partials/schedule_modal.html' %}
-{% include 'partials/measurements/index/batch_export_modal.html' %}
 {% include 'partials/delete_confirm_modal.html'%}
 {% endblock %}
