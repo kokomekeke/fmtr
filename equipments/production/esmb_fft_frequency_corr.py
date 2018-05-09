@@ -31,7 +31,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
-        avg_no = int(parameters['avg_no_f'])
+        self.avg_no = int(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
@@ -69,10 +69,9 @@ class EquipmentFftFrequencyCorr(Equipment):
         else:
             self.write_instance('AVGEXP')
 
+        self.write_instance('AVGNO ' + str(self.avg_no))
 
-        self.write_instance('AVGNO ' + str(avg_no))
-
-        self.write_instance('AVGLIMIT ' + str(avg_no))
+        self.write_instance('AVGLIMIT ' + str(self.avg_no))
 
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency

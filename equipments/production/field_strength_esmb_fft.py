@@ -28,7 +28,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def config(self, parameters):
         gpib_addr = str(parameters['gpib_addr_f'])
-        avg_no = int(parameters['avg_no_f'])
+        self.avg_no = int(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
@@ -83,13 +83,13 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         time.sleep(1)
 
-        print('act no'+str(avg_no))
+        print('act no'+str(self.avg_no))
 
-        self.write_instance('AVGNO ' + str(avg_no))
+        self.write_instance('AVGNO ' + str(self.avg_no))
 
         time.sleep(1)
 
-        self.write_instance('AVGLIMIT ' + str(avg_no))
+        self.write_instance('AVGLIMIT ' + str(self.avg_no))
 
         time.sleep(1)
 
@@ -97,7 +97,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         time.sleep(1)
 
-        print('act no2' + str(avg_no))
+        print('act no2' + str(self.avg_no))
 
 
         if parameters['avg_mode_f'] == 'SUM':
@@ -108,11 +108,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         time.sleep(1)
 
 
-        self.write_instance('AVGNO ' + str(avg_no))
+        self.write_instance('AVGNO ' + str(self.avg_no))
 
         time.sleep(1)
 
-        self.write_instance('AVGLIMIT ' + str(avg_no))
+        self.write_instance('AVGLIMIT ' + str(self.avg_no))
 
         time.sleep(1)
 

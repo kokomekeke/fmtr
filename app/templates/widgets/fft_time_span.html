@@ -16,15 +16,13 @@
 </div>
 <script>
         $(function () {
-
-
-
             let setDelayTime = function() {
                                 let delay_time = 1/($('#span_f_select_field').val()/800);
+                                delay_time += parseInt($("input[name$='avg_no_f']").val(), 10);
                                 $('#fft_time_span_indicator').val(delay_time);
-                            }
+                            };
             setDelayTime();
-            $('#span_f_select_field').on('change', setDelayTime);
+            $("#span_f_select_field, input[name$='avg_no_f']").on('change', setDelayTime);
 
             window.addEventListener('current_context_changed', function (e) {
                 $('#fft_time_span_indicator').val(e.detail.current_delay_time);
