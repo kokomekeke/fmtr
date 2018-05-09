@@ -59,8 +59,13 @@
                     <tr id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}">
                         <td>
                             <div class="row">
-                                <div class="col-xs-12">
-                                    <input type="checkbox" value="">
+                                <div class="col-xs-1" style="border-right: 1px solid #999999;">
+                                    <input type="checkbox"
+                                           class="export-check-box"
+                                           value="{{ measure.id }}"
+                                           onclick="setCheckBoxState(this)">
+                                </div>
+                                <div class="col-xs-11">
                                     <button id="trigger_meas_pane-{{ measure.id }}"
                                             href="#measure-data-{{ measure.id }}" class="btn btn-default btn-xs"
                                             data-toggle="collapse"><span class="	glyphicon glyphicon-folder-open"
@@ -241,19 +246,19 @@
                 measureList.updateScheduleList(measureId);
             });
 
-
-        })
+        });
 
 
         // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda
-        {% if opened_measure_id %}
-            if ($(document).ready) {
-                $('#trigger_meas_pane-{{ opened_measure_id }}').click();
-                $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').tab('show');
-                $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').get(0).scrollIntoView();
-            }
-        {% endif %}
-
+        {#
+            {% if opened_measure_id %}
+                if ($(document).ready) {
+                    $('#trigger_meas_pane-{{ opened_measure_id }}').click();
+                    $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').tab('show');
+                    $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').get(0).scrollIntoView();
+                }
+            {% endif %}
+        #}
     </script>
 {% endblock %}
 

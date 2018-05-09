@@ -1,8 +1,5 @@
 <div class="well well-smt">
-    <form method="post"
-          action="{{ url_for('measurements.measurements.export_batch',
-                                        equipment_slug=equipment.slug,
-                                        equipment_id=equipment.id) }}">
+    <form id="export_form">
         <div class="row">
             <div class="form-horizontal col-sm-8" style="border-right: 2px solid #ffffff;">
                 <div class="form-group">
@@ -29,7 +26,7 @@
                 <div class="row form-group">
                     <div class="col-sm-12">
                         <a id="buttonFilter"
-                                class="btn btn-default btn-block">
+                           class="btn btn-default btn-block">
                             <span class="glyphicon glyphicon-filter" aria-hidden="true"></span>
                             Szűrés
                         </a>
@@ -37,11 +34,11 @@
                 </div>
                 <div class="row form-group">
                     <div class="col-sm-12">
-                        <button type="submit"
-                                class="btn btn-default btn-block ">
+                        <a onclick="sendForm()"
+                           class="btn btn-default btn-block ">
                             <span class="glyphicon glyphicon-export" aria-hidden="true"></span>
                             Exportálás
-                        </button>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -51,11 +48,94 @@
 </div>
 
 <script>
+    function sendForm() {
+        let formData = {};
+        formData.form = $("#export_form").serializeArray();
+        formData['checkbox_states'] = JSON.parse(localStorage.getItem("{{ equipment.slug }}-checkbox_states"));
+        formData = JSON.stringify(formData);
+        const xhr = new XMLHttpRequest();
+        let url = "{{ url_for('measurements.measurements.export_batch',
+                                        equipment_slug=equipment.slug,
+                                        equipment_id=equipment.id) }}"
+        xhr.open('POST', url, true);
+        xhr.responseType = 'arraybuffer';
+        {# Handle file as an ajax response #}
+        xhr.onload = function () {
+            if (this.status === 200) {
+                var filename = "";
+                var disposition = xhr.getResponseHeader('Content-Disposition');
+                if (disposition && disposition.indexOf('attachment') !== -1) {
+                    var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                    var matches = filenameRegex.exec(disposition);
+                    if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
+                }
+                var type = xhr.getResponseHeader('Content-Type');
+
+                var blob = typeof File === 'function'
+                    ? new File([this.response], filename, {type: type})
+                    : new Blob([this.response], {type: type});
+                if (typeof window.navigator.msSaveBlob !== 'undefined') {
+                    // IE workaround for "HTML7007: One or more blob URLs were revoked by closing the blob for which they were created. These URLs will no longer resolve as the data backing the URL has been freed."
+                    window.navigator.msSaveBlob(blob, filename);
+                } else {
+                    var URL = window.URL || window.webkitURL;
+                    var downloadUrl = URL.createObjectURL(blob);
+
+                    if (filename) {
+                        // use HTML5 a[download] attribute to specify filename
+                        var a = document.createElement("a");
+                        // safari doesn't support this yet
+                        if (typeof a.download === 'undefined') {
+                            window.location = downloadUrl;
+                        } else {
+                            a.href = downloadUrl;
+                            a.download = filename;
+                            document.body.appendChild(a);
+                            a.click();
+                        }
+                    } else {
+                        window.location = downloadUrl;
+                    }
+
+                    setTimeout(function () {
+                        URL.revokeObjectURL(downloadUrl);
+                    }, 100); // cleanup
+                }
+            }
+        };
+        xhr.setRequestHeader('Content-type', 'application/json');
+        xhr.send(formData);
+    }
+
+
+    $(document).ready(function () {
+        restoreCheckBoxStates()
+    });
+
+    function restoreCheckBoxStates() {
+        let checkbox_states = JSON.parse(localStorage.getItem("{{ equipment.slug }}-checkbox_states"));
+        let checkboxs = $('.export-check-box');
+        for (let i = 0; i < checkboxs.length; i++) {
+            let selected = checkboxs[i];
+            selected.checked = checkbox_states[selected.value]
+        }
+    }
+
+    function setCheckBoxState(item) {
+        let checkbox_states = JSON.parse(localStorage.getItem("{{ equipment.slug }}-checkbox_states"));
+        if (!checkbox_states) {
+            checkbox_states = {};
+        }
+        checkbox_states[item.value] = item.checked;
+        localStorage.setItem('{{ equipment.slug }}-checkbox_states', JSON.stringify(checkbox_states));
+    }
+
+
     // add buttonFilter onclick handler
-    $("#buttonFilter").on("click", function() {
+    $("#buttonFilter").on("click", function () {
         let url = '{{ url_for('measurements.measurements.index', page=page, active_result_page=1, opened_measure_id=1, equipment_slug = equipment.slug, from_str = '__FROM__', to_str = '__TO__') }}';
         let DATE_FROM_FIELD_VAL = $("#from").val();
-        let DATE_TO_FIELD_VAL =  $("#to").val();
+        let DATE_TO_FIELD_VAL = $("#to").val();
         url = url.replace("__FROM__", DATE_FROM_FIELD_VAL.replace(" ", "_"));
         url = url.replace("__TO__", DATE_TO_FIELD_VAL.replace(" ", "_"));
         console.debug("filter measure-runs from", DATE_FROM_FIELD_VAL, "to", DATE_TO_FIELD_VAL);
