@@ -86,6 +86,7 @@ class Equipment(LoggableMixin):
     def fft_delay_proc(self, **kwargs):
         """  801 pont - 1 a kerek értékekért """
         delay = (self.no_val - 1) / self.span
+        delay += self.avg_no
         elapsed_time = 0
         self.terminated = False
         while elapsed_time <= delay and delay - elapsed_time >= 0 and not self.terminated:
