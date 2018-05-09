@@ -23,10 +23,22 @@ class EquipmentFrequencyEKFFT(Equipment):
     highest = dict()
     ek_frequency=0
 
+
     def config(self, parameters):
         self.count = 0
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_no_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'obw'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         self.avg_no = float(parameters['avg_no_f'])
@@ -109,33 +121,33 @@ class EquipmentFrequencyEKFFT(Equipment):
         '''
         # begin of actual start and stop frequency setting request
         self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
+        time.sleep(0.5)
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
         print('start' + str(float(self.start_stat)))
 
         self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
+        time.sleep(0.5)
         self.stop_stat = self.stop_req.split(' ')
         self.stop_stat = self.stop_stat[1]
         print('stop' + str(float(self.stop_stat)))
-
         if (float(self.stop_freq) < float(self.start_stat)):
-
             self.write_instance('STRFHZ ' + str(self.start_freq))
             time.sleep(0.5)
-
             self.write_instance('STPFHZ ' + str(self.stop_freq))
-
-        else:
-
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-
             time.sleep(0.5)
-
-            self.write_instance('STRFHZ ' + str(self.start_freq))      
+        else:
+            self.write_instance('STPFHZ ' + str(self.stop_freq))
+            time.sleep(0.5)
+            self.write_instance('STRFHZ ' + str(self.start_freq))
+            time.sleep(0.5)
         '''
-        self.write_instance('STRFHZ' + str(self.start_freq))
-        time.sleep(2.5)
+
+        #self.write_instance('FRANGKHZ20')  # set up the upper frequency range to 80KHz
+        #time.sleep(2.5)
         self.write_instance('STPFHZ' + str(self.stop_freq))
+        time.sleep(2.5)
+        self.write_instance('STRFHZ' + str(self.start_freq))
         time.sleep(2.5)
 
         # self.write_instance('YSCAUTO')
@@ -152,7 +164,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.write_instance('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
         # time.sleep(0.5)
 
-
     def init_results(self, no_val):
         self.no_val = no_val
         self.freq_step = self.span / no_val
@@ -161,6 +172,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.sums = [0] * no_val
 
     def measure(self, parameters):
+        #self.esmb_measure = esmb_measure #TODO ide majd az EK meres kell
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
 
@@ -168,7 +180,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         avg_no = str(parameters['avg_no_f'])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
@@ -190,7 +202,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.write_instance('AVGOVLMX')
         time.sleep(2.5)
         self.write_instance('START') #itt inditjuk az atlagolast
-        time.sleep(0.5)
+        time.sleep(2.5)
 
 
 
@@ -212,11 +224,11 @@ class EquipmentFrequencyEKFFT(Equipment):
         time.sleep(5.5)
 
         self.write_instance('YSCAUTO')
-        time.sleep(0.5)
+        time.sleep(2.5)
 
         _start = datetime.datetime.now()
         trac = self.query_instance('REQDT')
-        print('trac:'+str(trac))
+        print('trace:'+str(trac))
 
         trac = trac.split(' ')
         # print('trac', trac)
@@ -239,7 +251,16 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.calculate_obw()
         self.calculate_highest_level()
 
-        yield dict(time=time.time(),result=self.values, freqs=self.freqs, obw_data=self.obw_data, highest=self.highest)
+
+        yield dict(
+            time=time.time(),
+            result=self.values,
+            freqs=self.freqs,
+            obw_data=self.obw_data,
+            highest=self.highest)
+
+
+
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
