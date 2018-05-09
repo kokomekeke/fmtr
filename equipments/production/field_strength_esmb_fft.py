@@ -208,8 +208,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('fft_delay', fft_delay)
         self.fft_delay_proc()
 
-
-        time.sleep(int(avg_no))  # TODO it is the same with the mo of avaraged samples
+        # time.sleep(int(avg_no))  # TODO it is the same with the mo of avaraged samples
+        #  - Ez a delay mar benne van felette levo func callba
 
         _start = datetime.datetime.now()
         trac = self.query_instance('REQDT')
