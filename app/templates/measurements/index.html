@@ -55,6 +55,18 @@
                 </tr>
                 </thead>
                 <tbody>
+                        <tr class="measure-record">
+                            <td>
+                                <div class="row">
+                                    <div class="col-xs-1" style="border-right: 1px solid #999999;">
+                                        <input type="checkbox"
+                                               onclick="setAllCheckbox(this)">
+                                    </div>
+                                    <div class="col-xs-11">
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
                 {% for measure in measures %}
                     <tr id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}">
                         <td>
@@ -80,8 +92,8 @@
 
                                         <a class="btn btn-default btn-xs"
                                            href="{{ url_for('measurements.measurements.main_modify_measurement',
-                                   equipment_slug =  measure.equipment.slug,
-                                   measure_id=measure.id) }}">
+                                           equipment_slug =  measure.equipment.slug,
+                                           measure_id=measure.id) }}">
                                             <span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
                                             Szerkesztés
                                         </a>
@@ -97,17 +109,17 @@
                                             Indítás most
                                         </button>
                                         {#
-                                <button type="button"
-                                        class="schedule btn btn-default btn-xs"
-                                        data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">
-                                    <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
-                                    Ütemezés
-                                </button>
-                                #}
+                                        <button type="button"
+                                                class="schedule btn btn-default btn-xs"
+                                                data-schedule-action="{{ url_for('measurements.measurements.schedule_measurement', measurement_id=measure.id) }}">
+                                            <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
+                                            Ütemezés
+                                        </button>
+                                        #}
                                         <a class="btn btn-danger btn-xs"
                                            data-href="{{ url_for('measurements.measurements.main_delete_measurement',
-                                                          equipment_slug =  measure.equipment.slug,
-                                                          measure_id=measure.id) }}"
+                                                                  equipment_slug =  measure.equipment.slug,
+                                                                  measure_id=measure.id) }}"
                                            data-toggle="modal"
                                            data-target="#confirm-delete">
                                             <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
@@ -132,21 +144,21 @@
                                         <table class="table table-striped">
                                             <tbody>
                                             {% if (equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure or
-                                    equipment.slug == 'esmb_fft_frequency_corr' and measure.esmb_measure) %}
+                                            equipment.slug == 'esmb_fft_frequency_corr' and measure.esmb_measure) %}
                                                 {% with shift_number=shift_number, fft_measure=measure, esmb_measure=measure.esmb_measure %}
                                                     {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
-                                    missing %}
+                                            missing %}
                                                 {% endwith %}
                                             {% elif equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
                                                 {% with shift_number=shift_number, fft_measure=measure, ek_measure=measure.ek_measure %}
                                                     {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
-                                    missing %}
+                                            missing %}
                                                 {% endwith %}
                                             {% else %}
                                                 {% with shift_number=shift_number, measure_config=label_map.get_label_value_map(equipment.slug,
-                                    measure.config|from_json) %}
+                                            measure.config|from_json) %}
                                                     {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore
-                                    missing %}
+                                            missing %}
                                                 {% endwith %}
                                             {% endif %}
                                             </tbody>

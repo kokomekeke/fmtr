@@ -53,14 +53,14 @@
         formData.form = $("#export_form").serializeArray();
         formData['checkbox_states'] = JSON.parse(localStorage.getItem("{{ equipment.slug }}-checkbox_states"));
         formData = JSON.stringify(formData);
-        const xhr = new XMLHttpRequest();
+        const file_download = new XMLHttpRequest();
         let url = "{{ url_for('measurements.measurements.export_batch',
                                         equipment_slug=equipment.slug,
                                         equipment_id=equipment.id) }}"
-        xhr.open('POST', url, true);
-        xhr.responseType = 'arraybuffer';
+        file_download.open('POST', url, true);
+        file_download.responseType = 'arraybuffer';
         {# Handle file as an ajax response #}
-        xhr.onload = function () {
+        file_download.onload = function () {
             if (this.status === 200) {
                 var filename = "";
                 var disposition = xhr.getResponseHeader('Content-Disposition');
@@ -103,8 +103,8 @@
                 }
             }
         };
-        xhr.setRequestHeader('Content-type', 'application/json');
-        xhr.send(formData);
+        file_download.setRequestHeader('Content-type', 'application/json');
+        file_download.send(formData);
     }
 
 
@@ -114,6 +114,10 @@
 
     function restoreCheckBoxStates() {
         let checkbox_states = JSON.parse(localStorage.getItem("{{ equipment.slug }}-checkbox_states"));
+        if (checkbox_states === null) {
+            checkbox_states = {};
+            localStorage.setItem('{{ equipment.slug }}-checkbox_states', JSON.stringify(checkbox_states));
+        }
         let checkboxs = $('.export-check-box');
         for (let i = 0; i < checkboxs.length; i++) {
             let selected = checkboxs[i];
@@ -128,6 +132,19 @@
         }
         checkbox_states[item.value] = item.checked;
         localStorage.setItem('{{ equipment.slug }}-checkbox_states', JSON.stringify(checkbox_states));
+    }
+
+
+    function setAllCheckbox(item) {
+        let all_true_checkbox = { {% for measure in all_meas %}
+                "{{ measure.id }}": true,
+            {% endfor %} };
+        if (item.checked) {
+            localStorage.setItem('{{ equipment.slug }}-checkbox_states', JSON.stringify(all_true_checkbox));
+        } else {
+            localStorage.setItem('{{ equipment.slug }}-checkbox_states', JSON.stringify({}));
+        }
+        restoreCheckBoxStates();
     }
 
 

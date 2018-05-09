@@ -92,8 +92,11 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
     # TODO: modelhez
     measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
         Equipment.id == equipment.id).order_by(
-        asc(Measure.name)).limit(PER_PAGE).offset(offset)
+        asc(Measure.name))
     measures = measure_query.all()
+    all_meas = measures
+    measures = measures[offset:offset + PER_PAGE]
+
 
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:
@@ -132,6 +135,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         'measurements/index.html',
         equipment=equipment,
         measures=measures,
+        all_meas=all_meas,
         export_form=export_form,
         page=page,
         opened_measure_id=opened_measure_id,
