@@ -66,13 +66,13 @@ class EquipmentFieldStrengthEK(Equipment):
 
         # set demodulation mode
         if dem == "AM":
-            self.instance.write('A00l10000')
+            self.instance.write('A00I1')
         if dem == "CW":
-            self.instance.write('A00l50000')
+            self.instance.write('A00I5')
         if dem == "LSB":
-            self.instance.write('A00l30000')
+            self.instance.write('A00I3')
         if dem == "USB":
-            self.instance.write('A00l20000')
+            self.instance.write('A00I2')
 
         #itt harmadszor irjuk ki az AGC modot, tenyleg kell ennyiszer?
         self.instance.write('A00R0') #set the receiver to AGC
