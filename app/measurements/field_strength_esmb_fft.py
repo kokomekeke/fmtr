@@ -221,6 +221,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         min_value = min(values)
         max_value = max(values)
 
+
+        self.logger.warning('Displayed number of points: %s' % str(len(values)))
+
         return dict(
             **kwargs,
             data=kwargs['chart'],
