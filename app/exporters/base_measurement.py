@@ -2,6 +2,7 @@ import glob
 import os.path
 import threading
 import zipfile
+import shutil
 from collections import OrderedDict
 from datetime import datetime
 from mimetypes import MimeTypes
@@ -12,13 +13,18 @@ import app
 from app.measurements.base import MeasureService
 from app.models import MeasureResult, Workstation
 from app.models import MeasureRun, Measure, db_session
+from app.utils import fs_friendly_str
 
 kernel = app.kernel()
 
 
 class BaseMeasurementExport:
 
-    def __init__(self, workstation_id, measure_run_id=None, measure_id=None, from_time=None, to_time=None,
+    def __init__(self, workstation_id,
+                 measure_run_id=None,
+                 measure_id=None,
+                 from_time=None,
+                 to_time=None,
                  to_zip=False):
         current_app.logger.info('Start exporter for measure run[%s]' % measure_run_id)
         self.workstation = db_session.query(Workstation).get(workstation_id)
@@ -186,7 +192,12 @@ class BaseMeasurementExport:
         Generate export file name
         :return: Generated export file name based on export date.
         """
-        return "%s.csv" % datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
+        if self.from_time and self.to_time:
+            return fs_friendly_str("{}__ETTOL_{}-EDDIG_{}.csv".format(self.measure.name,
+                                                                      self.from_time,
+                                                                      self.to_time))
+        else:
+            return "{}.csv".format(fs_friendly_str(self.measure.name))
 
     def _open_file(self, path, name, mode='w'):
         """
@@ -205,11 +216,21 @@ class SingleMeasurementExport(BaseMeasurementExport):
     Create an export process to export data items from a MeasureRun
     """
 
-    def __init__(self, workstation_id, measure_run_id=None, measure_id=None, from_time=None, to_time=None,
+    def __init__(self, workstation_id,
+                 measure_run_id=None,
+                 measure_id=None,
+                 from_time=None,
+                 to_time=None,
                  to_zip=False):
         self.measure_run = db_session.query(MeasureRun).get(measure_run_id)
         self.measure = self.measure_run.measure
-        super().__init__(workstation_id, measure_run_id, measure_id, from_time, to_time, to_zip)
+
+        super().__init__(workstation_id,
+                         measure_run_id,
+                         measure_id,
+                         from_time,
+                         to_time,
+                         to_zip)
 
 
 class MassMeasurementExport(BaseMeasurementExport):
@@ -225,4 +246,75 @@ class MassMeasurementExport(BaseMeasurementExport):
                  to_zip=False):
         self.measure_run = db_session.query(MeasureRun).filter_by(measure_id=measure_id).first()
         self.measure = db_session.query(Measure).get(measure_id)
-        super().__init__(workstation_id, measure_run_id, measure_id, from_time, to_time, to_zip)
+
+        super().__init__(workstation_id,
+                         measure_run_id,
+                         measure_id,
+                         from_time,
+                         to_time,
+                         to_zip)
+
+
+class BatchMeasurementExport(BaseMeasurementExport):
+    """
+    Create an export process to export data items from multiple MeasureRun connected to a similar Measure
+    """
+
+    def __init__(self, workstation_id,
+                 measure_run_id=None,
+                 measure_id=None,
+                 from_time=None,
+                 to_time=None,
+                 to_zip=False,
+                 batch_mode_folder=None):
+
+        self.measure_run = db_session.query(MeasureRun).filter_by(measure_id=measure_id).first()
+        self.measure = db_session.query(Measure).get(measure_id)
+
+        self.zip_file_path = None
+        self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
+
+        super().__init__(workstation_id,
+                         measure_run_id,
+                         measure_id,
+                         from_time,
+                         to_time,
+                         to_zip)
+
+    def _get_export_path(self, measure_run: MeasureRun):
+        """
+        Determine batch_mode folder
+        :param measure_run: Measure run entity
+        :return: Export path
+        """
+        if measure_run is None:
+            return kernel.app.config['EXPORT_FOLDER']
+        else:
+            return os.path.join(kernel.app.config['EXPORT_FOLDER'],
+                                'batch_mode',
+                                self.batch_mode_folder)
+
+    def download_batch_zip(self):
+        """
+        Create zip in separate Thread
+        :return: send_file
+        """
+        zipper_thread = threading.Thread(target=self.create_batch_zip)
+        zipper_thread.daemon = True
+        zipper_thread.run()
+        return send_file(os.path.realpath(self.zip_file_path + ".zip"),
+                         mimetype='application/zip',
+                         as_attachment=True)
+
+    # TODO: Integrálni a BaseMeasurementExport-ba.
+    def create_batch_zip(self):
+        """
+        Creates zip file
+        :return:
+        """
+        self.zip_file_path = os.path.join(kernel.app.config['EXPORT_FOLDER'],
+                                          'batch_mode',
+                                          'zipped',
+                                          self.batch_mode_folder)
+        shutil.make_archive(self.zip_file_path, "zip", self.export_path)
+        app.kernel().app.logger.info('New zipped batch export "/batch_mode/zipped/%s" created' % self.filename)

@@ -168,12 +168,13 @@ window.addEventListener('current_meas_state_changed', function (e) {
                             .not(readonly_on_load)
     if (e.detail.job_running){
         inputs_to_disable.attr('readonly', 'readonly')
-        $('#form-buttons-top').addClass('hidden')
-        $('#form-buttons-disabled').removeClass('hidden').not()
+
+        $('#saveMeasurementButton').prop('disabled', true);
     } else {
         inputs_to_disable.removeAttr('readonly', 'readonly')
-        $('#form-buttons-top').removeClass('hidden')
-        $('#form-buttons-disabled').addClass('hidden')
+        $('#saveMeasurementButton').prop('disabled', false);
     }
+
+    console.log('current_meas_state_changed');
 });
 

@@ -41,7 +41,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
-        avg_no = int(parameters['avg_no_f'])
+        self.avg_no = int(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
@@ -218,11 +218,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
         self.fft_delay_proc()
-        # itt kezdodik a varakozas es visszaszamlalas (?)
-        time.sleep(int(avg_no))  # TODO it is the same with the no of avaraged samples
-        #time.sleep(int(avg_no))
 
         self.write_instance('CHAPWSPA')
+        # time.sleep(int(avg_no))  # TODO it is the same with the mo of avaraged samples
+        #  - Ez a delay mar benne van felette levo func callba
         #self.write_instance('CHASPCTI')
         time.sleep(5.5)
 

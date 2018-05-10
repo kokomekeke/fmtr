@@ -21,6 +21,7 @@ from app.exceptions import MeasureException, PersistenceException
 from app.exporters.base_measurement import BaseMeasurementExport
 from app.exporters.base_measurement import SingleMeasurementExport
 from app.exporters.base_measurement import MassMeasurementExport
+from app.exporters.base_measurement import BatchMeasurementExport
 from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
@@ -89,10 +90,15 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     offset = (page - 1) * PER_PAGE
     # TODO: modelhez
-    measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
-        Equipment.id == equipment.id).order_by(
-        asc(Measure.name)).limit(PER_PAGE).offset(offset)
+    measure_query = db_session.query(Measure)\
+        .filter_by(major=True)\
+        .join(Equipment).filter(Equipment.id == equipment.id)\
+        .order_by(asc(Measure.name))
+
     measures = measure_query.all()
+    all_meas = measures
+    measures = measures[offset:offset + PER_PAGE]
+
 
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:
@@ -131,6 +137,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         'measurements/index.html',
         equipment=equipment,
         measures=measures,
+        all_meas=all_meas,
         export_form=export_form,
         page=page,
         opened_measure_id=opened_measure_id,
@@ -612,6 +619,46 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
         return meas_export.download_response_zipped()
     else:
         return meas_export.download_response()
+
+
+@blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
+def export_batch(equipment_slug):
+    batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
+    request_json = request.get_json(silent=True)
+
+    from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
+    to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
+
+    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+
+    measures_query = db_session.query(Measure).filter_by(major=True)\
+                                              .join(Equipment)\
+                                              .filter(Equipment.id == equipment.id)\
+                                              .order_by(asc(Measure.name))
+    measures = measures_query.all()
+
+    has_export = False
+
+    for measure in measures:
+        runs = measure.get_measure_runs_by_interval(from_ts=None, to_ts=None)
+        if runs and request_json['checkbox_states'][str(measure.id)]:
+            has_export = True
+            meas_export = BatchMeasurementExport(
+                measure_id=measure.id,
+                from_time=from_time,
+                to_time=to_time,
+                workstation_id=measure.workstation_id,
+                to_zip=False,
+                batch_mode_folder="{}-{}".format(
+                                                 equipment.name,
+                                                 batch_date
+                                                )
+            )
+            meas_export.export_in_thread()
+    if has_export:
+        return meas_export.download_batch_zip()
+    else:
+        return ('', 204)
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>",
