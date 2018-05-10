@@ -229,7 +229,10 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
-        self.fft_delay_proc()
+        """  801 pont - 1 a kerek értékekért """
+        delay = (self.no_val - 1) / self.span
+        delay += self.avg_no
+        self.delay_blocking(delay)
 
         self.write_instance('CHAPWSPA')
         # time.sleep(int(avg_no))  # TODO it is the same with the mo of avaraged samples
