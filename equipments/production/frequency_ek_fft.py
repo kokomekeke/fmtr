@@ -169,14 +169,13 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
 
-        start = datetime.datetime.now().timestamp()
+        #start = datetime.datetime.now().timestamp()
         fft_delay = self.no_val / self.span
         #fft_delay = fft_delay+int(avg_no)
         #fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         #self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
         self.no_val=801 #TODO ez itt megint egy jol beegetett parameter :(
         self.init_results(self.no_val)
-        print('fft_delay', fft_delay)
         """  801 pont - 1 a kerek értékekért """
         delay = (self.no_val - 1) / self.span
         delay += self.avg_no
@@ -189,7 +188,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.delay_non_blocking(8.0)
         # 5sec avg disply bekapcsolas
         self.write_instance('CHAPWSPA')
-        time.sleep(5.5)
+        time.sleep(5.0)
 
         #self.write_instance('YSCAUTO')
         #time.sleep(2.5)

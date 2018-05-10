@@ -72,85 +72,45 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
-
+        self.delay_non_blocking(30.0)
+        # delay 5.5 sec
         self.write_instance('CHANNEL1')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('SENSA0')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('SENSADV-30')
-        time.sleep(2.5)
+        time.sleep(0.5)
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.write_instance('STOP')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('MSPECTRM')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('POWERSCP')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('LINFRES')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('SINGLET')  # single display mode
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('CHASPCTI')
-        time.sleep(2.5)
+        time.sleep(0.5)
 
         self.write_instance(str(window))
         # self.write_instance('LAGWHANN')
         # self.write_instance('LAGWRECT')
         time.sleep(5.5)
 
-        '''
-        if parameters['avg_mode_f'] == 'SUM':
-            self.write_instance('AVGSUM')
-            time.sleep(0.5)
-            self.write_instance('AVGNO' + str(avg_no))
-            time.sleep(0.5)
-        else:
-            self.write_instance('AVGEXP')
-            time.sleep(0.5)
-            self.write_instance('AVGNO' + str(avg_no))
-            time.sleep(0.5)
-            self.write_instance('AVGLIMIT' + str(avg_no))
-            time.sleep(0.5)
-
-        self.write_instance('AVGOVLMX')
-        time.sleep(0.5)
-        '''
-
-        '''
-        # begin of actual start and stop frequency setting request
-        self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
-        time.sleep(0.5)
-        self.start_stat = self.start_req.split(' ')
-        self.start_stat = self.start_stat[1]
-        print('start' + str(float(self.start_stat)))
-
-        self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
-        time.sleep(0.5)
-        self.stop_stat = self.stop_req.split(' ')
-        self.stop_stat = self.stop_stat[1]
-        print('stop' + str(float(self.stop_stat)))
-        if (float(self.stop_freq) < float(self.start_stat)):
-            self.write_instance('STRFHZ ' + str(self.start_freq))
-            time.sleep(0.5)
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-            time.sleep(0.5)
-        else:
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-            time.sleep(0.5)
-            self.write_instance('STRFHZ ' + str(self.start_freq))
-            time.sleep(0.5)
-        '''
-
         # self.write_instance('FRANGKHZ80')  #set up the upper frequency range to 80KHz
         # time.sleep(2.5)
+
+        # 5.0 sec
         self.write_instance('STRFHZ' + str(self.start_freq))
-        time.sleep(5.5)
+        time.sleep(2.5)
         self.write_instance('STPFHZ' + str(self.stop_freq))
-        time.sleep(5.5)
+        time.sleep(2.5)
 
         # self.write_instance('YSCAUTO')
         # time.sleep(2.5)
@@ -198,11 +158,12 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n',
                                                                 read_termination='\n')
-
+        # 15 sec delay
         if parameters['avg_mode_f'] == 'SUM':
             self.write_instance('AVGSUM')
             time.sleep(2.5)
             self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
             time.sleep(2.5)
         else:
             self.write_instance('AVGEXP')
@@ -216,10 +177,10 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(2.5)
         self.write_instance('AVGOVLMX')
         time.sleep(2.5)
-
-
         self.write_instance('START')  # itt inditjuk az atlagolast
         time.sleep(2.5)
+
+
 
         start = datetime.datetime.now().timestamp()
         fft_delay = self.no_val / self.span
@@ -234,30 +195,24 @@ class EquipmentFftFrequencyCorr(Equipment):
         delay += self.avg_no
         self.delay_blocking(delay)
 
+        self.delay_non_blocking(8.0)
+        # 5sec avg disply bekapcsolas
         self.write_instance('CHAPWSPA')
-        # time.sleep(int(avg_no))  # TODO it is the same with the mo of avaraged samples
-        #  - Ez a delay mar benne van felette levo func callba
-        #self.write_instance('CHASPCTI')
-        time.sleep(5.5)
+        time.sleep(5.0)
 
         #self.write_instance('YSCAUTO')
         #time.sleep(2.5)
 
         _start = datetime.datetime.now()
-        #buff  = self.query_instance('REQDTN')
-        #print('buff.:', buff)
-        #time.sleep(5.5)
+        # 3sec adat kiolvasas
         trace = self.query_instance('REQDT')
-        #trace = self.query_instance('REQDT')
         print('trace.........:' + str(trace))
 
         trac = trace.split(' ')[1].strip('\r\n').strip('\r').strip('\n')
         print('trac..........: ', trac)
 
         spectrum_array = self.parse_trace(trac)
-        # spectrum = trac
         # print('s1', spectrum)
-        # spectrum_array = spectrum.split(",")
         print('spectrum_array: ', spectrum_array)
 
         if len(spectrum_array) != self.no_val:
