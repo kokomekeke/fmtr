@@ -6,6 +6,7 @@ from equipments.equipment_base import *
 current_kernel = app.kernel()
 
 
+
 @kernel.service_decorator('field_strength_esmb_fft_eq', slug='field_strength_esmb_fft')
 class EquipmentFieldStrengthESMBFFT(Equipment):
     count = 0
@@ -225,8 +226,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         #self.write_instance('CHASPCTI')
         time.sleep(5.5)
 
-        self.write_instance('YSCAUTO')
-        time.sleep(2.5)
+        #self.write_instance('YSCAUTO')
+        #time.sleep(2.5)
 
         _start = datetime.datetime.now()
         #buff  = self.query_instance('REQDTN')
