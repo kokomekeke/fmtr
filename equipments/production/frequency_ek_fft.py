@@ -41,7 +41,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
-        avg_no = float(parameters['avg_no_f'])
+        self.avg_no = float(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
@@ -104,14 +104,14 @@ class EquipmentFrequencyEKFFT(Equipment):
         if parameters['avg_mode_f'] == 'SUM':
             self.write_instance('AVGSUM')
             time.sleep(0.5)
-            self.write_instance('AVGNO' + str(avg_no))
+            self.write_instance('AVGNO' + str(self.avg_no))
             time.sleep(0.5)
         else:
             self.write_instance('AVGEXP')
             time.sleep(0.5)
-            self.write_instance('AVGNO' + str(avg_no))
+            self.write_instance('AVGNO' + str(self.avg_no))
             time.sleep(0.5)
-            self.write_instance('AVGLIMIT' + str(avg_no))
+            self.write_instance('AVGLIMIT' + str(self.avg_no))
             time.sleep(0.5)
 
         self.write_instance('AVGOVLMX')
@@ -215,8 +215,10 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
         self.fft_delay_proc()
-        #itt kezdodik a varakozas es visszaszamlalas (?)
-        time.sleep(int(avg_no)) #TODO it is the same with the no of avaraged samples
+
+        # itt kezdodik a varakozas es visszaszamlalas (?)
+        # time.sleep(int(avg_no)) #TODO it is the same with the no of avaraged samples
+        # - Ez a delay mar benne van felette levo func callba
 
         self.write_instance('CHAPWSPA')
         time.sleep(5.5)
