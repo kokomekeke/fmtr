@@ -71,6 +71,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
+        '''
         self.write_instance('CHANNEL1')
         time.sleep(2.5)
         self.write_instance('SENSA0')
@@ -99,6 +100,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.write_instance('LAGWHANN')
         # self.write_instance('LAGWRECT')
         time.sleep(5.5)
+        '''
+
 
         '''
         if parameters['avg_mode_f'] == 'SUM':
@@ -183,7 +186,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n',
                                                                 read_termination='\n')
-
+        '''
         if parameters['avg_mode_f'] == 'SUM':
             self.write_instance('AVGSUM')
             time.sleep(2.5)
@@ -201,6 +204,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         time.sleep(2.5)
         self.write_instance('AVGOVLMX')
         time.sleep(2.5)
+        '''
+
         self.write_instance('START')  # itt inditjuk az atlagolast
         time.sleep(2.5)
 
@@ -216,8 +221,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # itt kezdodik a varakozas es visszaszamlalas (?)
         time.sleep(int(avg_no))  # TODO it is the same with the no of avaraged samples
 
-        #self.write_instance('CHAPWSPA')
-        self.write_instance('CHASPCTI')
+        self.write_instance('CHAPWSPA')
+        #self.write_instance('CHASPCTI')
         time.sleep(5.5)
 
         #self.write_instance('YSCAUTO')
@@ -228,10 +233,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         #print('buff.:', buff)
         #time.sleep(5.5)
         trace = self.query_instance('REQDT')
-        print('trace:' + str(trace))
+        #trace = self.query_instance('REQDT')
+        print('trace.........:' + str(trace))
 
         trac = trace.split(' ')[1].strip('\r\n').strip('\r').strip('\n')
-        print('trac: ', trac)
+        print('trac..........: ', trac)
 
         spectrum_array = self.parse_trace(trac)
         # spectrum = trac
