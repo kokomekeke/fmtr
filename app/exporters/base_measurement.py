@@ -222,7 +222,6 @@ class SingleMeasurementExport(BaseMeasurementExport):
                  from_time=None,
                  to_time=None,
                  to_zip=False):
-
         self.measure_run = db_session.query(MeasureRun).get(measure_run_id)
         self.measure = self.measure_run.measure
 
@@ -245,7 +244,6 @@ class MassMeasurementExport(BaseMeasurementExport):
                  from_time=None,
                  to_time=None,
                  to_zip=False):
-
         self.measure_run = db_session.query(MeasureRun).filter_by(measure_id=measure_id).first()
         self.measure = db_session.query(Measure).get(measure_id)
 
@@ -261,7 +259,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
     """
     Create an export process to export data items from multiple MeasureRun connected to a similar Measure
     """
-    
+
     def __init__(self, workstation_id,
                  measure_run_id=None,
                  measure_id=None,
@@ -277,11 +275,11 @@ class BatchMeasurementExport(BaseMeasurementExport):
         self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
 
         super().__init__(workstation_id,
-                     measure_run_id,
-                     measure_id,
-                     from_time,
-                     to_time,
-                     to_zip)
+                         measure_run_id,
+                         measure_id,
+                         from_time,
+                         to_time,
+                         to_zip)
 
     def _get_export_path(self, measure_run: MeasureRun):
         """
@@ -298,17 +296,25 @@ class BatchMeasurementExport(BaseMeasurementExport):
 
     def download_batch_zip(self):
         """
-        Download batch exports zipped HTTP response
+        Create zip in separate Thread
+        :return: send_file
+        """
+        zipper_thread = threading.Thread(target=self.create_batch_zip)
+        zipper_thread.daemon = True
+        zipper_thread.run()
+        return send_file(os.path.realpath(self.zip_file_path + ".zip"),
+                         mimetype='application/zip',
+                         as_attachment=True)
+
+    # TODO: Integrálni a BaseMeasurementExport-ba.
+    def create_batch_zip(self):
+        """
+        Creates zip file
         :return:
         """
-        zip_file_path = os.path.join(kernel.app.config['EXPORT_FOLDER'],
-                                                       'batch_mode',
-                                                       'zipped',
-                                                       self.batch_mode_folder)
-
-        shutil.make_archive(zip_file_path, "zip", self.export_path)
+        self.zip_file_path = os.path.join(kernel.app.config['EXPORT_FOLDER'],
+                                          'batch_mode',
+                                          'zipped',
+                                          self.batch_mode_folder)
+        shutil.make_archive(self.zip_file_path, "zip", self.export_path)
         app.kernel().app.logger.info('New zipped batch export "/batch_mode/zipped/%s" created' % self.filename)
-
-        return send_file(os.path.realpath(zip_file_path+".zip"),
-                            mimetype='application/zip',
-                            as_attachment=True)
