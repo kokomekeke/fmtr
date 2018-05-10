@@ -90,9 +90,11 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     offset = (page - 1) * PER_PAGE
     # TODO: modelhez
-    measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
-        Equipment.id == equipment.id).order_by(
-        asc(Measure.name))
+    measure_query = db_session.query(Measure)\
+        .filter_by(major=True)\
+        .join(Equipment).filter(Equipment.id == equipment.id)\
+        .order_by(asc(Measure.name))
+
     measures = measure_query.all()
     all_meas = measures
     measures = measures[offset:offset + PER_PAGE]
@@ -623,8 +625,7 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
 def export_batch(equipment_slug):
     batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
     request_json = request.get_json(silent=True)
-    import pprint
-    pprint.pprint(request_json['checkbox_states'])
+
     from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
 

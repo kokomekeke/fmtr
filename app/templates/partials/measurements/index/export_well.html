@@ -53,23 +53,23 @@
         formData.form = $("#export_form").serializeArray();
         formData['checkbox_states'] = JSON.parse(localStorage.getItem("{{ equipment.slug }}-checkbox_states"));
         formData = JSON.stringify(formData);
-        const file_download = new XMLHttpRequest();
+        const batch_zip = new XMLHttpRequest();
         let url = "{{ url_for('measurements.measurements.export_batch',
                                         equipment_slug=equipment.slug,
                                         equipment_id=equipment.id) }}"
-        file_download.open('POST', url, true);
-        file_download.responseType = 'arraybuffer';
+        batch_zip.open('POST', url, true);
+        batch_zip.responseType = 'arraybuffer';
         {# Handle file as an ajax response #}
-        file_download.onload = function () {
+        batch_zip.onload = function () {
             if (this.status === 200) {
                 var filename = "";
-                var disposition = xhr.getResponseHeader('Content-Disposition');
+                var disposition = batch_zip.getResponseHeader('Content-Disposition');
                 if (disposition && disposition.indexOf('attachment') !== -1) {
                     var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
                     var matches = filenameRegex.exec(disposition);
                     if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
                 }
-                var type = xhr.getResponseHeader('Content-Type');
+                var type = batch_zip.getResponseHeader('Content-Type');
 
                 var blob = typeof File === 'function'
                     ? new File([this.response], filename, {type: type})
@@ -103,8 +103,8 @@
                 }
             }
         };
-        file_download.setRequestHeader('Content-type', 'application/json');
-        file_download.send(formData);
+        batch_zip.setRequestHeader('Content-type', 'application/json');
+        batch_zip.send(formData);
     }
 
 
