@@ -88,6 +88,7 @@ class Equipment(LoggableMixin):
         elapsed_time = 0
         self.terminated = False
         while elapsed_time <= delay and delay - elapsed_time >= 0 and not self.terminated:
+            print("CNTD: {}".format(delay - elapsed_time))
             socket = app.kernel().socketio
             socket.emit('m_' + self.name, dict(
                 context=dict(current_delay_time=delay - elapsed_time),
@@ -98,9 +99,9 @@ class Equipment(LoggableMixin):
             time.sleep(1)
 
     def delay_non_blocking(self, delay, **kwargs):
-        delay_thread = threading.Thread(target=self.delay_blocking, args=(delay), kwargs=(kwargs))
+        delay_thread = threading.Thread(target=self.delay_blocking, args=([delay]), kwargs=kwargs)
         delay_thread.daemon = True
-        delay_thread.run()
+        delay_thread.start()
 
     def terminate_delay(self):
         self.terminated = True
