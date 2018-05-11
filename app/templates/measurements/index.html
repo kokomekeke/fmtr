@@ -263,7 +263,6 @@
 
 
         // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda
-        {#
             {% if opened_measure_id %}
                 if ($(document).ready) {
                     $('#trigger_meas_pane-{{ opened_measure_id }}').click();
@@ -271,7 +270,6 @@
                     $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').get(0).scrollIntoView();
                 }
             {% endif %}
-        #}
     </script>
 {% endblock %}
 
