@@ -71,7 +71,9 @@ class MeasurementList{
             schedulesTable.empty();
 
             for(let key in response['schedules']){
-                this.addScheduleRecord(schedulesTable, response['schedules'][key]);
+                if(response['schedules'][key]['run_type'] !== 'immediate'){
+                    this.addScheduleRecord(schedulesTable, response['schedules'][key]);
+                }
             }
 
         }, 'json');
