@@ -89,13 +89,12 @@ class Equipment(LoggableMixin):
         self.terminated = False
         self.exited = False
         while elapsed_time <= delay and delay - elapsed_time >= 0 and not self.terminated:
-            print("CNTD: {}".format(delay - elapsed_time))
             socket = app.kernel().socketio
             socket.emit('m_' + self.name, dict(
                 context=dict(current_delay_time=delay - elapsed_time, current_delay_name=delay_name),
                 **kwargs
             ))
-            self.logger.warning('Left %s from delay' % (delay - elapsed_time))
+            self.logger.warning('Left %s from delay %s' % (delay - elapsed_time, delay_name))
             elapsed_time += 1
             time.sleep(1)
         self.exited = True
