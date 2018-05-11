@@ -225,11 +225,10 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
         """  801 pont - 1 a kerek értékekért """
-        delay = (self.no_val - 1) / self.span
-        delay += self.avg_no
-        self.delay_blocking(delay)
-
-        self.delay_non_blocking(8.0)
+        self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
+        self.delay_blocking(self.avg_no, "AVERAGE")
+        self.delay_non_blocking(8.0, "READOUT")
+        
         # 5sec avg disply bekapcsolas
         self.write_instance('CHAPWSPA')
         time.sleep(5.0)

@@ -991,7 +991,7 @@ class MeasureService(LoggableMixin):
         :param ts:
         :return:
         """
-        return datetime.fromtimestamp(ts).strftime('%Y.%m.%d %H:%M:%S')
+        return datetime.fromtimestamp(ts).strftime('%Y.%m.%d %H:%M:%S.%f')[:-4]
 
     def create_additional_calculation_builder(self, data_source):
         return AdditionalCalculationBuilder(
@@ -1080,3 +1080,49 @@ class MeasureService(LoggableMixin):
         self.terminated = True
         self.get_equipment().terminate_delay()
         self.emit_data(status='stop')
+
+    def generate_export_columns(self, measure, measure_run, workstation, items):
+        return None
+
+    def flatten_interval(self, start, count, step):
+        """
+        (0, 4, 0.25) -> [0, 0.25, 0.5, 0.75, 1.0]
+        :param start:
+        :param count:
+        :param step:
+        :return:
+        """
+        result = list(self.frange(start, count, step))
+        return result
+
+    def frange(self, x, count, step):
+        index = 0
+        while index < count:
+            yield str(x)
+            x += step
+            index += 1
+
+    def stop_frequency_from_center_and_span(self, configuration) -> float:
+        """
+        (center, span) -> stop
+        :param configuration:
+        :return:
+        """
+        return float(configuration['frequency_f']) + (int(configuration['span_f']) / 2)
+
+    def start_frequency_from_center_and_span(self, configuration) -> float:
+        """
+        (center, span) -> start
+
+        :param configuration:
+        :return:
+        """
+        return float(configuration['frequency_f']) - (int(configuration['span_f']) / 2)
+
+    def list_prepend_nones(self, count=0) -> list:
+        """
+        (3) -> [None, None, None]
+        :param count:
+        :return:
+        """
+        return list(['' for x in range(0, count - 1, 1)])
