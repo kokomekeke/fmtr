@@ -111,6 +111,6 @@ class Equipment(LoggableMixin):
     def terminate_delay_gracefully(self):
         """ Set terminate flag """
         self.terminate_delay()
-        """ Wait for termination"""
+        """ Wait for termination and check for exited flag """
         while not self.exited:
-            pass
+            time.sleep(0.1)
