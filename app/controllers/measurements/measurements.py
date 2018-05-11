@@ -485,6 +485,24 @@ def main_validate_measurement(equipment_slug):
         else:
             return jsonify({"status": 1})
 
+@blueprint.route("/markers/<int:result_id>", methods=['GET', 'POST'])
+def markers(result_id):
+    """
+    List markers of the MeasureResult on GET, save markers on POST.
+    :param result_id: Id of the containing MeasureResult
+    :return: JSON list of markers points.
+    """
+
+    measure_result = db_session.query(MeasureResult).get(result_id)
+
+    if request.method == 'POST':
+        measure_result.markers = request.json
+        app.kernel().app.logger.warning('Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
+        db_session.add(measure_result)
+        db_session.commit()
+
+
+    return jsonify(measure_result.markers)
 
 @blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>",

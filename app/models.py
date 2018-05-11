@@ -272,6 +272,7 @@ class MeasureResult(db.Model, ModelJsonable):
     results = db.Column(db.TEXT(convert_unicode=True))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     serialized_additional_calculation = db.Column(db.TEXT(convert_unicode=True), default='[]')
+    serialized_markers = db.Column(db.TEXT(convert_unicode=True), default='[]')
     created_at = db.Column(db.DateTime(timezone=False))
 
     @property
@@ -287,6 +288,14 @@ class MeasureResult(db.Model, ModelJsonable):
                 value=value[key]['value'],
             ))
         self.serialized_additional_calculation = jsonpickle.encode(data)
+
+    @property
+    def markers(self):
+        return jsonpickle.decode(self.serialized_markers)
+
+    @markers.setter
+    def markers(self, value):
+        self.serialized_markers = jsonpickle.encode(value)
 
     @property
     def measure_run(self):
