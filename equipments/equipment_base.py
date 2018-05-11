@@ -1,10 +1,11 @@
+import time
+import threading
+
 from flask_socketio import disconnect
 
 from app.common import LoggableMixin
 
 print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
-
-import time
 
 from pyvisa.resources import Resource
 
@@ -83,13 +84,11 @@ class Equipment(LoggableMixin):
             raise MeasureException(
                 message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))
 
-    def fft_delay_proc(self, **kwargs):
-        """  801 pont - 1 a kerek értékekért """
-        delay = (self.no_val - 1) / self.span
-        delay += self.avg_no
+    def delay_blocking(self, delay, **kwargs):
         elapsed_time = 0
         self.terminated = False
         while elapsed_time <= delay and delay - elapsed_time >= 0 and not self.terminated:
+            print("CNTD: {}".format(delay - elapsed_time))
             socket = app.kernel().socketio
             socket.emit('m_' + self.name, dict(
                 context=dict(current_delay_time=delay - elapsed_time),
@@ -98,6 +97,11 @@ class Equipment(LoggableMixin):
             self.logger.warning('Left %s from delay' % (delay - elapsed_time))
             elapsed_time += 1
             time.sleep(1)
+
+    def delay_non_blocking(self, delay, **kwargs):
+        delay_thread = threading.Thread(target=self.delay_blocking, args=([delay]), kwargs=kwargs)
+        delay_thread.daemon = True
+        delay_thread.start()
 
     def terminate_delay(self):
         self.terminated = True

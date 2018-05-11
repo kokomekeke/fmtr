@@ -6,6 +6,7 @@ from equipments.equipment_base import *
 current_kernel = app.kernel()
 
 
+
 @kernel.service_decorator('field_strength_esmb_fft_eq', slug='field_strength_esmb_fft')
 class EquipmentFieldStrengthESMBFFT(Equipment):
     count = 0
@@ -72,86 +73,81 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
 
+        self.delay_non_blocking(35.0)
+
+        # 1.5sec es meg 3.5sec az adat kiolvasasra
+        #alap allapotba hozas
+
+        print('REQER----------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQER')
+        print('write1.: ', buff)
+        time.sleep(1.5)
+        '''
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read1..: ', buff)
+        print('REQDTN---------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQDTN')
+        print('write2.: ', buff)
+        time.sleep(1.5)
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read2..: ', buff)
+        print('REQDT----------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQDT')
+        print('write3.: ', buff)
+        time.sleep(1.5)
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read3..: ', buff)
+        print('---------------------')
+        '''
+
+        # delay 5.5 sec
         self.write_instance('CHANNEL1')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('SENSA0')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('SENSADV-30')
-        time.sleep(2.5)
+        time.sleep(0.5)
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.write_instance('STOP')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('MSPECTRM')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('POWERSCP')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('LINFRES')
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('SINGLET')  # single display mode
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
-        time.sleep(2.5)
+        time.sleep(0.5)
         self.write_instance('CHASPCTI')
-        time.sleep(2.5)
+        time.sleep(0.5)
 
         self.write_instance(str(window))
         # self.write_instance('LAGWHANN')
         # self.write_instance('LAGWRECT')
-        time.sleep(5.5)
-
-
-
-        '''
-        if parameters['avg_mode_f'] == 'SUM':
-            self.write_instance('AVGSUM')
-            time.sleep(0.5)
-            self.write_instance('AVGNO' + str(avg_no))
-            time.sleep(0.5)
-        else:
-            self.write_instance('AVGEXP')
-            time.sleep(0.5)
-            self.write_instance('AVGNO' + str(avg_no))
-            time.sleep(0.5)
-            self.write_instance('AVGLIMIT' + str(avg_no))
-            time.sleep(0.5)
-            
-        self.write_instance('AVGOVLMX')
         time.sleep(0.5)
-        '''
 
-        '''
-        # begin of actual start and stop frequency setting request
-        self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
-        time.sleep(0.5)
-        self.start_stat = self.start_req.split(' ')
-        self.start_stat = self.start_stat[1]
-        print('start' + str(float(self.start_stat)))
-
-        self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
-        time.sleep(0.5)
-        self.stop_stat = self.stop_req.split(' ')
-        self.stop_stat = self.stop_stat[1]
-        print('stop' + str(float(self.stop_stat)))
-        if (float(self.stop_freq) < float(self.start_stat)):
-            self.write_instance('STRFHZ ' + str(self.start_freq))
-            time.sleep(0.5)
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-            time.sleep(0.5)
-        else:
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-            time.sleep(0.5)
-            self.write_instance('STRFHZ ' + str(self.start_freq))
-            time.sleep(0.5)
-        '''
 
         # self.write_instance('FRANGKHZ80')  #set up the upper frequency range to 80KHz
         # time.sleep(2.5)
+
+        # 5.0 sec
         self.write_instance('STRFHZ' + str(self.start_freq))
-        time.sleep(5.5)
+        time.sleep(2.5)
         self.write_instance('STPFHZ' + str(self.stop_freq))
-        time.sleep(5.5)
+        time.sleep(2.5)
 
         # self.write_instance('YSCAUTO')
         # time.sleep(2.5)
@@ -187,10 +183,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
+        # 15 sec delay
         if parameters['avg_mode_f'] == 'SUM':
             self.write_instance('AVGSUM')
             time.sleep(2.5)
             self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
             time.sleep(2.5)
         else:
             self.write_instance('AVGEXP')
@@ -204,36 +202,34 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         time.sleep(2.5)
         self.write_instance('AVGOVLMX')
         time.sleep(2.5)
-
-
         self.write_instance('START')  # itt inditjuk az atlagolast
         time.sleep(2.5)
 
-        start = datetime.datetime.now().timestamp()
+
+
+        #start = datetime.datetime.now().timestamp()
         fft_delay = self.no_val / self.span
         # fft_delay = fft_delay+int(avg_no)
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         # self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
         self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
         self.init_results(self.no_val)
-        print('fft_delay', fft_delay)
-        self.fft_delay_proc()
+        """  801 pont - 1 a kerek értékekért """
+        delay = (self.no_val - 1) / self.span
+        delay += self.avg_no
+        self.delay_blocking(delay)
 
+        self.delay_non_blocking(8.0)
+        # 5sec avg disply bekapcsolas
         self.write_instance('CHAPWSPA')
-        # time.sleep(int(avg_no))  # TODO it is the same with the mo of avaraged samples
-        #  - Ez a delay mar benne van felette levo func callba
-        #self.write_instance('CHASPCTI')
-        time.sleep(5.5)
+        time.sleep(5.0)
 
-        self.write_instance('YSCAUTO')
-        time.sleep(2.5)
+        #self.write_instance('YSCAUTO')
+        #time.sleep(2.5)
 
         _start = datetime.datetime.now()
-        #buff  = self.query_instance('REQDTN')
-        #print('buff.:', buff)
-        #time.sleep(5.5)
+        # 3sec adat kiolvasas
         trace = self.query_instance('REQDT')
-        #trace = self.query_instance('REQDT')
         print('trace.........:' + str(trace))
 
         trac = trace.split(' ')[1].strip('\r\n').strip('\r').strip('\n')

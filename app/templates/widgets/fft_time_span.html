@@ -1,7 +1,7 @@
 <div class="form-group col-sm-12">
     <div class="row">
         <!-- FIXME: Miért nem labelmapból vesszük?-->
-        <label class="col-sm-4 text-right meas-label">FFT időtartam:</label>
+        <label class="col-sm-4 text-right meas-label">Mérési időtartam</label>
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 <input class='form-control input-sm',
@@ -17,9 +17,10 @@
 <script>
         $(function () {
             let setDelayTime = function() {
-                                let delay_time = 1/($('#span_f_select_field').val()/800);
+                                let delay_time = 800/$('#span_f_select_field').val();
                                 delay_time += parseInt($("input[name$='avg_no_f']").val(), 10);
-                                $('#fft_time_span_indicator').val(delay_time);
+                                delay_time += 38; //* CONFIG 30s, READOUT 8s *//
+                                $('#fft_time_span_indicator, input[id$="interval"]').val(delay_time);
                             };
             setDelayTime();
             $("#span_f_select_field, input[name$='avg_no_f']").on('change', setDelayTime);

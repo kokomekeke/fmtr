@@ -36,7 +36,7 @@ from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.utils import _datetime
 
-PER_PAGE = 10
+PER_PAGE = 20
 
 blueprint = Blueprint(
     'measurements.measurements',
@@ -641,7 +641,7 @@ def export_batch(equipment_slug):
 
     for measure in measures:
         runs = measure.get_measure_runs_by_interval(from_ts=None, to_ts=None)
-        if runs and request_json['checkbox_states'][str(measure.id)]:
+        if runs and request_json['checkbox_states'].get(str(measure.id), False):
             has_export = True
             meas_export = BatchMeasurementExport(
                 measure_id=measure.id,
