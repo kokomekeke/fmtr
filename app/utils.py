@@ -40,10 +40,11 @@ def fs_friendly_str(input_str):
 
 @kernel.app.template_filter('datetime')
 def _datetime(s, format='%Y-%m-%d %H:%M:%S'):
-    s = s.timestamp() if isinstance(s, datetime) else s
-
-    return datetime.fromtimestamp(s).strftime(format)
-
+    if s is not None:
+        s = s.timestamp() if isinstance(s, datetime) else s
+        return datetime.fromtimestamp(s).strftime(format)
+    else:
+        return 'Végtelen'
 
 @kernel.app.template_filter('bool2text')
 def bool_to_text(bool):
