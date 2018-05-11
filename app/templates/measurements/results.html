@@ -72,10 +72,12 @@
                             <div class="panel-body">
                                 <ul class="list-group">
                                     {% for result in measure_results %}
+
                                     <li class="list-group-item {{ 'active' if loop.first }}">
                                     <div class="clearfix">
                                         <div class="col-xs-7 no-padding-hz">
                                             <a href="#" class="chart-data-loader"
+                                               data-measure-result-id="{{ result.id }}"
                                                data-chart-data="{{ result.chart_data }}"
                                                data-additional-calculation="{{ result.additional_calculation }}"
                                                data-result-title="{{ '%s_%s' % (measure.equipment.slug,

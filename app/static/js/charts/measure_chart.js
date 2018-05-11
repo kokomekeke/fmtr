@@ -87,6 +87,7 @@ const general_chartable = {
 
         // create a new chart
         instance = new Chart(context, options);
+
         // initialize marker
         instance.marker = {
           // pointer
@@ -328,6 +329,22 @@ const general_chartable = {
                   width: width,
                   height: height
                 }
+              };
+
+              console.log('Add new marker', instance.marker.points);
+              if (instance.measureResultId) {
+                  $.ajax({
+                      type: "POST",
+                      url: '/markers/' + instance.measureResultId,
+                      data: JSON.stringify(instance.marker.points),
+                      success: function (response) {
+                        console.log('Markers saved for measure-result:', instance.measureResultId);
+                      },
+                      dataType: 'json',
+                      contentType: 'application/json'
+                    });
+
+
               }
             };
           }, // initialize

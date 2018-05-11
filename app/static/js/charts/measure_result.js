@@ -118,6 +118,7 @@ class BaseMeasureResult{
             let magic = activeItem.data().additionalCalculation.replace(/\'/g, "\"");
             let calcs = JSON.parse(magic);
             this.activeResult = {
+                id: activeItem.data('measure-result-id'),
                 title: activeItem.data('result-title'),
                 result: activeItem.data('chart-data'),
                 time: activeItem.data('time'),
@@ -138,6 +139,10 @@ class BaseMeasureResult{
         $('.chart-data-loader').on('click', function(){
             that.setActive($(this));
             that.updateActiveData();
+
+            that.chart.measureResultId = that.activeResult.id;
+            console.log('Change to measure-result', that.activeResult.id);
+
             that.changeChart(that.activeResult);
             that.changeCalculations(that.activeResult.additionalCalculation);
 
