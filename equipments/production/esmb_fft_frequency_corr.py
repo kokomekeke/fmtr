@@ -72,7 +72,41 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
-        self.delay_non_blocking(30.0)
+        self.delay_non_blocking(35.0)
+
+        # 1.5sec es meg 3.5sec az adat kiolvasasra
+        # alap allapotba hozas
+
+        print('REQER----------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQER')
+        print('write1.: ', buff)
+        time.sleep(1.5)
+        '''
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read1..: ', buff)
+        print('REQDTN---------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQDTN')
+        print('write2.: ', buff)
+        time.sleep(1.5)
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read2..: ', buff)
+        print('REQDT----------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQDT')
+        print('write3.: ', buff)
+        time.sleep(1.5)
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read3..: ', buff)
+        print('---------------------')
+        '''
         # delay 5.5 sec
         self.write_instance('CHANNEL1')
         time.sleep(0.5)
