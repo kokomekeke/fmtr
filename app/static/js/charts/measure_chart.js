@@ -24,7 +24,7 @@ const general_chartable = {
                 mode: 'nearest',
                 callbacks: {
                     title: function (tooltipItems, data) {
-                        return formatHertz(tooltipItems[0].xLabel);
+                        return tooltipItems[0].xLabel.toFixed(3) + ' Hz';
                     },
                     label: function (tooltipItem, data) {
                         return tooltipItem.yLabel + ' dBuV/m';
@@ -73,7 +73,7 @@ const general_chartable = {
 
     createChart(context, options){
         var instance = null;
-
+        var self = this;
         options.plugins = options.plugins ? options.plugins : [];
 
         //setting the background to white
@@ -413,10 +413,10 @@ const general_chartable = {
                   }
                 }
                 ctx.font = "12px Arial";
-                ctx.fillText(point.title, x, y);
+                ctx.fillText(self.assembleLabelForX(point), x, y);
                 y = y + 14;
 
-                ctx.fillText(assembleLabelForY(point), x, y);
+                ctx.fillText(self.assembleLabelForY(point), x, y);
                 y = y + 14;
 
                 ctx.restore();
@@ -449,17 +449,20 @@ setXAxisAsTime: function(options) {
       unit: "second"
     }
   }];
-} // setXAxisAsTime
+}, // setXAxisAsTime
 
+
+assembleLabelForY: function(point) {
+    return point.label;
+},
+
+
+assembleLabelForX: function(point) {
+    return point.title;
+}
 
 };
 
-// TODO: object hell anti pattern után mehet az objektumba
-function assembleLabelForY(point) {
-                var coordinateY = parseFloat(point.label);
-                var labelY = coordinateY.toFixed(3) + " Hz";
-                return labelY;
-}
 
 const base_initiable = {
     initChart(){
@@ -924,7 +927,8 @@ const esmb_fft_initiable = {
                 }]);
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
-    }
+    },
+
 };
 
 const esmb_fft_frequency_corr_initiable = {
