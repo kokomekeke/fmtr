@@ -87,7 +87,6 @@ const general_chartable = {
 
         // create a new chart
         instance = new Chart(context, options);
-
         // initialize marker
         instance.marker = {
           // pointer
@@ -416,13 +415,16 @@ const general_chartable = {
                 ctx.font = "12px Arial";
                 ctx.fillText(point.title, x, y);
                 y = y + 14;
-                ctx.fillText(point.label, x, y);
+
+                ctx.fillText(assembleLabelForY(point), x, y);
                 y = y + 14;
 
                 ctx.restore();
               }
             });
           }, // render
+
+
         };
 
         // initialize marker extension
@@ -430,6 +432,7 @@ const general_chartable = {
   
         return (instance);
     },
+
 
 /////////////////////////////////////////////////////////////////////////////
 setXAxisAsTime: function(options) {
@@ -451,7 +454,12 @@ setXAxisAsTime: function(options) {
 
 };
 
-
+// TODO: object hell anti pattern után mehet az objektumba
+function assembleLabelForY(point) {
+                var coordinateY = parseFloat(point.label);
+                var labelY = coordinateY.toFixed(3) + " Hz";
+                return labelY;
+}
 
 const base_initiable = {
     initChart(){
