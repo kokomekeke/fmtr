@@ -36,14 +36,14 @@ print('konfig1')
 
 card.write('++addr 8')
 card.write('++auto 0')
-buff = card.write('REQER')
-print('write1.: ', buff)
-time.sleep(1.5)
+#buff = card.write('REQER')
+#print('write1.: ', buff)
+#time.sleep(1.5)
 card.write('++read 10')
 buff = card.read()
 print('read1..: ', buff)
 print('---------------------')
-time.sleep(1.5)
+time.sleep(30.5)
 
 print('konfig2')
 

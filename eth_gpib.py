@@ -253,10 +253,15 @@ class ResourceManager(Thread):
                 #self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
                 buff = self.card.write(string_qr)
                 print('query write return...:', buff)
-                time.sleep(2.5)
+                time.sleep(0.5)
                 self.card.write('++read 10')
                 self.read_str = self.card.read()
-                time.sleep(2.5)
+                print('REQDT1...:', self.read_str)
+                time.sleep(0.5)
+                self.card.write('++read 10')
+                self.read_str = self.card.read()
+                print('REQDT2...:', self.read_str)
+                time.sleep(0.5)
 
                 lock.release()
 
