@@ -30,8 +30,7 @@ class Equipment(LoggableMixin):
             Equipment.resource_manager = kernel.service('rm')
         self.name = kwargs['name'] if 'name' in kwargs else None
         self.terminated = False
-
-        self.terminated = False
+        self.exited = True
 
     @property
     def distinguised_name(self) -> str:
@@ -84,24 +83,34 @@ class Equipment(LoggableMixin):
             raise MeasureException(
                 message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))
 
-    def delay_blocking(self, delay, **kwargs):
+    def delay_blocking(self, delay, delay_name, **kwargs):
+        self.terminate_delay_gracefully()
         elapsed_time = 0
         self.terminated = False
+        self.exited = False
         while elapsed_time <= delay and delay - elapsed_time >= 0 and not self.terminated:
             print("CNTD: {}".format(delay - elapsed_time))
             socket = app.kernel().socketio
             socket.emit('m_' + self.name, dict(
-                context=dict(current_delay_time=delay - elapsed_time),
+                context=dict(current_delay_time=delay - elapsed_time, current_delay_name=delay_name),
                 **kwargs
             ))
             self.logger.warning('Left %s from delay' % (delay - elapsed_time))
             elapsed_time += 1
             time.sleep(1)
+        self.exited = True
 
-    def delay_non_blocking(self, delay, **kwargs):
-        delay_thread = threading.Thread(target=self.delay_blocking, args=([delay]), kwargs=kwargs)
+    def delay_non_blocking(self, delay, delay_name, **kwargs):
+        delay_thread = threading.Thread(target=self.delay_blocking, args=([delay, delay_name]), kwargs=kwargs)
         delay_thread.daemon = True
         delay_thread.start()
 
     def terminate_delay(self):
         self.terminated = True
+
+    def terminate_delay_gracefully(self):
+        """ Set terminate flag """
+        self.terminate_delay()
+        """ Wait for termination"""
+        while not self.exited:
+            pass

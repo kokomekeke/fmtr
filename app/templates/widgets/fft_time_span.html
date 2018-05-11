@@ -1,10 +1,11 @@
 <div class="form-group col-sm-12">
     <div class="row">
         <!-- FIXME: Miért nem labelmapból vesszük?-->
-        <label class="col-sm-4 text-right meas-label">Mérési időtartam</label>
+        <label id="fft_time_span_label" class="col-sm-4 text-right meas-label">Mérési időtartam</label>
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 <input class='form-control input-sm',
+                        style='background-color: #55dafc',
                         id='fft_time_span_indicator',
                         readonly='readonly'
                         >
@@ -27,6 +28,7 @@
 
             window.addEventListener('current_context_changed', function (e) {
                 $('#fft_time_span_indicator').val(e.detail.current_delay_time);
+                $('#fft_time_span_label').html(e.detail.current_delay_name);
                 console.debug('Context changed', e.detail);
             });
         });
