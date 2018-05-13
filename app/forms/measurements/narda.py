@@ -112,7 +112,7 @@ class NardaForm(BaseMeasureForm):
         validators=[
             DataRequired('Detector is required.')
         ],
-        default='OFF',
+        default='RMS',
         choices=[
             ('OFF', 'OFF'),
             ('RMS', 'RMS'),
@@ -235,7 +235,7 @@ class NardaForm(BaseMeasureForm):
             ('19', str(126 + k_fact)),
             ('20', str(127 + k_fact))
         ],
-        default=str(107+k_fact))
+        default='0')
 
     inp_att_f = SelectField(
         labels.get_label('inp_att_f'),

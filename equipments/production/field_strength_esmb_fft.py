@@ -2,6 +2,7 @@ import datetime
 import time
 
 from equipments.equipment_base import *
+from app.models import GlobalVar
 
 current_kernel = app.kernel()
 
@@ -61,6 +62,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.obw = float(parameters['obw'])
 
         self.init_results(self.no_val)
+        self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
         self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
