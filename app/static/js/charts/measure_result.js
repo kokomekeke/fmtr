@@ -11,6 +11,9 @@ class BaseMeasureResult{
         this.updateActiveData();
         this.changeChart(this.activeResult);
         this.changeCalculations(this.activeResult.additionalCalculation);
+
+        this.updateMarkers();
+
     }
 
     initVariables(element) {
@@ -130,13 +133,16 @@ class BaseMeasureResult{
     }
 
     updateMarkers() {
+        let instance = this.chart;
         this.chart.measureResultId = this.activeResult.id;
         $.ajax({
             type: "GET",
             url: '/markers/' + instance.measureResultId,
-            data: JSON.stringify(instance.marker.points),
+//            data: JSON.stringify(instance.marker.points),
             success: function (response) {
                 console.log('Markers fetched for measure-result:', instance.measureResultId, response);
+                instance.marker.points = response;
+                instance.render();
             },
             dataType: 'json',
             contentType: 'application/json'

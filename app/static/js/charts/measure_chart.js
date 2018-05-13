@@ -338,7 +338,7 @@ const general_chartable = {
                       url: '/markers/' + instance.measureResultId,
                       data: JSON.stringify(instance.marker.points),
                       success: function (response) {
-                        console.log('Markers saved for measure-result:', instance.measureResultId);
+                        console.log('Markers saved for measure-result:', instance.measureResultId, response);
                       },
                       dataType: 'json',
                       contentType: 'application/json'
