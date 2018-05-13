@@ -66,7 +66,6 @@ class FieldStrengthEKForm(BaseMeasureForm):
             ('AM', 'AM'),
             ('CW', 'CW'),
             ('USB', 'USB'),
-            ('ISB', 'ISB'),
             ('LSB', 'LSB')
         ], default='AM')
 
