@@ -877,6 +877,22 @@ class MeasureService(LoggableMixin):
 
         return [self._convert_timestamp(data['time'])] + data['result']
 
+    def generate_export_from_marker(self, measure_result: MeasureResult):
+        """
+        Generate list if the markers.
+        :param measure_result:
+        :return:
+        """
+        markers_of_a_result = []
+        for marker in measure_result.markers:
+            if marker is not None:
+                markers_of_a_result.append([
+                    marker['text'],
+                    marker['title'],
+                    marker['label'][0]
+                ])
+        return markers_of_a_result
+
     @property
     def export_labelmap_key(self):
         return self.name if self.export_header_labelmap is None else self.export_header_labelmap
