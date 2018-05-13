@@ -129,6 +129,20 @@ class BaseMeasureResult{
         }
     }
 
+    updateMarkers() {
+        this.chart.measureResultId = this.activeResult.id;
+        $.ajax({
+            type: "GET",
+            url: '/markers/' + instance.measureResultId,
+            data: JSON.stringify(instance.marker.points),
+            success: function (response) {
+                console.log('Markers fetched for measure-result:', instance.measureResultId, response);
+            },
+            dataType: 'json',
+            contentType: 'application/json'
+        });
+    }
+
     setActive(element){
         $('.measure-result-chart .list-group-item.active').removeClass('active');
         element.closest('.list-group-item').addClass('active');
@@ -140,7 +154,8 @@ class BaseMeasureResult{
             that.setActive($(this));
             that.updateActiveData();
 
-            that.chart.measureResultId = that.activeResult.id;
+            that.updateMarkers();
+
             console.log('Change to measure-result', that.activeResult.id);
 
             that.changeChart(that.activeResult);
