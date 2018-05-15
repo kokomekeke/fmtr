@@ -83,11 +83,18 @@ class Equipment(LoggableMixin):
             raise MeasureException(
                 message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))
 
-    def delay_blocking(self, delay, delay_name, **kwargs):
+    def delay_blocking(self, delay, delay_name = None, **kwargs):
+        """ Kill prev. running cntdown """
         self.terminate_delay_gracefully()
-        elapsed_time = 0
         self.terminated = False
         self.exited = False
+
+        elapsed_time = 0
+
+        """ Fallback default if delay_name not defiend by call """
+        if delay_name is None:
+            delay_name = "Hátralévő idő"
+
         while elapsed_time <= delay and delay - elapsed_time >= 0 and not self.terminated:
             socket = app.kernel().socketio
             socket.emit('m_' + self.name, dict(
@@ -99,7 +106,7 @@ class Equipment(LoggableMixin):
             time.sleep(1)
         self.exited = True
 
-    def delay_non_blocking(self, delay, delay_name, **kwargs):
+    def delay_non_blocking(self, delay, delay_name = None, **kwargs):
         delay_thread = threading.Thread(target=self.delay_blocking, args=([delay, delay_name]), kwargs=kwargs)
         delay_thread.daemon = True
         delay_thread.start()
