@@ -1100,10 +1100,18 @@ class MeasureService(LoggableMixin):
     def generate_export_columns(self, measure, measure_run, workstation, items):
         return None
 
-    def generate_image(self, resolution_width: int, resolution_height: int, measure_result: MeasureResult):
-        image = Image.new('RGB', (resolution_width, resolution_height))
+    EXPORT_IMAGE_MARGIN_TOP = 100
+    EXPORT_IMAGE_MARGIN_LEFT = 100
+    EXPORT_IMAGE_MARGIN_RGHT = 100
+    EXPORT_IMAGE_MARGIN_BOTTOM = 100
+
+    def generate_image(self, image_width: int, image_height: int, measure_result: MeasureResult):
+        image = Image.new('RGB', (image_width, image_height))
         points = measure_result.visualization_data['data']
         draw = ImageDraw.Draw(image)
+
+        resolution_width = image_width - self.EXPORT_IMAGE_MARGIN_LEFT - self.EXPORT_IMAGE_MARGIN_RGHT
+        resolution_height = image_height - self.EXPORT_IMAGE_MARGIN_TOP - self.EXPORT_IMAGE_MARGIN_BOTTOM
 
         print('Resolution: x=%s, y=%s' % (resolution_width, resolution_height))
 
@@ -1127,8 +1135,8 @@ class MeasureService(LoggableMixin):
 
         view_unit_x = -resolution_width / x_range if x_range != 0 else 1
         view_unit_y = -resolution_height / y_range if y_range != 0 else 1
-        view_origo_x = 0
-        view_origo_y = 0
+        view_origo_x = self.EXPORT_IMAGE_MARGIN_LEFT
+        view_origo_y = self.EXPORT_IMAGE_MARGIN_TOP
 
         model_unit_x = 1.0
         model_unit_y = 1.0
@@ -1158,43 +1166,16 @@ class MeasureService(LoggableMixin):
         print(data_points)
         print('---------------------------------------------------------------------------')
 
-        draw.rectangle(xy=(0, 0, resolution_width, resolution_height), fill='white')
+        self.clear_canvas(draw=draw, width=image_width, height=image_height)
 
-        draw.line(xy=((0, view_origo_y), (resolution_width, view_origo_y)), fill='green')
-        draw.line(xy=((view_origo_x, 0), (view_origo_x, resolution_height)), fill='green')
-
-        # Nézeti egységvektor
-        draw.line(
-            xy=(
-                (view_origo_x, view_origo_y),
-                (view_origo_x + 100 * view_unit_x, view_origo_y + 100 * view_unit_y)
-            ),
-            fill='green')
-        # Model egységvektor
-        draw.line(
-            xy=(
-                (view_origo_x + model_origo_x, view_origo_y + model_origo_y),
-                (view_origo_x + model_origo_x + 100 * model_unit_x, view_origo_y + model_origo_y + 100 * model_unit_y)
-            ),
-            fill='blue')
-
-        graph_container_rectange_xy = (0, 0, resolution_width - 1, resolution_height - 1)
-        print('Render graph container rectangle: %s' % str(graph_container_rectange_xy))
-        draw.rectangle(xy=graph_container_rectange_xy, outline='green')
-
-        model_container_rectange_xy = (
-            view_origo_x + (model_origo_x + x_min * model_unit_x) * view_unit_x,
-            view_origo_y + (model_origo_y + y_min * model_unit_y) * view_unit_y,
-            view_origo_x + (model_origo_x + x_max * model_unit_x) * view_unit_x,
-            view_origo_y + (model_origo_y + y_max * model_unit_y) * view_unit_y
+        self.draw_grid(
+            draw=draw,
+            resolution_width=image_width,
+            resolution_height=image_height,
+            horizontal_ticks=10,
+            vertical_ticks=10
         )
-        print('Render graph container rectangle: %s' % str(model_container_rectange_xy))
-        draw.rectangle(xy=model_container_rectange_xy, outline='blue')
 
-        # draw.rectangle(xy=(0, 0, x_range, y_range), outline='green')
-
-        # draw.line(xy=((0, 0), (resolution_width, resolution_height)), fill='red')
-        # draw.line(xy=((x_range, 0), (0, y_range)), fill='brown')
 
         if len(data_points) > 1:
             draw.line(xy=data_points, fill='blue')
@@ -1202,6 +1183,37 @@ class MeasureService(LoggableMixin):
             draw.point(xy=data_points[0], fill='blue')
 
         return image
+
+    def clear_canvas(self, draw, width, height):
+        draw.rectangle(xy=(0, 0, width, height), fill='white')
+
+    def draw_grid(self, draw, resolution_width, resolution_height, vertical_ticks=1, horizontal_ticks=1):
+        graph_container_rectange_xy = (
+            self.EXPORT_IMAGE_MARGIN_LEFT, self.EXPORT_IMAGE_MARGIN_RGHT,
+            resolution_width - self.EXPORT_IMAGE_MARGIN_RGHT,
+            resolution_height - self.EXPORT_IMAGE_MARGIN_BOTTOM)
+        print('Render graph container rectangle: %s' % str(graph_container_rectange_xy))
+        draw.rectangle(xy=graph_container_rectange_xy, outline='gray')
+
+        for x in range(self.EXPORT_IMAGE_MARGIN_LEFT, resolution_width - self.EXPORT_IMAGE_MARGIN_RGHT,
+                       int(resolution_width / horizontal_ticks)):
+            draw.line(
+                xy=(
+                    (x, self.EXPORT_IMAGE_MARGIN_TOP),
+                    (x, resolution_height - self.EXPORT_IMAGE_MARGIN_BOTTOM)
+                ),
+                fill='gray'
+            )
+
+        for y in range(self.EXPORT_IMAGE_MARGIN_TOP, resolution_height - self.EXPORT_IMAGE_MARGIN_BOTTOM,
+                       int(resolution_height / vertical_ticks)):
+            draw.line(
+                xy=(
+                    (self.EXPORT_IMAGE_MARGIN_LEFT, y),
+                    (resolution_width - self.EXPORT_IMAGE_MARGIN_RGHT, y)
+                ),
+                fill='gray'
+            )
 
     def get_representable_value(self, value, time_zero=None):
         try:
