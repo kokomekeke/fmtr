@@ -131,15 +131,18 @@ class BaseMeasurementExport:
         else:
             app.kernel().app.logger.info('New export "%s" created' % self.filename)
 
+        return export_data
+
     def process(self):
         measure_service = kernel.service(self.measure.equipment.slug)
 
         data_header = self._create_header(measure_service=measure_service)
-        data_items, data_markers = self._get_results(measure_service=measure_service)
+        data_items, data_markers, visualized_images = self._get_results(measure_service=measure_service)
         return OrderedDict({
             'data_header': data_header,
             'data_items': data_items,
             'data_markers': data_markers,
+            'visualized_images': visualized_images
         })
 
     def _get_results(self, measure_service: MeasureService):
@@ -149,6 +152,7 @@ class BaseMeasurementExport:
         """
         results = []
         markers = []
+        pictures = []
 
         k_factor = self.measure_run.measure.k_factor
 
@@ -172,7 +176,15 @@ class BaseMeasurementExport:
                 measure_result=measure_result
             )
 
-        return results, markers
+            pictures = pictures + dict(
+                frame=self.generate_image(
+                    width=kernel.app.config['EXPORT_PICTURE_RESOLUTION_WIDTH'],
+                    height=kernel.app.config['EXPORT_PICTURE_RESOLUTION_HEIGHT'],
+                ),
+                timestamp=measure_result.data['timestamp']
+            )
+
+        return results, markers, pictures
 
     def _create_header(self, measure_service: MeasureService):
         """
@@ -220,6 +232,49 @@ class BaseMeasurementExport:
         """
         os.makedirs(path, exist_ok=True)
         return open(os.path.join(path, name), mode, encoding='utf-8')
+
+    def export_with_pictures(self):
+        export_data = self.export()
+        for index, picture in export_data['visualized_images']:
+            with self._open_file(kernel.app.config['EXPORT_FOLDER'],
+                                 '%s-%s.jpg' % (self.filename, picture['timestamp'])) as file_handler:
+                file_handler.write(picture['frame'])
+
+    def create_compressed_output_file_from_directory(self, input_folder, output_file):
+        """
+
+        :param input_folder:
+        :param output_file:
+        :return:
+        """
+        export_folder = kernel.app.config['EXPORT_FOLDER']
+        uncompressed_directory_path = os.path.join(
+            export_folder,
+            input_folder
+        )
+        self.output_file_abs_path = os.path.join(
+            export_folder,
+            output_file
+        )
+        shutil.make_archive(uncompressed_directory_path, "zip", output_file_abs_path)
+        app.kernel().app.logger.info('Compress export folder %s -> %s' % (input_folder, output_file))
+
+    def download_response_compressed_file(self, folder):
+        """
+        Create zip in separate Thread
+        :return: send_file
+        """
+        zipper_thread = threading.Thread(
+            target=self.create_compressed_output_file_from_directory,
+            args=[folder]
+        )
+        zipper_thread.daemon = True
+        zipper_thread.run()
+        return send_file(
+            os.path.realpath(self.output_file_abs_path + ".zip"),
+            mimetype='application/zip',
+            as_attachment=True
+        )
 
 
 class SingleMeasurementExport(BaseMeasurementExport):
