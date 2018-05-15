@@ -72,7 +72,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
-        self.delay_non_blocking(35.0)
+        self.delay_non_blocking(35.0, "CONFIG")
 
         # 1.5sec es meg 3.5sec az adat kiolvasasra
         # alap allapotba hozas
