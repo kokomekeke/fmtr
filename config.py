@@ -63,6 +63,10 @@ class Config(object):
     # Hangjelzések kiadása, ha igaz
     ALERTS = True
 
+    # Export kepeinek felbontasa
+    EXPORT_PICTURE_RESOLUTION_WIDTH= 1024
+    EXPORT_PICTURE_RESOLUTION_HEIGHT= 768
+
 
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'

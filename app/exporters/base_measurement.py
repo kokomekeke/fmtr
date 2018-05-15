@@ -7,6 +7,7 @@ from collections import OrderedDict
 from datetime import datetime
 from mimetypes import MimeTypes
 
+from PIL import Image, ImageDraw
 from flask import send_file, current_app
 
 import app
@@ -43,6 +44,7 @@ class BaseMeasurementExport:
         # time.sleep(5)
         file_name = os.path.join(self.export_path, self.filename)
         mime_type = MimeTypes().guess_type(file_name)
+
         return send_file(os.path.realpath(file_name),
                          mimetype=mime_type[0],
                          as_attachment=True)
@@ -93,7 +95,7 @@ class BaseMeasurementExport:
         :param kwargs:
         :return:
         """
-        thread = threading.Thread(target=self.export, kwargs=kwargs)
+        thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
         thread.daemon = True
         thread.run()
 
@@ -176,13 +178,14 @@ class BaseMeasurementExport:
                 measure_result=measure_result
             )
 
-            pictures = pictures + dict(
-                frame=self.generate_image(
-                    width=kernel.app.config['EXPORT_PICTURE_RESOLUTION_WIDTH'],
-                    height=kernel.app.config['EXPORT_PICTURE_RESOLUTION_HEIGHT'],
+            pictures.append(dict(
+                frame=measure_service.generate_image(
+                    resolution_width=kernel.app.config['EXPORT_PICTURE_RESOLUTION_WIDTH'],
+                    resolution_height=kernel.app.config['EXPORT_PICTURE_RESOLUTION_HEIGHT'],
+                    measure_result=measure_result
                 ),
-                timestamp=measure_result.data['timestamp']
-            )
+                timestamp=measure_result.data['time']
+            ))
 
         return results, markers, pictures
 
@@ -235,10 +238,17 @@ class BaseMeasurementExport:
 
     def export_with_pictures(self):
         export_data = self.export()
-        for index, picture in export_data['visualized_images']:
-            with self._open_file(kernel.app.config['EXPORT_FOLDER'],
-                                 '%s-%s.jpg' % (self.filename, picture['timestamp'])) as file_handler:
-                file_handler.write(picture['frame'])
+        export_path = self._get_export_path(measure_run=self.measure_run)
+        for picture in export_data['visualized_images']:
+            picture['frame'].save(
+                fp=os.path.join(export_path, '%s-%s.jpg' % (self.filename, str(picture['timestamp']))),
+                format='JPEG'
+            )
+
+        self.create_compressed_output_file_from_directory(
+            input_folder=export_path,
+            output_file=os.path.join(kernel.app.config['EXPORT_FOLDER'], self.filename)
+        )
 
     def create_compressed_output_file_from_directory(self, input_folder, output_file):
         """
@@ -247,17 +257,12 @@ class BaseMeasurementExport:
         :param output_file:
         :return:
         """
-        export_folder = kernel.app.config['EXPORT_FOLDER']
-        uncompressed_directory_path = os.path.join(
-            export_folder,
-            input_folder
-        )
-        self.output_file_abs_path = os.path.join(
-            export_folder,
-            output_file
-        )
-        shutil.make_archive(uncompressed_directory_path, "zip", output_file_abs_path)
-        app.kernel().app.logger.info('Compress export folder %s -> %s' % (input_folder, output_file))
+        export_path = self._get_export_path(measure_run=self.measure_run)
+        shutil.make_archive(root_dir=input_folder, format="zip", base_name=output_file)
+        # FIXME: megnézni ez hol kelul bele, hogy a csv kiterjesztés is, erdemes keterjesztseel tarolni,mert ua fajlnev kulonbozo kiterjeztésekkel is elofordul
+        self.filename = '%s.zip' % '.'.join(self.filename.split('.')[:-1])
+        shutil.move(src='%s.zip' % output_file, dst=os.path.join(export_path, self.filename))
+        app.kernel().app.logger.warning('Compress export folder %s -> %s' % (input_folder, output_file))
 
     def download_response_compressed_file(self, folder):
         """

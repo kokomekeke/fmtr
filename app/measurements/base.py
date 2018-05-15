@@ -1,35 +1,31 @@
-import abc
-import json
-import re
-import traceback
-from collections import OrderedDict
-
-import math
-
-import eventlet
-from flask_socketio import disconnect
-
-from app.common import LoggableMixin
-from app.scheduler import Scheduler
 import calendar
 import importlib
+import json
+import math
+import re
 import time
+import traceback
+from collections import OrderedDict
 from datetime import datetime
 from math import ceil
 
+import eventlet
 import jsonpickle
+from PIL import Image, ImageDraw
 
 import app
+from app.common import LoggableMixin
 from app.exceptions import MeasureException
 from app.label_map import LabelMap
-from app.models import MeasureResult
-from app.models import Workstation
-from app.models import MeasureRun
-from app.models import Measure as MeasureModel
-from app.models import GlobalVar
-from app.models import Schedule
-from app.models import db_session
 from app.models import Equipment as EquipmentModel
+from app.models import GlobalVar
+from app.models import Measure as MeasureModel
+from app.models import MeasureResult
+from app.models import MeasureRun
+from app.models import Schedule
+from app.models import Workstation
+from app.models import db_session
+from app.scheduler import Scheduler
 from equipments.equipment_base import Equipment
 
 kernel = app.kernel()
@@ -1099,6 +1095,26 @@ class MeasureService(LoggableMixin):
 
     def generate_export_columns(self, measure, measure_run, workstation, items):
         return None
+
+    def generate_image(self, resolution_width: int, resolution_height: int, measure_result: MeasureResult):
+        image = Image.new('RGB', (resolution_width, resolution_height))
+        points = measure_result.visualization_data['data']
+        draw = ImageDraw.Draw(image)
+
+        data_points = []
+        for i in range(0, len(points)):
+            x = points[i]['y'] * resolution_width / resolution_height
+            y = points[i]['y'] * resolution_width / resolution_height
+            data_points.append((x, y))
+
+        print('---------------------------------------------------------------------------')
+        print(data_points)
+        print(points)
+        if len(data_points) > 1:
+            draw.polygon(xy=data_points, outline='blue')
+        else:
+            draw.point(xy=data_points[0], fill='blue')
+        return image
 
     def flatten_interval(self, start, count, step):
         """
