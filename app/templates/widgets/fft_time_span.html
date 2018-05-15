@@ -21,7 +21,7 @@
                                 let delay_time = 800/$('#span_f_select_field').val();
                                 delay_time += parseInt($("input[name$='avg_no_f']").val(), 10);
                                 delay_time += 38; //* CONFIG 30s, READOUT 8s *//
-                                $('#fft_time_span_indicator, input[id$="interval"]').val(delay_time);
+                                $('#fft_time_span_indicator, input[id$="interval"]').val(Math.ceil(delay_time));
                             };
             setDelayTime();
             $("#span_f_select_field, input[name$='avg_no_f']").on('change', setDelayTime);
