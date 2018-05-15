@@ -164,7 +164,7 @@ class EquipmentOccupancyHP(Equipment):
             #self.wait_for_srq()
 
             result = self.query_instance('TRA?')
-            start_time=time.time()
+
             yield dict(
                 time=start_time,
                 result=result.strip("\r\n\t").split(','),
