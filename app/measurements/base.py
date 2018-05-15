@@ -1105,33 +1105,51 @@ class MeasureService(LoggableMixin):
         points = measure_result.visualization_data['data']
         draw = ImageDraw.Draw(image)
 
-        x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
-        print('---------------------------------------------------------------------------')
-        print(x_values)
-        x_min = min(x_values)
-        x_max = max(x_values)
-        x_range = x_max - x_min
+        print('Resolution: x=%s, y=%s' % (resolution_width, resolution_height))
 
         y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
-        print('---------------------------------------------------------------------------')
+        print('===============================================================')
         print(y_values)
         y_min = min(y_values)
         y_max = max(y_values)
-        y_range = y_max - y_min
+        y_range = abs(y_max - y_min)
 
-        x_scale = resolution_width / (resolution_height * y_range) if y_range != 0 else 1
-        y_scale = (resolution_height * x_range) / resolution_width if x_range != 0 else 1
+        x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        print(x_values)
+        print('===============================================================')
+        x_min = min(x_values)
+        x_max = max(x_values)
+        x_range = abs(x_max - x_min)
+
+        print('Minimum: x=%s, y=%s' % (x_min, y_min))
+        print('Maximum: x=%s, y=%s' % (x_max, y_max))
+        print('Range: x=%s, y=%s' % (x_range, y_range))
+
+        view_unit_x = -resolution_width / x_range if x_range != 0 else 1
+        view_unit_y = -resolution_height / y_range if y_range != 0 else 1
+        view_origo_x = 0
+        view_origo_y = 0
+
+        model_unit_x = 1.0
+        model_unit_y = 1.0
+        model_origo_x = -x_max
+        model_origo_y = -y_max
+
+        print('Model-coordinate system: unit:%s, origo: %s' % (
+            str((view_unit_x, view_unit_y)), str((view_origo_x, view_origo_y))))
+        print('View-coordinate system: unit:%s, origo: %s' % (
+            str((model_unit_x, model_unit_y)), str((model_origo_x, model_origo_y))))
 
         data_points = []
         for i in range(0, len(points)):
             x = self.get_representable_value(points[i]['x'], measure_result.created_at)
             y = self.get_representable_value(points[i]['y'], measure_result.created_at)
 
-            coordinate_x = - x * x_scale
-            coordinate_y = - y * y_scale
+            coordinate_x = view_unit_x * ((model_unit_x * x) + model_origo_x) + view_origo_x
+            coordinate_y = view_unit_y * ((y * model_unit_y) + model_origo_y) + view_origo_y
 
             print('---------------------------------------------------------------------------')
-            print('%s -> %s' % (points[i], str((coordinate_x, coordinate_y))))
+            print('%s -> x=%s,y=%s' % (points[i], coordinate_x, coordinate_y))
 
             data_points.append((coordinate_x, coordinate_y))
 
@@ -1142,13 +1160,47 @@ class MeasureService(LoggableMixin):
 
         draw.rectangle(xy=(0, 0, resolution_width, resolution_height), fill='white')
 
-        draw.line(xy=((0, 0), (resolution_width, resolution_height)), fill='red')
-        draw.line(xy=((resolution_width, 0), (0, resolution_height)), fill='red')
+        draw.line(xy=((0, view_origo_y), (resolution_width, view_origo_y)), fill='green')
+        draw.line(xy=((view_origo_x, 0), (view_origo_x, resolution_height)), fill='green')
+
+        # Nézeti egységvektor
+        draw.line(
+            xy=(
+                (view_origo_x, view_origo_y),
+                (view_origo_x + 100 * view_unit_x, view_origo_y + 100 * view_unit_y)
+            ),
+            fill='green')
+        # Model egységvektor
+        draw.line(
+            xy=(
+                (view_origo_x + model_origo_x, view_origo_y + model_origo_y),
+                (view_origo_x + model_origo_x + 100 * model_unit_x, view_origo_y + model_origo_y + 100 * model_unit_y)
+            ),
+            fill='blue')
+
+        graph_container_rectange_xy = (0, 0, resolution_width - 1, resolution_height - 1)
+        print('Render graph container rectangle: %s' % str(graph_container_rectange_xy))
+        draw.rectangle(xy=graph_container_rectange_xy, outline='green')
+
+        model_container_rectange_xy = (
+            view_origo_x + (model_origo_x + x_min * model_unit_x) * view_unit_x,
+            view_origo_y + (model_origo_y + y_min * model_unit_y) * view_unit_y,
+            view_origo_x + (model_origo_x + x_max * model_unit_x) * view_unit_x,
+            view_origo_y + (model_origo_y + y_max * model_unit_y) * view_unit_y
+        )
+        print('Render graph container rectangle: %s' % str(model_container_rectange_xy))
+        draw.rectangle(xy=model_container_rectange_xy, outline='blue')
+
+        # draw.rectangle(xy=(0, 0, x_range, y_range), outline='green')
+
+        # draw.line(xy=((0, 0), (resolution_width, resolution_height)), fill='red')
+        # draw.line(xy=((x_range, 0), (0, y_range)), fill='brown')
 
         if len(data_points) > 1:
             draw.line(xy=data_points, fill='blue')
         else:
             draw.point(xy=data_points[0], fill='blue')
+
         return image
 
     def get_representable_value(self, value, time_zero=None):
@@ -1157,8 +1209,8 @@ class MeasureService(LoggableMixin):
         except BaseException as e:
             return self.interpolated_timestamp(value, time_zero)
 
-    def interpolated_timestamp(self, value, start_date: datetime):
-        return (datetime.strptime(value, self.TIMESTAMP_FORMAT) - start_date).total_seconds()
+    def interpolated_timestamp(self, value, create_date: datetime):
+        return (create_date - datetime.strptime(value, self.TIMESTAMP_FORMAT)).total_seconds()
 
     def flatten_interval(self, start, count, step):
         """

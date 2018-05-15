@@ -180,8 +180,8 @@ class BaseMeasurementExport:
 
             pictures.append(dict(
                 frame=measure_service.generate_image(
-                    resolution_width=kernel.app.config['EXPORT_PICTURE_RESOLUTION_WIDTH'],
                     resolution_height=kernel.app.config['EXPORT_PICTURE_RESOLUTION_HEIGHT'],
+                    resolution_width=kernel.app.config['EXPORT_PICTURE_RESOLUTION_WIDTH'],
                     measure_result=measure_result
                 ),
                 timestamp=measure_result.data['time']
