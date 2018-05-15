@@ -35,9 +35,11 @@
                 <div class="row form-group">
                     <div class="col-sm-12">
                         <a onclick="sendForm()"
-                           class="btn btn-default btn-block ">
+                           class="btn btn-default btn-block"
+                           id="buttonExport">
                             <span class="glyphicon glyphicon-export" aria-hidden="true"></span>
                             Exportálás
+                            <i id="loading-cog" class="loader hidden gly-spin glyphicon glyphicon-hourglass"></i>
                         </a>
                     </div>
                 </div>
@@ -59,9 +61,14 @@
                                         equipment_id=equipment.id) }}"
         batch_zip.open('POST', url, true);
         batch_zip.responseType = 'arraybuffer';
-        {# Handle file as an ajax response #}
+        /* Handle file as an ajax response */
         batch_zip.onload = function () {
+            /* Export process stop indication */
+            $('#loading-cog').addClass('hidden');
+            $('#buttonExport').removeAttr('disabled');
+            
             if (this.status === 200) {
+
                 var filename = "";
                 var disposition = batch_zip.getResponseHeader('Content-Disposition');
                 if (disposition && disposition.indexOf('attachment') !== -1) {
@@ -101,10 +108,19 @@
                         URL.revokeObjectURL(downloadUrl);
                     }, 100); // cleanup
                 }
+            } else if (this.status === 204){
+                alert("Nincs kiválasztot export!");
+            } else if (this.status === 500){
+                alert("Hiba az export közben!");
             }
         };
         batch_zip.setRequestHeader('Content-type', 'application/json');
         batch_zip.send(formData);
+
+         /* Export process start indication */
+         $('#loading-cog').removeClass('hidden');
+         $('#buttonExport').attr('disabled', 'disabled');
+
     }
 
 
