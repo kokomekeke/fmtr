@@ -105,7 +105,8 @@ $(function() {
 $(function() {
     $('.datetimepicker').datetimepicker({
         format: 'YYYY-MM-DD HH:mm:ss',
-        sideBySide: true
+        sideBySide: true,
+        locale: 'hu'
     });
 
     if($('input[name="export"]').length){
