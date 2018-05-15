@@ -215,6 +215,10 @@ class FftMeasureExportMixin(object):
 
 
 class MeasureService(LoggableMixin):
+    # TODO: ezt használni minden mérésnél
+    # A vizualizalt adatok idobelyegenek formatuma
+    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'
+
     DELTA_EPSILON = 0.001
 
     # Data calculation precision
@@ -1101,20 +1105,60 @@ class MeasureService(LoggableMixin):
         points = measure_result.visualization_data['data']
         draw = ImageDraw.Draw(image)
 
+        x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        print('---------------------------------------------------------------------------')
+        print(x_values)
+        x_min = min(x_values)
+        x_max = max(x_values)
+        x_range = x_max - x_min
+
+        y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
+        print('---------------------------------------------------------------------------')
+        print(y_values)
+        y_min = min(y_values)
+        y_max = max(y_values)
+        y_range = y_max - y_min
+
+        x_scale = resolution_width / (resolution_height * y_range) if y_range != 0 else 1
+        y_scale = (resolution_height * x_range) / resolution_width if x_range != 0 else 1
+
         data_points = []
         for i in range(0, len(points)):
-            x = points[i]['y'] * resolution_width / resolution_height
-            y = points[i]['y'] * resolution_width / resolution_height
-            data_points.append((x, y))
+            x = self.get_representable_value(points[i]['x'], measure_result.created_at)
+            y = self.get_representable_value(points[i]['y'], measure_result.created_at)
+
+            coordinate_x = - x * x_scale
+            coordinate_y = - y * y_scale
+
+            print('---------------------------------------------------------------------------')
+            print('%s -> %s' % (points[i], str((coordinate_x, coordinate_y))))
+
+            data_points.append((coordinate_x, coordinate_y))
 
         print('---------------------------------------------------------------------------')
-        print(data_points)
         print(points)
+        print(data_points)
+        print('---------------------------------------------------------------------------')
+
+        draw.rectangle(xy=(0, 0, resolution_width, resolution_height), fill='white')
+
+        draw.line(xy=((0, 0), (resolution_width, resolution_height)), fill='red')
+        draw.line(xy=((resolution_width, 0), (0, resolution_height)), fill='red')
+
         if len(data_points) > 1:
-            draw.polygon(xy=data_points, outline='blue')
+            draw.line(xy=data_points, fill='blue')
         else:
             draw.point(xy=data_points[0], fill='blue')
         return image
+
+    def get_representable_value(self, value, time_zero=None):
+        try:
+            return int(value)
+        except BaseException as e:
+            return self.interpolated_timestamp(value, time_zero)
+
+    def interpolated_timestamp(self, value, start_date: datetime):
+        return (datetime.strptime(value, self.TIMESTAMP_FORMAT) - start_date).total_seconds()
 
     def flatten_interval(self, start, count, step):
         """
