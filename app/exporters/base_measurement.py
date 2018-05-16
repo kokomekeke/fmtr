@@ -181,8 +181,6 @@ class BaseMeasurementExport:
 
             self.generate_image(
                 export_path=self._get_export_path(measure_run=self.measure_run),
-                image_height=kernel.app.config['EXPORT_PICTURE_RESOLUTION_HEIGHT'],
-                image_width=kernel.app.config['EXPORT_PICTURE_RESOLUTION_WIDTH'],
                 measure_result=measure_result,
                 measure=self.measure_run.measure,
                 equipment=self.measure_run.measure.equipment,
@@ -251,7 +249,7 @@ class BaseMeasurementExport:
             output_file=os.path.join(kernel.app.config['EXPORT_FOLDER'], self.filename)
         )
 
-    def generate_image(self, export_path, image_width: int, image_height: int, measure_service: MeasureService,
+    def generate_image(self, export_path, measure_service: MeasureService,
                        measure_result: MeasureResult, measure: Measure,
                        equipment: Equipment):
         points = measure_result.visualization_data['data']
@@ -265,7 +263,7 @@ class BaseMeasurementExport:
 
         fig, ax = plt.subplots()
 
-        fig.autofmt_xdate()
+
 
         ax.plot(x_values, y_values)
 
@@ -294,9 +292,12 @@ class BaseMeasurementExport:
         ax.grid()
 
         plt.title(measure_service.graph_title(measure=measure, equipment=equipment))
+
         plt.ylabel(measure_service.vertical_title)
         plt.xlabel(measure_service.horizontal_title)
 
+        measure_service.apply_horizontal_axis(figurine=fig)
+        measure_service.apply_vertical_axis(figurine=fig)
 
 
         plt.savefig(
