@@ -12,9 +12,10 @@ from flask import send_file, current_app
 
 import app
 from app.measurements.base import MeasureService
-from app.models import MeasureResult, Workstation
+from app.models import MeasureResult, Workstation, Equipment
 from app.models import MeasureRun, Measure, db_session
 from app.utils import fs_friendly_str
+import matplotlib.pyplot as plt
 
 kernel = app.kernel()
 
@@ -178,14 +179,15 @@ class BaseMeasurementExport:
                 measure_result=measure_result
             )
 
-            pictures.append(dict(
-                frame=measure_service.generate_image(
-                    image_height=kernel.app.config['EXPORT_PICTURE_RESOLUTION_HEIGHT'],
-                    image_width=kernel.app.config['EXPORT_PICTURE_RESOLUTION_WIDTH'],
-                    measure_result=measure_result
-                ),
-                timestamp=measure_result.data['time']
-            ))
+            self.generate_image(
+                export_path=self._get_export_path(measure_run=self.measure_run),
+                image_height=kernel.app.config['EXPORT_PICTURE_RESOLUTION_HEIGHT'],
+                image_width=kernel.app.config['EXPORT_PICTURE_RESOLUTION_WIDTH'],
+                measure_result=measure_result,
+                measure=self.measure_run.measure,
+                equipment=self.measure_run.measure.equipment,
+                measure_service=measure_service
+            )
 
         return results, markers, pictures
 
@@ -237,17 +239,70 @@ class BaseMeasurementExport:
         return open(os.path.join(path, name), mode, encoding='utf-8')
 
     def export_with_pictures(self):
-        export_data = self.export()
         export_path = self._get_export_path(measure_run=self.measure_run)
-        for picture in export_data['visualized_images']:
-            picture['frame'].save(
-                fp=os.path.join(export_path, '%s-%s.jpg' % (self.filename, str(picture['timestamp']))),
-                format='JPEG'
-            )
+
+        if not os.path.exists(export_path):
+            os.makedirs(export_path)
+
+        self.export()
 
         self.create_compressed_output_file_from_directory(
             input_folder=export_path,
             output_file=os.path.join(kernel.app.config['EXPORT_FOLDER'], self.filename)
+        )
+
+    def generate_image(self, export_path, image_width: int, image_height: int, measure_service: MeasureService,
+                       measure_result: MeasureResult, measure: Measure,
+                       equipment: Equipment):
+        points = measure_result.visualization_data['data']
+
+        x_values = [measure_service.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        y_values = [measure_service.get_representable_value(p['y'], measure_result.created_at) for p in points]
+
+        markers = measure_result.effective_markers
+        x_markers = [measure_service.get_representable_value(p['title'], measure_result.created_at) for p in markers]
+        y_markers = [measure_service.get_representable_value(p['label'], measure_result.created_at) for p in markers]
+
+        fig, ax = plt.subplots()
+
+        fig.autofmt_xdate()
+
+        ax.plot(x_values, y_values)
+
+        ax.plot(x_markers, y_markers, 'ro', ms=5, lw=1, alpha=0.7, mfc='red')
+        for index, m in enumerate(markers):
+            ax.annotate(
+                "%s \n %s \n %s" % (m['text'], m['title'], m['label']),
+                xy=(x_markers[index], y_markers[index]),
+                textcoords='offset points',
+                xytext=(10, 10),
+                horizontalalignment='left',
+                verticalalignment='top',
+                arrowprops=dict(
+                    arrowstyle='-',
+                    facecolor='black',
+                    alpha=0.5
+                ),
+                size=10,
+                bbox=dict(
+                    boxstyle="square",
+                    facecolor='white',
+                    alpha=0.5
+                ),
+            )
+
+        ax.grid()
+
+        plt.title(measure_service.graph_title(measure=measure, equipment=equipment))
+        plt.ylabel(measure_service.vertical_title)
+        plt.xlabel(measure_service.horizontal_title)
+
+
+
+        plt.savefig(
+            fname=os.path.join(export_path, '%s-%s.png' % (self.filename, measure_result.data['time'])),
+            format='png',
+            dpi=kernel.app.config['EXPORT_IMAGE_DPI']
         )
 
     def create_compressed_output_file_from_directory(self, input_folder, output_file):

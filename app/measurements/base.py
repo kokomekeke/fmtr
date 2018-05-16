@@ -27,6 +27,8 @@ from app.models import Workstation
 from app.models import db_session
 from app.scheduler import Scheduler
 from equipments.equipment_base import Equipment
+import numpy as np
+import matplotlib.pyplot as plt
 
 kernel = app.kernel()
 
@@ -1105,84 +1107,117 @@ class MeasureService(LoggableMixin):
     EXPORT_IMAGE_MARGIN_RGHT = 100
     EXPORT_IMAGE_MARGIN_BOTTOM = 100
 
-    def generate_image(self, image_width: int, image_height: int, measure_result: MeasureResult):
-        image = Image.new('RGB', (image_width, image_height))
+    def graph_title(self, measure: MeasureModel, equipment: EquipmentModel):
+        return '%s: %s' % (equipment.name, measure.name)
+
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    @property
+    def vertical_title(self):
+
+        return 'dBuV/m'
+
+    def generate_image(self, image_width: int, image_height: int, measure_result: MeasureResult, measure: MeasureModel,
+                       equipment: EquipmentModel):
         points = measure_result.visualization_data['data']
-        draw = ImageDraw.Draw(image)
-
-        resolution_width = image_width - self.EXPORT_IMAGE_MARGIN_LEFT - self.EXPORT_IMAGE_MARGIN_RGHT
-        resolution_height = image_height - self.EXPORT_IMAGE_MARGIN_TOP - self.EXPORT_IMAGE_MARGIN_BOTTOM
-
-        print('Resolution: x=%s, y=%s' % (resolution_width, resolution_height))
-
-        y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
-        print('===============================================================')
-        print(y_values)
-        y_min = min(y_values)
-        y_max = max(y_values)
-        y_range = abs(y_max - y_min)
 
         x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
-        print(x_values)
-        print('===============================================================')
-        x_min = min(x_values)
-        x_max = max(x_values)
-        x_range = abs(x_max - x_min)
+        y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
 
-        print('Minimum: x=%s, y=%s' % (x_min, y_min))
-        print('Maximum: x=%s, y=%s' % (x_max, y_max))
-        print('Range: x=%s, y=%s' % (x_range, y_range))
+        fig, ax = plt.subplots()
 
-        view_unit_x = -resolution_width / x_range if x_range != 0 else 1
-        view_unit_y = -resolution_height / y_range if y_range != 0 else 1
-        view_origo_x = self.EXPORT_IMAGE_MARGIN_LEFT
-        view_origo_y = self.EXPORT_IMAGE_MARGIN_TOP
+        fig.autofmt_xdate()
 
-        model_unit_x = 1.0
-        model_unit_y = 1.0
-        model_origo_x = -x_max
-        model_origo_y = -y_max
+        ax.plot(x_values, y_values, '-o', ms=5, lw=1, alpha=0.7, mfc='orange')
+        ax.grid()
 
-        print('Model-coordinate system: unit:%s, origo: %s' % (
-            str((view_unit_x, view_unit_y)), str((view_origo_x, view_origo_y))))
-        print('View-coordinate system: unit:%s, origo: %s' % (
-            str((model_unit_x, model_unit_y)), str((model_origo_x, model_origo_y))))
+        # position bottom right
+        # fig.text(0.0, 1.0, self.graph_title(measure=measure, equipment=equipment), fontsize=16, color='gray', ha='left', va='top', alpha=1.0)
+        plt.title(self.graph_title(measure=measure, equipment=equipment))
+        plt.ylabel(self.vertical_title)
+        plt.xlabel(self.horizontal_title)
 
-        data_points = []
-        for i in range(0, len(points)):
-            x = self.get_representable_value(points[i]['x'], measure_result.created_at)
-            y = self.get_representable_value(points[i]['y'], measure_result.created_at)
+        return plt
 
-            coordinate_x = view_unit_x * ((model_unit_x * x) + model_origo_x) + view_origo_x
-            coordinate_y = view_unit_y * ((y * model_unit_y) + model_origo_y) + view_origo_y
-
-            print('---------------------------------------------------------------------------')
-            print('%s -> x=%s,y=%s' % (points[i], coordinate_x, coordinate_y))
-
-            data_points.append((coordinate_x, coordinate_y))
-
-        print('---------------------------------------------------------------------------')
-        print(points)
-        print(data_points)
-        print('---------------------------------------------------------------------------')
-
-        self.clear_canvas(draw=draw, width=image_width, height=image_height)
-
-        self.draw_grid(
-            draw=draw,
-            resolution_width=image_width,
-            resolution_height=image_height,
-            horizontal_ticks=10,
-            vertical_ticks=10
-        )
-
-
-        if len(data_points) > 1:
-            draw.line(xy=data_points, fill='blue')
-        else:
-            draw.point(xy=data_points[0], fill='blue')
-
-        return image
+        # image = Image.new('RGB', (image_width, image_height))
+        # points = measure_result.visualization_data['data']
+        # draw = ImageDraw.Draw(image)
+        #
+        # resolution_width = image_width - self.EXPORT_IMAGE_MARGIN_LEFT - self.EXPORT_IMAGE_MARGIN_RGHT
+        # resolution_height = image_height - self.EXPORT_IMAGE_MARGIN_TOP - self.EXPORT_IMAGE_MARGIN_BOTTOM
+        #
+        # print('Resolution: x=%s, y=%s' % (resolution_width, resolution_height))
+        #
+        # y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
+        # print('===============================================================')
+        # print(y_values)
+        # y_min = min(y_values)
+        # y_max = max(y_values)
+        # y_range = abs(y_max - y_min)
+        #
+        # x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        # print(x_values)
+        # print('===============================================================')
+        # x_min = min(x_values)
+        # x_max = max(x_values)
+        # x_range = abs(x_max - x_min)
+        #
+        # print('Minimum: x=%s, y=%s' % (x_min, y_min))
+        # print('Maximum: x=%s, y=%s' % (x_max, y_max))
+        # print('Range: x=%s, y=%s' % (x_range, y_range))
+        #
+        # view_unit_x = -resolution_width / x_range if x_range != 0 else 1
+        # view_unit_y = -resolution_height / y_range if y_range != 0 else 1
+        # view_origo_x = self.EXPORT_IMAGE_MARGIN_LEFT
+        # view_origo_y = self.EXPORT_IMAGE_MARGIN_TOP
+        #
+        # model_unit_x = 1.0
+        # model_unit_y = 1.0
+        # model_origo_x = -x_max
+        # model_origo_y = -y_max
+        #
+        # print('Model-coordinate system: unit:%s, origo: %s' % (
+        #     str((view_unit_x, view_unit_y)), str((view_origo_x, view_origo_y))))
+        # print('View-coordinate system: unit:%s, origo: %s' % (
+        #     str((model_unit_x, model_unit_y)), str((model_origo_x, model_origo_y))))
+        #
+        # data_points = []
+        # for i in range(0, len(points)):
+        #     x = self.get_representable_value(points[i]['x'], measure_result.created_at)
+        #     y = self.get_representable_value(points[i]['y'], measure_result.created_at)
+        #
+        #     coordinate_x = view_unit_x * ((model_unit_x * x) + model_origo_x) + view_origo_x
+        #     coordinate_y = view_unit_y * ((y * model_unit_y) + model_origo_y) + view_origo_y
+        #
+        #     print('---------------------------------------------------------------------------')
+        #     print('%s -> x=%s,y=%s' % (points[i], coordinate_x, coordinate_y))
+        #
+        #     data_points.append((coordinate_x, coordinate_y))
+        #
+        # print('---------------------------------------------------------------------------')
+        # print(points)
+        # print(data_points)
+        # print('---------------------------------------------------------------------------')
+        #
+        # self.clear_canvas(draw=draw, width=image_width, height=image_height)
+        #
+        # self.draw_grid(
+        #     draw=draw,
+        #     resolution_width=image_width,
+        #     resolution_height=image_height,
+        #     horizontal_ticks=10,
+        #     vertical_ticks=10
+        # )
+        #
+        #
+        # if len(data_points) > 1:
+        #     draw.line(xy=data_points, fill='blue')
+        # else:
+        #     draw.point(xy=data_points[0], fill='blue')
+        #
+        # return image
 
     def clear_canvas(self, draw, width, height):
         draw.rectangle(xy=(0, 0, width, height), fill='white')
@@ -1217,12 +1252,22 @@ class MeasureService(LoggableMixin):
 
     def get_representable_value(self, value, time_zero=None):
         try:
-            return int(value)
-        except BaseException as e:
+            try:
+                if isinstance(value, str):
+                    return int(value.split(' ')[0])
+                else:
+                    return int(value)
+            except ValueError:
+                if isinstance(value, str):
+                    return float(value.split(' ')[0])
+                else:
+                    return float(value)
+        except ValueError as e:
             return self.interpolated_timestamp(value, time_zero)
 
     def interpolated_timestamp(self, value, create_date: datetime):
-        return (create_date - datetime.strptime(value, self.TIMESTAMP_FORMAT)).total_seconds()
+        return datetime.strptime(value,
+                                 self.TIMESTAMP_FORMAT)  # (create_date - datetime.strptime(value, self.TIMESTAMP_FORMAT)).total_seconds()
 
     def flatten_interval(self, start, count, step):
         """

@@ -293,6 +293,17 @@ class MeasureResult(db.Model, ModelJsonable):
     def markers(self):
         return jsonpickle.decode(self.serialized_markers)
 
+    @property
+    def effective_markers(self):
+        markers = self.markers
+        effective = []
+        for m in markers:
+            if m is not None:
+                print('-------------------')
+                print(m)
+                effective.append(m)
+        return effective
+
     @markers.setter
     def markers(self, value):
         self.serialized_markers = jsonpickle.encode(value)

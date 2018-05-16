@@ -64,8 +64,7 @@ class Config(object):
     ALERTS = True
 
     # Export kepeinek felbontasa
-    EXPORT_PICTURE_RESOLUTION_WIDTH= 1024
-    EXPORT_PICTURE_RESOLUTION_HEIGHT= 768
+    EXPORT_IMAGE_DPI = 300
 
 
 class DevelopmentConfig(Config):
