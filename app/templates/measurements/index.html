@@ -57,8 +57,8 @@
                 <tbody>
                         <tr>
                             <td>
-                                <div class="row">
-                                    <div class="col-xs-1" style="border-right: 1px solid #999999;">
+                                <div class="row-fluid">
+                                    <div class="col-xs-1" style="border-right: 1px solid #DDDDDD;">
                                         <input type="checkbox"
                                                onclick="setAllCheckbox(this)">
                                     </div>
@@ -70,8 +70,8 @@
                 {% for measure in measures %}
                     <tr id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}">
                         <td>
-                            <div class="row">
-                                <div class="col-xs-1" style="border-right: 1px solid #999999;">
+                            <div class="row-fluid">
+                                <div class="col-xs-1" style="border-right: 1px solid #DDDDDD;">
                                     <input type="checkbox"
                                            class="export-check-box"
                                            value="{{ measure.id }}"
@@ -80,7 +80,7 @@
                                 <div class="col-xs-11">
                                     <button id="trigger_meas_pane-{{ measure.id }}"
                                             href="#measure-data-{{ measure.id }}" class="btn btn-default btn-xs"
-                                            data-toggle="collapse"><span class="	glyphicon glyphicon-folder-open"
+                                            data-toggle="collapse"><span class="	glyphicon glyphicon-plus"
                                                                          aria-hidden="true"></span></button>
 
 
