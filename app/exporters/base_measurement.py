@@ -249,6 +249,8 @@ class BaseMeasurementExport:
             output_file=os.path.join(kernel.app.config['EXPORT_FOLDER'], self.filename)
         )
 
+    EXPORT_IMAGE_EXTENSION_TYPE = 'png'
+
     def generate_image(self, export_path, measure_service: MeasureService,
                        measure_result: MeasureResult, measure: Measure,
                        equipment: Equipment):
@@ -299,10 +301,11 @@ class BaseMeasurementExport:
         measure_service.apply_horizontal_axis(figurine=fig)
         measure_service.apply_vertical_axis(figurine=fig)
 
-
+        file_name = os.path.join(export_path, '%s-%s.%s' % (self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
+        kernel.app.logger.info('Generated new image from data-frame[%s] to %s' % ())
         plt.savefig(
-            fname=os.path.join(export_path, '%s-%s.png' % (self.filename, measure_result.data['time'])),
-            format='png',
+            fname=file_name,
+            format=self.EXPORT_IMAGE_EXTENSION_TYPE,
             dpi=kernel.app.config['EXPORT_IMAGE_DPI']
         )
 
