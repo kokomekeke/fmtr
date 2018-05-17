@@ -1,13 +1,12 @@
 import glob
 import os.path
+import shutil
 import threading
 import zipfile
-import shutil
 from collections import OrderedDict
-from datetime import datetime
 from mimetypes import MimeTypes
 
-from PIL import Image, ImageDraw
+import matplotlib
 from flask import send_file, current_app
 
 import app
@@ -15,6 +14,8 @@ from app.measurements.base import MeasureService
 from app.models import MeasureResult, Workstation, Equipment
 from app.models import MeasureRun, Measure, db_session
 from app.utils import fs_friendly_str
+
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 kernel = app.kernel()
@@ -265,8 +266,6 @@ class BaseMeasurementExport:
 
         fig, ax = plt.subplots()
 
-
-
         ax.plot(x_values, y_values)
 
         ax.plot(x_markers, y_markers, 'ro', ms=5, lw=1, alpha=0.7, mfc='red')
@@ -301,9 +300,11 @@ class BaseMeasurementExport:
         measure_service.apply_horizontal_axis(figurine=fig)
         measure_service.apply_vertical_axis(figurine=fig)
 
-        file_name = os.path.join(export_path, '%s-%s.%s' % (self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
+        file_name = os.path.join(export_path, '%s-%s.%s' % (
+        self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
         dpi = kernel.app.config['EXPORT_IMAGE_DPI']
-        kernel.app.logger.info('Generated new image from data-frame[%s] to %s (dpi=%s)' % (measure_result.id, file_name, dpi))
+        kernel.app.logger.info(
+            'Generated new image from data-frame[%s] to %s (dpi=%s)' % (measure_result.id, file_name, dpi))
         plt.savefig(
             fname=file_name,
             format=self.EXPORT_IMAGE_EXTENSION_TYPE,

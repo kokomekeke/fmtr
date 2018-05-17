@@ -64,7 +64,7 @@ class Config(object):
     ALERTS = True
 
     # Export kepeinek felbontasa
-    EXPORT_IMAGE_DPI = 300
+    EXPORT_IMAGE_DPI = 1200
 
 
 class DevelopmentConfig(Config):
