@@ -302,11 +302,12 @@ class BaseMeasurementExport:
         measure_service.apply_vertical_axis(figurine=fig)
 
         file_name = os.path.join(export_path, '%s-%s.%s' % (self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
-        kernel.app.logger.info('Generated new image from data-frame[%s] to %s' % ())
+        dpi = kernel.app.config['EXPORT_IMAGE_DPI']
+        kernel.app.logger.info('Generated new image from data-frame[%s] to %s (dpi=%s)' % (measure_result.id, file_name, dpi))
         plt.savefig(
             fname=file_name,
             format=self.EXPORT_IMAGE_EXTENSION_TYPE,
-            dpi=kernel.app.config['EXPORT_IMAGE_DPI']
+            dpi=dpi
         )
 
     def create_compressed_output_file_from_directory(self, input_folder, output_file):
