@@ -15,7 +15,7 @@ class EquipmentFieldStrengthEK(Equipment):
         frequency = int(parameters['frequency_f'])
         port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
-        bw = float(parameters['bw_f'])
+        bw = int(parameters['bw_f'])
         dem = str(parameters['dem_f'])
 
         # communication config
