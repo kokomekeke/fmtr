@@ -26,6 +26,7 @@
     <tbody>
 
     {% for schedule in schedules %}
+        {% if schedule.get_run_type() != "Immediate" %}
         <tr>
             <td>{{ schedule.measure.name }} (#{{ schedule.measure.id }})</td>
             <td>
@@ -56,6 +57,7 @@
                 <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default btn-sm">Részletek</a>
             </td>
         </tr>
+        {% endif %}
     {% endfor %}
 
     </tbody>
