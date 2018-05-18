@@ -63,7 +63,7 @@ class DbSeeder(Kernel):
         ws_tarnok.name = 'Tárnok KHRH'
         ws_tarnok.slug = 'hun_tarnok_khrh'
         ws_tarnok.latitude = '47.22.50'
-        ws_tarnok.longitude = '018.52.38'
+        ws_tarnok.longitude = '18.52.38'
         ws_tarnok.location_name = 'TARNOK'
         db.session.add(ws_tarnok)
         self.app.logger.info('Create workstation "%s"' % ws_tarnok.name)
