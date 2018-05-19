@@ -841,6 +841,7 @@ class MeasureService(LoggableMixin):
         :return: Scheduler instance
         """
         schedule_data = {
+            # FIXME: Ez meg megint itt mi? Format és parse ugyanarra?
             'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S'),
             'type': 'date'
         }
