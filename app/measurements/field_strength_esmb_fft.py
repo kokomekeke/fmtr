@@ -85,6 +85,20 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Frekvencia'
+
+    @property
+    def vertical_title(self):
+        return 'dBuV/m'
+
+    def apply_horizontal_axis(self, figurine):
+        pass
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         self.config = config
         self.config['no_val_f'] = self.NO_VAL

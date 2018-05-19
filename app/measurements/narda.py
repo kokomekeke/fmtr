@@ -65,6 +65,20 @@ class MeasureServiceNarda(MeasureService):
     def __init__(self, equipment_entity=None):
         super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
 
+    @property
+    def horizontal_title(self):
+        return 'Frekvencia'
+
+    @property
+    def vertical_title(self):
+        return 'dBuV/m'
+
+    def apply_horizontal_axis(self, figurine):
+        pass
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         self.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
         self.config = config
