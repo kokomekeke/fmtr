@@ -268,8 +268,8 @@ class BaseMeasurementExport:
 
         ax.plot(x_values, y_values)
 
-        print('--------------------------------------')
-        # print(fig.figsize)
+        DPI = fig.get_dpi()
+        fig.set_size_inches(float(kernel.app.config['EXPORT_RESOUTION_WIDTH']) / float(DPI), float(kernel.app.config['EXPORT_RESOUTION_HEIGHT']) / float(DPI))
 
         ax.plot(x_markers, y_markers, 'ro', ms=5, lw=1, alpha=0.7, mfc='red')
         for index, m in enumerate(markers):

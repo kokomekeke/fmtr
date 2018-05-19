@@ -65,6 +65,8 @@ class Config(object):
 
     # Export kepeinek felbontasa
     EXPORT_IMAGE_DPI = 300
+    EXPORT_RESOUTION_WIDTH = 2400
+    EXPORT_RESOUTION_HEIGHT = 1220
 
 
 class DevelopmentConfig(Config):
