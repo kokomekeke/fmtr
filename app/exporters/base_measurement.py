@@ -176,7 +176,7 @@ class BaseMeasurementExport:
                 measure_result=measure_result,
                 k_factor=k_factor))
 
-        last_measure_run_result = measure_run_results[:-1]
+        last_measure_run_result = measure_run_results[-1]
 
         markers = markers + measure_service.generate_export_from_marker(
             measure_result=last_measure_run_result
@@ -267,6 +267,9 @@ class BaseMeasurementExport:
         fig, ax = plt.subplots()
 
         ax.plot(x_values, y_values)
+
+        print('--------------------------------------')
+        # print(fig.figsize)
 
         ax.plot(x_markers, y_markers, 'ro', ms=5, lw=1, alpha=0.7, mfc='red')
         for index, m in enumerate(markers):
