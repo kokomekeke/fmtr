@@ -1,3 +1,5 @@
+
+
 import glob
 import os.path
 import shutil
@@ -6,7 +8,7 @@ import zipfile
 from collections import OrderedDict
 from mimetypes import MimeTypes
 
-import matplotlib
+import matplotlib.pyplot as plt
 from flask import send_file, current_app
 
 import app
@@ -15,13 +17,11 @@ from app.models import MeasureResult, Workstation, Equipment
 from app.models import MeasureRun, Measure, db_session
 from app.utils import fs_friendly_str
 
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-
 kernel = app.kernel()
 
 
 class BaseMeasurementExport:
+    EXPORT_IMAGE_EXTENSION_TYPE = 'png'
 
     def __init__(self, workstation_id,
                  measure_run_id=None,
@@ -176,17 +176,19 @@ class BaseMeasurementExport:
                 measure_result=measure_result,
                 k_factor=k_factor))
 
-            markers = markers + measure_service.generate_export_from_marker(
-                measure_result=measure_result
-            )
+        last_measure_run_result = measure_run_results[:-1]
 
-            self.generate_image(
-                export_path=self._get_export_path(measure_run=self.measure_run),
-                measure_result=measure_result,
-                measure=self.measure_run.measure,
-                equipment=self.measure_run.measure.equipment,
-                measure_service=measure_service
-            )
+        markers = markers + measure_service.generate_export_from_marker(
+            measure_result=last_measure_run_result
+        )
+
+        self.generate_image(
+            export_path=self._get_export_path(measure_run=self.measure_run),
+            measure_result=last_measure_run_result,
+            measure=self.measure_run.measure,
+            equipment=self.measure_run.measure.equipment,
+            measure_service=measure_service
+        )
 
         return results, markers, pictures
 
@@ -250,8 +252,6 @@ class BaseMeasurementExport:
             output_file=os.path.join(kernel.app.config['EXPORT_FOLDER'], self.filename)
         )
 
-    EXPORT_IMAGE_EXTENSION_TYPE = 'png'
-
     def generate_image(self, export_path, measure_service: MeasureService,
                        measure_result: MeasureResult, measure: Measure,
                        equipment: Equipment):
@@ -301,7 +301,7 @@ class BaseMeasurementExport:
         measure_service.apply_vertical_axis(figurine=fig)
 
         file_name = os.path.join(export_path, '%s-%s.%s' % (
-        self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
+            self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
         dpi = kernel.app.config['EXPORT_IMAGE_DPI']
         kernel.app.logger.info(
             'Generated new image from data-frame[%s] to %s (dpi=%s)' % (measure_result.id, file_name, dpi))
