@@ -588,6 +588,10 @@ class Server(Kernel, Command):
             raise ApplicationException(cause=ex, message='Scheduler initialization failed')
 
     def register_blueprints(self):
+        import matplotlib
+        matplotlib.use('Agg')
+        current_app.logger.info("Set Matplotlib backend: %s" % matplotlib.get_backend())
+
         current_app.logger.info("Registering blueprints ...")
 
         from app.controllers.measurements.narda import blueprint as narda_blueprint
