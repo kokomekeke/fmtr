@@ -100,6 +100,7 @@ class BaseMeasurementExport:
         thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
         thread.daemon = True
         thread.run()
+        return self.export_path
 
     def export(self):
         """

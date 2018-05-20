@@ -1,11 +1,12 @@
 import json
 import os
+import shutil
 import traceback
 from datetime import datetime
 from datetime import timedelta
 
 import jsonpickle
-from flask import Blueprint
+from flask import Blueprint, after_this_request
 from flask import flash
 from flask import jsonify
 from flask import redirect
@@ -90,15 +91,14 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     offset = (page - 1) * PER_PAGE
     # TODO: modelhez
-    measure_query = db_session.query(Measure)\
-        .filter_by(major=True)\
-        .join(Equipment).filter(Equipment.id == equipment.id)\
+    measure_query = db_session.query(Measure) \
+        .filter_by(major=True) \
+        .join(Equipment).filter(Equipment.id == equipment.id) \
         .order_by(asc(Measure.name))
 
     measures = measure_query.all()
     all_meas = measures
     measures = measures[offset:offset + PER_PAGE]
-
 
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:
@@ -210,7 +210,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         **forms)
 
 
-@blueprint.route("/job/kill/<int:job_id>", methods=['POST','GET'])
+@blueprint.route("/job/kill/<int:job_id>", methods=['POST', 'GET'])
 def kill_measurement_job(job_id):
     try:
         # job_id = request.form['schedule_id']
@@ -485,6 +485,7 @@ def main_validate_measurement(equipment_slug):
         else:
             return jsonify({"status": 1})
 
+
 @blueprint.route("/markers/<int:result_id>", methods=['GET', 'POST'])
 def markers(result_id):
     """
@@ -497,12 +498,13 @@ def markers(result_id):
 
     if request.method == 'POST':
         measure_result.markers = request.json
-        app.kernel().app.logger.warning('Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
+        app.kernel().app.logger.warning(
+            'Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
         db_session.add(measure_result)
         db_session.commit()
 
-
     return jsonify(measure_result.markers)
+
 
 @blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>",
@@ -609,7 +611,15 @@ def export(equipment_slug, run_id, to_zip=False):
         to_time=to_time,
         workstation_id=measure_run.measure.workstation_id,
         to_zip=to_zip)
-    meas_export.export_in_thread()
+    generated_file_path = meas_export.export_in_thread()
+
+    @after_this_request
+    def cleanup(response):
+        shutil.rmtree(generated_file_path)
+        app.kernel().app.logger.warning(
+            "Cleaup after generate all export for measurement[%s]: %s" % (equipment_slug, generated_file_path))
+        return response
+
     if to_zip:
         return meas_export.download_response_zipped()
     else:
@@ -632,7 +642,15 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
         workstation_id=measure.workstation_id,
         to_zip=to_zip
     )
-    meas_export.export_in_thread()
+    generated_file_path = meas_export.export_in_thread()
+
+    @after_this_request
+    def cleanup(response):
+        shutil.rmtree(generated_file_path)
+        app.kernel().app.logger.warning(
+            "Cleaup after generate all export for measurement[%s]: %s" % (equipment_slug, generated_file_path))
+        return response
+
     if to_zip:
         return meas_export.download_response_zipped()
     else:
@@ -649,10 +667,10 @@ def export_batch(equipment_slug):
 
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
 
-    measures_query = db_session.query(Measure).filter_by(major=True)\
-                                              .join(Equipment)\
-                                              .filter(Equipment.id == equipment.id)\
-                                              .order_by(asc(Measure.name))
+    measures_query = db_session.query(Measure).filter_by(major=True) \
+        .join(Equipment) \
+        .filter(Equipment.id == equipment.id) \
+        .order_by(asc(Measure.name))
     measures = measures_query.all()
 
     has_export = False
@@ -668,11 +686,19 @@ def export_batch(equipment_slug):
                 workstation_id=measure.workstation_id,
                 to_zip=False,
                 batch_mode_folder="{}-{}".format(
-                                                 equipment.name,
-                                                 batch_date
-                                                )
+                    equipment.name,
+                    batch_date
+                )
             )
-            meas_export.export_in_thread()
+            generated_file_path = meas_export.export_in_thread()
+
+            @after_this_request
+            def cleanup(response):
+                shutil.rmtree(generated_file_path)
+                app.kernel().app.logger.warning(
+                    "Cleaup after generate batched export for measurement[%s]: %s" % (
+                    equipment_slug, generated_file_path))
+                return response
     if has_export:
         return meas_export.download_batch_zip()
     else:
@@ -947,7 +973,7 @@ def persist_related_forms(measure_service, form, forms=dict()):
 def schedule_related_forms(measure_service, measure_entity: Measure, form, forms=dict()):
     # form_data_with_foreign_keys = form.data
     current_kernel.app.logger.info('Measurement "%s" scheduler form data: %s' % (
-    measure_service.name, form.data if hasattr(form, 'data') else form))
+        measure_service.name, form.data if hasattr(form, 'data') else form))
     related_equipment_services = measure_service.get_related_services()
     if measure_service.related_equipments is not None:
         related_measurement_map = measure_entity.related_measurements_map
