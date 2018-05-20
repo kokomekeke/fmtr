@@ -147,6 +147,7 @@ class ResourceManager(Thread):
                 self.card = rm.open_resource(addr, read_termination=read_termination,
                                              write_termination=write_termination)
 
+                # FIXME: ez windowson szerintetek hogy fog érvényesulni? Vagy ez csak linux specifikus?
                 if self.gpib_d == 'ASRL/dev/ttyS1':  # for ek instrument
                     constants.VI_ATTR_ASRL_FLOW_CNTRL
                     constants.VI_ASRL_FLOW_RTS_CTS
