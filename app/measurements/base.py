@@ -889,7 +889,7 @@ class MeasureService(LoggableMixin):
                 markers_of_a_result.append([
                     marker['text'],
                     marker['title'],
-                    marker['label'][0]
+                    marker['label']
                 ])
         return markers_of_a_result
 
