@@ -15,7 +15,7 @@ class EquipmentFieldStrengthEK(Equipment):
         frequency = int(parameters['frequency_f'])
         port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
-        bw = float(parameters['bw_f'])
+        bw = int(parameters['bw_f'])
         dem = str(parameters['dem_f'])
 
         # communication config
@@ -55,7 +55,6 @@ class EquipmentFieldStrengthEK(Equipment):
         #     print('eq freq', self.query_instance(('A00F?')))
         # except IOError:
         #     print("error in querying instance")
-        self.write_instance('A00W' + str(bw))
         #itt miert irjuk ki ujra az AGC modot?
         self.write_instance('A00R0')
         self.write_instance('A00DWC' + str(meas_time))
@@ -73,6 +72,9 @@ class EquipmentFieldStrengthEK(Equipment):
             self.instance.write('A00I3')
         if dem == "USB":
             self.instance.write('A00I2')
+        
+        """ Itt állítjuk be a sávszéleséget. """
+        self.write_instance('A00W' + str(bw))
 
         #itt harmadszor irjuk ki az AGC modot, tenyleg kell ennyiszer?
         self.instance.write('A00R0') #set the receiver to AGC
