@@ -1130,16 +1130,10 @@ class MeasureService(LoggableMixin):
 
     def get_representable_value(self, value, time_zero=None):
         try:
-            try:
-                if isinstance(value, str):
-                    return int(value.split(' ')[0])
-                else:
-                    return int(value)
-            except ValueError:
-                if isinstance(value, str):
-                    return float(value.split(' ')[0])
-                else:
-                    return float(value)
+            if isinstance(value, str):
+                return float(value.split(' ')[0])
+            else:
+                return float(value)
         except ValueError as e:
             return self.interpolated_timestamp(value, time_zero)
 
