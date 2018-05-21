@@ -50,6 +50,29 @@ class MeasureServiceGPSRequest(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
+    def get_representable_value(self, value, time_zero=None):
+        if isinstance(value, list):
+            return ''.join(value)
+        else:
+            return super().get_representable_value(value, time_zero)
+
+    def generate_export_from_marker(self, measure_result: MeasureResult):
+        """
+        Generate list if the markers.
+        :param measure_result:
+        :return:
+        """
+        markers_of_a_result = []
+        for marker in measure_result.markers:
+            if marker is not None:
+                markers_of_a_result.append([
+                    str(marker['text']),
+                    str(marker['title']),
+                    ''.join(marker['label'])  # TODO: megjavítani a #740-et és utána ezt normalizálni
+
+                ])
+        return markers_of_a_result
+
     def optimize_data_for_chart(self, **kwargs):
         super().optimize_data_for_chart(**kwargs)
         return dict(

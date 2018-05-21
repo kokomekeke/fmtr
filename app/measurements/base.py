@@ -890,9 +890,9 @@ class MeasureService(LoggableMixin):
         for marker in measure_result.markers:
             if marker is not None:
                 markers_of_a_result.append([
-                    marker['text'],
-                    marker['title'],
-                    marker['label']
+                    str(marker['text']),
+                    str(marker['title']),
+                    str(marker['label'])
                 ])
         return markers_of_a_result
 
