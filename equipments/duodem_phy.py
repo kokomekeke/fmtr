@@ -1,7 +1,10 @@
 import serial
 import serial.tools.list_ports
 import binascii
+import time
 from equipments.equipment_base import kernel
+from equipments.test_triggering import EventSystem
+
 
 
 ser = serial.Serial('/dev/ttyS1')
@@ -15,6 +18,9 @@ ser.stopbits = serial.STOPBITS_TWO
 ser.baudrate = 9600
 # ser.xonxoff=True
 ser.timeout = 200
+
+
+
 
 
 class Fetch():
@@ -36,10 +42,11 @@ class Fetch():
 
 
 @kernel.service_decorator('duodem_phy')
-class duodem():
+class duodem(EventSystem):
 
     s=10
     def __init__(self):
+        EventSystem.__init__(self)
         self.s = 100
         self.m="none"
         self.pole=True
@@ -118,6 +125,10 @@ class duodem():
 
         i_m = i_m - 4
 
+        crc_get=mutable_bytes[i_m - 1:i_m + 1]
+        print('crc come with message:'+str(crc_get))
+
+
         del mutable_bytes[i_m - 1:i_m + 2]  # del mutable_bytes[10:11] #remove crc and xff
         # decode message
 
@@ -153,6 +164,9 @@ class duodem():
 
         crc = bytearray.fromhex('{:0004x}'.format(((msb << 8) + lsb)))
         print("attachable crc:" + str(crc))
+
+        if crc!=crc_get:
+            mutable_bytes='wrong data'
 
 
         return mutable_bytes
@@ -213,32 +227,52 @@ class duodem():
 
     def read_byte(self, port):
 
-
+        #every frame available after then end char self.m variable will be refreshed
         print('try to read')
         i = 0
         cnt = 0
         self.pole=True
-        trace=''
+
         self.s = 50
+        i2=1
         while(1):
 
-            self.s = ser.read()  # read 1 byte
-            message = self.s
-            if self.s[0] == 37 or (i >= 57 and i<=72):
-                cnt=1
-                #print('reade byte:'+str(s))
-                if (i >= 57 and i<=72):
-                    trace=trace+','+str(self.s[0])
+            self.s = ser.read()
+            #wating till a begin char not occur
+            while self.s[0]!=254:
+                self.s=ser.read()
 
-            if i>72:
-                cnt=0
-                i=0
-                self.m=(trace)
+                print('prefix:'+str(self.s))
 
-            self.pole=bool(1-self.pole)
+            trace=self.s
+            print('readed')
+            #waiting till and end char not occur, meanwhile we store the data to self.m variable
+
+            while self.s[0]!=255:
+                self.s = ser.read()  # read 1 byte
+                message = self.s
+
+                #print('raded byte:'+str(message[0]))
 
 
-            i = i + cnt
+                trace=trace+self.s
+
+
+                self.pole=bool(1-self.pole)
+                i = i + cnt
+                #print('part val:'+str(self.s))
+
+            print('include all'+str(self.m))
+            #here we need check the crc
+
+            self.m = (trace) #put full message into self.m variable
+            #self.pole = bool(1 - self.pole) #the end of the prev process generates a negation of pole
+            self.pole=i2
+            #print(self.m)
+            self.trigger("speakEvent") #assert event after every data packets
+            #print('phy read:'+str(self.m))
+            i2=i2+1
+
 
         return (message)
 
@@ -270,4 +304,5 @@ class duodem():
         # message decoding function
         # request=str(binascii.b2a_hex(message))
         return message
+
 

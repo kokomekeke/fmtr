@@ -24,7 +24,7 @@ const general_chartable = {
                 mode: 'nearest',
                 callbacks: {
                     title: function (tooltipItems, data) {
-                        return formatHertz(tooltipItems[0].xLabel);
+                        return tooltipItems[0].xLabel.toFixed(3) + ' Hz';
                     },
                     label: function (tooltipItem, data) {
                         return tooltipItem.yLabel + ' dBuV/m';
@@ -73,7 +73,7 @@ const general_chartable = {
 
     createChart(context, options){
         var instance = null;
-
+        var self = this;
         options.plugins = options.plugins ? options.plugins : [];
 
         //setting the background to white
@@ -329,6 +329,22 @@ const general_chartable = {
                   width: width,
                   height: height
                 }
+              };
+
+              console.log('Add new marker', instance.marker.points);
+              if (instance.measureResultId) {
+                  $.ajax({
+                      type: "POST",
+                      url: '/markers/' + instance.measureResultId,
+                      data: JSON.stringify(instance.marker.points),
+                      success: function (response) {
+                        console.log('Markers saved for measure-result:', instance.measureResultId, response);
+                      },
+                      dataType: 'json',
+                      contentType: 'application/json'
+                    });
+
+
               }
             };
           }, // initialize
@@ -414,15 +430,18 @@ const general_chartable = {
                   }
                 }
                 ctx.font = "12px Arial";
-                ctx.fillText(point.title, x, y);
+                ctx.fillText(self.assembleLabelForX(point), x, y);
                 y = y + 14;
-                ctx.fillText(point.label, x, y);
+
+                ctx.fillText(self.assembleLabelForY(point), x, y);
                 y = y + 14;
 
                 ctx.restore();
               }
             });
           }, // render
+
+
         };
 
         // initialize marker extension
@@ -430,6 +449,7 @@ const general_chartable = {
   
         return (instance);
     },
+
 
 /////////////////////////////////////////////////////////////////////////////
 setXAxisAsTime: function(options) {
@@ -446,15 +466,24 @@ setXAxisAsTime: function(options) {
       unit: "second"
     }
   }];
-} // setXAxisAsTime
+}, // setXAxisAsTime
 
+
+assembleLabelForY: function(point) {
+    return point.label;
+},
+
+
+assembleLabelForX: function(point) {
+    return point.title;
+}
 
 };
 
 
-
 const base_initiable = {
     initChart(){
+        console.debug('base_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.chart = this.createChart(ctx, this.default_options);
     }
@@ -463,13 +492,81 @@ const base_initiable = {
 
 const sat_tandberg_initiable = {
     initChart(){
+        console.debug('sat_tandberg_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
+
+        /*
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
+                return tooltipItem.yLabel + ' N koordináta';
             }
         };
+        */
+        /*
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    label: function (tooltipItem, data) {
+                        return tooltipItem.yLabel + ' '+data.datasets[2].label +  ' koordináta';
+                    }
+
+        };
+        */
+
+
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    label : function(tooltipItem, data) {
+                    let label = data.datasets[tooltipItem.datasetIndex].label;
+                    //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
+                    return [label + ':' + tooltipItem.yLabel];
+                    }
+
+        };
+
+
+
+
+
+        this.default_options.data.datasets[0].type = 'line';
+        this.default_options.options.scales.yAxes = [{
+
+            scaleLabel: {
+                display: true,
+                labelString: 'Values'
+            }
+        }];
+        this.default_options.options.scales.xAxes = [{
+
+            scaleLabel: {
+                display: true,
+                labelString: 'Time'
+            }
+        }];
         general_chartable.setXAxisAsTime(this.default_options.options);
+
+        this.default_options.data.datasets =
+            this.default_options.data.datasets.concat(
+                [{
+
+                    //type: 'line',
+                    label: 'CN ratio',
+                    fill: false,
+
+                    data: [],
+                    xValueType: "dateTime"
+                }, {
+                    //type: 'line',
+                    label: 'Margin',
+                    fill: false,
+
+                    data: [],
+                    xValueType: "dateTime"
+                }]);
+        delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -477,6 +574,7 @@ const sat_tandberg_initiable = {
 
 const narda_initiable = {
     initChart(){
+        console.debug('narda_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -489,6 +587,7 @@ const narda_initiable = {
 
 const occupancy_hp_initiable = {
     initChart(){
+        console.debug('occupancy_hp_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -501,6 +600,7 @@ const occupancy_hp_initiable = {
 
 const urh_band_measure_hp_initiable = {
     initChart(){
+        console.debug('urh_band_measure_hp_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -514,6 +614,7 @@ const urh_band_measure_hp_initiable = {
 
 const urh_band_measure_hp_tandberg_initiable = {
     initChart(){
+        console.debug('urh_band_measure_hp_tandberg_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -528,6 +629,7 @@ const urh_band_measure_hp_tandberg_initiable = {
 
 const field_strength_esmb_initiable = {
     initChart(){
+        console.debug('field_strength_esmb_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -541,6 +643,7 @@ const field_strength_esmb_initiable = {
 
 const urh_demodulation_initiable = {
     initChart(){
+        console.debug('urh_demodulation_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -554,6 +657,7 @@ const urh_demodulation_initiable = {
 
 const antenna_rotator_initiable = {
     initChart(){
+        console.debug('antenna_rotator_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -568,6 +672,7 @@ const antenna_rotator_initiable = {
 
 const adam_relay_initiable = {
     initChart(){
+        console.debug('adam_relay_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -581,6 +686,7 @@ const adam_relay_initiable = {
 
 const miki_selector_initiable = {
     initChart(){
+        console.debug('miki_selector_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -594,6 +700,7 @@ const miki_selector_initiable = {
 
 const esmb_urh_initiable = {
     initChart(){
+        console.debug('esmb_urh_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -607,13 +714,15 @@ const esmb_urh_initiable = {
 
 const field_strength_ek_initiable = {
     initChart(){
+        console.debug('field_strength_ek_initiable init chart');
+
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
+                return tooltipItem.yLabel + ' dBuV';
             }
         };
-        general_chartable.setXAxisAsTime(this.default_options.options);
+        this.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -622,6 +731,8 @@ const field_strength_ek_initiable = {
 
 const gps_request_initiable = {
     initChart() {
+        console.debug('gps_request_initiable init chart');
+
         let ctx = this.getCanvasContext(this.element);
 
         /*
@@ -716,6 +827,8 @@ const gps_request_initiable = {
 
 const duodem_initiable = {
     initChart() {
+        console.debug('duodem_initiable init chart');
+
         let ctx = this.getCanvasContext(this.element);
 
         /*
@@ -759,7 +872,7 @@ const duodem_initiable = {
 
             scaleLabel: {
                 display: true,
-                labelString: 'Fok'
+                labelString: 'Rate'
             }
         }];
         this.default_options.options.scales.xAxes = [{
@@ -776,30 +889,16 @@ const duodem_initiable = {
                 [{
 
                     //type: 'line',
-                    label: 'width',
+                    label: 'Fast AVG',
                     fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
+
                     data: [],
                     xValueType: "dateTime"
                 }, {
                     //type: 'line',
-                    label: 'height',
+                    label: 'ITU AVG',
                     fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(22, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(20, 50, 30, 0.9)',
+
                     data: [],
                     xValueType: "dateTime"
                 }]);
@@ -811,7 +910,7 @@ const duodem_initiable = {
 
 const esmb_fft_initiable = {
     initChart() {
-
+        console.debug('esmb_fft_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.data.datasets[0].type = 'line';
         this.default_options.data.datasets = 
@@ -845,13 +944,13 @@ const esmb_fft_initiable = {
                 }]);
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
-    }
+    },
+
 };
 
 const esmb_fft_frequency_corr_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
-        this.default_options.data.datasets[0].type = 'line';
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
@@ -881,7 +980,9 @@ const esmb_fft_frequency_corr_initiable = {
                     backgroundColor: 'rgba(228, 50, 30, 0.9)',
                     data: []
                 }]);
-        delete this.default_options.options.type;
+
+        console.debug('esmb_fft_frequency_corr_initiable init chart');
+
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -919,6 +1020,9 @@ const fft_frequency_corr_initiable = {
                     backgroundColor: 'rgba(228, 50, 30, 0.9)',
                     data: []
                 }]);
+
+        console.debug('fft_frequency_corr_initiable init chart');
+
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
@@ -957,6 +1061,9 @@ const frequency_ek_fft_initiable = {
                     backgroundColor: 'rgba(228, 50, 30, 0.9)',
                     data: []
                 }]);
+
+        console.debug('frequency_ek_fft_initiable init chart');
+
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
@@ -964,6 +1071,8 @@ const frequency_ek_fft_initiable = {
 
 const field_strength_hp_initiable = {
     initChart() {
+        console.debug('field_strength_hp_initiable init chart');
+
         let ctx = this.getCanvasContext(this.element);
         delete this.default_options.options.tooltips.callbacks.title;
 

@@ -5,53 +5,32 @@ $( document ).ready(function() {
     $(function(){
     $.getJSON($SCRIPT_ROOT + '/get_version', function (data) {
         $("#version").html("Verzió: "+data["version"]+"<br>"+"Frissítve : "+ data["time"]+"\n")
-
-
-
-
     });
-   setInterval(function startTime() {
-    var today = new Date();
-    var y = today.getFullYear();
-    var mon = today.getMonth()+1;
-    var day = today.getDate();
-    var h = today.getHours();
-    var m = today.getMinutes();
-    var s = today.getSeconds();
-    mon = checkTime(mon);
-	day = checkTime(day);
-	h = checkTime(h);
-	m = checkTime(m);
-    s = checkTime(s);
-    $("#date").html("Rendszeridő : "+ y + "-"+ mon+"-"+day+" "+ h + ":" + m + ":" + s);
-
-    },500);
-function checkTime(i) {
-    if (i < 10) {i = "0" + i};  // add zero in front of numbers < 10
-    return i;
-}
 });
 
 });
 $(function() {
     var init = function() {
         $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
-              console.log(data)
-              var len = Object.keys(data).length;
+              let measures = data.measure_dict
+              console.log(measures)
+              var len = Object.keys(measures).length;
               var measurementList = [];
               for (i = 0; i < len; i++) {
 
-                        ($("#table-row")).append("<td id=" + Object.keys(data)[i].toString().replace(/ /g,"_") + ">" +Object.keys(data)[i]+"</td>");
+                        ($("#table-row")).append("<td id=" + Object.keys(measures)[i].toString().replace(/ /g,"_") + ">" +Object.keys(measures)[i]+"</td>");
 
               }
               for (i = 0; i < len; i++) {
 
-                        ($("#table-row_2")).append("<td id="+Object.keys(data)[i].toString().replace(/ /g,"_")+"_status" +">"+"</td>");
-                        measurementList.push(Object.keys(data)[i]);
+                        ($("#table-row_2")).append("<td id="+Object.keys(measures)[i].toString().replace(/ /g,"_")+"_status" +">"+"</td>");
+                        measurementList.push(Object.keys(measures)[i]);
 
               }
               console.debug('Observe measurement statuses:', measurementList);
 
+              /* RENDSZERIDŐ FRISSITÉSE SZERVEROLDALRÓL */
+              $("#date").html("Rendszeridő : "+data.sys_time);
 
     });
   }
@@ -67,6 +46,9 @@ $(function() {
 //
 //
           $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
+              /* RENDSZERIDŐ FRISSITÉSE SZERVEROLDALRÓL */
+              $("#date").html("Rendszeridő : "+data.sys_time);
+
 ////              console.log(data)
               $.each(data, function (key, value) {
 //                  if (value == true ) {
@@ -105,7 +87,8 @@ $(function() {
 $(function() {
     $('.datetimepicker').datetimepicker({
         format: 'YYYY-MM-DD HH:mm:ss',
-        sideBySide: true
+        sideBySide: true,
+        locale: 'hu'
     });
 
     if($('input[name="export"]').length){
@@ -157,6 +140,24 @@ function capitalize(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
-window.addEventListener('current_meas_state_changed', function (e) { 
-    $('#dashboard').find('input, textarea, button, select').prop('disabled', e.detail.job_running ) 
+
+$( document ).ready(function() {
+    window.readonly_on_load = $("[readonly*='readonly']")
+})
+
+window.addEventListener('current_meas_state_changed', function (e) {
+    let inputs_to_disable = $('#dashboard, #base_properties')
+                            .find('input, textarea, button, select')
+                            .not(readonly_on_load)
+    if (e.detail.job_running){
+        inputs_to_disable.attr('readonly', 'readonly')
+
+        $('#saveMeasurementButton').prop('disabled', true);
+    } else {
+        inputs_to_disable.removeAttr('readonly', 'readonly')
+        $('#saveMeasurementButton').prop('disabled', false);
+    }
+
+    console.log('current_meas_state_changed');
 });
+

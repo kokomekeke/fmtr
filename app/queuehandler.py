@@ -1,12 +1,13 @@
-import logging
 import threading
 import time
+import traceback
 from collections import deque
 
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
 from app.models import Schedule, db_session
+from app.alert import AlertPlayer
 
 kernel = app.kernel()
 
@@ -80,18 +81,23 @@ class QueueHandler(LoggableMixin):
         with app.flask_app.app_context():
             self.running_job = job
             self.emit_queue_change(socketio=kernel.socketio)
+            """ alert lejátszása a job indulásánál """
+            alert = AlertPlayer()
+            alert("meas_started")
             try:
                 schedule_db = db_session.query(Schedule).get(int(job['schedule_id']))
                 self.measure.set_measure(schedule_db.measure)
                 self.measure.config_equipment(config=job['measure_data'])
-                self.measure.do_measure()
+                self.measure.do_measure(queue_handler=self)
             except MeasureException as e:
+                traceback.print_exc()
                 if job['run_type'] == Schedule.RUN_TYPE_IMMEDIATE:
                     raise e
                 else:
                     self.logger.error("an error occured %s" % e)
             except BaseException as e:
                 self.logger.error(str(e))
+                traceback.print_exc()
                 self.measure.set_working(False)
             finally:
                 self.running_job = None
@@ -105,10 +111,15 @@ class QueueHandler(LoggableMixin):
         :return:
         """
         with app.flask_app.app_context():
-            for job in self.queue:
-                if job['schedule_id'] == schedule_id:
-                    self.queue.remove(job)
-                    self.logger.info('Job[%s] removed %s' % (schedule_id, self.measure_name))
+            if self.running_job['schedule_id'] == schedule_id:
+                self.measure.close()
+                self.running_job = None
+                self.logger.warning("Running job %s[%s] killed" % (self.measure_name, schedule_id))
+            else:
+                for job in list(self.queue):
+                    if job['schedule_id'] == schedule_id:
+                        self.queue.remove(job)
+                        self.logger.info('Job[%s] removed %s' % (schedule_id, self.measure_name))
             self.emit_queue_change(socketio=kernel.socketio)
 
     def emit_queue_change(self, socketio):

@@ -6,6 +6,7 @@ print('IMPORT APP.UTILS')
 from datetime import datetime
 
 import jsonpickle
+import unicodedata
 from flask import request
 from flask import url_for
 from flask import app as flask_app
@@ -24,12 +25,26 @@ def redirect_url(default='home.index'):
     return request.args.get('next') or request.referrer or url_for(default)
 
 
+def fs_friendly_str(input_str):
+    """ 
+    Removes accents, makes strings lowercase and replaces spaces with underscore
+    :param input_str: String to be formatted
+    :return: Formatted string
+    """
+    nfkd_form = unicodedata.normalize('NFKD', input_str)
+    return u"".join([c for c in nfkd_form if not unicodedata.combining(c)])\
+              .replace(" ", "_")\
+              .replace(":", "_")\
+              .lower()
+
+
 @kernel.app.template_filter('datetime')
 def _datetime(s, format='%Y-%m-%d %H:%M:%S'):
-    s = s.timestamp() if isinstance(s, datetime) else s
-
-    return datetime.fromtimestamp(s).strftime(format)
-
+    if s is not None:
+        s = s.timestamp() if isinstance(s, datetime) else s
+        return datetime.fromtimestamp(s).strftime(format)
+    else:
+        return 'Végtelen'
 
 @kernel.app.template_filter('bool2text')
 def bool_to_text(bool):

@@ -1,10 +1,12 @@
+import time
+import threading
+
+from flask_socketio import disconnect
+
 from app.common import LoggableMixin
 
 print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
 
-import datetime
-
-from flask import current_app
 from pyvisa.resources import Resource
 
 import app
@@ -21,11 +23,14 @@ class Equipment(LoggableMixin):
     instance = None  # type: Resource
     logging_enabled = False
 
-    def __init__(self) -> None:
+    def __init__(self, **kwargs) -> None:
         super().__init__()
 
         if Equipment.resource_manager is None:
             Equipment.resource_manager = kernel.service('rm')
+        self.name = kwargs['name'] if 'name' in kwargs else None
+        self.terminated = False
+        self.exited = True
 
     @property
     def distinguised_name(self) -> str:
@@ -39,21 +44,25 @@ class Equipment(LoggableMixin):
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
-    def measure(self, parameters):
-        self.logger.info('[%s] measure %s' % (app.kernel().environment, parameters))
+    def measure(self, parameters, measurement_service):
+        self.logger.info('[%s] measure "%s"' % (app.kernel().environment, parameters))
 
     def write_instance(self, command):
-        self.logger.debug('[%s] write %s' % (app.kernel().environment, command))
+        self.logger.info('[%s] write "%s"' % (app.kernel().environment, command))
         self.instance.write(command)
+
+    def wait_for_srq(self):
+        self.logger.info('[%s] write "%s"' % (app.kernel().environment, 'srq waiting'))
+        self.instance.srq_wait()
 
     def read_instance(self):
         result = self.instance.read()
-        self.logger.debug('[%s] read %s' % (app.kernel().environment, str(result)))
+        self.logger.info('[%s] read "%s"' % (app.kernel().environment, str(result)))
         return result
 
     def query_instance(self, command):
         result = self.instance.query(command)
-        self.logger.debug('[%s] query %s -> %s' % (app.kernel().environment, command, str(result)))
+        self.logger.info('[%s] query "%s" -> "%s"' % (app.kernel().environment, command, str(result)))
         return result
 
     def enable_logging(self):
@@ -73,3 +82,41 @@ class Equipment(LoggableMixin):
         if len(missing_keys):
             raise MeasureException(
                 message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))
+
+    def delay_blocking(self, delay, delay_name = None, **kwargs):
+        """ Kill prev. running cntdown """
+        self.terminate_delay_gracefully()
+        self.terminated = False
+        self.exited = False
+
+        elapsed_time = 0
+
+        """ Fallback default if delay_name not defiend by call """
+        if delay_name is None:
+            delay_name = "Hátralévő idő"
+
+        while elapsed_time <= delay and delay - elapsed_time >= 0 and not self.terminated:
+            socket = app.kernel().socketio
+            socket.emit('m_' + self.name, dict(
+                context=dict(current_delay_time=delay - elapsed_time, current_delay_name=delay_name),
+                **kwargs
+            ))
+            self.logger.warning('Left %s from delay %s' % (delay - elapsed_time, delay_name))
+            elapsed_time += 1
+            time.sleep(1)
+        self.exited = True
+
+    def delay_non_blocking(self, delay, delay_name = None, **kwargs):
+        delay_thread = threading.Thread(target=self.delay_blocking, args=([delay, delay_name]), kwargs=kwargs)
+        delay_thread.daemon = True
+        delay_thread.start()
+
+    def terminate_delay(self):
+        self.terminated = True
+
+    def terminate_delay_gracefully(self):
+        """ Set terminate flag """
+        self.terminate_delay()
+        """ Wait for termination and check for exited flag """
+        while not self.exited:
+            time.sleep(0.1)

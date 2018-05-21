@@ -1,0 +1,35 @@
+<div class="form-group col-sm-12">
+    <div class="row">
+        <!-- FIXME: Miért nem labelmapból vesszük?-->
+        <label id="fft_time_span_label" class="col-sm-4 text-right meas-label">Várható mérés hossz</label>
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                <input class='form-control input-sm',
+                        style='background-color: #55dafc',
+                        id='fft_time_span_indicator',
+                        readonly='readonly'
+                        >
+                </input>
+                <span class="input-group-addon">sec</span>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+        $(function () {
+            let setDelayTime = function() {
+                                let delay_time = 800/$('#span_f_select_field').val();
+                                delay_time += parseInt($("input[name$='avg_no_f']").val(), 10);
+                                delay_time += 38; //* CONFIG 30s, READOUT 8s *//
+                                $('#fft_time_span_indicator, input[id$="interval"]').val(Math.ceil(delay_time));
+                            };
+            setDelayTime();
+            $("#span_f_select_field, input[name$='avg_no_f']").on('change', setDelayTime);
+
+            window.addEventListener('current_context_changed', function (e) {
+                $('#fft_time_span_indicator').val(e.detail.current_delay_time);
+                $('#fft_time_span_label').html(e.detail.current_delay_name);
+                console.debug('Context changed', e.detail);
+            });
+        });
+</script>

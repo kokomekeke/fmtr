@@ -34,6 +34,7 @@ labels = {
         'k_factor': 'K factor',
         'sweep_time': 'Sweepelési idő',
         'auto_export': 'Export ha kész',
+        'inp_att_f': 'Bemeneti csillapító'
     },
     'field_strength_ek': {
         'interval': 'Mérés hossza',
@@ -80,6 +81,20 @@ labels = {
         # 'k_factor': 'K faktor',
         # 'auto_export': 'Export ha kész',
     },
+    'duodem': {
+        'ch1_mod_f': '1 CH moduláció',
+        'wbfm_noise_dam_f': 'Aktuális pozíció',
+        'interval': 'Mérés hossza',
+        'period': 'Mintavételi idő',
+
+        'nbfm_noise_dam_f': 'Detektor',
+        'nbfm_vol_f': 'Mérés hossza',
+        'ch2_meas_mod_f': 'Mintavételi idő',
+
+        'port_f': 'Port szám',
+        # 'k_factor': 'K faktor',
+        'auto_export': 'Export ha kész',
+    },
     'esmb_urh': {
         'det_f': 'Detektor',
         'interval': 'Mérés hossza',
@@ -99,12 +114,12 @@ labels = {
         'interval': 'Mérés hossza',
         'period': 'Mintavételi idő',
         'ant_addr_f': 'Antenna cím',
-		'ant_addr_first_f': 'Alsó szint antenna',
-		'ant_addr_second_f': 'Közép szint antenna',
-		'ant_addr_third_f': 'Felső szint antenna',
+        'ant_addr_first_f': 'Alsó szint antenna',
+        'ant_addr_second_f': 'Közép szint antenna',
+        'ant_addr_third_f': 'Felső szint antenna',
         'inst_addr_first_f': 'Alsó szint kimenet',
-		'inst_addr_second_f': 'Közép szint kimenet',
-		'inst_addr_third_f': 'Felső szint kimenet',
+        'inst_addr_second_f': 'Közép szint kimenet',
+        'inst_addr_third_f': 'Felső szint kimenet',
     },
     'adam_relay': {
         'interval': 'Mérés hossza',
@@ -112,24 +127,31 @@ labels = {
         'ant_addr_f': 'Antenna cím',
     },
     'sat_tandberg': {
-        'det_f': 'Detektor',
+        'fec_rate_f': 'FEC sebesség',
+        'symbol_rate_f': 'Szimbólum sebesség',
         'interval': 'Mérés hossza',
         'period': 'Mintavételi idő',
-        'antenna': 'Antenna típus',
-        'frequency_f': 'Vételi frekvencia',
-        'dem_f': 'Demodulátor mód',
-        'bw_f': 'Sávszélesség',
-        'divider_f': 'Bemeneti osztó',
-        'meas_time_f': 'Detektor időállandó',
+        'freq_set_f': 'Vevő frekvencia',
+        'lnb_freq_f': 'LNB frekvencia',
+        'freq_search_range_f': 'Keresési tartomány',
+        'pol_select_f': 'Polarizáció választás',
+        'lnb_switch_f': 'LNB kapcsoló',
+        'input_no_f': 'Bemenet kapcsoló',
+        'lnb_22khz_f': 'LNB 22kHz kapcsoló',
+        'lnb_boost_f': 'Boost kapcsoló',
+        'spectr_sense_f': 'Spect sens kapcsoló',
+        'inp_roll_off_f': 'Bemeneti roll off kapcsoló',
+        'inp_mod_type_f': 'Moduláció típusa',
+        'outp_mode_f': 'Kimenet típusa',
+        'range_mode_f': 'Tartomány választás módja',
         'ip_addr_f': 'IP cím',
         'port_f': 'Port szám',
-        'k_factor': 'K faktor',
         'auto_export': 'Export ha kész',
     },
     'field_strength_esmb_fft': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
         'bw_f': 'ESMB sávszélesség',
@@ -144,6 +166,7 @@ labels = {
         'start_f': 'Start Frekvencia',
         'freq_fft_f': 'FFT centerfrekvencia',
         'gpib_addr_f': 'GPIB cím',
+        'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
     },
@@ -168,17 +191,19 @@ labels = {
         'start_f': 'Start Frekvencia',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'no_val_f': 'Pontszám',
     },
     'frequency_ek_fft': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
         'obw': 'Elfoglalt sávszélesség',
+        'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
         'ek895_mixer': 'Mixer átvitel'
@@ -186,7 +211,7 @@ labels = {
     'fft_frequency_corr': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
@@ -194,13 +219,14 @@ labels = {
         'window_f': 'FFT ablakozás',
         'ek895_fft_mixer': 'Mixer átvitel',
         'obw': 'Elfoglalt sávszélesség',
+        'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
     },
     'esmb_fft_frequency_corr': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
@@ -208,6 +234,7 @@ labels = {
         'window_f': 'FFT ablakozás',
         'esmb_fft_mixer': 'Mixer átvitel',
         'obw': 'Elfoglalt sávszélesség',
+        'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
     },
@@ -225,9 +252,11 @@ labels = {
         'ref_level_f': 'Referencia szint',
         'inp_att_f': 'Bemeneti csillapító',
         'k_factor': 'K faktor',
-        'sweep_time': 'Sweepelési idő',
+        'sweep_time': 'Scannelési idő',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'avg_f': 'Átlagolási szám',
+        'attenuator': 'Csillapító',
     },
     'urh_band_measure_hp': {
         'start_f': 'Start frekvencia',
@@ -299,8 +328,37 @@ labels = {
         'amp_k_fact': 'Bemeneti osztó',
         'freq_error': 'Frekvencia hiba',
         'delay_time': 'Várakozási idő',
-        'bandw': 'Sávszélesség',
+        'bandw': 'Mért sávszélesség',
         'offset_frequency': 'Frekvencia eltérés',
+
+        'sweep_time': 'ScanTime',
+
+        # Tandberg
+        'signal_level': 'Bemeneti jelszint',
+        'cn_ratio': 'Jel/Zaj viszony',
+        'max_cn': 'Max',
+        'median_cn': 'Median',
+        'min_cn': 'Min',
+        'range_cn': 'Range',
+        'ebn_margin': 'Jel/Zaj viszony tartalék',
+        'ber': 'BER',
+        # Duodem
+        'inputval': 'Bemeneti jelszint',
+        'last_max_index': 'Csúcslöket érték',
+        'max_index': 'Csúcslöket maximum',
+        'fast_avg': 'Pillanatnyi modulációs teljesitmény',
+        'avg_index': '60sec atlag (ITU) modulációs teljesitmény',
+        'pilot_index': 'Pilot löket',
+        'rds_index': 'RDS löket',
+        'decoded_ps': 'RDS PS',
+        'pi_bytes': 'RDS PI',
+
+        # HP 8591
+        'attenuator': 'Csillapító',
+
+        # GPS
+        'locked': 'LOCK'
+
     },
     'variables': {
         'esmb_freq_error': 'ESMB Frekvencia hiba',
@@ -316,8 +374,19 @@ labels = {
         'no_val_f': 'DataPoints',
         'period': 'Sampling period',
         'det_f': 'Detector',
-        'sweep_time': 'SweepTime',
+        'sweep_time': 'ScanTime',
         'level_units': 'LevelUnits'
+    },
+    'field_strength_hp_export': {
+        'start_f': 'FreqStart',
+        'stop_f': 'FreqStop',
+        'antenna': 'AntennaType',
+        'rbw_f': 'FilterBandwidth',
+        'no_val_f': 'DataPoints',
+        'period': 'Sampling period',
+        'det_f': 'Detector',
+        'sweep_time': 'ScanTime',
+        'level_units': 'LevelUnits',
     },
     'hp_export': {
         'start_f': 'FreqStart',
@@ -327,7 +396,7 @@ labels = {
         'no_val_f': 'DataPoints',
         'period': 'Sampling period',
         'det_f': 'Detector',
-        'sweep_time': 'SweepTime',
+        'sweep_time': 'ScanTime',
         'level_units': 'LevelUnits'
     },
     'field_strength_esmb_export': {
@@ -344,10 +413,9 @@ labels = {
     'fft_spectrum': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
-        'avg_time_f': 'Átlagolási idő',
+        'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
-        'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
         'obw': 'Elfoglalt sávszélesség',
@@ -369,8 +437,14 @@ labels = {
         'MAX': 'MAX',
         'MAX_AVG': 'MAX_AVG',
         'MIN': 'MIN',
-        'MIN_AVG': 'MIN_AVG'
-    }
+        'MIN_AVG': 'MIN_AVG',
+        'CW': 'CLEAR/WRITE'
+    },
+
+    'gps_locked': {
+        'A': 'IGEN',
+        'V': 'NEM'
+    },
 }
 
 
@@ -392,12 +466,12 @@ class LabelMap:
     @staticmethod
     def get_label_value_map(type, key_values):
         label_value_map = OrderedDict()
-
-        for key, value in key_values.items():
-            label_value_map[key] = {
-                'label': LabelMap.get_label(type, key),
-                'value': value
-            }
+        if key_values is not None:
+            for key, value in key_values.items():
+                label_value_map[key] = {
+                    'label': LabelMap.get_label(type, key),
+                    'value': value
+                }
         return label_value_map
 
 

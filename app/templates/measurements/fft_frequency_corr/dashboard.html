@@ -2,32 +2,48 @@
     <h5>EK Paraméterek</h5>
 </div>
 {% with form=field_strength_ek %}
+
 {% include 'measurements/fft_frequency_corr/dashboard_ek.html' %}
+
 {% endwith %}
+
 <div class="col-sm-12">
     <h5>FFT Paraméterek</h5>
 </div>
+
+{{ form.ek_id(type='hidden') }}
+
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.frequency_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.frequency_f(class='form-control', type='number', min=10000, max=30000000) }}
+                {{ form.frequency_f(class='form-control', type='number', min=10000, max=30000000, readonly=True) }}
                 <span class="input-group-addon">Hz</span>
             </div>
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12" id="field_avg_time_f">
+<div class="form-group col-sm-12">
     <div class="row">
-        {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
+        {{ form.span_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.avg_time_f(class='form-control', type='number', readonly='readonly', min=1, max=900, step=1)
-                }}
-                <span class="input-group-addon">sec</span>
+                {{ form.span_f(class='form-control input-sm', id="span_f_select_field") }}
+                <span class="input-group-addon">Hz</span>
             </div>
-            <p class="help-block">Megegyezik az EK mérési idejével.</p>
+        </div>
+    </div>
+</div>
+{% include 'widgets/fft_time_span.html' %}
+<div class="form-group col-sm-12" id="field_avg_no_f">
+    <div class="row">
+        {{ form.avg_no_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.avg_no_f(class='form-control', type='number', min=1, max=900, step=1) }}
+                <span class="input-group-addon">db</span>
+            </div>
         </div>
     </div>
 </div>
@@ -41,21 +57,13 @@
 </div>
 <div class="form-group col-sm-12">
     <div class="row">
-        {{ form.span_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ form.span_f(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
         {{ form.window_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             {{ form.window_f(class='form-control input-sm') }}
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12">
+<div class="form-group col-sm-12" style="display: None;">
     <div class="row">
         {{ form.obw.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
@@ -70,7 +78,7 @@
     <div class="row">
         <label class="col-sm-4 text-right meas-label">{{ globalvariable('ek895_fft_mixer').name }}</label>
         <div class="col-sm-8 meas-input">
-            <div class="">{{ globalvariable('ek895_fft_mixer').value }}</div>
+            {{ form.ek895_fft_mixer(class='form-control', value=globalvariable('ek895_fft_mixer').value) }}
         </div>
     </div>
 </div>

@@ -1,24 +1,66 @@
-from app.measurements.base import *
-import app
-import eventlet
-import datetime
-
-from app.models import Antenna
-from equipments.equipment_base import Equipment
 from statistics import median
-from app.label_map import LabelMap
-from app.utils import hertz as format_hertz
-from app import render_without_request
+
+from sqlalchemy import desc
+
+from app.label_map import TypeLabelMap
+from app.measurements.base import *
+from app.models import Antenna
 
 
 @kernel.service_decorator('field_strength_hp')
 class MeasureServiceFieldStrengthHP(MeasureService):
-    print("hp fielnd strength measure class")
+
+    # Data calculation precision
+    DATA_PRECISION = 2
+
     name = 'field_strength_hp'
     measure_results = []
 
-    equipment_param_keys = ['start_f', 'stop_f', 'rbw_f', 'det_f', 'interval', 'period',
-                            'tracemode_f', 'rbw_vbw_f', 'ref_level_f', 'inp_att_f']
+    equipment_param_keys = [
+        'start_f',
+        'stop_f',
+        'rbw_f',
+        'det_f',
+        'interval',
+        'period',
+        'tracemode_f',
+        'rbw_vbw_f',
+        'ref_level_f',
+        'inp_att_f'
+    ]
+
+    export_type = 'FIELDSTRENGTH'
+    export_header_labelmap = 'field_strength_hp_export'
+
+    # export_header_keys_blacklist = [
+    #     'period',
+    #     'auto_export',
+    #     'avg_f',
+    #     'avg_mode_f',
+    #     'avg_stat',
+    #     'avg_time_f',
+    #     'interval',
+    #     'ip_addr_f',
+    #     'k_factor',
+    #     'port_f',
+    #     'ref_level_f',
+    #     'tracemode_f',
+    #     'vbw_f',
+    #     'vbw_mode_f'
+    # ]
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'start_f': 4,
+        'stop_f': 5,
+        'antenna': 6,
+        'rbw_f': 7,
+        'level_units': 8,
+        'date': 9,
+        'no_val_f': 10,
+    }
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -30,87 +72,143 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        self.equipment_params['no_val_f'] = self.config['no_val_f']
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, row):
-        print("optiming data for hp field ctrength")
-        data = row['result'].strip("\r\n\t")
+    def optimize_data_for_chart(self, **kwargs):
+        print("optimizng data for charts in occupancy hp")
+        # row = row.strip("\r\n\t")
+        # data = row.split(',')
+        data = kwargs['time_domain_result']
+        self.config['no_val_f'] = data_len = int(len(data))
+        self.calculate_chunk_len(data_len)
+        sweep_time = 1000  # TODO obtain the sweep time
+        #
+        # sweep_start=time.time()
 
-        return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
-        )
+        start = int(self.config['start_f'])
+        step = sweep_time / (self.config['no_val_f'] - 1)
 
-    def get_labels_for_chart(self):
-        print("getting labels for charts in hp field strength ")
-        # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
-        return []
+        chart_data = []
 
-    @staticmethod
-    def get_additional_calculation(data):
-        print("doing additional calculations in hp field strength")
-        values = [d['y'] for d in data]
+        index = 0
+        if data_len < self.data_target_len * 2:
+            for v in data:
+                chart_data.append(dict(
+                    x=start + (index * step),
+                    y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+                ))
+                index += 1
+        else:
+            for chunk in self.chunks(data, self.config['data_chunks_len']):
+                chart_data.append(dict(
+                    x=start + (index * step),
+                    y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
+                                          self.SHIFT_NUMBER)
+                ))
+                index += 1
+
+        return dict(chart=chart_data)
+
+    def get_additional_calculation(self, **kwargs):
+        self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
+        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        values = [float(d['y']) for d in kwargs['data']]
 
         min_value = min(values)
         max_value = max(values)
+        median_value = median(values)
+        range_value = max_value - min_value
 
-        calculation = {
-            'min': "%.2f dBuV/m" % min_value,
-            'max': "%.2f dBuV/m" % max_value,
-            'median': "%.2f dBuV/m" % median(values),
-            'range': "%.2f dBuV/m" % (max_value - min_value),
-        }
+        calculation = dict(
+            min=min_value,
+            max=max_value,
+            median=median_value,
+            range=range_value
+        )
 
-        return calculation
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
-    def run(self):
-        print("running hp field strength measure")
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
-        edges = {'max': result_max, 'min': result_max - 140} #TODO GET back min result properly
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
+        return calculation_representation_builder.build()
+
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
+
+        self.result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
+        self.edges = dict(max=self.result_max, min=(self.result_max - 140))
+
+        return dict(
+            result_max=self.result_max,
+            edges=self.edges,
+            **base_kwargs
+        )
+
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
+
+        return dict(
+            **base_kwargs
+        )
+
+    def map_chart_data(self, **kwargs):
+        return dict(
+            **kwargs,
+            data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
-            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
-                                          measure_config=self.get_label_value_map())
-        ))
+            begin_time=kwargs['start_time']
+        )
 
-        self.measure_results = []
-
-        equipment = self.get_equipment()  # type: Equipment
-
-        try:
-            for row in equipment.measure(self.equipment_params):
-                self.measure_results.append(self.optimize_data_for_chart(row))
-                chart_data = dict(
-                    data=self.measure_results,
-                    labels=self.get_labels_for_chart(),
-                    sweep_time=float(row['sweep_time']) * 1000,
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations',
-                                                                        self.get_additional_calculation(
-                                                                            self.measure_results))
-                )
-                self.save_result(row, chart_data)
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
-
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
 
+        mapper = TypeLabelMap('field_strength_hp')
+
+        center_frequency = float(measure.configuration['center_f'])
+
+        # Start frequency conversion to kHz
+        header_map.update({'start_f': dict(
+            label=mapper.get_label('start_f'),
+            value=center_frequency
+        )})
+        # Stop frequency conversion to kHz
+        header_map.update({'stop_f': dict(
+            label=mapper.get_label('stop_f'),
+            value=center_frequency
+        )})
+        # # Add data points
+        # header_map.update({'no_val_f': dict(
+        #     label=mapper.get_label('no_val_f'),
+        #     value=401 # FIXME: nem beégetni, https://bitbucket.org/sgx/fmeter/issues/658/hp-t-rer-ss-g-m-r-s-adatpontok-sz-ma-hi
+        # )})
+
+        # Az rendezés helyreállítása
+        header_map.move_to_end('antenna')
+        header_map.move_to_end('rbw_f')
+        header_map.move_to_end('level_units')
+        header_map.move_to_end('date')
+        header_map.move_to_end('no_val_f')
+
+        self._header_map_scale_divide(header_map, 'start_f', 1000, 3)
+        self._header_map_scale_divide(header_map, 'stop_f', 1000, 3)
+
+        # Resolve antenna entity
         header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
 
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [self._convert_timestamp(data['time']), self._calculate_actual_value(
+        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
-            value=data['result'])]
+            value=d) for d in data['time_domain_result']]

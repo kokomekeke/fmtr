@@ -1,16 +1,13 @@
-from datetime import datetime
-from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, Field, widgets
-from wtforms.ext.sqlalchemy.fields import QuerySelectField
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators, FloatField
 from wtforms.validators import DataRequired
 
-from app.forms import antennas, mixers
+import app
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
-import app
 from app.forms.widgets import GlobalVarWidget
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
-from app.models import Antenna, GlobalVar
+from app.models import GlobalVar
 
 MEASUREMENT_SLUG = 'field_strength_esmb_fft'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
@@ -24,28 +21,31 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class FieldStrengthESMBFFTFormFactory():
     def create_form(self, data=None):
-        print("esmb fft form creating")
-        return FieldStrengthESMBFFTForm(data=data)
+        return FieldStrengthESMBFFTForm(prefix=MEASUREMENT_SLUG, data=data)
 
 
 class FieldStrengthESMBFFTForm(BaseMeasureForm):
-    print("esmb fft form")
-
-    esmb_id = IntegerField()
+    esmb_id = IntegerField(
+        validators=[
+            validators.optional()
+        ]
+    )
 
     # mixer_factor = IntegerField(labels.get_label('mixer_factor'), validators=[DataRequired('Factor is required')], default=10)
 
     frequency_f = IntegerField(
-        labels.get_label('frequency_f'),
+        label=labels.get_label('frequency_f'),
         validators=[DataRequired('Frequency is required')],
-        default=75000)
+        default=75000
+    )
 
-    avg_time_f = IntegerField(
-        labels.get_label('avg_time_f'),
+    avg_no_f = IntegerField(
+        labels.get_label('avg_no_f'),
         validators=[
-            DataRequired('AVG time is required.')
+            DataRequired('AVG number is required.')
         ],
-        default=10)
+        default=10
+    )
 
     avg_mode_f = RadioField(
         labels.get_label('avg_mode_f'),
@@ -53,10 +53,11 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
             DataRequired('AVG mode is required.')
         ],
         choices=[
-            ('LINEAR', 'LINEAR'),
-            ('MAXHOLD', 'MAXHOLD')
+            ('SUM', 'SUM'),
+            ('EXP', 'EXP')
         ],
-        default='LINEAR')
+        default='SUM'
+    )
 
     span_f = SelectField(
         labels.get_label('span_f'),
@@ -79,7 +80,8 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
             (10000, '10000')
         ],
         coerce=int,
-        default=200)
+        default=200
+    )
 
     window_f = SelectField(
         labels.get_label('window_f'),
@@ -92,44 +94,19 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
             ('FLATPASS', 'FLATPASS'),
             ('MINIMUM', 'MINIMUM')
         ],
-        default='HANNING')
+        default='HANNING'
+    )
 
     obw = DecimalField(
         labels.get_label('obw'),
         validators=[
             DataRequired('Performance bandwidth is required.')
         ],
-        default=99)
+        default=99
+    )
 
-    delay_time = StringField(
-        labels.get_label('delay_time'),
-        validators=[
-            DataRequired('Performance bandwidth is required.')
-        ],
-        default=10)
 
-    remain_time = IntegerField(labels.get_label('remain_time'), default=0)
-
-    period = IntegerField(
-        labels.get_label('period'),
-        validators=[
-            DataRequired('Sampling period is required.')
-        ],
-        default=1)
-
-    interval = IntegerField(
-        label=labels.get_label('interval'),
-        validators=[
-            DataRequired('Measurement length is required.'),
-            GreaterThan(
-                'period',
-                allow_equal=True,
-                message='Measurment length must be greater or equal to Sampling period.'
-            )
-        ],
-        default=10)
-
-    esmb_fft_mixer = StringField(
+    esmb_fft_mixer = FloatField(
         label=labels.get_label('esmb_fft_mixer'),
         default=GlobalVar.get('esmb_fft_mixer'),
         widget=GlobalVarWidget()

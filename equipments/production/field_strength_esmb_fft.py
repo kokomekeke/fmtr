@@ -1,13 +1,15 @@
-from equipments.equipment_base import *
-from pyvisa import constants
+import datetime
 import time
+
+from equipments.equipment_base import *
+from app.models import GlobalVar
+
 current_kernel = app.kernel()
 
-@kernel.service_decorator('field_strength_esmb_fft_eq')
+
+
+@kernel.service_decorator('field_strength_esmb_fft_eq', slug='field_strength_esmb_fft')
 class EquipmentFieldStrengthESMBFFT(Equipment):
-
-    current_kernel.app.logger.info('FFT config running.')
-
     count = 0
     values = []
     trac = []
@@ -25,14 +27,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     esmb_measure = None
 
     def config(self, parameters):
-        print('fft conf start')
-        current_kernel.app.logger.info('ESMB config running.')
-        print('fft con begin')
         self.count = 0
         self.check_parameters([
             'gpib_addr_f',
             'frequency_f',
-            'avg_time_f',
+            'avg_no_f',
             'avg_mode_f',
             'window_f',
             'no_val_f',
@@ -40,20 +39,21 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             'stop_f',
             'span_f',
             'k_factor',
-            'esmb_fft_mixer',
             'obw'
         ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
-        avg_time = float(parameters['avg_time_f'])
+        self.avg_no = int(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
-        self.mixer_fact = float(parameters['esmb_fft_mixer'])
         self.center_freq = float(parameters['frequency_f'])
+        print('center:' + str(self.center_freq))
+        # self.center_freq=75000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
+
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
@@ -62,145 +62,218 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.obw = float(parameters['obw'])
 
         self.init_results(self.no_val)
+        self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
         self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
-        #print('reqdt fft' + str(self.query_instance('REQDTN')))
+        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
-        self.instance.timeout = 20000000  # tmo in ms
-        self.write_instance('FMT0')  # ASCII mode
-        self.write_instance('HED1')  # header mode
+        self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
-        print('measure type' + str(self.query_instance('MEAS?')))
+        # self.write_instance('SRQ1')
+        # time.sleep(0.5)
 
-        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 0\n' + window)
+        self.delay_non_blocking(35.0, 'CONFIG')
 
-        # begin of actual start and stop frequency setting request
-        self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
-        print('lower band value:' + str(self.start_req))
+        # 1.5sec es meg 3.5sec az adat kiolvasasra
+        #alap allapotba hozas
 
-        self.start_stat = self.start_req.split(' ')
-        self.start_stat = self.start_stat[1]
-        print(float(self.start_stat))
+        print('REQER----------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQER')
+        print('write1.: ', buff)
+        time.sleep(1.5)
+        '''
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read1..: ', buff)
+        print('REQDTN---------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQDTN')
+        print('write2.: ', buff)
+        time.sleep(1.5)
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read2..: ', buff)
+        print('REQDT----------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQDT')
+        print('write3.: ', buff)
+        time.sleep(1.5)
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read3..: ', buff)
+        print('---------------------')
+        '''
 
-        self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
+        # delay 5.5 sec
+        self.write_instance('CHANNEL1')
+        time.sleep(0.5)
+        self.write_instance('SENSA0')
+        time.sleep(0.5)
+        self.write_instance('SENSADV-30')
+        time.sleep(0.5)
+        # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
+        # time.sleep(0.5)
+        # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
+        self.write_instance('STOP')
+        time.sleep(0.5)
+        self.write_instance('MSPECTRM')
+        time.sleep(0.5)
+        self.write_instance('POWERSCP')
+        time.sleep(0.5)
+        self.write_instance('LINFRES')
+        time.sleep(0.5)
+        self.write_instance('SINGLET')  # single display mode
+        time.sleep(0.5)
+        self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
+        time.sleep(0.5)
+        self.write_instance('CHASPCTI')
+        time.sleep(0.5)
 
-        self.stop_stat = self.stop_req.split(' ')
-        self.stop_stat = self.stop_stat[1]
-        print(float(self.stop_stat))
+        self.write_instance(str(window))
+        # self.write_instance('LAGWHANN')
+        # self.write_instance('LAGWRECT')
+        time.sleep(0.5)
 
-        if (float(self.stop_freq) < float(self.start_stat)):
 
-            self.write_instance('STRFHZ ' + str(self.start_freq))
+        # self.write_instance('FRANGKHZ80')  #set up the upper frequency range to 80KHz
+        # time.sleep(2.5)
 
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
+        # 5.0 sec
+        self.write_instance('STRFHZ' + str(self.start_freq))
+        time.sleep(2.5)
+        self.write_instance('STPFHZ' + str(self.stop_freq))
+        time.sleep(2.5)
 
-        else:
+        # self.write_instance('YSCAUTO')
+        # time.sleep(2.5)
 
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
+        # end of frequency req and set
 
-            self.write_instance('STRFHZ ' + str(self.start_freq))
-
-            # end of frequency req and set
-
-        # self.write_instance('STRFHZ ' + str((self.start_freq)))
-        # self.write_instance('STPFHZ ' + str((self.stop_freq)))
+        # self.write_instance('START')
+        # self.write_instance('STRFHZ ' + str(self.start_freq))
+        # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
-        self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-        # print(self.read_instance(),"throwin away data")
-
-        # self.write_instance('START')  # it will start the averaging method
-        print('fft conf end')
+        # self.write_instance('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
+        # time.sleep(0.5)
 
     def init_results(self, no_val):
         self.no_val = no_val
-        self.freq_step = self.span / no_val
+        self.freq_step = self.span / (no_val)
         self.values = [None] * no_val
         self.freqs = [None] * no_val
         self.sums = [0] * no_val
 
     def measure(self, parameters, esmb_measure):
-
         self.esmb_measure = esmb_measure
-        print('esmb measurement object:'+str(self.esmb_measure))
-
-        self.check_parameters([
-            'gpib_addr_f',
-            'frequency_f',
-            'avg_time_f',
-            'avg_mode_f',
-            'window_f',
-            'no_val_f',
-            'start_f',
-            'stop_f',
-            'span_f',
-            'esmb_fft_mixer',
-            'k_factor'
-        ], parameters)
+        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
+                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
+        avg_no = str(parameters['avg_no_f'])
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
-        start = datetime.datetime.now().timestamp()
-        first_run = True
-        while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
+        # 15 sec delay
+        if parameters['avg_mode_f'] == 'SUM':
+            self.write_instance('AVGSUM')
+            time.sleep(2.5)
+            self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
+            time.sleep(2.5)
+        else:
+            self.write_instance('AVGEXP')
+            time.sleep(2.5)
+            self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
+            self.write_instance('AVGLIMIT' + avg_no)
+            time.sleep(2.5)
 
-            print('fft start')
-
-            if first_run:
-                self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
-                self.init_results(self.no_val)
-                self.fft_delay = self.no_val / self.span
-                print('fft_delay', self.fft_delay)
-                time.sleep(self.fft_delay + 5)
-
-            first_run = False
-
-            _start = datetime.datetime.now()
-            trac = self.query_instance('REQDT')
-            print('fft trac' + str(trac))
-            trac = trac.split(' ')
-            # print('trac', trac)
-            print('eredmeny' + str(trac))
-
-            spectrum = trac[1].strip('\r\n')
-            # print('s1', spectrum)
-            spectrum = spectrum.split(",")
-
-            if len(spectrum) != self.no_val:
-                self.init_results(len(spectrum))
-
-            # print('s2', spectrum)
-            # print('len spectrum', len(spectrum))
-
-            self.count += 1
-            if parameters['avg_mode_f'] == 'LINEAR':
-                self.average_linear(spectrum)
-            else:
-                self.average_maxhold(spectrum)
-
-            # obw számítás, polinomiálás
-            self.calculate_obw()
-            self.calculate_highest_level()
+        self.write_instance('AVGREJEC0')
+        time.sleep(2.5)
+        self.write_instance('AVGOVLMX')
+        time.sleep(2.5)
+        self.write_instance('START')  # itt inditjuk az atlagolast
+        time.sleep(2.5)
 
 
 
-            yield dict(
-                time=time.time(),
-                result=self.values,
-                freqs=self.freqs,
-                obw_data=self.obw_data,
-                highest=self.highest,
-                amp_k_fact=self.esmb_measure.amp_k_fact,
-                delay_time=self.fft_delay)
+        #start = datetime.datetime.now().timestamp()
+        fft_delay = self.no_val / self.span
+        # fft_delay = fft_delay+int(avg_no)
+        # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
+        # self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
+        self.init_results(self.no_val)
+        """  801 pont - 1 a kerek értékekért """
+        self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
+        self.delay_blocking(self.avg_no, "AVERAGE")
+        self.delay_non_blocking(8.0, "READOUT")
+        
+        # 5sec avg disply bekapcsolas
+        self.write_instance('CHAPWSPA')
+        time.sleep(5.0)
+
+        #self.write_instance('YSCAUTO')
+        #time.sleep(2.5)
+
+        _start = datetime.datetime.now()
+        # 3sec adat kiolvasas
+        trace = self.query_instance('REQDT')
+        print('trace.........:' + str(trace))
+
+        trac = trace.split(' ')[1].strip('\r\n').strip('\r').strip('\n')
+        print('trac..........: ', trac)
+
+        spectrum_array = self.parse_trace(trac)
+        # spectrum = trac
+        # print('s1', spectrum)
+        # spectrum_array = spectrum.split(",")
+        print('spectrum_array: ', spectrum_array)
+
+        if len(spectrum_array) != self.no_val:
+            self.init_results(len(spectrum_array))
+
+        self.count += 1
+        if parameters['avg_mode_f'] == 'LINEAR':
+            self.average_linear(spectrum_array)
+        else:
+            self.average_maxhold(spectrum_array)
+
+        # obw számítás, polinomiálás
+        self.calculate_obw()
+        self.calculate_highest_level()
+
+        yield dict(
+            time=time.time(),
+            result=self.values,
+            freqs=self.freqs,
+            obw_data=self.obw_data,
+            highest=self.highest,
+            amp_k_fact=self.esmb_measure.amp_k_fact,
+            delay_time=fft_delay)
+
+    def parse_trace(self, trac):
+        splitted_trac = trac.split(",")
+        spectrum_array = []
+        for raw_item in splitted_trac:
+            try:
+                item = float(raw_item)
+                spectrum_array.append(item)
+            except ValueError as e:
+                self.logger.warning('float konvertalasi hiba: %s' % str(e))
+        return spectrum_array
 
     def average_linear(self, spectrum):
         for i, v in enumerate(spectrum):
@@ -211,12 +284,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             else:
                 self.sums[i] += v
                 self.values[i] = self.sums[i] / self.count
+        print('data req avg lin:' + str(self.values))
 
     def average_maxhold(self, spectrum):
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None or v > float(self.values[i]):
                 self.values[i] = v
+        print('data req avg:' + str(self.values))
 
     def calculate_obw(self):
         obw = [None] * self.no_val
@@ -224,6 +299,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
+        print('data req obw:' + str(self.values))
         for i, v in enumerate(self.values):
             level = v
             level_dbuv = level + 120
@@ -273,14 +349,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # calculate in dBuV
         # calculate the highest level
         trac_interpolation = self.trac
-        first_max_level = 0.0 #init the min level
-        second_max_level=0.0
+        first_max_level = 0.0  # init the min level
+        second_max_level = 0.0
         first_max_freq = 0
-        second_max_freq=0
+        second_max_freq = 0
         start_freq_max = self.start_freq
         freq_step_max = self.freq_step
         i_max = 0
-        i_max_second=0
+        i_max_second = 0
 
         for i, v in enumerate(trac_interpolation):
             if v >= first_max_level:
@@ -288,55 +364,53 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 first_max_freq = start_freq_max + (i * freq_step_max)
                 i_max = i
 
-        #we need determine on which is the upper/downer frequency
-        print('fft new max level and freq:'+str(first_max_level)+','+str(first_max_freq))
-
+        # we need determine on which is the upper/downer frequency
+        print('fft new max level and freq:' + str(first_max_level) + ',' + str(first_max_freq))
 
         for i, v in enumerate(trac_interpolation):
-            if (v >= second_max_level and i!=i_max):
+            if (v >= second_max_level and i != i_max):
                 second_max_level = v
                 second_max_freq = start_freq_max + (i * freq_step_max)
                 i_max_second = i
 
         print('fft new max level and freq:' + str(second_max_level) + ',' + str(second_max_freq))
 
-        #initialize the lookup tables
-        delta_level_corr_lookup="1.42,1.33,1.23,1.14,1.05,0.97,0.89,0.81,0.74,0.67,0.61,0.55,0.49,0.43,0.38,0.33,0.29,0.25,0.21,0.18,0.14,0.12,0.09,0.07,0.05,0.04,0.02,0.01,0.01,0.00,0.00" #these corrections are in dB
-        delta_freq_corr_lookup="0.50,0.48,0.47,0.45,0.43,0.41,0.40,0.38,0.36,0.35,0.33,0.31,0.29,0.28,0.26,0.24,0.23,0.21,0.19,0.18,0.16,0.14,0.13,0.11,0.10,0.08,0.06,0.05,0.03,0.02,0.00" #these corrections are in propagation so we need multiply by the freq_step
+        # initialize the lookup tables
+        delta_level_corr_lookup = "1.42,1.33,1.23,1.14,1.05,0.97,0.89,0.81,0.74,0.67,0.61,0.55,0.49,0.43,0.38,0.33,0.29,0.25,0.21,0.18,0.14,0.12,0.09,0.07,0.05,0.04,0.02,0.01,0.01,0.00,0.00"  # these corrections are in dB
+        delta_freq_corr_lookup = "0.50,0.48,0.47,0.45,0.43,0.41,0.40,0.38,0.36,0.35,0.33,0.31,0.29,0.28,0.26,0.24,0.23,0.21,0.19,0.18,0.16,0.14,0.13,0.11,0.10,0.08,0.06,0.05,0.03,0.02,0.00"  # these corrections are in propagation so we need multiply by the freq_step
 
+        # crate the delta freq lookup table
+        delta_level_lookup_part = 0
+        delta_level_lookup = ""
+        min_diff = 6
 
-        #crate the delta freq lookup table
-        delta_level_lookup_part=0
-        delta_level_lookup=""
-        min_diff=6
-
-        amp_diff=first_max_level-second_max_level
+        amp_diff = first_max_level - second_max_level
 
         index = 0
-        interpolation_index=0
+        interpolation_index = 0
         while delta_level_lookup_part <= 6:
             if index == 0:
                 delta_level_lookup = str(delta_level_lookup_part)
             else:
                 delta_level_lookup = str(delta_level_lookup) + ',' + str(delta_level_lookup_part)
-            amp_interpol_diff=amp_diff-delta_level_lookup_part
-            if (abs(amp_interpol_diff)<=min_diff):
-                min_diff=abs(amp_interpol_diff)
-                interpolation_index=index
+            amp_interpol_diff = amp_diff - delta_level_lookup_part
+            if (abs(amp_interpol_diff) <= min_diff):
+                min_diff = abs(amp_interpol_diff)
+                interpolation_index = index
 
             delta_level_lookup_part = round(delta_level_lookup_part + 0.2, 2)
             index = index + 1  # determine the resolution of the lookup tables
 
+        level_correction = float((delta_level_corr_lookup.split(","))[interpolation_index])
+        frequency_correction = float(freq_step_max) * (
+            float(((delta_freq_corr_lookup.split(","))[interpolation_index])))
 
-        level_correction=float((delta_level_corr_lookup.split(","))[interpolation_index])
-        frequency_correction=float(freq_step_max)*(float(((delta_freq_corr_lookup.split(","))[interpolation_index])))
-
-        if first_max_freq<=second_max_freq:
+        if first_max_freq <= second_max_freq:
             self.highest['seek_freq'] = first_max_freq + frequency_correction
         else:
             self.highest['seek_freq'] = first_max_freq - frequency_correction
 
-        self.highest['seek_level'] = first_max_level+level_correction
+        self.highest['seek_level'] = first_max_level + level_correction
 
         # print('esmb seek level'+str(seek_level))
         # print(seek_freq)

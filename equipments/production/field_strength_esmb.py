@@ -30,6 +30,9 @@ class EquipmentFieldStrengthESMB(Equipment):
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
         det = str(parameters['det_f'])
+
+        TIME_TO_SLEEP = 1 + meas_time/1000
+
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
                                                             write_termination='\n', read_termination='\n')
         print('addressing' + str(ip_addr))
@@ -41,7 +44,10 @@ class EquipmentFieldStrengthESMB(Equipment):
         self.write_instance('DEM ' + dem)
         self.write_instance('*TRG')
         self.write_instance('INP:ATT:AUTO ON')
-        time.sleep(0.5)
+        #detector=self.query_instance('DET?')
+        #print('act det:'+str(detector))
+
+        time.sleep(TIME_TO_SLEEP)
 
     def measure(self, parameters):
         self.check_parameters([

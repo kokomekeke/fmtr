@@ -2,7 +2,7 @@
     <div class="row">
         {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            {{ form.antenna(class='form-control input-sm') }}
+            {{ form.antenna(class='form-control input-sm', readonly='readonly') }}
         </div>
     </div>
 </div>
@@ -36,7 +36,8 @@
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12">
+<!-- TODO: egyelore elrejtve -->
+<div class="form-group col-sm-12" >
     <div class="row">
         {{ form.vbw_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
@@ -44,11 +45,19 @@
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12">
+<div class="form-group col-sm-12" style="display: none;">
     <div class="row">
         {{ form.vbw_mode_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             {{ form.vbw_mode_f(class='list-inline') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.no_val_f(class='form-control input-sm', type='number', readonly='readonly', min=21, max=632891) }}
         </div>
     </div>
 </div>
@@ -60,19 +69,78 @@
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12" id="field_no_val_f" style="display: none;">
+<div class="form-group col-sm-12">
     <div class="row">
-        {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ form.no_val_f(class='form-control input-sm', type='number', min=21, max=632891) }}
+        {{ form.tracemode_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">                                        <!-- TODO: Ezt kevésbé furán ==> Mára asszem elég lesz.. -->
+            {{ form.tracemode_f(class='form-control input-sm', id="trace_mode", onchange="$('#trace_mode').val() === 'AVG' ?
+                                                                                            $('#field_avg_f_on_AVG').show() :
+                                                                                            $('#field_avg_f_on_AVG').hide()") }}
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12" id="field_no_val_f_auto" style="display: none;">
+
+<!-- id="field_avg_f" -->
+
+
+
+<div class="form-group col-sm-12">
     <div class="row">
-        {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
+        {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            <p class="form-control-static input-sm">Auto</p>
+            <div class="input-group input-group-sm">
+            {{ form.ref_level_f(class='form-control input-sm') }}
+            <span class="input-group-addon">dBuV/m</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.inp_att_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+            {{ form.inp_att_f(class='form-control input-sm') }}
+            <span class="input-group-addon">dB</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        <!-- FIXME: Miért nem labelmapból vesszük?-->
+        <label class="col-sm-4 text-right meas-label">Referencia szint</label>
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                <input class='form-control input-sm',
+                       id='ref_level_f',
+                       readonly='readonly'
+                       >
+                </input>
+                <span class="input-group-addon">dBuV/m</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        <!-- FIXME: Miért nem labelmapból vesszük?-->
+        <label class="col-sm-4 text-right meas-label">Bemeneti csillapító</label>
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                <input class='form-control input-sm',
+                       id='attenuator',
+                       readonly='readonly'
+                       >
+                </input>
+                <span class="input-group-addon">dB</span>
+            </div>
         </div>
     </div>
 </div>
@@ -98,26 +166,9 @@
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.tracemode_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ form.tracemode_f(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                {{ form.ref_level_f(class='form-control input-sm') }}
-                <span class="input-group-addon">dBuV/m</span>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
+
+<!-- TODO: egyelore elrejtve -->
+<div class="form-group col-sm-12" style="display: none;">
     <div class="row">
         {{ form.avg_mode_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
@@ -125,6 +176,7 @@
         </div>
     </div>
 </div>
+<!-- id="field_avg_time_f" -->
 <div class="form-group col-sm-12" id="field_avg_time_f" style="display: none;">
     <div class="row">
         {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
@@ -136,20 +188,5 @@
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12" id="field_avg_f" style="display: none;">
-    <div class="row">
-        {{ form.avg_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ form.avg_f(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.sweep_time.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input" readonly>
 
-            {{ form.sweep_time(class='form-control input-sm', disabled=True) }}
-        </div>
-    </div>
-</div>
+

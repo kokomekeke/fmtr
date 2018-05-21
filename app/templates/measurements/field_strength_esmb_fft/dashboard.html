@@ -2,31 +2,47 @@
     <h5>ESMB Paraméterek</h5>
 </div>
 {% with form=field_strength_esmb %}
-{% include 'measurements/field_strength_esmb/dashboard.html' %}
+{% include 'measurements/field_strength_esmb_fft/dashboard_esmb.html' %}
 {% endwith %}
+
 <div class="col-sm-12">
     <h5>FFT Paraméterek</h5>
 </div>
+
+{{ form.esmb_id(type='hidden') }}
+
+
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.frequency_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                {{ form.frequency_f(class='form-control') }}
+                {{ form.frequency_f(class='form-control', readonly=True) }}
                 <span class="input-group-addon">Hz</span>
             </div>
         </div>
     </div>
-    <div class="form-group col-sm-12" id="field_avg_time_f">
-        <div class="row">
-            {{ form.avg_time_f.label(class="col-sm-4 text-right meas-label") }}
-            <div class="col-sm-8 meas-input">
-                <div class="input-group input-group-sm">
-                    {{ form.avg_time_f(class='form-control') }}
-                    <span class="input-group-addon">sec</span>
-                </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.span_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.span_f(class='form-control input-sm', id="span_f_select_field") }}
+                <span class="input-group-addon">Hz</span>
             </div>
-            <p class="help-block">Megegyezik az ESMB mintavételezési idejével</p>
+        </div>
+    </div>
+</div>
+{% include 'widgets/fft_time_span.html' %}
+<div class="form-group col-sm-12" id="field_avg_no_f">
+    <div class="row">
+        {{ form.avg_no_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.avg_no_f(class='form-control', type='number', min=1, max=900, step=1) }}
+                <span class="input-group-addon">db</span>
+            </div>
         </div>
     </div>
 </div>
@@ -40,21 +56,13 @@
 </div>
 <div class="form-group col-sm-12">
     <div class="row">
-        {{ form.span_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ form.span_f(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
         {{ form.window_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             {{ form.window_f(class='form-control input-sm') }}
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12">
+<div class="form-group col-sm-12 hidden">
     <div class="row">
         {{ form.obw.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
@@ -65,22 +73,21 @@
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12" id="field_delay_time" style='display: none;'>
-    <div class="row">
-        {{ form.delay_time.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                {{ form.delay_time(class='form-control') }}
-                <span class="input-group-addon">sec</span>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12" id="field_remain_time">
+
+<div class="form-group col-sm-12">
     <div class="row">
         <label class="col-sm-4 text-right meas-label">{{ globalvariable('esmb_fft_mixer').name }}</label>
         <div class="col-sm-8 meas-input">
-            {{ form.esmb_fft_mixer(class='form-control', readonly='readonly') }}
+            {{ form.esmb_fft_mixer(class='form-control', value=globalvariable('esmb_fft_mixer').value) }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        <label class="col-sm-4 text-right meas-label">{{ globalvariable('esmb_fft_freq_error').name }}</label>
+        <div class="col-sm-8 meas-input">
+            <div>{{ globalvariable('esmb_fft_freq_error').value }}</div>
         </div>
     </div>
 </div>

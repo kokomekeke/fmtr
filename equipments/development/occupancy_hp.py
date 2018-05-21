@@ -47,6 +47,8 @@ class EquipmentOccupancyHP(Equipment):
         # print('sch start in meas:'+str(self.sch_star))
         # print('sch typ in meas:' + str(self.sch_typ))
 
+        reference = int(random.randint(1000, 2000)) + 107
+
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
@@ -56,7 +58,9 @@ class EquipmentOccupancyHP(Equipment):
                 time=start_time,
                 result=(', '.join([str(random.randint(-120, -80)) for k in range(no_of_values)]).strip("\r\n\t").split(
                     ',')),
-                sweep_time=random.randint(0, 100)
+                sweep_time=float(random.randint(0, 100)),
+                attenuator=random.randint(0, 100),
+                reference=reference
             )
 
             end_time = time.time()

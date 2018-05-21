@@ -1,30 +1,87 @@
 from equipments.equipment_base import *
 import time
+import socket
 
 
 @kernel.service_decorator('gps_request_eq')
 class EquipmentGPSRequest(Equipment):
 
     def config(self, parameters):
-        #self.check_parameters( "ip_addr_f", "port_f")
+        # self.check_parameters( "ip_addr_f", "port_f")
 
-        #ip_addr = str(parameters['ip_addr_f'])
-        #port = str(parameters['port_f'])
-        ip_addr='10.0.1.4'
-        port='1001'
-        print("config gps")
+        # ip_addr = str(parameters['ip_addr_f'])
+        # port = str(parameters['port_f'])
+        # Here we set the 129000 Baud rate
 
+        #TODO miert van ez itt behegesztve es miert nem a felso sorokbol veszi?
+        ip_addr = '10.0.1.4'
+        TCP_IP = '10.0.1.4'
+        port = '1001'
+
+        #-----------------------------------------------------------------------
+        #itt bele van hegesztve h minden meres elejen teleneten konfiguralja fel
+        #a Tibbo eth-serial interfeszt, hogy jo legyen a bitsebessege
+        #print("config tibbo")
+
+        BUFFER_SIZE = 1000
+        TCP_PORT = 23  # config via telnet
+
+        string = 'PBR4/admin'  # fix the required baud rate
+        termination_char = '\x0D'
+        begin_char = '\x02'
+        inband_escape = '\xFF'
+
+        message = bytes(string.encode())
+
+        termination_char = bytes(termination_char.encode())
+
+        begin_char = bytes(begin_char.encode())
+
+        inband_escape = bytes(inband_escape.encode())
+
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+        s.connect((TCP_IP, TCP_PORT))
+
+        s.send(inband_escape)
+        print(inband_escape)
+        s.send(begin_char)
+        print(begin_char)
+
+        s.send(message)
+        print(message)
+        s.send(termination_char)
+        print(termination_char)
+
+        data = s.recv(BUFFER_SIZE)
+        s.close()
+
+        print("received data:", data)
+
+        stringdata = data.decode('utf-8')
+        print("tibbo converter finished with:" + str(stringdata))
+
+        # time.sleep('2') #TODO miért nem lehet késleltetni
+        #-----------------------------------------------------------------------
+
+        #print("config gps")
 
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
                                                             write_termination='\r', read_termination='\r')
 
-        print('gps conf succeded')
-        print('gps coordinates'+str(self.instance.query('CCGPQ,RMC')))
+        #print('gps conf succeded')
+        #print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
 
     def measure(self, parameters):
-        print('gps during measure')
+        #print('gps during measure')
 
-        self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
+        self.check_parameters([
+            "ip_addr_f",
+            "port_f",
+            "interval",
+            "period"],
+            parameters
+        )
         '''
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
@@ -32,36 +89,39 @@ class EquipmentGPSRequest(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-
-
         '''
         print('read from gps')
-        ip_addr='10.0.1.4'
-        port='1001'
+        ip_addr = '10.0.1.4'
+        port = '1001'
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                               write_termination='\r', read_termination='\r')
+                                                            write_termination='\r', read_termination='\r')
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            gps_coordinates=self.query_instance('CCGPQ,RMC')
+            gps_coordinates = self.query_instance('CCGPQ,RMC')
             measure_splitted = gps_coordinates.split(',')
+            # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
+            # ez a valasz mondat yaml ben:
+            # "$GPRMC,161403.00,A,4722.84,N,01852.64,E,0.0,0.0,040118,0.0,E*56"
+            locked = measure_splitted[2]
             measure_result_n = float((measure_splitted[3]))
             measure_result_e = float((measure_splitted[5]))
 
-            res_n=str((measure_result_n/100))
-            res_e=str((measure_result_e/100))
+            res_n = str((measure_result_n / 100))
+            res_e = str((measure_result_e / 100))
 
-
-            yield dict(time=start_time, result_n=res_n,  result_e=res_e )
-
+            yield dict(
+                time=start_time,
+                locked=locked,
+                result_n=res_n,
+                result_e=res_e
+            )
 
             end_time = time.time()
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
-

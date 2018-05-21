@@ -1,3 +1,5 @@
+import json
+
 from flask.globals import _request_ctx_stack
 from wtforms import Field
 from wtforms.widgets import HTMLString
@@ -65,11 +67,12 @@ class GlobalVarWidget(object):
     def __call__(self, field: Field, **kwargs):
         if 'value' not in kwargs:
             kwargs['value'] = field._value()
-        key = field.name
+
+        key = field.name.split('-')[1]
         from app.models import GlobalVar
         variable_entity = GlobalVar.get(key=key)
         return HTMLString('<input name="%s" type="hidden" value="%s"><label>%s</label>' % (
-            variable_entity.slug,
-            variable_entity.id,
+            field.name,
+            variable_entity.value,
             variable_entity.value
         ))

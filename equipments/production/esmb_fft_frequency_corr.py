@@ -1,9 +1,12 @@
-from equipments.equipment_base import *
-from pyvisa import constants
+import datetime
 import time
 
+from equipments.equipment_base import *
 
-@kernel.service_decorator('esmb_fft_frequency_corr_eq')
+current_kernel = app.kernel()
+
+
+@kernel.service_decorator('esmb_fft_frequency_corr_eq',slug='esmb_fft_frequency_corr')
 class EquipmentFftFrequencyCorr(Equipment):
     count = 0
     values = []
@@ -23,12 +26,11 @@ class EquipmentFftFrequencyCorr(Equipment):
     esmb_measure = None
 
     def config(self, parameters):
-        print('fft conf start')
         self.count = 0
         self.check_parameters([
             'gpib_addr_f',
             'frequency_f',
-            'avg_time_f',
+            'avg_no_f',
             'avg_mode_f',
             'window_f',
             'no_val_f',
@@ -36,20 +38,21 @@ class EquipmentFftFrequencyCorr(Equipment):
             'stop_f',
             'span_f',
             'k_factor',
-            'obw',
-            'esmb_fft_mixer'
+            'obw'
         ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
-        avg_time = float(parameters['avg_time_f'])
+        self.avg_no = int(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
-        self.esmb_fft_mixer = float(parameters['esmb_fft_mixer'])
         self.center_freq = float(parameters['frequency_f'])
+        print('center:' + str(self.center_freq))
+        # self.center_freq=12000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
+
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
@@ -63,51 +66,99 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
+        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
-        self.instance.timeout = 20000000  # tmo in ms
+        self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
-        self.write_instance('FMT0')  # ASCII mode
-        self.write_instance('HED1')  # header mode
-        print(self.instance.query('REQDTN'))
+        # self.write_instance('SRQ1')
+        # time.sleep(0.5)
+        self.delay_non_blocking(35.0, "CONFIG")
 
-        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 0\n' + window)
+        # 1.5sec es meg 3.5sec az adat kiolvasasra
+        # alap allapotba hozas
 
-        # begin of actual start and stop frequency setting request
-        self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
-        self.start_stat = self.start_req.split(' ')
-        self.start_stat = self.start_stat[1]
-        print(float(self.start_stat))
+        print('REQER----------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQER')
+        print('write1.: ', buff)
+        time.sleep(1.5)
+        '''
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read1..: ', buff)
+        print('REQDTN---------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQDTN')
+        print('write2.: ', buff)
+        time.sleep(1.5)
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read2..: ', buff)
+        print('REQDT----------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQDT')
+        print('write3.: ', buff)
+        time.sleep(1.5)
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read3..: ', buff)
+        print('---------------------')
+        '''
+        # delay 5.5 sec
+        self.write_instance('CHANNEL1')
+        time.sleep(0.5)
+        self.write_instance('SENSA0')
+        time.sleep(0.5)
+        self.write_instance('SENSADV-30')
+        time.sleep(0.5)
+        # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
+        # time.sleep(0.5)
+        # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
+        self.write_instance('STOP')
+        time.sleep(0.5)
+        self.write_instance('MSPECTRM')
+        time.sleep(0.5)
+        self.write_instance('POWERSCP')
+        time.sleep(0.5)
+        self.write_instance('LINFRES')
+        time.sleep(0.5)
+        self.write_instance('SINGLET')  # single display mode
+        time.sleep(0.5)
+        self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
+        time.sleep(0.5)
+        self.write_instance('CHASPCTI')
+        time.sleep(0.5)
 
-        self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
+        self.write_instance(str(window))
+        # self.write_instance('LAGWHANN')
+        # self.write_instance('LAGWRECT')
+        time.sleep(5.5)
 
-        self.stop_stat = self.stop_req.split(' ')
-        self.stop_stat = self.stop_stat[1]
-        print(float(self.stop_stat))
+        # self.write_instance('FRANGKHZ80')  #set up the upper frequency range to 80KHz
+        # time.sleep(2.5)
 
-        if (float(self.stop_freq) < float(self.start_stat)):
+        # 5.0 sec
+        self.write_instance('STRFHZ' + str(self.start_freq))
+        time.sleep(2.5)
+        self.write_instance('STPFHZ' + str(self.stop_freq))
+        time.sleep(2.5)
 
-            self.write_instance('STRFHZ ' + str(self.start_freq))
+        # self.write_instance('YSCAUTO')
+        # time.sleep(2.5)
 
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
+        # end of frequency req and set
 
-        else:
-
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-
-            self.write_instance('STRFHZ ' + str(self.start_freq))
-
-            # end of frequency req and set
-
-        # self.write_instance('STRFHZ ' + str((self.start_freq)))
-        # self.write_instance('STPFHZ ' + str((self.stop_freq)))
+        # self.write_instance('START')
+        # self.write_instance('STRFHZ ' + str(self.start_freq))
+        # self.write_instance('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
-        self.write_instance('MSK 251\nCES\nCSB\nSRQ 1')
 
-        # print(self.read_instance(),"throwin away data")
-
-        # self.write_instance('START')  # it will start the averaging method
-        print('fft conf end')
+        # self.write_instance('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
+        # time.sleep(0.5)
 
     def init_results(self, no_val):
         self.no_val = no_val
@@ -124,7 +175,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.check_parameters([
             'gpib_addr_f',
             'frequency_f',
-            'avg_time_f',
+            'avg_no_f',
             'avg_mode_f',
             'window_f',
             'no_val_f',
@@ -135,67 +186,104 @@ class EquipmentFftFrequencyCorr(Equipment):
         ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
+        avg_no = str(parameters['avg_no_f'])
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n',
                                                                 read_termination='\n')
+        # 15 sec delay
+        if parameters['avg_mode_f'] == 'SUM':
+            self.write_instance('AVGSUM')
+            time.sleep(2.5)
+            self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
+            time.sleep(2.5)
+        else:
+            self.write_instance('AVGEXP')
+            time.sleep(2.5)
+            self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
+            self.write_instance('AVGLIMIT' + avg_no)
+            time.sleep(2.5)
+
+        self.write_instance('AVGREJEC0')
+        time.sleep(2.5)
+        self.write_instance('AVGOVLMX')
+        time.sleep(2.5)
+        self.write_instance('START')  # itt inditjuk az atlagolast
+        time.sleep(2.5)
+
+
 
         start = datetime.datetime.now().timestamp()
-        first_run = True
-        while datetime.datetime.now().timestamp() - start < int(parameters['avg_time_f']):
+        fft_delay = self.no_val / self.span
+        # fft_delay = fft_delay+int(avg_no)
+        # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
+        # self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
+        self.init_results(self.no_val)
+        print('fft_delay', fft_delay)
+        """  801 pont - 1 a kerek értékekért """
+        self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
+        self.delay_blocking(self.avg_no, "AVERAGE")
+        self.delay_non_blocking(8.0, "READOUT")
+        
+        # 5sec avg disply bekapcsolas
+        self.write_instance('CHAPWSPA')
+        time.sleep(5.0)
 
-            print('fft start')
+        #self.write_instance('YSCAUTO')
+        #time.sleep(2.5)
 
-            if first_run:
-                self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
-                self.init_results(self.no_val)
-                fft_delay = self.no_val / self.span
-                print('fft_delay', fft_delay)
-                time.sleep(fft_delay + 5)
+        _start = datetime.datetime.now()
+        # 3sec adat kiolvasas
+        trace = self.query_instance('REQDT')
+        print('trace.........:' + str(trace))
 
-            first_run = False
+        trac = trace.split(' ')[1].strip('\r\n').strip('\r').strip('\n')
+        print('trac..........: ', trac)
 
-            print('data number' + str(self.query_instance('REQDTN')))
+        spectrum_array = self.parse_trace(trac)
+        # print('s1', spectrum)
+        print('spectrum_array: ', spectrum_array)
 
-            _start = datetime.datetime.now()
-            trac = self.query_instance('REQDT')
-            print('fft trac' + str(trac))
-            trac = trac.split(' ')
-            # print('trac', trac)
-            print('eredmeny' + str(trac))
+        if len(spectrum_array) != self.no_val:
+            self.init_results(len(spectrum_array))
 
-            spectrum = trac[1].strip('\r\n')
-            # print('s1', spectrum)
-            spectrum = spectrum.split(",")
+        self.count += 1
+        if parameters['avg_mode_f'] == 'LINEAR':
+            self.average_linear(spectrum_array)
+        else:
+            self.average_maxhold(spectrum_array)
 
-            if len(spectrum) != self.no_val:
-                self.init_results(len(spectrum))
+        # obw számítás, polinomiálás
+        self.calculate_obw()
+        self.calculate_highest_level()
 
-            # print('s2', spectrum)
-            # print('len spectrum', len(spectrum))
 
-            self.count += 1
-            if parameters['avg_mode_f'] == 'LINEAR':
-                self.average_linear(spectrum)
-            else:
-                self.average_maxhold(spectrum)
+        interpolated_freq = self.calculate_highest_level()
 
-            # obw számítás, polinomiálás
-            self.calculate_obw()
-            self.calculate_highest_level()
+        self.freq_error = self.calc_frequency_error(spectrum_array, interpolated_freq)
 
-            interpolated_freq = self.calculate_highest_level()
-
-            self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
-
-            yield dict(
+        yield dict(
                 time=time.time(),
                 freq_error=self.freq_error,
                 result=self.values,
                 freqs=self.freqs,
                 obw_data=self.obw_data,
                 highest=self.highest)
+
+    def parse_trace(self, trac):
+        splitted_trac = trac.split(",")
+        spectrum_array = []
+        for raw_item in splitted_trac:
+            try:
+                item = float(raw_item)
+                spectrum_array.append(item)
+            except ValueError as e:
+                self.logger.warning('float konvertalasi hiba: %s' % str(e))
+        return spectrum_array
 
     def calc_frequency_error(self, spectrum, interpolated):
         self.max_value = -200
@@ -209,7 +297,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         print('ez a center' + str(401 * freq_step) + 'ez a stop' + str(self.stop_freq) + 'ez a start' + str(
             self.start_freq))
         print('ez az interpolated' + str(interpolated))
-        self.error_freq = self.center_freq - (interpolated)
+        self.error_freq=float(self.center_freq)-float(interpolated)
         # self.error_freq = self.start_freq+(401*freq_step) - (interpolated)
 
         print('error:' + str(self.error_freq) + 'step:' + str(freq_step))
@@ -285,15 +373,18 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.obw_data['band'] = right_freq - left_freq
 
     def calculate_highest_level(self):
-        # polinominal interpolation
+        # instead polinominal interpolation the result will be iterated
         # calculate in dBuV
         # calculate the highest level
         trac_interpolation = self.trac
-        first_max_level = 0.0
+        first_max_level = 0.0 #init the min level
+        second_max_level=0.0
         first_max_freq = 0
+        second_max_freq=0
         start_freq_max = self.start_freq
         freq_step_max = self.freq_step
         i_max = 0
+        i_max_second=0
 
         for i, v in enumerate(trac_interpolation):
             if v >= first_max_level:
@@ -301,78 +392,57 @@ class EquipmentFftFrequencyCorr(Equipment):
                 first_max_freq = start_freq_max + (i * freq_step_max)
                 i_max = i
 
-        # calculate the second highest level
-        if trac_interpolation[i_max - 1] >= trac_interpolation[i_max + 1]:
-            i_max_second = i_max - 1
+        #we need determine on which is the upper/downer frequency
+        print('fft new max level and freq:'+str(first_max_level)+','+str(first_max_freq))
+
+
+        for i, v in enumerate(trac_interpolation):
+            if (v >= second_max_level and i!=i_max):
+                second_max_level = v
+                second_max_freq = start_freq_max + (i * freq_step_max)
+                i_max_second = i
+
+        print('fft new max level and freq:' + str(second_max_level) + ',' + str(second_max_freq))
+
+        #initialize the lookup tables
+        delta_level_corr_lookup="1.42,1.33,1.23,1.14,1.05,0.97,0.89,0.81,0.74,0.67,0.61,0.55,0.49,0.43,0.38,0.33,0.29,0.25,0.21,0.18,0.14,0.12,0.09,0.07,0.05,0.04,0.02,0.01,0.01,0.00,0.00" #these corrections are in dB
+        delta_freq_corr_lookup="0.50,0.48,0.47,0.45,0.43,0.41,0.40,0.38,0.36,0.35,0.33,0.31,0.29,0.28,0.26,0.24,0.23,0.21,0.19,0.18,0.16,0.14,0.13,0.11,0.10,0.08,0.06,0.05,0.03,0.02,0.00" #these corrections are in propagation so we need multiply by the freq_step
+
+
+        #crate the delta freq lookup table
+        delta_level_lookup_part=0
+        delta_level_lookup=""
+        min_diff=6
+
+        amp_diff=first_max_level-second_max_level
+
+        index = 0
+        interpolation_index=0
+        while delta_level_lookup_part <= 6:
+            if index == 0:
+                delta_level_lookup = str(delta_level_lookup_part)
+            else:
+                delta_level_lookup = str(delta_level_lookup) + ',' + str(delta_level_lookup_part)
+            amp_interpol_diff=amp_diff-delta_level_lookup_part
+            if (abs(amp_interpol_diff)<=min_diff):
+                min_diff=abs(amp_interpol_diff)
+                interpolation_index=index
+
+            delta_level_lookup_part = round(delta_level_lookup_part + 0.2, 2)
+            index = index + 1  # determine the resolution of the lookup tables
+
+
+        level_correction=float((delta_level_corr_lookup.split(","))[interpolation_index])
+        frequency_correction=float(freq_step_max)*(float(((delta_freq_corr_lookup.split(","))[interpolation_index])))
+
+        if first_max_freq<=second_max_freq:
+            seek_freq=self.highest['seek_freq'] = first_max_freq + frequency_correction
         else:
-            i_max_second = i_max + 1
+            seek_freq=self.highest['seek_freq'] = first_max_freq - frequency_correction
 
-        second_max_freq = start_freq_max + (i_max_second * freq_step_max)
+        seek_level=self.highest['seek_level'] = first_max_level+level_correction
 
-        if i_max_second > i_max:
-            # polinominal interpolation
-            x0 = (i_max - 1)
-            x1 = i_max
-            x2 = i_max_second
-            x3 = (i_max_second + 1)
-            x4 = (i_max_second + 2)
-
-            # level values
-            y0 = float(trac_interpolation[i_max - 1])
-            y1 = float(trac_interpolation[i_max])
-            y2 = float(trac_interpolation[i_max_second])
-            y3 = float(trac_interpolation[i_max_second + 1])
-            y4 = float(trac_interpolation[i_max + 1])
-            seek_start_freq = first_max_freq
-        else:
-            x0 = (i_max_second - 1)
-            x1 = i_max_second
-            x2 = i_max
-            x3 = (i_max + 1)
-            x4 = (i_max + 2)
-
-            # level values
-            y0 = float(trac_interpolation[i_max_second - 1])
-            y1 = float(trac_interpolation[i_max_second])
-            y2 = float(trac_interpolation[i_max])
-            y3 = float(trac_interpolation[i_max + 1])
-            y4 = float(trac_interpolation[i_max + 2])
-            seek_start_freq = second_max_freq
-
-        f0 = float(((self.span / self.no_val) * x0) + self.start_freq)
-        f1 = float(((self.span / self.no_val) * x1) + self.start_freq)
-        f2 = float(((self.span / self.no_val) * x2) + self.start_freq)
-        f3 = float(((self.span / self.no_val) * x3) + self.start_freq)
-        f4 = float(((self.span / self.no_val) * x4) + self.start_freq)
-
-        seek_resolution = 100
-        seek_level = 0
-        seek_freq = 0
-
-        # print(x0, x1, x2, x3, x4, y0, y1, y2, y3, y4, f0, f1, f2, f3, f4)
-
-        for i in range(0, seek_resolution - 1):
-            fx = seek_start_freq + (i * (freq_step_max / seek_resolution))
-
-            # we need to use the Lagrange polynomal to calculate the coefficients of the polinomal equation p(x) = a_n x^n + a_{n-1} x^{n-1} + ... + a_2 x^2 + a_1 x + a_0
-            # we use 3rd order polinom p(x) = a_3 x^3 + a_2 x^2 + a_1 x + a_0
-            # Lagrange coefficients valid for a frequency point
-            # between the two highest point we need to solve the equation more than one point
-
-            L0x = ((fx - f1) * (fx - f2) * (fx - f3) * (fx - f4)) / ((f0 - f1) * (f0 - f2) * (f0 - f3) * (f0 - f4))
-            L1x = ((fx - f0) * (fx - f2) * (fx - f3) * (fx - f4)) / ((f1 - f0) * (f1 - f2) * (f1 - f3) * (f1 - f4))
-            L2x = ((fx - f0) * (fx - f1) * (fx - f3) * (fx - f4)) / ((f2 - f0) * (f2 - f1) * (f2 - f3) * (f2 - f4))
-            L3x = ((fx - f0) * (fx - f1) * (fx - f2) * (fx - f4)) / ((f3 - f0) * (f3 - f1) * (f3 - f2) * (f3 - f4))
-            L4x = ((fx - f0) * (fx - f1) * (fx - f2) * (fx - f3)) / ((f4 - f0) * (f4 - f1) * (f4 - f2) * (f4 - f3))
-            y = (y0 * L0x) + (y1 * L1x) + (y2 * L2x) + (y3 * L3x) + (y4 * L4x)
-
-            if y >= seek_level:
-                seek_level = y
-                seek_freq = fx
-
-        self.highest['seek_level'] = seek_level
-        self.highest['seek_freq'] = seek_freq
-        # print(seek_level)
-
+        # print('esmb seek level'+str(seek_level))
+        # print(seek_freq)
         return float(seek_freq)
         # interpolation end

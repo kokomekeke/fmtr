@@ -196,8 +196,6 @@ class Kernel(Command):
             level=logging.INFO
         )
 
-
-
     def setup_error_log(self):
         """
         Setup error log file.
@@ -205,7 +203,8 @@ class Kernel(Command):
         """
         error_log_file_handler = logging.FileHandler('%s/error.log' % self.app.config['LOG_FOLDER'])
         error_log_file_handler.setLevel(level=logging.ERROR)
-        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        formatter = logging.Formatter(
+            '[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s')
         error_log_file_handler.setFormatter(formatter)
         self.app.logger.addHandler(error_log_file_handler)
 
@@ -220,7 +219,8 @@ class Kernel(Command):
 
         schedule_log_file_handler = logging.FileHandler('%s/scheduler.log' % self.app.config['LOG_FOLDER'])
         schedule_log_file_handler.setLevel(level=logging.INFO)
-        formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        formatter = logging.Formatter(
+            '[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s')
         schedule_log_file_handler.setFormatter(formatter)
 
         schedule_logger.addHandler(schedule_log_file_handler)
@@ -243,7 +243,6 @@ class Kernel(Command):
         self.app.logger.setLevel(level=logging.INFO)
         self.app.logger.addHandler(file_handler)
 
-
         # fmeter_logger = logging.getLogger('fmeter')
         # fmeter_logger.setLevel(logging.DEBUG)
         # flask_app.logger.addHandler(fmeter_logger)
@@ -254,8 +253,6 @@ class Kernel(Command):
 
         coloredlogs.set_level(level=self.app.config['LOGGING_LEVEL'])
 
-
-                    
     def setup_configuration(self, **kwargs):
         """
         Konfiguráció beállítása
@@ -341,7 +338,8 @@ class Kernel(Command):
         """
         try:
             import importlib
-            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']),"ResourceManager")
+            ResourceManagerClass = getattr(importlib.import_module(self.app.config['RESOURCE_MANAGER']),
+                                           "ResourceManager")
 
             visa_backend = self.app.config['VISA_BACKEND']
             rm = ResourceManagerClass(visa_backend)
@@ -353,8 +351,10 @@ class Kernel(Command):
                     ip_address_1=self.app.config['ETH_GPIB1_HOST'],
                     port1=self.app.config['ETH_GPIB1_PORT']
                 )
-                logging.warning('ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
-                logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
+                logging.warning(
+                    'ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
+                logging.warning(
+                    'ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
 
             self.register_service('rm', rm)
             logging.warning('Instantiated %s resource manager with backend: %s' % (ResourceManagerClass, visa_backend))
@@ -384,7 +384,10 @@ class Kernel(Command):
 
         def decorator(f):
             self.app.logger.warning('Register measurement class %s' % str())
-            self.register_service(name, f())
+            if 'slug' in options:
+                self.register_service(name, f(name=options['slug']))
+            else:
+                self.register_service(name, f())
             return f
 
         return decorator
@@ -603,7 +606,8 @@ class Server(Kernel, Command):
         from app.controllers.measurements.urh_demodulation import blueprint as urh_demodulation_blueprint
         from app.controllers.measurements.gps_request import blueprint as gps_request_blueprint
         from app.controllers.measurements.urh_band_measure_hp import blueprint as urh_band_measure_hp_blueprint
-        from app.controllers.measurements.urh_band_measure_hp_tandberg import blueprint as urh_band_measure_hp_tandberg_blueprint
+        from app.controllers.measurements.urh_band_measure_hp_tandberg import \
+            blueprint as urh_band_measure_hp_tandberg_blueprint
         from app.controllers.measurements.sat_tandberg import blueprint as sat_tandberg_blueprint
         from app.controllers.measurements.duodem import blueprint as duodem_blueprint
         from app.controllers.workstation_settings.antenna import blueprint as ws_antenna_blueprint

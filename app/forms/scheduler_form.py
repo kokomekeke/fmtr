@@ -40,23 +40,23 @@ class SchedulerForm(FlaskForm):
 
     run_date = DateTimeField('Indítás időpontja')
 
-    start_date = DateTimeField('Start Date')
+    start_date = DateTimeField('Indítás időpontja')
 
     end_date = DateTimeField('Befejezés időpontja')
 
     period_value = IntegerField(
-        label='Period Value',
+        label='Periodus értéke',
         default=1
     )
 
     period_unit = SelectField(
-        label='Period Unit',
+        label='Periodus léptéke',
         choices=[
-            ('seconds', 'seconds'),
-            ('minutes', 'minutes'),
-            ('hours', 'hours'),
-            ('days', 'days'),
-            ('weeks', 'weeks')
+            ('seconds', 'másodperc'),
+            ('minutes', 'perc'),
+            ('hours', 'óra'),
+            ('days', 'nap'),
+            ('weeks', 'hét')
         ],
         default='days'
     )

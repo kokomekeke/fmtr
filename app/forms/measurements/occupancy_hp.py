@@ -1,4 +1,6 @@
-from wtforms import IntegerField, SelectField
+from wtforms import IntegerField
+from wtforms import SelectField
+from wtforms import FloatField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
 
@@ -64,10 +66,10 @@ class OccupancyHPForm(BaseMeasureForm):
         validators=[
             DataRequired('Detector is required.')
         ],
-        default='PEAK',
+        default='SAMPLE',
         choices=[
             ('SAMPLE', 'SAMPLE'),
-            ('PEAK', 'AVG detector')
+            ('AVG', 'AVG')
         ])
 
     no_val_f = IntegerField(
@@ -114,9 +116,9 @@ class OccupancyHPForm(BaseMeasureForm):
         ],
         choices=[
             ('MH', 'Max Hold'),
-            ('OFF', 'Clear Write')
+            ('CW', 'Clear Write')
         ],
-        default='OFF')
+        default='CW')
 
     rbw_vbw_f = SelectField(
         labels.get_label('rbw_vbw_f'),
@@ -164,6 +166,30 @@ class OccupancyHPForm(BaseMeasureForm):
         ],
         default='-1 (AUTO)')
 
-    sweep_time = IntegerField(
-        labels.get_label('sweep_time'),
-        default=100)
+    inp_att_f_sent = FloatField(
+        labels.get_label('no_val_f'),
+        validators=[],
+        default=0)
+
+    ref_level_f_sent = FloatField(
+        labels.get_label('no_val_f'),
+        validators=[],
+        default=0)
+
+    avg_f = SelectField(
+        labels.get_label('avg_f'),
+        validators=[
+            DataRequired('AVG numer is required.')
+        ],
+        default=4,
+        choices=[
+            ('4', '4'),
+            ('8', '8'),
+            ('16', '16'),
+            ('32', '32'),
+            ('64', '64'),
+            ('128', '128'),
+            ('256', '256')
+        ])
+
+

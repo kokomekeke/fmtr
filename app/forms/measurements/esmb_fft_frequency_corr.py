@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from wtforms import IntegerField
+from wtforms import IntegerField, validators, FloatField
 from wtforms import SelectField
 from wtforms import RadioField
 from wtforms import DecimalField
@@ -18,9 +18,7 @@ from app.models import Antenna, GlobalVar
 
 MEASUREMENT_SLUG = 'esmb_fft_frequency_corr'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
-
 kernel = app.kernel()
-
 measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceESMBFFTfrequencycorrection
 labels = TypeLabelMap(MEASUREMENT_SLUG)
 
@@ -28,121 +26,14 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class FieldStrengthESMBFFTCorrFormFactory():
     def create_form(self, data=None):
-        print("esmb fft form creating")
-        return FieldStrengthESMBFFTCorrForm(data=data)
-
+        return FieldStrengthESMBFFTCorrForm(prefix=MEASUREMENT_SLUG, data=data)
 
 class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
-    print("esmb fft form")
-
-
-    esmb_id = IntegerField()
-
-    antenna = QuerySelectField(
-        label=labels.get_label('antenna'),
-        validators=[DataRequired('Antenna type is required.')
-                    ],
-        query_factory=antennas(MEASUREMENT_SLUG),
-        get_pk=lambda x: x.id,
-        get_label=lambda x: x.name,
-        default=1)
-    frequency_f = IntegerField(
-        labels.get_label('frequency_f'),
+    esmb_id = IntegerField(
         validators=[
-            DataRequired('Frequency is required')
-        ],
-        default=75000)
-    avg_time_f = IntegerField(
-        labels.get_label('avg_time_f'),
-        validators=[
-            DataRequired('AVG time is required.')
-        ],
-        default=10)
-    avg_mode_f = RadioField(
-        labels.get_label('avg_mode_f'),
-        validators=[
-            DataRequired('AVG mode is required.')
-        ],
-        choices=[
-            ('LINEAR', 'LINEAR'),
-            ('MAXHOLD', 'MAXHOLD')
-        ],
-        default='LINEAR')
-    span_f = SelectField(
-        labels.get_label('span_f'),
-        validators=[
-            DataRequired('FFT bandwidth is required.')
-        ],
-        choices=[
-            (1, '1'),
-            (2, '2'),
-            (5, '5'),
-            (10, '10'),
-            (20, '20'),
-            (50, '50'),
-            (100, '100'),
-            (200, '200'),
-            (500, '500'),
-            (1000, '1000'),
-            (2000, '2000'),
-            (5000, '5000'),
-            (10000, '10000')
-        ],
-        coerce=int,
-        default=200)
-    window_f = SelectField(
-        labels.get_label('window_f'),
-        validators=[
-            DataRequired('FFT window function is required')
-        ],
-        choices=[
-            ('HANNING', 'HANNING'),
-            ('RECT', 'RECT'),
-            ('FLATPASS', 'FLATPASS'),
-            ('MINIMUM', 'MINIMUM')
-        ],
-        default='HANNING')
-    obw = DecimalField(
-        labels.get_label('obw'),
-        validators=[
-            DataRequired('Performance bandwidth is required.')
-        ],
-        default=99)
-    name = StringField(
-        labels.get_label('name'),
-        default="" + datetime.now().strftime("%Y%m%d")
+            validators.optional()
+        ]
     )
-    sweep_time = IntegerField(
-        labels.get_label('sweep_time'),
-        default=100)
-
-    det_f = SelectField(
-        labels.get_label('det_f'),
-        validators=[
-            DataRequired('Detector is required.')
-        ],
-        default='RMS',
-        choices=[
-            ('OFF', 'OFF'),
-            ('RMS', 'RMS'),
-            ('PLUS_PEAK', 'PLUS_PEAK'),
-            ('MINUS_PEAK', 'MINUS_PEAK')
-        ])
-
-    interval = IntegerField(
-        labels.get_label('interval'),
-        validators=[
-            DataRequired('Measurement length is required.'),
-            # GreaterThan('period', allow_equal=True, message='Measurement length must be greater or equal to Sampling period.')
-        ],
-        default=10)
-
-    period = StringField(
-        labels.get_label('period'),
-        validators=[
-            DataRequired('Sampling period is required.')
-        ],
-        default='1')
 
     dem_f = SelectField(
         labels.get_label('dem_f'),
@@ -195,7 +86,75 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
         ],
         default=200)
 
-    esmb_fft_mixer = StringField(
+    frequency_f = IntegerField(
+        labels.get_label('frequency_f'),
+        validators=[
+            DataRequired('Frequency is required')
+        ],
+        default=75000)
+
+    avg_no_f = IntegerField(
+        labels.get_label('avg_no_f'),
+        validators=[
+            DataRequired('AVG number is required.')
+        ],
+        default=10)
+
+    avg_mode_f = RadioField(
+        labels.get_label('avg_mode_f'),
+        validators=[
+            DataRequired('AVG mode is required.')
+        ],
+        choices=[
+            ('SUM', 'SUM'),
+            ('EXP', 'EXP')
+        ],
+        default='SUM')
+
+    span_f = SelectField(
+        labels.get_label('span_f'),
+        validators=[
+            DataRequired('FFT bandwidth is required.')
+        ],
+        choices=[
+            (1, '1'),
+            (2, '2'),
+            (5, '5'),
+            (10, '10'),
+            (20, '20'),
+            (50, '50'),
+            (100, '100'),
+            (200, '200'),
+            (500, '500'),
+            (1000, '1000'),
+            (2000, '2000'),
+            (5000, '5000'),
+            (10000, '10000')
+        ],
+        coerce=int,
+        default=200)
+
+    window_f = SelectField(
+        labels.get_label('window_f'),
+        validators=[
+            DataRequired('FFT window function is required')
+        ],
+        choices=[
+            ('HANNING', 'HANNING'),
+            ('RECT', 'RECT'),
+            ('FLATPASS', 'FLATPASS'),
+            ('MINIMUM', 'MINIMUM')
+        ],
+        default='HANNING')
+
+    obw = DecimalField(
+        labels.get_label('obw'),
+        validators=[
+            DataRequired('Performance bandwidth is required.')
+        ],
+        default=99)
+
+    esmb_fft_mixer = FloatField(
         label=labels.get_label('esmb_fft_mixer'),
         default=GlobalVar.get('esmb_fft_mixer'),
         widget=GlobalVarWidget()

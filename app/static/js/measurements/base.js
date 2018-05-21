@@ -12,15 +12,24 @@ class MeasureHandler {
         this.form = $(this.form_element);
         this.results_element = results_element ? $(results_element) : null;
         this.status = false;
-        console.debug('New MeasureHandler', this.name, this.dataset_label)
+        this.measureRunId = null;
+        this.channelBound = false;
+        console.debug('New MeasureHandler', this.name, this.dataset_label);
     }
 
     init() {
-        console.debug('MeasureHandler[' + this.name + ']','initialize ...');
+        console.log('MeasureHandler[' + this.name + ']','initialize ...');
         this.initChart();
         this.initForm();
         this.initStream();
         this.postProcessData(this.chart_data);
+    }
+
+    /**
+        Ha igazra állítjuk, akkor csak az utána következőleg elindított mérést adja ki a grafikonra.
+    */
+    setChannelBound(value){
+        this.channelBound = value;
     }
 
     setLabels(labels) {
@@ -55,7 +64,20 @@ class MeasureHandler {
         }
     }
 
-    setStatus(status) {
+    setStatus(status, measureRunId) {
+        if (!status) {
+            console.debug('Close channel to', this.name, this.measureRunId);
+            this.measureRunId = null;
+        }
+
+
+        if (measureRunId !== undefined && this.measureRunId === null && this.status === true) {
+            this.measureRunId = measureRunId;
+            console.debug('Open channel to', this.name, this.measureRunId);
+        }
+
+        this.status = status;
+        
 /*
         this.status = status;
         if (status) {
@@ -82,6 +104,11 @@ class MeasureHandler {
             }
         }
         $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
+
+        let event = new CustomEvent("current_meas_state_changed", { compose: true, bubbles: true, detail: {
+            job_running: false
+        }});
+        dispatchEvent(event);
     }
 
     handleSuccess(message) {
@@ -91,7 +118,7 @@ class MeasureHandler {
     }
 
     submitForm(button, only_validating, success_cb, error_cb) {
-        console.debug('MeasureHandler[' + this.name + ']','submit form ...');
+        console.log('MeasureHandler[' + this.name + ']','submit form ...');
 
         let t = this;
         let action_url;
@@ -101,11 +128,7 @@ class MeasureHandler {
         }
 
         if (!only_validating) {
-            if (t.status) {
-                return false;
-            }
             t.setStatus(true);
-
             action_url = t.form.attr('action');
         } else {
             action_url = t.form.data('validate-action');
@@ -119,6 +142,7 @@ class MeasureHandler {
         if(button){
             data += '&' + encodeURI(button.attr('name')) + '=' + encodeURI(button.attr('value'));
         }
+
 
         $.post(action_url, data, function (response) {
             if (response && typeof response.errors !== "undefined") {
@@ -146,10 +170,11 @@ class MeasureHandler {
     }
 
     initForm() {
-        console.debug('MeasureHandler[' + this.name + ']','init form');
+        console.log('MeasureHandler[' + this.name + ']','init form');
 
         let t = this;
         t.form.find('button[type="submit"]').on('click', function(){
+
            return  t.submitForm($(this));
         });
     }
@@ -158,6 +183,16 @@ class MeasureHandler {
         console.debug('MeasureHandler[' + this.name + ']','set sweep time', sweep_time);
 
         $('#sweep_time span').html(sweep_time+' ms');
+    }
+
+    showIndicators(indicators){
+        console.debug('MeasureHandler[' + this.name + ']','show indicators', indicators);
+        $.each(indicators, function(index, indicator) {
+            let indicator_field = $('#'+index);
+            if(indicator_field.length ){
+                indicator_field.val(indicator.value);
+            }
+        });
     }
 
     showCalculations(calculations){
@@ -169,7 +204,11 @@ class MeasureHandler {
             let rows = [];
 
             for(let key in calculations){
-                rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>')
+                if (key.includes('meas_name_')){
+                    rows.push('<tr class="info"><th class="lead" colspan="2">' + calculations[key].value + '</th></tr>')
+                } else {
+                    rows.push('<tr><th class="col-xs-4 text-right">' + calculations[key].label + '</th><td>' + calculations[key].value + '</td></tr>')
+                }
             }
 
             container.html(rows);
@@ -181,42 +220,82 @@ class MeasureHandler {
         let t = this;
 
         this.socket.on('m_' + this.name + '_status', function (data) {
-            if (data.status == 'stop') {
-                t.setStatus(false);
-            } else if (data.status == 'start') {
-                t.calibrateChart(data);
-                t.setStatus(true);
-            } else if (data.status == 'error') {
-                t.handleErrors(data.errors);
-            }
+            t.onStateSocket(data)
         });
 
         this.socket.on('m_' + this.name, function (d) {
-
-            if (typeof d.additional_calculation !== 'undefined' || typeof d.sweep_time !== 'undefined') {
-                let calculations = d.additional_calculation ? d.additional_calculation : {};
-
-                if(d.sweep_time){
-                    calculations['sweep_time'] = {
-                        'label': 'Sweep time',
-                        'value': d.sweep_time + ' ms',
-                    };
-                }
-
-                t.showCalculations(calculations);
-            }
-            t.postProcessData();
-
-
-            t.chart_data = d;
-            t.chart.data.datasets[0].data = d.data;
-            t.calibrateChart(d);
-            t.updateData(d);
+            t.onDataSocket(d);
         });
     }
 
     postProcessData(data) {
+        this.chart.data.datasets[0].data = data.chart;
+    }
 
+    onDataSocket(data){
+        let event = new CustomEvent("current_context_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: data.context
+                     });
+                     dispatchEvent(event);
+
+        if (this.channelBound) {
+            if (data.measure_run_id !== this.measureRunId) {
+                console.debug('Trying to handle message from channel[', data.measure_run_id, '] on channel[',this.measureRunId,']');
+                return;
+            }
+        }
+
+        this.postProcessData(data);
+
+        let calculations = data.additional_calculation ? data.additional_calculation : {};
+        this.showCalculations(calculations);
+        this.showIndicators(data.indicators);
+
+        this.chart_data = data;
+        this.calibrateChart(data);
+        this.updateData(data);
+    }
+
+    onStateSocket(data){
+        if (data.status == 'stop') {
+            this.setStatus(false);
+
+//            if (this.channelBound) {
+//                if (data.measure_run_id === this.measureRunId) {
+                    let event = new CustomEvent("current_meas_state_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: {
+                            job_running: false
+                        }
+                     });
+                     dispatchEvent(event);
+//                }
+//            }
+
+
+        } else if (data.status == 'start') {
+            this.calibrateChart(data);
+            this.setStatus(true, data.measure_run_id);
+
+            if (this.channelBound) {
+                if (data.measure_run_id === this.measureRunId) {
+                    let event = new CustomEvent("current_meas_state_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: {
+                            job_running: true
+                        }
+                     });
+                     dispatchEvent(event);
+                }
+            }
+
+        } else if (data.status == 'error') {
+            this.handleErrors(data.errors);
+        }
     }
 }
 

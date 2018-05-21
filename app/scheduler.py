@@ -6,12 +6,12 @@ import jsonpickle
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
 import app
-from app.models import Schedule, db_session
+from app.models import Schedule, db_session, Measure
 
 
 class Scheduler:
     measure = None
-    measure_data = None
+    measure_configuration = None
     measure_time = 0
     schedule_data = None
     bg_scheduler = None
@@ -28,9 +28,9 @@ class Scheduler:
         app.kernel().app.logger.info("setting immadete run type")
         self.run_type = Schedule.RUN_TYPE_IMMEDIATE
 
-    def set_measure(self, measure):
+    def set_measure(self, measure: Measure):
         app.kernel().app.logger.info("setting measure")
-        self.measure_data = jsonpickle.decode(measure.config)
+        self.measure_configuration = measure.configuration
         self.measure = measure
 
     def set_measure_time(self, measure_time):
@@ -125,7 +125,7 @@ class Scheduler:
                     schedule_db.id,
                     self.measure.equipment.slug,
                     self.measure.name,
-                    self.measure_data,
+                    self.measure_configuration,
                     self.run_type
                 ]
             )
@@ -136,7 +136,7 @@ class Scheduler:
                 schedule_db.id,
                 self.measure.equipment.slug,
                 self.measure.name,
-                self.measure_data,
+                self.measure_configuration,
                 self.run_type)
 
     def validate_schedule_period_in_measure_time(self):
@@ -295,11 +295,11 @@ class Scheduler:
         queue_handler.add_job(schedule_id=schedule_id, measure_name=measure_name, measure_data=measure_data,
                               run_type=run_type)
 
-    def dequeue_job(self, schedule_id, eq_name):
+    def dequeue_job(self, schedule_id):
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
-
+        eq_name = schedule_db.equipment.slug
         app.kernel().app.logger.info('Dequeue job[%s][%s] from %s' % (measure_name, schedule_id, eq_name))
 
         queue_handler = app.kernel().service('queue_handler_' + eq_name)  # type: QueueHandler
-        queue_handler.remove_job(schedule_id=schedule_db.id, measure_name=measure_name)
+        queue_handler.remove_job(schedule_id=schedule_db.id)

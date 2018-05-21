@@ -72,13 +72,15 @@
                             <div class="panel-body">
                                 <ul class="list-group">
                                     {% for result in measure_results %}
-                                    <li class="list-group-item {{ " active
-                                    " if loop.first }}">
+
+                                    <li class="list-group-item {{ 'active' if loop.first }}">
                                     <div class="clearfix">
                                         <div class="col-xs-7 no-padding-hz">
                                             <a href="#" class="chart-data-loader"
+                                               data-measure-result-id="{{ result.id }}"
                                                data-chart-data="{{ result.chart_data }}"
-                                               data-result-title="{{ " %s_%s" % (measure.equipment.slug,
+                                               data-additional-calculation="{{ result.additional_calculation }}"
+                                               data-result-title="{{ '%s_%s' % (measure.equipment.slug,
                                             result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}"
                                             data-time="{{ result.created_at.timestamp()|datetime('%Y.%m.%d %H:%M:%S')
                                             }}"
@@ -127,6 +129,7 @@
         </div>
         {% endif %}
 
+{# EZ AZ EXPORT BOX issue: #653- LEHET HOGY MÉG VISSZA KERÜL
         <div class="panel panel-default measure-exports">
             <div class="panel-heading">
                 <h3 class="panel-title">Exportok</h3>
@@ -152,9 +155,10 @@
                 {% endfor %}
             </ul>
         </div>
-    </div>
 
-    <div class="col-sm-6">
+    </div>
+#}
+    <div class="col-sm-12">
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h3 class="panel-title">Mérés beállítások</h3>
@@ -188,19 +192,11 @@
 
 {% block scripts %}
 <script type="text/javascript">
-        {% if measure.equipment.slug == 'field_strength_hp' %}
-            measure_result = new FieldStrengthHpMeasureResult();
-        {% elif measure.equipment.slug == 'field_strength_esmb' %}
-            measure_result = new FieldStrengthEsmbMeasureResult();
-        {% elif measure.equipment.slug == 'field_strength_esmb_fft' or measure.equipment.slug == 'frequency_ek_fft' %}
-            measure_result = new FieldStrengthEsmbFftMeasureResult();
-        {% else %}
-            measure_result = new {{ result_name }}();
-        {% endif %}
-
+        measure_result = new {{ result_name }}();
         measure_result.equipment_type = '{{ measure.equipment.name }}'
         measure_result.name = '{{ measure.name }}'
         measure_result.init('chart');
+        console.info('{{ measure.name }} result-handler {{result_name}} initialized.');
 
 /////////////////////////////////////////////////////////////////////////////
 function CDateTimeFilter(element) {
@@ -210,7 +206,8 @@ function CDateTimeFilter(element) {
   // initialize datetime pickers
   element.find(".datetimepicker").datetimepicker({
    format: 'YYYY-MM-DD HH:mm:ss',
-    sideBySide: true
+    sideBySide: true,
+    locale: 'hu'
   });
 
   // add buttonFilter onclick handler

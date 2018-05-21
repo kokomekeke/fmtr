@@ -1,4 +1,4 @@
-<div class="well well-sm measurement-filters">
+<div id="base_properties" class="well well-sm measurement-filters">
     <div class="row">
         <div class="form-group col-sm-12">
             <div class="row">
@@ -8,6 +8,7 @@
                 </div>
             </div>
         </div>
+    {#   EZ AZ AUTO-EXPORT CHECKBOX  issue #649 - LEHET HOGY MÉG VISSZA KERÜL
         <div class="form-group col-sm-12">
             <div class="row">
                 {{ form.auto_export.label(class="col-sm-4 text-right meas-label") }}
@@ -16,6 +17,7 @@
                 </div>
             </div>
         </div>
+    #}
     </div>
     {% if service.related_equipments %}
     {% for key in service.related_equipments.keys() %}

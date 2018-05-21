@@ -62,8 +62,8 @@ class DbSeeder(Kernel):
         ws_tarnok = Workstation()
         ws_tarnok.name = 'Tárnok KHRH'
         ws_tarnok.slug = 'hun_tarnok_khrh'
-        ws_tarnok.latitude = '47.2284'
-        ws_tarnok.longitude = '18.5264'
+        ws_tarnok.latitude = '47.22.50'
+        ws_tarnok.longitude = '18.52.38'
         ws_tarnok.location_name = 'TARNOK'
         db.session.add(ws_tarnok)
         self.app.logger.info('Create workstation "%s"' % ws_tarnok.name)
@@ -288,7 +288,7 @@ class DbSeeder(Kernel):
         eq_gpsnmea = Equipment()
         eq_gpsnmea.workstation_id = ws_tarnok.id
         eq_gpsnmea.slug = 'gps_request'
-        eq_gpsnmea.name = 'GPSNMEA Koordináta lekérdezés'
+        eq_gpsnmea.name = 'GPSNMEA állapot lekérdezés'
         eq_gpsnmea.ip_addr = '10.0.2.18'
         eq_gpsnmea.port = 1234
         db.session.add(eq_gpsnmea)

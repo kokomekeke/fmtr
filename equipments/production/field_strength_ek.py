@@ -1,3 +1,5 @@
+import datetime
+
 from equipments.equipment_base import *
 import time
 from pyvisa import constants
@@ -13,17 +15,17 @@ class EquipmentFieldStrengthEK(Equipment):
         frequency = int(parameters['frequency_f'])
         port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
-        bw = float(parameters['bw_f'])
+        bw = int(parameters['bw_f'])
         dem = str(parameters['dem_f'])
 
         # communication config
-
-        baud_rate = 9600
+        #TODO ez is itt jol be van hegesztve ide, miert nem a parameterekbol vesszuk?
+        baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
         port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
-        #port='ASRL1'
-        print('act port'+str(port))
+        #port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
+        #print('act port'+str(port))
 
         self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r\n')
 
@@ -53,23 +55,28 @@ class EquipmentFieldStrengthEK(Equipment):
         #     print('eq freq', self.query_instance(('A00F?')))
         # except IOError:
         #     print("error in querying instance")
-        self.write_instance('A00W' + str(bw/1000))
+        #itt miert irjuk ki ujra az AGC modot?
         self.write_instance('A00R0')
         self.write_instance('A00DWC' + str(meas_time))
+        #ezt a szunetet miert irjuk ki? nem okoz ez valami ismeretlen parancs valaszt?
         self.write_instance(" ")
 
 
 
         # set demodulation mode
         if dem == "AM":
-            self.instance.write('A00l10000')
+            self.instance.write('A00I1')
         if dem == "CW":
-            self.instance.write('A00l50000')
+            self.instance.write('A00I5')
         if dem == "LSB":
-            self.instance.write('A00l30000')
+            self.instance.write('A00I3')
         if dem == "USB":
-            self.instance.write('A00l20000')
+            self.instance.write('A00I2')
+        
+        """ Itt állítjuk be a sávszéleséget. """
+        self.write_instance('A00W' + str(bw))
 
+        #itt harmadszor irjuk ki az AGC modot, tenyleg kell ennyiszer?
         self.instance.write('A00R0') #set the receiver to AGC
 
 
@@ -82,9 +89,9 @@ class EquipmentFieldStrengthEK(Equipment):
             try:
                 self.compensation_level=(self.query_instance('A00L?'))
                 print(self.compensation_level)
-                if self.compensation_level=='P0':
+                if self.compensation_level.strip('\n')[1]=='P0':
                     self.compensation_level = (self.query_instance('A00L?'))
-                elif self.compensation_level=='P1':
+                elif self.compensation_level.strip('\n')[1]=='P1':
                     self.compensation_level = (self.query_instance('A00L?'))
                 else:
                     break
@@ -98,10 +105,22 @@ class EquipmentFieldStrengthEK(Equipment):
         print('ez a dgc szintje'+measurement)
 
         #measurement=10
-        self.instance.write('A00R1') #set to DGC
-        self.instance.write('A00D'+str(measurement))
+        self.instance.write('A00R2') #set to DGC
 
-        print('erosites' + str(self.query_instance('A00D?')))
+        if int(measurement)<20:
+            self.instance.write('A00D'+str(99))
+        if int(measurement)<40 and int(measurement)>=20:
+            self.instance.write('A00D'+str(80))
+        if int(measurement) < 60 and int(measurement) >= 40:
+            self.instance.write('A00D' + str(60))
+        if int(measurement) < 80 and int(measurement) >= 60:
+            self.instance.write('A00D' + str(40))
+        if int(measurement) >= 80:
+            self.instance.write('A00D00')
+
+        #ezek nincsennek a sim/yaml ben definialva....
+        #print('actual mode:'+str(self.query_instance('A00R?')))
+        #print('erosites' + str(self.query_instance('A00D?')))
 
     def measure(self, parameters):
 
@@ -114,9 +133,11 @@ class EquipmentFieldStrengthEK(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
         print('ek measure port:'+str(port))
-        port='ASRL1'
 
-        baud_rate = 9600
+        port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
+        #port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
+
+        baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
 
@@ -130,6 +151,7 @@ class EquipmentFieldStrengthEK(Equipment):
 
         # parity setting
         # it can be "even" "odd" "none"
+
         if parity_value == "odd":
             self.instance.parity = constants.Parity.odd
 
@@ -139,18 +161,23 @@ class EquipmentFieldStrengthEK(Equipment):
         if parity_value == "even":
             self.instance.parity = constants.Parity.even
 
+        measurement = self.query_instance('A00L?')
+        print('unstripped result:' + str(measurement))
+
         for x in range(0, int(interval / period)):
             _start = datetime.datetime.now()
             start_time = time.time()
             _start2 = datetime.datetime.now()
-            measurement = self.query_instance('A00L?')
-            print('unstripped result:'+str(measurement))
-            print('query_instance', datetime.datetime.now() - _start2)
-            print(measurement)
-            measurement = str(measurement).strip('\nLP')
+            measurement='D'
+            while measurement[0]=='D':
+                measurement = self.query_instance('A00L?')
+                print('unstripped result:'+str(measurement))
+                print('query_instance', datetime.datetime.now() - _start2)
+                print(measurement)
+                measurement = str(measurement).strip('\nLP')
 
             print("ek measurement send to:"+str(measurement))
-            yield dict(time=start_time, result=measurement, amp_k_fact=0)
+            yield dict(time=start_time, result=(measurement), amp_k_fact=0)
 
 
             print('xxx', datetime.datetime.now() - _start)

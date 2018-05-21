@@ -1,11 +1,9 @@
+from statistics import median
+
 from sqlalchemy import desc
 
-from app.models import Antenna
 from app.measurements.base import *
-import app
-import eventlet
-from equipments.equipment_base import Equipment
-from app import render_without_request
+from app.models import Antenna
 
 
 @kernel.service_decorator('narda')
@@ -68,23 +66,22 @@ class MeasureServiceNarda(MeasureService):
         super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
 
     def config_equipment(self, config):
-        app.kernel().app.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
+        self.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-
         # self.equipment_params['start_time']=self.get_schedule()
         # self.equipment_params['schedule_type']=self.get_sch_type()
         # print('ez a tipus'+str(self.get_sch_type()))
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, row):
+    def optimize_data_for_chart(self, **kwargs):
         # row = row.strip("\r\n\t")
         # data = row.split(',')
-        data = row
+        data = kwargs['result']
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 
@@ -109,50 +106,64 @@ class MeasureServiceNarda(MeasureService):
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
-        app.kernel().app.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
-        return chart_data
+        self.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
+        return dict(chart=chart_data)
 
-    def run(self):
-        try:
-            app.kernel().app.logger.info("Run job equipment %s" % self.name)
-            result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
-            edges = {'max': result_max, 'min': result_max - 140}
+    def get_additional_calculation(self, **kwargs):
 
-            socket = app.kernel().socketio
-            socket.emit('m_' + self.name + '_status', dict(
-                status='start',
-                max=edges['max'],
-                min=edges['min'],
-                config=render_without_request(
-                    'measurements/' + self.name + '/config_form_static.html',
-                    shift_number=self.SHIFT_NUMBER,
-                    measure_config=self.get_label_value_map())
-            ))
+        calculation = dict(
+            sweep_time=kwargs['sweep_time']
+        )
 
-            equipment = self.get_equipment()  # type: Equipment
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation).physical_value(
+            'sweep_time').set_value_from_owner().set_unit(unit='s').append()
 
-            self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
-            self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+        return calculation_representation_builder.build()
 
-            equipment.measure(self.equipment_params)
+    def get_indicators(self, **kwargs):
 
-            for row in equipment.measure(self.equipment_params):
-                chart_data = self.optimize_data_for_chart(row['result'])
-                print('sweepeles_nra' + str(row['sweep_time']))
-                chart_data = dict(
-                    data=chart_data,
-                    labels=self.get_labels_for_chart(),
-                    max=edges['max'],
-                    min=edges['min'],
-                    sweep_time=float(row['sweep_time']))
+        calculation = dict(
+            attenuator=kwargs['attenuator'],
+            reference=float(kwargs['reference'])+self.equipment_params['k_factor'],
+            sweep_time=kwargs['sweep_time'],
+        )
 
-                self.save_result(row, chart_data)
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('attenuator').set_value_from_owner().append() \
+            .physical_value('reference').set_value_from_owner().append() \
+            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='ms').append()
 
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+        return calculation_representation_builder.build()
+
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
+
+        self.result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
+        self.edges = dict(max=self.result_max, min=(self.result_max - 140))
+
+        return dict(
+            result_max=self.result_max,
+            edges=self.edges,
+            **base_kwargs
+        )
+
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
+
+        return dict(
+            **base_kwargs
+        )
+
+    def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
+        return dict(
+            **kwargs,
+            data=kwargs['chart'],
+            labels=self.get_labels_for_chart()
+        )
+
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
@@ -162,7 +173,8 @@ class MeasureServiceNarda(MeasureService):
         self._header_map_scale_divide(header_map, 'stop_f', 1000)
 
         # Update sweep_time from last result and conversion to second
-        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time']
+        header_map['sweep_time']['value'] = measure_run.results.order_by(desc(MeasureResult.created_at)).first().data[
+            'sweep_time']
         self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
 
         # Resolve antenna entity
@@ -171,7 +183,7 @@ class MeasureServiceNarda(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]

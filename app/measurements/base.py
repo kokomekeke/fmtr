@@ -6,6 +6,9 @@ from collections import OrderedDict
 
 import math
 
+import eventlet
+from flask_socketio import disconnect
+
 from app.common import LoggableMixin
 from app.scheduler import Scheduler
 import calendar
@@ -65,13 +68,21 @@ class PhysicalValueBuilder(object):
         self.unit = unit
         return self
 
-    def set_value_from_owner(self, muliply=1.0):
-        self.value = float(self.owner_builder.data_source[self.key]) * muliply
+    def set_value_from_owner(self, muliply=None):
+        if muliply is None:
+            self.value = self.owner_builder.data_source[self.key]
+        else:
+            self.value = float(self.owner_builder.data_source[self.key]) * muliply
         return self
 
     def build(self):
-        return self.key, ('%.' + str(self.precision) + 'f %s') % (
-            self.value, self.unit if self.unit is not None else ''),
+        """
+        eredmeny kijelzohoz megepti az erteket, ha szam, kerekit, rak hozzá mertekegyseget, ha string akkor
+        csak tovabb passzolja
+        """
+
+        return self.key, (('%.' + str(self.precision) + 'f %s') % (
+            self.value, self.unit if self.unit is not None else '')) if not isinstance(self.value, str) else self.value
 
     def append(self):
         self.owner_builder.items.append(self.build())
@@ -95,7 +106,7 @@ class AdditionalCalculationBuilder(object):
         })
 
     def __str__(self):
-        return str(self.build())
+        return json.dumps(self.build(), indent=4, sort_keys=True)
 
     def set_data_source(self, data_source):
         self.data_source = data_source
@@ -128,6 +139,10 @@ class MeasurementSession(object):
     def __str__(self):
         return str(self.data)
 
+    def new_variable(self, key):
+        self.data[key] = []
+        return self
+
     def declare(self, **kwargs):
         for key in kwargs:
             value = kwargs[key]
@@ -143,9 +158,18 @@ class MeasurementSession(object):
             return self
 
     def tick(self, **kwargs):
-        self.tick_index = self.tick_index + 1
         for key, value in kwargs.items():
-            self.data[key].append(value)
+            try:
+                self.data[key].append(value)
+            except KeyError as e:
+                if self.tick_index - 1 > 0:
+                    prepended_values = [None] * self.tick_index - 1
+                else:
+                    prepended_values = []
+                prepended_values.append(value)
+                self.data[e.args[0]] = prepended_values
+
+        self.tick_index = self.tick_index + 1
         return self
 
     def average(self, key):
@@ -195,6 +219,11 @@ class FftMeasureExportMixin(object):
 
 
 class MeasureService(LoggableMixin):
+    DELTA_EPSILON = 0.001
+
+    # Data calculation precision
+    DATA_PRECISION = 0
+
     # Dictionary to map environments to fmeter modules
     module_env_map = {
         'development': 'development',
@@ -267,7 +296,7 @@ class MeasureService(LoggableMixin):
 
         self.logger.info("Load equipment %s from database" % self.name)
 
-        self.session = MeasurementSession()
+        self.terminated = False
 
     @property
     def distinguised_name(self):
@@ -276,6 +305,24 @@ class MeasureService(LoggableMixin):
         :return:
         """
         return self.name
+
+    @property
+    def input_parameters(self):
+        """
+        Input parameter list to display in the socket stream.
+        :return:
+        """
+        return [{**{'name': k}, **v} for k, v in self.get_label_value_map().items()]
+
+    def output_parameters(self, results):
+        """
+        Output parameter list to display in the socket stream.
+        :param results:
+        :return:
+        """
+        additional_calculation = LabelMap.get_label_value_map('additional_calculations',
+                                                              self.get_additional_calculation(results))
+        return [{**{'name': k}, **v} for k, v in additional_calculation.items()]
 
     def set_measure(self, measure: MeasureModel):
         self.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
@@ -341,11 +388,19 @@ class MeasureService(LoggableMixin):
             raise MeasureException(message=('Equipment %s is busy.' % self.name))
         self.set_working(True)
         self.labels_for_chart = None
-        self.update_measure_config(self.equipment_params)
+        self.update_measure_config(parameters)
         self.save_measure_run()
+
         equipment = self.get_equipment()  # type: Equipment
         equipment.config(parameters)
         self.set_working(False)
+
+        self.terminated = False
+        equipment.terminated = False
+
+        if self.related_equipments is not None:
+            for related_equipment in self.related_equipments.keys():
+                kernel.service(related_equipment).get_equipment().terminated = False
 
     def _to_camel_case(self, s):
         return re.sub('_([A-Za-z])', lambda match: match.group(1).upper(), s[0].upper() + s[1:])
@@ -377,6 +432,7 @@ class MeasureService(LoggableMixin):
 
         i = 0
 
+        act = time.time()
         act = time.time()
 
         while True:
@@ -501,9 +557,12 @@ class MeasureService(LoggableMixin):
 
     def calculate_chunk_len(self, data_len):
         self.logger.debug("Calculating chunk length in measurement %s" % self.name)
+        # print('data len:'+str(data_len)+','+str(self.config['stop_f'])+','+str(self.config['start_f']))
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
             self.config['step'] = round(
-                (float(self.config['stop_f']) - float(self.config['start_f'])) / data_len, 4)
+                (float(self.config['stop_f']) - (float(self.config['start_f']))) / (data_len - 1), 4)
+
+            # print('act calc step:'+str(self.config['step']))
 
             if data_len < self.data_target_len * 2:
                 self.config['data_chunks_len'] = 1
@@ -533,21 +592,61 @@ class MeasureService(LoggableMixin):
         for i in range(0, len(l), n):
             yield l[i:i + n]
 
-    @staticmethod
-    def get_additional_calculation(data):
-        raise NotImplemented('This method must be implemented!')
+    def get_additional_calculation(self, **kwargs):
+        return {}
+
+    def get_indicators(self, **kwargs):
+        return {}
 
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
-        return round(shift_number + float(k_factor) + float(value), 2)
+        return round(float(shift_number) + float(k_factor) + float(value), 2)
 
-    def save_result(self, data, chart_data):
+    @property
+    def queue_socket_name(self):
+        return 'm_%s_status' % self.name
+
+    @property
+    def process_socket_name(self):
+        return 'm_%s_status' % self.name
+
+    @property
+    def live_socket_name(self):
+        return 'process_queue_%s' % self.name
+
+    def emit_data(self, **kwargs):
+        socket = app.kernel().socketio
+        socket.emit(self.queue_socket_name, kwargs)
+
+    def emit_live(self, **kwargs):
+        socket = app.kernel().socketio
+        socket.emit(self.live_socket_name, kwargs)
+
+    def emit_queue_change(self, queue_handler):
+        socket = app.kernel().socketio
+
+        self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
+            self.name, queue_handler.running_job, len(queue_handler.queue)))
+
+        emit_queue = list(queue_handler.queue)
+        emit_queue.reverse()
+        socket.emit('process_queue_' + self.name, dict(
+            running_job=queue_handler.running_job,
+            queue=emit_queue
+        ))
+
+    def save_result(self, data, chart_data, additional_calculation):
         self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
 
         mr = MeasureResult()
         mr.created_at = datetime.now()
+        # FIXME: miért nem az entitás property-ja kodolja?
         mr.results = jsonpickle.encode(data)
+        # FIXME: miért nem az entitás property-ja kodolja?
         mr.chart_data = jsonpickle.encode(chart_data)
+
+        mr.additional_calculation = additional_calculation
+
         mr.measure_run_id = self.measure_run_id
         self.logger.info('measure run id:' + str(mr.measure_run_id))
         db_session.add(mr)
@@ -556,7 +655,8 @@ class MeasureService(LoggableMixin):
         # db_session.flush()
 
     def initialize_variables(self, **kwargs):
-        self.logger.info("Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
+        self.logger.info(
+            "Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
 
         # for key in kwargs.keys():
         #     variable = GlobalVar()
@@ -592,40 +692,134 @@ class MeasureService(LoggableMixin):
 
     def update_measure_config(self, config):
 
-        measure_config = jsonpickle.decode(self.measure.config)
-        self.logger.info("Updating measure config in measurement %s with %s" % (self.name, measure_config))
+        measure_config = config
 
-        for key in config:
-            measure_config[key] = config[key]
+        for key in self.measure.configuration:
+            measure_config[key] = self.measure.configuration[key]
 
-        self.measure.config = jsonpickle.encode(measure_config)
+        self.logger.warning("Updating measure config in measurement[%s] with %s -> %s = %s" % (
+            self.name,
+            json.dumps(self.measure.configuration, indent=4, sort_keys=True),
+            json.dumps(config, indent=4, sort_keys=True),
+            json.dumps(measure_config, indent=4, sort_keys=True)
+        ))
 
-        db_session.merge(self.measure)
-        db_session.commit()
+        # self.measure.configuration = measure_config
+        self.config = measure_config
 
-    def do_measure(self):
+        # db_session.merge(self.measure)
+        # db_session.commit()
+
+    def do_measure(self, queue_handler):
+
+        # self.terminated = False;
+
+        socket = app.kernel().socketio
+
+        self.session = MeasurementSession()
+        self.session.new_variable('raw').new_variable('chart')
         try:
-            self.pre_process(measure_session=self.session)
 
-            self.logger.info("Doing MeasureService in measurement %s" % self.name)
+            self.pre_process(measure_session=self.session)
+            start_status_data = self.map_start_status(
+                status='start',
+                measure_run_id=self.measure_run_id
+            )
+            self.emit_data(**start_status_data)
+
+            kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
+
             if self.get_is_working():
                 raise MeasureException('Equipment %s is busy.' % self.name)
-
             self.set_working(True)
-            self.run()
 
-            self.export()
-            self.measure = None
-            self.set_working(False)
+            measure_dataset = self.run()
+            if measure_dataset is None:
+                self.logger.error('Empty dataset')
+                return
+            for row in measure_dataset:
+
+                if self.terminated:
+                    return
+
+                try:
+                    # Adatok grafikonhoz optimalizálása
+                    optimized_chart_data = self.optimize_data_for_chart(**row)
+
+                    self.process(**{
+                        **row,
+                        **optimized_chart_data
+                    })
+
+                    # Adatok leképzése a vizualizációhoz
+                    chart_data = self.map_chart_data(**{
+                        **row,
+                        **optimized_chart_data,
+                        # **self.session.data
+                    })
+
+                    # Egyéb számítások
+                    calculation = self.get_additional_calculation(**chart_data)
+                    indicators = self.get_indicators(**chart_data)
+                    # Adatok felcímkézése
+                    readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
+                    readable_indicators = LabelMap.get_label_value_map('indicators', indicators)
+                    # Élő adat előállítása
+                    live_data = self.map_live_data(**dict(
+                        **row,
+                        **optimized_chart_data,
+                        additional_calculation=readable_calculation,
+                        indicators=readable_indicators,
+                        measure_run_id=self.measure_run_id,
+                    ))
+
+                    # Adatok mentése
+                    self.save_result(
+                        data=row,
+                        chart_data=chart_data,
+                        additional_calculation=readable_calculation
+                    )
+                    # Élő továbbítása a UI felé
+                    socket.emit('m_' + self.name, live_data)
+                    # Státusz továbbítása
+                    self.emit_queue_change(queue_handler=queue_handler)
+                except MeasureException as e:
+                    socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+                finally:
+                    eventlet.sleep(self.DELTA_EPSILON)
 
             self.post_process(measure_session=self.session)
-        except BaseException as e:
-            self.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
-            traceback.print_exc()
-            self.logger.error(str(e))
 
+            self.export()
+
+            end_status_data = self.map_end_status(status='stop')
+            self.emit_data(**end_status_data)
+            eventlet.sleep(self.DELTA_EPSILON)
+        except MeasureException as e:
+            kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
+            kernel.app.logger.error(str(e))
+            self.emit_data(
+                status='error',
+                errors={'global': e.args[0]}
+            )
+        except KeyError as e:
+            message = 'Hiba a "%s" mérési szkriptben: nem található a "%s" token' % (self.name, str(e))
+            kernel.app.logger.error(message)
+            traceback.print_exc()
+            socket.emit('std_err', dict(message=message, traceback=traceback.format_exc()))
+        except BaseException as e:
+            kernel.app.logger.warning('An error occured in equipment %s, measure step skipped' % self.name)
+            traceback.print_exc()
+            kernel.app.logger.error(str(e))
+            socket.emit('std_err', dict(message=str(e)))
         finally:
             self.session.close()
+            self.measure = None
+            self.set_working(False)
+            eventlet.sleep(self.DELTA_EPSILON)
+
+    def run(self):
+        return self.get_equipment().measure(self.equipment_params)
 
     def export(self, to_zip=True):
         kernel.app.logger.info("Exporting in measurement %s" % self.name)
@@ -671,10 +865,6 @@ class MeasureService(LoggableMixin):
         self.logger.info("'%s' measurement scheduled: %s." % (self.name, schedule_data))
         return scheduler
 
-    def run(self):
-        self.logger.warning('Measurement[%s] has to be override "run"' % self.name)
-        pass
-
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         """
         Generate export data line from a MeasureResult entity.
@@ -686,6 +876,22 @@ class MeasureService(LoggableMixin):
         data = measure_result.data
 
         return [self._convert_timestamp(data['time'])] + data['result']
+
+    def generate_export_from_marker(self, measure_result: MeasureResult):
+        """
+        Generate list if the markers.
+        :param measure_result:
+        :return:
+        """
+        markers_of_a_result = []
+        for marker in measure_result.markers:
+            if marker is not None:
+                markers_of_a_result.append([
+                    marker['text'],
+                    marker['title'],
+                    marker['label'][0]
+                ])
+        return markers_of_a_result
 
     @property
     def export_labelmap_key(self):
@@ -750,13 +956,15 @@ class MeasureService(LoggableMixin):
             self.logger.warning('Generated header: %s' % json.dumps(header_map, indent=4, sort_keys=True))
 
         if self.export_labelmap_key is not None:
+            self.logger.info('Order header for export measurement[%s]' % self.name)
             fields = []
             for key in self.export_header_order_map.keys():
                 try:
                     fields.append((key, header_map[key],))
                 except KeyError as e:
                     self.logger.warning(
-                        'Key "%s" not exsists in the header mapping: %s' % (str(e), header_map))
+                        'Key "%s" not exsists in the header mapping: %s' % (
+                            str(e), json.dumps(header_map, indent=4, sort_keys=True)))
 
             ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
             return OrderedDict(ordered_fiels)
@@ -775,15 +983,23 @@ class MeasureService(LoggableMixin):
         :param value:
         :return:
         """
+        result = None
+
         # TODO: ez és a strip elhagyható, ha normálisan, számokkal ábrázolunk
         try:
-            current_value = float(value.strip()) + float(k_factor) + self.SHIFT_NUMBER
-            result = math.ceil(current_value)
+            current_value = float(value) + float(k_factor) + self.SHIFT_NUMBER
+            # TODO not work: result = math.ceil(current_value)
+            result = (current_value)
         except ValueError as e:
             self.logger.warning('Wrong input in export stream: "%s"' % str(e))
             result = default
+        except BaseException as e:
+            self.logger.error(str(e))
         finally:
-            return str(result)
+            return self._convert_data(value=current_value)
+
+    def _convert_data(self, value):
+        return ('%.' + str(self.DATA_PRECISION) + 'f') % value
 
     def _convert_timestamp(self, ts):
         """
@@ -791,13 +1007,18 @@ class MeasureService(LoggableMixin):
         :param ts:
         :return:
         """
-        return datetime.fromtimestamp(ts).strftime('%m/%d/%Y %H:%M:%S')
+        return datetime.fromtimestamp(ts).strftime('%Y.%m.%d %H:%M:%S.%f')[:-4]
 
     def create_additional_calculation_builder(self, data_source):
         return AdditionalCalculationBuilder(
             data_source=data_source,
+            items=[],
             precision=self.ADDITIONAL_CALCULATION_PRECISION
         )
+
+    def process(self, **kwargs):
+        # Adatok mentése a sessionbe.
+        self.session.tick(**kwargs)
 
     def pre_process(self, measure_session: MeasurementSession):
         """
@@ -814,3 +1035,110 @@ class MeasureService(LoggableMixin):
         :return:
         """
         pass
+
+    def map_start_status(self, **kwargs):
+        """
+        Map start status
+        :param kwargs: Values should be mapped.
+        :return: Dictionary to emit queue status change
+        """
+        return dict(
+            # status='start',
+            **kwargs
+        )
+
+    def map_end_status(self, **kwargs):
+        """
+        Map end status
+        :param kwargs: Values should be mapped.
+        :return: Dictionary to emit queue status change
+        """
+        return dict(
+            # status='stop',
+            **kwargs
+        )
+
+    def map_chart_data(self, **kwargs):
+        """
+        Map data for visualization
+        :param kwargs: Values should be mapped.
+        :return: Dictionary to emit queue status change
+        """
+        self.logger.warning('Visualize data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        return kwargs
+
+    # TODO: refactor and remove
+    def map_live_data(self, **kwargs):
+        """
+        Map data for visualization
+        :param kwargs: Values should be mapped.
+        :return: Dictionary to emit queue status change
+        """
+        self.logger.warning('Stream data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        return kwargs
+
+    def dict_without_keys(self, d: dict, keys: list) -> dict:
+        return {k: v for k, v in d.items() if k not in keys}
+
+    def optimize_data_for_chart(self, **kwargs):
+        self.logger.warning('Aggregate data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        return kwargs
+
+    def close(self):
+
+        self.logger.warning('Close measurement %s' % (self.name))
+
+        if self.related_equipments is not None:
+            for related_equipment in self.related_equipments.keys():
+                kernel.service(related_equipment).close()
+
+        self.set_working(False)
+        self.terminated = True
+        self.get_equipment().terminate_delay()
+        self.emit_data(status='stop')
+
+    def generate_export_columns(self, measure, measure_run, workstation, items):
+        return None
+
+    def flatten_interval(self, start, count, step):
+        """
+        (0, 4, 0.25) -> [0, 0.25, 0.5, 0.75, 1.0]
+        :param start:
+        :param count:
+        :param step:
+        :return:
+        """
+        result = list(self.frange(start, count, step))
+        return result
+
+    def frange(self, x, count, step):
+        index = 0
+        while index < count:
+            yield str(x)
+            x += step
+            index += 1
+
+    def stop_frequency_from_center_and_span(self, configuration) -> float:
+        """
+        (center, span) -> stop
+        :param configuration:
+        :return:
+        """
+        return float(configuration['frequency_f']) + (int(configuration['span_f']) / 2)
+
+    def start_frequency_from_center_and_span(self, configuration) -> float:
+        """
+        (center, span) -> start
+
+        :param configuration:
+        :return:
+        """
+        return float(configuration['frequency_f']) - (int(configuration['span_f']) / 2)
+
+    def list_prepend_nones(self, count=0) -> list:
+        """
+        (3) -> [None, None, None]
+        :param count:
+        :return:
+        """
+        return list(['' for x in range(0, count - 1, 1)])

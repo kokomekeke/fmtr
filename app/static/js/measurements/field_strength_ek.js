@@ -1,32 +1,30 @@
 class FieldStrengthEkMeasureHandler extends MeasureHandler {
+
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
-        this.dataset_label = 'Térerősség [dBuV/m]';
+        this.dataset_label = 'Térerősség [dBuV]';
+        this.default_options.options.scales.yAxes[0].scaleLabel =  { display: true, labelString: 'dBuV' };
     }
 
-    calibrateChart(data) {
-        if (typeof data.status !== 'undefined' && data.status == 'start') {
-            let now = new Date();
-            // TODO szerver oldalról kellene az x tengelyre az időpontok
-            let start = new Date(now.getTime() - 2000);
-            let end = new Date(start.getTime() + parseInt($('#interval').val()) * 1000 + 1000);
-            this.chart.options.scales.xAxes[0].time.min = start;
-            this.chart.options.scales.xAxes[0].time.max = end;
-        }
-        if (typeof data.min !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.min = data.min;
-        }
-        if (typeof data.max !== 'undefined') {
-            this.chart.options.scales.yAxes[0].ticks.max = data.max;
-        }
+    postProcessData(data) {
+        console.debug('FieldStrengthEkMeasureHandler.postProcessData', data);
+        
 
+        let now = new Date(data.begin_time);
+        // TODO: Miért kell ez bele?
+        let start = new Date(now.getTime() - 2000);
+        let end = new Date(start.getTime() + parseInt($('#interval').val()) * 1000 + 1000);
 
-        if (typeof data.config !== 'undefined') {
-            $('#parameters tbody').html(data.config);
-        }
+        this.chart.options.scales.xAxes[0].time.min = start;
+        this.chart.options.scales.xAxes[0].time.max = end;
 
-        //document.getElementById("frequency_f").value = 15;
-        this.chart.update();
+        this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+
+        this.chart.data.datasets[0].data = data.data;
+
+        $('#parameters tbody').html(data.config);
+
     }
 }
 

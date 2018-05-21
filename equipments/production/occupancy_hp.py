@@ -21,8 +21,7 @@ class EquipmentOccupancyHP(Equipment):
             "rbw_vbw_f",
             "ref_level_f",
             "tracemode_f",
-            "inp_att_f",
-            "sweep_time"
+            "inp_att_f"
         ], parameters)
 
         start_freq = float(parameters['start_f'])
@@ -30,7 +29,6 @@ class EquipmentOccupancyHP(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
-        print('sweep_from_lab' + str((parameters['sweep_time'])))
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
@@ -71,9 +69,9 @@ class EquipmentOccupancyHP(Equipment):
 
         time.sleep(0.5)  # kell?
 
-        print('hp reference level' + str(reference_level))
+        #print('hp reference level' + str(reference_level))
 
-        self.write_instance('RL ' + reference_level)
+        #self.write_instance('RL ' + reference_level)
         self.write_instance('DET ' + det)
 
         if mode == "MH":
@@ -93,6 +91,14 @@ class EquipmentOccupancyHP(Equipment):
         self.write_instance('MKOFF ALL')
         # input impedance config to 50 OHm
         self.write_instance('INZ 50')
+
+        self.write_instance('AT 30')
+
+        self.write_instance('RL 0')
+
+        time.sleep(2)
+
+
 
     def measure(self, parameters):
         self.check_parameters([
@@ -125,28 +131,46 @@ class EquipmentOccupancyHP(Equipment):
 
             self.write_instance('MKPK HI')
 
-            mk_lev = int(round(float(self.query_instance("MKA?")), 0))
+            mk_lev = int(round(float(str(self.query_instance("MKA?"))), 0))
 
             print('act mk lev:' + str(mk_lev))
 
             self.write_instance('MKOFF ALL')
 
-            self.write_instance('RL ' + str(mk_lev + 20))  # set the required reference level
+            self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
 
-            print('act ref level:' + str(self.instance.query('RL?')))
+            reference=float(self.query_instance("RL?"))
 
-            st_num = float(self.instance.query('ST?'))
+            #auto attenuation setting
+            if float(mk_lev)>=0:
+                self.write_instance('AT 20')
+                attenuator=20
+            elif float(mk_lev)>=-10:
+                self.write_instance('AT 10')
+                attenuator=10
+            else:
+                self.write_instance('AT 0')
+                attenuator=0
+
+            time.sleep(period/2)
+
+            st_num = float(self.query_instance('ST?'))
 
             sweep_time = float(('%f' % st_num))
             print('st' + str(sweep_time))
-            sweep_time = str(sweep_time)
+            sweep_time = sweep_time
 
-            result = self.instance.query('TRA?')
+            #TODO waiting for srq event
+            #self.wait_for_srq()
+
+            result = self.query_instance('TRA?')
 
             yield dict(
                 time=start_time,
                 result=result.strip("\r\n\t").split(','),
-                sweep_time=sweep_time)
+                attenuator=attenuator,
+                sweep_time=sweep_time,
+                reference=reference)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

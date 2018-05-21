@@ -1,3 +1,6 @@
+import json
+from collections import OrderedDict
+
 from sqlalchemy import UniqueConstraint, desc
 
 print('IMPORT APP.MODEL')
@@ -70,8 +73,8 @@ class Workstation(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
-    latitude = db.Column(db.Float(precision=11))
-    longitude = db.Column(db.Float(precision=11))
+    latitude = db.Column(db.String(50))
+    longitude = db.Column(db.String(50))
     measures = relationship('Measure')
     equipments = relationship('Equipment', lazy='joined')
     location_name = db.Column(db.String(255))
@@ -178,7 +181,7 @@ class Measure(db.Model, ModelJsonable):
     schedules = relationship("Schedule", cascade="all,delete-orphan")
 
     __table_args__ = (
-        UniqueConstraint('name', name='_measurement_location_uc'),
+        UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
     )
 
     @property
@@ -222,7 +225,7 @@ class Measure(db.Model, ModelJsonable):
         return jsonpickle.decode(self.config)
 
     @configuration.setter
-    def set_configuration(self, value):
+    def configuration(self, value):
         self.config = jsonpickle.encode(value)
 
     @property
@@ -268,7 +271,31 @@ class MeasureResult(db.Model, ModelJsonable):
     measure_run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
     results = db.Column(db.TEXT(convert_unicode=True))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
+    serialized_additional_calculation = db.Column(db.TEXT(convert_unicode=True), default='[]')
+    serialized_markers = db.Column(db.TEXT(convert_unicode=True), default='[]')
     created_at = db.Column(db.DateTime(timezone=False))
+
+    @property
+    def additional_calculation(self) -> list:
+        return jsonpickle.decode(self.serialized_additional_calculation)
+
+    @additional_calculation.setter
+    def additional_calculation(self, value: OrderedDict):
+        data = []
+        for key in sorted(value.keys()):
+            data.append(dict(
+                label=value[key]['label'],
+                value=value[key]['value'],
+            ))
+        self.serialized_additional_calculation = jsonpickle.encode(data)
+
+    @property
+    def markers(self):
+        return jsonpickle.decode(self.serialized_markers)
+
+    @markers.setter
+    def markers(self, value):
+        self.serialized_markers = jsonpickle.encode(value)
 
     @property
     def measure_run(self):
@@ -285,6 +312,14 @@ class MeasureResult(db.Model, ModelJsonable):
     @data.setter
     def set_data(self, value):
         self.results = jsonpickle.encode(value)
+
+    @property
+    def visualization_data(self):
+        return jsonpickle.decode(self.chart_data)
+
+    @visualization_data.setter
+    def visualization_data(self, value):
+        self.chart_data = jsonpickle.encode(value)
 
     def get_chart_data(self):
         return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))
@@ -322,8 +357,8 @@ class Schedule(db.Model, ModelJsonable):
 
     TYPE_INFINITE = 'infinite'
     TYPES = [
-        ('date', 'Exact date'),
-        ('interval', 'Periodical'),
+        ('date', 'Pontos dátum'),
+        ('interval', 'Periodikus'),
         (TYPE_INFINITE, 'Végtelen'),
     ]
 
