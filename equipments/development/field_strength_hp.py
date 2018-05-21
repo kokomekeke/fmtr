@@ -26,16 +26,20 @@ class EquipmentFieldStrengthHP(Equipment):
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
+        # end_time = time.time()
+
+        start_time = time.time()
 
         for x in range(0, int(interval / period)):
-            start_time = time.time()
 
+            end_time = time.time()
             yield dict(
                 time=start_time,
                 result=str(random.randint(-120, -80)),
                 sweep_time=random.randint(0, 100),
 
                 start_time=start_time,
+                end_time=end_time,
                 time_domain_result=[
                     random.randint(-120, -80),
                     random.randint(-120, -80),
@@ -53,7 +57,7 @@ class EquipmentFieldStrengthHP(Equipment):
                 ]
             )
 
-            end_time = time.time()
+
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)

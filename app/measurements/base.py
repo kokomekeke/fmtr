@@ -223,6 +223,9 @@ class MeasureService(LoggableMixin):
 
     DELTA_EPSILON = 0.001
 
+    # Datetime format for timestamps
+    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'
+
     # Data calculation precision
     DATA_PRECISION = 0
 

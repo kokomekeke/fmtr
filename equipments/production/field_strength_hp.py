@@ -110,8 +110,11 @@ class EquipmentFieldStrengthHP(Equipment):
                 result = result + ',' + str(self.query_instance('TRA?'))
 
             act_time = time.time()
+            end_time = time.time()
+
             yield dict(
                 start_time=start_time,
+                end_time=end_time,
                 time=act_time,
                 result=measurement,
                 time_domain_result=result.strip("\r\n\t").split(','),
@@ -119,7 +122,7 @@ class EquipmentFieldStrengthHP(Equipment):
             )
 
             first_run = False
-            end_time = time.time()
+
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)

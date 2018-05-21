@@ -9,7 +9,6 @@ from app.models import Antenna
 
 @kernel.service_decorator('field_strength_hp')
 class MeasureServiceFieldStrengthHP(MeasureService):
-
     # Data calculation precision
     DATA_PRECISION = 2
 
@@ -79,7 +78,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     def apply_vertical_axis(self, figurine):
         pass
 
-
     def config_equipment(self, config):
         print("configing hp field strength measure")
         self.config = config
@@ -102,34 +100,51 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         #
         # sweep_start=time.time()
 
-        start = int(self.config['start_f'])
-        step = sweep_time / (self.config['no_val_f'] - 1)
+        start = kwargs['start_time']
+        step = float(sweep_time) / float((self.config['no_val_f'] - 1))
 
+        self.logger.warning(
+            'Generate frame[measure=%s, ts=%s]: config.no_val_f=%s, data.length=%s, start=%s, step=%s' % (
+                self.measure.name,
+                kwargs['time'],
+                self.config['no_val_f'],
+                data_len,
+                start,
+                step
+            )
+        )
         chart_data = []
 
         index = 0
         if data_len < self.data_target_len * 2:
+            self.logger.info('')
             for v in data:
                 chart_data.append(dict(
-                    x=start + (index * step),
+                    # x=datetime.fromtimestamp(float(start + (index * step))).strftime(self.TIMESTAMP_FORMAT),
+                    x=datetime.fromtimestamp(float(start + (index * step))).strftime(self.TIMESTAMP_FORMAT),
+                    # x=datetime.fromtimestamp(kwargs['time']).strftime(self.TIMESTAMP_FORMAT),
                     y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 chart_data.append(dict(
-                    x=start + (index * step),
+                    x=datetime.fromtimestamp(float(start + (index * step))).strftime(self.TIMESTAMP_FORMAT),
+
+                    # x=start + (index * step),
                     y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
 
-        return dict(chart=chart_data)
+        return dict(
+            chart=chart_data
+        )
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-        values = [float(d['y']) for d in kwargs['data']]
+        values = [float(d['y']) for d in kwargs['chart']]
 
         min_value = min(values)
         max_value = max(values)
@@ -137,8 +152,8 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         range_value = max_value - min_value
 
         calculation = dict(
-            min=min_value,
-            max=max_value,
+            min=kwargs['min'],
+            max=kwargs['max'],
             median=median_value,
             range=range_value
         )
@@ -157,7 +172,10 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         base_kwargs = super().map_start_status(**kwargs)
 
         self.result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
-        self.edges = dict(max=self.result_max, min=(self.result_max - 140))
+        self.edges = dict(
+            max=self.result_max,
+            min=(self.result_max - 140)
+        )
 
         return dict(
             result_max=self.result_max,
@@ -173,11 +191,19 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
+        values = [float(d['y']) for d in kwargs['chart']]
+
+        min_value = min(values)
+        max_value = max(values)
+
         return dict(
             **kwargs,
-            data=kwargs['chart'],
+            min=min_value,
+            max=max_value,
+            # chart=kwargs['chart'],
             labels=self.get_labels_for_chart(),
-            begin_time=kwargs['start_time']
+            begin_time=datetime.fromtimestamp(kwargs['start_time']).strftime(self.TIMESTAMP_FORMAT),
+            finish_time=datetime.fromtimestamp(kwargs['end_time']).strftime(self.TIMESTAMP_FORMAT),
         )
 
     def map_live_data(self, **kwargs):
