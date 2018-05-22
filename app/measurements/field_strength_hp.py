@@ -1,3 +1,4 @@
+from datetime import timedelta
 from statistics import median
 
 from sqlalchemy import desc
@@ -11,6 +12,9 @@ from app.models import Antenna
 class MeasureServiceFieldStrengthHP(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 2
+
+    # A vizualizalt adatok idobelyegenek formatuma
+    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S.%f'
 
     name = 'field_strength_hp'
     measure_results = []
@@ -143,7 +147,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
         values = [float(d['y']) for d in kwargs['chart']]
 
         min_value = min(values)
@@ -191,6 +195,14 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
+        self.logger.debug(
+            'Visualize frame[measure=%s, ts=%s]: %s' % (
+                self.measure.name,
+                kwargs['time'],
+                kwargs
+            )
+        )
+
         values = [float(d['y']) for d in kwargs['chart']]
 
         min_value = min(values)
