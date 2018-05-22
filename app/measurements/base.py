@@ -561,7 +561,7 @@ class MeasureService(LoggableMixin):
         return LabelMap.get_label_value_map(self.equipment_db.slug, jsonpickle.decode(self.measure.config))
 
     def calculate_chunk_len(self, data_len):
-        self.logger.debug("Calculating chunk length in measurement %s" % self.name)
+
         # print('data len:'+str(data_len)+','+str(self.config['stop_f'])+','+str(self.config['start_f']))
         if 'step' not in self.config or 'data_chunks_len' not in self.config:
             self.config['step'] = round(
@@ -573,6 +573,13 @@ class MeasureService(LoggableMixin):
                 self.config['data_chunks_len'] = 1
             else:
                 self.config['data_chunks_len'] = ceil(data_len / self.data_target_len)
+
+        self.logger.warning("Calculating chunk length in measurement %s: config.data_chunks_len=%s, data_target_len=%s, config.step=%s" % (
+            self.name,
+            self.config['data_chunks_len'],
+            self.data_target_len,
+            self.config['step']
+        ))
 
     def get_labels_for_chart(self):
         self.logger.debug("Getting labels for charts in measurement %s" % self.name)

@@ -32,6 +32,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         'inp_att_f'
     ]
 
+
     export_type = 'FIELDSTRENGTH'
     export_header_labelmap = 'field_strength_hp_export'
 
@@ -99,64 +100,83 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['time_domain_result']
 
-
-
-
-
         interval = float(self.config['interval'])
-        data_len = len(data)
-        no_val = self.multiplyable_float(self.config['no_val_f'])
-
-        if data_len != no_val:
-            self.logger.warning('Frame[measure=%s, ts=%s] number of values from config is different the measured points size')
+        data_length = len(data)
+        number_of_values = self.multiplyable_float(self.config['no_val_f'])
 
         start_time = datetime.fromtimestamp(float(kwargs['time']))
         formatted_start_time = start_time.strftime(self.TIMESTAMP_FORMAT)
 
-        step_in_msec = interval / no_val
-        self.config['step'] = step_in_msec
+        if data_length != number_of_values:
+            self.logger.warning(
+                'Frame[measure=%s, ts=%s] number of values from config is different the measured points size: config.no_val_f=%s, data.length=%s, ' % (
+                    self.measure.name,
+                    formatted_start_time,
+                    number_of_values,
+                    data_length
+                ))
 
-        self.calculate_chunk_len(no_val)
-
-
-
-
-        start = float(self.config['start_f'])
-
-
-        # period_in_sec = self.multiplyable_float(self.config['period'])
+        self.data_target_len = data_length
+        self.calculate_chunk_len(number_of_values)
+        step = interval / number_of_values
+        self.config['step'] = step
+        data_chunks_len = self.config['data_chunks_len']
 
         self.logger.warning(
-            'Generate frame[measure=%s, ts=%s]: config.no_val_f=%s, condig.data_chunks_len=%s, config.step=%s ms' % (
+            'Generate frame[measure=%s, ts=%s]: config.no_val_f=%s, condig.data_chunks_len=%s, config.step=%s ms, data.length=%s' % (
                 self.measure.name,
-                kwargs['time'],
-                self.config['no_val_f'],
-                self.config['data_chunks_len'],
-                step_in_msec
+                formatted_start_time,
+                number_of_values,
+                data_chunks_len,
+                step,
+                data_length
             )
         )
 
+        chart_data = []
         index = 0
-        if data_len < self.data_target_len * 2:
-            self.logger.info('')
+
+        if data_length < self.data_target_len * 2:
             for v in data:
+                # Aktualis idobelyeg eloallitasa
+                current_timestamp = start_time + timedelta(seconds=index * step)
+                formatted_timestamp = current_timestamp.strftime(self.TIMESTAMP_FORMAT)
+                # Aktualis meresi eredmeny
+                value = self.do_calculation(
+                    value=float(v),
+                    k_factor=self.equipment_params['k_factor'],
+                    shift_number=self.SHIFT_NUMBER
+                )
+
                 chart_data.append(dict(
-                    # x=datetime.fromtimestamp(float(start + (index * step))).strftime(self.TIMESTAMP_FORMAT),
-                    x=datetime.fromtimestamp(float(start + (index * step))).strftime(self.TIMESTAMP_FORMAT),
-                    # x=datetime.fromtimestamp(kwargs['time']).strftime(self.TIMESTAMP_FORMAT),
-                    y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+                    x=formatted_timestamp,
+                    y=value
                 ))
                 index += 1
         else:
-            for chunk in self.chunks(data, self.config['data_chunks_len']):
+            for chunk in self.chunks(data, data_chunks_len):
+                # Aktualis idobelyeg eloallitasa
+                current_timestamp = start_time + timedelta(seconds=index * step)
+                formatted_timestamp = current_timestamp.strftime(self.TIMESTAMP_FORMAT)
+                # Aktualis meresi eredmeny
+                value = self.do_calculation(
+                    value=max([float(i) for i in chunk]),
+                    k_factor=self.equipment_params['k_factor'],
+                    shift_number=self.SHIFT_NUMBER
+                )
+                # Plottolt pont {x,y}
                 chart_data.append(dict(
-                    x=datetime.fromtimestamp(float(start + (index * step))).strftime(self.TIMESTAMP_FORMAT),
+                    x=formatted_timestamp,
+                    y=value)
+                )
 
-                    # x=start + (index * step),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
-                                          self.SHIFT_NUMBER)
-                ))
                 index += 1
+
+        self.logger.warning('Generated graph data: timestamp=%s, no_point=%s, point[index=0]: %s' % (
+            formatted_start_time,
+            len(chart_data),
+            json.dumps(chart_data[0], indent=4, sort_keys=True)
+        ))
 
         return dict(
             chart=chart_data
