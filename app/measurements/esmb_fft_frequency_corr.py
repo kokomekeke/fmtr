@@ -217,7 +217,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
             # obw=kwargs['obw_data']['band'],

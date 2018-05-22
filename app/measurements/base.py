@@ -927,8 +927,7 @@ class MeasureService(LoggableMixin):
             # Create labelmap based on service name, if 'export_header_labelmap' not present
             current_labelmap_key = self.export_labelmap_key
 
-            self.logger.info(
-                'Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
+            self.logger.info('Resolve labelmap[%s] for export measurement[%s]' % (current_labelmap_key, self.name))
 
             current_measure_configuration = measure.configuration
             current_measure_configuration['level_units'] = 'dBuV/m'
@@ -1070,7 +1069,7 @@ class MeasureService(LoggableMixin):
         :param kwargs: Values should be mapped.
         :return: Dictionary to emit queue status change
         """
-        self.logger.warning('Visualize data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Visualize data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
         return kwargs
 
     # TODO: refactor and remove
@@ -1080,19 +1079,19 @@ class MeasureService(LoggableMixin):
         :param kwargs: Values should be mapped.
         :return: Dictionary to emit queue status change
         """
-        self.logger.warning('Stream data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Stream data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
         return kwargs
 
     def dict_without_keys(self, d: dict, keys: list) -> dict:
         return {k: v for k, v in d.items() if k not in keys}
 
     def optimize_data_for_chart(self, **kwargs):
-        self.logger.warning('Aggregate data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Aggregate data %s' % json.dumps(kwargs, indent=4, sort_keys=True))
         return kwargs
 
     def close(self):
 
-        self.logger.warning('Close measurement %s' % (self.name))
+        self.logger.debug('Close measurement %s' % (self.name))
 
         if self.related_equipments is not None:
             for related_equipment in self.related_equipments.keys():
