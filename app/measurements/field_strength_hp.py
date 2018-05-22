@@ -93,31 +93,48 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, **kwargs):
-        print("optimizng data for charts in occupancy hp")
-        # row = row.strip("\r\n\t")
-        # data = row.split(',')
-        data = kwargs['time_domain_result']
-        self.config['no_val_f'] = data_len = int(len(data))
-        self.calculate_chunk_len(data_len)
-        sweep_time = 1000  # TODO obtain the sweep time
-        #
-        # sweep_start=time.time()
+    def multiplyable_float(self, value):
+        return value if value is not None else 1
 
-        start = kwargs['start_time']
-        step = float(sweep_time) / float((self.config['no_val_f'] - 1))
+    def optimize_data_for_chart(self, **kwargs):
+        data = kwargs['time_domain_result']
+
+
+
+
+
+        interval = float(self.config['interval'])
+        data_len = len(data)
+        no_val = self.multiplyable_float(self.config['no_val_f'])
+
+        if data_len != no_val:
+            self.logger.warning('Frame[measure=%s, ts=%s] number of values from config is different the measured points size')
+
+        start_time = datetime.fromtimestamp(float(kwargs['time']))
+        formatted_start_time = start_time.strftime(self.TIMESTAMP_FORMAT)
+
+        step_in_msec = interval / no_val
+        self.config['step'] = step_in_msec
+
+        self.calculate_chunk_len(no_val)
+
+
+
+
+        start = float(self.config['start_f'])
+
+
+        # period_in_sec = self.multiplyable_float(self.config['period'])
 
         self.logger.warning(
-            'Generate frame[measure=%s, ts=%s]: config.no_val_f=%s, data.length=%s, start=%s, step=%s' % (
+            'Generate frame[measure=%s, ts=%s]: config.no_val_f=%s, condig.data_chunks_len=%s, config.step=%s ms' % (
                 self.measure.name,
                 kwargs['time'],
                 self.config['no_val_f'],
-                data_len,
-                start,
-                step
+                self.config['data_chunks_len'],
+                step_in_msec
             )
         )
-        chart_data = []
 
         index = 0
         if data_len < self.data_target_len * 2:
