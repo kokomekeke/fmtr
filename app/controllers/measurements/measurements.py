@@ -615,9 +615,7 @@ def export(equipment_slug, run_id, to_zip=False):
 
     @after_this_request
     def cleanup(response):
-        shutil.rmtree(generated_file_path)
-        app.kernel().app.logger.warning(
-            "Cleaup after generate all export for measurement[%s]: %s" % (equipment_slug, generated_file_path))
+        meas_export.clean_up()
         return response
 
     if to_zip:
@@ -646,9 +644,7 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
 
     @after_this_request
     def cleanup(response):
-        shutil.rmtree(generated_file_path)
-        app.kernel().app.logger.warning(
-            "Cleaup after generate all export for measurement[%s]: %s" % (equipment_slug, generated_file_path))
+        meas_export.clean_up()
         return response
 
     if to_zip:
@@ -694,13 +690,18 @@ def export_batch(equipment_slug):
 
             @after_this_request
             def cleanup(response):
-                shutil.rmtree(generated_file_path)
-                app.kernel().app.logger.warning(
-                    "Cleaup after generate batched export for measurement[%s]: %s" % (
-                    equipment_slug, generated_file_path))
+                meas_export.clean_up()
                 return response
     if has_export:
-        return meas_export.download_batch_zip()
+        response = meas_export.download_batch_zip()
+
+        @after_this_request
+        def cleanup(response_after):
+            meas_export.clean_up()
+            return response_after
+
+
+        return response
     else:
         return ('', 204)
 

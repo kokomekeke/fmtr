@@ -97,9 +97,11 @@ class BaseMeasurementExport:
         :param kwargs:
         :return:
         """
-        thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
-        thread.daemon = True
-        thread.run()
+        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
+        # thread.daemon = True
+        # thread.run()
+        self.export_with_pictures()
+
         return self.export_path
 
     def export(self):
@@ -137,6 +139,11 @@ class BaseMeasurementExport:
             app.kernel().app.logger.info('New export "%s" created' % self.filename)
 
         return export_data
+
+    def clean_up(self):
+        shutil.rmtree(self.export_path)
+        app.kernel().app.logger.warning(
+            "Cleaup after generate all export for measurement[%s]: %s" % (self.measure.equipment.slug, self.export_path))
 
     def process(self):
         measure_service = kernel.service(self.measure.equipment.slug)
