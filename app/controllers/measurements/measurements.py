@@ -615,7 +615,7 @@ def export(equipment_slug, run_id, to_zip=False):
 
     @after_this_request
     def cleanup(response):
-        meas_export.clean_up()
+        #meas_export.clean_up()
         return response
 
     if to_zip:
@@ -644,7 +644,7 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
 
     @after_this_request
     def cleanup(response):
-        meas_export.clean_up()
+        #meas_export.clean_up()
         return response
 
     if to_zip:
@@ -690,14 +690,14 @@ def export_batch(equipment_slug):
 
             @after_this_request
             def cleanup(response):
-                meas_export.clean_up()
+                #meas_export.clean_up()
                 return response
     if has_export:
         response = meas_export.download_batch_zip()
 
         @after_this_request
         def cleanup(response_after):
-            meas_export.clean_up()
+            #meas_export.clean_up()
             return response_after
 
 
