@@ -2,7 +2,6 @@
 const general_chartable = {
     default_options: {
         type: 'line',
-
         data: {
             datasets: [{
                 label: 'dBuV/m',
@@ -18,6 +17,7 @@ const general_chartable = {
             }]
         },
         options: {
+            devicePixelRatio: 4,
             tooltips: {
                 intersect: false,
                 enabled: true,
