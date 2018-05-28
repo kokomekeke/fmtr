@@ -17,6 +17,23 @@ from app.utils import fs_friendly_str
 
 kernel = app.kernel()
 
+def onerror(func, path, exc_info):
+    """
+    Error handler for ``shutil.rmtree``.
+
+    If the error is due to an access error (read only file)
+    it attempts to add write permission and then retries.
+
+    If the error is for another reason it re-raises the error.
+
+    Usage : ``shutil.rmtree(path, onerror=onerror)``
+    """
+    import stat
+    if not os.access(path, os.W_OK):
+        # Is the error an access error ?
+        os.chmod(path, stat.S_IWUSR)
+        func(path)
+
 
 class BaseMeasurementExport:
     EXPORT_IMAGE_EXTENSION_TYPE = 'png'
@@ -401,7 +418,7 @@ class SingleMeasurementExport(BaseMeasurementExport):
         return self.export_path
 
     def clean_up(self):
-        shutil.rmtree(self.export_path)
+        shutil.rmtree(self.export_path, onerror=onerror)
         app.kernel().app.logger.warning(
             "Cleaup after generate all export for measurement[%s]: %s" % (
                 self.measure.equipment.slug,
@@ -509,4 +526,4 @@ class BatchMeasurementExport(BaseMeasurementExport):
                 self.zip_file_path
             )
         )
-        shutil.rmtree(temp_directories_root)
+        shutil.rmtree(temp_directories_root, onerror=onerror)
