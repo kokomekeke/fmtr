@@ -17,7 +17,9 @@ const general_chartable = {
             }]
         },
         options: {
-            devicePixelRatio: 4,
+            /* Elrontja a modositas elotti markerek pos.
+               TODO: Egyszer majd ezt visszarakni...        */
+            /* devicePixelRatio: 4, */
             tooltips: {
                 intersect: false,
                 enabled: true,
