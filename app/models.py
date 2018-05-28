@@ -1,7 +1,7 @@
 import json
 from collections import OrderedDict
 
-from sqlalchemy import UniqueConstraint, desc
+from sqlalchemy import UniqueConstraint, desc, asc
 
 print('IMPORT APP.MODEL')
 
@@ -109,6 +109,24 @@ class Equipment(db.Model, ModelJsonable):
             return first_measure_time
         else:
             return not datetime.datetime.now()
+
+    def filter_measure_runs(self, measure_seq, from_time, to_time):
+        """
+        Adott meres tipusra leszuri a kezdo es veg idopontkent megadott meres futtatasokat, ha azonositojuk benne van
+        a megadott szekvenciaban
+        :param measure_seq:
+        :param from_time: Kezdo idopont
+        :param to_time: Veg idopont
+        :return: Meres futtatasok.
+        """
+        measure_runs = db_session.query(MeasureRun).join(Measure).join(Equipment).filter(*[
+            Measure.equipment_id == self.id,
+            Measure.id.in_(measure_seq),
+            MeasureRun.start_at > from_time,
+            MeasureRun.start_at < to_time,
+        ]).order_by(asc(MeasureRun.start_at))
+
+        return measure_runs
 
     def __str__(self):
         return str(self.name)

@@ -20,20 +20,20 @@ kernel = app.kernel()
 
 class BaseMeasurementExport:
     EXPORT_IMAGE_EXTENSION_TYPE = 'png'
+    COMPRESSED_OUTPUT_FORMAT = 'zip'
 
-    def __init__(self, workstation_id,
-                 measure_run_id=None,
-                 measure_id=None,
-                 from_time=None,
-                 to_time=None,
-                 to_zip=False):
-        current_app.logger.info('Start exporter for measure run[%s]' % measure_run_id)
+    def __init__(self, workstation_id, from_time=None, to_time=None, to_zip=False):
         self.workstation = db_session.query(Workstation).get(workstation_id)
         self.from_time = from_time
         self.to_time = to_time
-        self.export_path = self._get_export_path(measure_run=self.measure_run)
-        self.filename = self._generate_file_name()
+        self.export_path = self._get_export_path()
+
         self.to_zip = to_zip
+        current_app.logger.warning('Setup export ...')
+        current_app.logger.info('Workstation: %s' % self.workstation.slug)
+        current_app.logger.info('From: %s' % self.from_time)
+        current_app.logger.info('To: %s' % self.to_time)
+        current_app.logger.info('Extension: %s' % self.COMPRESSED_OUTPUT_FORMAT)
 
     def download_response(self):
         """
@@ -89,18 +89,8 @@ class BaseMeasurementExport:
 
         return exports
 
-    def export_in_thread(self, **kwargs):
-        """
-        Process export in a separate thread.
-        :param kwargs:
-        :return:
-        """
-        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
-        # thread.daemon = True
-        # thread.run()
-        self.export_with_pictures()
-
-        return self.export_path
+    def run_export(self, **kwargs):
+        pass
 
     def export(self):
         """
@@ -133,10 +123,7 @@ class BaseMeasurementExport:
         return export_data
 
     def clean_up(self):
-        shutil.rmtree(self.export_path)
-        app.kernel().app.logger.warning(
-            "Cleaup after generate all export for measurement[%s]: %s" % (
-            self.measure.equipment.slug, self.export_path))
+        pass
 
     def process(self):
         measure_service = kernel.service(self.measure.equipment.slug)
@@ -257,11 +244,6 @@ class BaseMeasurementExport:
 
         self.export()
 
-        self.create_compressed_output_file_from_directory(
-            input_folder=export_path,
-            output_file=os.path.join(kernel.app.config['EXPORT_FOLDER'], self._generate_file_name())
-        )
-
     def generate_image(self, export_path, measure_service: MeasureService,
                        measure_result: MeasureResult, measure: Measure,
                        equipment: Equipment):
@@ -325,7 +307,7 @@ class BaseMeasurementExport:
         measure_service.apply_vertical_axis(figurine=fig)
 
         file_name = os.path.join(export_path, '%s-%s.%s' % (
-        self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
+            self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
         dpi = kernel.app.config['EXPORT_IMAGE_DPI']
         kernel.app.logger.info(
             'Generated new image from data-frame[%s] to %s (dpi=%s)' % (measure_result.id, file_name, dpi))
@@ -369,49 +351,64 @@ class BaseMeasurementExport:
             as_attachment=True
         )
 
+    def d(self):
+        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
+        # thread.daemon = True
+        # thread.run()
+        pass
+
 
 class SingleMeasurementExport(BaseMeasurementExport):
     """
     Create an export process to export data items from a MeasureRun
     """
 
-    def __init__(self, workstation_id,
-                 measure_run_id=None,
-                 measure_id=None,
-                 from_time=None,
-                 to_time=None,
-                 to_zip=False):
-        self.measure_run = db_session.query(MeasureRun).get(measure_run_id)
+    def __init__(self, workstation_id, equipment, measure_run=None, from_time=None, to_time=None, to_zip=False):
+        self.measure_run = measure_run
         self.measure = self.measure_run.measure
+        current_app.logger.warning('Setup simple export for %s:%s ...' % (
+            equipment.slug,
+            self.measure.name
+        ))
 
-        super().__init__(workstation_id,
-                         measure_run_id,
-                         measure_id,
-                         from_time,
-                         to_time,
-                         to_zip)
+        super().__init__(
+            workstation_id=workstation_id,
+            from_time=from_time,
+            to_time=to_time,
+            to_zip=to_zip
+        )
 
+        self.filename = self._generate_file_name()
 
-class MassMeasurementExport(BaseMeasurementExport):
-    """
-    Create an export process to export data items from multiple MeasureRun connected to a similar Measure
-    """
+    def run_export(self, **kwargs):
+        """
+        Process export in a separate thread.
+        :param kwargs:
+        :return:
+        """
+        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
+        # thread.daemon = True
+        # thread.run()
+        self.export_path = self._get_export_path(measure_run=self.measure_run)
 
-    def __init__(self, workstation_id,
-                 measure_run_id=None,
-                 measure_id=None,
-                 from_time=None,
-                 to_time=None,
-                 to_zip=False):
-        self.measure_run = db_session.query(MeasureRun).filter_by(measure_id=measure_id).first()
-        self.measure = db_session.query(Measure).get(measure_id)
+        self.export_with_pictures()
 
-        super().__init__(workstation_id,
-                         measure_run_id,
-                         measure_id,
-                         from_time,
-                         to_time,
-                         to_zip)
+        self.create_compressed_output_file_from_directory(
+            input_folder=self.export_path,
+            output_file=os.path.join(kernel.app.config['EXPORT_FOLDER'], self._generate_file_name())
+        )
+
+        return self.export_path
+
+    def clean_up(self):
+        shutil.rmtree(self.export_path)
+        app.kernel().app.logger.warning(
+            "Cleaup after generate all export for measurement[%s]: %s" % (
+                self.measure.equipment.slug,
+                self.export_path
+            )
+        )
+        os.remove(self.output_file_path)
 
 
 class BatchMeasurementExport(BaseMeasurementExport):
@@ -419,26 +416,21 @@ class BatchMeasurementExport(BaseMeasurementExport):
     Create an export process to export data items from multiple MeasureRun connected to a similar Measure
     """
 
-    def __init__(self, workstation_id,
-                 measure_run_id=None,
-                 measure_id=None,
-                 from_time=None,
-                 to_time=None,
-                 to_zip=False,
-                 batch_mode_folder=None):
-
-        self.measure_run = db_session.query(MeasureRun).filter_by(measure_id=measure_id).first()
-        self.measure = db_session.query(Measure).get(measure_id)
+    def __init__(self, measure_runs, workstation_id, equipment, from_time=None, to_time=None, to_zip=False, batch_mode_folder=None):
 
         self.zip_file_path = None
         self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
 
-        super().__init__(workstation_id,
-                         measure_run_id,
-                         measure_id,
-                         from_time,
-                         to_time,
-                         to_zip)
+        self.measure_runs = measure_runs
+
+        current_app.logger.warning('Setup batch export for %s ...' % equipment.slug)
+
+        super().__init__(
+            workstation_id=workstation_id,
+            from_time=from_time,
+            to_time=to_time,
+            to_zip=to_zip
+        )
 
     def _get_export_path(self, measure_run: MeasureRun = None):
         """
@@ -453,17 +445,17 @@ class BatchMeasurementExport(BaseMeasurementExport):
                                 'batch_mode',
                                 self.batch_mode_folder)
 
-    def download_batch_zip(self):
-        """
-        Create zip in separate Thread
-        :return: send_file
-        """
-        zipper_thread = threading.Thread(target=self.create_batch_zip)
-        zipper_thread.daemon = True
-        zipper_thread.run()
-        return send_file(os.path.realpath(self.zip_file_path + ".zip"),
-                         mimetype='application/zip',
-                         as_attachment=True)
+    # def download_batch_zip(self):
+    #     """
+    #     Create zip in separate Thread
+    #     :return: send_file
+    #     """
+    #     zipper_thread = threading.Thread(target=self.create_batch_zip)
+    #     zipper_thread.daemon = True
+    #     zipper_thread.run()
+    #     return send_file(os.path.realpath(self.zip_file_path + ".zip"),
+    #                      mimetype='application/zip',
+    #                      as_attachment=True)
 
     # TODO: Integrálni a BaseMeasurementExport-ba.
     def create_batch_zip(self):
@@ -477,3 +469,44 @@ class BatchMeasurementExport(BaseMeasurementExport):
                                           self.batch_mode_folder)
         shutil.make_archive(self.zip_file_path, "zip", self.export_path)
         app.kernel().app.logger.info('New zipped batch export "/batch_mode/zipped/%s" created' % self.filename)
+        self.output_file_path = '%s.%s' % (self.zip_file_path, self.COMPRESSED_OUTPUT_FORMAT)
+
+    def run_export(self, **kwargs):
+        """
+        Process export in a separate thread.
+        :param kwargs:
+        :return:
+        """
+        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
+        # thread.daemon = True
+        # thread.run()
+        # self.export_with_pictures()
+
+
+        for current_measure_run in self.measure_runs:
+            self.measure_run = current_measure_run
+            self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
+            self.export_path = self._get_export_path(measure_run=self.measure_run)
+            self.filename = self._generate_file_name()
+
+            self.export_with_pictures()
+
+        self.filename = self._generate_file_name(extension='zip')
+        self.create_batch_zip()
+
+        return self.output_file_path
+
+    def clean_up(self):
+        pass
+        temp_directories_root = os.path.join(
+            kernel.app.config['EXPORT_FOLDER'],
+            'batch_mode'
+        )
+
+        app.kernel().app.logger.warning(
+            "Cleaup batch export files for measurement[%s]: %s" % (
+                self.measure.equipment.slug,
+                self.zip_file_path
+            )
+        )
+        shutil.rmtree(temp_directories_root)
