@@ -185,19 +185,20 @@ class BaseMeasurementExport:
                 k_factor=k_factor))
 
         measure_result_list = list(measure_run_results)
-        last_measure_run_result = measure_result_list[-1]
+        if len(measure_result_list) > 0:
+            last_measure_run_result = measure_result_list[-1]
 
-        markers = markers + measure_service.generate_export_from_marker(
-            measure_result=last_measure_run_result
-        )
+            markers = markers + measure_service.generate_export_from_marker(
+                measure_result=last_measure_run_result
+            )
 
-        self.generate_image(
-            export_path=self._get_export_path(measure_run=self.measure_run),
-            measure_result=last_measure_run_result,
-            measure=self.measure_run.measure,
-            equipment=self.measure_run.measure.equipment,
-            measure_service=measure_service
-        )
+            self.generate_image(
+                export_path=self._get_export_path(measure_run=self.measure_run),
+                measure_result=last_measure_run_result,
+                measure=self.measure_run.measure,
+                equipment=self.measure_run.measure.equipment,
+                measure_service=measure_service
+            )
 
         return results, markers, pictures
 
