@@ -1,5 +1,3 @@
-
-
 import glob
 import os.path
 import shutil
@@ -130,14 +128,6 @@ class BaseMeasurementExport:
             file_handler.write("\n")
             for result in export_data['data_items']:
                 file_handler.write("%s\n" % ', '.join(result))
-        # if self.to_zip:
-        #     zip_file_name = self.filename.replace(".csv", ".zip")
-        #     zip_file_name = os.path.join(export_path, zip_file_name)
-        #     zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
-        #
-        #     zip_name.write(os.path.join(export_path, self.filename), self.filename)
-        #     app.kernel().app.logger.info('New zipped export "%s" created' % self.filename)
-        # else:
             app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
 
         return export_data
@@ -145,7 +135,8 @@ class BaseMeasurementExport:
     def clean_up(self):
         shutil.rmtree(self.export_path)
         app.kernel().app.logger.warning(
-            "Cleaup after generate all export for measurement[%s]: %s" % (self.measure.equipment.slug, self.export_path))
+            "Cleaup after generate all export for measurement[%s]: %s" % (
+            self.measure.equipment.slug, self.export_path))
 
     def process(self):
         measure_service = kernel.service(self.measure.equipment.slug)
@@ -217,7 +208,7 @@ class BaseMeasurementExport:
             workstation=self.workstation
         )
 
-    def _get_export_path(self, measure_run = None):
+    def _get_export_path(self, measure_run: MeasureRun = None):
         """
         Determine export root folder
         :param measure_run: Measure run entity
@@ -255,7 +246,6 @@ class BaseMeasurementExport:
         :return: File handler
         """
         os.makedirs(path, exist_ok=True)
-
 
         return open(os.path.join(path, name), mode, encoding='utf-8')
 
@@ -299,7 +289,8 @@ class BaseMeasurementExport:
 
         DPI = fig.get_dpi()
         kernel.app.logger.info('Current figurine DPI: %s' % DPI)
-        fig.set_size_inches(float(kernel.app.config['EXPORT_RESOUTION_WIDTH']) / float(DPI), float(kernel.app.config['EXPORT_RESOUTION_HEIGHT']) / float(DPI))
+        fig.set_size_inches(float(kernel.app.config['EXPORT_RESOUTION_WIDTH']) / float(DPI),
+                            float(kernel.app.config['EXPORT_RESOUTION_HEIGHT']) / float(DPI))
 
         ax.plot(x_markers, y_markers, 'ro', ms=5, lw=1, alpha=0.7, mfc='red')
         for index, m in enumerate(markers):
@@ -333,7 +324,8 @@ class BaseMeasurementExport:
         measure_service.apply_horizontal_axis(figurine=fig)
         measure_service.apply_vertical_axis(figurine=fig)
 
-        file_name = os.path.join(export_path, '%s-%s.%s' % (self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
+        file_name = os.path.join(export_path, '%s-%s.%s' % (
+        self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
         dpi = kernel.app.config['EXPORT_IMAGE_DPI']
         kernel.app.logger.info(
             'Generated new image from data-frame[%s] to %s (dpi=%s)' % (measure_result.id, file_name, dpi))
@@ -448,7 +440,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
                          to_time,
                          to_zip)
 
-    def _get_export_path(self, measure_run: MeasureRun):
+    def _get_export_path(self, measure_run: MeasureRun = None):
         """
         Determine batch_mode folder
         :param measure_run: Measure run entity
