@@ -17,6 +17,7 @@ from app.utils import fs_friendly_str
 
 kernel = app.kernel()
 
+
 def onerror(func, path, exc_info):
     """
     Error handler for ``shutil.rmtree``.
@@ -39,7 +40,7 @@ class BaseMeasurementExport:
     EXPORT_IMAGE_EXTENSION_TYPE = 'png'
     COMPRESSED_OUTPUT_FORMAT = 'zip'
 
-    def __init__(self, workstation_id, from_time=None, to_time=None, to_zip=False):
+    def __init__(self, workstation_id, equipment: Equipment, from_time=None, to_time=None, to_zip=False):
         self.workstation = db_session.query(Workstation).get(workstation_id)
         self.from_time = from_time
         self.to_time = to_time
@@ -390,6 +391,7 @@ class SingleMeasurementExport(BaseMeasurementExport):
 
         super().__init__(
             workstation_id=workstation_id,
+            equipment=equipment,
             from_time=from_time,
             to_time=to_time,
             to_zip=to_zip
@@ -433,7 +435,8 @@ class BatchMeasurementExport(BaseMeasurementExport):
     Create an export process to export data items from multiple MeasureRun connected to a similar Measure
     """
 
-    def __init__(self, measure_runs, workstation_id, equipment, from_time=None, to_time=None, to_zip=False, batch_mode_folder=None):
+    def __init__(self, measure_runs, workstation_id, equipment, from_time=None, to_time=None, to_zip=False,
+                 batch_mode_folder=None):
 
         self.zip_file_path = None
         self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
@@ -444,6 +447,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
 
         super().__init__(
             workstation_id=workstation_id,
+            equipment=equipment,
             from_time=from_time,
             to_time=to_time,
             to_zip=to_zip
@@ -499,7 +503,6 @@ class BatchMeasurementExport(BaseMeasurementExport):
         # thread.run()
         # self.export_with_pictures()
 
-
         for current_measure_run in self.measure_runs:
             self.measure_run = current_measure_run
             self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
@@ -522,7 +525,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
 
         app.kernel().app.logger.warning(
             "Cleaup batch export files for measurement[%s]: %s" % (
-                self.measure.equipment.slug,
+                self.equipment.slug,
                 self.zip_file_path
             )
         )
