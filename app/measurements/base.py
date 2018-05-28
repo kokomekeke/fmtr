@@ -574,12 +574,13 @@ class MeasureService(LoggableMixin):
             else:
                 self.config['data_chunks_len'] = ceil(data_len / self.data_target_len)
 
-        self.logger.warning("Calculating chunk length in measurement %s: config.data_chunks_len=%s, data_target_len=%s, config.step=%s" % (
-            self.name,
-            self.config['data_chunks_len'],
-            self.data_target_len,
-            self.config['step']
-        ))
+        self.logger.warning(
+            "Calculating chunk length in measurement %s: config.data_chunks_len=%s, data_target_len=%s, config.step=%s" % (
+                self.name,
+                self.config['data_chunks_len'],
+                self.data_target_len,
+                self.config['step']
+            ))
 
     def get_labels_for_chart(self):
         self.logger.debug("Getting labels for charts in measurement %s" % self.name)
@@ -841,7 +842,7 @@ class MeasureService(LoggableMixin):
         if self.config['auto_export']:
             from app.exporters.base_measurement import BaseMeasurementExport
             export = BaseMeasurementExport(self.measure_run_id)
-            export.export_in_thread(None, to_zip)
+            export.run_export(None, to_zip)
 
     def schedule_immediately(self, measure_entity):
         """
@@ -965,7 +966,7 @@ class MeasureService(LoggableMixin):
                 **header_map
             }
 
-            self.logger.warning('Generated header: %s' % json.dumps(header_map, indent=4, sort_keys=True))
+            self.logger.debug('Generated header: %s' % json.dumps(header_map, indent=4, sort_keys=True))
 
         if self.export_labelmap_key is not None:
             self.logger.info('Order header for export measurement[%s]' % self.name)
@@ -974,9 +975,10 @@ class MeasureService(LoggableMixin):
                 try:
                     fields.append((key, header_map[key],))
                 except KeyError as e:
-                    self.logger.warning(
-                        'Key "%s" not exsists in the header mapping: %s' % (
-                            str(e), json.dumps(header_map, indent=4, sort_keys=True)))
+                    self.logger.warning('Key "%s" not exsists in the header mapping: %s' % (
+                        str(e),
+                        list(header_map.keys())
+                    ))
 
             ordered_fiels = sorted(fields, key=lambda field: self.export_header_order_map[field[0]])
             return OrderedDict(ordered_fiels)
@@ -1129,11 +1131,11 @@ class MeasureService(LoggableMixin):
 
         return 'dBuV/m'
 
-    def apply_horizontal_axis(self,figurine):
+    def apply_horizontal_axis(self, figurine):
         figurine.autofmt_xdate()
         pass
 
-    def apply_vertical_axis(self,figurine):
+    def apply_vertical_axis(self, figurine):
         # figurine.autofmt_ydate()
         pass
 

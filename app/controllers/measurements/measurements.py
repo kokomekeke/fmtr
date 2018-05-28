@@ -1,6 +1,5 @@
 import json
 import os
-import shutil
 import traceback
 from datetime import datetime
 from datetime import timedelta
@@ -19,10 +18,8 @@ from sqlalchemy import func
 
 import app
 from app.exceptions import MeasureException, PersistenceException
-from app.exporters.base_measurement import BaseMeasurementExport
-from app.exporters.base_measurement import SingleMeasurementExport
-from app.exporters.base_measurement import MassMeasurementExport
 from app.exporters.base_measurement import BatchMeasurementExport
+from app.exporters.base_measurement import SingleMeasurementExport
 from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
@@ -524,7 +521,8 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 
     print('available to get the id')
     exporter = SingleMeasurementExport(
-        measure_run_id=measure_run.id,
+        measure_run=measure_run,
+        equipment=equipment,
         workstation_id=measure_run.measure.equipment.workstation_id)
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
@@ -596,56 +594,23 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
 def export(equipment_slug, run_id, to_zip=False):
+    @after_this_request
+    def cleanup(response):
+        meas_export.clean_up()
+        return response
+
+    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
-    measure_result_ids = request.form.getlist('export')
-    measure_result_ids = [
-        int(id) for id in measure_result_ids] if measure_result_ids else None
-    print('measure_results_id' + str(measure_result_ids))
-    to_zip = request.form.get("to_zip")
-    to_zip = bool(to_zip)
     from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
     meas_export = SingleMeasurementExport(
-        measure_run_id=measure_run.id,
+        measure_run=measure_run,
+        equipment=equipment,
         from_time=from_time,
         to_time=to_time,
         workstation_id=measure_run.measure.workstation_id,
         to_zip=to_zip)
-    generated_file_path = meas_export.export_in_thread()
-
-    @after_this_request
-    def cleanup(response):
-        #meas_export.clean_up()
-        return response
-
-    if to_zip:
-        return meas_export.download_response_zipped()
-    else:
-        return meas_export.download_response()
-
-
-@blueprint.route("/measurements/<string:equipment_slug>/<int:measure_id>/export_all", methods=['POST'])
-def export_all(equipment_slug, measure_id, to_zip=False):  #
-    measure = db_session.query(Measure).get(measure_id)
-
-    to_zip = request.form.get("to_zip")
-    to_zip = bool(to_zip)
-    from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
-    to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
-
-    meas_export = MassMeasurementExport(
-        measure_id=measure.id,
-        from_time=from_time,
-        to_time=to_time,
-        workstation_id=measure.workstation_id,
-        to_zip=to_zip
-    )
-    generated_file_path = meas_export.export_in_thread()
-
-    @after_this_request
-    def cleanup(response):
-        #meas_export.clean_up()
-        return response
+    generated_file_path = meas_export.run_export()
 
     if to_zip:
         return meas_export.download_response_zipped()
@@ -655,55 +620,49 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
 
 @blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
 def export_batch(equipment_slug):
+    @after_this_request
+    def cleanup(response_after):
+        meas_export.clean_up()
+        return response_after
+
     batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
     request_json = request.get_json(silent=True)
 
     from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
 
-    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 
-    measures_query = db_session.query(Measure).filter_by(major=True) \
-        .join(Equipment) \
-        .filter(Equipment.id == equipment.id) \
-        .order_by(asc(Measure.name))
-    measures = measures_query.all()
+    print('------------------------------------------------------------')
+    print(request_json['checkbox_states'])
 
-    has_export = False
+    measure_seq = []
+    for k in request_json['checkbox_states'].keys():
+        if request_json['checkbox_states'].get(k) == True:
+            measure_seq.append(k)
+    print(measure_seq)
 
-    for measure in measures:
-        runs = measure.get_measure_runs_by_interval(from_ts=None, to_ts=None)
-        if runs and request_json['checkbox_states'].get(str(measure.id), False):
-            has_export = True
-            meas_export = BatchMeasurementExport(
-                measure_id=measure.id,
-                from_time=from_time,
-                to_time=to_time,
-                workstation_id=measure.workstation_id,
-                to_zip=False,
-                batch_mode_folder="{}-{}".format(
-                    equipment.name,
-                    batch_date
-                )
-            )
-            generated_file_path = meas_export.export_in_thread()
+    measure_runs = equipment.filter_measure_runs(
+        to_time=to_time,
+        from_time=from_time,
+        measure_seq=measure_seq
+    )
 
-            @after_this_request
-            def cleanup(response):
-                #meas_export.clean_up()
-                return response
-    if has_export:
-        response = meas_export.download_batch_zip()
+    meas_export = BatchMeasurementExport(
+        measure_runs=measure_runs,
+        equipment=equipment,
+        from_time=from_time,
+        to_time=to_time,
+        workstation_id=app.kernel().workstation.id,
+        to_zip=False,
+        batch_mode_folder="{}-{}".format(
+            equipment.name,
+            batch_date
+        )
+    )
+    generated_file_path = meas_export.run_export()
 
-        @after_this_request
-        def cleanup(response_after):
-            #meas_export.clean_up()
-            return response_after
-
-
-        return response
-    else:
-        return ('', 204)
+    return meas_export.download_response()
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>",
