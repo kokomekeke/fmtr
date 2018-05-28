@@ -184,7 +184,8 @@ class BaseMeasurementExport:
                 measure_result=measure_result,
                 k_factor=k_factor))
 
-        last_measure_run_result = measure_run_results[-1]
+        measure_result_list = list(measure_run_results)
+        last_measure_run_result = measure_result_list[-1]
 
         markers = markers + measure_service.generate_export_from_marker(
             measure_result=last_measure_run_result
