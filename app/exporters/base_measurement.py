@@ -44,10 +44,10 @@ class BaseMeasurementExport:
         """
         # import time
         # time.sleep(5)
-        file_name = os.path.join(self.export_path, self.filename)
+        file_name = self.output_file_path
         mime_type = MimeTypes().guess_type(file_name)
 
-        return send_file(os.path.realpath(file_name),
+        return send_file(os.path.realpath(self.output_file_path),
                          mimetype=mime_type[0],
                          as_attachment=True)
 
@@ -116,7 +116,9 @@ class BaseMeasurementExport:
         export_path = self._get_export_path(measure_run=self.measure_run)
         export_data = self.process()
 
-        with self._open_file(export_path, self.filename) as file_handler:
+        friendly_filename = self._generate_file_name(extension='csv')
+
+        with self._open_file(export_path, friendly_filename) as file_handler:
             for key in export_data['data_header'].keys():
                 file_handler.write(
                     "%s: %s\n" % (export_data['data_header'][key]['label'], export_data['data_header'][key]['value']))
@@ -128,15 +130,15 @@ class BaseMeasurementExport:
             file_handler.write("\n")
             for result in export_data['data_items']:
                 file_handler.write("%s\n" % ', '.join(result))
-        if self.to_zip:
-            zip_file_name = self.filename.replace(".csv", ".zip")
-            zip_file_name = os.path.join(export_path, zip_file_name)
-            zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
-
-            zip_name.write(os.path.join(export_path, self.filename), self.filename)
-            app.kernel().app.logger.info('New zipped export "%s" created' % self.filename)
-        else:
-            app.kernel().app.logger.info('New export "%s" created' % self.filename)
+        # if self.to_zip:
+        #     zip_file_name = self.filename.replace(".csv", ".zip")
+        #     zip_file_name = os.path.join(export_path, zip_file_name)
+        #     zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
+        #
+        #     zip_name.write(os.path.join(export_path, self.filename), self.filename)
+        #     app.kernel().app.logger.info('New zipped export "%s" created' % self.filename)
+        # else:
+            app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
 
         return export_data
 
@@ -215,7 +217,7 @@ class BaseMeasurementExport:
             workstation=self.workstation
         )
 
-    def _get_export_path(self, measure_run: MeasureRun):
+    def _get_export_path(self, measure_run = None):
         """
         Determine export root folder
         :param measure_run: Measure run entity
@@ -226,17 +228,23 @@ class BaseMeasurementExport:
         else:
             return os.path.join(kernel.app.config['EXPORT_FOLDER'], str(measure_run.id))
 
-    def _generate_file_name(self):
+    def _generate_file_name(self, extension=None):
         """
         Generate export file name
         :return: Generated export file name based on export date.
         """
+        generated_file_name = None
         if self.from_time and self.to_time:
-            return fs_friendly_str("{}__ETTOL_{}-EDDIG_{}.csv".format(self.measure.name,
-                                                                      self.from_time,
-                                                                      self.to_time))
+            generated_file_name = '%s__ETTOL_%s-EDDIG_%s' % (self.measure.name, self.from_time, self.to_time)
         else:
-            return "{}.csv".format(fs_friendly_str(self.measure.name))
+            generated_file_name = '%s' % self.measure.name
+
+        friendly_file_name = fs_friendly_str(generated_file_name)
+
+        if extension is not None:
+            friendly_file_name = '%s.%s' % (friendly_file_name, extension)
+
+        return friendly_file_name
 
     def _open_file(self, path, name, mode='w'):
         """
@@ -247,6 +255,8 @@ class BaseMeasurementExport:
         :return: File handler
         """
         os.makedirs(path, exist_ok=True)
+
+
         return open(os.path.join(path, name), mode, encoding='utf-8')
 
     def export_with_pictures(self):
@@ -259,12 +269,21 @@ class BaseMeasurementExport:
 
         self.create_compressed_output_file_from_directory(
             input_folder=export_path,
-            output_file=os.path.join(kernel.app.config['EXPORT_FOLDER'], self.filename)
+            output_file=os.path.join(kernel.app.config['EXPORT_FOLDER'], self._generate_file_name())
         )
 
     def generate_image(self, export_path, measure_service: MeasureService,
                        measure_result: MeasureResult, measure: Measure,
                        equipment: Equipment):
+        """
+        Generate figure for make image export
+        :param export_path:
+        :param measure_service:
+        :param measure_result:
+        :param measure:
+        :param equipment:
+        :return:
+        """
         points = measure_result.visualization_data['data']
 
         x_values = [measure_service.get_representable_value(p['x'], measure_result.created_at) for p in points]
@@ -279,6 +298,7 @@ class BaseMeasurementExport:
         ax.plot(x_values, y_values)
 
         DPI = fig.get_dpi()
+        kernel.app.logger.info('Current figurine DPI: %s' % DPI)
         fig.set_size_inches(float(kernel.app.config['EXPORT_RESOUTION_WIDTH']) / float(DPI), float(kernel.app.config['EXPORT_RESOUTION_HEIGHT']) / float(DPI))
 
         ax.plot(x_markers, y_markers, 'ro', ms=5, lw=1, alpha=0.7, mfc='red')
@@ -313,8 +333,7 @@ class BaseMeasurementExport:
         measure_service.apply_horizontal_axis(figurine=fig)
         measure_service.apply_vertical_axis(figurine=fig)
 
-        file_name = os.path.join(export_path, '%s-%s.%s' % (
-            self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
+        file_name = os.path.join(export_path, '%s-%s.%s' % (self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
         dpi = kernel.app.config['EXPORT_IMAGE_DPI']
         kernel.app.logger.info(
             'Generated new image from data-frame[%s] to %s (dpi=%s)' % (measure_result.id, file_name, dpi))
@@ -332,11 +351,14 @@ class BaseMeasurementExport:
         :return:
         """
         export_path = self._get_export_path(measure_run=self.measure_run)
-        shutil.make_archive(root_dir=input_folder, format="zip", base_name=output_file)
-        # FIXME: megnézni ez hol kelul bele, hogy a csv kiterjesztés is, erdemes keterjesztseel tarolni,mert ua fajlnev kulonbozo kiterjeztésekkel is elofordul
-        self.filename = '%s.zip' % '.'.join(self.filename.split('.')[:-1])
-        shutil.move(src='%s.zip' % output_file, dst=os.path.join(export_path, self.filename))
-        app.kernel().app.logger.warning('Compress export folder %s -> %s' % (input_folder, output_file))
+        export_root = self._get_export_path()
+        final_destination = os.path.join(export_root, self._generate_file_name())
+        final_destination_with_extension = os.path.join(export_root, self._generate_file_name(extension='zip'))
+
+        shutil.make_archive(root_dir=input_folder, format="zip", base_name=final_destination)
+        app.kernel().app.logger.warning('Move simple-export to %s' % (final_destination_with_extension))
+
+        self.output_file_path = final_destination_with_extension
 
     def download_response_compressed_file(self, folder):
         """
