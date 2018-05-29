@@ -35,6 +35,7 @@ from app.models import db_session
 from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.utils import _datetime
+from app.utils import __str2time
 
 PER_PAGE = 20
 
@@ -1009,14 +1010,3 @@ def initialize_running_data(measure_service):
         for eq_name in measure_service.related_equipments.keys():
             initial_data[eq_name] = related_equipment_services[eq_name].config
     return initial_data
-
-
-def __str2time(string, time_format='%Y-%m-%d_%H:%M:%S'):
-    if string is None:
-        string = ''
-    try:
-        time = datetime.strptime(string, time_format)
-    except ValueError:
-        time = None
-
-    return time
