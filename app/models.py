@@ -122,9 +122,9 @@ class Equipment(db.Model, ModelJsonable):
         measure_runs = db_session.query(MeasureRun).join(Measure).join(Equipment).filter(*[
             Measure.equipment_id == self.id,
             Measure.id.in_(measure_seq),
-            MeasureRun.start_at > from_time,
-            MeasureRun.start_at < to_time,
-        ]).distinct(MeasureRun.id).order_by(asc(MeasureRun.start_at))
+            MeasureRun.start_at >= from_time,
+            MeasureRun.start_at <= to_time,
+        ]).distinct(MeasureRun.id).order_by(asc(MeasureRun.id))
 
         return measure_runs
 

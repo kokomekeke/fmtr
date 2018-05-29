@@ -633,14 +633,11 @@ def export_batch(equipment_slug):
 
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 
-    print('------------------------------------------------------------')
-    print(request_json['checkbox_states'])
 
     measure_seq = []
     for k in request_json['checkbox_states'].keys():
         if request_json['checkbox_states'].get(k) == True:
             measure_seq.append(k)
-    print(measure_seq)
 
     measure_runs = equipment.filter_measure_runs(
         to_time=to_time,
