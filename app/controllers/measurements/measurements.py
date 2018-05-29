@@ -286,7 +286,7 @@ def main_apply_measurement_changes():
                         form.data['name'],
                         form_data_with_foreign_keys,
                         measure_service.equipment_db.id,
-                        form.data[measure_service.time_key] + 15  # TODO: recheck, ez mi?
+                        form.data[measure_service.time_key] + 9  # TODO: recheck, ez mi?
                     )
 
                     current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
@@ -332,7 +332,7 @@ def main_apply_measurement_changes():
                         form.data['name'] if form.data['name'] is not None else str(datetime.now()),
                         form_data_with_foreign_keys,
                         measure_service.equipment_db.id,
-                        form.data[measure_service.time_key] + 15,  # TODO: recheck, ez mi?
+                        form.data[measure_service.time_key] + 9,  # TODO: recheck, ez mi?
                         id=request.form['measure_id']
                     )
 
@@ -441,7 +441,7 @@ def main_schedule_measurement(equipment_slug):
             #     form.data['name'] if form.data['name'] is not None else str(datetime.now()),
             #     form_data_with_foreign_keys,
             #     measure_service.equipment_db.id,
-            #     form.data[measure_service.time_key] + 15,  # TODO: recheck, ez mi?
+            #     form.data[measure_service.time_key] + 9,  # TODO: recheck, ez mi?
             #     id=request.form['measure_id']
             # )
 

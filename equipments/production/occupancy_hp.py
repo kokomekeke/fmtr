@@ -9,7 +9,7 @@ import calendar
 class EquipmentOccupancyHP(Equipment):
 
     def config(self, parameters):
-
+        config_timer = time.time()
         print('hp actual parameters:' + str(parameters))
 
         self.check_parameters([
@@ -98,9 +98,13 @@ class EquipmentOccupancyHP(Equipment):
 
         time.sleep(2)
 
+        # Bertalannak kell majd a config ido csokkentesehez
+        app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
+                                                .format(time.time() - config_timer))
 
 
     def measure(self, parameters):
+        meas_timer = time.time()
         self.check_parameters([
             "gpib_addr_f",
             "interval",
@@ -176,3 +180,7 @@ class EquipmentOccupancyHP(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+        # Bertalannak kell majd a config ido csokkentesehez
+        app.kernel().app.logger.warning("HP occupancy MEAS took {} s"
+                                                .format(time.time() - meas_timer))
