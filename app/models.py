@@ -124,7 +124,7 @@ class Equipment(db.Model, ModelJsonable):
             Measure.id.in_(measure_seq),
             MeasureRun.start_at > from_time,
             MeasureRun.start_at < to_time,
-        ]).order_by(asc(MeasureRun.start_at))
+        ]).distinct(MeasureRun.id).order_by(asc(MeasureRun.start_at))
 
         return measure_runs
 
