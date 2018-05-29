@@ -45,6 +45,7 @@ class BaseMeasurementExport:
         self.from_time = from_time
         self.to_time = to_time
         self.export_path = self._get_export_path()
+        self.equipment = equipment
 
         self.to_zip = to_zip
         current_app.logger.warning('Setup export ...')
