@@ -1,4 +1,16 @@
 <div class="well well-smt">
+    <div id=export_alert>
+        {% if ssr_export_alert %}
+            <div class="alert {{ ssr_export_alert.class }} alert-dismissible">
+                    <a href="#"
+                        class="close"
+                        data-dismiss="alert"
+                        aria-label="close">&times;
+                    </a>
+                    {{ ssr_export_alert.msg }}
+            </div>
+        {% endif %}
+    </div>
     <form id="export_form">
         <div class="row">
             <div class="form-horizontal col-sm-8" style="border-right: 2px solid #ffffff;">
@@ -66,9 +78,23 @@
             /* Export process stop indication */
             $('#loading-cog').addClass('hidden');
             $('#buttonExport').removeAttr('disabled');
-            
-            if (this.status === 200) {
+                    
+            export_alert_template = `<div class="alert [[TYPE]] alert-dismissible">
+                                        <a href="#"
+                                            class="close"
+                                            data-dismiss="alert"
+                                            aria-label="close">&times;
+                                        </a>
+                                        [[MSG]]
+                                     </div>`
 
+            if (this.status === 200) {
+                
+                /* Felhasználó értesítése sikeres export állapotárol */
+                $("#export_alert").html(export_alert_template
+                    .replace("[[TYPE]]", "alert-success")
+                    .replace("[[MSG]]", "Az exportok elkészültek, a letöltés hamarosan elindul"));
+            
                 var filename = "";
                 var disposition = batch_zip.getResponseHeader('Content-Disposition');
                 if (disposition && disposition.indexOf('attachment') !== -1) {
@@ -109,9 +135,17 @@
                     }, 100); // cleanup
                 }
             } else if (this.status === 204){
-                alert("Nincs kiválasztot export!");
+                /* Felhasználó értesítése export hiba válaszrol */
+                $("#export_alert").html(export_alert_template
+                .replace("[[TYPE]]", "alert-info")
+                .replace("[[MSG]]", `Nincs exportálásra kijelölt mérés,
+                                     vagy a szűrt ídősávban még nincs mérési eredmény.`));
             } else if (this.status === 500){
-                alert("Hiba az export közben!");
+                 /* Felhasználó értesítése belső szerver hiba válaszrol */
+                $("#export_alert").html(export_alert_template
+                .replace("[[TYPE]]", "alert-danger")
+                .replace("[[MSG]]", `<strong>500 - Belső szerver hiba</strong>
+                                     lépett fel az exportálás közben.`));
             }
         };
         batch_zip.setRequestHeader('Content-type', 'application/json');
