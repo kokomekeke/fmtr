@@ -75,7 +75,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(35.0, 'CONFIG')
+        self.delay_non_blocking(40.0, 'CONFIG')
 
         # 1.5sec es meg 3.5sec az adat kiolvasasra
         #alap allapotba hozas
@@ -114,11 +114,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # delay 5.5 sec
         self.write_instance('CHANNEL1')
         time.sleep(0.5)
-        #self.write_instance('SENSA0')  #manual sens
-        self.write_instance('SENSA1')  #auto sensitivity
+        self.write_instance('SENSA0')  #manual sens
+        #self.write_instance('SENSA1')  #auto sensitivity
         time.sleep(0.5)
-        #self.write_instance('SENSADV-35')  #manual sens level
-        self.write_instance('AUTORNGA1')   #auto range up and down
+        self.write_instance('SENSADV-35')  #manual sens level
+        #self.write_instance('AUTORNGA1')   #auto range up and down
         time.sleep(0.5)
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
