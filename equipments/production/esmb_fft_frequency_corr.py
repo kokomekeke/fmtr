@@ -72,7 +72,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
-        self.delay_non_blocking(35.0, "CONFIG")
+        self.delay_non_blocking(40.0, "CONFIG")
 
         # 1.5sec es meg 3.5sec az adat kiolvasasra
         # alap allapotba hozas
@@ -192,6 +192,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n',
                                                                 read_termination='\n')
+        self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
         # 15 sec delay
         if parameters['avg_mode_f'] == 'SUM':
             self.write_instance('AVGSUM')
@@ -227,7 +228,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         """  801 pont - 1 a kerek értékekért """
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
-        self.delay_non_blocking(8.0, "READOUT")
+        self.delay_non_blocking(15.0, "READOUT")
         
         # 5sec avg disply bekapcsolas
         self.write_instance('CHAPWSPA')
