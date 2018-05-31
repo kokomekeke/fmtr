@@ -27,7 +27,8 @@ class EquipmentFieldStrengthEK(Equipment):
         # print('act port'+str(port))
 
         self.instance = self.resource_manager.open_resource(
-            self.resolve_serial_address_platform_independent(address_part=port), read_termination='\r',
+            self.resolve_serial_address_platform_independent(address_part=port),
+            read_termination='\r',
             write_termination='\r\n')
 
         # basic config for communication

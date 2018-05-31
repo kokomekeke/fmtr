@@ -42,9 +42,17 @@ class Equipment(LoggableMixin):
                 platform_dependent_port = digits[0]
             else:
                 platform_dependent_port = serial_port
-            return 'ASRL%s::INSTR' % platform_dependent_port
+
+            serial_resource_name = 'ASRL%s::INSTR' % platform_dependent_port
+
+            self.logger.warning('Resolved serial resource name "%s" -> "%s"' % (
+                address_part,
+                serial_resource_name
+            ))
+
+            return serial_resource_name
         except BaseException as e:
-            self.logger.warning('Serial addres resolving not succeed: %s -> %s, %s, %s' % (
+            self.logger.error('Serial addres resolving not succeed: %s -> %s, %s, %s' % (
             address_part, str(e), platform.platform(), kernel.app.config['VISA_BACKEND']))
 
     def __init__(self, **kwargs) -> None:
