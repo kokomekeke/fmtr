@@ -26,8 +26,7 @@ class EquipmentFieldStrengthEK(Equipment):
         # port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
         # print('act port'+str(port))
 
-        self.instance = self.resource_manager.open_resource(
-            self.resolve_serial_address_platform_independent(address_part=port), read_termination='\r',
+        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r',
             write_termination='\r\n')
 
         # basic config for communication
