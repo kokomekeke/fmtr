@@ -296,7 +296,7 @@ class MeasureResult(db.Model, ModelJsonable):
         # exportalasa a jsonpickle-nél akad el.
         # lsd. Issue #766
         if self.serialized_markers == None:
-            return None
+            return jsonpickle.decode("[]")
         else:
             return jsonpickle.decode(self.serialized_markers)
 
