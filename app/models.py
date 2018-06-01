@@ -291,7 +291,14 @@ class MeasureResult(db.Model, ModelJsonable):
 
     @property
     def markers(self):
-        return jsonpickle.decode(self.serialized_markers)
+        # Ez itt egy Workaround:
+        # Mivel a marker feature bekerulese elotti [NULL] rekordok
+        # exportalasa a jsonpickle-nél akad el.
+        # lsd. Issue #766
+        if self.serialized_markers == None:
+            return jsonpickle.decode("[]")
+        else:
+            return jsonpickle.decode(self.serialized_markers)
 
     @markers.setter
     def markers(self, value):
