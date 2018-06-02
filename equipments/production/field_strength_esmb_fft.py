@@ -75,10 +75,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(35.0, 'CONFIG')
+        self.delay_non_blocking(40.0, 'CONFIG')
 
-        # 1.5sec es meg 3.5sec az adat kiolvasasra
-        #alap allapotba hozas
+        # delay 1.5sec
 
         print('REQER----------------')
         self.write_instance('++addr 8')
@@ -114,9 +113,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # delay 5.5 sec
         self.write_instance('CHANNEL1')
         time.sleep(0.5)
-        self.write_instance('SENSA0')
+        self.write_instance('SENSA0')  #manual sens
+        #self.write_instance('SENSA1')  #auto sensitivity
         time.sleep(0.5)
-        self.write_instance('SENSADV-30')
+        self.write_instance('SENSADV-35')  #manual sens level
+        #self.write_instance('AUTORNGA1')   #auto range up and down
         time.sleep(0.5)
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
@@ -184,7 +185,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n',
                                                                 read_termination='\n')
-
+        self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
         # 15 sec delay
         if parameters['avg_mode_f'] == 'SUM':
             self.write_instance('AVGSUM')
@@ -219,7 +220,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         """  801 pont - 1 a kerek értékekért """
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
-        self.delay_non_blocking(8.0, "READOUT")
+        self.delay_non_blocking(15.0, "READOUT")
         
         # 5sec avg disply bekapcsolas
         self.write_instance('CHAPWSPA')

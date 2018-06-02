@@ -147,6 +147,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                 current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
                 current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
 
+                k_factor = current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params['esmb_fft_mixer']
+                # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
+                print('current_k_factor1:' + str(k_factor))
+
                 current_x = (start + (step * index))
                 # Frekvencia korrekció a kimért változóból
                 frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
@@ -155,12 +159,22 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=v,
-                        k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
+                        #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
+
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
+                current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
+                current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
+
+                k_factor = current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
+                    'esmb_fft_mixer']
+                # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
+                print('current_k_factor2:' + str(k_factor))
+
                 current_x = (start + (step * index * self.config['data_chunks_len']))
                 # Frekvencia korrekció a kimért változóból
                 frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
@@ -169,8 +183,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=max([float(i) for i in chunk]),
-                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
-                            'esmb_fft_mixer'],
+                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
+                        #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1

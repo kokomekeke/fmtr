@@ -4,10 +4,18 @@ from apscheduler.jobstores.base import JobLookupError
 
 print('IMPORT APP.CONTROLLERS.SCHEDULE')
 import os.path
-import datetime
 import jsonpickle
-from flask import render_template, Blueprint, request, flash, redirect, \
-    url_for, send_file, jsonify
+from flask import render_template
+from flask import Blueprint
+from flask import request
+from flask import flash
+from flask import redirect
+from flask import url_for
+from flask import send_file
+from flask import jsonify
+from datetime import datetime
+from datetime import timedelta
+from datetime import time as datetime_time
 from flask_login import login_required
 from sqlalchemy import func, desc
 from app.label_map import LabelMap
@@ -17,9 +25,11 @@ import app
 from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.forms.scheduler_form import SchedulerForm
+from app.forms.export_form import ExportForm
 from app.exporters.base_measurement import BaseMeasurementExport, SingleMeasurementExport
 from flask_sqlalchemy import event
 from app.models import Schedule
+from app.utils import __str2time
 
 PER_PAGE = 20
 
@@ -35,23 +45,36 @@ blueprint = Blueprint(
 def receive_(mapper, connection, target):
     print("listens for after update")
 
-
-@blueprint.route('/schedules/', defaults={'page': 1})
-@blueprint.route("/schedule/page/<int:page>", methods=['GET'])
 @login_required
-def index(page):
-    schedules = Schedule.query.outerjoin(Schedule.job) \
-        .outerjoin(Schedule.measure) \
-        .order_by(ScheduledJob.next_run_time.desc()).all()
+@blueprint.route('/schedules/', defaults={ 'from_str': None,
+                                           'to_str': None })
+@blueprint.route('/schedules/fiter_by_date/<string:from_str>/<string:to_str>')
+def index(from_str, to_str):
+    if not from_str and not to_str:
+        from_time = datetime.now()
+        to_time = datetime.now() + timedelta(minutes=5)
+    else:
+        from_time = __str2time(from_str)
+        to_time = __str2time(to_str)
 
-    return render_template('schedules/index.html', sched_form=SchedulerForm(),
-                           schedules=schedules, now=datetime.datetime.now())
+    schedules = Schedule().filtered_schedules_table_data(from_time, to_time)
+
+    # TODO: ExportFormnak általánosabb név...
+    filter_form = ExportForm(
+        start_date=from_time,
+        end_date=to_time
+    )
+
+    return render_template('schedules/index.html',
+                           sched_form=SchedulerForm(),
+                           filter_form=filter_form,
+                           schedules=schedules,
+                           now=datetime.now())
 
 
 @blueprint.route("/schedule/<id>/status", methods=['POST'])
 @login_required
 def status(id):
-    print("nowin status for schedule with ", id)
     schedule = db_session.query(Schedule).get(int(id))
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
     if int(request.form['status']) == 1:
@@ -63,7 +86,7 @@ def status(id):
 
     db_session.commit()
 
-    flash('Schedule have been updated.', 'success')
+    flash('Az ütemezés sikeresen frissítve lett.', 'success')
 
     return redirect(redirect_url())
 
@@ -102,7 +125,7 @@ def show(id):
                            measure=measure,
                            measure_config=measure_config,
                            handler_name=measure_service.client_handler_name,
-                           now=datetime.datetime.now(),
+                           now=datetime.now(),
                            shift_number=measure_service.SHIFT_NUMBER,
                            sched_form=SchedulerForm()
                            )
@@ -227,7 +250,7 @@ def export(id):
     )
     export.run_export()
     if isZip:
-        datetime.time.sleep(200)
+        datetime_time.sleep(200)
         return export.download_response_zipped()
     else:
         return export.download_response()
@@ -240,3 +263,5 @@ def download_export(run_id, file_name):
     file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
 
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
+
+

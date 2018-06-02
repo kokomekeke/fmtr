@@ -9,7 +9,7 @@ import calendar
 class EquipmentOccupancyHP(Equipment):
 
     def config(self, parameters):
-
+        config_timer = time.time()
         print('hp actual parameters:' + str(parameters))
 
         self.check_parameters([
@@ -39,9 +39,9 @@ class EquipmentOccupancyHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
-        print('query instance')
+        #print('query instance')
 
-        self.write_instance('IP')
+        #self.write_instance('IP')
 
         start_freq = start_freq / 1000  # start freq in kHz
         if start_freq < 1000:
@@ -62,45 +62,57 @@ class EquipmentOccupancyHP(Equipment):
 
         self.write_instance('VBR ' + vbw_rbw)
 
+        '''
         if inp_att != "-1":
             self.write_instance('AT ' + inp_att)
         else:
             self.write_instance('AT AUTO')
+        '''
 
-        time.sleep(0.5)  # kell?
+        #time.sleep(0.5)  # kell?
 
         #print('hp reference level' + str(reference_level))
 
         #self.write_instance('RL ' + reference_level)
-        self.write_instance('DET ' + det)
+        #self.write_instance('DET ' + det)
 
         if mode == "MH":
             self.write_instance('MXMH TRA')
         else:
             self.write_instance('CLRW TRA')
 
-        self.write_instance('MEASOFF')
+        #self.write_instance('MEASOFF')
 
-        buff = (self.query_instance('TRA?'))
+        #buff = (self.query_instance('TRA?'))
 
-        print('eredmeny' + str(buff))
+        #print('eredmeny' + str(buff))
 
         # time.sleep(5)  # this delay is neccesary to restart the sweeping measure method
 
-        self.write_instance('CONTS')
+        #self.write_instance('CONTS')
+
         self.write_instance('MKOFF ALL')
         # input impedance config to 50 OHm
         self.write_instance('INZ 50')
 
-        self.write_instance('AT 30')
+        self.write_instance('AT 10')
 
         self.write_instance('RL 0')
 
-        time.sleep(2)
+        st_num = float(self.query_instance('ST?'))
+        sweep_time = float(('%f' % st_num))
+        #print('Sweep time1........:' + str(sweep_time))
 
+        #varunk egy kicsit h biztosan valid spektrum legzyen a kepernyon
+        time.sleep(2*sweep_time)
+
+        # Bertalannak kell majd a config ido csokkentesehez
+        app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
+                                                .format(time.time() - config_timer))
 
 
     def measure(self, parameters):
+        meas_timer = time.time()
         self.check_parameters([
             "gpib_addr_f",
             "interval",
@@ -117,12 +129,8 @@ class EquipmentOccupancyHP(Equipment):
                                                                 write_termination='\n', read_termination='\n')
 
         act = time.time()
-
-        print('act time:' + str(act))
-
-
-        print('actual date' + str(act))
-
+        #print('act time:' + str(act))
+        #print('actual date' + str(act))
         start_time = time.time()
 
 
@@ -132,14 +140,12 @@ class EquipmentOccupancyHP(Equipment):
             self.write_instance('MKPK HI')
 
             mk_lev = int(round(float(str(self.query_instance("MKA?"))), 0))
-
-            print('act mk lev:' + str(mk_lev))
-
+            #print('Marker level........:' + str(mk_lev))
             self.write_instance('MKOFF ALL')
 
             self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
-
             reference=float(self.query_instance("RL?"))
+            #print('Reference level.....:' + str(reference))
 
             #auto attenuation setting
             if float(mk_lev)>=0:
@@ -152,16 +158,15 @@ class EquipmentOccupancyHP(Equipment):
                 self.write_instance('AT 0')
                 attenuator=0
 
-            time.sleep(period/2)
-
             st_num = float(self.query_instance('ST?'))
-
             sweep_time = float(('%f' % st_num))
-            print('st' + str(sweep_time))
-            sweep_time = sweep_time
+            #print('Sweep time2........:' + str(sweep_time))
+
 
             #TODO waiting for srq event
             #self.wait_for_srq()
+
+            time.sleep(2*sweep_time)
 
             result = self.query_instance('TRA?')
 
@@ -176,3 +181,7 @@ class EquipmentOccupancyHP(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+        # Bertalannak kell majd a config ido csokkentesehez
+        app.kernel().app.logger.warning("HP occupancy MEAS took {} s"
+                                                .format(time.time() - meas_timer))
