@@ -422,14 +422,16 @@ class SingleMeasurementExport(BaseMeasurementExport):
         return self.export_path
 
     def clean_up(self):
-        shutil.rmtree(self.export_path)  # , onerror=onerror)
-        app.kernel().app.logger.warning(
-            "Cleaup after generate all export for measurement[%s]: %s" % (
-                self.measure.equipment.slug,
-                self.export_path
+        if kernel.app.config['CLEANUP_AFTER_EXPORT']:
+
+            shutil.rmtree(self.export_path)  # , onerror=onerror)
+            app.kernel().app.logger.warning(
+                "Cleaup after generate all export for measurement[%s]: %s" % (
+                    self.measure.equipment.slug,
+                    self.export_path
+                )
             )
-        )
-        os.remove(self.output_file_path)
+            os.remove(self.output_file_path)
 
 
 class BatchMeasurementExport(BaseMeasurementExport):
@@ -537,15 +539,16 @@ class BatchMeasurementExport(BaseMeasurementExport):
         return self.output_file_path
 
     def clean_up(self):
-        temp_directories_root = os.path.join(
-            kernel.app.config['EXPORT_FOLDER'],
-            'batch_mode'
-        )
-
-        app.kernel().app.logger.warning(
-            "Cleaup batch export files for measurement[%s]: %s" % (
-                self.equipment.slug,
-                self.zip_file_path
+        if kernel.app.config['CLEANUP_AFTER_EXPORT']:
+            temp_directories_root = os.path.join(
+                kernel.app.config['EXPORT_FOLDER'],
+                'batch_mode'
             )
-        )
-        shutil.rmtree(temp_directories_root, ignore_errors=True)  # , onerror=onerror)
+
+            app.kernel().app.logger.warning(
+                "Cleaup batch export files for measurement[%s]: %s" % (
+                    self.equipment.slug,
+                    self.zip_file_path
+                )
+            )
+            shutil.rmtree(temp_directories_root, ignore_errors=True)  # , onerror=onerror)

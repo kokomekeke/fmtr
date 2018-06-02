@@ -63,10 +63,13 @@ class Config(object):
     # Hangjelzések kiadása, ha igaz
     ALERTS = True
 
-    # Export kepeinek felbontasa
+    # Export fajl DPI
     EXPORT_IMAGE_DPI = 100
+    # Export kepeinek felbontasa
     EXPORT_RESOUTION_WIDTH = 800
     EXPORT_RESOUTION_HEIGHT = 600
+    # Ha igaz, akkor az export letoltese utan toroljuk a letrehozott fajlokat a szerveren
+    CLEANUP_AFTER_EXPORT = False
 
 
 class DevelopmentConfig(Config):
