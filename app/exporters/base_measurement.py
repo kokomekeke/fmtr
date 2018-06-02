@@ -181,7 +181,8 @@ class BaseMeasurementExport:
         for measure_result in measure_run_results:
             results.append(measure_service.generate_export_item(
                 measure_result=measure_result,
-                k_factor=k_factor))
+                k_factor=k_factor
+            ))
 
         measure_result_list = list(measure_run_results)
         if len(measure_result_list) > 0:
@@ -421,7 +422,7 @@ class SingleMeasurementExport(BaseMeasurementExport):
         return self.export_path
 
     def clean_up(self):
-        shutil.rmtree(self.export_path, onerror=onerror)
+        shutil.rmtree(self.export_path)  # , onerror=onerror)
         app.kernel().app.logger.warning(
             "Cleaup after generate all export for measurement[%s]: %s" % (
                 self.measure.equipment.slug,
@@ -485,10 +486,25 @@ class BatchMeasurementExport(BaseMeasurementExport):
         Creates zip file
         :return:
         """
-        self.zip_file_path = os.path.join(kernel.app.config['EXPORT_FOLDER'],
-                                          'batch_mode',
-                                          'zipped',
-                                          self.batch_mode_folder)
+        os.makedirs(
+            os.path.join(
+                kernel.app.config['EXPORT_FOLDER'],
+                'batch_mode'
+            ),
+        )
+        os.makedirs(
+            os.path.join(
+                kernel.app.config['EXPORT_FOLDER'],
+                'batch_mode',
+                'zipped'
+            )
+        )
+        self.zip_file_path = os.path.join(
+            kernel.app.config['EXPORT_FOLDER'],
+            'batch_mode',
+            'zipped',
+            self.batch_mode_folder
+        )
         shutil.make_archive(self.zip_file_path, "zip", self.export_path)
         app.kernel().app.logger.info('New zipped batch export "/batch_mode/zipped/%s" created' % self.filename)
         self.output_file_path = '%s.%s' % (self.zip_file_path, self.COMPRESSED_OUTPUT_FORMAT)
@@ -505,6 +521,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
         # self.export_with_pictures()
 
         for current_measure_run in self.measure_runs:
+            app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
             self.measure_run = current_measure_run
             self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
             self.export_path = self._get_export_path(measure_run=self.measure_run)
@@ -518,7 +535,6 @@ class BatchMeasurementExport(BaseMeasurementExport):
         return self.output_file_path
 
     def clean_up(self):
-        pass
         temp_directories_root = os.path.join(
             kernel.app.config['EXPORT_FOLDER'],
             'batch_mode'
@@ -530,4 +546,4 @@ class BatchMeasurementExport(BaseMeasurementExport):
                 self.zip_file_path
             )
         )
-        shutil.rmtree(temp_directories_root, onerror=onerror)
+        shutil.rmtree(temp_directories_root, ignore_errors=True)  # , onerror=onerror)
