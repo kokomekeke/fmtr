@@ -491,13 +491,15 @@ class BatchMeasurementExport(BaseMeasurementExport):
                 kernel.app.config['EXPORT_FOLDER'],
                 'batch_mode'
             ),
+            exist_ok=True
         )
         os.makedirs(
             os.path.join(
                 kernel.app.config['EXPORT_FOLDER'],
                 'batch_mode',
                 'zipped'
-            )
+            ),
+            exist_ok=True
         )
         self.zip_file_path = os.path.join(
             kernel.app.config['EXPORT_FOLDER'],

@@ -110,7 +110,7 @@ class Equipment(db.Model, ModelJsonable):
         else:
             return not datetime.datetime.now()
 
-    def filter_measure_runs(self, measure_seq, from_time, to_time):
+    def filter_measure_runs(self, measure_seq, from_time: datetime, to_time: datetime):
         """
         Adott meres tipusra leszuri a kezdo es veg idopontkent megadott meres futtatasokat, ha azonositojuk benne van
         a megadott szekvenciaban
