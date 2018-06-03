@@ -359,7 +359,12 @@ class BaseMeasurementExport:
 
         ax.grid()
 
-        plt.title(measure_service.graph_title(measure=measure, equipment=equipment))
+        timestamp = datetime.utcfromtimestamp(measure_result.data['time'])\
+                                .strftime("-%Y_%m_%d-%H_%M_%S")
+
+        plt.title(measure_service.graph_title(measure=measure,
+                                              equipment=equipment,
+                                              timestamp=timestamp))
 
         plt.ylabel(measure_service.vertical_title)
         plt.xlabel(measure_service.horizontal_title)
@@ -367,10 +372,8 @@ class BaseMeasurementExport:
         measure_service.apply_horizontal_axis(figurine=fig)
         measure_service.apply_vertical_axis(figurine=fig)
 
-        if not self.concat_measures:
-            timestamp = datetime.utcfromtimestamp(measure_result.data['time'])\
-                                .strftime("-%Y_%m_%d-%H_%M_%S")
-        else:
+
+        if self.concat_measures:
             timestamp = ""
 
         filename = self._generate_file_name(timestamp=timestamp)
