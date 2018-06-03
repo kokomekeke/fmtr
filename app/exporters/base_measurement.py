@@ -129,7 +129,7 @@ class BaseMeasurementExport:
 
         export_path = self._get_export_path(measure_run=self.measure_run)
         export_data = self.process()
-        print("CONCACT MEAS {}".format(self.concat_measures))
+
         if self.concat_measures:
             friendly_filename = self._generate_file_name(extension='csv')
             with self._open_file(export_path, friendly_filename) as file_handler:
@@ -146,9 +146,9 @@ class BaseMeasurementExport:
                     file_handler.write("%s\n" % ', '.join(result))
                 app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
         else:
-            iter_num = 0
             for item in export_data['data_items']:
-                friendly_filename = self._generate_file_name(prefix="-"+str(iter_num), extension='csv')
+                timestamp = fs_friendly_str(item[0])
+                friendly_filename = self._generate_file_name(prefix="-"+timestamp, extension='csv')
                 with self._open_file(export_path, friendly_filename) as file_handler:
                     for key in export_data['data_header'].keys():
                         file_handler.write(
@@ -161,7 +161,7 @@ class BaseMeasurementExport:
                     file_handler.write("\n")
                     file_handler.write("%s\n" % ', '.join(item))
                     app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
-                iter_num += 1
+                
 
 
 
