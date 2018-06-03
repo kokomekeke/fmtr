@@ -270,8 +270,8 @@ class BaseMeasurementExport:
         """
         generated_file_name = None
         if self.from_time and self.to_time:
-            generated_file_name = '%s%s__ETTOL_%s-EDDIG_%s' % (prefix,
-                                                             self.measure.name,
+            generated_file_name = '%s%s__ETTOL_%s-EDDIG_%s' % (self.measure.name,
+                                                             prefix,
                                                              self.from_time,
                                                              self.to_time)
         else:
