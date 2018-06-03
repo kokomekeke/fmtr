@@ -5,6 +5,7 @@ import threading
 import zipfile
 from collections import OrderedDict
 from mimetypes import MimeTypes
+from datetime import datetime
 
 import matplotlib.pyplot as plt
 from flask import send_file, current_app
@@ -147,7 +148,7 @@ class BaseMeasurementExport:
         else:
             iter_num = 0
             for item in export_data['data_items']:
-                friendly_filename = self._generate_file_name(prefix=str(iter_num)+"-", extension='csv')
+                friendly_filename = self._generate_file_name(prefix="-"+str(iter_num), extension='csv')
                 with self._open_file(export_path, friendly_filename) as file_handler:
                     for key in export_data['data_header'].keys():
                         file_handler.write(
@@ -366,8 +367,16 @@ class BaseMeasurementExport:
         measure_service.apply_horizontal_axis(figurine=fig)
         measure_service.apply_vertical_axis(figurine=fig)
 
-        file_name = os.path.join(export_path, '%s-%s.%s' % (
-            self.filename, measure_result.data['time'], self.EXPORT_IMAGE_EXTENSION_TYPE))
+        if not self.concat_measures:
+            timestamp = datetime.utcfromtimestamp(measure_result.data['time'])\
+                                .strftime("-%Y_%m_%d-%H_%M_%S")
+        else:
+            timestamp = ""
+        
+        file_name = os.path.join(export_path, '%s%s.%s' % (
+            self.filename, 
+            timestamp,
+            self.EXPORT_IMAGE_EXTENSION_TYPE))
         dpi = kernel.app.config['EXPORT_IMAGE_DPI']
         kernel.app.logger.info(
             'Generated new image from data-frame[%s] to %s (dpi=%s)' % (measure_result.id, file_name, dpi))
