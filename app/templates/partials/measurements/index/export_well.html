@@ -44,7 +44,15 @@
                         </a>
                     </div>
                 </div>
-                <div class="row form-group">
+                <div class="row form-group" style="border-top: 2px solid #ffffff;">
+                    <div class="col-sm-12">
+                            <input type="checkbox" id="generate_images">
+                            <small>képek generálása</small>
+                    </div>
+                    <div class="col-sm-12">
+                            <input type="checkbox" id="concat_measures">
+                            <small>összefűzés</small>
+                    </div>
                     <div class="col-sm-12">
                         <a onclick="sendForm()"
                            class="btn btn-default btn-block"
@@ -65,6 +73,8 @@
     function sendForm() {
         let formData = {};
         formData.form = $("#export_form").serializeArray();
+        formData['generate_images'] = document.getElementById("generate_images").checked;
+        formData['concat_measures'] = document.getElementById("concat_measures").checked;
         formData['checkbox_states'] = JSON.parse(localStorage.getItem("{{ equipment.slug }}-checkbox_states"));
         formData = JSON.stringify(formData);
         const batch_zip = new XMLHttpRequest();

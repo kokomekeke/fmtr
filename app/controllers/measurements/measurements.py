@@ -640,6 +640,8 @@ def export_batch(equipment_slug):
 
     batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
     request_json = request.get_json(silent=True)
+    print("----------------REQUEST JSON---------------------------")
+    print(request_json)
 
     from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
@@ -651,6 +653,10 @@ def export_batch(equipment_slug):
     for k in request_json['checkbox_states'].keys():
         if request_json['checkbox_states'].get(k) == True:
             measure_seq.append(k)
+
+    generate_images = request_json['generate_images']
+    concat_measures = request_json['concat_measures']
+
 
     measure_runs = equipment.filter_measure_runs(
         to_time=to_time,
@@ -665,6 +671,8 @@ def export_batch(equipment_slug):
         to_time=to_time,
         workstation_id=app.kernel().workstation.id,
         to_zip=False,
+        generate_images=generate_images,
+        concat_measures=concat_measures,
         batch_mode_folder="{}-{}".format(
             equipment.name,
             batch_date
