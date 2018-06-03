@@ -148,7 +148,7 @@ class BaseMeasurementExport:
         else:
             for item in export_data['data_items']:
                 timestamp = fs_friendly_str(item[0])
-                friendly_filename = self._generate_file_name(prefix="-"+timestamp, extension='csv')
+                friendly_filename = self._generate_file_name(timestamp="-"+timestamp, extension='csv')
                 with self._open_file(export_path, friendly_filename) as file_handler:
                     for key in export_data['data_header'].keys():
                         file_handler.write(
@@ -264,7 +264,7 @@ class BaseMeasurementExport:
         else:
             return os.path.join(kernel.app.config['EXPORT_FOLDER'], str(measure_run.id))
 
-    def _generate_file_name(self, prefix="", extension=None):
+    def _generate_file_name(self, timestamp="", extension=None):
         """
         Generate export file name
         :return: Generated export file name based on export date.
@@ -272,7 +272,7 @@ class BaseMeasurementExport:
         generated_file_name = None
         if self.from_time and self.to_time:
             generated_file_name = '%s%s__ETTOL_%s-EDDIG_%s' % (self.measure.name,
-                                                             prefix,
+                                                             timestamp,
                                                              self.from_time,
                                                              self.to_time)
         else:
@@ -372,10 +372,11 @@ class BaseMeasurementExport:
                                 .strftime("-%Y_%m_%d-%H_%M_%S")
         else:
             timestamp = ""
-        
-        file_name = os.path.join(export_path, '%s%s.%s' % (
-            self.filename, 
-            timestamp,
+
+        filename = self._generate_file_name(timestamp=timestamp)
+
+        file_name = os.path.join(export_path, '%s.%s' % (
+            filename,
             self.EXPORT_IMAGE_EXTENSION_TYPE))
         dpi = kernel.app.config['EXPORT_IMAGE_DPI']
         kernel.app.logger.info(
