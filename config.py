@@ -64,7 +64,7 @@ class Config(object):
     ALERTS = True
 
     # Export fajl DPI
-    EXPORT_IMAGE_DPI = 100
+    EXPORT_IMAGE_DPI = 200
     # Export kepeinek felbontasa
     EXPORT_RESOUTION_WIDTH = 800
     EXPORT_RESOUTION_HEIGHT = 600
