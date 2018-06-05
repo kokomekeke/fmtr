@@ -35,6 +35,7 @@ from app.models import db_session
 from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.utils import _datetime
+from app.utils import __str2time
 
 PER_PAGE = 20
 
@@ -54,6 +55,7 @@ create_success_message = 'Mérés "%s" létrehozva.'
 save_fail_message = 'A mérés bementeinek mentése sikertelen!'
 delete_fail_message = 'A mérés törlése sikertelen!'
 measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
+export_date_error_message = 'A szűrés záró dátuma nem lehet nagyobb mint a kezdő.'
 
 current_kernel = app.kernel()
 
@@ -80,6 +82,16 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     from_time = __str2time(from_str)
     to_time = __str2time(to_str)
+
+    """ Értelmetlen időszűrés kezelése, felhasználó értesítése """
+    if to_time and from_time and not to_time > from_time:
+        ssr_export_alert = { 'class': 'alert-warning',
+                             'msg': export_date_error_message}
+        from_time = datetime.now()
+        to_time =  from_time - timedelta(days=1)
+    else:
+        ssr_export_alert = None
+
 
     # TODO: modelhez
     total_count = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
@@ -143,6 +155,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         opened_measure_id=opened_measure_id,
         from_time=from_time,
         to_time=to_time,
+        ssr_export_alert=ssr_export_alert,
         handler_name=measure_service.client_handler_name,
         sched_form=SchedulerForm(),
         shift_number=measure_service.SHIFT_NUMBER,
@@ -273,7 +286,7 @@ def main_apply_measurement_changes():
                         form.data['name'],
                         form_data_with_foreign_keys,
                         measure_service.equipment_db.id,
-                        form.data[measure_service.time_key] + 15  # TODO: recheck, ez mi?
+                        form.data[measure_service.time_key] + 9  # TODO: recheck, ez mi?
                     )
 
                     current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
@@ -319,7 +332,7 @@ def main_apply_measurement_changes():
                         form.data['name'] if form.data['name'] is not None else str(datetime.now()),
                         form_data_with_foreign_keys,
                         measure_service.equipment_db.id,
-                        form.data[measure_service.time_key] + 15,  # TODO: recheck, ez mi?
+                        form.data[measure_service.time_key] + 9,  # TODO: recheck, ez mi?
                         id=request.form['measure_id']
                     )
 
@@ -428,7 +441,7 @@ def main_schedule_measurement(equipment_slug):
             #     form.data['name'] if form.data['name'] is not None else str(datetime.now()),
             #     form_data_with_foreign_keys,
             #     measure_service.equipment_db.id,
-            #     form.data[measure_service.time_key] + 15,  # TODO: recheck, ez mi?
+            #     form.data[measure_service.time_key] + 9,  # TODO: recheck, ez mi?
             #     id=request.form['measure_id']
             # )
 
@@ -997,14 +1010,3 @@ def initialize_running_data(measure_service):
         for eq_name in measure_service.related_equipments.keys():
             initial_data[eq_name] = related_equipment_services[eq_name].config
     return initial_data
-
-
-def __str2time(string, time_format='%Y-%m-%d_%H:%M:%S'):
-    if string is None:
-        string = ''
-    try:
-        time = datetime.strptime(string, time_format)
-    except ValueError:
-        time = None
-
-    return time

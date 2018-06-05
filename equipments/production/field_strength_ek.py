@@ -5,12 +5,11 @@ import time
 from pyvisa import constants
 
 
-
 @kernel.service_decorator('field_strength_ek_eq')
 class EquipmentFieldStrengthEK(Equipment):
+
     def config(self, parameters):
         self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f"], parameters)
-
 
         frequency = int(parameters['frequency_f'])
         port = str(parameters['port_f'])
@@ -19,15 +18,16 @@ class EquipmentFieldStrengthEK(Equipment):
         dem = str(parameters['dem_f'])
 
         # communication config
-        #TODO ez is itt jol be van hegesztve ide, miert nem a parameterekbol vesszuk?
+        # TODO ez is itt jol be van hegesztve ide, miert nem a parameterekbol vesszuk?
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
-        port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
-        #port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
-        #print('act port'+str(port))
+        # port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
+        # port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
+        # print('act port'+str(port))
 
-        self.instance = self.resource_manager.open_resource(port+'::INSTR', read_termination='\r', write_termination='\r\n')
+        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r',
+            write_termination='\r\n')
 
         # basic config for communication
         self.instance.baud_rate = baud_rate
@@ -45,23 +45,20 @@ class EquipmentFieldStrengthEK(Equipment):
         if parity_value == "even":
             self.instance.parity = constants.Parity.even
 
-
-        #set to AGC to setup the measured level
+        # set to AGC to setup the measured level
         self.write_instance('A00R0')
-        #print('erre atall'+str(self.query_instance('A00R?')))
+        # print('erre atall'+str(self.query_instance('A00R?')))
 
-        self.write_instance('A00F'+str(frequency))
+        self.write_instance('A00F' + str(frequency))
         # try:
         #     print('eq freq', self.query_instance(('A00F?')))
         # except IOError:
         #     print("error in querying instance")
-        #itt miert irjuk ki ujra az AGC modot?
+        # itt miert irjuk ki ujra az AGC modot?
         self.write_instance('A00R0')
         self.write_instance('A00DWC' + str(meas_time))
-        #ezt a szunetet miert irjuk ki? nem okoz ez valami ismeretlen parancs valaszt?
+        # ezt a szunetet miert irjuk ki? nem okoz ez valami ismeretlen parancs valaszt?
         self.write_instance(" ")
-
-
 
         # set demodulation mode
         if dem == "AM":
@@ -72,13 +69,12 @@ class EquipmentFieldStrengthEK(Equipment):
             self.instance.write('A00I3')
         if dem == "USB":
             self.instance.write('A00I2')
-        
+
         """ Itt állítjuk be a sávszéleséget. """
         self.write_instance('A00W' + str(bw))
 
-        #itt harmadszor irjuk ki az AGC modot, tenyleg kell ennyiszer?
-        self.instance.write('A00R0') #set the receiver to AGC
-
+        # itt harmadszor irjuk ki az AGC modot, tenyleg kell ennyiszer?
+        self.instance.write('A00R0')  # set the receiver to AGC
 
         print('EK895REC: start the measurement')
         # start the measurement
@@ -87,11 +83,11 @@ class EquipmentFieldStrengthEK(Equipment):
 
         while (1):
             try:
-                self.compensation_level=(self.query_instance('A00L?'))
+                self.compensation_level = (self.query_instance('A00L?'))
                 print(self.compensation_level)
-                if self.compensation_level.strip('\n')[1]=='P0':
+                if self.compensation_level.strip('\n')[1] == 'P0':
                     self.compensation_level = (self.query_instance('A00L?'))
-                elif self.compensation_level.strip('\n')[1]=='P1':
+                elif self.compensation_level.strip('\n')[1] == 'P1':
                     self.compensation_level = (self.query_instance('A00L?'))
                 else:
                     break
@@ -99,18 +95,17 @@ class EquipmentFieldStrengthEK(Equipment):
                 print('error a rendszerben')
             time.sleep(1)
 
-
-        print('measures level ek'+str(self.compensation_level))
+        print('measures level ek' + str(self.compensation_level))
         measurement = str(self.compensation_level).strip('\nLP')
-        print('ez a dgc szintje'+measurement)
+        print('ez a dgc szintje' + measurement)
 
-        #measurement=10
-        self.instance.write('A00R2') #set to DGC
+        # measurement=10
+        self.instance.write('A00R2')  # set to DGC
 
-        if int(measurement)<20:
-            self.instance.write('A00D'+str(99))
-        if int(measurement)<40 and int(measurement)>=20:
-            self.instance.write('A00D'+str(80))
+        if int(measurement) < 20:
+            self.instance.write('A00D' + str(99))
+        if int(measurement) < 40 and int(measurement) >= 20:
+            self.instance.write('A00D' + str(80))
         if int(measurement) < 60 and int(measurement) >= 40:
             self.instance.write('A00D' + str(60))
         if int(measurement) < 80 and int(measurement) >= 60:
@@ -118,31 +113,33 @@ class EquipmentFieldStrengthEK(Equipment):
         if int(measurement) >= 80:
             self.instance.write('A00D00')
 
-        #ezek nincsennek a sim/yaml ben definialva....
-        #print('actual mode:'+str(self.query_instance('A00R?')))
-        #print('erosites' + str(self.query_instance('A00D?')))
+        # ezek nincsennek a sim/yaml ben definialva....
+        # print('actual mode:'+str(self.query_instance('A00R?')))
+        # print('erosites' + str(self.query_instance('A00D?')))
 
     def measure(self, parameters):
 
         print('begin ek measure')
 
-        self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f", "interval", "period"], parameters)
+        self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f", "interval", "period"],
+                              parameters)
 
         print('begin ek measure after check')
         port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
-        print('ek measure port:'+str(port))
+        print('ek measure port:' + str(port))
 
-        port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
-        #port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
+        # port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
+        # port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
 
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r', write_termination='\r\n')
+            self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r',
+                                                                write_termination='\r\n')
 
         # basic config for communication
         self.instance.baud_rate = baud_rate
@@ -168,17 +165,16 @@ class EquipmentFieldStrengthEK(Equipment):
             _start = datetime.datetime.now()
             start_time = time.time()
             _start2 = datetime.datetime.now()
-            measurement='D'
-            while measurement[0]=='D':
+            measurement = 'D'
+            while measurement[0] == 'D':
                 measurement = self.query_instance('A00L?')
-                print('unstripped result:'+str(measurement))
+                print('unstripped result:' + str(measurement))
                 print('query_instance', datetime.datetime.now() - _start2)
                 print(measurement)
                 measurement = str(measurement).strip('\nLP')
 
-            print("ek measurement send to:"+str(measurement))
+            print("ek measurement send to:" + str(measurement))
             yield dict(time=start_time, result=(measurement), amp_k_fact=0)
-
 
             print('xxx', datetime.datetime.now() - _start)
 

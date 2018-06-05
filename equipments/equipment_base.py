@@ -1,3 +1,4 @@
+import platform
 import time
 import threading
 
@@ -22,6 +23,41 @@ class Equipment(LoggableMixin):
     resource_manager = None
     instance = None  # type: Resource
     logging_enabled = False
+
+    # TODO: rendesen kellene az adressseket végig megadni
+    def resolve_serial_address_platform_independent(self, address_part='ASRL/dev/ttyS1'):
+        """
+        Workaround a PyVisa sim soros port olvasasi problemajara
+
+        https://bitbucket.org/sgx/fmeter/issues/688/ek895-soros-port-elnevezes-valtoztatas
+
+        :param address_part:
+        :return:
+        """
+        try:
+            serial_port = address_part.replace('ASRL', '').replace('::INSTR', '')
+            if platform.platform() == 'Windows' or (
+                    kernel.app.config['VISA_BACKEND'] != '@py' or kernel.app.config['VISA_BACKEND'] != '@ni'):
+                digits = [s for s in serial_port.split('ttyS') if s.isdigit()]
+                platform_dependent_port = digits[0]
+            else:
+                platform_dependent_port = serial_port
+
+            serial_resource_name = 'ASRL%s::INSTR' % platform_dependent_port
+
+            self.logger.warning(
+                'Resolved serial resource name[visa-backend="%s", platform="%s", environment="%s"]: "%s" -> "%s"' % (
+                    platform.platform(),
+                    kernel.app.config['VISA_BACKEND'],
+                    kernel.environment,
+                    address_part,
+                    serial_resource_name
+                ))
+
+            return serial_resource_name
+        except BaseException as e:
+            self.logger.error('Serial addres resolving not succeed: %s -> %s, %s, %s' % (
+                address_part, str(e), platform.platform(), kernel.app.config['VISA_BACKEND']))
 
     def __init__(self, **kwargs) -> None:
         super().__init__()
@@ -83,7 +119,7 @@ class Equipment(LoggableMixin):
             raise MeasureException(
                 message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))
 
-    def delay_blocking(self, delay, delay_name = None, **kwargs):
+    def delay_blocking(self, delay, delay_name=None, **kwargs):
         """ Kill prev. running cntdown """
         self.terminate_delay_gracefully()
         self.terminated = False
@@ -106,7 +142,7 @@ class Equipment(LoggableMixin):
             time.sleep(1)
         self.exited = True
 
-    def delay_non_blocking(self, delay, delay_name = None, **kwargs):
+    def delay_non_blocking(self, delay, delay_name=None, **kwargs):
         delay_thread = threading.Thread(target=self.delay_blocking, args=([delay, delay_name]), kwargs=kwargs)
         delay_thread.daemon = True
         delay_thread.start()

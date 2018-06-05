@@ -73,6 +73,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in esmb")
         data = kwargs['result'].strip("\r\n\t")
+        self.amp_k_fact = kwargs['amp_k_fact']
         return dict(
             chart=dict(
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),

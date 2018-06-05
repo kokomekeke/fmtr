@@ -1,0 +1,46 @@
+<script>
+    /* EK BW SELECTOR option limitalas EK DEM MODE alapjan i#735 */
+    function limitEkBWOptions(obj) {
+        switch (obj.value) {
+            case "USB":
+            case "LSB":
+                template =
+                    `<option value="24">2400</option>
+                        <option value="27">2700</option>
+                        <option value="31">3100</option>`
+                break;
+            case "FM":
+                template =
+                    `<option value="40">4000</option>
+                        <option value="48">4800</option>
+                        <option value="60">6000</option>
+                        <option value="80">8000</option>`
+                break;
+            default:
+                template =
+                    `<option value="1">150</option>
+                        <option value="3">300</option>
+                        <option value="6">600</option>
+                        <option value="10">1000</option>
+                        <option value="15">1500</option>
+                        <option value="24">2400</option>
+                        <option value="27">2700</option>
+                        <option value="31">3100</option>
+                        <option value="40">4000</option>
+                        <option value="48">4800</option>
+                        <option value="60">6000</option>
+                        <option value="80">8000</option>`                          
+        }
+
+        /* Jelenlegi optionok dropolasa és uj template injectalasa */
+        $("select[id$='bw_f']").empty().append(template);
+    }
+    
+    /* Betoltes utani elso beallitas */
+    limitEkBWOptions($("select[id$='dem_f']")[0]);
+
+    /* dem_f mezo valtozasanak figyelese */
+    $("select[id$='dem_f']").on("change", function () {
+        limitEkBWOptions(this);
+    });
+</script>
