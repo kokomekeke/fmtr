@@ -640,8 +640,6 @@ def export_batch(equipment_slug):
 
     batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
     request_json = request.get_json(silent=True)
-    print("----------------REQUEST JSON---------------------------")
-    print(request_json)
 
     from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
@@ -654,6 +652,10 @@ def export_batch(equipment_slug):
         if request_json['checkbox_states'].get(k) == True:
             measure_seq.append(k)
 
+    current_kernel.socketio.emit("export_state", dict(
+        text_log='%d darab mérés kijelölve exportra' % len(measure_seq),
+    ))
+
     generate_images = request_json['generate_images']
     concat_measures = request_json['concat_measures']
 
@@ -663,6 +665,10 @@ def export_batch(equipment_slug):
         from_time=from_time,
         measure_seq=measure_seq
     )
+
+    current_kernel.socketio.emit("export_state", dict(
+        num_of_runs=len(measure_runs.all())
+    ))
 
     meas_export = BatchMeasurementExport(
         measure_runs=measure_runs,

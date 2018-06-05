@@ -17,6 +17,7 @@ from app.models import MeasureRun, Measure, db_session
 from app.utils import fs_friendly_str
 
 kernel = app.kernel()
+socket = app.kernel().socketio
 
 
 def onerror(func, path, exc_info):
@@ -130,6 +131,10 @@ class BaseMeasurementExport:
         export_path = self._get_export_path(measure_run=self.measure_run)
         export_data = self.process()
 
+        socket.emit("export_state", dict(
+            text_log='[%s] - CSV fájlok generálása' % self.measure_run.measure.name
+        ))
+
         if self.concat_measures:
             friendly_filename = self._generate_file_name(extension='csv')
             with self._open_file(export_path, friendly_filename) as file_handler:
@@ -161,6 +166,10 @@ class BaseMeasurementExport:
                     file_handler.write("\n")
                     file_handler.write("%s\n" % ', '.join(item))
                     app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
+                
+        socket.emit("export_state", dict(
+            finished=True
+        ))
                 
 
 
@@ -196,6 +205,9 @@ class BaseMeasurementExport:
         result_query = self.measure_run.measure.results_query
 
         kernel.app.logger.warning('Export measurement %s ...' % self.measure_run.measure.equipment.slug)
+        socket.emit("export_state", dict(
+            text_log='[%s] - adatok lekérése a DB-ről.' %  self.measure_run.measure.name
+        ))
 
         if self.from_time and self.to_time:
             measure_run_results = result_query.filter(
@@ -317,6 +329,12 @@ class BaseMeasurementExport:
         :param equipment:
         :return:
         """
+
+        socket.emit("export_state", dict(
+            text_log='[%s] - kép fájlok generálása' % self.measure_run.measure.name
+        ))
+
+
         points = measure_result.visualization_data['data']
 
         x_values = [measure_service.get_representable_value(p['x'], measure_result.created_at) for p in points]
@@ -503,6 +521,10 @@ class BatchMeasurementExport(BaseMeasurementExport):
 
         current_app.logger.warning('Setup batch export for %s ...' % equipment.slug)
 
+        socket.emit("export_state", dict(
+            text_log='Kötegelt exportálás kezdése a %s mérésein.' % equipment.name
+        ))
+
         super().__init__(
             workstation_id=workstation_id,
             equipment=equipment,
@@ -579,8 +601,12 @@ class BatchMeasurementExport(BaseMeasurementExport):
         # thread.daemon = True
         # thread.run()
         # self.export_with_pictures()
+
         for current_measure_run in self.measure_runs:
             app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
+            socket.emit("export_state", dict(
+                text_log='[%s] - mérés exportálása elindítva' % current_measure_run.measure.name
+            ))
             self.measure_run = current_measure_run
             self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
             self.export_path = self._get_export_path(measure_run=self.measure_run)
