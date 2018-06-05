@@ -1119,8 +1119,8 @@ class MeasureService(LoggableMixin):
     EXPORT_IMAGE_MARGIN_RGHT = 100
     EXPORT_IMAGE_MARGIN_BOTTOM = 100
 
-    def graph_title(self, measure: MeasureModel, equipment: EquipmentModel):
-        return '%s: %s' % (equipment.name, measure.name)
+    def graph_title(self, measure: MeasureModel, equipment: EquipmentModel, timestamp=""):
+        return '%s: %s %s' % (equipment.name, measure.name, timestamp)
 
     @property
     def horizontal_title(self):
