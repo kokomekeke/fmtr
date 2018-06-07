@@ -35,6 +35,8 @@ from app.scheduler import Scheduler
 from app.utils import _datetime
 from app.utils import __str2time
 
+MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
+
 PER_PAGE = 20
 
 blueprint = Blueprint(
@@ -83,13 +85,12 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     """ Értelmetlen időszűrés kezelése, felhasználó értesítése """
     if to_time and from_time and not to_time > from_time:
-        ssr_export_alert = { 'class': 'alert-warning',
-                             'msg': export_date_error_message}
+        ssr_export_alert = {'class': 'alert-warning',
+                            'msg': export_date_error_message}
         from_time = datetime.now()
-        to_time =  from_time - timedelta(days=1)
+        to_time = from_time - timedelta(days=1)
     else:
         ssr_export_alert = None
-
 
     # TODO: modelhez
     total_count = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
@@ -646,7 +647,6 @@ def export_batch(equipment_slug):
 
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 
-
     measure_seq = []
     for k in request_json['checkbox_states'].keys():
         if request_json['checkbox_states'].get(k) == True:
@@ -658,7 +658,6 @@ def export_batch(equipment_slug):
 
     generate_images = request_json['generate_images']
     concat_measures = request_json['concat_measures']
-
 
     measure_runs = equipment.filter_measure_runs(
         to_time=to_time,
@@ -915,7 +914,7 @@ def create_related_forms(measure_service, form, forms=dict()):
                 'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
 
             related_measure = MeasureFactory.create_and_save(
-                None,
+                MINOR_MEASUREMENT_NAME % form.data['name'],
                 forms[eq_name].data,
                 related_equipment_services[eq_name].equipment_db.id,
                 int(forms[eq_name].data[related_equipment_services[eq_name].time_key]) + 5,
@@ -940,7 +939,7 @@ def persist_related_forms(measure_service, form, forms=dict()):
             current_kernel.app.logger.info(
                 'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
             related_measure = MeasureFactory.edit_and_save(
-                None,
+                MINOR_MEASUREMENT_NAME % form.data['name'],
                 forms[eq_name].data,
                 related_equipment_services[eq_name].equipment_db.id,
                 int(forms[eq_name].data[related_equipment_services[eq_name].time_key]) + 5,
@@ -957,7 +956,9 @@ def persist_related_forms(measure_service, form, forms=dict()):
 def schedule_related_forms(measure_service, measure_entity: Measure, form, forms=dict()):
     # form_data_with_foreign_keys = form.data
     current_kernel.app.logger.info('Measurement "%s" scheduler form data: %s' % (
-        measure_service.name, form.data if hasattr(form, 'data') else form))
+        measure_service.name,
+        form.data if hasattr(form, 'data') else form
+    ))
     related_equipment_services = measure_service.get_related_services()
     if measure_service.related_equipments is not None:
         related_measurement_map = measure_entity.related_measurements_map
