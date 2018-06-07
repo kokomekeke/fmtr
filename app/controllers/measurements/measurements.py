@@ -83,13 +83,12 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     """ Értelmetlen időszűrés kezelése, felhasználó értesítése """
     if to_time and from_time and not to_time > from_time:
-        ssr_export_alert = { 'class': 'alert-warning',
-                             'msg': export_date_error_message}
+        ssr_export_alert = {'class': 'alert-warning',
+                            'msg': export_date_error_message}
         from_time = datetime.now()
-        to_time =  from_time - timedelta(days=1)
+        to_time = from_time - timedelta(days=1)
     else:
         ssr_export_alert = None
-
 
     # TODO: modelhez
     total_count = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
@@ -646,7 +645,6 @@ def export_batch(equipment_slug):
 
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 
-
     measure_seq = []
     for k in request_json['checkbox_states'].keys():
         if request_json['checkbox_states'].get(k) == True:
@@ -658,7 +656,6 @@ def export_batch(equipment_slug):
 
     generate_images = request_json['generate_images']
     concat_measures = request_json['concat_measures']
-
 
     measure_runs = equipment.filter_measure_runs(
         to_time=to_time,
@@ -684,9 +681,22 @@ def export_batch(equipment_slug):
             batch_date
         )
     )
-    generated_file_path = meas_export.run_export()
+    # export_response = redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug)), 302
 
-    return meas_export.download_response()
+    try:
+
+        generated_file_path = meas_export.run_export()
+
+        export_response = meas_export.download_response()
+
+
+    except FileNotFoundError as fnfe:
+        app.kernel().app.logger.warning(fnfe)
+        flash(str(fnfe))
+        export_response = str(fnfe), 302
+
+    finally:
+        return export_response
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>",

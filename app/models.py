@@ -263,6 +263,10 @@ class Measure(db.Model, ModelJsonable):
     def measure_runs_ordered(self):
         return self.measure_runs  # .order_by(desc(MeasureRun.start_at))
 
+    @property
+    def no_runs(self):
+        return db_session.query(MeasureRun).filter_by(measure_id=self.id).count() == 0
+
 
 class MeasureRun(db.Model, ModelJsonable):
     __tablename__ = 'measure_runs'

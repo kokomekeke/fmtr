@@ -76,8 +76,8 @@ class BaseMeasurementExport:
         mime_type = MimeTypes().guess_type(file_name)
 
         return send_file(os.path.realpath(self.output_file_path),
-                         mimetype=mime_type[0],
-                         as_attachment=True)
+                             mimetype=mime_type[0],
+                             as_attachment=True)
 
     def download_response_zipped(self):
         """
@@ -157,6 +157,12 @@ class BaseMeasurementExport:
                 for result in export_data['data_items']:
                     file_handler.write("%s\n" % ', '.join(result))
                 app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
+                socket.emit("export_state", dict(
+                    text_log='Mérés "%s-%s" exportálva.' % (
+                        self.exported_measure_name,
+                        self.exported_measure_time
+                    )
+                ))
         else:
             for item in export_data['data_items']:
                 timestamp = fs_friendly_str(item[0])
@@ -177,13 +183,16 @@ class BaseMeasurementExport:
                     file_handler.write("\n")
                     file_handler.write("%s\n" % ', '.join(item))
                     app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
-                
+                    socket.emit("export_state", dict(
+                        text_log='Mérés "%s-%s" exportálva.' % (
+                            self.exported_measure_name,
+                            self.exported_measure_time
+                        )
+                    ))
+
         socket.emit("export_state", dict(
             finished=True
         ))
-                
-
-
 
         return export_data
 
@@ -566,12 +575,14 @@ class BatchMeasurementExport(BaseMeasurementExport):
         :param measure_run: Measure run entity
         :return: Export path
         """
-        if measure_run is None:
-            return kernel.app.config['EXPORT_FOLDER']
-        else:
-            return os.path.join(kernel.app.config['EXPORT_FOLDER'],
-                                'batch_mode',
-                                self.batch_mode_folder)
+        # if measure_run is None:
+        #     return kernel.app.config['EXPORT_FOLDER']
+        # else:
+        return os.path.join(
+            kernel.app.config['EXPORT_FOLDER'],
+            'batch_mode',
+            self.batch_mode_folder
+        )
 
     # def download_batch_zip(self):
     #     """
@@ -612,8 +623,11 @@ class BatchMeasurementExport(BaseMeasurementExport):
             'zipped',
             self.batch_mode_folder
         )
-        shutil.make_archive(self.zip_file_path, "zip", self.export_path)
-        app.kernel().app.logger.info('New zipped batch export "/batch_mode/zipped/%s" created' % self.filename)
+        if os._exists(self.zip_file_path):
+            shutil.make_archive(self.zip_file_path, "zip", self.export_path, logger=current_app.logger)
+            app.kernel().app.logger.info('New zipped batch export "/batch_mode/zipped/%s" created' % self.filename)
+        else:
+            app.kernel().app.logger.info('No zip file created')
         self.output_file_path = '%s.%s' % (self.zip_file_path, self.COMPRESSED_OUTPUT_FORMAT)
 
     def run_export(self, **kwargs):
@@ -627,6 +641,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
         # thread.run()
         # self.export_with_pictures()
 
+        current_app.logger.warning('Begin batch-export ...')
         for current_measure_run in self.measure_runs:
             app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
             socket.emit("export_state", dict(
@@ -639,8 +654,13 @@ class BatchMeasurementExport(BaseMeasurementExport):
 
             self.export_with_pictures()
 
+        current_app.logger.warning('Finalizing batch-export ...')
+
         self.filename = self._generate_file_name(extension='zip')
+
         self.create_batch_zip()
+
+        current_app.logger.warning('Export zip created')
 
         socket.emit("export_state", dict(
             text_log='Kötegelt export befejezve'

@@ -87,7 +87,7 @@
         export_div: $('#export_well'),
         export_endpoint: "{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug, equipment_id=equipment.id) }}",
         filter_endpoint: "{{ url_for('measurements.measurements.index', page=page, active_result_page=1, opened_measure_id=1, equipment_slug = equipment.slug, from_str = '__FROM__', to_str = '__TO__') }}",
-        all_true_checkbox: { {% for measure in all_meas %} "{{ measure.id }}": true, {% endfor %} },
+        all_true_checkbox: { {% for measure in all_meas %} "{{ measure.id }}": {{'false' if measure.no_runs else 'true' }}, {% endfor %} },
         local_storage_addr: "{{ equipment.slug }}-checkbox_states",
         socket: socket
     };
