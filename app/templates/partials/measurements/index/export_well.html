@@ -68,16 +68,25 @@
         </div>
 
     </form>
-    <div id="export_progress_box" style="border-top: 2px solid #ffffff;">
-            <p class="lead">Az export jelenlegi állapota: </p>
+    <div id="export_progress_box" class="panel panel-info">
+        <div class="panel-heading">
+            Az export jelenlegi állapota
+            <a href="#" class="close"
+            onclick="exp_widget.toggleProcessIndicatorsVisbility(false);"
+            aria-label="close">
+            &times;
+            </a>
+        </div>
+        <div class="panel-body">
             <div class="progress">
                 <div id="progress_bar" class="progress-bar progress-bar-info active" role="progressbar"
                 aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">
                     [0/0]
                 </div>
             </div>
-            <textarea class="form-control" rows="5" id="export_log" readonly="true" >
+            <textarea class="form-control" rows="10" id="export_log" readonly="true" >
             </textarea>
+        </div>
     </div>
     
 </div>
