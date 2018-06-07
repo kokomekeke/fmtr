@@ -11,7 +11,6 @@ from math import ceil
 
 import eventlet
 import jsonpickle
-from PIL import Image, ImageDraw
 
 import app
 from app.common import LoggableMixin
