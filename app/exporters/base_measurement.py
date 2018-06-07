@@ -205,7 +205,7 @@ class BaseMeasurementExport:
         """
         if self.from_time and self.to_time:
             return fs_friendly_str("{}__ETTOL_{}-EDDIG_{}.csv".format(self.measure.name,
-                                                                      self.from_time,
+                                                                      self.measure_run.start_at,
                                                                       self.to_time))
         else:
             return "{}.csv".format(fs_friendly_str(self.measure.name))
