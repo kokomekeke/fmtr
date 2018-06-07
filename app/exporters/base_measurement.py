@@ -51,8 +51,11 @@ class BaseMeasurementExport:
         self.equipment = equipment
 
         self.to_zip = to_zip
-        self.generate_images=generate_images
-        self.concat_measures=concat_measures
+        self.generate_images = generate_images
+        self.concat_measures = concat_measures
+
+        self.measure = None
+        self.measure_run = None
 
         current_app.logger.warning('Setup export ...')
         current_app.logger.info('Workstation: %s' % self.workstation.slug)
@@ -140,7 +143,11 @@ class BaseMeasurementExport:
             with self._open_file(export_path, friendly_filename) as file_handler:
                 for key in export_data['data_header'].keys():
                     file_handler.write(
-                        "%s: %s\n" % (export_data['data_header'][key]['label'], export_data['data_header'][key]['value']))
+                        "%s: %s\n" % (
+                            export_data['data_header'][key]['label'],
+                            export_data['data_header'][key]['value']
+                        )
+                    )
 
                 file_handler.write("\n")
                 for marker in export_data['data_markers']:
@@ -153,11 +160,15 @@ class BaseMeasurementExport:
         else:
             for item in export_data['data_items']:
                 timestamp = fs_friendly_str(item[0])
-                friendly_filename = self._generate_file_name(timestamp="-"+timestamp, extension='csv')
+                friendly_filename = self._generate_file_name(timestamp="-" + timestamp, extension='csv')
                 with self._open_file(export_path, friendly_filename) as file_handler:
                     for key in export_data['data_header'].keys():
                         file_handler.write(
-                            "%s: %s\n" % (export_data['data_header'][key]['label'], export_data['data_header'][key]['value']))
+                            "%s: %s\n" % (
+                                export_data['data_header'][key]['label'],
+                                export_data['data_header'][key]['value']
+                            )
+                        )
 
                     file_handler.write("\n")
                     for marker in export_data['data_markers']:
@@ -198,7 +209,7 @@ class BaseMeasurementExport:
         """
         results = []
         markers = []
-        pictures = [] # TODO: ez itt mindig üres... Kell-e?
+        pictures = []  # TODO: ez itt mindig üres... Kell-e?
 
         k_factor = self.measure_run.measure.k_factor
 
@@ -206,7 +217,7 @@ class BaseMeasurementExport:
 
         kernel.app.logger.warning('Export measurement %s ...' % self.measure_run.measure.equipment.slug)
         socket.emit("export_state", dict(
-            text_log='[%s] - adatok lekérése a DB-ről.' %  self.measure_run.measure.name
+            text_log='[%s] - adatok lekérése a DB-ről.' % self.measure_run.measure.name
         ))
 
         if self.from_time and self.to_time:
@@ -248,7 +259,6 @@ class BaseMeasurementExport:
                             equipment=self.measure_run.measure.equipment,
                             measure_service=measure_service
                         )
-            
 
         return results, markers, pictures
 
@@ -276,6 +286,22 @@ class BaseMeasurementExport:
         else:
             return os.path.join(kernel.app.config['EXPORT_FOLDER'], str(measure_run.id))
 
+    @property
+    def exported_measure_name(self):
+        """
+        Fajlnevbe kerulo meres neve
+        :return: A fajl neve a meres nevevel kezdodik, ha van meres
+        """
+        return self.measure.name if self.measure is not None else self.equipment.name
+
+    @property
+    def exported_measure_time(self):
+        """
+        Fajlnevbe kerulo meresi ido
+        :return: Ures ha nincs futo meres, meresi ideje ha van.ó
+        """
+        return self.measure_run.start_at if self.measure_run is not None else ''
+
     def _generate_file_name(self, timestamp="", extension=None):
         """
         Generate export file name
@@ -283,12 +309,14 @@ class BaseMeasurementExport:
         """
         generated_file_name = None
         if self.from_time and self.to_time:
-            generated_file_name = '%s%s__ETTOL_%s-EDDIG_%s' % (self.measure.name,
-                                                                      self.measure_run.start_at,
-                                                             self.from_time,
-                                                             self.to_time)
+            generated_file_name = '%s%s__ETTOL_%s-EDDIG_%s' % (
+                self.exported_measure_name,
+                self.exported_measure_time,
+                self.from_time,
+                self.to_time
+            )
         else:
-            generated_file_name = '%s' % self.measure.name
+            generated_file_name = '%s' % self.exported_measure_name
 
         friendly_file_name = fs_friendly_str(generated_file_name)
 
@@ -334,7 +362,6 @@ class BaseMeasurementExport:
             text_log='[%s] - kép fájlok generálása' % self.measure_run.measure.name
         ))
 
-
         points = measure_result.visualization_data['data']
 
         x_values = [measure_service.get_representable_value(p['x'], measure_result.created_at) for p in points]
@@ -377,8 +404,8 @@ class BaseMeasurementExport:
 
         ax.grid()
 
-        timestamp = datetime.utcfromtimestamp(measure_result.data['time'])\
-                                .strftime("-%Y_%m_%d-%H_%M_%S")
+        timestamp = datetime.utcfromtimestamp(measure_result.data['time']) \
+            .strftime("-%Y_%m_%d-%H_%M_%S")
 
         plt.title(measure_service.graph_title(measure=measure,
                                               equipment=equipment,
@@ -389,7 +416,6 @@ class BaseMeasurementExport:
 
         measure_service.apply_horizontal_axis(figurine=fig)
         measure_service.apply_vertical_axis(figurine=fig)
-
 
         if self.concat_measures:
             timestamp = ""
@@ -495,7 +521,6 @@ class SingleMeasurementExport(BaseMeasurementExport):
 
     def clean_up(self):
         if kernel.app.config['CLEANUP_AFTER_EXPORT']:
-
             shutil.rmtree(self.export_path)  # , onerror=onerror)
             app.kernel().app.logger.warning(
                 "Cleaup after generate all export for measurement[%s]: %s" % (
@@ -616,6 +641,10 @@ class BatchMeasurementExport(BaseMeasurementExport):
 
         self.filename = self._generate_file_name(extension='zip')
         self.create_batch_zip()
+
+        socket.emit("export_state", dict(
+            text_log='Kötegelt export befejezve'
+        ))
 
         return self.output_file_path
 
