@@ -85,6 +85,20 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Frekvencia'
+
+    @property
+    def vertical_title(self):
+        return 'dBuV/m'
+
+    def apply_horizontal_axis(self, figurine):
+        pass
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         self.config = config
         self.config['no_val_f'] = self.NO_VAL
@@ -179,7 +193,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
             #freq_error=self.equipment_params['esmb_fft_freq_error'],

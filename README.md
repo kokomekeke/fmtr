@@ -77,6 +77,14 @@ FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez 
 sudo apt-get install portaudio19-dev
 ```
 
+# Export képek
+
+1. A `matplotlib` csomaghoz telepíteni kell annak Linux OS csomagját is:
+
+```bash
+sudo apt-get install python3-tk
+```
+
 ## Hasznos program
 
 DBeaver - Adatbáziskezelő

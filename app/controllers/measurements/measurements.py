@@ -5,7 +5,7 @@ from datetime import datetime
 from datetime import timedelta
 
 import jsonpickle
-from flask import Blueprint
+from flask import Blueprint, after_this_request
 from flask import flash
 from flask import jsonify
 from flask import redirect
@@ -18,10 +18,8 @@ from sqlalchemy import func
 
 import app
 from app.exceptions import MeasureException, PersistenceException
-from app.exporters.base_measurement import BaseMeasurementExport
-from app.exporters.base_measurement import SingleMeasurementExport
-from app.exporters.base_measurement import MassMeasurementExport
 from app.exporters.base_measurement import BatchMeasurementExport
+from app.exporters.base_measurement import SingleMeasurementExport
 from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
@@ -102,15 +100,14 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     offset = (page - 1) * PER_PAGE
     # TODO: modelhez
-    measure_query = db_session.query(Measure)\
-        .filter_by(major=True)\
-        .join(Equipment).filter(Equipment.id == equipment.id)\
+    measure_query = db_session.query(Measure) \
+        .filter_by(major=True) \
+        .join(Equipment).filter(Equipment.id == equipment.id) \
         .order_by(asc(Measure.name))
 
     measures = measure_query.all()
     all_meas = measures
     measures = measures[offset:offset + PER_PAGE]
-
 
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:
@@ -223,7 +220,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         **forms)
 
 
-@blueprint.route("/job/kill/<int:job_id>", methods=['POST','GET'])
+@blueprint.route("/job/kill/<int:job_id>", methods=['POST', 'GET'])
 def kill_measurement_job(job_id):
     try:
         # job_id = request.form['schedule_id']
@@ -498,6 +495,7 @@ def main_validate_measurement(equipment_slug):
         else:
             return jsonify({"status": 1})
 
+
 @blueprint.route("/markers/<int:result_id>", methods=['GET', 'POST'])
 def markers(result_id):
     """
@@ -510,12 +508,13 @@ def markers(result_id):
 
     if request.method == 'POST':
         measure_result.markers = request.json
-        app.kernel().app.logger.warning('Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
+        app.kernel().app.logger.warning(
+            'Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
         db_session.add(measure_result)
         db_session.commit()
 
-
     return jsonify(measure_result.markers)
+
 
 @blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>",
@@ -535,7 +534,8 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 
     print('available to get the id')
     exporter = SingleMeasurementExport(
-        measure_run_id=measure_run.id,
+        measure_run=measure_run,
+        equipment=equipment,
         workstation_id=measure_run.measure.equipment.workstation_id)
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
@@ -607,45 +607,24 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
 def export(equipment_slug, run_id, to_zip=False):
+    @after_this_request
+    def cleanup(response):
+        meas_export.clean_up()
+        return response
+
+    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
-    measure_result_ids = request.form.getlist('export')
-    measure_result_ids = [
-        int(id) for id in measure_result_ids] if measure_result_ids else None
-    print('measure_results_id' + str(measure_result_ids))
-    to_zip = request.form.get("to_zip")
-    to_zip = bool(to_zip)
     from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
     meas_export = SingleMeasurementExport(
-        measure_run_id=measure_run.id,
+        measure_run=measure_run,
+        equipment=equipment,
         from_time=from_time,
         to_time=to_time,
         workstation_id=measure_run.measure.workstation_id,
         to_zip=to_zip)
-    meas_export.export_in_thread()
-    if to_zip:
-        return meas_export.download_response_zipped()
-    else:
-        return meas_export.download_response()
+    generated_file_path = meas_export.run_export()
 
-
-@blueprint.route("/measurements/<string:equipment_slug>/<int:measure_id>/export_all", methods=['POST'])
-def export_all(equipment_slug, measure_id, to_zip=False):  #
-    measure = db_session.query(Measure).get(measure_id)
-
-    to_zip = request.form.get("to_zip")
-    to_zip = bool(to_zip)
-    from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
-    to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
-
-    meas_export = MassMeasurementExport(
-        measure_id=measure.id,
-        from_time=from_time,
-        to_time=to_time,
-        workstation_id=measure.workstation_id,
-        to_zip=to_zip
-    )
-    meas_export.export_in_thread()
     if to_zip:
         return meas_export.download_response_zipped()
     else:
@@ -654,42 +633,60 @@ def export_all(equipment_slug, measure_id, to_zip=False):  #
 
 @blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
 def export_batch(equipment_slug):
+    @after_this_request
+    def cleanup(response_after):
+        meas_export.clean_up()
+        return response_after
+
     batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
     request_json = request.get_json(silent=True)
 
     from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
 
-    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 
-    measures_query = db_session.query(Measure).filter_by(major=True)\
-                                              .join(Equipment)\
-                                              .filter(Equipment.id == equipment.id)\
-                                              .order_by(asc(Measure.name))
-    measures = measures_query.all()
 
-    has_export = False
+    measure_seq = []
+    for k in request_json['checkbox_states'].keys():
+        if request_json['checkbox_states'].get(k) == True:
+            measure_seq.append(k)
 
-    for measure in measures:
-        runs = measure.get_measure_runs_by_interval(from_ts=None, to_ts=None)
-        if runs and request_json['checkbox_states'].get(str(measure.id), False):
-            has_export = True
-            meas_export = BatchMeasurementExport(
-                measure_id=measure.id,
-                from_time=from_time,
-                to_time=to_time,
-                workstation_id=measure.workstation_id,
-                to_zip=False,
-                batch_mode_folder="{}-{}".format(
-                                                 equipment.name,
-                                                 batch_date
-                                                )
-            )
-            meas_export.export_in_thread()
-    if has_export:
-        return meas_export.download_batch_zip()
-    else:
-        return ('', 204)
+    current_kernel.socketio.emit("export_state", dict(
+        text_log='%d darab mérés kijelölve exportra' % len(measure_seq),
+    ))
+
+    generate_images = request_json['generate_images']
+    concat_measures = request_json['concat_measures']
+
+
+    measure_runs = equipment.filter_measure_runs(
+        to_time=to_time,
+        from_time=from_time,
+        measure_seq=measure_seq
+    )
+
+    current_kernel.socketio.emit("export_state", dict(
+        num_of_runs=len(measure_runs.all())
+    ))
+
+    meas_export = BatchMeasurementExport(
+        measure_runs=measure_runs,
+        equipment=equipment,
+        from_time=from_time,
+        to_time=to_time,
+        workstation_id=app.kernel().workstation.id,
+        to_zip=False,
+        generate_images=generate_images,
+        concat_measures=concat_measures,
+        batch_mode_folder="{}-{}".format(
+            equipment.name,
+            batch_date
+        )
+    )
+    generated_file_path = meas_export.run_export()
+
+    return meas_export.download_response()
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>",
@@ -960,7 +957,7 @@ def persist_related_forms(measure_service, form, forms=dict()):
 def schedule_related_forms(measure_service, measure_entity: Measure, form, forms=dict()):
     # form_data_with_foreign_keys = form.data
     current_kernel.app.logger.info('Measurement "%s" scheduler form data: %s' % (
-    measure_service.name, form.data if hasattr(form, 'data') else form))
+        measure_service.name, form.data if hasattr(form, 'data') else form))
     related_equipment_services = measure_service.get_related_services()
     if measure_service.related_equipments is not None:
         related_measurement_map = measure_entity.related_measurements_map

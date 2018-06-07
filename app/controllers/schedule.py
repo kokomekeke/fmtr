@@ -248,7 +248,7 @@ def export(id):
         workstation_id=measure_run.measure.equipment.workstation_id,
         to_zip=isZip
     )
-    export.export_in_thread()
+    export.run_export()
     if isZip:
         datetime_time.sleep(200)
         return export.download_response_zipped()
