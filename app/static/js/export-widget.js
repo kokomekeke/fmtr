@@ -249,8 +249,6 @@ class ExportWidget {
     exportProcessFinishedIndication() {
         $('#loading-cog').addClass('hidden');
         $('#buttonExport').removeAttr('disabled');
-        this.resetProcessIndicators();
-        this.toggleProcessIndicatorsVisbility(false);
     }
 
     exportProcessRunningIndication() {
