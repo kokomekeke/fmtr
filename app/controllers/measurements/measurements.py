@@ -17,7 +17,7 @@ from sqlalchemy import desc, asc
 from sqlalchemy import func
 
 import app
-from app.exceptions import MeasureException, PersistenceException
+from app.exceptions import MeasureException, PersistenceException, ExportException
 from app.exporters.base_measurement import BatchMeasurementExport
 from app.exporters.base_measurement import SingleMeasurementExport
 from app.forms.export_form import ExportForm
@@ -681,20 +681,14 @@ def export_batch(equipment_slug):
             batch_date
         )
     )
-    # export_response = redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug)), 302
-
+    #
+    export_response = None
     try:
-
         generated_file_path = meas_export.run_export()
-
         export_response = meas_export.download_response()
-
-
-    except FileNotFoundError as fnfe:
+    except ExportException as fnfe:
         app.kernel().app.logger.warning(fnfe)
-        flash(str(fnfe))
-        export_response = str(fnfe), 302
-
+        export_response = redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
     finally:
         return export_response
 

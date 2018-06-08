@@ -69,7 +69,7 @@ class Config(object):
     EXPORT_RESOUTION_WIDTH = 1600
     EXPORT_RESOUTION_HEIGHT = 1200
     # Ha igaz, akkor az export letoltese utan toroljuk a letrehozott fajlokat a szerveren
-    CLEANUP_AFTER_EXPORT = True
+    CLEANUP_AFTER_EXPORT = False
 
 
 class DevelopmentConfig(Config):
