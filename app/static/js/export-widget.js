@@ -79,9 +79,7 @@ class ExportWidget {
                 }
                 var type = export_req.getResponseHeader('Content-Type');
 
-                var blob = typeof File === 'function'
-                    ? new File([this.response], filename, {type: type})
-                    : new Blob([this.response], {type: type});
+                var blob = typeof File === 'function' ? new File([this.response], filename, {type: type}) : new Blob([this.response], {type: type});
                 if (typeof window.navigator.msSaveBlob !== 'undefined') {
                     // IE workaround for "HTML7007: One or more blob URLs were revoked by closing the blob for which they were created. These URLs will no longer resolve as the data backing the URL has been freed."
                     window.navigator.msSaveBlob(blob, filename);
@@ -111,14 +109,17 @@ class ExportWidget {
                 }
             } else if (this.status === 204) {
 
-                t.doAlert("info", `Nincs exportálásra kijelölt mérés,
-                                vagy a szűrt ídősávban még nincs mérési eredmény.`)
+                t.doAlert("info", `Nincs exportálásra kijelölt mérés, vagy a szűrt idősávban még nincs mérési eredmény.`);
 
             } else if (this.status === 500) {
 
                 t.doAlert("danger", `<strong>500 - Belső szerver hiba</strong>
-                                        lépett fel az exportálás közben.`)
+                                        lépett fel az exportálás közben.`);
 
+            } else if (this.status === 501) {
+                // FIXME: valmiért az export json objektum nek jön át csak egy array buffer.
+                let message = 'Nincs exportálandó adat.'; //this.response.message
+                t.doAlert("info", '<strong>'+message+'</strong>');
             }
         };
 

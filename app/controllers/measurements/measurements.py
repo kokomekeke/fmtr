@@ -5,7 +5,7 @@ from datetime import datetime
 from datetime import timedelta
 
 import jsonpickle
-from flask import Blueprint, after_this_request
+from flask import Blueprint, after_this_request, make_response
 from flask import flash
 from flask import jsonify
 from flask import redirect
@@ -688,7 +688,7 @@ def export_batch(equipment_slug):
         export_response = meas_export.download_response()
     except ExportException as fnfe:
         app.kernel().app.logger.warning(fnfe)
-        export_response = redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
+        export_response = make_response(jsonify(dict(message=str(fnfe))), 501)
     finally:
         return export_response
 
