@@ -731,5 +731,126 @@ class MergedMeasurementExport(BaseMeasurementExport):
         super().__init__(workstation_id, equipment, from_time, to_time, to_zip, generate_images, concat_measures)
 
     def run_export(self, **kwargs):
-        super().run_export(**kwargs)
+        """
+                Process export in a separate thread.
+                :param kwargs:
+                :return:
+                """
+        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
+        # thread.daemon = True
+        # thread.run()
+        # self.export_with_pictures()
+
+        current_app.logger.warning('Begin batch-export ...')
+        for current_measure_run in self.measure_runs:
+            app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
+            socket.emit("export_state", dict(
+                text_log='[%s] - mérés exportálása elindítva' % current_measure_run.measure.name
+            ))
+            self.measure_run = current_measure_run
+            self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
+            # self.export_path = self._get_export_path(measure_run=self.measure_run)
+            # self.filename = self.current_data_file_name
+
+            self.export_with_pictures(export_path=self.working_root_directory_name)
+
+        current_app.logger.warning('Finalizing batch-export ...')
+
+        self.filename = self.final_output_file_name
+
+        self.create_compressed_output_file_from_directory(
+            input_folder=self.working_root_directory_name,
+            output_file=self.final_output_file_name
+        )
+
+        current_app.logger.warning('Batch export post process done.')
+
+        socket.emit("export_state", dict(
+            text_log='Kötegelt export befejezve'
+        ))
+
+        return self.output_file_path
+
+    def export(self, export_path):
+        """
+
+        :param export_path:
+        :return:
+        """
+
+        export_data = self.process()
+
+        socket.emit("export_state", dict(
+            text_log='[%s] - CSV fájlok generálása' % self.measure_run.measure.name
+        ))
+
+        # if False: #self.concat_measures:
+        friendly_filename = self.current_data_file_name
+        with self._open_file(self.working_root_directory_name, friendly_filename) as file_handler:
+            self.file_write_header(
+                file_handler=file_handler,
+                header_data=export_data['data_header']
+            )
+            app.kernel().app.logger.info('%s header line written to %s' % (
+                len(export_data['data_header']),
+                friendly_filename
+            ))
+
+            self.file_write_markers(
+                file_handler=file_handler,
+                marker_data=export_data['data_markers']
+            )
+            app.kernel().app.logger.info('%s markers written to %s' % (
+                len(export_data['data_markers']),
+                friendly_filename
+            ))
+
+            self.file_write_body(
+                file_handler=file_handler,
+                body_data=export_data['data_items']
+            )
+            app.kernel().app.logger.info('%s data-line written to %s' % (
+                len(export_data['data_items']),
+                friendly_filename
+            ))
+
+            app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
+            socket.emit("export_state", dict(
+                text_log='Mérés "%s-%s" exportálva.' % (
+                    self.exported_measure_name,
+                    self.exported_measure_time
+                )
+            ))
+        # else:
+        #     for item in export_data['data_items']:
+        #         timestamp = fs_friendly_str(item[0])
+        #         friendly_filename = self._generate_file_name(timestamp="-" + timestamp, extension='csv')
+        #         with self._open_file(export_path, friendly_filename) as file_handler:
+        #             for key in export_data['data_header'].keys():
+        #                 file_handler.write(
+        #                     "%s: %s\n" % (
+        #                         export_data['data_header'][key]['label'],
+        #                         export_data['data_header'][key]['value']
+        #                     )
+        #                 )
+        #
+        #             file_handler.write("\n")
+        #             for marker in export_data['data_markers']:
+        #                 file_handler.write("%s\n" % ', '.join(marker))
+        #
+        #             file_handler.write("\n")
+        #             file_handler.write("%s\n" % ', '.join(item))
+        #             app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
+        #             socket.emit("export_state", dict(
+        #                 text_log='Mérés "%s-%s" exportálva.' % (
+        #                     self.exported_measure_name,
+        #                     self.exported_measure_time
+        #                 )
+        #             ))
+
+        socket.emit("export_state", dict(
+            finished=True
+        ))
+
+        return export_data
 
