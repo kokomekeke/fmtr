@@ -53,8 +53,14 @@ class BaseMeasurementExport:
     FILTER_SEPARATOR = '__'
     NAME_SEPARATOR = '-'
 
-    def __init__(self, workstation_id, equipment: Equipment, from_time=None, to_time=None, to_zip=False,
-                 generate_images=True, concat_measures=False):
+    def __init__(
+            self, workstation_id,
+            equipment: Equipment,
+            from_time=None,
+            to_time=None,
+            to_zip=False,
+            generate_images=True
+    ):
         self.workstation = db_session.query(Workstation).get(workstation_id)
         self.from_time = from_time
         self.to_time = to_time
@@ -62,7 +68,6 @@ class BaseMeasurementExport:
 
         self.to_zip = to_zip
         self.generate_images = generate_images
-        self.concat_measures = concat_measures
 
         self.measure = None
         self.measure_run = None
@@ -72,13 +77,12 @@ class BaseMeasurementExport:
         current_app.logger.info('From: %s' % self.from_time)
         current_app.logger.info('To: %s' % self.to_time)
         current_app.logger.info('Generate pictures: %s' % self.generate_images)
-        current_app.logger.info('Concat measures: %s' % self.concat_measures)
         current_app.logger.info('Extension: %s' % self.COMPRESSED_OUTPUT_FORMAT_TYPE)
 
     @property
     def exported_measure_name(self):
         """
-        Fajlnevbe kerulo meres neve
+        Fajlnevbe kerulo meres neve: <MERES_NEVE>
         :return: A fajl neve a meres nevevel kezdodik, ha van meres
         """
         if kernel.app.config['DEBUG']:
@@ -95,7 +99,7 @@ class BaseMeasurementExport:
     @property
     def exported_measure_time(self):
         """
-        Fajlnevbe kerulo meresi ido
+        Fajlnevbe kerulo meresi ido: <MERES_FUTASI_IDEJE>
         :return: Ures ha nincs futo meres, meresi ideje ha van.ó
         """
 
@@ -109,6 +113,10 @@ class BaseMeasurementExport:
 
     @property
     def filtered_period(self):
+        """
+        _ETTOL_<KEZDO_DATUM>-_EDDIG<VEG_DATUM>
+        :return:
+        """
         return fs_friendly_str('%s%s%s%s%s' % (
             self.FROM_SEPARATOR,
             self.from_time,
@@ -119,6 +127,10 @@ class BaseMeasurementExport:
 
     @property
     def unique_export_measure_run_name(self):
+        """
+        <MERES_NEVE>-<MERES_FUTASI_IDEJE>
+        :return:
+        """
         return fs_friendly_str('%s%s%s' % (
             self.exported_measure_name,
             self.NAME_SEPARATOR,
@@ -127,6 +139,10 @@ class BaseMeasurementExport:
 
     @property
     def unique_export_measure_volume(self):
+        """
+        <MERES_NEVE>-<MERES_FUTASI_IDEJE>_ETTOL_<KEZDO_DATUM>-_EDDIG<VEG_DATUM>
+        :return:
+        """
         return fs_friendly_str('%s%s%s' % (
             self.unique_export_measure_run_name,
             self.FILTER_SEPARATOR,
@@ -256,32 +272,6 @@ class BaseMeasurementExport:
                     self.exported_measure_time
                 )
             ))
-        # else:
-        #     for item in export_data['data_items']:
-        #         timestamp = fs_friendly_str(item[0])
-        #         friendly_filename = self._generate_file_name(timestamp="-" + timestamp, extension='csv')
-        #         with self._open_file(export_path, friendly_filename) as file_handler:
-        #             for key in export_data['data_header'].keys():
-        #                 file_handler.write(
-        #                     "%s: %s\n" % (
-        #                         export_data['data_header'][key]['label'],
-        #                         export_data['data_header'][key]['value']
-        #                     )
-        #                 )
-        #
-        #             file_handler.write("\n")
-        #             for marker in export_data['data_markers']:
-        #                 file_handler.write("%s\n" % ', '.join(marker))
-        #
-        #             file_handler.write("\n")
-        #             file_handler.write("%s\n" % ', '.join(item))
-        #             app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
-        #             socket.emit("export_state", dict(
-        #                 text_log='Mérés "%s-%s" exportálva.' % (
-        #                     self.exported_measure_name,
-        #                     self.exported_measure_time
-        #                 )
-        #             ))
 
         socket.emit("export_state", dict(
             finished=True
@@ -405,29 +395,6 @@ class BaseMeasurementExport:
             return kernel.app.config['EXPORT_FOLDER']
         else:
             return os.path.join(kernel.app.config['EXPORT_FOLDER'], str(measure_run.id))
-
-    # def _generate_file_name(self, timestamp="", extension=None):
-    #     """
-    #     Generate export file name
-    #     :return: Generated export file name based on export date.
-    #     """
-    #     generated_file_name = None
-    #     if self.from_time and self.to_time:
-    #         generated_file_name = '%s%s__ETTOL_%s-EDDIG_%s' % (
-    #             self.exported_measure_name,
-    #             self.exported_measure_time,
-    #             self.from_time,
-    #             self.to_time
-    #         )
-    #     else:
-    #         generated_file_name = '%s' % self.exported_measure_name
-    #
-    #     friendly_file_name = fs_friendly_str(generated_file_name)
-    #
-    #     if extension is not None:
-    #         friendly_file_name = '%s.%s' % (friendly_file_name, extension)
-    #
-    #     return friendly_file_name
 
     def _open_file(self, path, name, mode='w'):
         """
@@ -574,6 +541,32 @@ class SingleMeasurementExport(BaseMeasurementExport):
             self.measure.name
         ))
 
+    @property
+    def current_data_file_name(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_run_name,
+            extension=self.DATA_FILE_TYPE
+        )
+
+    @property
+    def current_image_file_name(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_run_name,
+            extension=self.EXPORT_IMAGE_EXTENSION_TYPE
+        )
+
+    @property
+    def working_root_directory_name(self):
+        return os.path.join(kernel.app.config['EXPORT_FOLDER'], self.equipment.slug, self.measure.id,
+                            self.measure_run.id)
+
+    @property
+    def final_output_file_name(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_run_name,
+            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE
+        )
+
     def run_export(self, **kwargs):
         """
         Process export in a separate thread.
@@ -638,6 +631,35 @@ class BatchMeasurementExport(BaseMeasurementExport):
         socket.emit("export_state", dict(
             text_log='Kötegelt exportálás kezdése a %s mérésein.' % equipment.name
         ))
+
+    @property
+    def current_data_file_name(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_volume,
+            extension=self.DATA_FILE_TYPE
+        )
+
+    @property
+    def current_image_file_name(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_volume,
+            extension=self.EXPORT_IMAGE_EXTENSION_TYPE
+        )
+
+    @property
+    def working_root_directory_name(self):
+        return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'batched', '%s_%s_%s_' % (
+            self.equipment.slug,
+            self.from_time,
+            self.to_time
+        ))
+
+    @property
+    def final_output_file_name(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_volume,
+            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE
+        )
 
     def _get_export_path(self, measure_run: MeasureRun = None):
         """
@@ -723,6 +745,35 @@ class MergedMeasurementExport(BaseMeasurementExport):
     ):
         super().__init__(workstation_id, equipment, from_time, to_time, to_zip, generate_images)
 
+    @property
+    def current_data_file_name(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_volume,
+            extension=self.DATA_FILE_TYPE
+        )
+
+    @property
+    def current_image_file_name(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_volume,
+            extension=self.EXPORT_IMAGE_EXTENSION_TYPE
+        )
+
+    @property
+    def working_root_directory_name(self):
+        return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'concatenated', '%s_%s_%s_' % (
+            self.equipment.slug,
+            self.from_time,
+            self.to_time
+        ))
+
+    @property
+    def final_output_file_name(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_volume,
+            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE
+        )
+
     def run_export(self, **kwargs):
         """
                 Process export in a separate thread.
@@ -759,7 +810,7 @@ class MergedMeasurementExport(BaseMeasurementExport):
         current_app.logger.warning('Merged export post process done.')
 
         socket.emit("export_state", dict(
-            text_log='Kötegelt export befejezve'
+            text_log='Összefűzött export befejezve'
         ))
 
         return self.output_file_path
