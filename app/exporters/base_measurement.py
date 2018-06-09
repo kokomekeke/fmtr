@@ -833,7 +833,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
             shutil.rmtree(temp_directories_root, ignore_errors=True)  # , onerror=onerror)
 
 
-class MergedMeasurementExport(BaseMeasurementExport):
+class MergedMeasurementExport(BatchMeasurementExport):
 
     def __init__(
             self, workstation_id,
@@ -841,79 +841,62 @@ class MergedMeasurementExport(BaseMeasurementExport):
             equipment: Equipment,
             from_time=None,
             to_time=None,
-            generate_images=True
+            generate_images=False
     ):
-        super().__init__(workstation_id, equipment, from_time, to_time, to_zip, generate_images)
-
-    @property
-    def current_data_file_absolute_path(self):
-        return self.get_file_name(
-            name=self.unique_export_measure_volume,
-            extension=self.DATA_FILE_TYPE
-        )
-
-    @property
-    def current_image_file_path(self):
-        return self.get_file_name(
-            name=self.unique_export_measure_volume,
-            extension=self.EXPORT_IMAGE_EXTENSION_TYPE
+        super().__init__(
+            workstation_id=workstation_id,
+            measure_runs=measure_runs,
+            equipment=equipment,
+            from_time=from_time,
+            to_time=to_time,
+            generate_images=generate_images
         )
 
     @property
     def working_root_directory_absolute_path(self):
-        return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'concatenated', '%s_%s_%s_' % (
+        return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'merged', '%s_%s_%s' % (
             self.equipment.slug,
             self.from_time,
             self.to_time
         ))
 
-    @property
-    def final_output_file_absolute_path(self):
-        return self.get_file_name(
-            name=self.unique_export_measure_volume,
-            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE
-        )
-
-    def run_export(self, **kwargs):
-        """
-                Process export in a separate thread.
-                :param kwargs:
-                :return:
-                """
-        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
-        # thread.daemon = True
-        # thread.run()
-        # self.export_with_pictures()
-
-        current_app.logger.warning('Begin merged-export ...')
-        for current_measure_run in self.measure_runs:
-            app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
-            socket.emit("export_state", dict(
-                text_log='[%s] - mérés exportálása elindítva' % current_measure_run.measure.name
-            ))
-            self.measure_run = current_measure_run
-            self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
-            # self.export_path = self._get_export_path(measure_run=self.measure_run)
-            # self.filename = self.current_data_file_name
-
-            self.export_with_pictures(export_path=self.working_root_directory_absolute_path)
-
-        current_app.logger.warning('Finalizing merged-export ...')
-
-        self.filename = self.final_output_file_absolute_path
-
-        self.create_compressed_output_file_from_directory(
-            input_folder=self.working_root_directory_absolute_path,
-            output_file=self.final_output_file_absolute_path
-        )
-
-        current_app.logger.warning('Merged export post process done.')
-
-        socket.emit("export_state", dict(
-            text_log='Összefűzött export befejezve'
-        ))
-
-        return self.output_file_path
+    # def run_export(self, **kwargs):
+    #     """
+    #             Process export in a separate thread.
+    #             :param kwargs:
+    #             :return:
+    #             """
+    #     # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
+    #     # thread.daemon = True
+    #     # thread.run()
+    #     # self.export_with_pictures()
+    #
+    #     current_app.logger.warning('Begin merged-export ...')
+    #     for current_measure_run in self.measure_runs:
+    #         app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
+    #         socket.emit("export_state", dict(
+    #             text_log='[%s] - mérés exportálása elindítva' % current_measure_run.measure.name
+    #         ))
+    #         self.measure_run = current_measure_run
+    #         self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
+    #         # self.export_path = self._get_export_path(measure_run=self.measure_run)
+    #         # self.filename = self.current_data_file_name
+    #
+    #         self.export_with_pictures(export_path=self.working_root_directory_absolute_path)
+    #
+    #     current_app.logger.warning('Finalizing merged-export ...')
+    #
+    #     self.filename = self.final_output_file_absolute_path
+    #
+    #     self.create_compressed_output_file_from_directory()
+    #
+    #     current_app.logger.warning('Merged export post process done.')
+    #
+    #     socket.emit("export_state", dict(
+    #         text_log='Összefűzött export befejezve'
+    #     ))
+    #
+    #     return self.output_file_path
 
     def export(self, export_path):
         """

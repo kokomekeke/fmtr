@@ -206,7 +206,8 @@ class Measure(db.Model, ModelJsonable):
     def results_query(self):
         return db_session.query(MeasureResult).join(MeasureRun,
                                                     MeasureResult.measure_run_id == MeasureRun.id).filter_by(
-            measure_id=self.id)
+            measure_id=self.id
+        )
 
     def get_measure_runs_by_interval(self, from_ts=None, to_ts=None):
         q = None
