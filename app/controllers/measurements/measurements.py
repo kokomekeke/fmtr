@@ -18,7 +18,7 @@ from sqlalchemy import func
 
 import app
 from app.exceptions import MeasureException, PersistenceException, ExportException
-from app.exporters.base_measurement import BatchMeasurementExport
+from app.exporters.base_measurement import BatchMeasurementExport, MergedMeasurementExport
 from app.exporters.base_measurement import SingleMeasurementExport
 from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
@@ -667,20 +667,25 @@ def export_batch(equipment_slug):
         num_of_runs=len(measure_runs.all())
     ))
 
-    meas_export = BatchMeasurementExport(
-        measure_runs=measure_runs,
-        equipment=equipment,
-        from_time=from_time,
-        to_time=to_time,
-        workstation_id=app.kernel().workstation.id,
-        to_zip=False,
-        generate_images=generate_images,
-        concat_measures=concat_measures,
-        batch_mode_folder="{}-{}".format(
-            equipment.name,
-            batch_date
+    if concat_measures:
+        meas_export = MergedMeasurementExport(
+            measure_runs=measure_runs,
+            equipment=equipment,
+            from_time=from_time,
+            to_time=to_time,
+            workstation_id=app.kernel().workstation.id,
+            generate_images=generate_images
         )
-    )
+    else:
+        meas_export = BatchMeasurementExport(
+            measure_runs=measure_runs,
+            equipment=equipment,
+            from_time=from_time,
+            to_time=to_time,
+            workstation_id=app.kernel().workstation.id,
+            to_zip=False,
+            generate_images=generate_images,
+        )
     #
     export_response = None
     try:

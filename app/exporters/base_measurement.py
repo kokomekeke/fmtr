@@ -164,12 +164,12 @@ class BaseMeasurementExport:
         # import time
         # time.sleep(5)
 
-        if os.path.exists(os.path.realpath(self.output_file_path)):
-            file_name = self.output_file_path
-            mime_type = MimeTypes().guess_type(file_name)
-            return send_file(os.path.realpath(self.output_file_path),
-                             mimetype=mime_type[0],
-                             as_attachment=True)
+        if os.path.exists(os.path.realpath(self.final_output_file_name)):
+            return send_file(
+                filename_or_fp=os.path.realpath(self.final_output_file_name),
+                mimetype='application/zip',
+                as_attachment=True
+            )
         else:
             raise ExportException(message='Hiányzó export file %s' % self.output_file_path)
 
@@ -545,24 +545,7 @@ class BaseMeasurementExport:
 
         self.output_file_path = final_destination_with_extension
 
-    def download_response_compressed_file(self, folder):
-        """
-        Create zip in separate Thread
-        :return: send_file
-        """
-        zipper_thread = threading.Thread(
-            target=self.create_compressed_output_file_from_directory,
-            args=[folder]
-        )
-        zipper_thread.daemon = True
-        zipper_thread.run()
-        return send_file(
-            os.path.realpath(self.output_file_abs_path + ".zip"),
-            mimetype='application/zip',
-            as_attachment=True
-        )
-
-    def run_in_separated_threas(self):
+    def run_in_separated_thread(self):
         # FIXME: igen, kell ha végre megy az export gyorsitani kell
         # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
         # thread.daemon = True
@@ -602,7 +585,7 @@ class SingleMeasurementExport(BaseMeasurementExport):
         # thread.run()
         self.export_path = self._get_export_path(measure_run=self.measure_run)
 
-        self.export_with_pictures()
+        self.export_with_pictures(export_path=self.export_path)
 
         self.create_compressed_output_file_from_directory(
             input_folder=self.export_path,
@@ -628,20 +611,25 @@ class BatchMeasurementExport(BaseMeasurementExport):
     Create an export process to export data items from multiple MeasureRun connected to a similar Measure
     """
 
-    def __init__(self, measure_runs, workstation_id, equipment, from_time=None, to_time=None, to_zip=False,
-                 generate_images=False, concat_measures=True, batch_mode_folder=None):
+    def __init__(
+            self, measure_runs, workstation_id,
+            equipment: Equipment,
+            from_time=None,
+            to_time=None,
+            to_zip=False,
+            generate_images=False
+    ):
         super().__init__(
             workstation_id=workstation_id,
             equipment=equipment,
             from_time=from_time,
             to_time=to_time,
             to_zip=to_zip,
-            generate_images=generate_images,
-            concat_measures=concat_measures
+            generate_images=generate_images
         )
 
         self.zip_file_path = None
-        self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
+        # self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
 
         self.measure_runs = measure_runs
 
@@ -650,8 +638,6 @@ class BatchMeasurementExport(BaseMeasurementExport):
         socket.emit("export_state", dict(
             text_log='Kötegelt exportálás kezdése a %s mérésein.' % equipment.name
         ))
-
-
 
     def _get_export_path(self, measure_run: MeasureRun = None):
         """
@@ -724,11 +710,18 @@ class BatchMeasurementExport(BaseMeasurementExport):
             )
             shutil.rmtree(temp_directories_root, ignore_errors=True)  # , onerror=onerror)
 
+
 class MergedMeasurementExport(BaseMeasurementExport):
 
-    def __init__(self, workstation_id, equipment: Equipment, from_time=None, to_time=None, to_zip=False,
-                 generate_images=True, concat_measures=False):
-        super().__init__(workstation_id, equipment, from_time, to_time, to_zip, generate_images, concat_measures)
+    def __init__(
+            self, workstation_id,
+            equipment: Equipment,
+            from_time=None,
+            to_time=None,
+            to_zip=False,
+            generate_images=True
+    ):
+        super().__init__(workstation_id, equipment, from_time, to_time, to_zip, generate_images)
 
     def run_export(self, **kwargs):
         """
@@ -741,7 +734,7 @@ class MergedMeasurementExport(BaseMeasurementExport):
         # thread.run()
         # self.export_with_pictures()
 
-        current_app.logger.warning('Begin batch-export ...')
+        current_app.logger.warning('Begin merged-export ...')
         for current_measure_run in self.measure_runs:
             app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
             socket.emit("export_state", dict(
@@ -754,7 +747,7 @@ class MergedMeasurementExport(BaseMeasurementExport):
 
             self.export_with_pictures(export_path=self.working_root_directory_name)
 
-        current_app.logger.warning('Finalizing batch-export ...')
+        current_app.logger.warning('Finalizing merged-export ...')
 
         self.filename = self.final_output_file_name
 
@@ -763,7 +756,7 @@ class MergedMeasurementExport(BaseMeasurementExport):
             output_file=self.final_output_file_name
         )
 
-        current_app.logger.warning('Batch export post process done.')
+        current_app.logger.warning('Merged export post process done.')
 
         socket.emit("export_state", dict(
             text_log='Kötegelt export befejezve'
@@ -786,7 +779,7 @@ class MergedMeasurementExport(BaseMeasurementExport):
 
         # if False: #self.concat_measures:
         friendly_filename = self.current_data_file_name
-        with self._open_file(self.working_root_directory_name, friendly_filename) as file_handler:
+        with self._open_file(self.working_root_directory_name, friendly_filename, mode='a') as file_handler:
             self.file_write_header(
                 file_handler=file_handler,
                 header_data=export_data['data_header']
@@ -853,4 +846,3 @@ class MergedMeasurementExport(BaseMeasurementExport):
         ))
 
         return export_data
-
