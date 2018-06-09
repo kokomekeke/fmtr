@@ -603,6 +603,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 
     )
 
+UI_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
 def export(equipment_slug, run_id, to_zip=False):
@@ -624,10 +625,11 @@ def export(equipment_slug, run_id, to_zip=False):
         to_zip=to_zip)
     generated_file_path = meas_export.run_export()
 
-    if to_zip:
-        return meas_export.download_response_zipped()
-    else:
-        return meas_export.download_response()
+    # if to_zip:
+    #     return meas_export.download_response_zipped()
+    # else:
+    #     return meas_export.download_response()
+    return meas_export.download_response()
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
@@ -671,7 +673,7 @@ def export_batch(equipment_slug):
         else:
 
             current_kernel.socketio.emit("export_state", dict(
-                num_of_runs=len(measure_runs.all())
+                num_of_runs=size_of_volume
             ))
 
             if concat_measures:
@@ -696,6 +698,8 @@ def export_batch(equipment_slug):
             export_response = None
 
             generated_file_path = meas_export.run_export()
+
+
             export_response = meas_export.download_response()
 
             @after_this_request

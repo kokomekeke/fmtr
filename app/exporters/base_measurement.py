@@ -62,7 +62,7 @@ class BaseMeasurementExport:
             to_time=None,
             to_zip=False,
             generate_images=True,
-            generate_only_last = True,
+            generate_only_last=True,
     ):
         self.workstation = db_session.query(Workstation).get(workstation_id)
         self.equipment = equipment
@@ -114,7 +114,8 @@ class BaseMeasurementExport:
                 self.measure_run.id
             ) if self.measure is not None else '[-]')
         else:
-            return fs_friendly_str(str(self.measure_run.start_at.strftime(self.TIMESTAMP_FORMAT_IN_NAMES) if self.measure_run is not None else ''))
+            return fs_friendly_str(str(self.measure_run.start_at.strftime(
+                self.TIMESTAMP_FORMAT_IN_NAMES) if self.measure_run is not None else ''))
 
     @property
     def filtered_period(self):
@@ -220,7 +221,10 @@ class BaseMeasurementExport:
         Elotte be kell allitani az output_file_path
         :return:
         """
-        final_output_path = os.path.join(self.export_root_directory_name, self.final_output_file_absolute_path_with_extension)
+        final_output_path = os.path.join(
+            self.export_root_directory_name,
+            self.final_output_file_absolute_path_with_extension
+        )
         if os.path.exists(os.path.realpath(final_output_path)):
             return send_file(
                 filename_or_fp=os.path.realpath(final_output_path),
@@ -424,9 +428,9 @@ class BaseMeasurementExport:
                 measure_result=last_measure_run_result
             )
 
-            if self.generate_images: # Ha kepet generalunk
+            if self.generate_images:  # Ha kepet generalunk
 
-                if self.generate_only_last: # Csak az utolso kepet generaljuk
+                if self.generate_only_last:  # Csak az utolso kepet generaljuk
                     self.generate_image(
                         measure_result=last_measure_run_result,
                         measure=self.measure,
@@ -434,7 +438,7 @@ class BaseMeasurementExport:
                         measure_service=measure_service
                     )
 
-                else: # Minden meresi eredmenyhez generalunk kepet
+                else:  # Minden meresi eredmenyhez generalunk kepet
                     for measure_result in measure_result_list:
                         self.generate_image(
                             measure_result=measure_result,
@@ -751,7 +755,15 @@ class BatchMeasurementExport(BaseMeasurementExport):
     def final_output_file_absolute_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_volume,
-            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE
+            path=self.export_root_directory_name
+        )
+
+    @property
+    def final_output_file_absolute_path_with_extension(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_volume,
+            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE,
+            path=self.export_root_directory_name
         )
 
     def _get_export_path(self, measure_run: MeasureRun = None):
@@ -795,8 +807,6 @@ class BatchMeasurementExport(BaseMeasurementExport):
 
         current_app.logger.warning('Finalizing batch-export ...')
 
-        self.filename = self.final_output_file_absolute_path
-
         self.create_compressed_output_file_from_directory()
 
         current_app.logger.warning('Batch export post process done.')
@@ -805,7 +815,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
             text_log='Kötegelt export befejezve'
         ))
 
-        return self.output_file_path
+        return self.final_output_file_absolute_path_with_extension
 
     def clean_up(self):
         if kernel.app.config['CLEANUP_AFTER_EXPORT']:
@@ -827,10 +837,10 @@ class MergedMeasurementExport(BaseMeasurementExport):
 
     def __init__(
             self, workstation_id,
+            measure_runs,
             equipment: Equipment,
             from_time=None,
             to_time=None,
-            to_zip=False,
             generate_images=True
     ):
         super().__init__(workstation_id, equipment, from_time, to_time, to_zip, generate_images)
