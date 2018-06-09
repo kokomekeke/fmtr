@@ -53,6 +53,8 @@ class BaseMeasurementExport:
     FILTER_SEPARATOR = '__'
     NAME_SEPARATOR = '-'
 
+    TIMESTAMP_FORMAT_IN_NAMES = "%Y_%m_%d-%H_%M_%S"
+
     def __init__(
             self, workstation_id,
             equipment: Equipment,
@@ -63,9 +65,10 @@ class BaseMeasurementExport:
             generate_only_last = True,
     ):
         self.workstation = db_session.query(Workstation).get(workstation_id)
+        self.equipment = equipment
+
         self.from_time = from_time
         self.to_time = to_time
-        self.equipment = equipment
 
         self.to_zip = to_zip
         self.generate_images = generate_images
@@ -107,11 +110,11 @@ class BaseMeasurementExport:
 
         if kernel.app.config['DEBUG']:
             return fs_friendly_str('%s[%s]' % (
-                self.measure_run.start_at,
+                self.measure_run.start_at.strftime(self.TIMESTAMP_FORMAT_IN_NAMES),
                 self.measure_run.id
             ) if self.measure is not None else '[-]')
         else:
-            return fs_friendly_str(str(self.measure_run.start_at if self.measure_run is not None else ''))
+            return fs_friendly_str(str(self.measure_run.start_at.strftime(self.TIMESTAMP_FORMAT_IN_NAMES) if self.measure_run is not None else ''))
 
     @property
     def filtered_period(self):
@@ -121,10 +124,10 @@ class BaseMeasurementExport:
         """
         return fs_friendly_str('%s%s%s%s%s' % (
             self.FROM_SEPARATOR,
-            self.from_time,
+            self.from_time.strftime(self.TIMESTAMP_FORMAT_IN_NAMES) if self.from_time is not None else None,
             self.INTERVAL_SEPARATOR,
             self.TO_SEPARATOR,
-            self.to_time
+            self.to_time.strftime(self.TIMESTAMP_FORMAT_IN_NAMES) if self.to_time is not None else None
         ))
 
     @property
@@ -156,9 +159,11 @@ class BaseMeasurementExport:
 
     def get_file_name(self, name, extension=None, prefix='', suffix='', path='.'):
         if extension is not None:
-            return os.path.join(path, '%s%s%s.%s' % (prefix, name, suffix, extension))
+            # return os.path.join(path, '%s%s%s.%s' % (prefix, name, suffix, extension))
+            return '%s%s%s.%s' % (prefix, name, suffix, extension)
         else:
-            return os.path.join(path, '%s%s%s' % (prefix, name, suffix))
+            # return os.path.join(path, '%s%s%s' % (prefix, name, suffix))
+            return '%s%s%s' % (prefix, name, suffix)
 
     @property
     def current_data_file_absolute_path(self):
@@ -215,15 +220,15 @@ class BaseMeasurementExport:
         Elotte be kell allitani az output_file_path
         :return:
         """
-
-        if os.path.exists(os.path.realpath(self.final_output_file_absolute_path_with_extension)):
+        final_output_path = os.path.join(self.export_root_directory_name, self.final_output_file_absolute_path_with_extension)
+        if os.path.exists(os.path.realpath(final_output_path)):
             return send_file(
-                filename_or_fp=os.path.realpath(self.final_output_file_absolute_path_with_extension),
+                filename_or_fp=os.path.realpath(final_output_path),
                 mimetype='application/zip',
                 as_attachment=True
             )
         else:
-            raise ExportException(message='Hiányzó export file %s' % self.final_output_file_absolute_path_with_extension)
+            raise ExportException(message='Hiányzó export file %s' % final_output_path)
 
     def get_exports_list(self):
         """
@@ -265,6 +270,8 @@ class BaseMeasurementExport:
         :return:
         """
 
+        os.makedirs(name=self.working_root_directory_absolute_path, exist_ok=True)
+
         export_data = self.process()
 
         socket.emit("export_state", dict(
@@ -273,7 +280,10 @@ class BaseMeasurementExport:
 
         # if False: #self.concat_measures:
         friendly_filename = self.current_data_file_absolute_path
-        with self._open_file(self.working_root_directory_absolute_path, friendly_filename) as file_handler:
+        with self._open_file(
+                path=self.working_root_directory_absolute_path,
+                name=friendly_filename
+        ) as file_handler:
             self.file_write_header(
                 file_handler=file_handler,
                 header_data=export_data['data_header']
@@ -617,14 +627,14 @@ class SingleMeasurementExport(BaseMeasurementExport):
     def current_data_file_absolute_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_run_name,
-            extension=self.DATA_FILE_TYPE
+            extension=self.DATA_FILE_TYPE,
         )
 
     @property
     def current_image_file_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_run_name,
-            extension=self.EXPORT_IMAGE_EXTENSION_TYPE
+            extension=self.EXPORT_IMAGE_EXTENSION_TYPE,
         )
 
     @property
@@ -731,7 +741,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
 
     @property
     def working_root_directory_absolute_path(self):
-        return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'batched', '%s_%s_%s_' % (
+        return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'batched', '%s_%s_%s' % (
             self.equipment.slug,
             self.from_time,
             self.to_time
@@ -787,10 +797,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
 
         self.filename = self.final_output_file_absolute_path
 
-        self.create_compressed_output_file_from_directory(
-            input_folder=self.working_root_directory_absolute_path,
-            output_file=self.final_output_file_absolute_path
-        )
+        self.create_compressed_output_file_from_directory()
 
         current_app.logger.warning('Batch export post process done.')
 
@@ -913,7 +920,7 @@ class MergedMeasurementExport(BaseMeasurementExport):
 
         # if False: #self.concat_measures:
         friendly_filename = self.current_data_file_absolute_path
-        with self._open_file(self.working_root_directory_absolute_path, friendly_filename, mode='a') as file_handler:
+        with self._open_file(friendly_filename, mode='a') as file_handler:
             self.file_write_header(
                 file_handler=file_handler,
                 header_data=export_data['data_header']

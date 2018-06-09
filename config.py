@@ -71,6 +71,9 @@ class Config(object):
     # Ha igaz, akkor az export letoltese utan toroljuk a letrehozott fajlokat a szerveren
     CLEANUP_AFTER_EXPORT = False
 
+    # Debug mod
+    DEBUG = False
+
 
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -90,6 +93,8 @@ class DevelopmentConfig(Config):
     # Hangjelzések kiadása, ha igaz
     ALERTS = False
 
+    # Debug mod
+    DEBUG = True
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -108,6 +113,8 @@ class StagingConfig(Config):
     # Hangjelzések kiadása, ha igaz
     ALERTS = False
 
+    # Debug mod
+    DEBUG = True
 
 
 class DeploymentConfig(Config):
