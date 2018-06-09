@@ -59,7 +59,8 @@ class BaseMeasurementExport:
             from_time=None,
             to_time=None,
             to_zip=False,
-            generate_images=True
+            generate_images=True,
+            generate_only_last = True,
     ):
         self.workstation = db_session.query(Workstation).get(workstation_id)
         self.from_time = from_time
@@ -68,6 +69,7 @@ class BaseMeasurementExport:
 
         self.to_zip = to_zip
         self.generate_images = generate_images
+        self.generate_only_last = generate_only_last
 
         self.measure = None
         self.measure_run = None
@@ -109,7 +111,7 @@ class BaseMeasurementExport:
                 self.measure_run.id
             ) if self.measure is not None else '[-]')
         else:
-            return fs_friendly_str(self.measure_run.start_at if self.measure_run is not None else '')
+            return fs_friendly_str(str(self.measure_run.start_at if self.measure_run is not None else ''))
 
     @property
     def filtered_period(self):
@@ -152,24 +154,60 @@ class BaseMeasurementExport:
     def get_directory_name(self, name, prefix='', suffix='', path='.'):
         return os.path.join(path, '%s%s%s' % (prefix, name, suffix))
 
-    def get_file_name(self, name, extension, prefix='', suffix='', path='.'):
-        return os.path.join(path, '%s%s%s.%s' % (prefix, name, suffix, extension))
+    def get_file_name(self, name, extension=None, prefix='', suffix='', path='.'):
+        if extension is not None:
+            return os.path.join(path, '%s%s%s.%s' % (prefix, name, suffix, extension))
+        else:
+            return os.path.join(path, '%s%s%s' % (prefix, name, suffix))
 
     @property
-    def current_data_file_name(self):
+    def current_data_file_absolute_path(self):
+        """
+        Absolute utvonal az aktualisan feldolgozott adat fajlhoz
+        :return:
+        """
         raise NotImplementedError('Exporter should define the data file name for an iteration.')
 
     @property
-    def current_image_file_name(self):
+    def current_image_file_path(self):
+        """
+        Absolut utvonal az aktualisan generalt kephez
+        :return:
+        """
         raise NotImplementedError('Exporter should define the image file name for an iteration.')
 
     @property
-    def working_root_directory_name(self):
+    def working_root_directory_absolute_path(self):
+        """
+        Aktualis munka konyvtar abszolut utvonala
+        :return:
+        """
         raise NotImplementedError('Exporter should define the working directory name.')
 
     @property
-    def final_output_file_name(self):
+    def final_output_file_absolute_path(self):
+        """
+        Kimeneti fajl neve kiterjesztes nelkul
+        :return:
+        """
         raise NotImplementedError('Exporter should define the compressed file name name to download output.')
+
+    @property
+    def final_output_file_absolute_path_with_extension(self):
+        """
+        Kimeneti fajl neve kiterjesztessel
+        :return:
+        """
+        raise NotImplementedError(
+            'Exporter should define the compressed file name name to download output with extension.')
+
+    @property
+    def export_root_directory_name(self):
+        """
+        Export konyvtar abszolut utvonal
+        :return:
+        """
+        return os.path.join(kernel.app.config['EXPORT_FOLDER'])
 
     def download_response(self):
         """
@@ -177,17 +215,15 @@ class BaseMeasurementExport:
         Elotte be kell allitani az output_file_path
         :return:
         """
-        # import time
-        # time.sleep(5)
 
-        if os.path.exists(os.path.realpath(self.final_output_file_name)):
+        if os.path.exists(os.path.realpath(self.final_output_file_absolute_path_with_extension)):
             return send_file(
-                filename_or_fp=os.path.realpath(self.final_output_file_name),
+                filename_or_fp=os.path.realpath(self.final_output_file_absolute_path_with_extension),
                 mimetype='application/zip',
                 as_attachment=True
             )
         else:
-            raise ExportException(message='Hiányzó export file %s' % self.output_file_path)
+            raise ExportException(message='Hiányzó export file %s' % self.final_output_file_absolute_path_with_extension)
 
     def get_exports_list(self):
         """
@@ -236,8 +272,8 @@ class BaseMeasurementExport:
         ))
 
         # if False: #self.concat_measures:
-        friendly_filename = self.current_data_file_name
-        with self._open_file(self.working_root_directory_name, friendly_filename) as file_handler:
+        friendly_filename = self.current_data_file_absolute_path
+        with self._open_file(self.working_root_directory_absolute_path, friendly_filename) as file_handler:
             self.file_write_header(
                 file_handler=file_handler,
                 header_data=export_data['data_header']
@@ -286,15 +322,33 @@ class BaseMeasurementExport:
         return self.export(export_path=export_path)
 
     def file_write_body(self, file_handler, body_data: dict) -> None:
+        """
+        Adatsorok irasa fajlba
+        :param file_handler: Fajl kezelo
+        :param body_data: Exportalt adat torzs
+        :return:
+        """
         for result in body_data:
             file_handler.write("%s\n" % ', '.join(result))
 
     def file_write_markers(self, file_handler, marker_data: dict) -> None:
+        """
+        Markerek irasa fajlba
+        :param file_handler: Fajl kezelo
+        :param marker_data: Exportalt adat markerek
+        :return:
+        """
         file_handler.write("\n")
         for marker in marker_data:
             file_handler.write("%s\n" % ', '.join(marker))
 
     def file_write_header(self, file_handler, header_data: dict) -> None:
+        """
+        Fejlec fajlba irasa
+        :param file_handler: Fajl kezelo
+        :param header_data: Exportalt adat fejlec
+        :return:
+        """
         for key in header_data.keys():
             file_handler.write(
                 "%s: %s\n" % (
@@ -360,15 +414,24 @@ class BaseMeasurementExport:
                 measure_result=last_measure_run_result
             )
 
-            if self.generate_images:
-                for measure_result in measure_result_list:
+            if self.generate_images: # Ha kepet generalunk
+
+                if self.generate_only_last: # Csak az utolso kepet generaljuk
                     self.generate_image(
-                        export_path=self._get_export_path(measure_run=self.measure_run),
-                        measure_result=measure_result,
-                        measure=self.measure_run.measure,
-                        equipment=self.measure_run.measure.equipment,
+                        measure_result=last_measure_run_result,
+                        measure=self.measure,
+                        equipment=self.equipment,
                         measure_service=measure_service
                     )
+
+                else: # Minden meresi eredmenyhez generalunk kepet
+                    for measure_result in measure_result_list:
+                        self.generate_image(
+                            measure_result=measure_result,
+                            measure=self.measure_run.measure,
+                            equipment=self.measure_run.measure.equipment,
+                            measure_service=measure_service
+                        )
 
         return results, markers, pictures
 
@@ -408,9 +471,13 @@ class BaseMeasurementExport:
 
         return open(os.path.join(path, name), mode, encoding='utf-8')
 
-    def generate_image(self, export_path, measure_service: MeasureService,
-                       measure_result: MeasureResult, measure: Measure,
-                       equipment: Equipment):
+    def generate_image(
+            self,
+            measure_service: MeasureService,
+            measure_result: MeasureResult,
+            measure: Measure,
+            equipment: Equipment
+    ):
         """
         Generate figure for make image export
         :param export_path:
@@ -440,8 +507,10 @@ class BaseMeasurementExport:
 
         DPI = fig.get_dpi()
         kernel.app.logger.info('Current figurine DPI: %s' % DPI)
-        fig.set_size_inches(float(kernel.app.config['EXPORT_RESOUTION_WIDTH']) / float(DPI),
-                            float(kernel.app.config['EXPORT_RESOUTION_HEIGHT']) / float(DPI))
+        fig.set_size_inches(
+            float(kernel.app.config['EXPORT_RESOUTION_WIDTH']) / float(DPI),
+            float(kernel.app.config['EXPORT_RESOUTION_HEIGHT']) / float(DPI)
+        )
 
         ax.plot(x_markers, y_markers, 'ro', ms=5, lw=1, alpha=0.7, mfc='red')
         for index, m in enumerate(markers):
@@ -480,37 +549,40 @@ class BaseMeasurementExport:
         measure_service.apply_horizontal_axis(figurine=fig)
         measure_service.apply_vertical_axis(figurine=fig)
 
-        if self.concat_measures:
-            timestamp = ""
-
-        file_name = os.path.join(export_path, '%s.%s' % (
-            self.current_image_file_name,
-            self.EXPORT_IMAGE_EXTENSION_TYPE))
+        file_name = os.path.join(self.working_root_directory_absolute_path, self.current_image_file_path)
         dpi = kernel.app.config['EXPORT_IMAGE_DPI']
-        kernel.app.logger.info(
-            'Generated new image from data-frame[%s] to %s (dpi=%s)' % (measure_result.id, file_name, dpi))
+        kernel.app.logger.info('Generated new image from data-frame[%s] to %s (dpi=%s)' % (
+            measure_result.id,
+            file_name,
+            dpi
+        ))
         plt.savefig(
             fname=file_name,
             format=self.EXPORT_IMAGE_EXTENSION_TYPE,
             dpi=dpi
         )
 
-    def create_compressed_output_file_from_directory(self, input_folder, output_file):
+    def create_compressed_output_file_from_directory(self):
         """
-
-        :param input_folder:
-        :param output_file:
+        Besomagolja az aktualis munka konyvtar tartalmat egy fajlba az export konyvtarban
         :return:
         """
-        export_path = self._get_export_path(measure_run=self.measure_run)
-        export_root = self._get_export_path()
-        final_destination = os.path.join(export_root, self.final_output_file_name)
-        final_destination_with_extension = os.path.join(export_root, self.final_output_file_name)
 
-        shutil.make_archive(root_dir=input_folder, format="zip", base_name=final_destination)
+        final_destination = os.path.join(
+            self.export_root_directory_name,
+            self.final_output_file_absolute_path
+        )
+        final_destination_with_extension = os.path.join(
+            self.export_root_directory_name,
+            self.final_output_file_absolute_path_with_extension
+        )
+
+        shutil.make_archive(
+            root_dir=self.working_root_directory_absolute_path,
+            format=self.COMPRESSED_OUTPUT_FORMAT_TYPE,
+            base_name=final_destination
+        )
         app.kernel().app.logger.warning('Move simple-export to %s' % (final_destination_with_extension))
-
-        self.output_file_path = final_destination_with_extension
 
     def run_in_separated_thread(self):
         # FIXME: igen, kell ha végre megy az export gyorsitani kell
@@ -542,29 +614,41 @@ class SingleMeasurementExport(BaseMeasurementExport):
         ))
 
     @property
-    def current_data_file_name(self):
+    def current_data_file_absolute_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_run_name,
             extension=self.DATA_FILE_TYPE
         )
 
     @property
-    def current_image_file_name(self):
+    def current_image_file_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_run_name,
             extension=self.EXPORT_IMAGE_EXTENSION_TYPE
         )
 
     @property
-    def working_root_directory_name(self):
-        return os.path.join(kernel.app.config['EXPORT_FOLDER'], self.equipment.slug, self.measure.id,
-                            self.measure_run.id)
+    def working_root_directory_absolute_path(self):
+        return os.path.join(
+            kernel.app.config['EXPORT_FOLDER'],
+            str(self.equipment.slug),
+            str(self.measure.id),
+            str(self.measure_run.id)
+        )
 
     @property
-    def final_output_file_name(self):
+    def final_output_file_absolute_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_run_name,
-            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE
+            path=self.export_root_directory_name
+        )
+
+    @property
+    def final_output_file_absolute_path_with_extension(self):
+        return self.get_file_name(
+            name=self.unique_export_measure_run_name,
+            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE,
+            path=self.export_root_directory_name
         )
 
     def run_export(self, **kwargs):
@@ -580,23 +664,22 @@ class SingleMeasurementExport(BaseMeasurementExport):
 
         self.export_with_pictures(export_path=self.export_path)
 
-        self.create_compressed_output_file_from_directory(
-            input_folder=self.export_path,
-            output_file=os.path.join(kernel.app.config['EXPORT_FOLDER'], self.final_output_file_name)
-        )
+        self.create_compressed_output_file_from_directory()
 
-        return self.export_path
+        return self.final_output_file_absolute_path_with_extension
 
     def clean_up(self):
         if kernel.app.config['CLEANUP_AFTER_EXPORT']:
-            shutil.rmtree(self.export_path)  # , onerror=onerror)
+            # Toroljuk a munka konyvtarat
+            shutil.rmtree(self.working_root_directory_absolute_path)  # , onerror=onerror)
             app.kernel().app.logger.warning(
-                "Cleaup after generate all export for measurement[%s]: %s" % (
+                "Cleanup after generate all export for measurement[%s]: %s" % (
                     self.equipment.slug,
-                    self.export_path
+                    self.working_root_directory_absolute_path
                 )
             )
-            os.remove(self.output_file_path)
+            # Toroljuk az exportalt csomaglt fajlt
+            os.remove(self.final_output_file_absolute_path_with_extension)
 
 
 class BatchMeasurementExport(BaseMeasurementExport):
@@ -633,21 +716,21 @@ class BatchMeasurementExport(BaseMeasurementExport):
         ))
 
     @property
-    def current_data_file_name(self):
+    def current_data_file_absolute_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_volume,
             extension=self.DATA_FILE_TYPE
         )
 
     @property
-    def current_image_file_name(self):
+    def current_image_file_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_volume,
             extension=self.EXPORT_IMAGE_EXTENSION_TYPE
         )
 
     @property
-    def working_root_directory_name(self):
+    def working_root_directory_absolute_path(self):
         return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'batched', '%s_%s_%s_' % (
             self.equipment.slug,
             self.from_time,
@@ -655,7 +738,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
         ))
 
     @property
-    def final_output_file_name(self):
+    def final_output_file_absolute_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_volume,
             extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE
@@ -698,15 +781,15 @@ class BatchMeasurementExport(BaseMeasurementExport):
             # self.export_path = self._get_export_path(measure_run=self.measure_run)
             # self.filename = self.current_data_file_name
 
-            self.export_with_pictures(export_path=self.working_root_directory_name)
+            self.export_with_pictures(export_path=self.working_root_directory_absolute_path)
 
         current_app.logger.warning('Finalizing batch-export ...')
 
-        self.filename = self.final_output_file_name
+        self.filename = self.final_output_file_absolute_path
 
         self.create_compressed_output_file_from_directory(
-            input_folder=self.working_root_directory_name,
-            output_file=self.final_output_file_name
+            input_folder=self.working_root_directory_absolute_path,
+            output_file=self.final_output_file_absolute_path
         )
 
         current_app.logger.warning('Batch export post process done.')
@@ -746,21 +829,21 @@ class MergedMeasurementExport(BaseMeasurementExport):
         super().__init__(workstation_id, equipment, from_time, to_time, to_zip, generate_images)
 
     @property
-    def current_data_file_name(self):
+    def current_data_file_absolute_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_volume,
             extension=self.DATA_FILE_TYPE
         )
 
     @property
-    def current_image_file_name(self):
+    def current_image_file_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_volume,
             extension=self.EXPORT_IMAGE_EXTENSION_TYPE
         )
 
     @property
-    def working_root_directory_name(self):
+    def working_root_directory_absolute_path(self):
         return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'concatenated', '%s_%s_%s_' % (
             self.equipment.slug,
             self.from_time,
@@ -768,7 +851,7 @@ class MergedMeasurementExport(BaseMeasurementExport):
         ))
 
     @property
-    def final_output_file_name(self):
+    def final_output_file_absolute_path(self):
         return self.get_file_name(
             name=self.unique_export_measure_volume,
             extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE
@@ -796,15 +879,15 @@ class MergedMeasurementExport(BaseMeasurementExport):
             # self.export_path = self._get_export_path(measure_run=self.measure_run)
             # self.filename = self.current_data_file_name
 
-            self.export_with_pictures(export_path=self.working_root_directory_name)
+            self.export_with_pictures(export_path=self.working_root_directory_absolute_path)
 
         current_app.logger.warning('Finalizing merged-export ...')
 
-        self.filename = self.final_output_file_name
+        self.filename = self.final_output_file_absolute_path
 
         self.create_compressed_output_file_from_directory(
-            input_folder=self.working_root_directory_name,
-            output_file=self.final_output_file_name
+            input_folder=self.working_root_directory_absolute_path,
+            output_file=self.final_output_file_absolute_path
         )
 
         current_app.logger.warning('Merged export post process done.')
@@ -829,8 +912,8 @@ class MergedMeasurementExport(BaseMeasurementExport):
         ))
 
         # if False: #self.concat_measures:
-        friendly_filename = self.current_data_file_name
-        with self._open_file(self.working_root_directory_name, friendly_filename, mode='a') as file_handler:
+        friendly_filename = self.current_data_file_absolute_path
+        with self._open_file(self.working_root_directory_absolute_path, friendly_filename, mode='a') as file_handler:
             self.file_write_header(
                 file_handler=file_handler,
                 header_data=export_data['data_header']

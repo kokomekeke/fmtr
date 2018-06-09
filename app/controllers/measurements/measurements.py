@@ -632,65 +632,77 @@ def export(equipment_slug, run_id, to_zip=False):
 
 @blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
 def export_batch(equipment_slug):
-    @after_this_request
-    def cleanup(response_after):
-        meas_export.clean_up()
-        return response_after
-
-    batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
-    request_json = request.get_json(silent=True)
-
-    from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
-    to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
-
-    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
-
-    measure_seq = []
-    for k in request_json['checkbox_states'].keys():
-        if request_json['checkbox_states'].get(k) == True:
-            measure_seq.append(k)
-
-    current_kernel.socketio.emit("export_state", dict(
-        text_log='%d darab mérés kijelölve exportra' % len(measure_seq),
-    ))
-
-    generate_images = request_json['generate_images']
-    concat_measures = request_json['concat_measures']
-
-    measure_runs = equipment.filter_measure_runs(
-        to_time=to_time,
-        from_time=from_time,
-        measure_seq=measure_seq
-    )
-
-    current_kernel.socketio.emit("export_state", dict(
-        num_of_runs=len(measure_runs.all())
-    ))
-
-    if concat_measures:
-        meas_export = MergedMeasurementExport(
-            measure_runs=measure_runs,
-            equipment=equipment,
-            from_time=from_time,
-            to_time=to_time,
-            workstation_id=app.kernel().workstation.id,
-            generate_images=generate_images
-        )
-    else:
-        meas_export = BatchMeasurementExport(
-            measure_runs=measure_runs,
-            equipment=equipment,
-            from_time=from_time,
-            to_time=to_time,
-            workstation_id=app.kernel().workstation.id,
-            to_zip=False,
-            generate_images=generate_images,
-        )
-    #
-    export_response = None
     try:
-        generated_file_path = meas_export.run_export()
-        export_response = meas_export.download_response()
+
+
+        batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
+        request_json = request.get_json(silent=True)
+
+        from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
+        to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
+
+        equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+
+        measure_seq = []
+        for k in request_json['checkbox_states'].keys():
+            if request_json['checkbox_states'].get(k) == True:
+                measure_seq.append(k)
+
+        current_kernel.socketio.emit("export_state", dict(
+            text_log='%d darab mérés kijelölve exportra' % len(measure_seq),
+        ))
+
+        generate_images = request_json['generate_images']
+        concat_measures = request_json['concat_measures']
+
+        measure_runs = equipment.filter_measure_runs(
+            to_time=to_time,
+            from_time=from_time,
+            measure_seq=measure_seq
+        )
+        size_of_volume = measure_runs.count()
+        current_kernel.app.logger.info('Export data from %s-%s, %s measure-run chosen' % (
+            from_time,
+            to_time,
+            size_of_volume
+        ))
+        if size_of_volume == 0:
+            export_response = jsonify(dict(message='Nincs exportálásra kijelölt mérés, vagy a szűrt idősávban még nincs mérési eredmény.')), 204
+        else:
+
+            current_kernel.socketio.emit("export_state", dict(
+                num_of_runs=len(measure_runs.all())
+            ))
+
+            if concat_measures:
+                meas_export = MergedMeasurementExport(
+                    measure_runs=measure_runs,
+                    equipment=equipment,
+                    from_time=from_time,
+                    to_time=to_time,
+                    workstation_id=app.kernel().workstation.id,
+                    generate_images=generate_images
+                )
+            else:
+                meas_export = BatchMeasurementExport(
+                    measure_runs=measure_runs,
+                    equipment=equipment,
+                    from_time=from_time,
+                    to_time=to_time,
+                    workstation_id=app.kernel().workstation.id,
+                    to_zip=False,
+                    generate_images=generate_images,
+                )
+            export_response = None
+
+            generated_file_path = meas_export.run_export()
+            export_response = meas_export.download_response()
+
+            @after_this_request
+            def cleanup(response_after):
+                meas_export.clean_up()
+                return response_after
+
     except ExportException as fnfe:
         app.kernel().app.logger.warning(fnfe)
         export_response = make_response(jsonify(dict(message=str(fnfe))), 501)

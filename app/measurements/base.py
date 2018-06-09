@@ -11,7 +11,6 @@ from math import ceil
 
 import eventlet
 import jsonpickle
-from PIL import Image, ImageDraw
 
 import app
 from app.common import LoggableMixin
@@ -27,8 +26,6 @@ from app.models import Workstation
 from app.models import db_session
 from app.scheduler import Scheduler
 from equipments.equipment_base import Equipment
-import numpy as np
-import matplotlib.pyplot as plt
 
 kernel = app.kernel()
 
