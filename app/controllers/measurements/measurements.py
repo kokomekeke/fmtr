@@ -35,6 +35,8 @@ from app.scheduler import Scheduler
 from app.utils import _datetime
 from app.utils import __str2time
 
+MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
+
 PER_PAGE = 20
 
 blueprint = Blueprint(
@@ -940,7 +942,7 @@ def create_related_forms(measure_service, form, forms=dict()):
                 'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
 
             related_measure = MeasureFactory.create_and_save(
-                None,
+                MINOR_MEASUREMENT_NAME % form.data['name'],
                 forms[eq_name].data,
                 related_equipment_services[eq_name].equipment_db.id,
                 int(forms[eq_name].data[related_equipment_services[eq_name].time_key]) + 5,
@@ -965,7 +967,7 @@ def persist_related_forms(measure_service, form, forms=dict()):
             current_kernel.app.logger.info(
                 'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
             related_measure = MeasureFactory.edit_and_save(
-                None,
+                MINOR_MEASUREMENT_NAME % form.data['name'],
                 forms[eq_name].data,
                 related_equipment_services[eq_name].equipment_db.id,
                 int(forms[eq_name].data[related_equipment_services[eq_name].time_key]) + 5,
@@ -982,7 +984,9 @@ def persist_related_forms(measure_service, form, forms=dict()):
 def schedule_related_forms(measure_service, measure_entity: Measure, form, forms=dict()):
     # form_data_with_foreign_keys = form.data
     current_kernel.app.logger.info('Measurement "%s" scheduler form data: %s' % (
-        measure_service.name, form.data if hasattr(form, 'data') else form))
+        measure_service.name,
+        form.data if hasattr(form, 'data') else form
+    ))
     related_equipment_services = measure_service.get_related_services()
     if measure_service.related_equipments is not None:
         related_measurement_map = measure_entity.related_measurements_map
