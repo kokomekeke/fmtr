@@ -286,6 +286,12 @@ class MeasureRun(db.Model, ModelJsonable):
     def equipment_slug(self):
         return db_session.query(Equipment).get(self.measure.equipment_id).slug
 
+    @property
+    def results_query(self):
+        return db_session.query(MeasureResult).filter_by(
+            measure_run_id=self.id
+        )
+
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
