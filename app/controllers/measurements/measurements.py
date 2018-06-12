@@ -162,6 +162,45 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         pagination=pagination,
         paginators=paginators)
 
+@blueprint.route("/measurement/resultpage/<string:equipment_slug>/<int:measure_id>", defaults = { "active_result_page": None})
+@blueprint.route("/measurement/resultpage/<string:equipment_slug>/<int:measure_id>/<int:active_result_page>")
+def resultPage(equipment_slug, measure_id, active_result_page):
+    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+    opened_measure_id = 0
+    from_time = None
+    to_time = None
+
+    # TODO: modelhez
+    measure_runs = db_session.query(Measure) \
+        .filter_by(major=True) \
+        .join(Equipment).filter(Equipment.id == equipment.id) \
+        .filter(Measure.id == measure_id) \
+
+    measure = measure_runs.first()
+
+    """ Paginatorok a eredmenyekhez """
+
+    """ A jelenleg aktiv oldal lapozasa, a tobbi a nulladik oldalra """
+    active_result_page = 1 if active_result_page is None else active_result_page
+    offset_val = (active_result_page - 1) * PER_PAGE
+
+    """ eredmenyek szurese datum alapjan, es csak az adott paginated page szürése """
+    all_in_interval = measure.get_measure_runs_by_interval()
+
+    tc = all_in_interval.count() if from_time and to_time else len(all_in_interval)
+
+    paginated_runs = all_in_interval[offset_val:offset_val + PER_PAGE]
+
+    # print("---------------PAGINATED-RUNS:---------\n\n{}\n".format(paginated_runs))
+
+    paginator = Pagination(tc, active_result_page, PER_PAGE)
+
+    return render_template('partials/measurements/index/result_pane.html',
+                            measure=measure,
+                            equipment=equipment,
+                            paginated_runs=paginated_runs,
+                            paginator=paginator)
+
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
 def main_delete_measurement(equipment_slug, measure_id):
@@ -781,7 +820,7 @@ def schedule_measurement_now(measurement_id):
 @blueprint.route("/measurements/<measurement_id>/schedule", methods=['GET'])
 @app.all_schedule_permission.require()
 def measurement_schedules(measurement_id):
-    print("queryiing schedules with ", measurement_id)
+    #print("queryiing schedules with ", measurement_id)
     schedules = Schedule.query.filter(Schedule.measure_id == measurement_id).all()
     return jsonify({'schedules': schedules})
 
