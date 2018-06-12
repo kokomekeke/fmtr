@@ -1,4 +1,5 @@
 import glob
+import json
 import os.path
 import shutil
 import threading
@@ -284,44 +285,12 @@ class BaseMeasurementExport:
 
         # if False: #self.concat_measures:
         friendly_filename = self.current_data_file_absolute_path
-        with self._open_file(
-                path=self.working_root_directory_absolute_path,
-                name=friendly_filename
-        ) as file_handler:
-            self.file_write_header(
-                file_handler=file_handler,
-                header_data=export_data['data_header']
-            )
-            app.kernel().app.logger.info('%s header line written to %s' % (
-                len(export_data['data_header']),
-                friendly_filename
-            ))
 
-            self.file_write_markers(
-                file_handler=file_handler,
-                marker_data=export_data['data_markers']
-            )
-            app.kernel().app.logger.info('%s markers written to %s' % (
-                len(export_data['data_markers']),
-                friendly_filename
-            ))
-
-            self.file_write_body(
-                file_handler=file_handler,
-                body_data=export_data['data_items']
-            )
-            app.kernel().app.logger.info('%s data-line written to %s' % (
-                len(export_data['data_items']),
-                friendly_filename
-            ))
-
-            app.kernel().app.logger.info('New export "%s" created' % friendly_filename)
-            socket.emit("export_state", dict(
-                text_log='Mérés "%s-%s" exportálva.' % (
-                    self.exported_measure_name,
-                    self.exported_measure_time
-                )
-            ))
+        self.write_export_file(
+            export_data=export_data,
+            path=self.working_root_directory_absolute_path,
+            filename=friendly_filename
+        )
 
         socket.emit("export_state", dict(
             finished=True
@@ -334,6 +303,61 @@ class BaseMeasurementExport:
             os.makedirs(export_path)
 
         return self.export(export_path=export_path)
+
+    def write_export_file(self, export_data, path, filename, with_header=True):
+
+        # if False: #self.concat_measures:
+        with self._open_file(
+                path=path,
+                name=filename,
+                mode='w'
+                # mode='w' if with_header else 'a'
+        ) as file_handler:
+
+
+            if with_header:
+                self.file_write_header(
+                    file_handler=file_handler,
+                    header_data=export_data['data_header']
+                )
+                app.kernel().app.logger.info('%s header line written to %s' % (
+                    len(export_data['data_header']),
+                    filename
+                ))
+
+            print('||||||||||||||||||||||||||||||||||||||||||||||||||||||||')
+            print(export_data.keys())
+            print(export_data['data_markers'])
+
+            self.file_write_markers(
+                file_handler=file_handler,
+                marker_data=export_data['data_markers']
+            )
+            app.kernel().app.logger.info('%s markers written to %s' % (
+                len(export_data['data_markers']),
+                filename
+            ))
+
+
+
+            self.file_write_body(
+                file_handler=file_handler,
+                body_data=export_data['data_items']
+            )
+            app.kernel().app.logger.info('%s data-line written to %s' % (
+                len(export_data['data_items']),
+                filename
+            ))
+
+            app.kernel().app.logger.info('New export "%s" created' % filename)
+            socket.emit("export_state", dict(
+                text_log='Mérés "%s-%s" exportálva.' % (
+                    self.exported_measure_name,
+                    self.exported_measure_time
+                )
+            ))
+
+
 
     def file_write_body(self, file_handler, body_data: dict) -> None:
         """
@@ -853,6 +877,8 @@ class MergedMeasurementExport(BatchMeasurementExport):
             generate_images=generate_images
         )
 
+        self.merged_export_data = None
+
     @property
     def working_root_directory_absolute_path(self):
         return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'merged', '%s_%s_%s' % (
@@ -885,9 +911,16 @@ class MergedMeasurementExport(BatchMeasurementExport):
 
             self.export_with_pictures(export_path=self.working_root_directory_absolute_path)
 
-        current_app.logger.warning('Finalizing merged-export ...')
+        current_app.logger.warning('Finalizing merged-export (%s) ...' % str(len(self.merged_export_data.keys())))
 
-        self.filename = self.final_output_file_absolute_path
+        for measure_key in self.merged_export_data.keys():
+            current_app.logger.info('- "%s" exported.' % measure_key)
+            self.write_export_file(
+                export_data=self.merged_export_data[measure_key],
+                path=self.working_root_directory_absolute_path,
+                filename=self.current_data_file_absolute_path,
+                with_header=False
+            )
 
         self.create_compressed_output_file_from_directory()
 
@@ -897,7 +930,42 @@ class MergedMeasurementExport(BatchMeasurementExport):
             text_log='Összefűzött export befejezve'
         ))
 
-        return self.output_file_path
+        return self.final_output_file_absolute_path_with_extension
+
+    def export(self, export_path):
+        """
+        Process data and make exports
+        :param from_time: Start time of the export
+        :param to_time: End time of the export
+        :param to_zip: Generate zipped data
+        :return:
+        """
+
+        os.makedirs(self.working_root_directory_absolute_path, exist_ok=True)
+
+        export_data = self.process()
+
+        if self.merged_export_data is None:
+            self.merged_export_data = dict()
+            self.merged_export_data[str(self.measure.id)] = export_data
+        else:
+            if str(self.measure.id) in self.merged_export_data.keys():
+                self.merged_export_data[str(self.measure.id)]['data_markers'] += export_data['data_markers']
+                self.merged_export_data[str(self.measure.id)]['data_items'] += export_data['data_items']
+            else:
+                self.merged_export_data[str(self.measure.id)] = export_data
+
+        socket.emit("export_state", dict(
+            text_log='[%s] - %s exportálva' % (
+                self.measure.name,
+                self.measure_run.start_at
+            )
+        ))
+        socket.emit("export_state", dict(
+            finished=True
+        ))
+
+        return export_data
 
     # def export(self, export_path):
     #     """
