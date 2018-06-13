@@ -609,6 +609,9 @@ UI_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
 def export(equipment_slug, run_id, to_zip=False):
+    start_timestamp = datetime.now()
+
+
     @after_this_request
     def cleanup(response):
         meas_export.clean_up()
@@ -631,13 +634,17 @@ def export(equipment_slug, run_id, to_zip=False):
     #     return meas_export.download_response_zipped()
     # else:
     #     return meas_export.download_response()
+    stop_timestamp = datetime.now()
+    delta_time = (stop_timestamp - start_timestamp).total_seconds()
+    app.kernel().app.logger.warning('Export %s-%s took %s s' % (equipment_slug, run_id, delta_time))
+
     return meas_export.download_response()
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
 def export_batch(equipment_slug):
     try:
-
+        start_timestamp = datetime.now()
 
         batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
         request_json = request.get_json(silent=True)
@@ -713,6 +720,10 @@ def export_batch(equipment_slug):
         app.kernel().app.logger.warning(fnfe)
         export_response = make_response(jsonify(dict(message=str(fnfe))), 501)
     finally:
+        stop_timestamp = datetime.now()
+        delta_time = (stop_timestamp - start_timestamp).total_seconds()
+        app.kernel().app.logger.warning('Export %s-%s took %s s' % (from_time, to_time, delta_time))
+
         return export_response
 
 

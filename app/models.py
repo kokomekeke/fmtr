@@ -335,8 +335,6 @@ class MeasureResult(db.Model, ModelJsonable):
         effective = []
         for m in markers:
             if m is not None:
-                print('-------------------')
-                print(m)
                 effective.append(m)
         return effective
 

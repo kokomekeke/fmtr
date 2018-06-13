@@ -325,10 +325,6 @@ class BaseMeasurementExport:
                     filename
                 ))
 
-            print('||||||||||||||||||||||||||||||||||||||||||||||||||||||||')
-            print(export_data.keys())
-            print(export_data['data_markers'])
-
             self.file_write_markers(
                 file_handler=file_handler,
                 marker_data=export_data['data_markers']
