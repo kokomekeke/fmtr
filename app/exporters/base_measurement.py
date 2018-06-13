@@ -8,7 +8,6 @@ from collections import OrderedDict
 from mimetypes import MimeTypes
 from datetime import datetime
 
-import matplotlib.pyplot as plt
 from flask import send_file, current_app
 
 import app
@@ -205,8 +204,7 @@ class BaseMeasurementExport:
         Kimeneti fajl neve kiterjesztessel
         :return:
         """
-        raise NotImplementedError(
-            'Exporter should define the compressed file name name to download output with extension.')
+        raise NotImplementedError('Exporter must define compressed file name name to download output with extension.')
 
     @property
     def export_root_directory_name(self):
@@ -215,6 +213,17 @@ class BaseMeasurementExport:
         :return:
         """
         return os.path.join(kernel.app.config['EXPORT_FOLDER'])
+
+    def emit_state(self, text=None, finished=False):
+        if text is None:
+            socket.emit("export_state", dict(
+                finished=finished
+            ))
+        else:
+            socket.emit("export_state", dict(
+                text_log=text,
+                finished=finished
+            ))
 
     def download_response(self):
         """
@@ -279,22 +288,26 @@ class BaseMeasurementExport:
 
         export_data = self.process()
 
-        socket.emit("export_state", dict(
-            text_log='[%s] - CSV fájlok generálása' % self.measure_run.measure.name
+        self.emit_state(text='[%s:%s] - CSV fájlok generálása' % (
+            self.measure.name,
+            self.measure_run.start_at
         ))
 
-        # if False: #self.concat_measures:
         friendly_filename = self.current_data_file_absolute_path
-
         self.write_export_file(
             export_data=export_data,
             path=self.working_root_directory_absolute_path,
             filename=friendly_filename
         )
 
-        socket.emit("export_state", dict(
-            finished=True
-        ))
+        friendly_image_file_name = self.current_image_file_path
+        self.write_export_figures_to_file(
+            visualized_images=export_data['visualized_images'],
+            path=self.working_root_directory_absolute_path,
+            filename=friendly_image_file_name
+        )
+
+        self.emit_state(finished=True)
 
         return export_data
 
@@ -304,7 +317,31 @@ class BaseMeasurementExport:
 
         return self.export(export_path=export_path)
 
+    def write_export_figures_to_file(self, visualized_images, path, filename):
+
+        dpi = kernel.app.config['EXPORT_IMAGE_DPI']
+
+        for plt in visualized_images:
+            kernel.app.logger.info('Write export figures to %s (dpi=%s)' % (
+                filename,
+                dpi
+            ))
+
+            plt.savefig(
+                fname=os.path.join(path, filename),
+                format=self.EXPORT_IMAGE_EXTENSION_TYPE,
+                dpi=dpi
+            )
+
     def write_export_file(self, export_data, path, filename, with_header=True):
+        """
+        Export fájl írása
+        :param export_data: Export adatok
+        :param path: Export fajl utvonal
+        :param filename: Fajl neve
+        :param with_header:
+        :return:
+        """
 
         # if False: #self.concat_measures:
         with self._open_file(
@@ -313,8 +350,6 @@ class BaseMeasurementExport:
                 mode='w'
                 # mode='w' if with_header else 'a'
         ) as file_handler:
-
-
             if with_header:
                 self.file_write_header(
                     file_handler=file_handler,
@@ -334,8 +369,6 @@ class BaseMeasurementExport:
                 filename
             ))
 
-
-
             self.file_write_body(
                 file_handler=file_handler,
                 body_data=export_data['data_items']
@@ -352,8 +385,6 @@ class BaseMeasurementExport:
                     self.exported_measure_time
                 )
             ))
-
-
 
     def file_write_body(self, file_handler, body_data: dict) -> None:
         """
@@ -398,7 +429,11 @@ class BaseMeasurementExport:
         measure_service = kernel.service(self.equipment.slug)
 
         data_header = self._create_header(measure_service=measure_service)
-        data_items, data_markers, visualized_images = self._get_results(measure_service=measure_service)
+        data_items, data_markers, visualized_images = self._get_results(
+            measure_service=measure_service,
+            measure_entity=self.measure,
+            measure_run_entity=self.measure_run
+        )
         return OrderedDict({
             'data_header': data_header,
             'data_items': data_items,
@@ -406,7 +441,13 @@ class BaseMeasurementExport:
             'visualized_images': visualized_images
         })
 
-    def _get_results(self, measure_service: MeasureService):
+    def _get_results(
+            self,
+            measure_service: MeasureService,
+            measure_entity: Measure,
+            measure_run_entity: MeasureRun,
+            # measure_result_entity: MeasureResult
+    ):
         """
         Create data from export items
         :return: Array of results
@@ -450,23 +491,51 @@ class BaseMeasurementExport:
             )
 
             if self.generate_images:  # Ha kepet generalunk
-
                 if self.generate_only_last:  # Csak az utolso kepet generaljuk
-                    self.generate_image(
+                    kernel.app.logger.warning('Generate figure for measure measure=%s, run=%s, result=%s' % (
+                        measure_entity.name,
+                        measure_run_entity.start_at,
+                        # measure_result_entity.created_at
+                        last_measure_run_result.created_at
+                    ))
+
+                    plt = self.generate_image(
                         measure_result=last_measure_run_result,
                         measure=self.measure,
                         equipment=self.equipment,
                         measure_service=measure_service
                     )
+                    pictures.append(plt)
 
                 else:  # Minden meresi eredmenyhez generalunk kepet
+                    kernel.app.logger.warning('Generate figures for measure measure=%s, run=%s' % (
+                        measure_entity.name,
+                        measure_run_entity.start_at
+                        # measure_result_entity.created_at
+                        # last_measure_run_result.created_at
+                    ))
+
                     for measure_result in measure_result_list:
-                        self.generate_image(
+                        kernel.app.logger.warning('- figure measure=%s, run=%s, result=%s' % (
+                            measure_entity.name,
+                            measure_run_entity.start_at,
+                            measure_result.created_at
+                            # measure_result_entity.created_at
+                            # last_measure_run_result.created_at
+                        ))
+
+                        plt = self.generate_image(
                             measure_result=measure_result,
                             measure=self.measure_run.measure,
                             equipment=self.measure_run.measure.equipment,
                             measure_service=measure_service
                         )
+                        pictures.append(plt)
+            else:
+                kernel.app.logger.warning('No figures generated for measure measure=%s, run=%s' % (
+                    measure_entity.name,
+                    measure_run_entity.start_at
+                ))
 
         return results, markers, pictures
 
@@ -522,10 +591,9 @@ class BaseMeasurementExport:
         :param equipment:
         :return:
         """
+        import matplotlib.pyplot as plt
 
-        socket.emit("export_state", dict(
-            text_log='[%s] - kép fájlok generálása' % self.measure_run.measure.name
-        ))
+        self.emit_state(text='[%s:%s] - kép fájl generálása' % (measure.name, measure_result.created_at))
 
         points = measure_result.visualization_data['data']
 
@@ -584,18 +652,12 @@ class BaseMeasurementExport:
         measure_service.apply_horizontal_axis(figurine=fig)
         measure_service.apply_vertical_axis(figurine=fig)
 
-        file_name = os.path.join(self.working_root_directory_absolute_path, self.current_image_file_path)
-        dpi = kernel.app.config['EXPORT_IMAGE_DPI']
-        kernel.app.logger.info('Generated new image from data-frame[%s] to %s (dpi=%s)' % (
-            measure_result.id,
-            file_name,
-            dpi
-        ))
-        plt.savefig(
-            fname=file_name,
-            format=self.EXPORT_IMAGE_EXTENSION_TYPE,
-            dpi=dpi
-        )
+        return plt
+        # plt.savefig(
+        #     fname=file_name,
+        #     format=self.EXPORT_IMAGE_EXTENSION_TYPE,
+        #     dpi=dpi
+        # )
 
     def create_compressed_output_file_from_directory(self):
         """
@@ -619,12 +681,13 @@ class BaseMeasurementExport:
         )
         app.kernel().app.logger.warning('Move simple-export to %s' % (final_destination_with_extension))
 
-    def run_in_separated_thread(self):
-        # FIXME: igen, kell ha végre megy az export gyorsitani kell
-        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
-        # thread.daemon = True
-        # thread.run()
-        pass
+    def run_export_in_separated_thread(self, **kwargs):
+        self.parallel(target=self.run_export, kwargs=kwargs)
+
+    def parallel(self, target, **kwargs):
+        thread = threading.Thread(target=target, kwargs=kwargs)
+        thread.daemon = True
+        thread.run()
 
 
 class SingleMeasurementExport(BaseMeasurementExport):
@@ -808,10 +871,6 @@ class BatchMeasurementExport(BaseMeasurementExport):
         :param kwargs:
         :return:
         """
-        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
-        # thread.daemon = True
-        # thread.run()
-        # self.export_with_pictures()
 
         current_app.logger.warning('Begin batch-export ...')
         for current_measure_run in self.measure_runs:
@@ -824,7 +883,9 @@ class BatchMeasurementExport(BaseMeasurementExport):
             # self.export_path = self._get_export_path(measure_run=self.measure_run)
             # self.filename = self.current_data_file_name
 
-            self.export_with_pictures(export_path=self.working_root_directory_absolute_path)
+            self.parallel(target=self.export_with_pictures, kwargs=dict(
+                export_path=self.working_root_directory_absolute_path
+            ))
 
         current_app.logger.warning('Finalizing batch-export ...')
 
@@ -889,9 +950,7 @@ class MergedMeasurementExport(BatchMeasurementExport):
         :param kwargs:
         :return:
         """
-        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
-        # thread.daemon = True
-        # thread.run()
+
         # self.export_with_pictures()
 
         current_app.logger.warning('Begin merged-export ...')
@@ -950,14 +1009,10 @@ class MergedMeasurementExport(BatchMeasurementExport):
             else:
                 self.merged_export_data[str(self.measure.id)] = export_data
 
-        socket.emit("export_state", dict(
-            text_log='[%s] - %s exportálva' % (
-                self.measure.name,
-                self.measure_run.start_at
-            )
+        self.emit_state(text='[%s] - %s exportálva' % (
+            self.measure.name,
+            self.measure_run.start_at
         ))
-        socket.emit("export_state", dict(
-            finished=True
-        ))
+        self.emit_state(finished=True)
 
         return export_data

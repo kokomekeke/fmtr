@@ -628,7 +628,7 @@ def export(equipment_slug, run_id, to_zip=False):
         to_time=to_time,
         workstation_id=measure_run.measure.workstation_id,
         to_zip=to_zip)
-    generated_file_path = meas_export.run_export()
+    generated_file_path = meas_export.run_export_in_separated_thread()
 
     # if to_zip:
     #     return meas_export.download_response_zipped()
@@ -706,6 +706,7 @@ def export_batch(equipment_slug):
                 )
             export_response = None
 
+            # generated_file_path = meas_export.run_export_in_separated_thread()
             generated_file_path = meas_export.run_export()
 
 
