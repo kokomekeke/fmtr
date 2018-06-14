@@ -7,7 +7,9 @@ import zipfile
 from collections import OrderedDict
 from mimetypes import MimeTypes
 from datetime import datetime
+from multiprocessing.pool import Pool
 
+import multiprocessing
 from flask import send_file, current_app
 
 import app
@@ -275,7 +277,7 @@ class BaseMeasurementExport:
     def run_export(self, **kwargs):
         pass
 
-    def export(self, export_path):
+    def export(self, export_path, measure: Measure, measure_run: MeasureRun):
         """
         Process data and make exports
         :param from_time: Start time of the export
@@ -289,8 +291,8 @@ class BaseMeasurementExport:
         export_data = self.process()
 
         self.emit_state(text='[%s:%s] - CSV fájlok generálása' % (
-            self.measure.name,
-            self.measure_run.start_at
+            measure.name,
+            measure_run.start_at
         ))
 
         friendly_filename = self.current_data_file_absolute_path
@@ -311,11 +313,11 @@ class BaseMeasurementExport:
 
         return export_data
 
-    def export_with_pictures(self, export_path):
+    def export_with_pictures(self, export_path, measure: Measure, measure_run: MeasureRun):
         if not os.path.exists(export_path):
             os.makedirs(export_path)
 
-        return self.export(export_path=export_path)
+        return self.export(export_path=export_path, measure=measure, measure_run=measure_run)
 
     def write_export_figures_to_file(self, visualized_images, path, filename):
 
@@ -682,7 +684,8 @@ class BaseMeasurementExport:
         app.kernel().app.logger.warning('Move simple-export to %s' % (final_destination_with_extension))
 
     def run_export_in_separated_thread(self, **kwargs):
-        self.parallel(target=self.run_export, kwargs=kwargs)
+        self.run_export(**kwargs)
+        # self.parallel(target=self.run_export, kwargs=kwargs)
 
     def parallel(self, target, **kwargs):
         thread = threading.Thread(target=target, kwargs=kwargs)
@@ -871,9 +874,19 @@ class BatchMeasurementExport(BaseMeasurementExport):
         :param kwargs:
         :return:
         """
-
         current_app.logger.warning('Begin batch-export ...')
-        for current_measure_run in self.measure_runs:
+
+        # event = threading.Event()
+
+        print('oooooooooooooooooooooooooooooooooooooooooooo')
+        selected_measure_run_list = list(self.measure_runs)
+        print(len(selected_measure_run_list))
+
+        # file_export_pool = multiprocessing.Pool(processes=len(self.measure_runs))
+
+        print('oooooooooooooooooooooooooooooooooooooooooooo')
+
+        for current_measure_run in selected_measure_run_list:
             app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
             socket.emit("export_state", dict(
                 text_log='[%s] - mérés exportálása elindítva' % current_measure_run.measure.name
@@ -883,11 +896,16 @@ class BatchMeasurementExport(BaseMeasurementExport):
             # self.export_path = self._get_export_path(measure_run=self.measure_run)
             # self.filename = self.current_data_file_name
 
-            self.parallel(target=self.export_with_pictures, kwargs=dict(
-                export_path=self.working_root_directory_absolute_path
-            ))
+            self.export_with_pictures(export_path=self.working_root_directory_absolute_path)
+
+        # file_export_pool.map(self.export_with_pictures, selected_measure_run_list)
+
+            # file_export_pool.map()
+
+        # event.wait()
 
         current_app.logger.warning('Finalizing batch-export ...')
+        # file_export_pool.join()
 
         self.create_compressed_output_file_from_directory()
 
