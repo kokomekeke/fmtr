@@ -65,6 +65,7 @@ class QueueHandler(LoggableMixin):
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
+            print('act_data'+str(measure_name))
             self.queue.appendleft({
                 'measure_name': measure_name,
                 'schedule_id': schedule_id,

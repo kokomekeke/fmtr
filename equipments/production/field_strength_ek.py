@@ -23,7 +23,7 @@ class EquipmentFieldStrengthEK(Equipment):
         parity_value = 'odd'
         data_bits = 7
         # port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
-        # port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
+        port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
         # print('act port'+str(port))
 
         self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r',
@@ -131,7 +131,7 @@ class EquipmentFieldStrengthEK(Equipment):
         print('ek measure port:' + str(port))
 
         # port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
-        # port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
+        port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
 
         baud_rate = 2400
         parity_value = 'odd'

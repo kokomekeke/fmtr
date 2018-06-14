@@ -4,7 +4,7 @@ import app
 import eventlet
 from statistics import median
 
-from app.models import Antenna
+
 from equipments.equipment_base import Equipment
 from app.utils import hertz as format_hertz
 from app import render_without_request
@@ -23,9 +23,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     FREQ_FFT = 12000
     NO_VAL = 801
 
-    related_equipments = {
-        'field_strength_ek': 'ek_id'
-    }
+
 
     equipment_param_keys = [
         'frequency_f',
@@ -34,12 +32,14 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         'span_f',
         'window_f',
         'obw',
-        # 'bw_f',
+        'bw_f',
         'start_f',
         'stop_f',
         'no_val_f',
         'delay_time',
-        'ek895_fft_mixer'
+        'meas_time_f',
+        'receiver_frequency_f',
+        'dem_f'
     ]
 
     export_type = 'FFTSPECTRUM'
@@ -59,7 +59,6 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         'avg_no_f': 11,
         'avg_mode_f': 12,
         'antenna': 13,
-        'k_factor': 14,
         'level_units': 15,
         'bw_f': 16,
         'interval': 17,
@@ -109,12 +108,9 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         # self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
-        ek_id = self.config['ek_id']
-        self.ek_conf = self.get_config(ek_id)
 
-        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.ek_conf['antenna']).k_factor
-        self.equipment_params['ek895_fft_mixer'] = GlobalVar.get(key='ek895_fft_mixer').value
-        self.equipment_params['ek895_fft_freq_error'] = GlobalVar.get(key='ek895_fft_freq_error').value
+        self.equipment_params['ek895_fft_mixer'] = 0 #float(GlobalVar.get(key='ek895_fft_mixer').value)
+        self.equipment_params['ek895_fft_freq_error'] =0 # float(GlobalVar.get(key='ek895_fft_freq_error').value)
 
         super().config_equipment(self.equipment_params)
 
@@ -123,9 +119,9 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         data_len = len(data)
         self.calculate_chunk_len(data_len)
 
-        obj = self.ek_conf
+        #obj = self.ek_conf
 
-        norm_form = int((obj['frequency_f']))
+        norm_form = int((self.config['receiver_frequency_f']))
 
         self.ek_freq = int(norm_form)
 
@@ -145,7 +141,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
                 chart_data.append(dict(
                     x=frequency_corrected_current_x,  # here we need to add the ek895's receiver frequency
-                    y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+                    y=self.do_calculation(v, 0, self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
@@ -156,7 +152,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
                 chart_data.append(dict(
                     x=frequency_corrected_current_x,
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
+                    y=self.do_calculation(max([float(i) for i in chunk]), 0,
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
@@ -167,10 +163,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         base_kwargs = super().map_start_status(**kwargs)
 
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        self.result_max = self.SHIFT_NUMBER + \
-                          float(self.equipment_params['k_factor']) + \
-                          float(self.esmb_measure.amp_k_fact) + \
-                          float(self.equipment_params['ek895_fft_mixer'])
+        self.result_max = self.SHIFT_NUMBER +0
         self.edges = dict(max=self.result_max, min=0)
 
         return dict(
@@ -310,7 +303,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         return header_map
 
-    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+    def generate_export_item(self, measure_result: MeasureResult):
         data = measure_result.visualization_data
         return [
                    self._convert_timestamp(data['time']),
@@ -318,5 +311,5 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                    str(self._convert_data(data['seek_level']))
                ] + [self._calculate_actual_value(
             measure_result=measure_result,
-            k_factor=k_factor,
+
             value=d) for d in data['result']]

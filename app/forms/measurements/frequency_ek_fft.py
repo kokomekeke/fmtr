@@ -24,16 +24,11 @@ class FreqEKFFTFormFactory():
 
 
 class FrequencyEKFFTForm(BaseMeasureForm):
-    ek_id = IntegerField(
-        validators=[
-            validators.optional()
-        ]
-    )
 
     frequency_f = IntegerField(
         labels.get_label('frequency_f'),
         validators=[
-            DataRequired('Frequency is required')
+            DataRequired('Frequency is required this is main')
         ],
         default=12000
     )
@@ -120,4 +115,51 @@ class FrequencyEKFFTForm(BaseMeasureForm):
         validators=[
             # validators.length(max=100)
         ]
+    )
+
+
+    dem_f = SelectField(
+        label=labels.get_label('dem_f'),
+        validators=[
+            DataRequired('Demodulation mode is required.')
+        ], choices=[
+            ('AM', 'AM'),
+            ('CW', 'CW'),
+            ('USB', 'USB'),
+            ('LSB', 'LSB')
+        ], default='AM')
+
+    bw_f = SelectField(
+        label=labels.get_label('bw_f'),
+        validators=[
+            DataRequired('KF bandwidth is required.')
+        ],
+        choices=[
+            (1, '150'),
+            (3, '300'),
+            (6, '600'),
+            (10, '1000'),
+            (15, '1500'),
+            (24, '2400'),
+            (27, '2700'),
+            (31, '3100'),
+            (40, '4000'),
+            (48, '4800'),
+            (60, '6000'),
+            (80, '8000'),
+
+        ],
+        default=9000,
+        coerce=int)
+
+    meas_time_f = IntegerField(
+        labels.get_label('meas_time_f'),
+        validators=[DataRequired('Measurement time is required')], default=200)
+
+    receiver_frequency_f = IntegerField(
+        labels.get_label('receiver_frequency_f'),
+        validators=[
+            DataRequired('Receiver frequency is required')
+        ],
+        default=540000
     )

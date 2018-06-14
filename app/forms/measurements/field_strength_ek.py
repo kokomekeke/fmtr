@@ -55,7 +55,7 @@ class FieldStrengthEKForm(BaseMeasureForm):
 
     frequency_f = IntegerFieldWithDefault(
         label=labels.get_label('frequency_f'),
-        validators=[DataRequired('Frequency is required')],
+        validators=[DataRequired('Frequency is required EK')],
         )
 
     dem_f = SelectField(

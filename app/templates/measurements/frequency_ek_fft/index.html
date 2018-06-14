@@ -29,8 +29,8 @@
                             <div class="tab-pane panel panel-default" id="parameters">
                                 <table class="table table-striped table-hover">
                                 <tbody>
-                                {% if fft_measure.get_is_working() and ek_measure.get_is_working() %}
-                                    {% with fft_measure=fft_measure.measure, ek_measure=ek_measure.measure %}
+                                {% if fft_measure.get_is_working()  %}
+                                    {% with fft_measure=fft_measure.measure %}
                                         {% include 'measurements/'+fft_measure.equipment.slug+'/config_form_together.html' ignore missing %}
                                     {% endwith %}
                                 {% endif %}
@@ -61,10 +61,7 @@
 
                     <div class="well well-sm measurement-filters">
                         <div class="row">
-                            <div class="col-sm-12">
-                                <h5>EK Paraméterek</h5>
-                            </div>
-                            {% include 'measurements/field_strength_ek/config_form.html' %}
+
                             <div class="col-sm-12">
                                 <h5>FFT Paraméterek</h5>
                             </div>
