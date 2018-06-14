@@ -10,6 +10,8 @@ from datetime import datetime
 from multiprocessing.pool import Pool
 
 import multiprocessing
+
+import eventlet
 from flask import send_file, current_app
 
 import app
@@ -288,7 +290,7 @@ class BaseMeasurementExport:
 
         os.makedirs(name=self.working_root_directory_absolute_path, exist_ok=True)
 
-        export_data = self.process()
+        export_data = self.process(measure=measure, measure_run=measure_run)
 
         self.emit_state(text='[%s:%s] - CSV fájlok generálása' % (
             measure.name,
@@ -312,6 +314,13 @@ class BaseMeasurementExport:
         self.emit_state(finished=True)
 
         return export_data
+
+    def process_for_export_measure_run(self, measure: Measure, measure_run: MeasureRun):
+        self.export_with_pictures(
+            export_path=self.working_root_directory_absolute_path,
+            measure_run=measure_run,
+            measure=measure
+        )
 
     def export_with_pictures(self, export_path, measure: Measure, measure_run: MeasureRun):
         if not os.path.exists(export_path):
@@ -427,14 +436,18 @@ class BaseMeasurementExport:
     def clean_up(self):
         pass
 
-    def process(self):
+    def process(self, measure: Measure, measure_run: MeasureRun):
         measure_service = kernel.service(self.equipment.slug)
 
-        data_header = self._create_header(measure_service=measure_service)
+        data_header = self._create_header(
+            measure_service=measure_service,
+            measure=measure,
+            measure_run=measure_run
+        )
         data_items, data_markers, visualized_images = self._get_results(
             measure_service=measure_service,
-            measure_entity=self.measure,
-            measure_run_entity=self.measure_run
+            measure_entity=measure,
+            measure_run_entity=measure_run
         )
         return OrderedDict({
             'data_header': data_header,
@@ -461,9 +474,9 @@ class BaseMeasurementExport:
         # Igen kell, mivel ha a képeket fel akarjuk dolgozni akkor
         # legyen meg a helye. Most egy matplotlibes implementácios probléma miatt van így.
 
-        k_factor = self.measure_run.measure.k_factor
+        k_factor = measure_entity.k_factor
 
-        result_query = self.measure_run.results_query
+        result_query = measure_run_entity.results_query
 
         kernel.app.logger.warning('Export measurement %s ...' % self.equipment.slug)
         socket.emit("export_state", dict(
@@ -541,7 +554,7 @@ class BaseMeasurementExport:
 
         return results, markers, pictures
 
-    def _create_header(self, measure_service: MeasureService):
+    def _create_header(self, measure_service: MeasureService, measure: Measure, measure_run: MeasureRun):
         """
         Create export header data.
         :param workstation: Workstation entity
@@ -549,8 +562,8 @@ class BaseMeasurementExport:
         :return: Export header data map
         """
         return measure_service.generate_export_header(
-            measure=self.measure,
-            measure_run=self.measure_run,
+            measure=measure,
+            measure_run=measure_run,
             workstation=self.workstation
         )
 
@@ -882,25 +895,43 @@ class BatchMeasurementExport(BaseMeasurementExport):
         selected_measure_run_list = list(self.measure_runs)
         print(len(selected_measure_run_list))
 
-        # file_export_pool = multiprocessing.Pool(processes=len(self.measure_runs))
+        with kernel.app.app_context():
 
-        print('oooooooooooooooooooooooooooooooooooooooooooo')
+            file_export_pool = eventlet.GreenPool(size=len(selected_measure_run_list))
+            for current_measure_run in selected_measure_run_list:
+                print('oooooooooooooooooooooooooooooooooooooooooooo')
+                file_export_pool.spawn(
+                    self.process_for_export_measure_run,
+                    measure=current_measure_run.measure,
+                    measure_run=current_measure_run
+                )
 
-        for current_measure_run in selected_measure_run_list:
-            app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
-            socket.emit("export_state", dict(
-                text_log='[%s] - mérés exportálása elindítva' % current_measure_run.measure.name
-            ))
-            self.measure_run = current_measure_run
-            self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
-            # self.export_path = self._get_export_path(measure_run=self.measure_run)
-            # self.filename = self.current_data_file_name
+            print('ooooooooooooooo  ooooooooooooooooooooooooooooo')
 
-            self.export_with_pictures(export_path=self.working_root_directory_absolute_path)
+            # for current_measure_run in selected_measure_run_list:
+            #     app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
+            #     socket.emit("export_state", dict(
+            #         text_log='[%s] - mérés exportálása elindítva' % current_measure_run.measure.name
+            #     ))
+            #
+            #     self.measure_run = current_measure_run
+            #     self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
+            #     # self.export_path = self._get_export_path(measure_run=self.measure_run)
+            #     # self.filename = self.current_data_file_name
+            #
+            #     print('oooooooooooooooooooooooooooooooooooooooooooo')
+            #     self.export_with_pictures(
+            #         export_path=self.working_root_directory_absolute_path,
+            #         measure=self.measure,
+            #         measure_run=current_measure_run
+            #     )
+                #     print('oooooooooooooooooooooooooooooooooooooooooooo')
+            file_export_pool.waitall()
+
 
         # file_export_pool.map(self.export_with_pictures, selected_measure_run_list)
 
-            # file_export_pool.map()
+        # file_export_pool.map()
 
         # event.wait()
 
@@ -1015,7 +1046,7 @@ class MergedMeasurementExport(BatchMeasurementExport):
 
         os.makedirs(self.working_root_directory_absolute_path, exist_ok=True)
 
-        export_data = self.process()
+        export_data = self.process(measure_run=self.measure_run, measure=self.measure)
 
         if self.merged_export_data is None:
             self.merged_export_data = dict()
