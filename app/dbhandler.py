@@ -51,10 +51,16 @@ class DbHandler:
         thread_id = threading.get_ident()
         self.app.logger.warning("Create new session for thread %s" % threading.current_thread().getName())
         session_factory = sessionmaker(
-            # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
-            bind=self.dbs[thread_id].engine.execution_options(echo=True, echo_pool=True),
+            bind=self.dbs[thread_id].engine.execution_options(
+                # isolation_level="READ COMMITTED",
+                isolation_level="AUTOCOMMIT",
+                echo=True,
+                echo_pool=True
+            ),
             expire_on_commit=True,
-            autocommit=False, autoflush=True)
+            autocommit=False,
+            autoflush=True
+        )
         sess = scoped_session(session_factory)
         self.app.logger.info("Making new session %s" % sess)
         return sess

@@ -316,11 +316,12 @@ class BaseMeasurementExport:
         return export_data
 
     def process_for_export_measure_run(self, measure: Measure, measure_run: MeasureRun):
-        self.export_with_pictures(
-            export_path=self.working_root_directory_absolute_path,
-            measure_run=measure_run,
-            measure=measure
-        )
+        with kernel.app.app_context():
+            self.export_with_pictures(
+                export_path=self.working_root_directory_absolute_path,
+                measure_run=measure_run,
+                measure=measure
+            )
 
     def export_with_pictures(self, export_path, measure: Measure, measure_run: MeasureRun):
         if not os.path.exists(export_path):
@@ -480,7 +481,7 @@ class BaseMeasurementExport:
 
         kernel.app.logger.warning('Export measurement %s ...' % self.equipment.slug)
         socket.emit("export_state", dict(
-            text_log='[%s] - adatok lekérése a DB-ről.' % self.measure.name
+            text_log='[%s] - adatok lekérése a DB-ről.' % measure_entity.name
         ))
 
         if self.from_time and self.to_time:
@@ -516,7 +517,7 @@ class BaseMeasurementExport:
 
                     plt = self.generate_image(
                         measure_result=last_measure_run_result,
-                        measure=self.measure,
+                        measure=measure_entity,
                         equipment=self.equipment,
                         measure_service=measure_service
                     )
@@ -541,8 +542,8 @@ class BaseMeasurementExport:
 
                         plt = self.generate_image(
                             measure_result=measure_result,
-                            measure=self.measure_run.measure,
-                            equipment=self.measure_run.measure.equipment,
+                            measure=measure_entity,
+                            equipment=self.equipment,
                             measure_service=measure_service
                         )
                         pictures.append(plt)
@@ -700,10 +701,10 @@ class BaseMeasurementExport:
         self.run_export(**kwargs)
         # self.parallel(target=self.run_export, kwargs=kwargs)
 
-    def parallel(self, target, **kwargs):
-        thread = threading.Thread(target=target, kwargs=kwargs)
-        thread.daemon = True
-        thread.run()
+    # def parallel(self, target, **kwargs):
+    #     thread = threading.Thread(target=target, kwargs=kwargs)
+    #     thread.daemon = True
+    #     thread.run()
 
 
 class SingleMeasurementExport(BaseMeasurementExport):
@@ -895,16 +896,16 @@ class BatchMeasurementExport(BaseMeasurementExport):
         selected_measure_run_list = list(self.measure_runs)
         print(len(selected_measure_run_list))
 
-        with kernel.app.app_context():
+        # with kernel.app.app_context():
 
-            file_export_pool = eventlet.GreenPool(size=len(selected_measure_run_list))
-            for current_measure_run in selected_measure_run_list:
-                print('oooooooooooooooooooooooooooooooooooooooooooo')
-                file_export_pool.spawn(
-                    self.process_for_export_measure_run,
-                    measure=current_measure_run.measure,
-                    measure_run=current_measure_run
-                )
+        file_export_pool = eventlet.GreenPool(size=len(selected_measure_run_list))
+        for current_measure_run in selected_measure_run_list:
+            print('oooooooooooooooooooooooooooooooooooooooooooo')
+            file_export_pool.spawn(
+                self.process_for_export_measure_run,
+                measure=current_measure_run.measure,
+                measure_run=current_measure_run
+            )
 
             print('ooooooooooooooo  ooooooooooooooooooooooooooooo')
 
@@ -926,7 +927,7 @@ class BatchMeasurementExport(BaseMeasurementExport):
             #         measure_run=current_measure_run
             #     )
                 #     print('oooooooooooooooooooooooooooooooooooooooooooo')
-            file_export_pool.waitall()
+        file_export_pool.waitall()
 
 
         # file_export_pool.map(self.export_with_pictures, selected_measure_run_list)

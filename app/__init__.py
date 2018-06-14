@@ -1,6 +1,6 @@
 import eventlet
 
-__version__ = '0.9.4'
+__version__ = '0.9.9'
 
 from collections import namedtuple
 from datetime import datetime
@@ -33,6 +33,10 @@ global kernel_registry
 kernel_registry = KernelRegistry()
 
 eventlet.monkey_patch()
+
+import psycogreen.eventlet
+psycogreen.eventlet.patch_psycopg()
+
 
 def _default(self, obj):
     if isinstance(obj, datetime):
