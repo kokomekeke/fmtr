@@ -345,6 +345,7 @@ class MeasureRunProcessor(object):
         Elotte be kell allitani az output_file_path
         :return:
         """
+        kernel.app.logger.warning('Download compressed export output "%s"' % self.final_output_file_with_extension)
         final_output_path = os.path.join(
             self.export_root_directory_name,
             self.final_output_file_with_extension
@@ -791,12 +792,19 @@ class MeasureRunProcessor(object):
             # Toroljuk az exportalt csomaglt fajlt
             os.remove(self.final_output_file_with_extension)
 
-    def fetch_results(self, results: list) -> eventlet.GreenPool:
+    def fetch_results(self, results: list):
         raise NotImplementedError('Exporter get_results function should be overridden')
 
-    def process_data(self, results: list) -> eventlet.GreenPool:
+    def process_data(self, results: list):
         raise NotImplementedError('Exporter get_results function should be overridden')
 
+    def wait_for_done(self, pool: eventlet.GreenPool):
+        pool.waitall()
+        if pool.waiting() > 0:
+            app.kernel().app.logger.warning('Pool is working, wait for exit.')
+            self.wait_for_done(pool=pool)
+        else:
+            app.kernel().app.logger.warning('Pool is done.')
 
 class SingleMeasurementExport(MeasureRunProcessor):
     """
@@ -913,7 +921,7 @@ class SingleMeasurementExport(MeasureRunProcessor):
         processor_pool.waitall()
 
         app.kernel().app.logger.warning('Compress output files ...')
-        
+
         self.create_compressed_output_file_from_directory(
             input_root_path=self.working_root_directory_absolute_path,
             output_path=self.export_root_directory_name,
@@ -1007,17 +1015,45 @@ class BatchMeasurementExport(MeasureRunProcessor):
             # path=self.export_root_directory_name
         ))
 
-    def fetch_results(self, results: list) -> eventlet.GreenPool:
+    def run(self):
+        self.setup_working_directory(working_directory=self.working_root_directory_absolute_path)
+        app.kernel().app.logger.warning('Working directory %s' % (self.working_root_directory_absolute_path))
+
+        results = dict()
+
+        app.kernel().app.logger.warning('Read data from database ...')
+        results_pool = self.fetch_results(results=results)  # Adatok lekerese az adatbazisbol
+        results_pool.waitall()  # Kivarjuk az adatokat behuzo szalakat
+        self.wait_for_done(pool=results_pool)
+
+        app.kernel().app.logger.warning('Process data and write to files ...')
+        processor_pool = self.process_data(results=results)  # Adatok feldolgozasa
+        # processor_pool.waitall()
+        self.wait_for_done(pool=processor_pool)
+        app.kernel().app.logger.warning('Compress output files ...')
+
+        self.create_compressed_output_file_from_directory(
+            input_root_path=self.working_root_directory_absolute_path,
+            output_path=self.export_root_directory_name,
+            filename=self.final_output_file_absolute_path
+        )
+        app.kernel().app.logger.warning('Move simple-export to %s' % (self.final_output_file_with_extension))
+
+    def fetch_results(self, results: dict):
         runs = list(self.measure_runs)
         # pool = eventlet.GreenPool(size=len(runs))
-        pool = eventlet.GreenPool(size=5)
+        pool = eventlet.GreenPool(size=10)
+
         for measure_run in runs:
-            current_app.logger.warning('Fetch results for equipment=%s, measure=%s, run=%s.' % (
+            current_app.logger.warning('Fetch results for equipment=%s, measure=%s, run=%s, waiting=%s, running=%s, free=%s.' % (
                 self.equipment.slug,
                 measure_run.measure.name,
                 measure_run.start_at,
+                pool.waiting(),
+                pool.running(),
+                pool.free(),
             ))
-            pool.spawn(
+            pool.spawn_n(
                 self.fetch_results_for_run,
                 measure=measure_run.measure,
                 run=measure_run,
@@ -1025,24 +1061,43 @@ class BatchMeasurementExport(MeasureRunProcessor):
             )
         return pool
 
-    def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: list):
+    def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: dict):
         with kernel.app.app_context():
             results.clear()
-            results += list(run.results_query)
+            results[fs_friendly_str(str(run.start_at))] = list(run.results_query)
 
-    def process_data(self, results: list) -> eventlet.GreenPool:
+    def process_data(self, results: dict):
         runs = list(self.measure_runs)
 
         # pool = eventlet.GreenPool(size=len(runs))
-        pool = eventlet.GreenPool(size=5)
+        pool = eventlet.GreenPool(size=10)
+
+        print(results)
 
         for measure_run in runs:
-            pool.spawn(
+            try:
+                print('----------------------------------')
+                print(self.service)
+                print(measure_run.measure)
+                print(measure_run)
+                print(measure_run.start_at)
+                print(json.dumps(list(results.keys()), indent=4, sort_keys=True))
+                print(results[fs_friendly_str(str(measure_run.start_at))])
+                print('----------------------------------')
+
+
+            except BaseException as e:
+                print(str(e))
+                print(type(e))
+                print('llllllllllllll')
+
+            print('maa')
+            pool.spawn_n(
                 self.process_data_for_run,
                 service=self.service,
                 measure=measure_run.measure,
                 run=measure_run,
-                results=results
+                results=results[fs_friendly_str(str(measure_run.start_at))]
             )
         return pool
 
