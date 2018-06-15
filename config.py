@@ -70,13 +70,13 @@ class Config(object):
     EXPORT_RESOUTION_WIDTH = 1600
     EXPORT_RESOUTION_HEIGHT = 1200
     # Ha igaz, akkor az export letoltese utan toroljuk a letrehozott fajlokat a szerveren
-    CLEANUP_AFTER_EXPORT = False
+    CLEANUP_AFTER_EXPORT = True
 
     # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
-    EXPORT_DATABASE_POOL_SIZE = 20
+    EXPORT_DATABASE_POOL_SIZE = 16
 
     # Megmondja az export soran fajl irasra hasznalt pool maximalis meretet
-    EXPORT_FILESTREAM_POOL_SIZE = 20
+    EXPORT_FILESTREAM_POOL_SIZE = 16
 
     # Debug mod
     DEBUG = False

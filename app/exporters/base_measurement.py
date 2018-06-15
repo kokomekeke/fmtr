@@ -501,7 +501,7 @@ class MeasureRunProcessor(object):
 
             plt.savefig(
                 fname=os.path.join(path, '%s%s%s.%s' % (
-                filename, self.NAME_SEPARATOR, suffix, self.EXPORT_IMAGE_EXTENSION_TYPE)),
+                    filename, self.NAME_SEPARATOR, suffix, self.EXPORT_IMAGE_EXTENSION_TYPE)),
                 format=self.EXPORT_IMAGE_EXTENSION_TYPE,
                 dpi=dpi
             )
@@ -551,13 +551,10 @@ class MeasureRunProcessor(object):
                 filename
             ))
 
-            app.kernel().app.logger.info('New export "%s" created' % filename)
-            self.emit_state(
-                text='Mérés "%s-%s" exportálva.' % (
-                    export_data['measure_name'],
-                    export_data['run_time']
-                )
-            )
+            self.emit_state(text='[%s:%s] - mentése CSV-be.' % (
+                export_data['measure_name'],
+                export_data['run_time']
+            ))
 
     def file_write_body(self, file_handler, body_data: dict) -> None:
         """
@@ -794,7 +791,7 @@ class MeasureRunProcessor(object):
                 )
             )
             # Toroljuk az exportalt csomaglt fajlt
-            os.remove(self.final_output_file_with_extension)
+            os.remove(os.path.join(self.export_root_directory_name, self.final_output_file_with_extension))
 
     def fetch_results(self, results: list):
         raise NotImplementedError('Exporter get_results function should be overridden')
@@ -802,7 +799,7 @@ class MeasureRunProcessor(object):
     def process_data(self, results: list):
         raise NotImplementedError('Exporter get_results function should be overridden')
 
-    def wait_for_done(self, pool):
+    def wait_for_done(self, pile):
         # pool.waitall()
         # if pool.waiting() > 0:
         #     app.kernel().app.logger.warning('Pool is working, wait for exit.')
@@ -810,11 +807,12 @@ class MeasureRunProcessor(object):
         # else:
         #     app.kernel().app.logger.warning('Pool is done.')
         try:
-            pool.pool.waitall()
+            pile.pool.waitall()
             # while pool.next():
             #     app.kernel().app.logger.warning('Pool is working, wait for exit.')
         except StopIteration as sie:
             app.kernel().app.logger.warning('Pool is done.')
+
 
 class SingleMeasurementExport(MeasureRunProcessor):
     """
@@ -945,8 +943,6 @@ class BatchMeasurementExport(MeasureRunProcessor):
     Create an export process to export data items from multiple MeasureRun connected to a similar Measure
     """
 
-
-
     def __init__(
             self, measure_runs,
             workstation,
@@ -964,7 +960,6 @@ class BatchMeasurementExport(MeasureRunProcessor):
         )
         self.export_from_database_pool_size = kernel.app.config['EXPORT_DATABASE_POOL_SIZE']
         self.export_to_filestream_pool_size = kernel.app.config['EXPORT_FILESTREAM_POOL_SIZE']
-
 
         self.zip_file_path = None
         # self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
@@ -1037,24 +1032,33 @@ class BatchMeasurementExport(MeasureRunProcessor):
         results = dict()
 
         app.kernel().app.logger.warning('Read data from database ...')
-        results_pool = self.fetch_results(results=results)  # Adatok lekerese az adatbazisbol
-
-
+        fetch_begin_ts = datetime.now()
+        results_pile = self.fetch_results(results=results)  # Adatok lekerese az adatbazisbol
         # results_pool.waitall()  # Kivarjuk az adatokat behuzo szalakat
-        self.wait_for_done(pool=results_pool)
+        self.wait_for_done(pile=results_pile)
+        fetch_end_ts = datetime.now()
+        fetch_delta = (fetch_end_ts - fetch_begin_ts).total_seconds()
+        app.kernel().app.logger.warning('Fetching data took %s s' % fetch_delta)
 
         app.kernel().app.logger.warning('Process data and write to files ...')
-        processor_pool = self.process_data(results=results)  # Adatok feldolgozasa
+        process_begin_ts = datetime.now()
+        processor_pile = self.process_data(results=results)  # Adatok feldolgozasa
         # processor_pool.waitall()
-        self.wait_for_done(pool=processor_pool)
-        app.kernel().app.logger.warning('Compress output files ...')
+        self.wait_for_done(pile=processor_pile)
+        process_end_ts = datetime.now()
+        process_delta = (process_end_ts - process_begin_ts).total_seconds()
+        app.kernel().app.logger.warning('Processing data and writing output took %s s' % process_delta)
 
+        app.kernel().app.logger.warning('Compress output files ...')
+        compress_begin_ts = datetime.now()
         self.create_compressed_output_file_from_directory(
             input_root_path=self.working_root_directory_absolute_path,
             output_path=self.export_root_directory_name,
             filename=self.final_output_file_absolute_path
         )
-        app.kernel().app.logger.warning('Move simple-export to %s' % (self.final_output_file_with_extension))
+        compress_end_ts = datetime.now()
+        compress_delta = (compress_end_ts - compress_begin_ts).total_seconds()
+        app.kernel().app.logger.warning('Comporessing output took %s s' % compress_delta)
 
     def fetch_results(self, results: dict):
         runs = self.measure_runs
@@ -1064,14 +1068,15 @@ class BatchMeasurementExport(MeasureRunProcessor):
 
         for measure_run in runs:
             try:
-                current_app.logger.warning('Fetch results for equipment=%s, measure=%s, run=%s, waiting=%s, running=%s, free=%s.' % (
-                    self.equipment.slug,
-                    measure_run.measure.name,
-                    measure_run.start_at,
-                    pool.waiting(),
-                    pool.running(),
-                    pool.free(),
-                ))
+                current_app.logger.warning(
+                    'Fetch results for equipment=%s, measure=%s, run=%s, waiting=%s, running=%s, free=%s.' % (
+                        self.equipment.slug,
+                        measure_run.measure.name,
+                        measure_run.start_at,
+                        pool.waiting(),
+                        pool.running(),
+                        pool.free(),
+                    ))
                 pile.spawn(
                     self.fetch_results_for_run,
                     measure=measure_run.measure,
@@ -1088,6 +1093,13 @@ class BatchMeasurementExport(MeasureRunProcessor):
             # results.clear()
             results[fs_friendly_str(str(run.start_at))] = list(run.results_query)
             db_session.close_session(thread_id=threading.get_ident())
+
+            self.emit_state(
+                text='[%s:%s] - betöltés' % (
+                    measure.name,
+                    run.start_at
+                )
+            )
 
     def process_data(self, results: dict):
         runs = list(self.measure_runs)
@@ -1122,6 +1134,13 @@ class BatchMeasurementExport(MeasureRunProcessor):
     def process_data_for_run(self, service: MeasureService, measure: Measure, run: MeasureRun, results: list):
 
         with kernel.app.app_context():
+            self.emit_state(
+                text='[%s:%s] - feldolgozás' % (
+                    measure.name,
+                    run.start_at
+                )
+            )
+
             export_data = self.process_ordered(
                 measure_service=service,
                 measure=measure,
@@ -1140,13 +1159,6 @@ class BatchMeasurementExport(MeasureRunProcessor):
                 )
             )
 
-            self.emit_state(
-                text='Mérés "%s-%s" képek generálása.' % (
-                    export_data['measure_name'],
-                    export_data['run_time']
-                )
-            )
-
             self.write_export_file(
                 export_data=export_data,
                 path=self.working_root_directory_absolute_path,
@@ -1160,16 +1172,10 @@ class BatchMeasurementExport(MeasureRunProcessor):
             )
 
             self.emit_state(
-                text='Mérés "%s-%s" mentése CSV-be.' % (
-                    export_data['measure_name'],
-                    export_data['run_time']
-                )
-            )
-
-            self.emit_state(
                 finished=True
             )
             db_session.close_session(thread_id=threading.get_ident())
+
 
 class MergedMeasurementExport(BatchMeasurementExport):
 
@@ -1216,6 +1222,9 @@ class MergedMeasurementExport(BatchMeasurementExport):
     def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: list):
         with kernel.app.app_context():
             results += list(run.results_query)
+            self.emit_state(
+                finished=True
+            )
 
     def process_data(self, results: list) -> eventlet.GreenPool:
         runs = list(self.measure_runs)
@@ -1254,13 +1263,6 @@ class MergedMeasurementExport(BatchMeasurementExport):
                 )
             )
 
-            self.emit_state(
-                text='Mérés "%s-%s" képek generálása.' % (
-                    export_data['measure_name'],
-                    export_data['run_time']
-                )
-            )
-
             self.write_export_file(
                 export_data=export_data,
                 path=self.working_root_directory_absolute_path,
@@ -1271,13 +1273,6 @@ class MergedMeasurementExport(BatchMeasurementExport):
                     to_time=self.to_time
                 ),
                 with_header=True
-            )
-
-            self.emit_state(
-                text='Mérés "%s-%s" mentése CSV-be.' % (
-                    export_data['measure_name'],
-                    export_data['run_time']
-                )
             )
 
             self.emit_state(
