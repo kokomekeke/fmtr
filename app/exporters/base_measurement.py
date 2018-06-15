@@ -798,12 +798,18 @@ class MeasureRunProcessor(object):
     def process_data(self, results: list):
         raise NotImplementedError('Exporter get_results function should be overridden')
 
-    def wait_for_done(self, pool: eventlet.GreenPool):
-        pool.waitall()
-        if pool.waiting() > 0:
-            app.kernel().app.logger.warning('Pool is working, wait for exit.')
-            self.wait_for_done(pool=pool)
-        else:
+    def wait_for_done(self, pool):
+        # pool.waitall()
+        # if pool.waiting() > 0:
+        #     app.kernel().app.logger.warning('Pool is working, wait for exit.')
+        #     self.wait_for_done(pool=pool)
+        # else:
+        #     app.kernel().app.logger.warning('Pool is done.')
+        try:
+            pool.pool.waitall()
+            # while pool.next():
+            #     app.kernel().app.logger.warning('Pool is working, wait for exit.')
+        except StopIteration as sie:
             app.kernel().app.logger.warning('Pool is done.')
 
 class SingleMeasurementExport(MeasureRunProcessor):
@@ -954,7 +960,7 @@ class BatchMeasurementExport(MeasureRunProcessor):
         self.zip_file_path = None
         # self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
 
-        self.measure_runs = measure_runs
+        self.measure_runs = list(measure_runs)
         self.measure = None
         self.measure_run = None
 
@@ -1023,8 +1029,12 @@ class BatchMeasurementExport(MeasureRunProcessor):
 
         app.kernel().app.logger.warning('Read data from database ...')
         results_pool = self.fetch_results(results=results)  # Adatok lekerese az adatbazisbol
-        results_pool.waitall()  # Kivarjuk az adatokat behuzo szalakat
+
+
+        # results_pool.waitall()  # Kivarjuk az adatokat behuzo szalakat
         self.wait_for_done(pool=results_pool)
+
+        print('log:--------------------------------------------')
 
         app.kernel().app.logger.warning('Process data and write to files ...')
         processor_pool = self.process_data(results=results)  # Adatok feldolgozasa
@@ -1040,66 +1050,66 @@ class BatchMeasurementExport(MeasureRunProcessor):
         app.kernel().app.logger.warning('Move simple-export to %s' % (self.final_output_file_with_extension))
 
     def fetch_results(self, results: dict):
-        runs = list(self.measure_runs)
+        runs = self.measure_runs
         # pool = eventlet.GreenPool(size=len(runs))
-        pool = eventlet.GreenPool(size=10)
+        pool = eventlet.GreenPool(size=5)
+        pile = eventlet.GreenPile(size_or_pool=pool)
 
         for measure_run in runs:
-            current_app.logger.warning('Fetch results for equipment=%s, measure=%s, run=%s, waiting=%s, running=%s, free=%s.' % (
-                self.equipment.slug,
-                measure_run.measure.name,
-                measure_run.start_at,
-                pool.waiting(),
-                pool.running(),
-                pool.free(),
-            ))
-            pool.spawn_n(
-                self.fetch_results_for_run,
-                measure=measure_run.measure,
-                run=measure_run,
-                results=results
-            )
-        return pool
+            try:
+                current_app.logger.warning('Fetch results for equipment=%s, measure=%s, run=%s, waiting=%s, running=%s, free=%s.' % (
+                    self.equipment.slug,
+                    measure_run.measure.name,
+                    measure_run.start_at,
+                    pool.waiting(),
+                    pool.running(),
+                    pool.free(),
+                ))
+                pile.spawn(
+                    self.fetch_results_for_run,
+                    measure=measure_run.measure,
+                    run=measure_run,
+                    results=results
+                )
+            except BaseException as e:
+                current_app.logger.error('Exception %s: %s'(str(type(e)), str(e)))
+
+        return pile
 
     def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: dict):
         with kernel.app.app_context():
-            results.clear()
+            # results.clear()
             results[fs_friendly_str(str(run.start_at))] = list(run.results_query)
 
     def process_data(self, results: dict):
         runs = list(self.measure_runs)
 
         # pool = eventlet.GreenPool(size=len(runs))
-        pool = eventlet.GreenPool(size=10)
-
-        print(results)
+        pool = eventlet.GreenPool(size=5)
+        pile = eventlet.GreenPile(size_or_pool=pool)
 
         for measure_run in runs:
             try:
-                print('----------------------------------')
-                print(self.service)
-                print(measure_run.measure)
-                print(measure_run)
-                print(measure_run.start_at)
-                print(json.dumps(list(results.keys()), indent=4, sort_keys=True))
-                print(results[fs_friendly_str(str(measure_run.start_at))])
-                print('----------------------------------')
-
-
+                current_app.logger.warning(
+                    'Process output for equipment=%s, measure=%s, run=%s, waiting=%s, running=%s, free=%s.' % (
+                        self.equipment.slug,
+                        measure_run.measure.name,
+                        measure_run.start_at,
+                        pool.waiting(),
+                        pool.running(),
+                        pool.free(),
+                    ))
+                pile.spawn(
+                    self.process_data_for_run,
+                    service=self.service,
+                    measure=measure_run.measure,
+                    run=measure_run,
+                    results=results[fs_friendly_str(str(measure_run.start_at))]
+                )
             except BaseException as e:
-                print(str(e))
-                print(type(e))
-                print('llllllllllllll')
+                current_app.logger.error('Exception %s: %s'(str(type(e)), str(e)))
 
-            print('maa')
-            pool.spawn_n(
-                self.process_data_for_run,
-                service=self.service,
-                measure=measure_run.measure,
-                run=measure_run,
-                results=results[fs_friendly_str(str(measure_run.start_at))]
-            )
-        return pool
+        return pile
 
     def process_data_for_run(self, service: MeasureService, measure: Measure, run: MeasureRun, results: list):
 

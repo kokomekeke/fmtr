@@ -49,11 +49,15 @@ class DbHandler:
 
     def make_new_session(self):
         thread_id = threading.get_ident()
-        self.app.logger.warning("Create new session for thread %s" % threading.current_thread().getName())
+        self.app.logger.warning("Create new session for thread %s (%s/%s)" % (
+            threading.current_thread().getName(),
+            len(self.dbs),
+            self.app.config['SQLALCHEMY_POOL_SIZE'] + self.app.config['SQLALCHEMY_MAX_OVERFLOW']
+        ))
         session_factory = sessionmaker(
             bind=self.dbs[thread_id].engine.execution_options(
                 # isolation_level="READ COMMITTED",
-                isolation_level="AUTOCOMMIT",
+                # isolation_level="AUTOCOMMIT",
                 echo=True,
                 echo_pool=True
             ),

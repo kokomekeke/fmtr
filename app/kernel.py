@@ -160,7 +160,8 @@ class Kernel(Command):
                 # Eszköz szintű jogosultságok frissítése
                 from app import EquipmentPermission
                 from app.models import User, EquipmentRoles, Role
-                for right in EquipmentRoles.query.join(Role).join(Role.users).filter_by(id=current_user.id):
+                from app.models import db_session
+                for right in db_session.query(EquipmentRoles).join(Role).join(Role.users).filter_by(id=current_user.id):
                     identity.provides.add(app.EquipmentCreateNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentModifyNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentDeleteNeed(str(right.equipment_id)))

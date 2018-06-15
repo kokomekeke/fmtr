@@ -82,11 +82,11 @@ def get_version():
 @login_required
 def get_is_working():
     if app.all_view_permission.can():
-        eq_list = Equipment.query.filter_by(
+        eq_list = db_session.query(Equipment).filter_by(
             workstation_id=app.kernel().workstation.id
         ).order_by(asc(Equipment.name)).all()
     else:
-        eq_list = Equipment.query.filter_by(
+        eq_list = db_session.query(Equipment).filter_by(
             workstation_id=app.kernel().workstation.id
         ).join(Equipment.roles).join(Role.users).filter_by(
             id=current_user.id
