@@ -24,7 +24,7 @@ from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
 from app.measurements.factory import MeasureFactory
-from app.models import Equipment
+from app.models import Equipment, Workstation
 from app.models import Measure
 from app.models import MeasureResult
 from app.models import MeasureRun
@@ -537,7 +537,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     exporter = SingleMeasurementExport(
         measure_run=measure_run,
         equipment=equipment,
-        workstation_id=measure_run.measure.equipment.workstation_id)
+        workstation=app.kernel().workstation)
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
 
@@ -626,14 +626,11 @@ def export(equipment_slug, run_id, to_zip=False):
         equipment=equipment,
         from_time=from_time,
         to_time=to_time,
-        workstation_id=measure_run.measure.workstation_id,
+        workstation=app.kernel().workstation,
         to_zip=to_zip)
-    generated_file_path = meas_export.run_export_in_separated_thread()
 
-    # if to_zip:
-    #     return meas_export.download_response_zipped()
-    # else:
-    #     return meas_export.download_response()
+    meas_export.run()
+
     stop_timestamp = datetime.now()
     delta_time = (stop_timestamp - start_timestamp).total_seconds()
     app.kernel().app.logger.warning('Export %s-%s took %s s' % (equipment_slug, run_id, delta_time))
@@ -691,7 +688,7 @@ def export_batch(equipment_slug):
                     equipment=equipment,
                     from_time=from_time,
                     to_time=to_time,
-                    workstation_id=app.kernel().workstation.id,
+                    workstation=app.kernel().workstation,
                     generate_images=generate_images
                 )
             else:
@@ -700,14 +697,14 @@ def export_batch(equipment_slug):
                     equipment=equipment,
                     from_time=from_time,
                     to_time=to_time,
-                    workstation_id=app.kernel().workstation.id,
-                    to_zip=False,
+                    workstation=app.kernel().workstation,
                     generate_images=generate_images,
                 )
             export_response = None
 
+
             # generated_file_path = meas_export.run_export_in_separated_thread()
-            generated_file_path = meas_export.run_export()
+            meas_export.run()
 
 
             export_response = meas_export.download_response()

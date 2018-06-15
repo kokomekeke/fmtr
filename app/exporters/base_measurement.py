@@ -43,50 +43,16 @@ def onerror(func, path, exc_info):
         func(path)
 
 
-class BaseMeasurementExport:
+class BaseMeasurementExport(object):
     """
     Feladata az exporttal kapcsolatos adatok behuzasa dbbol es lekepzese memoriaba.
     """
 
-    EXPORT_IMAGE_EXTENSION_TYPE = 'png'
-    COMPRESSED_OUTPUT_FORMAT_TYPE = 'zip'
-    DATA_FILE_TYPE = 'csv'
-    FROM_SEPARATOR = '_'
-    TO_SEPARATOR = '_'
-    INTERVAL_SEPARATOR = '-'
-    FILTER_SEPARATOR = '__'
-    NAME_SEPARATOR = '-'
-
-    TIMESTAMP_FORMAT_IN_NAMES = "%Y_%m_%d-%H_%M_%S"
-
-    def __init__(
-            self, workstation_id,
-            equipment: Equipment,
-            from_time=None,
-            to_time=None,
-            to_zip=False,
-            generate_images=True,
-            generate_only_last=True,
-    ):
-        self.workstation = db_session.query(Workstation).get(workstation_id)
-        self.equipment = equipment
-
-        self.from_time = from_time
-        self.to_time = to_time
-
-        self.to_zip = to_zip
-        self.generate_images = generate_images
-        self.generate_only_last = generate_only_last
-
+    def __init__(self):
+        self.workstation = None
+        self.equipment = None
         self.measure = None
         self.measure_run = None
-
-        current_app.logger.warning('Setup export ...')
-        current_app.logger.info('Workstation: %s' % self.workstation.slug)
-        current_app.logger.info('From: %s' % self.from_time)
-        current_app.logger.info('To: %s' % self.to_time)
-        current_app.logger.info('Generate pictures: %s' % self.generate_images)
-        current_app.logger.info('Extension: %s' % self.COMPRESSED_OUTPUT_FORMAT_TYPE)
 
     @property
     def exported_measure_name(self):
@@ -94,16 +60,7 @@ class BaseMeasurementExport:
         Fajlnevbe kerulo meres neve: <MERES_NEVE>
         :return: A fajl neve a meres nevevel kezdodik, ha van meres
         """
-        if kernel.app.config['DEBUG']:
-            return fs_friendly_str('%s[%s]' % (
-                self.measure.name,
-                self.measure.id
-            ) if self.measure is not None else '%s[%s]' % (
-                self.equipment.name,
-                self.equipment.id
-            ))
-        else:
-            return fs_friendly_str(self.measure.name if self.measure is not None else self.equipment.name)
+        return self.generate_measure_name(equipment=self.equipment, measure=self.measure)
 
     @property
     def exported_measure_time(self):
@@ -112,14 +69,7 @@ class BaseMeasurementExport:
         :return: Ures ha nincs futo meres, meresi ideje ha van.ó
         """
 
-        if kernel.app.config['DEBUG']:
-            return fs_friendly_str('%s[%s]' % (
-                self.measure_run.start_at.strftime(self.TIMESTAMP_FORMAT_IN_NAMES),
-                self.measure_run.id
-            ) if self.measure is not None else '[-]')
-        else:
-            return fs_friendly_str(str(self.measure_run.start_at.strftime(
-                self.TIMESTAMP_FORMAT_IN_NAMES) if self.measure_run is not None else ''))
+        return self.generate_measure_time(measure=self.measure, run=self.measure_run)
 
     @property
     def filtered_period(self):
@@ -127,13 +77,7 @@ class BaseMeasurementExport:
         _ETTOL_<KEZDO_DATUM>-_EDDIG<VEG_DATUM>
         :return:
         """
-        return fs_friendly_str('%s%s%s%s%s' % (
-            self.FROM_SEPARATOR,
-            self.from_time.strftime(self.TIMESTAMP_FORMAT_IN_NAMES) if self.from_time is not None else None,
-            self.INTERVAL_SEPARATOR,
-            self.TO_SEPARATOR,
-            self.to_time.strftime(self.TIMESTAMP_FORMAT_IN_NAMES) if self.to_time is not None else None
-        ))
+        return self.generate_filtered_period(from_time=self.from_time, to_time=self.to_time)
 
     @property
     def unique_export_measure_run_name(self):
@@ -141,11 +85,11 @@ class BaseMeasurementExport:
         <MERES_NEVE>-<MERES_FUTASI_IDEJE>
         :return:
         """
-        return fs_friendly_str('%s%s%s' % (
-            self.exported_measure_name,
-            self.NAME_SEPARATOR,
-            self.exported_measure_time
-        ))
+        return self.generate_single_measure_run_name(
+            equipment=self.equipment,
+            measure=self.measure,
+            run=self.measure_run
+        )
 
     @property
     def unique_export_measure_volume(self):
@@ -153,22 +97,13 @@ class BaseMeasurementExport:
         <MERES_NEVE>-<MERES_FUTASI_IDEJE>_ETTOL_<KEZDO_DATUM>-_EDDIG<VEG_DATUM>
         :return:
         """
-        return fs_friendly_str('%s%s%s' % (
-            self.unique_export_measure_run_name,
-            self.FILTER_SEPARATOR,
-            self.filtered_period
-        ))
-
-    def get_directory_name(self, name, prefix='', suffix='', path='.'):
-        return os.path.join(path, '%s%s%s' % (prefix, name, suffix))
-
-    def get_file_name(self, name, extension=None, prefix='', suffix='', path='.'):
-        if extension is not None:
-            # return os.path.join(path, '%s%s%s.%s' % (prefix, name, suffix, extension))
-            return '%s%s%s.%s' % (prefix, name, suffix, extension)
-        else:
-            # return os.path.join(path, '%s%s%s' % (prefix, name, suffix))
-            return '%s%s%s' % (prefix, name, suffix)
+        return self.generate_measure_run_volume_name(
+            equipment=self.equipment,
+            measure=self.measure,
+            run=self.measure_run,
+            from_time=self.from_time,
+            to_time=self.to_time
+        )
 
     @property
     def current_data_file_absolute_path(self):
@@ -186,99 +121,6 @@ class BaseMeasurementExport:
         """
         raise NotImplementedError('Exporter should define the image file name for an iteration.')
 
-    @property
-    def working_root_directory_absolute_path(self):
-        """
-        Aktualis munka konyvtar abszolut utvonala
-        :return:
-        """
-        raise NotImplementedError('Exporter should define the working directory name.')
-
-    @property
-    def final_output_file_absolute_path(self):
-        """
-        Kimeneti fajl neve kiterjesztes nelkul
-        :return:
-        """
-        raise NotImplementedError('Exporter should define the compressed file name name to download output.')
-
-    @property
-    def final_output_file_absolute_path_with_extension(self):
-        """
-        Kimeneti fajl neve kiterjesztessel
-        :return:
-        """
-        raise NotImplementedError('Exporter must define compressed file name name to download output with extension.')
-
-    @property
-    def export_root_directory_name(self):
-        """
-        Export konyvtar abszolut utvonal
-        :return:
-        """
-        return os.path.join(kernel.app.config['EXPORT_FOLDER'])
-
-    def emit_state(self, text=None, finished=False):
-        if text is None:
-            socket.emit("export_state", dict(
-                finished=finished
-            ))
-        else:
-            socket.emit("export_state", dict(
-                text_log=text,
-                finished=finished
-            ))
-
-    def download_response(self):
-        """
-        Download export HTTP response
-        Elotte be kell allitani az output_file_path
-        :return:
-        """
-        final_output_path = os.path.join(
-            self.export_root_directory_name,
-            self.final_output_file_absolute_path_with_extension
-        )
-        if os.path.exists(os.path.realpath(final_output_path)):
-            return send_file(
-                filename_or_fp=os.path.realpath(final_output_path),
-                mimetype='application/zip',
-                as_attachment=True
-            )
-        else:
-            raise ExportException(message='Hiányzó export file %s' % final_output_path)
-
-    def get_exports_list(self):
-        """
-        List exports on the file system.
-        :return: List of available exports.
-        """
-        exports = []
-        export_path = self._get_export_path(measure_run=self.measure_run)
-        file_pattern = os.path.join(export_path, '*.csv')
-
-        if not os.path.exists(export_path):
-            return exports
-
-        files = glob.glob(file_pattern)
-        for file_path in files:
-            exports.append({
-                'path': file_path,
-                'name': os.path.basename(file_path),
-                'stat': os.stat(file_path),
-                'mime': MimeTypes().guess_type(file_path)[0]
-            })
-
-        exports.sort(
-            key=lambda export: export['stat'].st_ctime,
-            reverse=True
-        )
-
-        return exports
-
-    def run_export(self, **kwargs):
-        pass
-
     def export(self, export_path, measure: Measure, measure_run: MeasureRun):
         """
         Process data and make exports
@@ -288,7 +130,7 @@ class BaseMeasurementExport:
         :return:
         """
 
-        os.makedirs(name=self.working_root_directory_absolute_path, exist_ok=True)
+        os.makedirs(self.working_root_directory_absolute_path, exist_ok=True)
 
         export_data = self.process(measure=measure, measure_run=measure_run)
 
@@ -329,231 +171,220 @@ class BaseMeasurementExport:
 
         return self.export(export_path=export_path, measure=measure, measure_run=measure_run)
 
-    def write_export_figures_to_file(self, visualized_images, path, filename):
 
-        dpi = kernel.app.config['EXPORT_IMAGE_DPI']
+class MeasureRunProcessor(object):
+    EXPORT_IMAGE_EXTENSION_TYPE = 'png'
+    COMPRESSED_OUTPUT_FORMAT_TYPE = 'zip'
+    DATA_FILE_TYPE = 'csv'
+    FROM_SEPARATOR = '_'
+    TO_SEPARATOR = '_'
+    INTERVAL_SEPARATOR = '-'
+    FILTER_SEPARATOR = '__'
+    NAME_SEPARATOR = '-'
 
-        for plt in visualized_images:
-            kernel.app.logger.info('Write export figures to %s (dpi=%s)' % (
-                filename,
-                dpi
-            ))
+    TIMESTAMP_FORMAT_IN_NAMES = "%Y_%m_%d-%H_%M_%S"
 
-            plt.savefig(
-                fname=os.path.join(path, filename),
-                format=self.EXPORT_IMAGE_EXTENSION_TYPE,
-                dpi=dpi
-            )
-
-    def write_export_file(self, export_data, path, filename, with_header=True):
-        """
-        Export fájl írása
-        :param export_data: Export adatok
-        :param path: Export fajl utvonal
-        :param filename: Fajl neve
-        :param with_header:
-        :return:
-        """
-
-        # if False: #self.concat_measures:
-        with self._open_file(
-                path=path,
-                name=filename,
-                mode='w'
-                # mode='w' if with_header else 'a'
-        ) as file_handler:
-            if with_header:
-                self.file_write_header(
-                    file_handler=file_handler,
-                    header_data=export_data['data_header']
-                )
-                app.kernel().app.logger.info('%s header line written to %s' % (
-                    len(export_data['data_header']),
-                    filename
-                ))
-
-            self.file_write_markers(
-                file_handler=file_handler,
-                marker_data=export_data['data_markers']
-            )
-            app.kernel().app.logger.info('%s markers written to %s' % (
-                len(export_data['data_markers']),
-                filename
-            ))
-
-            self.file_write_body(
-                file_handler=file_handler,
-                body_data=export_data['data_items']
-            )
-            app.kernel().app.logger.info('%s data-line written to %s' % (
-                len(export_data['data_items']),
-                filename
-            ))
-
-            app.kernel().app.logger.info('New export "%s" created' % filename)
-            socket.emit("export_state", dict(
-                text_log='Mérés "%s-%s" exportálva.' % (
-                    self.exported_measure_name,
-                    self.exported_measure_time
-                )
-            ))
-
-    def file_write_body(self, file_handler, body_data: dict) -> None:
-        """
-        Adatsorok irasa fajlba
-        :param file_handler: Fajl kezelo
-        :param body_data: Exportalt adat torzs
-        :return:
-        """
-        for result in body_data:
-            file_handler.write("%s\n" % ', '.join(result))
-
-    def file_write_markers(self, file_handler, marker_data: dict) -> None:
-        """
-        Markerek irasa fajlba
-        :param file_handler: Fajl kezelo
-        :param marker_data: Exportalt adat markerek
-        :return:
-        """
-        file_handler.write("\n")
-        for marker in marker_data:
-            file_handler.write("%s\n" % ', '.join(marker))
-
-    def file_write_header(self, file_handler, header_data: dict) -> None:
-        """
-        Fejlec fajlba irasa
-        :param file_handler: Fajl kezelo
-        :param header_data: Exportalt adat fejlec
-        :return:
-        """
-        for key in header_data.keys():
-            file_handler.write(
-                "%s: %s\n" % (
-                    header_data[key]['label'],
-                    header_data[key]['value']
-                )
-            )
-
-    def clean_up(self):
-        pass
-
-    def process(self, measure: Measure, measure_run: MeasureRun):
-        measure_service = kernel.service(self.equipment.slug)
-
-        data_header = self._create_header(
-            measure_service=measure_service,
-            measure=measure,
-            measure_run=measure_run
-        )
-        data_items, data_markers, visualized_images = self._get_results(
-            measure_service=measure_service,
-            measure_entity=measure,
-            measure_run_entity=measure_run
-        )
-        return OrderedDict({
-            'data_header': data_header,
-            'data_items': data_items,
-            'data_markers': data_markers,
-            'visualized_images': visualized_images
-        })
-
-    def _get_results(
+    def __init__(
             self,
-            measure_service: MeasureService,
-            measure_entity: Measure,
-            measure_run_entity: MeasureRun,
-            # measure_result_entity: MeasureResult
+            workstation: Workstation,
+            equipment: Equipment,
+            from_time: datetime = None,
+            to_time: datetime = None,
+            generate_images=True,
+            generate_only_last=True,
     ):
+        self.measure_service = None
+
+        self.from_time = from_time
+        self.to_time = to_time
+        self.generate_images = generate_images
+        self.generate_only_last = generate_only_last
+
+        self.workstation = workstation
+        self.equipment = equipment
+
+        self.results = []
+
+        current_app.logger.warning('Setup export ...')
+        current_app.logger.info('Workstation: %s' % self.workstation.slug)
+        current_app.logger.info('Equipment: %s' % self.equipment.name)
+        current_app.logger.info('From: %s' % self.from_time)
+        current_app.logger.info('To: %s' % self.to_time)
+        current_app.logger.info('Generate pictures: %s' % self.generate_images)
+
+    def generate_measure_name(self, equipment: Equipment, measure: Measure):
         """
-        Create data from export items
-        :return: Array of results
+        Fajlnevbe kerulo meres neve: <MERES_NEVE>
+        :return: A fajl neve a meres nevevel kezdodik, ha van meres
         """
-        results = []
-        markers = []
-        pictures = []
-        # TODO: ez itt mindig üres... Kell-e?
-        # Igen kell, mivel ha a képeket fel akarjuk dolgozni akkor
-        # legyen meg a helye. Most egy matplotlibes implementácios probléma miatt van így.
+        if kernel.app.config['DEBUG']:
+            return fs_friendly_str('%s[%s]' % (
+                measure.name,
+                measure.id
+            ) if measure is not None else '%s[%s]' % (
+                equipment.name,
+                equipment.id
+            ))
+        else:
+            return fs_friendly_str(measure.name if measure is not None else equipment.name)
 
-        k_factor = measure_entity.k_factor
+    def generate_measure_time(self, measure: Measure, run: MeasureRun):
+        """
+        Fajlnevbe kerulo meresi ido: <MERES_FUTASI_IDEJE>
+        :return: Ures ha nincs futo meres, meresi ideje ha van.ó
+        """
 
-        result_query = measure_run_entity.results_query
+        if kernel.app.config['DEBUG']:
+            return fs_friendly_str('%s[%s]' % (
+                run.start_at.strftime(self.TIMESTAMP_FORMAT_IN_NAMES),
+                run.id
+            ) if measure is not None else '[-]')
+        else:
+            return fs_friendly_str(str(run.start_at.strftime(
+                self.TIMESTAMP_FORMAT_IN_NAMES) if run is not None else ''))
 
-        kernel.app.logger.warning('Export measurement %s ...' % self.equipment.slug)
-        socket.emit("export_state", dict(
-            text_log='[%s] - adatok lekérése a DB-ről.' % measure_entity.name
+    def generate_filtered_period(self, from_time, to_time):
+        """
+        _ETTOL_<KEZDO_DATUM>-_EDDIG<VEG_DATUM>
+        :return:
+        """
+        return fs_friendly_str('%s%s%s%s%s' % (
+            self.FROM_SEPARATOR,
+            from_time.strftime(self.TIMESTAMP_FORMAT_IN_NAMES) if from_time is not None else None,
+            self.INTERVAL_SEPARATOR,
+            self.TO_SEPARATOR,
+            to_time.strftime(self.TIMESTAMP_FORMAT_IN_NAMES) if to_time is not None else None
         ))
 
-        if self.from_time and self.to_time:
-            measure_run_results = result_query.filter(
-                MeasureResult.created_at >= self.from_time,
-                MeasureResult.created_at <= self.to_time
-            ).order_by('created_at asc')
-        else:
-            measure_run_results = result_query.order_by('created_at asc')
+    def generate_single_measure_run_name(self, equipment: Equipment, measure: Measure, run: MeasureRun):
+        """
+        <MERES_NEVE>-<MERES_FUTASI_IDEJE>
+        :return:
+        """
+        return fs_friendly_str('%s%s%s' % (
+            self.generate_measure_name(equipment=equipment, measure=measure),
+            self.NAME_SEPARATOR,
+            self.generate_measure_time(measure=measure, run=run)
+        ))
 
-        for measure_result in measure_run_results:
-            results.append(measure_service.generate_export_item(
-                measure_result=measure_result,
-                k_factor=k_factor
+    def generate_measure_run_volume_name(self, equipment: Equipment, measure: Measure, run: MeasureRun,
+                                         from_time: datetime, to_time: datetime):
+        """
+        <MERES_NEVE>-<MERES_FUTASI_IDEJE>_ETTOL_<KEZDO_DATUM>-_EDDIG<VEG_DATUM>
+        :return:
+        """
+        return fs_friendly_str('%s%s%s' % (
+            self.generate_single_measure_run_name(equipment=equipment, measure=measure, run=run),
+            self.FILTER_SEPARATOR,
+            self.generate_filtered_period(from_time=from_time, to_time=to_time)
+        ))
+
+    def get_directory_name(self, name, prefix='', suffix='', path='.'):
+        return os.path.join(path, '%s%s%s' % (prefix, name, suffix))
+
+    def get_file_name(self, name, extension=None, prefix='', suffix='', path='.'):
+        if extension is not None:
+            # return os.path.join(path, '%s%s%s.%s' % (prefix, name, suffix, extension))
+            return '%s%s%s.%s' % (prefix, name, suffix, extension)
+        else:
+            # return os.path.join(path, '%s%s%s' % (prefix, name, suffix))
+            return '%s%s%s' % (prefix, name, suffix)
+
+    def emit_state(self, text=None, finished=False):
+        if text is None:
+            socket.emit("export_state", dict(
+                finished=finished
+            ))
+        else:
+            socket.emit("export_state", dict(
+                text_log=text,
+                finished=finished
             ))
 
-        measure_result_list = list(measure_run_results)
-        if len(measure_result_list) > 0:
-            last_measure_run_result = measure_result_list[-1]
+    @property
+    def service(self):
+        if self.measure_service is None:
+            self.measure_service = kernel.service(self.equipment.slug)
+        return self.measure_service
 
-            markers = markers + measure_service.generate_export_from_marker(
-                measure_result=last_measure_run_result
+    @property
+    def export_root_directory_name(self):
+        """
+        Export konyvtar abszolut utvonal
+        :return:
+        """
+        return os.path.join(kernel.app.config['EXPORT_FOLDER'])
+
+    @property
+    def working_root_directory_absolute_path(self):
+        """
+        Aktualis munka konyvtar abszolut utvonala
+        :return:
+        """
+        raise NotImplementedError('Exporter should define the working directory name.')
+
+    @property
+    def final_output_file_absolute_path(self):
+        """
+        Kimeneti fajl neve kiterjesztes nelkul
+        :return:
+        """
+        raise NotImplementedError('Exporter should define the compressed file name name to download output.')
+
+    @property
+    def final_output_file_with_extension(self):
+        """
+        Kimeneti fajl neve kiterjesztessel
+        :return:
+        """
+        raise NotImplementedError('Exporter must define compressed file name name to download output with extension.')
+
+    def download_response(self):
+        """
+        Download export HTTP response
+        Elotte be kell allitani az output_file_path
+        :return:
+        """
+        final_output_path = os.path.join(
+            self.export_root_directory_name,
+            self.final_output_file_with_extension
+        )
+        if os.path.exists(os.path.realpath(final_output_path)):
+            return send_file(
+                filename_or_fp=os.path.realpath(final_output_path),
+                mimetype='application/zip',
+                as_attachment=True
             )
+        else:
+            raise ExportException(message='Hiányzó export file %s' % final_output_path)
 
-            if self.generate_images:  # Ha kepet generalunk
-                if self.generate_only_last:  # Csak az utolso kepet generaljuk
-                    kernel.app.logger.warning('Generate figure for measure measure=%s, run=%s, result=%s' % (
-                        measure_entity.name,
-                        measure_run_entity.start_at,
-                        # measure_result_entity.created_at
-                        last_measure_run_result.created_at
-                    ))
+    def get_exports_list(self):
+        """
+        List exports on the file system.
+        :return: List of available exports.
+        """
+        exports = []
+        export_path = self.working_root_directory_absolute_path
+        file_pattern = os.path.join(export_path, '*.csv')
 
-                    plt = self.generate_image(
-                        measure_result=last_measure_run_result,
-                        measure=measure_entity,
-                        equipment=self.equipment,
-                        measure_service=measure_service
-                    )
-                    pictures.append(plt)
+        if not os.path.exists(export_path):
+            return exports
 
-                else:  # Minden meresi eredmenyhez generalunk kepet
-                    kernel.app.logger.warning('Generate figures for measure measure=%s, run=%s' % (
-                        measure_entity.name,
-                        measure_run_entity.start_at
-                        # measure_result_entity.created_at
-                        # last_measure_run_result.created_at
-                    ))
+        files = glob.glob(file_pattern)
+        for file_path in files:
+            exports.append({
+                'path': file_path,
+                'name': os.path.basename(file_path),
+                'stat': os.stat(file_path),
+                'mime': MimeTypes().guess_type(file_path)[0]
+            })
 
-                    for measure_result in measure_result_list:
-                        kernel.app.logger.warning('- figure measure=%s, run=%s, result=%s' % (
-                            measure_entity.name,
-                            measure_run_entity.start_at,
-                            measure_result.created_at
-                            # measure_result_entity.created_at
-                            # last_measure_run_result.created_at
-                        ))
+        exports.sort(
+            key=lambda export: export['stat'].st_ctime,
+            reverse=True
+        )
 
-                        plt = self.generate_image(
-                            measure_result=measure_result,
-                            measure=measure_entity,
-                            equipment=self.equipment,
-                            measure_service=measure_service
-                        )
-                        pictures.append(plt)
-            else:
-                kernel.app.logger.warning('No figures generated for measure measure=%s, run=%s' % (
-                    measure_entity.name,
-                    measure_run_entity.start_at
-                ))
-
-        return results, markers, pictures
+        return exports
 
     def _create_header(self, measure_service: MeasureService, measure: Measure, measure_run: MeasureRun):
         """
@@ -562,42 +393,21 @@ class BaseMeasurementExport:
         :param measure_run: MeasureRun entity
         :return: Export header data map
         """
+
         return measure_service.generate_export_header(
             measure=measure,
             measure_run=measure_run,
             workstation=self.workstation
         )
 
-    def _get_export_path(self, measure_run: MeasureRun = None):
-        """
-        Determine export root folder
-        :param measure_run: Measure run entity
-        :return: Export path
-        """
-        if measure_run is None:
-            return kernel.app.config['EXPORT_FOLDER']
-        else:
-            return os.path.join(kernel.app.config['EXPORT_FOLDER'], str(measure_run.id))
+    def _create_body_line(self, service: MeasureService, result: MeasureResult, k_factor=1.0):
+        return service.generate_export_item(
+            measure_result=result,
+            k_factor=k_factor
+        )
 
-    def _open_file(self, path, name, mode='w'):
-        """
-        Open file for export.
-        :param path: Root path of the file
-        :param name: File name
-        :param mode: Write mode
-        :return: File handler
-        """
-        os.makedirs(path, exist_ok=True)
-
-        return open(os.path.join(path, name), mode, encoding='utf-8')
-
-    def generate_image(
-            self,
-            measure_service: MeasureService,
-            measure_result: MeasureResult,
-            measure: Measure,
-            equipment: Equipment
-    ):
+    def _create_figurine(self, measure_service: MeasureService, measure_result: MeasureResult, measure: Measure,
+                         equipment: Equipment):
         """
         Generate figure for make image export
         :param export_path:
@@ -655,12 +465,13 @@ class BaseMeasurementExport:
 
         ax.grid()
 
-        timestamp = datetime.utcfromtimestamp(measure_result.data['time']) \
-            .strftime("-%Y_%m_%d-%H_%M_%S")
+        timestamp = datetime.utcfromtimestamp(measure_result.data['time']).strftime("-%Y_%m_%d-%H_%M_%S")
 
-        plt.title(measure_service.graph_title(measure=measure,
-                                              equipment=equipment,
-                                              timestamp=timestamp))
+        plt.title(measure_service.graph_title(
+            measure=measure,
+            equipment=equipment,
+            timestamp=timestamp
+        ))
 
         plt.ylabel(measure_service.vertical_title)
         plt.xlabel(measure_service.horizontal_title)
@@ -669,56 +480,335 @@ class BaseMeasurementExport:
         measure_service.apply_vertical_axis(figurine=fig)
 
         return plt
-        # plt.savefig(
-        #     fname=file_name,
-        #     format=self.EXPORT_IMAGE_EXTENSION_TYPE,
-        #     dpi=dpi
-        # )
 
-    def create_compressed_output_file_from_directory(self):
+    def write_export_figures_to_file(self, visualized_images, path, filename):
+
+        dpi = kernel.app.config['EXPORT_IMAGE_DPI']
+
+        for data in visualized_images:
+            plt = data['plot']
+            suffix = data['timestamp']
+
+            kernel.app.logger.info('Write export figures to %s (dpi=%s)' % (
+                filename,
+                dpi
+            ))
+
+            plt.savefig(
+                fname=os.path.join(path, '%s%s%s.%s' % (
+                filename, self.NAME_SEPARATOR, suffix, self.EXPORT_IMAGE_EXTENSION_TYPE)),
+                format=self.EXPORT_IMAGE_EXTENSION_TYPE,
+                dpi=dpi
+            )
+
+    def write_export_file(self, export_data, path, filename, with_header=True):
+        """
+        Export fájl írása
+        :param export_data: Export adatok
+        :param path: Export fajl utvonal
+        :param filename: Fajl neve
+        :param with_header:
+        :return:
+        """
+
+        # if False: #self.concat_measures:
+        with self._open_file(
+                path=path,
+                name=filename,
+                mode='w'
+                # mode='w' if with_header else 'a'
+        ) as file_handler:
+            if with_header:
+                self.file_write_header(
+                    file_handler=file_handler,
+                    header_data=export_data['data_header']
+                )
+                app.kernel().app.logger.info('%s header line written to %s' % (
+                    len(export_data['data_header']),
+                    filename
+                ))
+
+            self.file_write_markers(
+                file_handler=file_handler,
+                marker_data=export_data['data_markers']
+            )
+            app.kernel().app.logger.info('%s markers written to %s' % (
+                len(export_data['data_markers']),
+                filename
+            ))
+
+            self.file_write_body(
+                file_handler=file_handler,
+                body_data=export_data['data_items']
+            )
+            app.kernel().app.logger.info('%s data-line written to %s' % (
+                len(export_data['data_items']),
+                filename
+            ))
+
+            app.kernel().app.logger.info('New export "%s" created' % filename)
+            self.emit_state(
+                text='Mérés "%s-%s" exportálva.' % (
+                    export_data['measure_name'],
+                    export_data['run_time']
+                )
+            )
+
+    def file_write_body(self, file_handler, body_data: dict) -> None:
+        """
+        Adatsorok irasa fajlba
+        :param file_handler: Fajl kezelo
+        :param body_data: Exportalt adat torzs
+        :return:
+        """
+        for result in body_data:
+            file_handler.write("%s\n" % ', '.join(result))
+
+    def file_write_markers(self, file_handler, marker_data: dict) -> None:
+        """
+        Markerek irasa fajlba
+        :param file_handler: Fajl kezelo
+        :param marker_data: Exportalt adat markerek
+        :return:
+        """
+        file_handler.write("\n")
+        for marker in marker_data:
+            file_handler.write("%s\n" % ', '.join(marker))
+
+    def file_write_header(self, file_handler, header_data: dict) -> None:
+        """
+        Fejlec fajlba irasa
+        :param file_handler: Fajl kezelo
+        :param header_data: Exportalt adat fejlec
+        :return:
+        """
+        for key in header_data.keys():
+            file_handler.write(
+                "%s: %s\n" % (
+                    header_data[key]['label'],
+                    header_data[key]['value']
+                )
+            )
+
+    def _open_file(self, path, name, mode='w'):
+        """
+        Open file for export.
+        :param path: Root path of the file
+        :param name: File name
+        :param mode: Write mode
+        :return: File handler
+        """
+        os.makedirs(path, exist_ok=True)
+
+        return open(os.path.join(path, name), mode, encoding='utf-8')
+
+    def create_compressed_output_file_from_directory(self, input_root_path, output_path, filename):
         """
         Besomagolja az aktualis munka konyvtar tartalmat egy fajlba az export konyvtarban
         :return:
         """
 
-        final_destination = os.path.join(
-            self.export_root_directory_name,
-            self.final_output_file_absolute_path
-        )
-        final_destination_with_extension = os.path.join(
-            self.export_root_directory_name,
-            self.final_output_file_absolute_path_with_extension
-        )
+        final_destination = os.path.join(output_path, filename)
 
         shutil.make_archive(
-            root_dir=self.working_root_directory_absolute_path,
+            root_dir=input_root_path,
             format=self.COMPRESSED_OUTPUT_FORMAT_TYPE,
             base_name=final_destination
         )
-        app.kernel().app.logger.warning('Move simple-export to %s' % (final_destination_with_extension))
 
-    def run_export_in_separated_thread(self, **kwargs):
-        self.run_export(**kwargs)
-        # self.parallel(target=self.run_export, kwargs=kwargs)
+    def setup_working_directory(self, working_directory):
+        os.makedirs(working_directory, exist_ok=True)
 
-    # def parallel(self, target, **kwargs):
-    #     thread = threading.Thread(target=target, kwargs=kwargs)
-    #     thread.daemon = True
-    #     thread.run()
+    def process_figurines(self, plots, measure_service: MeasureService, measure_entity: Measure,
+                          measure_result_list: list):
+
+        if self.generate_only_last:  # Csak az utolso kepet generaljuk
+            last_measure_run_result = measure_result_list[-1]
+
+            kernel.app.logger.warning('Generate figure for measure measure=%s, result=%s' % (
+                measure_entity.name,
+                last_measure_run_result.created_at
+            ))
+
+            markers = measure_service.generate_export_from_marker(
+                measure_result=last_measure_run_result
+            )
+
+            plt = self._create_figurine(
+                measure_result=last_measure_run_result,
+                measure=measure_entity,
+                equipment=self.equipment,
+                measure_service=measure_service
+            )
+            plots.append(dict(
+                markers=markers,
+                plot=plt,
+                timestamp=last_measure_run_result.created_at
+            ))
+
+        else:  # Minden meresi eredmenyhez generalunk kepet
+            kernel.app.logger.warning('Generate figures for measure measure=%s ...' % (
+                measure_entity.name,
+            ))
+
+            for measure_result in measure_result_list:
+                kernel.app.logger.warning('- figure measure=%s, result=%s' % (
+                    measure_entity.name,
+                    measure_result.created_at
+                ))
+
+                markers = measure_service.generate_export_from_marker(
+                    measure_result=measure_result
+                )
+
+                plt = self._create_figurine(
+                    measure_result=measure_result,
+                    measure=measure_entity,
+                    equipment=self.equipment,
+                    measure_service=measure_service
+                )
+
+                plots.append(dict(
+                    markers=markers,
+                    plot=plt,
+                    timestamp=measure_result.created_at
+                ))
+
+    def process_results(self, markers, body, measure_service: MeasureService, measure_entity: Measure,
+                        measure_result_list: list):
+        k_factor = measure_entity.k_factor
+        for measure_result in measure_result_list:
+            markers += measure_service.generate_export_from_marker(
+                measure_result=measure_result
+            )
+            body.append(self._create_body_line(
+                service=measure_service,
+                result=measure_result,
+                k_factor=k_factor
+            ))
+
+    def process_ordered(self, measure_service: MeasureService, measure: Measure, measure_run: MeasureRun,
+                        results: list):
+
+        data_header, data_items, data_markers, visualized_images = self.process_export(
+            service=measure_service,
+            measure=measure,
+            run=measure_run,
+            measure_result_list=results
+        )
+        return OrderedDict({
+            'data_header': data_header,
+            'data_items': data_items,
+            'data_markers': data_markers,
+            'visualized_images': visualized_images,
+            'measure_name': measure.name,
+            'run_time': measure_run.start_at
+        })
+
+    def process_export(self, service: MeasureService, measure: Measure, run: MeasureRun,
+                       measure_result_list):
+        """
+        Create data from export items
+        :return: Array of results
+        """
+        header = []
+        body = []
+        markers = []
+        pictures = []
+        # TODO: ez itt mindig üres... Kell-e?
+        # Igen kell, mivel ha a képeket fel akarjuk dolgozni akkor
+        # legyen meg a helye. Most egy matplotlibes implementácios probléma miatt van így.
+
+        header = self._create_header(
+            measure_service=service,
+            measure=measure,
+            measure_run=run
+        )
+
+        if len(measure_result_list) > 0:
+            self.process_results(
+                markers=markers,
+                body=body,
+                measure_service=service,
+                measure_entity=measure,
+                measure_result_list=measure_result_list
+            )
+
+            if self.generate_images:  # Ha kepet generalunk
+                self.process_figurines(
+                    plots=pictures,
+                    measure_service=service,
+                    measure_entity=measure,
+                    measure_result_list=measure_result_list
+                )
+            else:
+                kernel.app.logger.warning('No figures generated for measure measure=%s, run=%s' % (
+                    measure.name,
+                    run.start_at
+                ))
+
+        return header, body, markers, pictures
+
+    @property
+    def unique_export_measure_run_name(self):
+        """
+        <MERES_NEVE>-<MERES_FUTASI_IDEJE>
+        :return:
+        """
+        return self.generate_single_measure_run_name(
+            equipment=self.equipment,
+            measure=self.measure,
+            run=self.measure_run
+        )
+
+    @property
+    def unique_export_measure_volume(self):
+        """
+        <MERES_NEVE>-<MERES_FUTASI_IDEJE>_ETTOL_<KEZDO_DATUM>-_EDDIG<VEG_DATUM>
+        :return:
+        """
+        return self.generate_measure_run_volume_name(
+            equipment=self.equipment,
+            measure=self.measure,
+            run=self.measure_run,
+            from_time=self.from_time,
+            to_time=self.to_time
+        )
+
+    def run(self):
+        pass
+
+    def clean_up(self):
+        if kernel.app.config['CLEANUP_AFTER_EXPORT']:
+            # Toroljuk a munka konyvtarat
+            shutil.rmtree(self.working_root_directory_absolute_path)  # , onerror=onerror)
+            app.kernel().app.logger.warning(
+                "Cleanup after generate all export for measurement[%s]: %s" % (
+                    self.equipment.slug,
+                    self.working_root_directory_absolute_path
+                )
+            )
+            # Toroljuk az exportalt csomaglt fajlt
+            os.remove(self.final_output_file_with_extension)
+
+    def fetch_results(self, results: list) -> eventlet.GreenPool:
+        raise NotImplementedError('Exporter get_results function should be overridden')
+
+    def process_data(self, results: list) -> eventlet.GreenPool:
+        raise NotImplementedError('Exporter get_results function should be overridden')
 
 
-class SingleMeasurementExport(BaseMeasurementExport):
+class SingleMeasurementExport(MeasureRunProcessor):
     """
     Create an export process to export data items from a MeasureRun
     """
 
-    def __init__(self, workstation_id, equipment, measure_run=None, from_time=None, to_time=None, to_zip=False):
+    def __init__(self, workstation, equipment, measure_run=None, from_time=None, to_time=None):
         super().__init__(
-            workstation_id=workstation_id,
+            workstation=workstation,
             equipment=equipment,
             from_time=from_time,
-            to_time=to_time,
-            to_zip=to_zip
+            to_time=to_time
         )
 
         self.measure_run = measure_run
@@ -759,63 +849,97 @@ class SingleMeasurementExport(BaseMeasurementExport):
         )
 
     @property
-    def final_output_file_absolute_path_with_extension(self):
+    def final_output_file_with_extension(self):
         return self.get_file_name(
             name=self.unique_export_measure_run_name,
             extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE,
             path=self.export_root_directory_name
         )
 
-    def run_export(self, **kwargs):
-        """
-        Process export in a separate thread.
-        :param kwargs:
-        :return:
-        """
-        # thread = threading.Thread(target=self.export_with_pictures, kwargs=kwargs)
-        # thread.daemon = True
-        # thread.run()
-        self.export_path = self._get_export_path(measure_run=self.measure_run)
+    def fetch_results(self, results: list) -> eventlet.GreenPool:
+        pool = eventlet.GreenPool(size=1)
+        pool.spawn(self.fetch_results_for_run, measure=self.measure, run=self.measure_run, results=results)
+        return pool
 
-        self.export_with_pictures(export_path=self.export_path)
+    def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: list):
+        with kernel.app.app_context():
+            results += list(run.results_query)
 
-        self.create_compressed_output_file_from_directory()
+    def process_data(self, results: list) -> eventlet.GreenPool:
+        pool = eventlet.GreenPool(size=1)
+        pool.spawn(
+            self.process_data_for_run,
+            service=self.service,
+            measure=self.measure,
+            run=self.measure_run,
+            results=results
+        )
+        return pool
 
-        return self.final_output_file_absolute_path_with_extension
-
-    def clean_up(self):
-        if kernel.app.config['CLEANUP_AFTER_EXPORT']:
-            # Toroljuk a munka konyvtarat
-            shutil.rmtree(self.working_root_directory_absolute_path)  # , onerror=onerror)
-            app.kernel().app.logger.warning(
-                "Cleanup after generate all export for measurement[%s]: %s" % (
-                    self.equipment.slug,
-                    self.working_root_directory_absolute_path
-                )
+    def process_data_for_run(self, measure_service: MeasureService, measure: Measure, run: MeasureRun, results: list):
+        with kernel.app.app_context():
+            export_data = self.process_ordered(
+                measure_service=measure_service,
+                measure=measure,
+                measure_run=run,
+                results=results
             )
-            # Toroljuk az exportalt csomaglt fajlt
-            os.remove(self.final_output_file_absolute_path_with_extension)
+
+            self.write_export_figures_to_file(
+                visualized_images=export_data['visualized_images'],
+                path=self.working_root_directory_absolute_path,
+                filename=self.current_image_file_path
+            )
+
+            self.write_export_file(
+                export_data=export_data,
+                path=self.working_root_directory_absolute_path,
+                filename=self.current_data_file_absolute_path,
+                with_header=True
+            )
+
+    def run(self):
+        self.setup_working_directory(working_directory=self.working_root_directory_absolute_path)
+        app.kernel().app.logger.warning('Working directory %s' % (self.working_root_directory_absolute_path))
+
+        results = []
+
+        app.kernel().app.logger.warning('Read data from database ...')
+        results_pool = self.fetch_results(results=results)  # Adatok lekerese az adatbazisbol
+        results_pool.waitall()  # Kivarjuk az adatokat behuzo szalakat
+
+        app.kernel().app.logger.warning('Process data and write to files ...')
+        processor_pool = self.process_data(results=results)  # Adatok feldolgozasa
+        processor_pool.waitall()
+
+        app.kernel().app.logger.warning('Compress output files ...')
+        
+        self.create_compressed_output_file_from_directory(
+            input_root_path=self.working_root_directory_absolute_path,
+            output_path=self.export_root_directory_name,
+            filename=self.final_output_file_absolute_path
+        )
+        app.kernel().app.logger.warning('Move simple-export to %s' % (self.final_output_file_with_extension))
 
 
-class BatchMeasurementExport(BaseMeasurementExport):
+class BatchMeasurementExport(MeasureRunProcessor):
     """
     Create an export process to export data items from multiple MeasureRun connected to a similar Measure
     """
 
     def __init__(
-            self, measure_runs, workstation_id,
+            self, measure_runs,
+            workstation,
             equipment: Equipment,
             from_time=None,
             to_time=None,
-            to_zip=False,
             generate_images=False
     ):
         super().__init__(
-            workstation_id=workstation_id,
+            workstation=workstation,
             equipment=equipment,
             from_time=from_time,
             to_time=to_time,
-            to_zip=to_zip,
             generate_images=generate_images
         )
 
@@ -823,24 +947,34 @@ class BatchMeasurementExport(BaseMeasurementExport):
         # self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
 
         self.measure_runs = measure_runs
+        self.measure = None
+        self.measure_run = None
 
         current_app.logger.warning('Setup batch export for %s ...' % equipment.slug)
 
-        socket.emit("export_state", dict(
-            text_log='Kötegelt exportálás kezdése a %s mérésein.' % equipment.name
-        ))
+        self.emit_state(text='Kötegelt exportálás kezdése a %s mérésein.' % equipment.name)
 
-    @property
-    def current_data_file_absolute_path(self):
+    def current_data_file_absolute_path(self, measure: Measure, run: MeasureRun, from_time, to_time):
         return self.get_file_name(
-            name=self.unique_export_measure_volume,
+            name=self.generate_measure_run_volume_name(
+                equipment=self.equipment,
+                measure=measure,
+                run=run,
+                from_time=from_time,
+                to_time=to_time,
+            ),
             extension=self.DATA_FILE_TYPE
         )
 
-    @property
-    def current_image_file_path(self):
+    def current_image_file_path(self, measure: Measure, run: MeasureRun, from_time, to_time):
         return self.get_file_name(
-            name=self.unique_export_measure_volume,
+            name=self.generate_measure_run_volume_name(
+                equipment=self.equipment,
+                measure=measure,
+                run=run,
+                from_time=from_time,
+                to_time=to_time,
+            ),
             extension=self.EXPORT_IMAGE_EXTENSION_TYPE
         )
 
@@ -854,121 +988,120 @@ class BatchMeasurementExport(BaseMeasurementExport):
 
     @property
     def final_output_file_absolute_path(self):
-        return self.get_file_name(
-            name=self.unique_export_measure_volume,
-            path=self.export_root_directory_name
-        )
-
-    @property
-    def final_output_file_absolute_path_with_extension(self):
-        return self.get_file_name(
-            name=self.unique_export_measure_volume,
-            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE,
-            path=self.export_root_directory_name
-        )
-
-    def _get_export_path(self, measure_run: MeasureRun = None):
-        """
-        Determine batch_mode folder
-        :param measure_run: Measure run entity
-        :return: Export path
-        """
-        # if measure_run is None:
-        #     return kernel.app.config['EXPORT_FOLDER']
-        # else:
-        return os.path.join(
-            kernel.app.config['EXPORT_FOLDER'],
-            'batch_mode',
-            self.batch_mode_folder
-        )
-
-    def run_export(self, **kwargs):
-        """
-        Process export in a separate thread.
-        :param kwargs:
-        :return:
-        """
-        current_app.logger.warning('Begin batch-export ...')
-
-        # event = threading.Event()
-
-        print('oooooooooooooooooooooooooooooooooooooooooooo')
-        selected_measure_run_list = list(self.measure_runs)
-        print(len(selected_measure_run_list))
-
-        # with kernel.app.app_context():
-
-        file_export_pool = eventlet.GreenPool(size=len(selected_measure_run_list))
-        for current_measure_run in selected_measure_run_list:
-            print('oooooooooooooooooooooooooooooooooooooooooooo')
-            file_export_pool.spawn(
-                self.process_for_export_measure_run,
-                measure=current_measure_run.measure,
-                measure_run=current_measure_run
-            )
-
-            print('ooooooooooooooo  ooooooooooooooooooooooooooooo')
-
-            # for current_measure_run in selected_measure_run_list:
-            #     app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
-            #     socket.emit("export_state", dict(
-            #         text_log='[%s] - mérés exportálása elindítva' % current_measure_run.measure.name
-            #     ))
-            #
-            #     self.measure_run = current_measure_run
-            #     self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
-            #     # self.export_path = self._get_export_path(measure_run=self.measure_run)
-            #     # self.filename = self.current_data_file_name
-            #
-            #     print('oooooooooooooooooooooooooooooooooooooooooooo')
-            #     self.export_with_pictures(
-            #         export_path=self.working_root_directory_absolute_path,
-            #         measure=self.measure,
-            #         measure_run=current_measure_run
-            #     )
-                #     print('oooooooooooooooooooooooooooooooooooooooooooo')
-        file_export_pool.waitall()
-
-
-        # file_export_pool.map(self.export_with_pictures, selected_measure_run_list)
-
-        # file_export_pool.map()
-
-        # event.wait()
-
-        current_app.logger.warning('Finalizing batch-export ...')
-        # file_export_pool.join()
-
-        self.create_compressed_output_file_from_directory()
-
-        current_app.logger.warning('Batch export post process done.')
-
-        socket.emit("export_state", dict(
-            text_log='Kötegelt export befejezve'
+        return fs_friendly_str(self.get_file_name(
+            name=self.get_file_name(
+                name=self.equipment.name,
+                suffix=self.generate_filtered_period(
+                    from_time=self.from_time,
+                    to_time=self.to_time
+                )
+            ),
+            # path=self.export_root_directory_name
         ))
 
-        return self.final_output_file_absolute_path_with_extension
+    @property
+    def final_output_file_with_extension(self):
+        return fs_friendly_str(self.get_file_name(
+            name=self.final_output_file_absolute_path,
+            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE,
+            # path=self.export_root_directory_name
+        ))
 
-    def clean_up(self):
-        if kernel.app.config['CLEANUP_AFTER_EXPORT']:
-            temp_directories_root = os.path.join(
-                kernel.app.config['EXPORT_FOLDER'],
-                'batch_mode'
+    def fetch_results(self, results: list) -> eventlet.GreenPool:
+        runs = list(self.measure_runs)
+        # pool = eventlet.GreenPool(size=len(runs))
+        pool = eventlet.GreenPool(size=5)
+        for measure_run in runs:
+            current_app.logger.warning('Fetch results for equipment=%s, measure=%s, run=%s.' % (
+                self.equipment.slug,
+                measure_run.measure.name,
+                measure_run.start_at,
+            ))
+            pool.spawn(
+                self.fetch_results_for_run,
+                measure=measure_run.measure,
+                run=measure_run,
+                results=results
+            )
+        return pool
+
+    def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: list):
+        with kernel.app.app_context():
+            results.clear()
+            results += list(run.results_query)
+
+    def process_data(self, results: list) -> eventlet.GreenPool:
+        runs = list(self.measure_runs)
+
+        # pool = eventlet.GreenPool(size=len(runs))
+        pool = eventlet.GreenPool(size=5)
+
+        for measure_run in runs:
+            pool.spawn(
+                self.process_data_for_run,
+                service=self.service,
+                measure=measure_run.measure,
+                run=measure_run,
+                results=results
+            )
+        return pool
+
+    def process_data_for_run(self, service: MeasureService, measure: Measure, run: MeasureRun, results: list):
+
+        with kernel.app.app_context():
+            export_data = self.process_ordered(
+                measure_service=service,
+                measure=measure,
+                measure_run=run,
+                results=results
             )
 
-            app.kernel().app.logger.warning(
-                "Cleaup batch export files for measurement[%s]: %s" % (
-                    self.equipment.slug,
-                    self.zip_file_path
+            self.write_export_figures_to_file(
+                visualized_images=export_data['visualized_images'],
+                path=self.working_root_directory_absolute_path,
+                filename=self.current_image_file_path(
+                    measure=measure,
+                    run=run,
+                    from_time=self.from_time,
+                    to_time=self.to_time
                 )
             )
-            shutil.rmtree(temp_directories_root, ignore_errors=True)  # , onerror=onerror)
+
+            self.emit_state(
+                text='Mérés "%s-%s" képek generálása.' % (
+                    export_data['measure_name'],
+                    export_data['run_time']
+                )
+            )
+
+            self.write_export_file(
+                export_data=export_data,
+                path=self.working_root_directory_absolute_path,
+                filename=self.current_data_file_absolute_path(
+                    measure=measure,
+                    run=run,
+                    from_time=self.from_time,
+                    to_time=self.to_time
+                ),
+                with_header=True
+            )
+
+            self.emit_state(
+                text='Mérés "%s-%s" mentése CSV-be.' % (
+                    export_data['measure_name'],
+                    export_data['run_time']
+                )
+            )
+
+            self.emit_state(
+                finished=True
+            )
 
 
 class MergedMeasurementExport(BatchMeasurementExport):
 
     def __init__(
-            self, workstation_id,
+            self, workstation,
             measure_runs,
             equipment: Equipment,
             from_time=None,
@@ -976,7 +1109,7 @@ class MergedMeasurementExport(BatchMeasurementExport):
             generate_images=False
     ):
         super().__init__(
-            workstation_id=workstation_id,
+            workstation=workstation,
             measure_runs=measure_runs,
             equipment=equipment,
             from_time=from_time,
@@ -994,75 +1127,86 @@ class MergedMeasurementExport(BatchMeasurementExport):
             self.to_time
         ))
 
-    def run_export(self, **kwargs):
-        """
-        Process export in a separate thread.
-        :param kwargs:
-        :return:
-        """
-
-        # self.export_with_pictures()
-
-        current_app.logger.warning('Begin merged-export ...')
-        for current_measure_run in self.measure_runs:
-            app.kernel().app.logger.info('Export measure-run[%s] ...' % current_measure_run.id)
-            socket.emit("export_state", dict(
-                text_log='[%s] - mérés exportálása elindítva' % current_measure_run.measure.name
+    def fetch_results(self, results: list) -> eventlet.GreenPool:
+        runs = list(self.measure_runs)
+        # pool = eventlet.GreenPool(size=len(runs))
+        pool = eventlet.GreenPool(size=5)
+        for measure_run in runs:
+            current_app.logger.warning('Fetch results for equipment=%s, measure=%s, run=%s.' % (
+                self.equipment.slug,
+                measure_run.measure.name,
+                measure_run.start_at,
             ))
-            self.measure_run = current_measure_run
-            self.measure = db_session.query(Measure).get(current_measure_run.measure_id)
-            # self.export_path = self._get_export_path(measure_run=self.measure_run)
-            # self.filename = self.current_data_file_name
+            pool.spawn(self.fetch_results_for_run, measure=measure_run.measure, run=measure_run, results=results)
+        return pool
 
-            self.export_with_pictures(export_path=self.working_root_directory_absolute_path)
+    def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: list):
+        with kernel.app.app_context():
+            results += list(run.results_query)
 
-        current_app.logger.warning('Finalizing merged-export (%s) ...' % str(len(self.merged_export_data.keys())))
+    def process_data(self, results: list) -> eventlet.GreenPool:
+        runs = list(self.measure_runs)
 
-        for measure_key in self.merged_export_data.keys():
-            current_app.logger.info('- "%s" exported.' % measure_key)
-            self.write_export_file(
-                export_data=self.merged_export_data[measure_key],
-                path=self.working_root_directory_absolute_path,
-                filename=self.current_data_file_absolute_path
+        # pool = eventlet.GreenPool(size=len(runs))
+        pool = eventlet.GreenPool(size=5)
+
+        for measure_run in runs:
+            pool.spawn(
+                self.process_data_for_run,
+                service=self.service,
+                measure=measure_run.measure,
+                run=measure_run,
+                results=results
+            )
+        return pool
+
+    def process_data_for_run(self, service: MeasureService, measure: Measure, run: MeasureRun, results: list):
+
+        with kernel.app.app_context():
+            export_data = self.process_ordered(
+                measure_service=service,
+                measure=measure,
+                measure_run=run,
+                results=results
             )
 
-        self.create_compressed_output_file_from_directory()
+            self.write_export_figures_to_file(
+                visualized_images=export_data['visualized_images'],
+                path=self.working_root_directory_absolute_path,
+                filename=self.current_image_file_path(
+                    measure=measure,
+                    run=run,
+                    from_time=self.from_time,
+                    to_time=self.to_time
+                )
+            )
 
-        current_app.logger.warning('Merged export post process done.')
+            self.emit_state(
+                text='Mérés "%s-%s" képek generálása.' % (
+                    export_data['measure_name'],
+                    export_data['run_time']
+                )
+            )
 
-        socket.emit("export_state", dict(
-            text_log='Összefűzött export befejezve'
-        ))
+            self.write_export_file(
+                export_data=export_data,
+                path=self.working_root_directory_absolute_path,
+                filename=self.current_data_file_absolute_path(
+                    measure=measure,
+                    run=run,
+                    from_time=self.from_time,
+                    to_time=self.to_time
+                ),
+                with_header=True
+            )
 
-        return self.final_output_file_absolute_path_with_extension
+            self.emit_state(
+                text='Mérés "%s-%s" mentése CSV-be.' % (
+                    export_data['measure_name'],
+                    export_data['run_time']
+                )
+            )
 
-    def export(self, export_path):
-        """
-        Process data and make exports
-        :param from_time: Start time of the export
-        :param to_time: End time of the export
-        :param to_zip: Generate zipped data
-        :return:
-        """
-
-        os.makedirs(self.working_root_directory_absolute_path, exist_ok=True)
-
-        export_data = self.process(measure_run=self.measure_run, measure=self.measure)
-
-        if self.merged_export_data is None:
-            self.merged_export_data = dict()
-            self.merged_export_data[str(self.measure.id)] = export_data
-        else:
-            if str(self.measure.id) in self.merged_export_data.keys():
-                self.merged_export_data[str(self.measure.id)]['data_markers'] += export_data['data_markers']
-                self.merged_export_data[str(self.measure.id)]['data_items'] += export_data['data_items']
-            else:
-                self.merged_export_data[str(self.measure.id)] = export_data
-
-        self.emit_state(text='[%s] - %s exportálva' % (
-            self.measure.name,
-            self.measure_run.start_at
-        ))
-        self.emit_state(finished=True)
-
-        return export_data
+            self.emit_state(
+                finished=True
+            )
