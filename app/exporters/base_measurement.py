@@ -17,7 +17,7 @@ from flask import send_file, current_app
 import app
 from app.exceptions import ExportException
 from app.measurements.base import MeasureService
-from app.models import MeasureResult, Workstation, Equipment
+from app.models import MeasureResult, Workstation, Equipment, Antenna
 from app.models import MeasureRun, Measure, db_session
 from app.utils import fs_friendly_str
 
@@ -395,10 +395,14 @@ class MeasureRunProcessor(object):
         :return: Export header data map
         """
 
+        antenna_id = measure.configuration['antenna']
+        antenna_entity = db_session.query(Antenna).get(antenna_id)
+
         return measure_service.generate_export_header(
             measure=measure,
             measure_run=measure_run,
-            workstation=self.workstation
+            workstation=self.workstation,
+            antenna=antenna_entity
         )
 
     def _create_body_line(self, service: MeasureService, result: MeasureResult, k_factor=1.0):
@@ -941,6 +945,8 @@ class BatchMeasurementExport(MeasureRunProcessor):
     Create an export process to export data items from multiple MeasureRun connected to a similar Measure
     """
 
+
+
     def __init__(
             self, measure_runs,
             workstation,
@@ -956,6 +962,9 @@ class BatchMeasurementExport(MeasureRunProcessor):
             to_time=to_time,
             generate_images=generate_images
         )
+        self.export_from_database_pool_size = kernel.app.config['EXPORT_DATABASE_POOL_SIZE']
+        self.export_to_filestream_pool_size = kernel.app.config['EXPORT_FILESTREAM_POOL_SIZE']
+
 
         self.zip_file_path = None
         # self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
@@ -1034,8 +1043,6 @@ class BatchMeasurementExport(MeasureRunProcessor):
         # results_pool.waitall()  # Kivarjuk az adatokat behuzo szalakat
         self.wait_for_done(pool=results_pool)
 
-        print('log:--------------------------------------------')
-
         app.kernel().app.logger.warning('Process data and write to files ...')
         processor_pool = self.process_data(results=results)  # Adatok feldolgozasa
         # processor_pool.waitall()
@@ -1052,7 +1059,7 @@ class BatchMeasurementExport(MeasureRunProcessor):
     def fetch_results(self, results: dict):
         runs = self.measure_runs
         # pool = eventlet.GreenPool(size=len(runs))
-        pool = eventlet.GreenPool(size=5)
+        pool = eventlet.GreenPool(size=self.export_from_database_pool_size)
         pile = eventlet.GreenPile(size_or_pool=pool)
 
         for measure_run in runs:
@@ -1080,12 +1087,13 @@ class BatchMeasurementExport(MeasureRunProcessor):
         with kernel.app.app_context():
             # results.clear()
             results[fs_friendly_str(str(run.start_at))] = list(run.results_query)
+            db_session.close_session(thread_id=threading.get_ident())
 
     def process_data(self, results: dict):
         runs = list(self.measure_runs)
 
         # pool = eventlet.GreenPool(size=len(runs))
-        pool = eventlet.GreenPool(size=5)
+        pool = eventlet.GreenPool(size=self.export_to_filestream_pool_size)
         pile = eventlet.GreenPile(size_or_pool=pool)
 
         for measure_run in runs:
@@ -1161,7 +1169,7 @@ class BatchMeasurementExport(MeasureRunProcessor):
             self.emit_state(
                 finished=True
             )
-
+            db_session.close_session(thread_id=threading.get_ident())
 
 class MergedMeasurementExport(BatchMeasurementExport):
 

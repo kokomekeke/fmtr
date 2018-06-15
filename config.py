@@ -8,9 +8,9 @@ class Config(object):
     SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_POOL_SIZE = 80
-    SQLALCHEMY_POOL_TIMEOUT = 1
+    SQLALCHEMY_POOL_TIMEOUT = 10
     SQLALCHEMY_MAX_OVERFLOW = 10
-    SQLALCHEMY_POOL_RECYCLE = 5
+    SQLALCHEMY_POOL_RECYCLE = 15
 
     WORKSTATION_ID = 1
     WTF_CSRF_ENABLED = False
@@ -71,6 +71,12 @@ class Config(object):
     EXPORT_RESOUTION_HEIGHT = 1200
     # Ha igaz, akkor az export letoltese utan toroljuk a letrehozott fajlokat a szerveren
     CLEANUP_AFTER_EXPORT = False
+
+    # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
+    EXPORT_DATABASE_POOL_SIZE = 20
+
+    # Megmondja az export soran fajl irasra hasznalt pool maximalis meretet
+    EXPORT_FILESTREAM_POOL_SIZE = 20
 
     # Debug mod
     DEBUG = False
