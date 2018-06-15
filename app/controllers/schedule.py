@@ -245,8 +245,7 @@ def export(id):
     isZip = bool(request.form.get("to_zip"))
     export = SingleMeasurementExport(
         measure_run_id=id,
-        workstation_id=measure_run.measure.equipment.workstation_id,
-        to_zip=isZip
+        workstation_id=measure_run.measure.equipment.workstation_id
     )
     export.run_export()
     if isZip:

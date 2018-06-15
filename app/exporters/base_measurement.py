@@ -500,8 +500,8 @@ class MeasureRunProcessor(object):
             ))
 
             plt.savefig(
-                fname=os.path.join(path, '%s%s%s.%s' % (
-                    filename, self.NAME_SEPARATOR, suffix, self.EXPORT_IMAGE_EXTENSION_TYPE)),
+                fname=os.path.join(path, '%s' % (
+                    filename)),
                 format=self.EXPORT_IMAGE_EXTENSION_TYPE,
                 dpi=dpi
             )
@@ -892,20 +892,21 @@ class SingleMeasurementExport(MeasureRunProcessor):
         )
         return pool
 
-    def process_data_for_run(self, measure_service: MeasureService, measure: Measure, run: MeasureRun, results: list):
+    def process_data_for_run(self, service: MeasureService, measure: Measure, run: MeasureRun, results: list):
         with kernel.app.app_context():
             export_data = self.process_ordered(
-                measure_service=measure_service,
+                measure_service=service,
                 measure=measure,
                 measure_run=run,
                 results=results
             )
 
-            self.write_export_figures_to_file(
-                visualized_images=export_data['visualized_images'],
-                path=self.working_root_directory_absolute_path,
-                filename=self.current_image_file_path
-            )
+            if self.generate_images:
+                self.write_export_figures_to_file(
+                    visualized_images=export_data['visualized_images'],
+                    path=self.working_root_directory_absolute_path,
+                    filename=self.current_image_file_path
+                )
 
             self.write_export_file(
                 export_data=export_data,
@@ -1148,16 +1149,18 @@ class BatchMeasurementExport(MeasureRunProcessor):
                 results=results
             )
 
-            self.write_export_figures_to_file(
-                visualized_images=export_data['visualized_images'],
-                path=self.working_root_directory_absolute_path,
-                filename=self.current_image_file_path(
-                    measure=measure,
-                    run=run,
-                    from_time=self.from_time,
-                    to_time=self.to_time
+
+            if self.generate_images:
+                self.write_export_figures_to_file(
+                    visualized_images=export_data['visualized_images'],
+                    path=self.working_root_directory_absolute_path,
+                    filename=self.current_image_file_path(
+                        measure=measure,
+                        run=run,
+                        from_time=self.from_time,
+                        to_time=self.to_time
+                    )
                 )
-            )
 
             self.write_export_file(
                 export_data=export_data,

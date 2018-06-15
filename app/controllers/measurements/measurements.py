@@ -626,8 +626,8 @@ def export(equipment_slug, run_id, to_zip=False):
         equipment=equipment,
         from_time=from_time,
         to_time=to_time,
-        workstation=app.kernel().workstation,
-        to_zip=to_zip)
+        workstation=app.kernel().workstation
+    )
 
     meas_export.run()
 
