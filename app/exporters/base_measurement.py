@@ -10,6 +10,7 @@ from datetime import datetime
 from multiprocessing.pool import Pool
 
 import multiprocessing
+from operator import itemgetter
 
 import eventlet
 from flask import send_file, current_app
@@ -275,6 +276,18 @@ class MeasureRunProcessor(object):
         """
         return fs_friendly_str('%s%s%s' % (
             self.generate_single_measure_run_name(equipment=equipment, measure=measure, run=run),
+            self.FILTER_SEPARATOR,
+            self.generate_filtered_period(from_time=from_time, to_time=to_time)
+        ))
+
+    def generate_measure_volume_name(self, equipment: Equipment, measure: Measure,
+                                     from_time: datetime, to_time: datetime):
+        """
+        <MERES_NEVE>-<MERES_FUTASI_IDEJE>_ETTOL_<KEZDO_DATUM>-_EDDIG<VEG_DATUM>
+        :return:
+        """
+        return fs_friendly_str('%s%s%s' % (
+            self.generate_measure_name(equipment=equipment, measure=measure),
             self.FILTER_SEPARATOR,
             self.generate_filtered_period(from_time=from_time, to_time=to_time)
         ))
@@ -700,7 +713,7 @@ class MeasureRunProcessor(object):
         )
         return OrderedDict({
             'data_header': data_header,
-            'data_items': data_items,
+            'data_items': sorted(data_items, key=itemgetter(0)),
             'data_markers': data_markers,
             'visualized_images': visualized_images,
             'measure_name': measure.name,
@@ -1061,11 +1074,15 @@ class BatchMeasurementExport(MeasureRunProcessor):
         compress_delta = (compress_end_ts - compress_begin_ts).total_seconds()
         app.kernel().app.logger.warning('Comporessing output took %s s' % compress_delta)
 
+    def create_pile_and_pool(self, size):
+        pool = eventlet.GreenPool(size=size)
+        pile = eventlet.GreenPile(size_or_pool=pool)
+        return pile
+
     def fetch_results(self, results: dict):
         runs = self.measure_runs
-        # pool = eventlet.GreenPool(size=len(runs))
-        pool = eventlet.GreenPool(size=self.export_from_database_pool_size)
-        pile = eventlet.GreenPile(size_or_pool=pool)
+
+        pile = self.create_pile_and_pool(size=self.export_from_database_pool_size)
 
         for measure_run in runs:
             try:
@@ -1074,9 +1091,9 @@ class BatchMeasurementExport(MeasureRunProcessor):
                         self.equipment.slug,
                         measure_run.measure.name,
                         measure_run.start_at,
-                        pool.waiting(),
-                        pool.running(),
-                        pool.free(),
+                        pile.pool.waiting(),
+                        pile.pool.running(),
+                        pile.pool.free(),
                     ))
                 pile.spawn(
                     self.fetch_results_for_run,
@@ -1105,9 +1122,7 @@ class BatchMeasurementExport(MeasureRunProcessor):
     def process_data(self, results: dict):
         runs = list(self.measure_runs)
 
-        # pool = eventlet.GreenPool(size=len(runs))
-        pool = eventlet.GreenPool(size=self.export_to_filestream_pool_size)
-        pile = eventlet.GreenPile(size_or_pool=pool)
+        pile = self.create_pile_and_pool(size=self.export_to_filestream_pool_size)
 
         for measure_run in runs:
             try:
@@ -1116,9 +1131,9 @@ class BatchMeasurementExport(MeasureRunProcessor):
                         self.equipment.slug,
                         measure_run.measure.name,
                         measure_run.start_at,
-                        pool.waiting(),
-                        pool.running(),
-                        pool.free(),
+                        pile.pool.waiting(),
+                        pile.pool.running(),
+                        pile.pool.free(),
                     ))
                 pile.spawn(
                     self.process_data_for_run,
@@ -1148,7 +1163,6 @@ class BatchMeasurementExport(MeasureRunProcessor):
                 measure_run=run,
                 results=results
             )
-
 
             if self.generate_images:
                 self.write_export_figures_to_file(
@@ -1209,41 +1223,60 @@ class MergedMeasurementExport(BatchMeasurementExport):
             self.to_time
         ))
 
-    def fetch_results(self, results: list) -> eventlet.GreenPool:
+    def current_data_file_absolute_path(self, measure: Measure, run: MeasureRun, from_time, to_time):
+        return self.get_file_name(
+            name=self.generate_measure_volume_name(
+                equipment=self.equipment,
+                measure=measure,
+                from_time=from_time,
+                to_time=to_time,
+            ),
+            extension=self.DATA_FILE_TYPE
+        )
+
+    def fetch_results(self, results: dict) -> eventlet.GreenPool:
         runs = list(self.measure_runs)
-        # pool = eventlet.GreenPool(size=len(runs))
-        pool = eventlet.GreenPool(size=5)
+
+        pile = self.create_pile_and_pool(size=self.export_from_database_pool_size)
+
         for measure_run in runs:
             current_app.logger.warning('Fetch results for equipment=%s, measure=%s, run=%s.' % (
                 self.equipment.slug,
                 measure_run.measure.name,
                 measure_run.start_at,
             ))
-            pool.spawn(self.fetch_results_for_run, measure=measure_run.measure, run=measure_run, results=results)
-        return pool
+            pile.spawn(self.fetch_results_for_run, measure=measure_run.measure, run=measure_run, results=results)
+        return pile
 
-    def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: list):
+    def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: dict):
         with kernel.app.app_context():
-            results += list(run.results_query)
+            friendly_measure_name = fs_friendly_str(measure.name)
+            if friendly_measure_name in results.keys():
+                results[friendly_measure_name] += list(run.results_query)
+            else:
+                results[friendly_measure_name] = list(run.results_query)
+
             self.emit_state(
                 finished=True
             )
 
-    def process_data(self, results: list) -> eventlet.GreenPool:
+
+            db_session.close_session(thread_id=threading.get_ident())
+
+    def process_data(self, results: dict) -> eventlet.GreenPool:
         runs = list(self.measure_runs)
 
-        # pool = eventlet.GreenPool(size=len(runs))
-        pool = eventlet.GreenPool(size=5)
+        pile = self.create_pile_and_pool(size=self.export_to_filestream_pool_size)
 
         for measure_run in runs:
-            pool.spawn(
+            pile.spawn(
                 self.process_data_for_run,
                 service=self.service,
                 measure=measure_run.measure,
                 run=measure_run,
-                results=results
+                results=results[fs_friendly_str(measure_run.measure.name)]
             )
-        return pool
+        return pile
 
     def process_data_for_run(self, service: MeasureService, measure: Measure, run: MeasureRun, results: list):
 
@@ -1281,3 +1314,5 @@ class MergedMeasurementExport(BatchMeasurementExport):
             self.emit_state(
                 finished=True
             )
+
+            db_session.close_session(thread_id=threading.get_ident())
