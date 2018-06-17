@@ -32,14 +32,16 @@ class ExportWidget {
     }
 
     init() {
-        console.log("EXPORT WIDGET INITIATED");
+        let t = this;
+        console.log("[EXPORT WIDGET] created...");
         this.toggleProcessIndicatorsVisbility(false);
         
         this.initStream();
         
 
         document.addEventListener("DOMContentLoaded", function() { 
-            exp_widget.restoreCheckBoxStates();
+            t.restoreCheckBoxStates();
+            t.handleFilter(); /* Automatikus -1 nap ablakos szures kerese betoltes utan */
         });
     }
 
@@ -131,19 +133,11 @@ class ExportWidget {
     }
 
     handleFilter() {
-            let url = this.filter_endpoint;
-            console.log(this.filter_endpoint);
-            let DATE_FROM_FIELD_VAL = this.elements.date_from.val();
-            let DATE_TO_FIELD_VAL = this.elements.date_to.val();
-
-            /* Building request URL */
-            url = url.replace("__FROM__", DATE_FROM_FIELD_VAL.replace(" ", "_"));
-            url = url.replace("__TO__", DATE_TO_FIELD_VAL.replace(" ", "_"));
-
-            console.debug("filter measure-runs from", DATE_FROM_FIELD_VAL, "to", DATE_TO_FIELD_VAL);
-            
-            /* do the request on the URL */
-            window.location.href = url;
+            let event = new CustomEvent("filtered", { compose: true, bubbles: true, detail: {
+                from: this.elements.date_from.val().replace(" ", "_"),
+                to: this.elements.date_to.val().replace(" ", "_")
+            }});
+            dispatchEvent(event);
     }
 
     /* CHECKBOX HANDLER METHODS */

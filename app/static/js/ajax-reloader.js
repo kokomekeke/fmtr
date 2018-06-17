@@ -2,7 +2,8 @@ class AjaxReloader {
 
     constructor(init_settings) {
         this.elementIdToUpdate = init_settings.elementIdToUpdate;
-        this.updateEndPoint = init_settings.updateEndPoint;
+        this.updateEndPoint = init_settings.updateEndPoint; 
+        this.loadOnInit = init_settings.loadOnInit;
 
         /* Elements */
         this.el = {
@@ -10,11 +11,16 @@ class AjaxReloader {
         };
 
         this.spinner_template = `<div class="lead">Betöltés folyamatban...</div>`;
+        /* TODO: Ide valami picit fancy-bet, bar lejobb ha meg se jelenik */
+        this.error_500_template = `<div class="lead"><strong>500</strong>
+                                    -as hiba történt AjaxReload közben</div>`;
     }
 
     init() {
-        console.log("RESULT WIDGET INIT");
-        this.doRequest();
+        if (this.loadOnInit){
+            /* Inital request on load */
+            this.doRequest();
+        }
     }
 
     doRequest () {
@@ -25,7 +31,7 @@ class AjaxReloader {
             if ( this.status === 200 ){
                 t.el.updateTarget.innerHTML = this.response;
             } else if ( this.status === 500 ){
-                t.el.updateTarget.innerHTML = "Szerver nem tudta kiszolgálni ezt a részt :(";
+                t.el.updateTarget.innerHTML = this.error_500_template;
             }
         }
         req.send();
