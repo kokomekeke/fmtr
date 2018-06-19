@@ -73,10 +73,10 @@ class Config(object):
     CLEANUP_AFTER_EXPORT = True
 
     # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
-    EXPORT_DATABASE_POOL_SIZE = 16
+    EXPORT_DATABASE_POOL_SIZE = 32
 
     # Megmondja az export soran fajl irasra hasznalt pool maximalis meretet
-    EXPORT_FILESTREAM_POOL_SIZE = 16
+    EXPORT_FILESTREAM_POOL_SIZE = 32
 
     # Debug mod
     DEBUG = False

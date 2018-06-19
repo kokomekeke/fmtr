@@ -1102,7 +1102,7 @@ class BatchMeasurementExport(MeasureRunProcessor):
                     results=results
                 )
             except BaseException as e:
-                current_app.logger.error('Exception %s: %s'(str(type(e)), str(e)))
+                current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
 
         return pile
 
@@ -1143,7 +1143,7 @@ class BatchMeasurementExport(MeasureRunProcessor):
                     results=results[fs_friendly_str(str(measure_run.start_at))]
                 )
             except BaseException as e:
-                current_app.logger.error('Exception %s: %s'(str(type(e)), str(e)))
+                current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
 
         return pile
 
@@ -1194,7 +1194,7 @@ class BatchMeasurementExport(MeasureRunProcessor):
                 )
                 db_session.close_session(thread_id=threading.get_ident())
             except BaseException as e:
-                current_app.logger.error('Exception %s: %s'(str(type(e)), str(e)))
+                current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
 
 class MergedMeasurementExport(BatchMeasurementExport):
 
@@ -1250,7 +1250,7 @@ class MergedMeasurementExport(BatchMeasurementExport):
                 ))
                 pile.spawn(self.fetch_results_for_run, measure=measure_run.measure, run=measure_run, results=results)
             except BaseException as e:
-                current_app.logger.error('Exception %s: %s'(str(type(e)), str(e)))
+                current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
         return pile
 
     def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: dict):
@@ -1269,7 +1269,7 @@ class MergedMeasurementExport(BatchMeasurementExport):
 
                 db_session.close_session(thread_id=threading.get_ident())
             except BaseException as e:
-                current_app.logger.error('Exception %s: %s'(str(type(e)), str(e)))
+                current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
 
     def process_data(self, results: dict) -> eventlet.GreenPool:
         runs = list(self.measure_runs)
@@ -1286,7 +1286,7 @@ class MergedMeasurementExport(BatchMeasurementExport):
                     results=results[fs_friendly_str(measure_run.measure.name)]
                 )
             except BaseException as e:
-                current_app.logger.error('Exception %s: %s'(str(type(e)), str(e)))
+                current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
         return pile
 
     def process_data_for_run(self, service: MeasureService, measure: Measure, run: MeasureRun, results: list):
@@ -1330,4 +1330,4 @@ class MergedMeasurementExport(BatchMeasurementExport):
 
                 db_session.close_session(thread_id=threading.get_ident())
             except BaseException as e:
-                current_app.logger.error('Exception %s: %s'(str(type(e)), str(e)))
+                current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
