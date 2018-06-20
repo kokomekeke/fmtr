@@ -13,6 +13,7 @@ class Scheduler:
     measure = None
     measure_configuration = None
     measure_time = 0
+    que_id=None
     schedule_data = None
     bg_scheduler = None
     errors = None
@@ -126,7 +127,8 @@ class Scheduler:
                     self.measure.equipment.slug,
                     self.measure.name,
                     self.measure_configuration,
-                    self.run_type
+                    self.run_type,
+                    self.measure.equipment.que_id
                 ]
             )
             schedule_db.job_id = job.id
@@ -137,7 +139,8 @@ class Scheduler:
                 self.measure.equipment.slug,
                 self.measure.name,
                 self.measure_configuration,
-                self.run_type)
+                self.run_type,
+                self.measure.equipment.que_id)
 
     def validate_schedule_period_in_measure_time(self):
         app.kernel().app.logger.info("validating schedule periond,in measure time")
@@ -285,21 +288,26 @@ class Scheduler:
         schedule.type = self.schedule_data['type']
 
     @staticmethod
-    def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type):
-        app.kernel().app.logger.info("Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s'" % (
+    def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type, que_id):
+        #TODO from this point we should use que id's instead of eq_names
+        app.kernel().app.logger.info("Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
             schedule_id,
             measure_name,
-            eq_name
+            eq_name,
+            que_id
         ))
-        queue_handler = app.kernel().service('queue_handler_' + eq_name)  # type: QueueHandler
+        print('put into sch que:'+str(que_id)+','+str(eq_name))
+        queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
+
         queue_handler.add_job(schedule_id=schedule_id, measure_name=measure_name, measure_data=measure_data,
-                              run_type=run_type)
+                              run_type=run_type, que_id=que_id)
 
     def dequeue_job(self, schedule_id):
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
-        app.kernel().app.logger.info('Dequeue job[%s][%s] from %s' % (measure_name, schedule_id, eq_name))
+        que_id = schedule_db.equipment.slug
+        app.kernel().app.logger.info('Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))
 
-        queue_handler = app.kernel().service('queue_handler_' + eq_name)  # type: QueueHandler
+        queue_handler = app.kernel().service('queue_handler_'+str(que_id))  # type: QueueHandler
         queue_handler.remove_job(schedule_id=schedule_db.id)

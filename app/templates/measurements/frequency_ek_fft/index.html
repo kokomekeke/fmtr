@@ -142,7 +142,7 @@
 
 {% block scripts %}
     <script type="text/javascript">
-        let queue = new QueueWidget('frequency_ek_fft', '#ek_fft_queue', socket);
+        let queue = new QueueWidget('field_strength_ek', '#ek_fft_queue', socket);
         queue.init();
 
         $('#ek_interval').bind('keyup mouseup change', function() {

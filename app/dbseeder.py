@@ -297,7 +297,7 @@ class DbSeeder(Kernel):
         eq_gpsnmea = Equipment()
         eq_gpsnmea.workstation_id = ws_tarnok.id
         eq_gpsnmea.slug = 'gps_request'
-        eq_gpsnmea.que_id=6
+        eq_gpsnmea.que_id=5
         eq_gpsnmea.name = 'GPSNMEA állapot lekérdezés'
         eq_gpsnmea.ip_addr = '10.0.2.18'
         eq_gpsnmea.port = 1234
@@ -311,6 +311,7 @@ class DbSeeder(Kernel):
         eq_antenna_rotator = Equipment()
         eq_antenna_rotator.workstation_id = ws_tarnok_urh.id
         eq_antenna_rotator.slug = 'antenna_rotator'
+        eq_antenna_rotator.que_id=11
         eq_antenna_rotator.name = 'YAESU antenna forgató'
         eq_antenna_rotator.ip_addr = None
         eq_antenna_rotator.port = 'ASRL/dev/ttyS0'
@@ -322,6 +323,7 @@ class DbSeeder(Kernel):
         eq_miki = Equipment()
         eq_miki.workstation_id = ws_tarnok_urh.id
         eq_miki.slug = 'miki_selector'
+        eq_miki.que_id=12
         eq_miki.name = 'MIKI 3/5 Antenna választó'
         eq_miki.ip_addr = '15'
         eq_miki.port = None
@@ -331,6 +333,7 @@ class DbSeeder(Kernel):
         eq_adam_relay = Equipment()
         eq_adam_relay.workstation_id = ws_tarnok_urh.id
         eq_adam_relay.slug = 'adam_relay'
+        eq_adam_relay.que_id=13
         eq_adam_relay.name = 'PLISCH 6/1 Antenna választó'
         eq_adam_relay.ip_addr = '10.0.1.8'
         eq_adam_relay.port = 5555
@@ -340,6 +343,7 @@ class DbSeeder(Kernel):
         eq_esmb_urh = Equipment()
         eq_esmb_urh.workstation_id = ws_tarnok_urh.id
         eq_esmb_urh.slug = 'esmb_urh'
+        eq_esmb_urh.que_id=14
         eq_esmb_urh.name = 'ESMB szint és frekvencia mérés'
         if self.is_prod:
             eq_esmb_urh.ip_addr = '10.0.1.6'
@@ -356,6 +360,7 @@ class DbSeeder(Kernel):
         eq_urh_hp = Equipment()
         eq_urh_hp.workstation_id = ws_tarnok_urh.id
         eq_urh_hp.slug = 'urh_band_measure_hp'
+        eq_urh_hp.que_id=15
         eq_urh_hp.name = 'HP-4402B spektrum vizsgálat'
         eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
@@ -367,6 +372,7 @@ class DbSeeder(Kernel):
         eq_urh_hp = Equipment()
         eq_urh_hp.workstation_id = ws_tarnok_urh.id
         eq_urh_hp.slug = 'urh_band_measure_hp_tandberg'
+        eq_urh_hp.que_id=16
         eq_urh_hp.name = 'SAT csatorna vizsgálat'
         eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
@@ -378,6 +384,7 @@ class DbSeeder(Kernel):
         eq_urh_dem = Equipment()
         eq_urh_dem.workstation_id = ws_tarnok_urh.id
         eq_urh_dem.slug = 'urh_demodulation'
+        eq_urh_dem.que_id=17
         eq_urh_dem.name = 'FM moduláció analizis'
         eq_urh_dem.ip_addr = '20'
         eq_urh_dem.port = None
@@ -389,6 +396,7 @@ class DbSeeder(Kernel):
         eq_sat_tand = Equipment()
         eq_sat_tand.workstation_id = ws_tarnok_urh.id
         eq_sat_tand.slug = 'sat_tandberg'
+        eq_sat_tand.que_id=18
         eq_sat_tand.name = 'TT1290 SAT csatorna vizsgálat'
         eq_sat_tand.ip_addr = '172.17.11.85'
         eq_sat_tand.port = 12345
@@ -400,6 +408,7 @@ class DbSeeder(Kernel):
         eq_duodem = Equipment()
         eq_duodem.workstation_id = ws_tarnok_urh.id
         eq_duodem.slug = 'duodem'
+        eq_duodem.que_id=19
         eq_duodem.name = 'DUODEM FM moduláció analizis'
         eq_duodem.ip_addr = None
         eq_duodem.port = 'ASRL2'
