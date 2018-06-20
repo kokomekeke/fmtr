@@ -142,7 +142,7 @@ class Equipment(db.Model, ModelJsonable):
             MeasureRun.start_at >= from_time,
             MeasureRun.start_at <= to_time,
             Measure.major == True,
-        ]).distinct(Measure.id).order_by(asc(Measure.id))
+        ]).order_by(asc(Measure.id))
 
         return measures
 
