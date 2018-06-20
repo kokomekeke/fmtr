@@ -110,7 +110,7 @@ class Equipment(db.Model, ModelJsonable):
         else:
             return not datetime.datetime.now()
 
-    def filter_measure_runs(self, measure_seq, from_time: datetime, to_time: datetime):
+    def filter_measure_runs(self, measure_seq, from_time: datetime, to_time: datetime, run_order_by=None):
         """
         Adott meres tipusra leszuri a kezdo es veg idopontkent megadott meres futtatasokat, ha azonositojuk benne van
         a megadott szekvenciaban
@@ -124,9 +124,27 @@ class Equipment(db.Model, ModelJsonable):
             Measure.id.in_(measure_seq),
             MeasureRun.start_at >= from_time,
             MeasureRun.start_at <= to_time,
-        ]).distinct(MeasureRun.id).order_by(asc(MeasureRun.id))
+        ]).distinct(MeasureRun.id).order_by(asc(MeasureRun.id if run_order_by is None else run_order_by))
 
         return measure_runs
+
+    def filter_measures(self, from_time: datetime, to_time: datetime):
+        """
+        Adott meres tipusra leszuri a kezdo es veg idopontkent megadott meres futtatasokat, ha azonositojuk benne van
+        a megadott szekvenciaban
+        :param measure_seq:
+        :param from_time: Kezdo idopont
+        :param to_time: Veg idopont
+        :return: Meres futtatasok.
+        """
+        measures = db_session.query(Measure).join(MeasureRun).join(Equipment).filter(*[
+            Measure.equipment_id == self.id,
+            MeasureRun.start_at >= from_time,
+            MeasureRun.start_at <= to_time,
+            Measure.major == True,
+        ]).distinct(Measure.id).order_by(asc(Measure.id))
+
+        return measures
 
     def __str__(self):
         return str(self.name)
@@ -263,6 +281,13 @@ class Measure(db.Model, ModelJsonable):
     @property
     def measure_runs_ordered(self):
         return self.measure_runs  # .order_by(desc(MeasureRun.start_at))
+
+    def first_run(self, from_timestamp, to_timestamp):
+        return db_session.query(MeasureRun).filter(*[
+                MeasureRun.measure_id == self.id,
+                MeasureRun.start_at > from_timestamp,
+                MeasureRun.start_at < to_timestamp,
+            ]).order_by(asc(MeasureRun.start_at)).first()
 
     @property
     def no_runs(self):

@@ -208,7 +208,12 @@ class MeasureRunProcessor(object):
 
         self.results = []
 
+        self.export_from_database_pool_size = kernel.app.config['EXPORT_DATABASE_POOL_SIZE']
+        self.export_to_filestream_pool_size = kernel.app.config['EXPORT_FILESTREAM_POOL_SIZE']
+
         current_app.logger.warning('Setup export ...')
+        current_app.logger.info('Filestream pool size: %s' % self.export_to_filestream_pool_size)
+        current_app.logger.info('Database pool size: %s' % self.export_from_database_pool_size)
         current_app.logger.info('Workstation: %s' % self.workstation.slug)
         current_app.logger.info('Equipment: %s' % self.equipment.name)
         current_app.logger.info('From: %s' % self.from_time)
@@ -315,6 +320,11 @@ class MeasureRunProcessor(object):
                 text_log=text,
                 finished=finished
             ))
+
+    def emit_number_of_runs(self, size_of_volume):
+        socket.emit("export_state", dict(
+            num_of_runs=size_of_volume
+        ))
 
     @property
     def service(self):
@@ -815,6 +825,11 @@ class MeasureRunProcessor(object):
     def process_data(self, results: list):
         raise NotImplementedError('Exporter get_results function should be overridden')
 
+    def create_pile_and_pool(self, size):
+        pool = eventlet.GreenPool(size=size)
+        pile = eventlet.GreenPile(size_or_pool=pool)
+        return pile
+
     def wait_for_done(self, pile):
         # pool.waitall()
         # if pool.waiting() > 0:
@@ -975,8 +990,7 @@ class BatchMeasurementExport(MeasureRunProcessor):
             to_time=to_time,
             generate_images=generate_images
         )
-        self.export_from_database_pool_size = kernel.app.config['EXPORT_DATABASE_POOL_SIZE']
-        self.export_to_filestream_pool_size = kernel.app.config['EXPORT_FILESTREAM_POOL_SIZE']
+
 
         self.zip_file_path = None
         # self.batch_mode_folder = fs_friendly_str(batch_mode_folder)
@@ -984,6 +998,14 @@ class BatchMeasurementExport(MeasureRunProcessor):
         self.measure_runs = measure_runs
         self.measure = None
         self.measure_run = None
+
+        size_of_volume = measure_runs.count()
+        kernel.app.logger.info('Export data from %s-%s, %s measure-run chosen' % (
+            from_time,
+            to_time,
+            size_of_volume
+        ))
+        self.emit_number_of_runs(size_of_volume)
 
         current_app.logger.warning('Setup batch export for %s ...' % equipment.slug)
 
@@ -1077,10 +1099,6 @@ class BatchMeasurementExport(MeasureRunProcessor):
         compress_delta = (compress_end_ts - compress_begin_ts).total_seconds()
         app.kernel().app.logger.warning('Comporessing output took %s s' % compress_delta)
 
-    def create_pile_and_pool(self, size):
-        pool = eventlet.GreenPool(size=size)
-        pile = eventlet.GreenPile(size_or_pool=pool)
-        return pile
 
     def fetch_results(self, results: dict):
         runs = list(self.measure_runs)
@@ -1200,11 +1218,11 @@ class BatchMeasurementExport(MeasureRunProcessor):
                 current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
 
 
-class MergedMeasurementExport(BatchMeasurementExport):
+class MergedMeasurementExport(MeasureRunProcessor):
 
     def __init__(
             self, workstation,
-            measure_runs,
+            measures,
             equipment: Equipment,
             from_time=None,
             to_time=None,
@@ -1212,15 +1230,29 @@ class MergedMeasurementExport(BatchMeasurementExport):
     ):
         super().__init__(
             workstation=workstation,
-            measure_runs=measure_runs,
             equipment=equipment,
             from_time=from_time,
             to_time=to_time,
             generate_images=generate_images
         )
 
+        self.measures = measures
         self.merged_export_data = dict()
         self.first_run = None
+
+        size_of_volume = measures.count()
+        kernel.app.logger.info('Export data from %s-%s, %s measure-run chosen' % (
+            from_time,
+            to_time,
+            size_of_volume
+        ))
+        self.emit_number_of_runs(size_of_volume)
+
+        current_app.logger.warning('Setup merged export for %s ...' % equipment.slug)
+
+        self.emit_state(text='Összefűzött exportálás kezdése a %s mérésein.' % equipment.name)
+
+
 
     @property
     def working_root_directory_absolute_path(self):
@@ -1229,6 +1261,18 @@ class MergedMeasurementExport(BatchMeasurementExport):
             self.from_time,
             self.to_time
         ))
+
+    def current_image_file_path(self, measure: Measure, run, from_time, to_time):
+        return self.get_file_name(
+            name=self.generate_measure_run_volume_name(
+                equipment=self.equipment,
+                measure=measure,
+                run=run,
+                from_time=from_time,
+                to_time=to_time,
+            ),
+            extension=self.EXPORT_IMAGE_EXTENSION_TYPE
+        )
 
     def current_data_file_absolute_path(self, measure: Measure, run, from_time, to_time):
         return self.get_file_name(
@@ -1241,30 +1285,60 @@ class MergedMeasurementExport(BatchMeasurementExport):
             extension=self.DATA_FILE_TYPE
         )
 
+    @property
+    def final_output_file_absolute_path(self):
+        return fs_friendly_str(self.get_file_name(
+            name=self.get_file_name(
+                name=self.equipment.name,
+                suffix=self.generate_filtered_period(
+                    from_time=self.from_time,
+                    to_time=self.to_time
+                )
+            ),
+            # path=self.export_root_directory_name
+        ))
+
+    @property
+    def final_output_file_with_extension(self):
+        return fs_friendly_str(self.get_file_name(
+            name=self.final_output_file_absolute_path,
+            extension=self.COMPRESSED_OUTPUT_FORMAT_TYPE,
+            # path=self.export_root_directory_name
+        ))
+
     def run(self):
         self.setup_working_directory(working_directory=self.working_root_directory_absolute_path)
         app.kernel().app.logger.warning('Working directory %s' % (self.working_root_directory_absolute_path))
 
         results = dict()
 
+        self.read_data_parallel(results=results)
+
+        self.process_data_parallel(results=results)
+
+        self.write_data_parallel(results=results)
+
+        self.make_output()
+
+    def read_data_parallel(self, results):
         app.kernel().app.logger.warning('Read data from database ...')
         fetch_begin_ts = datetime.now()
         results_pile = self.fetch_results(results=results)  # Adatok lekerese az adatbazisbol
-        # results_pool.waitall()  # Kivarjuk az adatokat behuzo szalakat
         self.wait_for_done(pile=results_pile)
         fetch_end_ts = datetime.now()
         fetch_delta = (fetch_end_ts - fetch_begin_ts).total_seconds()
         app.kernel().app.logger.warning('Fetching data took %s s' % fetch_delta)
 
+    def process_data_parallel(self, results):
         app.kernel().app.logger.warning('Process data ...')
         process_begin_ts = datetime.now()
         processor_pile = self.process_data(results=results)  # Adatok feldolgozasa
-        # processor_pool.waitall()
         self.wait_for_done(pile=processor_pile)
         process_end_ts = datetime.now()
         process_delta = (process_end_ts - process_begin_ts).total_seconds()
         app.kernel().app.logger.warning('Processing data took %s s' % process_delta)
 
+    def write_data_parallel(self, results):
         app.kernel().app.logger.warning('Write to files ...')
         filewrite_begin_ts = datetime.now()
         filewriter_pile = self.write_output(results=results)  # Adatok fajlba irasa
@@ -1273,6 +1347,7 @@ class MergedMeasurementExport(BatchMeasurementExport):
         filewrite_delta = (filewrite_end_ts - filewrite_begin_ts).total_seconds()
         app.kernel().app.logger.warning('Writing output took %s s' % filewrite_delta)
 
+    def make_output(self):
         app.kernel().app.logger.warning('Compress output files ...')
         compress_begin_ts = datetime.now()
         self.create_compressed_output_file_from_directory(
@@ -1285,45 +1360,45 @@ class MergedMeasurementExport(BatchMeasurementExport):
         app.kernel().app.logger.warning('Comporessing output took %s s' % compress_delta)
 
     def fetch_results(self, results: dict) -> eventlet.GreenPile:
-        runs = list(self.measure_runs)
-
-        try:
-            self.first_run = self.measure_runs.order_by(desc(MeasureRun.start_at)).first()
-            current_app.logger.info('First run: %s' % self.first_run)
-
-        except BaseException as e:
-            traceback.print_exc()
-            current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
-
+        measures = list(self.measures)
         pile = self.create_pile_and_pool(size=self.export_from_database_pool_size)
 
-        for measure_run in runs:
+        for measure in measures:
             try:
+                first_measure_run = measure.first_run(from_timestamp=self.from_time, to_timestamp=self.to_time)
+
                 current_app.logger.warning('Fetch results for equipment=%s, measure=%s, run=%s.' % (
                     self.equipment.slug,
-                    measure_run.measure.name,
-                    measure_run.start_at,
+                    measure.name,
+                    first_measure_run.start_at,
                 ))
-                pile.spawn(self.fetch_results_for_run, measure=measure_run.measure, run=measure_run, results=results)
+                pile.spawn(self.fetch_results_for_run, measure=measure, results=results)
             except BaseException as e:
                 current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
         return pile
 
-    def fetch_results_for_run(self, measure: Measure, run: MeasureRun, results: dict):
+    def fetch_results_for_run(self, measure: Measure, results: dict):
         with kernel.app.app_context():
             try:
-                friendly_measure_name = fs_friendly_str(measure.name)
-                if friendly_measure_name in results.keys():
-                    results[friendly_measure_name]['results'] += list(run.results_query)
-                else:
-                    results[friendly_measure_name] = dict(
-                        results=list(run.results_query),
-                        measure=measure
-                    )
+                measure_runs = measure.get_measure_runs_by_interval(from_ts=self.from_time, to_ts=self.to_time)
 
-                self.emit_state(
-                    finished=True
-                )
+                for run in measure_runs:
+                    try:
+                        friendly_measure_name = fs_friendly_str(run.measure.name)
+                        if friendly_measure_name in results.keys():
+                            results[friendly_measure_name]['results'] += list(run.results_query)
+                        else:
+                            results[friendly_measure_name] = dict(
+                                results=list(run.results_query),
+                                measure=run.measure,
+                                run=run
+                            )
+
+                        self.emit_state(
+                            finished=True
+                        )
+                    except BaseException as e:
+                        current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
 
                 db_session.close_session(thread_id=threading.get_ident())
             except BaseException as e:
@@ -1338,7 +1413,7 @@ class MergedMeasurementExport(BatchMeasurementExport):
                     self.process_data_for_run,
                     service=self.service,
                     measure=results[measure_key]['measure'],
-                    run=self.first_run,
+                    run=results[measure_key]['run'],
                     results=results[measure_key]['results'],
                     merged_export_data=self.merged_export_data
                 )
@@ -1353,7 +1428,6 @@ class MergedMeasurementExport(BatchMeasurementExport):
         with kernel.app.app_context():
 
             try:
-
                 export_data = self.process_ordered(
                     measure_service=service,
                     measure=measure,
@@ -1379,17 +1453,18 @@ class MergedMeasurementExport(BatchMeasurementExport):
                 pile.spawn(
                     self.write_measure_output,
                     measure=results[measure_key]['measure'],
-                    merged_export_data=self.merged_export_data
+                    merged_export_data=self.merged_export_data,
+                    run=results[measure_key]['run']
                 )
             except BaseException as e:
                 current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
         return pile
 
-    def write_measure_output(self, measure: Measure, merged_export_data):
+    def write_measure_output(self, measure: Measure, run: MeasureRun, merged_export_data):
 
         with kernel.app.app_context():
             try:
-                print('ooooooooooooooooooooooooooooooooo')
+
                 print(measure.name)
                 print(merged_export_data.keys())
                 try:
@@ -1398,7 +1473,7 @@ class MergedMeasurementExport(BatchMeasurementExport):
                         path=self.working_root_directory_absolute_path,
                         filename=self.current_data_file_absolute_path(
                             measure=measure,
-                            run=None,
+                            run=run,
                             from_time=self.from_time,
                             to_time=self.to_time
                         ),
@@ -1413,12 +1488,13 @@ class MergedMeasurementExport(BatchMeasurementExport):
                         path=self.working_root_directory_absolute_path,
                         filename=self.current_image_file_path(
                             measure=measure,
-                            run=None,
+                            run=run,
                             from_time=self.from_time,
                             to_time=self.to_time
                         )
                     )
                 except BaseException as e:
+                    traceback.print_exc()
                     current_app.logger.error('Exception creating image-files %s: %s' % (type(e), str(e)))
 
                 self.emit_state(

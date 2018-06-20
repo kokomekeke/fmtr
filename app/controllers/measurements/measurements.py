@@ -605,12 +605,13 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 
     )
 
+
 UI_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
+
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
 def export(equipment_slug, run_id, to_zip=False):
     start_timestamp = datetime.now()
-
 
     @after_this_request
     def cleanup(response):
@@ -640,8 +641,9 @@ def export(equipment_slug, run_id, to_zip=False):
 
 @blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
 def export_batch(equipment_slug):
+    start_timestamp = datetime.now()
+    export_response = None
     try:
-        start_timestamp = datetime.now()
 
         batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
         request_json = request.get_json(silent=True)
@@ -663,56 +665,43 @@ def export_batch(equipment_slug):
         generate_images = request_json['generate_images']
         concat_measures = request_json['concat_measures']
 
-        measure_runs = equipment.filter_measure_runs(
-            to_time=to_time,
-            from_time=from_time,
-            measure_seq=measure_seq
-        )
-        size_of_volume = measure_runs.count()
-        current_kernel.app.logger.info('Export data from %s-%s, %s measure-run chosen' % (
-            from_time,
-            to_time,
-            size_of_volume
-        ))
-        if size_of_volume == 0:
-            export_response = jsonify(dict(message='Nincs exportálásra kijelölt mérés, vagy a szűrt idősávban még nincs mérési eredmény.')), 204
-        else:
-
-            current_kernel.socketio.emit("export_state", dict(
-                num_of_runs=size_of_volume
-            ))
-
-            if concat_measures:
+        if concat_measures:
+            try:
                 meas_export = MergedMeasurementExport(
-                    measure_runs=measure_runs,
+                    measures=equipment.filter_measures(from_time=from_time, to_time=to_time),
                     equipment=equipment,
                     from_time=from_time,
                     to_time=to_time,
                     workstation=app.kernel().workstation,
                     generate_images=generate_images
                 )
-            else:
-                meas_export = BatchMeasurementExport(
-                    measure_runs=measure_runs,
-                    equipment=equipment,
-                    from_time=from_time,
-                    to_time=to_time,
-                    workstation=app.kernel().workstation,
-                    generate_images=generate_images,
-                )
-            export_response = None
+            except BaseException as huhu:
+                traceback.print_exc()
+                current_kernel.app.logger.error(huhu)
+        else:
+            measure_runs = equipment.filter_measure_runs(
+                to_time=to_time,
+                from_time=from_time,
+                measure_seq=measure_seq
+            )
+            meas_export = BatchMeasurementExport(
+                measure_runs=measure_runs,
+                equipment=equipment,
+                from_time=from_time,
+                to_time=to_time,
+                workstation=app.kernel().workstation,
+                generate_images=generate_images,
+            )
 
+        # generated_file_path = meas_export.run_export_in_separated_thread()
+        meas_export.run()
 
-            # generated_file_path = meas_export.run_export_in_separated_thread()
-            meas_export.run()
+        export_response = meas_export.download_response()
 
-
-            export_response = meas_export.download_response()
-
-            @after_this_request
-            def cleanup(response_after):
-                meas_export.clean_up()
-                return response_after
+        @after_this_request
+        def cleanup(response_after):
+            meas_export.clean_up()
+            return response_after
 
     except ExportException as fnfe:
         app.kernel().app.logger.warning(fnfe)
