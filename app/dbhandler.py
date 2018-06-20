@@ -112,6 +112,7 @@ class DbHandler:
                 len(thread_keys),
                 thread_keys,
             ))
+            raise keye
 
 
     def close_all(self):
