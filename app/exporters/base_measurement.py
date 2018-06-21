@@ -830,7 +830,7 @@ class MeasureRunProcessor(object):
     def process_data(self, pile, results: list):
         raise NotImplementedError('Exporter get_results function should be overridden')
 
-    def write_output(self, pile, results: list):
+    def write_output(self, pile):
         raise NotImplementedError('Exporter get_results function should be overridden')
 
     def create_pile_and_pool(self, size):
@@ -1144,7 +1144,6 @@ class BatchMeasurementExport(MeasureRunProcessor):
         # filewrite_begin_ts = datetime.now()
         # self.filewriter_pile = self.write_output(pile=self.filewriter_pile, results=results)  # Adatok fajlba irasa
 
-
         filewrite_end_ts = datetime.now()
         # filewrite_delta = (filewrite_end_ts - filewrite_begin_ts).total_seconds()
         # app.kernel().app.logger.warning('Writing output took %s s' % filewrite_delta)
@@ -1291,7 +1290,7 @@ class BatchMeasurementExport(MeasureRunProcessor):
                 traceback.print_exc()
                 current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
 
-    def write_output(self, pile, results: dict) -> eventlet.GreenPile:
+    def write_output(self, pile) -> eventlet.GreenPile:
 
         # for measure_key in results.keys():
         #     try:
@@ -1385,6 +1384,10 @@ class MergedMeasurementExport(MeasureRunProcessor):
 
         self.emit_state(text='Összefűzött exportálás kezdése a %s mérésein.' % equipment.name)
 
+        self.queues = dict()
+        for measure in self.measures:
+            self.queues[str(measure.id)] = multiprocessing.Queue()
+
     @property
     def working_root_directory_absolute_path(self):
         return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'merged', '%s_%s_%s' % (
@@ -1443,11 +1446,27 @@ class MergedMeasurementExport(MeasureRunProcessor):
 
         results = dict()
 
-        self.read_data_parallel(results=results)
+        app.kernel().app.logger.warning('Read data from database ...')
+        fetch_begin_ts = datetime.now()
+        self.results_pile = self.fetch_results(
+            pile=self.results_pile,
+            results=results
+        )  # Adatok lekerese az adatbazisbol
 
-        self.process_data_parallel(results=results)
+        app.kernel().app.logger.warning('Wait for fetching ...')
+        self.wait_for_done(pile=self.results_pile)
+        app.kernel().app.logger.warning('Wait for processing ...')
+        self.wait_for_done(pile=self.processor_pile)
+        app.kernel().app.logger.warning('Write out data ...')
 
-        self.write_data_parallel(results=results)
+        self.filewriter_pile = self.write_output(pile=self.filewriter_pile)  # Adatok fajlba irasa
+        self.wait_for_done(pile=self.filewriter_pile)
+
+        filewrite_end_ts = datetime.now()
+
+        batch_delta = (filewrite_end_ts - fetch_begin_ts).total_seconds()
+        app.kernel().app.logger.warning('Batched export took %s s' % batch_delta)
+        self.emit_state(text='A kötelegelt export %s s-ig tartott.' % batch_delta)
 
         self.make_output()
 
@@ -1463,60 +1482,72 @@ class MergedMeasurementExport(MeasureRunProcessor):
                     measure.name,
                     first_measure_run.start_at,
                 ))
-                pile.spawn(self.fetch_results_for_run, measure=measure, results=results)
+                pile.spawn(self.fetch_results_for_run, measure=measure, results=[])
             except BaseException as e:
                 current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
         return pile
 
-    def fetch_results_for_run(self, measure: Measure, results: dict):
+    def fetch_results_for_run(self, measure: Measure, results: list):
         with kernel.app.app_context():
             try:
                 measure_runs = measure.get_measure_runs_by_interval(from_ts=self.from_time, to_ts=self.to_time)
+                kernel.app.logger.info('Measure runs fetched')
+                results = measure.get_measure_results_by_interval(from_ts=self.from_time, to_ts=self.to_time)
+                kernel.app.logger.info('Measure results fetched')
 
-                for run in measure_runs:
-                    try:
-                        friendly_measure_name = fs_friendly_str(run.measure.name)
-                        if friendly_measure_name in results.keys():
-                            results[friendly_measure_name]['results'] += list(run.results_query)
-                        else:
-                            results[friendly_measure_name] = dict(
-                                results=list(run.results_query),
-                                measure=run.measure,
-                                run=run
-                            )
-
-                        self.emit_state(
-                            finished=True
-                        )
-                    except BaseException as e:
-                        current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
+                first_run = measure.first_run(from_timestamp=self.from_time, to_timestamp=self.to_time)
+                kernel.app.logger.info('First run fetched')
+                # for run in measure_runs:
+                #     try:
+                #         results += list(run.results_query)
+                #
+                #         self.emit_state(
+                #             finished=True
+                #         )
+                #     except BaseException as e:
+                #         current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
 
                 db_session.close_session(thread_id=threading.get_ident())
+
+
+                try:
+                    self.processor_pile.spawn(
+                        self.process_data_for_run,
+                        service=self.service,
+                        measure=measure,
+                        run=first_run,
+                        results=list(results),
+                        # merged_export_data=self.merged_export_data
+                    )
+                except BaseException as e:
+                    current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
+
+
+
             except BaseException as e:
                 current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
 
     def process_data(self, pile, results: dict) -> eventlet.GreenPile:
 
-        for measure_key in results.keys():
-            try:
-                pile.spawn(
-                    self.process_data_for_run,
-                    service=self.service,
-                    measure=results[measure_key]['measure'],
-                    run=results[measure_key]['run'],
-                    results=results[measure_key]['results'],
-                    merged_export_data=self.merged_export_data
-                )
-            except BaseException as e:
-                current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
+        # for measure_key in results.keys():
+        #     try:
+        #         pile.spawn(
+        #             self.process_data_for_run,
+        #             service=self.service,
+        #             measure=results[measure_key]['measure'],
+        #             run=results[measure_key]['run'],
+        #             results=results[measure_key]['results'],
+        #             merged_export_data=self.merged_export_data
+        #         )
+        #     except BaseException as e:
+        #         current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
 
         return pile
 
-    def process_data_for_run(self, service: MeasureService, measure: Measure, run: MeasureRun, results: list,
-                             merged_export_data: dict):
+    def process_data_for_run(self, service: MeasureService, measure: Measure, run: MeasureRun, results: list):
 
         with kernel.app.app_context():
-
+            export_data = None
             try:
                 export_data = self.process_ordered(
                     measure_service=service,
@@ -1525,65 +1556,112 @@ class MergedMeasurementExport(MeasureRunProcessor):
                     results=results
                 )
 
-                merged_export_data[fs_friendly_str(measure.name)] = export_data
+                # merged_export_data[fs_friendly_str(measure.name)] = export_data
                 self.emit_state(
                     finished=True
                 )
 
                 db_session.close_session(thread_id=threading.get_ident())
+
+                kernel.app.logger.info('Data queued')
+                self.queues[str(measure.id)].put(dict(
+                    measure=measure,
+                    export_data=export_data,
+                    run=run
+                ))
             except BaseException as e:
                 traceback.print_exc()
                 current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
+            finally:
 
-    def write_output(self, pile, results: dict) -> eventlet.GreenPile:
-        for measure_key in results.keys():
-            try:
-                pile.spawn(
-                    self.write_measure_output,
-                    measure=results[measure_key]['measure'],
-                    merged_export_data=self.merged_export_data,
-                    run=results[measure_key]['run']
-                )
-            except BaseException as e:
-                current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
+                return export_data
+
+    def write_output(self, pile) -> eventlet.GreenPile:
+
+        for measure_key in self.queues.keys():
+            queue = self.queues[measure_key]
+            while not queue.empty():
+                result = queue.get()
+
+                try:
+                    pile.spawn(
+                        self.write_measure_output_csv,
+                        measure=result['measure'],
+                        export_data=result['export_data'],
+                        run=result['run']
+                    )
+                except BaseException as e:
+                    current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
+                try:
+                    pile.spawn(
+                        self.write_measure_output_image,
+                        measure=result['measure'],
+                        export_data=result['export_data'],
+                        run=result['run']
+                    )
+                except BaseException as e:
+                    current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
         return pile
 
-    def write_measure_output(self, measure: Measure, run: MeasureRun, merged_export_data):
+    # def write_measure_output(self, measure: Measure, run: MeasureRun, export_data):
+    #
+    #     with kernel.app.app_context():
+    #         try:
+    #
+    #             try:
+    #                 self.write_export_file(
+    #                     export_data=export_data,
+    #                     path=self.working_root_directory_absolute_path,
+    #                     filename=self.current_data_file_absolute_path(
+    #                         measure=measure,
+    #                         run=run,
+    #                         from_time=self.from_time,
+    #                         to_time=self.to_time
+    #                     ),
+    #                     with_header=True
+    #                 )
+    #             except BaseException as e:
+    #                 current_app.logger.error('Exception creating data-file %s: %s' % (type(e), str(e)))
+    #
+    #             try:
+    #                 self.write_export_figures_to_file(
+    #                     visualized_images=self.merged_export_data[fs_friendly_str(measure.name)]['visualized_images'],
+    #                     path=self.working_root_directory_absolute_path,
+    #                     filename=self.current_image_file_path(
+    #                         measure=measure,
+    #                         run=run,
+    #                         from_time=self.from_time,
+    #                         to_time=self.to_time
+    #                     )
+    #                 )
+    #             except BaseException as e:
+    #                 traceback.print_exc()
+    #                 current_app.logger.error('Exception creating image-files %s: %s' % (type(e), str(e)))
+    #
+    #             self.emit_state(
+    #                 finished=True
+    #             )
+    #
+    #             # db_session.close_session(thread_id=threading.get_ident())
+    #         except BaseException as e:
+    #             current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
+
+    def write_measure_output_csv(self, measure: Measure, run: MeasureRun, export_data):
 
         with kernel.app.app_context():
             try:
 
-                print(measure.name)
-                print(merged_export_data.keys())
-                try:
-                    self.write_export_file(
-                        export_data=merged_export_data[fs_friendly_str(measure.name)],
-                        path=self.working_root_directory_absolute_path,
-                        filename=self.current_data_file_absolute_path(
-                            measure=measure,
-                            run=run,
-                            from_time=self.from_time,
-                            to_time=self.to_time
-                        ),
-                        with_header=True
-                    )
-                except BaseException as e:
-                    current_app.logger.error('Exception creating data-file %s: %s' % (type(e), str(e)))
-
-                try:
-                    self.write_export_figures_to_file(
-                        visualized_images=self.merged_export_data[fs_friendly_str(measure.name)]['visualized_images'],
-                        path=self.working_root_directory_absolute_path,
-                        filename=self.current_image_file_path(
-                            measure=measure,
-                            run=run,
-                            from_time=self.from_time,
-                            to_time=self.to_time
-                        )
-                    )
-                except BaseException as e:
-                    traceback.print_exc()
-                    current_app.logger.error('Exception creating image-files %s: %s' % (type(e), str(e)))
+                self.write_export_file(
+                    export_data=export_data,
+                    path=self.working_root_directory_absolute_path,
+                    filename=self.current_data_file_absolute_path(
+                        measure=measure,
+                        run=run,
+                        from_time=self.from_time,
+                        to_time=self.to_time
+                    ),
+                    with_header=True
+                )
 
                 self.emit_state(
                     finished=True
@@ -1591,4 +1669,31 @@ class MergedMeasurementExport(MeasureRunProcessor):
 
                 # db_session.close_session(thread_id=threading.get_ident())
             except BaseException as e:
+                traceback.print_exc()
+
                 current_app.logger.error('Exception %s: %s' % (type(e), str(e)))
+
+    def write_measure_output_image(self, measure: Measure, run: MeasureRun, export_data):
+
+        with kernel.app.app_context():
+            try:
+
+                self.write_export_figures_to_file(
+                    visualized_images=export_data['visualized_images'],
+                    path=self.working_root_directory_absolute_path,
+                    filename=self.current_image_file_path(
+                        measure=measure,
+                        run=run,
+                        from_time=self.from_time,
+                        to_time=self.to_time
+                    )
+                )
+
+                self.emit_state(
+                    finished=True
+                )
+            except BaseException as e:
+                traceback.print_exc()
+                current_app.logger.error('Exception creating image-files %s: %s' % (type(e), str(e)))
+
+            # db_session.close_session(thread_id=threading.get_ident())
