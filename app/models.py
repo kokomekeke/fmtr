@@ -128,7 +128,7 @@ class Equipment(db.Model, ModelJsonable):
 
         return measure_runs
 
-    def filter_measures(self, from_time: datetime, to_time: datetime):
+    def filter_measures(self, from_time: datetime, to_time: datetime, measure_seq=None):
         """
         Adott meres tipusra leszuri a kezdo es veg idopontkent megadott meres futtatasokat, ha azonositojuk benne van
         a megadott szekvenciaban
@@ -137,12 +137,22 @@ class Equipment(db.Model, ModelJsonable):
         :param to_time: Veg idopont
         :return: Meres futtatasok.
         """
-        measures = db_session.query(Measure).join(MeasureRun).join(Equipment).filter(*[
-            Measure.equipment_id == self.id,
-            MeasureRun.start_at >= from_time,
-            MeasureRun.start_at <= to_time,
-            Measure.major == True,
-        ]).order_by(asc(Measure.id))
+        if measure_seq is None:
+
+            measures = db_session.query(Measure).join(MeasureRun).join(Equipment).filter(*[
+                Measure.equipment_id == self.id,
+                MeasureRun.start_at >= from_time,
+                MeasureRun.start_at <= to_time,
+                Measure.major == True,
+            ]).distinct(Measure.id).order_by(asc(Measure.id))
+        else:
+            measures = db_session.query(Measure).join(MeasureRun).join(Equipment).filter(*[
+                Measure.equipment_id == self.id,
+                Measure.id.in_(measure_seq),
+                MeasureRun.start_at >= from_time,
+                MeasureRun.start_at <= to_time,
+                Measure.major == True,
+            ]).distinct(Measure.id).order_by(asc(Measure.id))
 
         return measures
 
@@ -228,24 +238,26 @@ class Measure(db.Model, ModelJsonable):
         )
 
     def get_measure_runs_by_interval(self, from_ts=None, to_ts=None):
-        q = None
+        # q = None
         if from_ts is None and to_ts is None:
-            return self.measure_runs
+            q = db_session.query(MeasureRun).filter(*[
+                MeasureRun.measure_id == self.id
+            ])
         elif to_ts is None and from_ts is not None:
             end = datetime.datetime.now()
-            q = self.measure_runs.filter(*[
+            q = db_session.query(MeasureRun).filter(*[
                 MeasureRun.measure_id == self.id,
-                MeasureRun.start_at > from_ts,
-                MeasureRun.start_at < end,
+                MeasureRun.start_at >= from_ts,
+                MeasureRun.start_at <= end,
             ])
         else:
             q = db_session.query(MeasureRun).filter(*[
                 MeasureRun.measure_id == self.id,
-                MeasureRun.start_at > from_ts,
-                MeasureRun.start_at < to_ts,
+                MeasureRun.start_at >= from_ts,
+                MeasureRun.start_at <= to_ts,
             ])
 
-        return q.order_by(desc(MeasureRun.start_at))
+        return q
 
     def get_measure_results_by_interval(self, from_ts=None, to_ts=None):
         q = None
@@ -303,11 +315,10 @@ class Measure(db.Model, ModelJsonable):
         return self.measure_runs  # .order_by(desc(MeasureRun.start_at))
 
     def first_run(self, from_timestamp, to_timestamp):
-        return db_session.query(MeasureRun).filter(*[
-                MeasureRun.measure_id == self.id,
-                MeasureRun.start_at > from_timestamp,
-                MeasureRun.start_at < to_timestamp,
-            ]).order_by(asc(MeasureRun.start_at)).first()
+        return self.get_measure_runs_by_interval(
+            from_ts=from_timestamp,
+            to_ts=to_timestamp
+        ).order_by(asc(MeasureRun.start_at)).first()
 
     @property
     def no_runs(self):
