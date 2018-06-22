@@ -118,7 +118,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
         self.equipment_params['esmb_fft_freq_error'] = GlobalVar.get(key='esmb_fft_freq_error').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
-
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         # print('during the esmb_fft conf')
         super().config_equipment(self.equipment_params)
         # print('finished the esmb_fft conf')
@@ -133,20 +133,21 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         start = float(self.esmb_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
 
-        # TODO hogyan számoljuk ki a frekvenciatartományt?
+        self.amp_k_fact = kwargs['amp_k_fact']
+        self.current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
+        self.antenna_factor = self.equipment_params['k_factor']
 
         chart_data = []
         index = 0
 
-        current_esmb_k_factor = self.equipment_params['k_factor']
+        self.antenna_factor = self.equipment_params['k_factor']
+        print('actual antenna factor:'+str(self.antenna_factor))
 
         if data_len < self.data_target_len * 2:
             for v in data:
-                #current_esmb_amp_k_fact = self.amp_k_fact
-                current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
 
-                k_factor = current_esmb_k_factor #+ self.esmb_measure.amp_k_fact + self.equipment_params['esmb_fft_mixer']
-                # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
+
+                k_factor=self.antenna_factor + self.amp_k_fact + self.current_mixer_k_factor
                 print('current_k_factor1:' + str(k_factor))
 
                 current_x = (start + (step * index))
@@ -157,7 +158,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=v,
-                        k_factor=self.equipment_params['esmb_fft_mixer'], #TODO get the k_fact and amp_k_fact
+                        k_factor=k_factor, #TODO get the k_fact and amp_k_fact
                         #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
@@ -168,7 +169,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                 current_esmb_amp_k_fact = self.amp_k_fact
                 current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
 
-                k_factor = current_esmb_k_factor + 0 + self.equipment_params[
+                k_factor = self.antenna_factor+self.amp_k_fact + self.equipment_params[
                     'esmb_fft_mixer']
                 # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
                 print('current_k_factor2:' + str(k_factor))
@@ -181,7 +182,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=max([float(i) for i in chunk]),
-                        k_factor=current_esmb_k_factor + 0 + self.equipment_params['esmb_fft_mixer'],
+                        k_factor=self.antenna_factor+self.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
                         #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))

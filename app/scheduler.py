@@ -113,10 +113,33 @@ class Scheduler:
         return trigger
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
+        if self.measure.equipment.slug == 'narda':
+            self.measure.equipment.que_id = 1
+        if self.measure.equipment.slug == 'occupancy_hp':
+            self.measure.equipment.que_id = 2
+        if self.measure.equipment.slug == 'field_strength_hp':
+            self.measure.equipment.que_id = 2
+        if self.measure.equipment.slug == 'field_strength_esmb':
+            self.measure.equipment.que_id = 3
+        if self.measure.equipment.slug == 'field_strength_ek':
+            self.measure.equipment.que_id = 4
+        if self.measure.equipment.slug == 'field_strength_esmb_fft':
+            self.measure.equipment.que_id = 3
+        if self.measure.equipment.slug == 'frequency_ek_fft':
+            self.measure.equipment.que_id = 4
+        if self.measure.equipment.slug == 'esmb_fft_frequency_corr':
+            self.measure.equipment.que_id = 3
+        if self.measure.equipment.slug == 'fft_frequency_corr':
+            self.measure.equipment.que_id = 4
+        if self.measure.equipment.slug == 'gps_request':
+            self.measure.equipment.que_id = 5
+
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(
                 schedule_db.start_date,
                 schedule_db.end_date)
+
+
             job = self.bg_scheduler.add_job(
                 self.queue_job,
                 coalesce=True,
