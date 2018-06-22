@@ -1,15 +1,68 @@
-<div class="col-sm-12">
-    <h5>ESMB Paraméterek</h5>
-</div>
-{% with form=field_strength_esmb %}
-{% include 'measurements/field_strength_esmb_fft/dashboard_esmb.html' %}
-{% endwith %}
 
 <div class="col-sm-12">
-    <h5>FFT Paraméterek</h5>
+    <h5>FFT és ESMB Paraméterek</h5>
 </div>
 
-{{ form.esmb_id(type='hidden') }}
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.receiver_frequency_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                <input class="form-control 000-cleavejs">
+                {{ form.receiver_frequency_f(class='form-control hidden', type='number', min=10000, max=30000000, default=873000) }}
+                <span class="input-group-addon">Hz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.det_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.det_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.dem_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.dem_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.bw_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.bw_f(class='form-control input-sm') }}
+                <span class="input-group-addon">Hz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.divider_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.divider_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.meas_time_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.meas_time_f(class='form-control', type='number', min=200, max=10000, step=10) }}
+                <span class="input-group-addon">ms</span>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 
 <div class="form-group col-sm-12">
