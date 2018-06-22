@@ -131,8 +131,8 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         active_result_page = 1 if active_result_page is None else active_result_page
         offset_val = 0 if opened_measure_id != measure.id else (active_result_page - 1) * PER_PAGE
         """ eredmenyek szurese datum alapjan, es csak az adott paginated page szürése """
-        all_in_interval = measure.get_measure_runs_by_interval(from_ts=from_time, to_ts=to_time)
-        tc = all_in_interval.count() if from_time and to_time else len(all_in_interval)
+        all_in_interval = measure.get_measure_runs_by_interval(from_ts=from_time, to_ts=to_time).order_by(desc(MeasureRun.start_at))
+        tc = all_in_interval.count() if from_time and to_time else all_in_interval.count()
         paginated_runs[measure.id] = all_in_interval[offset_val:offset_val + PER_PAGE]
         """ külön paginator minden eredmenynek """
         pagination_instance = Pagination(tc, active_result_page, PER_PAGE)
@@ -661,6 +661,7 @@ def export_batch(equipment_slug):
         current_kernel.socketio.emit("export_state", dict(
             text_log='%d darab mérés kijelölve exportra' % len(measure_seq),
         ))
+        current_kernel.app.logger.info('Selected measurement ids: %s' % measure_seq)
 
         generate_images = request_json['generate_images']
         concat_measures = request_json['concat_measures']
@@ -668,7 +669,7 @@ def export_batch(equipment_slug):
         if concat_measures:
             try:
                 meas_export = MergedMeasurementExport(
-                    measures=equipment.filter_measures(from_time=from_time, to_time=to_time),
+                    measures=equipment.filter_measures(from_time=from_time, to_time=to_time, measure_seq=measure_seq),
                     equipment=equipment,
                     from_time=from_time,
                     to_time=to_time,
