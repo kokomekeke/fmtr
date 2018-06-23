@@ -114,25 +114,25 @@ class Scheduler:
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
         if self.measure.equipment.slug == 'narda':
-            self.measure.equipment.que_id = 1
+            self.que_id = 1
         if self.measure.equipment.slug == 'occupancy_hp':
-            self.measure.equipment.que_id = 2
+            self.que_id = 2
         if self.measure.equipment.slug == 'field_strength_hp':
-            self.measure.equipment.que_id = 2
+            self.que_id = 2
         if self.measure.equipment.slug == 'field_strength_esmb':
-            self.measure.equipment.que_id = 3
+            self.que_id = 3
         if self.measure.equipment.slug == 'field_strength_ek':
-            self.measure.equipment.que_id = 4
+            self.que_id = 4
         if self.measure.equipment.slug == 'field_strength_esmb_fft':
-            self.measure.equipment.que_id = 3
+            self.que_id = 3
         if self.measure.equipment.slug == 'frequency_ek_fft':
-            self.measure.equipment.que_id = 4
+            self.que_id = 4
         if self.measure.equipment.slug == 'esmb_fft_frequency_corr':
-            self.measure.equipment.que_id = 3
+            self.que_id = 3
         if self.measure.equipment.slug == 'fft_frequency_corr':
-            self.measure.equipment.que_id = 4
+            self.que_id = 4
         if self.measure.equipment.slug == 'gps_request':
-            self.measure.equipment.que_id = 5
+            self.que_id = 5
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(
@@ -151,7 +151,8 @@ class Scheduler:
                     self.measure.name,
                     self.measure_configuration,
                     self.run_type,
-                    self.measure.equipment.que_id
+                    #self.measure.equipment.que_id
+                    self.que_id
                 ]
             )
             schedule_db.job_id = job.id
@@ -163,7 +164,8 @@ class Scheduler:
                 self.measure.name,
                 self.measure_configuration,
                 self.run_type,
-                self.measure.equipment.que_id)
+                #self.measure.equipment.que_id
+                self.que_id)
 
     def validate_schedule_period_in_measure_time(self):
         app.kernel().app.logger.info("validating schedule periond,in measure time")
@@ -329,7 +331,7 @@ class Scheduler:
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
-        que_id = schedule_db.equipment.slug
+        que_id = self.que_id #schedule_db.equipment.slug
         app.kernel().app.logger.info('Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))
 
         queue_handler = app.kernel().service('queue_handler_'+str(que_id))  # type: QueueHandler

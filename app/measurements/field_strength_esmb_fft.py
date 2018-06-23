@@ -121,7 +121,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         # print('during the esmb_fft conf')
         super().config_equipment(self.equipment_params)
-        # print('finished the esmb_fft conf')
+        print('finished the esmb_fft conf')
 
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['result']

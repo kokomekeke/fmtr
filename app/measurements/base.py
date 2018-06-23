@@ -377,6 +377,7 @@ class MeasureService(LoggableMixin):
         return self.is_working
 
     def set_working(self, status):
+        print('act status:'+str(status))
         self.logger.warning("now setting work status of: %s to :%s", self.name, status)
         # print("set working start")
         self.is_working = self.equipment_db.is_working = status
