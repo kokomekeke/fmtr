@@ -84,7 +84,7 @@ class Equipment(db.Model, ModelJsonable):
     __tablename__ = 'equipments'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    que_id = db.Column(db.Integer)
+    #que_id = db.Column(db.Integer)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
