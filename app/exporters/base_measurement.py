@@ -1480,6 +1480,15 @@ class MergedMeasurementExport(MeasureRunProcessor):
         results = dict()
 
         try:
+            self.filewriter_hooks(pile=self.filewriter_pile)
+        except BaseException as e:
+            traceback.print_exc()
+            self.logger.error('Exception %s: %s' % (
+                type(e),
+                str(e)
+            ))
+
+        try:
             self.logger.warning('Read data from database ...')
             self.fetch_results(
                 pile=self.results_pile,
@@ -1502,7 +1511,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
             for queue_key in self.queues.keys():
                 self.queues[queue_key].put('END')
 
-            self.filewriter_hooks(pile=self.filewriter_pile)
+
 
 
             #
