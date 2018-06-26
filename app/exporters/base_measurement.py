@@ -1426,13 +1426,13 @@ class MergedMeasurementExport(MeasureRunProcessor):
         self.merged_export_data = dict()
         self.first_run = None
 
-        size_of_volume = runs.count() * 3 if self.generate_images else 2
+        size_of_volume = runs.count()
         self.logger.info('Export data from %s-%s, %s measure-run chosen' % (
             from_time,
             to_time,
             size_of_volume
         ))
-        self.emit_number_of_runs(size_of_volume)
+        self.emit_number_of_runs(size_of_volume * (3 if self.generate_images else 2))
 
         self.logger.warning('Setup merged export for %s ...' % equipment.slug)
 

@@ -120,8 +120,8 @@ class Equipment(db.Model, ModelJsonable):
         :return: Meres futtatasok.
         """
         measure_runs = db_session.query(MeasureRun).join(Measure).join(Equipment).filter(*[
-            Measure.equipment_id == self.id,
-            Measure.id.in_(measure_seq),
+            # Measure.equipment_id == self.id,
+            MeasureRun.measure_id.in_(measure_seq),
             MeasureRun.start_at >= from_time,
             MeasureRun.start_at <= to_time,
         ]).distinct(MeasureRun.id).order_by(asc(MeasureRun.id if run_order_by is None else run_order_by))
