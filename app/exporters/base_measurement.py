@@ -622,14 +622,18 @@ class MeasureRunProcessor(LoggableMixin):
         :param header_data: Exportalt adat fejlec
         :return:
         """
-        for key in header_data.keys():
-            file_handler.write(
-                "%s: %s\n" % (
-                    header_data[key]['label'],
-                    header_data[key]['value']
+        try:
+            for key in header_data.keys():
+                file_handler.write(
+                    "%s: %s\n" % (
+                        header_data[key]['label'],
+                        header_data[key]['value']
+                    )
                 )
-            )
-        file_handler.write("\n")
+            file_handler.write("\n")
+        except BaseException as fs_exception:
+            traceback.print_exc()
+            self.logger.error('Exception %s: %s' % (type(fs_exception), str(fs_exception)))
 
     def _open_file(self, path, name, mode='w'):
         """
@@ -759,34 +763,49 @@ class MeasureRunProcessor(LoggableMixin):
         body = []
         markers = []
         pictures = []
-
-        header = self._create_header(
-            measure_service=service,
-            measure=measure,
-            measure_run=run,
-            antenna=antenna
-        )
-        if len(measure_result_list) > 0:
-            self.process_results(
-                markers=markers,
-                body=body,
+        try:
+            header = self._create_header(
                 measure_service=service,
-                measure_entity=measure,
-                measure_result_list=measure_result_list
+                measure=measure,
+                measure_run=run,
+                antenna=antenna
             )
+        except BaseException as header_exception:
+            traceback.print_exc()
+            self.logger.error('Exception %s: %s' % (type(header_exception), str(header_exception)))
+            self.emit_state(text='[%s:%s] Kivétel történt a fejléc elkészítésekor' % (measure.name, run.start_at))
 
-            if self.generate_images:  # Ha kepet generalunk
-                self.process_figurines(
-                    plots=pictures,
+        if len(measure_result_list) > 0:
+            try:
+                self.process_results(
+                    markers=markers,
+                    body=body,
                     measure_service=service,
                     measure_entity=measure,
                     measure_result_list=measure_result_list
                 )
-            else:
-                self.logger.warning('No figures generated for measure measure=%s, run=%s' % (
-                    measure.name,
-                    run.start_at if run is not None else 'all'
-                ))
+            except BaseException as header_exception:
+                traceback.print_exc()
+                self.logger.error('Exception %s: %s' % (type(header_exception), str(header_exception)))
+                self.emit_state(text='[%s:%s] Kivétel történt az adat törzs elkészítésekor' % (measure.name, run.start_at))
+
+            try:
+                if self.generate_images:  # Ha kepet generalunk
+                    self.process_figurines(
+                        plots=pictures,
+                        measure_service=service,
+                        measure_entity=measure,
+                        measure_result_list=measure_result_list
+                    )
+                else:
+                    self.logger.warning('No figures generated for measure measure=%s, run=%s' % (
+                        measure.name,
+                        run.start_at if run is not None else 'all'
+                    ))
+            except BaseException as header_exception:
+                traceback.print_exc()
+                self.logger.error('Exception %s: %s' % (type(header_exception), str(header_exception)))
+                self.emit_state(text='[%s:%s] Kivétel történt kép generálásakor' % (measure.name, run.start_at))
 
         return header, body, markers, pictures
 
