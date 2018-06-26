@@ -669,7 +669,7 @@ def export_batch(equipment_slug):
         if concat_measures:
             try:
                 meas_export = MergedMeasurementExport(
-                    measures=equipment.filter_measures(from_time=from_time, to_time=to_time, measure_seq=measure_seq),
+                    measure_seq=measure_seq,
                     equipment=equipment,
                     from_time=from_time,
                     to_time=to_time,

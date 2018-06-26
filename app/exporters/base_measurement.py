@@ -861,6 +861,7 @@ class MeasureRunProcessor(LoggableMixin):
             self.logger.warning('Pool is done.')
 
     def make_output(self):
+        self.emit_state(text='Export fájlok csomagolása ...')
         self.logger.warning('Compress output files ...')
         compress_begin_ts = datetime.now()
         self.create_compressed_output_file_from_directory(
@@ -1382,12 +1383,15 @@ class MergedMeasurementExport(MeasureRunProcessor):
 
     def __init__(
             self, workstation,
-            measures,
+            measure_seq: list,
             equipment: Equipment,
             from_time=None,
             to_time=None,
             generate_images=False
     ):
+        measures = equipment.filter_measures(from_time=from_time, to_time=to_time, measure_seq=measure_seq)
+        runs = equipment.filter_measure_runs(from_time=from_time, to_time=to_time, measure_seq=measure_seq)
+
         super().__init__(
             workstation=workstation,
             equipment=equipment,
@@ -1400,7 +1404,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
         self.merged_export_data = dict()
         self.first_run = None
 
-        size_of_volume = self.measures.count()
+        size_of_volume = runs.count() * 3 if self.generate_images else 2
         self.logger.info('Export data from %s-%s, %s measure-run chosen' % (
             from_time,
             to_time,
@@ -1590,6 +1594,12 @@ class MergedMeasurementExport(MeasureRunProcessor):
                 ))
 
                 for run in measure_runs.yield_per(1):
+                    self.emit_state(
+                        text='[%s:%s] - betöltés' % (
+                            measure.name,
+                            run.start_at
+                        )
+                    )
 
                     try:
                         self.logger.info('[%s:%s] * Spawn process for results from %s' % (
@@ -1640,6 +1650,13 @@ class MergedMeasurementExport(MeasureRunProcessor):
             export_data = None
 
             try:
+                self.emit_state(
+                    text='[%s:%s] - feldolgozás' % (
+                        measure.name,
+                        run.start_at
+                    )
+                )
+
                 export_data = self.process_ordered(
                     antenna=antenna,
                     measure_service=service,
@@ -1746,7 +1763,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
         try:
             while True:
                 try:
-                    msg = queue.get(block=False, timeout=1)
+                    msg = queue.get(block=False, timeout=0.001)
                     self.logger.warning('Run iteration begins, message=%s' % str(msg)[0:100])
                     if msg == 'END':
                         return
@@ -1772,10 +1789,18 @@ class MergedMeasurementExport(MeasureRunProcessor):
                             with_header=first
                         )
 
+                        if self.generate_images:
+                            self.write_measure_output_image(
+                                measure=measure,
+                                run=run,
+                                export_data=msg['export_data'],
+                            )
+
                         first = False
                     self.logger.warning('Run iteration ended')
                 except Empty as empty:
-                    time.sleep(0.01)
+                    time.sleep(0.001)
+                    # continue
                 except BaseException as e:
                     traceback.print_exc()
                     self.logger.error('Exception %s: %s' % (type(e), str(e)))
