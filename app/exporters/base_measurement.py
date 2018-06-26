@@ -1419,7 +1419,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
             equipment=equipment,
             from_time=from_time,
             to_time=to_time,
-            generate_images=generate_images
+            generate_images=False
         )
 
         self.measures = measures
