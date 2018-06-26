@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %}</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.css') }}"/>
     <link rel="stylesheet"
           href="{{ url_for('static', filename='node_modules/datatables.net-dt/css/jquery.dataTables.css') }}"/>
@@ -56,7 +58,7 @@
 
     <script type="text/javascript" src="{{ url_for('static',filename='js/std_err.js') }}"></script>
 
-
+    
     {% block head_scripts %}{% endblock %}
 </head>
 <body>

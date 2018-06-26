@@ -27,8 +27,11 @@ class ExportWidget {
         this.runs = {
             finished: 0,
             all: 0
-        }; 
-
+        };
+        this.textLogRowCnt = {
+            max: 15,
+            current: 0
+        }
     }
 
     init() {
@@ -37,12 +40,12 @@ class ExportWidget {
         this.toggleProcessIndicatorsVisbility(false);
         
         this.initStream();
-        
 
         document.addEventListener("DOMContentLoaded", function() { 
             t.restoreCheckBoxStates();
             t.handleFilter(); /* Automatikus -1 nap ablakos szures kerese betoltes utan */
         });
+        console.debug("[EXPORT WIDGET] - Init done");
     }
 
     handleExport() {
@@ -202,10 +205,23 @@ class ExportWidget {
     }
 
     writeTextLog(line_to_log) {
-        let log = this.elements.export_log;
-        log.innerText = log.value + "\n" + line_to_log;
+        let logger = this.elements.export_log;
+
+        if(this.textLogRowCnt.current > this.textLogRowCnt.max) {
+            this.clearTextLog();
+        }
+
+        /* Do the logging */
+        logger.innerHTML += ( line_to_log + "\n" );
+        this.textLogRowCnt.current++;
+
         /* AutoScroll to bottom */
-        log.scrollTop = log.scrollHeight;
+        /* FIXME: Ez a megoldas lehet hogy ForceReflow-t csinál... */
+        logger.scrollTop = logger.scrollHeight;
+    }
+
+    clearTextLog() {
+        this.elements.export_log.innerText = "";
     }
 
     setPbar() {
@@ -216,7 +232,7 @@ class ExportWidget {
     }
 
     resetProcessIndicators() {
-        this.elements.export_log.innerText = "";
+        this.clearTextLog();
         this.runs.finished = 0;
         this.runs.all = 0;
         this.setPbar();
