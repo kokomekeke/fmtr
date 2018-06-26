@@ -906,8 +906,11 @@ class MeasureRunProcessor(LoggableMixin):
         self.emit_state(text='A kimenet kiírása %s s-ig tartott.' % filewrite_delta)
 
     def get_antenna(self, measure: Measure):
-        antenna_id = measure.configuration['antenna']
-        antenna = db_session.query(Antenna).get(antenna_id)
+        if 'antenna' in measure.configuration.keys():
+            antenna_id = measure.configuration['antenna']
+            antenna = db_session.query(Antenna).get(antenna_id)
+        else:
+            antenna = None
         return antenna
 
 

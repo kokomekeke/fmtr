@@ -947,7 +947,9 @@ class MeasureService(LoggableMixin):
                 related_measurement_input_data_map = measure_service.generate_export_header(
                     workstation=workstation,
                     measure=related_measure_model,
-                    measure_run=measure_run)
+                    measure_run=measure_run,
+                    antenna=antenna
+                )
 
                 summarized_input_data_map = {
                     **summarized_input_data_map,
