@@ -1,21 +1,18 @@
 import glob
-import json
 import os.path
 import shutil
 import threading
 import traceback
-import zipfile
 from collections import OrderedDict
-from mimetypes import MimeTypes
 from datetime import datetime
-from multiprocessing.pool import Pool
-
-import multiprocessing
+import time
+from mimetypes import MimeTypes
 from operator import itemgetter
 
 import eventlet
-from flask import send_file, current_app
-from sqlalchemy import desc, asc
+from eventlet.green.Queue import Queue, Empty
+from flask import send_file
+from sqlalchemy import asc
 
 import app
 from app.common import LoggableMixin
@@ -907,7 +904,7 @@ class MeasureRunProcessor(LoggableMixin):
         self.logger.warning('Writing output took %s s' % filewrite_delta)
         self.emit_state(text='A kimenet kiírása %s s-ig tartott.' % filewrite_delta)
 
-    def get_antenna(self, measure):
+    def get_antenna(self, measure: Measure):
         antenna_id = measure.configuration['antenna']
         antenna = db_session.query(Antenna).get(antenna_id)
         return antenna
@@ -1202,7 +1199,7 @@ class BatchMeasurementExport(MeasureRunProcessor):
                         pile.pool.free(),
                     ))
 
-                antenna = self.get_antenna(measure=self.measure)
+                antenna = self.get_antenna(measure=measure_run.measure)
 
                 pile.spawn(
                     self.fetch_results_for_run,
@@ -1417,7 +1414,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
 
         self.queues = dict()
         for measure in self.measures:
-            self.queues[str(measure.id)] = multiprocessing.Queue()
+            self.queues[str(measure.id)] = Queue()
 
     @property
     def working_root_directory_absolute_path(self):
@@ -1480,6 +1477,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
         results = dict()
 
         try:
+            self.logger.warning('Write out data ...')
             self.filewriter_hooks(pile=self.filewriter_pile)
         except BaseException as e:
             traceback.print_exc()
@@ -1499,7 +1497,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
             self.wait_for_done(pile=self.results_pile)
             self.logger.warning('Wait for processing ...')
             self.wait_for_done(pile=self.processor_pile)
-            self.logger.warning('Write out data ...')
+
         except BaseException as exception_in_parallel_read:
             traceback.print_exc()
             self.logger.error('Exception %s: %s' % (
@@ -1605,7 +1603,6 @@ class MergedMeasurementExport(MeasureRunProcessor):
                             service=self.service,
                             measure=measure,
                             run=run
-                            # merged_export_data=self.merged_export_data
                         )
                     except BaseException as e:
                         traceback.print_exc()
@@ -1656,7 +1653,11 @@ class MergedMeasurementExport(MeasureRunProcessor):
                     finished=True
                 )
 
-                self.logger.info('Data queued')
+                self.logger.info('Data queued for equipment=%s measure=%s run=%s' % (
+                    self.equipment.slug,
+                    measure.name,
+                    run.start_at
+                ))
                 self.queues[str(measure.id)].put(dict(
                     measure=measure,
                     export_data=export_data,
@@ -1684,7 +1685,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
                 traceback.print_exc()
                 self.logger.error('Exception %s: %s' % (type(e), str(e)))
             finally:
-                # db_session.close_session(thread_id=threading.get_ident())
+                db_session.close_session(thread_id=threading.get_ident())
                 return export_data
 
     def write_output(self, pile) -> eventlet.GreenPile:
@@ -1739,13 +1740,13 @@ class MergedMeasurementExport(MeasureRunProcessor):
 
                 self.logger.error('Exception %s: %s' % (type(e), str(e)))
 
-    def filewriter_hook(self, queue, pile):
+    def filewriter_hook(self, queue: Queue, pile):
         self.logger.warning('Run hook started')
         first = True
         try:
             while True:
                 try:
-                    msg = queue.get()
+                    msg = queue.get(block=False, timeout=1)
                     self.logger.warning('Run iteration begins, message=%s' % str(msg)[0:100])
                     if msg == 'END':
                         return
@@ -1773,6 +1774,8 @@ class MergedMeasurementExport(MeasureRunProcessor):
 
                         first = False
                     self.logger.warning('Run iteration ended')
+                except Empty as empty:
+                    time.sleep(0.01)
                 except BaseException as e:
                     traceback.print_exc()
                     self.logger.error('Exception %s: %s' % (type(e), str(e)))
@@ -1826,7 +1829,6 @@ class MergedMeasurementExport(MeasureRunProcessor):
     #             self.logger.error('Exception %s: %s' % (type(e), str(e)))
 
     def write_measure_output_csv(self, measure: Measure, run: MeasureRun, export_data, with_header=True):
-        print('-------------------------------------------------------------------------------------------------------')
         with kernel.app.app_context():
             try:
                 self.logger.warning('[%s:%s] Write export data file for run at %s' % (
