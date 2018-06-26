@@ -219,7 +219,7 @@ class ExportWidget {
         let pbar = this.elements.pbar;
         pbar.setAttribute("aria-valuenow", this.runs.finished/this.runs.all*100);
         pbar.setAttribute("style", "width:"+this.runs.finished/this.runs.all*100+"%");
-        pbar.innerText = "["+ (this.runs.finished/this.runs.all).toFixed(2) +" %]";
+        pbar.innerText = "["+ (((this.runs.finished/this.runs.all)*100)).toFixed(2) +" %]";
     }
 
     resetProcessIndicators() {
