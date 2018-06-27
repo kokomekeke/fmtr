@@ -1797,26 +1797,33 @@ class MergedMeasurementExport(MeasureRunProcessor):
                             measure.name,
                             run.start_at
                         ))
-                        # pile.spawn(
-                        #     self.write_measure_output_csv,
-                        #     measure=msg['measure'],
-                        #     export_data=msg['export_data'],
-                        #     run=msg['run'],
-                        #     with_header=first
-                        # )
-                        self.write_measure_output_csv(
+                        pile.spawn(
+                            self.write_measure_output_csv,
                             measure=msg['measure'],
                             export_data=msg['export_data'],
                             run=msg['run'],
                             with_header=first
                         )
-
                         if self.generate_images:
-                            self.write_measure_output_image(
-                                measure=measure,
-                                run=run,
+                            pile.spawn(
+                                self.write_measure_output_image,
+                                measure=msg['measure'],
                                 export_data=msg['export_data'],
+                                run=msg['run'],
                             )
+                        # self.write_measure_output_csv(
+                        #     measure=msg['measure'],
+                        #     export_data=msg['export_data'],
+                        #     run=msg['run'],
+                        #     with_header=first
+                        # )
+                        #
+                        # if self.generate_images:
+                        #     self.write_measure_output_image(
+                        #         measure=measure,
+                        #         run=run,
+                        #         export_data=msg['export_data'],
+                        #     )
 
                         first = False
                     self.logger.warning('Run iteration ended')
