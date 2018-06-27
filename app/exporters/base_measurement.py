@@ -1651,18 +1651,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
 
     def process_data(self, pile, results: dict) -> eventlet.GreenPile:
 
-        # for measure_key in results.keys():
-        #     try:
-        #         pile.spawn(
-        #             self.process_data_for_run,
-        #             service=self.service,
-        #             measure=results[measure_key]['measure'],
-        #             run=results[measure_key]['run'],
-        #             results=results[measure_key]['results'],
-        #             merged_export_data=self.merged_export_data
-        #         )
-        #     except BaseException as e:
-        #         self.logger.error('Exception %s: %s' % (type(e), str(e)))
+        
 
         return pile
 
@@ -1839,48 +1828,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
         finally:
             self.logger.warning('Run hook ended')
 
-    # def write_measure_output(self, measure: Measure, run: MeasureRun, export_data):
-    #
-    #     with kernel.app.app_context():
-    #         try:
-    #
-    #             try:
-    #                 self.write_export_file(
-    #                     export_data=export_data,
-    #                     path=self.working_root_directory_absolute_path,
-    #                     filename=self.current_data_file_absolute_path(
-    #                         measure=measure,
-    #                         run=run,
-    #                         from_time=self.from_time,
-    #                         to_time=self.to_time
-    #                     ),
-    #                     with_header=True
-    #                 )
-    #             except BaseException as e:
-    #                 self.logger.error('Exception creating data-file %s: %s' % (type(e), str(e)))
-    #
-    #             try:
-    #                 self.write_export_figures_to_file(
-    #                     visualized_images=self.merged_export_data[fs_friendly_str(measure.name)]['visualized_images'],
-    #                     path=self.working_root_directory_absolute_path,
-    #                     filename=self.current_image_file_path(
-    #                         measure=measure,
-    #                         run=run,
-    #                         from_time=self.from_time,
-    #                         to_time=self.to_time
-    #                     )
-    #                 )
-    #             except BaseException as e:
-    #                 traceback.print_exc()
-    #                 self.logger.error('Exception creating image-files %s: %s' % (type(e), str(e)))
-    #
-    #             self.emit_state(
-    #                 finished=True
-    #             )
-    #
-    #             # db_session.close_session(thread_id=threading.get_ident())
-    #         except BaseException as e:
-    #             self.logger.error('Exception %s: %s' % (type(e), str(e)))
+
 
     def write_measure_output_csv(self, measure: Measure, run: MeasureRun, export_data, with_header=True):
         with kernel.app.app_context():
