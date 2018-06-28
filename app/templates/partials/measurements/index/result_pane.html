@@ -1,7 +1,7 @@
 {% from '_helpers.html' import render_pagination_async with context %}
 
 <table class="table table-striped table-hover table-condensed table-bordered">
-    <div><span class="badge pull-right m-sm" style="margin: 1.5em;">{{ num_of_meas_runs }} db eredmény</span></div>
+    <span class="badge pull-right" style="margin: 1.5em;">{{ num_of_meas_runs }} db eredmény</span>
     {% for run in paginated_runs %}
         <tr>
             <td>{{ run.start_at|datetime }}</td>
