@@ -177,7 +177,7 @@ def result_paginator(equipment_slug, measure_id):
     all_in_interval = measure.get_measure_runs_by_interval(from_time, to_time)
 
     total_count = all_in_interval.count() if from_time and to_time else len(all_in_interval)
-    print("TC: {}".format(total_count))
+
     paginated_runs = all_in_interval[offset_val:offset_val + PER_PAGE]
 
     paginator = Pagination(total_count, active_result_page, PER_PAGE)
@@ -186,7 +186,8 @@ def result_paginator(equipment_slug, measure_id):
                             measure=measure,
                             equipment=equipment,
                             paginated_runs=paginated_runs,
-                            paginator=paginator)
+                            paginator=paginator,
+                            num_of_meas_runs=total_count)
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
