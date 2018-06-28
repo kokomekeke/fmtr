@@ -81,6 +81,9 @@ class Config(object):
     # Megmondja az export soran adatfeldolgozasra hasznalt pool maximalis meretet
     EXPORT_PROCESSOR_POOL_SIZE = 40
 
+    # Megmondja az export soran adatfeldolgozasra hasznalt pool maximalis meretet
+    EXPORT_PROCESSOR_BATCH_SIZE = 1000
+
     # Debug mod
     DEBUG = False
 

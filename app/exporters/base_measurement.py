@@ -1422,6 +1422,8 @@ class MergedMeasurementExport(MeasureRunProcessor):
             generate_images=False
         )
 
+        self.export_processor_batch_size = kernel.app.config['EXPORT_PROCESSOR_BATCH_SIZE']
+
         self.measures = measures
         self.merged_export_data = dict()
         self.first_run = None
@@ -1615,7 +1617,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
                     measure_runs_query.count()
                 ))
 
-                for run in measure_runs.yield_per(1):
+                for run in measure_runs.yield_per(self.export_processor_batch_size):
                     self.emit_state(
                         text='[%s:%s] - betöltés' % (
                             measure.name,
@@ -1651,7 +1653,7 @@ class MergedMeasurementExport(MeasureRunProcessor):
 
     def process_data(self, pile, results: dict) -> eventlet.GreenPile:
 
-        
+
 
         return pile
 
