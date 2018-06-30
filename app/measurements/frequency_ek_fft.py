@@ -14,7 +14,6 @@ from collections import OrderedDict
 
 @kernel.service_decorator('frequency_ek_fft')
 class MeasureServiceFrequencyEKFFT(MeasureService):
-
     # Data calculation precision
     DATA_PRECISION = 6
 
@@ -83,6 +82,20 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
+
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    @property
+    def vertical_title(self):
+        return 'dBuV/m'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
+
+    def apply_vertical_axis(self, figurine):
+        pass
 
     def config_equipment(self, config):
 
@@ -182,8 +195,6 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         left_freq = round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq))
         seek_freq = round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq))
 
-
-
         # Frekvencia korrekció a kimért változóból
         frequency_corrected_left_freq = left_freq + self.equipment_params['ek895_fft_freq_error']
         frequency_corrected_right_freq = right_freq + self.equipment_params['ek895_fft_freq_error']
@@ -206,7 +217,6 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             right_freq=frequency_corrected_right_freq,
             left_freq=frequency_corrected_left_freq,
 
-
             band=round(kwargs['obw_data']['band'], 6),
         )
 
@@ -215,10 +225,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
-            freq_error=self.equipment_params['ek895_fft_freq_error'],
+            # freq_error=self.equipment_params['ek895_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
         )
@@ -226,8 +236,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV').append() \
-            .physical_value('freq_error').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
-
+            # .physical_value('freq_error').set_value_from_owner(muliply=1.0).set_unit(unit='s').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -303,7 +312,11 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
-        return [self._convert_timestamp(data['time']), str(self._convert_data(data['seek_level']))] + [self._calculate_actual_value(
+        return [
+                   self._convert_timestamp(data['time']),
+                   str(self._convert_data(data['seek_freq'])),
+                   str(self._convert_data(data['seek_level']))
+               ] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]

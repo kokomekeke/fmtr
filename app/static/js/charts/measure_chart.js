@@ -2,7 +2,6 @@
 const general_chartable = {
     default_options: {
         type: 'line',
-
         data: {
             datasets: [{
                 label: 'dBuV/m',
@@ -18,13 +17,16 @@ const general_chartable = {
             }]
         },
         options: {
+            /* Elrontja a modositas elotti markerek pos.
+               TODO: Egyszer majd ezt visszarakni...        */
+            /* devicePixelRatio: 4, */
             tooltips: {
                 intersect: false,
                 enabled: true,
                 mode: 'nearest',
                 callbacks: {
                     title: function (tooltipItems, data) {
-                        return formatHertz(tooltipItems[0].xLabel);
+                        return tooltipItems[0].xLabel.toFixed(3) + ' Hz';
                     },
                     label: function (tooltipItem, data) {
                         return tooltipItem.yLabel + ' dBuV/m';
@@ -73,7 +75,7 @@ const general_chartable = {
 
     createChart(context, options){
         var instance = null;
-
+        var self = this;
         options.plugins = options.plugins ? options.plugins : [];
 
         //setting the background to white
@@ -329,6 +331,22 @@ const general_chartable = {
                   width: width,
                   height: height
                 }
+              };
+
+              console.log('Add new marker', instance.marker.points);
+              if (instance.measureResultId) {
+                  $.ajax({
+                      type: "POST",
+                      url: '/markers/' + instance.measureResultId,
+                      data: JSON.stringify(instance.marker.points),
+                      success: function (response) {
+                        console.log('Markers saved for measure-result:', instance.measureResultId, response);
+                      },
+                      dataType: 'json',
+                      contentType: 'application/json'
+                    });
+
+
               }
             };
           }, // initialize
@@ -414,15 +432,18 @@ const general_chartable = {
                   }
                 }
                 ctx.font = "12px Arial";
-                ctx.fillText(point.title, x, y);
+                ctx.fillText(self.assembleLabelForX(point), x, y);
                 y = y + 14;
-                ctx.fillText(point.label, x, y);
+
+                ctx.fillText(self.assembleLabelForY(point), x, y);
                 y = y + 14;
 
                 ctx.restore();
               }
             });
           }, // render
+
+
         };
 
         // initialize marker extension
@@ -430,6 +451,7 @@ const general_chartable = {
   
         return (instance);
     },
+
 
 /////////////////////////////////////////////////////////////////////////////
 setXAxisAsTime: function(options) {
@@ -446,11 +468,19 @@ setXAxisAsTime: function(options) {
       unit: "second"
     }
   }];
-} // setXAxisAsTime
+}, // setXAxisAsTime
 
+
+assembleLabelForY: function(point) {
+    return point.label;
+},
+
+
+assembleLabelForX: function(point) {
+    return point.title;
+}
 
 };
-
 
 
 const base_initiable = {
@@ -916,7 +946,8 @@ const esmb_fft_initiable = {
                 }]);
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
-    }
+    },
+
 };
 
 const esmb_fft_frequency_corr_initiable = {

@@ -79,6 +79,20 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     def __init__(self, equipment_entity=None):
         super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
 
+    @property
+    def horizontal_title(self):
+        return 'Frekvencia'
+
+    @property
+    def vertical_title(self):
+        return 'dBuV/m'
+
+    def apply_horizontal_axis(self, figurine):
+        pass
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         print("configing eq in esmb fft freq corr")
         self.config = config
@@ -203,12 +217,12 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
-            obw=kwargs['obw_data']['band'],
-            obw_left=kwargs['obw_data']['left_freq'],
-            obw_right=kwargs['obw_data']['right_freq'],
+            # obw=kwargs['obw_data']['band'],
+            # obw_left=kwargs['obw_data']['left_freq'],
+            # obw_right=kwargs['obw_data']['right_freq'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
             freq_error=self.session.average('freq_error'),
@@ -218,10 +232,10 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
+            # .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
+            # .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
+            # .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 

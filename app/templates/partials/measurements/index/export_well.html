@@ -1,0 +1,106 @@
+<div id="export_well" class="well well-smt">
+    <div id="export_alert">
+        {% if ssr_export_alert %}
+            <div class="alert {{ ssr_export_alert.class }} alert-dismissible">
+                    <a href="#"
+                        class="close"
+                        data-dismiss="alert"
+                        aria-label="close">&times;
+                    </a>
+                    {{ ssr_export_alert.msg }}
+            </div>
+        {% endif %}
+    </div>
+    <form id="export_form">
+        <div class="row">
+            <div class="form-horizontal col-sm-8" style="border-right: 2px solid #ffffff;">
+                <div class="form-group">
+                    <label for="export_start_date" class="col-sm-2 control-label">
+                        {{ export_form.start_date.label }}
+                    </label>
+                    <div class="col-sm-8">
+                        {{ export_form.start_date(class='form-control padding-md datetimepicker',
+                                                                    id="from") }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="export_end_date" class="col-sm-2 control-label">
+                        {{ export_form.end_date.label }}
+                    </label>
+                    <div class="col-sm-8">
+                        {{ export_form.end_date(class='form-control padding-md datetimepicker',
+                                                                id="to") }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="row form-group">
+                    <div class="col-sm-12">
+                        <a id="buttonFilter"
+                           class="btn btn-default btn-block"
+                           onclick="exp_widget.handleFilter();">
+                            <span class="glyphicon glyphicon-filter" aria-hidden="true"></span>
+                            Szűrés
+                        </a>
+                    </div>
+                </div>
+                <div class="row form-group" style="border-top: 2px solid #ffffff;">
+                    <div class="col-sm-12">
+                            <input type="checkbox" id="generate_images" checked>
+                            <small>képek generálása</small>
+                    </div>
+                    <div class="col-sm-12">
+                            <input type="checkbox" id="concat_measures">
+                            <small>összefűzés</small>
+                    </div>
+                    <div class="col-sm-12">
+                        <a onclick="exp_widget.handleExport()"
+                           class="btn btn-default btn-block"
+                           id="buttonExport">
+                            <span class="glyphicon glyphicon-export" aria-hidden="true"></span>
+                            Exportálás
+                            <i id="loading-cog" class="loader hidden gly-spin glyphicon glyphicon-hourglass"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </form>
+    <div id="export_progress_box" class="panel panel-info">
+        <div class="panel-heading">
+            Az export jelenlegi állapota
+            <a href="#" class="close"
+            onclick="exp_widget.toggleProcessIndicatorsVisbility(false);"
+            aria-label="close">
+            &times;
+            </a>
+        </div>
+        <div class="panel-body">
+            <div class="progress">
+                <div id="progress_bar" class="progress-bar progress-bar-info active" role="progressbar"
+                aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">
+                    [0/0]
+                </div>
+            </div>
+            <textarea class="form-control" rows="10" id="export_log" readonly="true" >
+            </textarea>
+        </div>
+    </div>
+    
+</div>
+
+<script>
+    const init_settings = {
+        export_div: $('#export_well'),
+        export_endpoint: "{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug, equipment_id=equipment.id) }}",
+        filter_endpoint: "{{ url_for('measurements.measurements.index', page=page, active_result_page=1, opened_measure_id=1, equipment_slug = equipment.slug, from_str = '__FROM__', to_str = '__TO__') }}",
+        all_true_checkbox: { {% for measure in all_meas %} "{{ measure.id }}": true, {% endfor %} },
+        local_storage_addr: "{{ equipment.slug }}-checkbox_states",
+        socket: socket
+    };
+    $
+    const exp_widget = new ExportWidget(init_settings);
+    exp_widget.init();
+</script>

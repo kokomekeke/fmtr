@@ -7,9 +7,9 @@ import os
 class Config(object):
     SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_POOL_SIZE = 100
+    SQLALCHEMY_POOL_SIZE = 400
     SQLALCHEMY_POOL_TIMEOUT = 100
-    SQLALCHEMY_MAX_OVERFLOW = 100
+    SQLALCHEMY_MAX_OVERFLOW = 400
 
     WORKSTATION_ID = 1
     WTF_CSRF_ENABLED = False
@@ -37,8 +37,8 @@ class Config(object):
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
     LOGGING_LEVEL = logging.DEBUG
-    ETH_GPIB2_HOST = '10.0.1.5'
-    ETH_GPIB1_HOST = '10.0.1.8'
+    ETH_GPIB2_HOST = '10.0.1.5' #sarga eth-gpib interfesz, ezen van a HP a fahazban
+    ETH_GPIB1_HOST = '10.0.1.8' #sarga eth-gpib interfesz, ezen van az FFT a fahazban
     ETH_GPIB2_PORT = '1234'
     ETH_GPIB1_PORT = '1234'
 
@@ -50,15 +50,26 @@ class Config(object):
     NO_PTPYTHON = True
 
     # Lokális konyvtár ahová az exportok kerülnek.
-    EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
+    EXPORT_FOLDER = 'exports'
     # Lokális könyvtár ahova a logok kerülnek.
-    LOG_FOLDER = '/mnt/Data/fmeter_logs'
+    LOG_FOLDER = 'logs'
 
     # Minden indítás előtt törli a logs könyvtárat, ha igaz
     LOGGING_SINGLE_SHOT = False
 
     SHOW_ALL_MEASUREMENT = False
     SIMULATE_MODBUS = False
+
+    # Hangjelzések kiadása, ha igaz
+    ALERTS = True
+
+    # Export fajl DPI
+    EXPORT_IMAGE_DPI = 100
+    # Export kepeinek felbontasa
+    EXPORT_RESOUTION_WIDTH = 1600
+    EXPORT_RESOUTION_HEIGHT = 1200
+    # Ha igaz, akkor az export letoltese utan toroljuk a letrehozott fajlokat a szerveren
+    CLEANUP_AFTER_EXPORT = False
 
 
 class DevelopmentConfig(Config):
@@ -76,6 +87,9 @@ class DevelopmentConfig(Config):
     # Minden indítás előtt törli a logs könyvtárat, ha igaz
     LOGGING_SINGLE_SHOT = True
 
+    # Hangjelzések kiadása, ha igaz
+    ALERTS = False
+
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -91,6 +105,10 @@ class StagingConfig(Config):
     # Minden indítás előtt törli a logs könyvtárat, ha igaz
     LOGGING_SINGLE_SHOT = True
 
+    # Hangjelzések kiadása, ha igaz
+    ALERTS = False
+
+
 
 class DeploymentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -100,6 +118,15 @@ class DeploymentConfig(Config):
     DEBUG = False
     RESOURCE_MANAGER = 'eth_gpib'
     VISA_BACKEND = '@py'
+
+    # RAID HDD mnt konyvtár ahová az exportok kerülnek.
+    EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
+    # RAID HDD mnt könyvtár ahova a logok kerülnek.
+    LOG_FOLDER = '/mnt/Data/fmeter_logs'
+    # Hangjelzések kiadása, ha igaz
+    ALERTS = True
+
+
 
 
 class ProductionConfig(Config):
@@ -113,3 +140,11 @@ class ProductionConfig(Config):
 
     # Minden indítás előtt törli a logs könyvtárat, ha igaz
     LOGGING_SINGLE_SHOT = True
+
+    # RAID HDD mnt konyvtár ahová az exportok kerülnek.
+    EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
+    # RAID HDD mnt könyvtár ahova a logok kerülnek.
+    LOG_FOLDER = '/mnt/Data/fmeter_logs'
+
+    # Hangjelzések kiadása, ha igaz
+    ALERTS = True

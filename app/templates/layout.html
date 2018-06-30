@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}{% endblock %}</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/bootstrap/dist/css/bootstrap.css') }}"/>
     <link rel="stylesheet"
           href="{{ url_for('static', filename='node_modules/datatables.net-dt/css/jquery.dataTables.css') }}"/>
@@ -31,11 +33,18 @@
             src="{{ url_for('static', filename='node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js') }}"></script>
     <script type="text/javascript"
             src="{{ url_for('static', filename='js/bootstrap-datetimepicker.min.js') }}"></script>
+            <script type="text/javascript"
+            src="{{ url_for('static', filename='js/hu.js') }}"></script>
+            <script type="text/javascript"
+            src="{{ url_for('static', filename='node_modules/cleave.js/dist/cleave.min.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_chart.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_result.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/base.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/schedulehandler.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/queues/base.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/export-widget.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/ajax-reloader.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/async-paginator.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}"></script>
     <!-- <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall.js') }}"></script>
      <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_fileinputstream.js') }}"></script>
@@ -49,7 +58,7 @@
 
     <script type="text/javascript" src="{{ url_for('static',filename='js/std_err.js') }}"></script>
 
-
+    
     {% block head_scripts %}{% endblock %}
 </head>
 <body>

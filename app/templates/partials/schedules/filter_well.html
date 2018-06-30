@@ -1,0 +1,57 @@
+<div class="well well-smt">
+        <form id="filter_form">
+            <div class="row">
+                <div class="form-horizontal col-sm-5">
+                    <div class="form-group">
+                        <label for="export_start_date" class="col-sm-2 control-label">
+                            {{ filter_form.start_date.label }}
+                        </label>
+                        <div class="col-sm-8">
+                            {{ filter_form.start_date(class='form-control padding-md datetimepicker',
+                                                                        id="from") }}
+                        </div>
+                    </div>
+    
+                </div>
+
+                <div class="form-horizontal col-sm-5" style="border-right: 2px solid #ffffff;">
+                        <div class="form-group">
+                                <label for="export_end_date" class="col-sm-2 control-label">
+                                    {{ filter_form.end_date.label }}
+                                </label>
+                                <div class="col-sm-8">
+                                    {{ filter_form.end_date(class='form-control padding-md datetimepicker',
+                                                                            id="to") }}
+                                </div>
+                            </div>
+                </div>
+
+                <div class="col-sm-2">
+                    <div class="row form-group">
+                        <div class="col-sm-12">
+                            <a id="buttonFilter"
+                               class="btn btn-default btn-block">
+                                <span class="glyphicon glyphicon-filter" aria-hidden="true"></span>
+                                Szűrés
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+        </form>
+    </div>
+    
+    <script>
+        // add buttonFilter onclick handler
+        $("#buttonFilter").on("click", function () {
+            let url = '{{ url_for('schedule.index', from_str = '__FROM__', to_str = '__TO__') }}';
+            let DATE_FROM_FIELD_VAL = $("#from").val();
+            let DATE_TO_FIELD_VAL = $("#to").val();
+            url = url.replace("__FROM__", DATE_FROM_FIELD_VAL.replace(" ", "_"));
+            url = url.replace("__TO__", DATE_TO_FIELD_VAL.replace(" ", "_"));
+            console.debug("filter SCHEDULES from", DATE_FROM_FIELD_VAL, "to", DATE_TO_FIELD_VAL);
+            // reload page
+            window.location.href = url;
+        });
+    </script>

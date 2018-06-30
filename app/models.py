@@ -1,7 +1,7 @@
 import json
 from collections import OrderedDict
 
-from sqlalchemy import UniqueConstraint, desc
+from sqlalchemy import UniqueConstraint, desc, asc
 
 print('IMPORT APP.MODEL')
 
@@ -73,8 +73,8 @@ class Workstation(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
-    latitude = db.Column(db.Float(precision=11))
-    longitude = db.Column(db.Float(precision=11))
+    latitude = db.Column(db.String(50))
+    longitude = db.Column(db.String(50))
     measures = relationship('Measure')
     equipments = relationship('Equipment', lazy='joined')
     location_name = db.Column(db.String(255))
@@ -109,6 +109,24 @@ class Equipment(db.Model, ModelJsonable):
             return first_measure_time
         else:
             return not datetime.datetime.now()
+
+    def filter_measure_runs(self, measure_seq, from_time: datetime, to_time: datetime):
+        """
+        Adott meres tipusra leszuri a kezdo es veg idopontkent megadott meres futtatasokat, ha azonositojuk benne van
+        a megadott szekvenciaban
+        :param measure_seq:
+        :param from_time: Kezdo idopont
+        :param to_time: Veg idopont
+        :return: Meres futtatasok.
+        """
+        measure_runs = db_session.query(MeasureRun).join(Measure).join(Equipment).filter(*[
+            Measure.equipment_id == self.id,
+            Measure.id.in_(measure_seq),
+            MeasureRun.start_at >= from_time,
+            MeasureRun.start_at <= to_time,
+        ]).distinct(MeasureRun.id).order_by(asc(MeasureRun.id))
+
+        return measure_runs
 
     def __str__(self):
         return str(self.name)
@@ -272,6 +290,7 @@ class MeasureResult(db.Model, ModelJsonable):
     results = db.Column(db.TEXT(convert_unicode=True))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     serialized_additional_calculation = db.Column(db.TEXT(convert_unicode=True), default='[]')
+    serialized_markers = db.Column(db.TEXT(convert_unicode=True), default='[]')
     created_at = db.Column(db.DateTime(timezone=False))
 
     @property
@@ -287,6 +306,32 @@ class MeasureResult(db.Model, ModelJsonable):
                 value=value[key]['value'],
             ))
         self.serialized_additional_calculation = jsonpickle.encode(data)
+
+    @property
+    def markers(self):
+        # Ez itt egy Workaround:
+        # Mivel a marker feature bekerulese elotti [NULL] rekordok
+        # exportalasa a jsonpickle-nél akad el.
+        # lsd. Issue #766
+        if self.serialized_markers == None:
+            return jsonpickle.decode("[]")
+        else:
+            return jsonpickle.decode(self.serialized_markers)
+
+    @property
+    def effective_markers(self):
+        markers = self.markers
+        effective = []
+        for m in markers:
+            if m is not None:
+                print('-------------------')
+                print(m)
+                effective.append(m)
+        return effective
+
+    @markers.setter
+    def markers(self, value):
+        self.serialized_markers = jsonpickle.encode(value)
 
     @property
     def measure_run(self):
@@ -391,6 +436,26 @@ class Schedule(db.Model, ModelJsonable):
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
 
         return result
+
+    def filtered_schedules_table_data(self, from_time=None, to_time=None):
+        q = None
+        if from_time is None and to_time is None:
+            q = self.query.outerjoin(Schedule.job) \
+                .outerjoin(Schedule.measure) \
+                .order_by(ScheduledJob.next_run_time.desc()) \
+                .filter(Measure.name != None) \
+                .filter(ScheduledJob.next_run_time != None) \
+                .filter(Schedule.run_type != 'immediate')
+        else:
+            q = self.query.outerjoin(Schedule.job) \
+                .outerjoin(Schedule.measure) \
+                .order_by(ScheduledJob.next_run_time.desc()) \
+                .filter(Measure.name != None) \
+                .filter(ScheduledJob.next_run_time != None) \
+                .filter(Schedule.run_type != 'immediate') \
+                .filter(ScheduledJob.next_run_time > from_time.timestamp(),
+                        ScheduledJob.next_run_time < to_time.timestamp())
+        return q.all()
 
 
 class ScheduleMeasure(db.Model, ModelJsonable):

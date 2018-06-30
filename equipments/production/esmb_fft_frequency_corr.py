@@ -1,8 +1,9 @@
 import datetime
+import time
 
 from equipments.equipment_base import *
-from pyvisa import constants
-import time
+
+current_kernel = app.kernel()
 
 
 @kernel.service_decorator('esmb_fft_frequency_corr_eq',slug='esmb_fft_frequency_corr')
@@ -25,13 +26,23 @@ class EquipmentFftFrequencyCorr(Equipment):
     esmb_measure = None
 
     def config(self, parameters):
-        print('fft conf start')
         self.count = 0
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_no_f',
+            'avg_mode_f',
+            'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'obw'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
-        avg_no = int(parameters['avg_no_f'])
+        self.avg_no = int(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         self.no_val = int(parameters['no_val_f'])
@@ -55,51 +66,90 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                             write_termination='\n',
                                                             read_termination='\n')
 
+        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
-        self.instance.timeout = 20000000  # tmo in ms
+        self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
-        self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nCHANNEL 1\n' + window)
+        # self.write_instance('SRQ1')
+        # time.sleep(0.5)
+        self.delay_non_blocking(40.0, "CONFIG")
 
-        self.write_instance('AVGOVLMX')
+        # 1.5sec es meg 3.5sec az adat kiolvasasra
+        # alap allapotba hozas
+
+        print('REQER----------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQER')
+        print('write1.: ', buff)
+        time.sleep(1.5)
+        '''
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read1..: ', buff)
+        print('REQDTN---------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQDTN')
+        print('write2.: ', buff)
+        time.sleep(1.5)
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read2..: ', buff)
+        print('REQDT----------------')
+        self.write_instance('++addr 8')
+        self.write_instance('++auto 0')
+        buff = self.write_instance('REQDT')
+        print('write3.: ', buff)
+        time.sleep(1.5)
+        self.write_instance('++read 10')
+        buff = self.read_instance()
+        print('read3..: ', buff)
+        print('---------------------')
+        '''
+        # delay 5.5 sec
+        self.write_instance('CHANNEL1')
+        time.sleep(0.5)
+        self.write_instance('SENSA0')
+        time.sleep(0.5)
+        self.write_instance('SENSADV-30')
+        time.sleep(0.5)
+        # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
+        # time.sleep(0.5)
+        # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
+        self.write_instance('STOP')
+        time.sleep(0.5)
+        self.write_instance('MSPECTRM')
+        time.sleep(0.5)
+        self.write_instance('POWERSCP')
+        time.sleep(0.5)
+        self.write_instance('LINFRES')
+        time.sleep(0.5)
+        self.write_instance('SINGLET')  # single display mode
+        time.sleep(0.5)
+        self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
+        time.sleep(0.5)
+        self.write_instance('CHASPCTI')
+        time.sleep(0.5)
 
         self.write_instance(str(window))
+        # self.write_instance('LAGWHANN')
+        # self.write_instance('LAGWRECT')
+        time.sleep(5.5)
 
-        if parameters['avg_mode_f'] == 'SUM':
-            self.write_instance('AVGSUM')
-        else:
-            self.write_instance('AVGEXP')
+        # self.write_instance('FRANGKHZ80')  #set up the upper frequency range to 80KHz
+        # time.sleep(2.5)
 
+        # 5.0 sec
+        self.write_instance('STRFHZ' + str(self.start_freq))
+        time.sleep(2.5)
+        self.write_instance('STPFHZ' + str(self.stop_freq))
+        time.sleep(2.5)
 
-        self.write_instance('AVGNO ' + str(avg_no))
+        # self.write_instance('YSCAUTO')
+        # time.sleep(2.5)
 
-        self.write_instance('AVGLIMIT ' + str(avg_no))
-
-        # begin of actual start and stop frequency setting request
-        self.start_req = (self.query_instance('LWBAND?'))  # request the start frequency
-        self.start_stat = self.start_req.split(' ')
-        self.start_stat = self.start_stat[1]
-        print('start' + str(float(self.start_stat)))
-
-        self.stop_req = (self.query_instance('UPBAND?'))  # request the stop frequency
-        self.stop_stat = self.stop_req.split(' ')
-        self.stop_stat = self.stop_stat[1]
-        print('stop' + str(float(self.stop_stat)))
-
-        if (float(self.stop_freq) < float(self.start_stat)):
-
-            self.write_instance('STRFHZ ' + str(self.start_freq))
-
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-
-        else:
-
-            self.write_instance('STPFHZ ' + str(self.stop_freq))
-
-            self.write_instance('STRFHZ ' + str(self.start_freq))
-
-        self.write_instance('YSCAUTO')
-
-            # end of frequency req and set
+        # end of frequency req and set
 
         # self.write_instance('START')
         # self.write_instance('STRFHZ ' + str(self.start_freq))
@@ -107,11 +157,8 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # SRQ settings is required to get the status information from the instrument
 
-        #self.write_instance('SRQ 1')
-
-        time.sleep(2)
-
-        self.write_instance('START')
+        # self.write_instance('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
+        # time.sleep(0.5)
 
     def init_results(self, no_val):
         self.no_val = no_val
@@ -145,46 +192,80 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n',
                                                                 read_termination='\n')
+        self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
+        # 15 sec delay
+        if parameters['avg_mode_f'] == 'SUM':
+            self.write_instance('AVGSUM')
+            time.sleep(2.5)
+            self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
+            time.sleep(2.5)
+        else:
+            self.write_instance('AVGEXP')
+            time.sleep(2.5)
+            self.write_instance('AVGNO' + avg_no)
+            time.sleep(2.5)
+            self.write_instance('AVGLIMIT' + avg_no)
+            time.sleep(2.5)
+
+        self.write_instance('AVGREJEC0')
+        time.sleep(2.5)
+        self.write_instance('AVGOVLMX')
+        time.sleep(2.5)
+        self.write_instance('START')  # itt inditjuk az atlagolast
+        time.sleep(2.5)
+
+
 
         start = datetime.datetime.now().timestamp()
-
         fft_delay = self.no_val / self.span
-
-        self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        # fft_delay = fft_delay+int(avg_no)
+        # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
+        # self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
-        self.fft_delay_proc()
+        """  801 pont - 1 a kerek értékekért """
+        self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
+        self.delay_blocking(self.avg_no, "AVERAGE")
+        self.delay_non_blocking(15.0, "READOUT")
+        
+        # 5sec avg disply bekapcsolas
+        self.write_instance('CHAPWSPA')
+        time.sleep(5.0)
 
-        time.sleep(int(avg_no))  # TODO it is the same with the mo of avaraged samples
+        #self.write_instance('YSCAUTO')
+        #time.sleep(2.5)
 
         _start = datetime.datetime.now()
-        trac = self.query_instance('REQDT')
-        print('trac:' + str(trac))
+        # 3sec adat kiolvasas
+        trace = self.query_instance('REQDT')
+        print('trace.........:' + str(trace))
 
-        trac = trac.split(' ')
-        # print('trac', trac)
+        trac = trace.split(' ')[1].strip('\r\n').strip('\r').strip('\n')
+        print('trac..........: ', trac)
 
-        spectrum = trac[1].strip('\r\n')
-            # print('s1', spectrum)
-        spectrum = spectrum.split(",")
+        spectrum_array = self.parse_trace(trac)
+        # print('s1', spectrum)
+        print('spectrum_array: ', spectrum_array)
 
-        if len(spectrum) != self.no_val:
-                self.init_results(len(spectrum))
+        if len(spectrum_array) != self.no_val:
+            self.init_results(len(spectrum_array))
 
         self.count += 1
         if parameters['avg_mode_f'] == 'LINEAR':
-                self.average_linear(spectrum)
+            self.average_linear(spectrum_array)
         else:
-                self.average_maxhold(spectrum)
+            self.average_maxhold(spectrum_array)
 
-            # obw számítás, polinomiálás
+        # obw számítás, polinomiálás
         self.calculate_obw()
         self.calculate_highest_level()
 
 
         interpolated_freq = self.calculate_highest_level()
 
-        self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
+        self.freq_error = self.calc_frequency_error(spectrum_array, interpolated_freq)
 
         yield dict(
                 time=time.time(),
@@ -193,6 +274,17 @@ class EquipmentFftFrequencyCorr(Equipment):
                 freqs=self.freqs,
                 obw_data=self.obw_data,
                 highest=self.highest)
+
+    def parse_trace(self, trac):
+        splitted_trac = trac.split(",")
+        spectrum_array = []
+        for raw_item in splitted_trac:
+            try:
+                item = float(raw_item)
+                spectrum_array.append(item)
+            except ValueError as e:
+                self.logger.warning('float konvertalasi hiba: %s' % str(e))
+        return spectrum_array
 
     def calc_frequency_error(self, spectrum, interpolated):
         self.max_value = -200

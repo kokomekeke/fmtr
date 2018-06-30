@@ -11,6 +11,9 @@ class BaseMeasureResult{
         this.updateActiveData();
         this.changeChart(this.activeResult);
         this.changeCalculations(this.activeResult.additionalCalculation);
+
+        this.updateMarkers();
+
     }
 
     initVariables(element) {
@@ -77,17 +80,6 @@ class BaseMeasureResult{
             console.debug('BaseMeasureResult.changeCalculations', additional_calculation);
 
             let calculations = null;
-//            if (typeof data.additional_calculation !== 'undefined' || typeof data.sweep_time !== 'undefined') {
-//                calculations = data.additional_calculation ? data.additional_calculation : {};
-//
-//                if(data.sweep_time){
-//                    calculations['sweep_time'] = {
-//                        'label': 'Sweep time',
-//                        'value': data.sweep_time + ' ms',
-//                    };
-//                }
-//            }
-//
             let results_element = $('#results');
 
             calculations = additional_calculation ? additional_calculation : {}
@@ -118,6 +110,7 @@ class BaseMeasureResult{
             let magic = activeItem.data().additionalCalculation.replace(/\'/g, "\"");
             let calcs = JSON.parse(magic);
             this.activeResult = {
+                id: activeItem.data('measure-result-id'),
                 title: activeItem.data('result-title'),
                 result: activeItem.data('chart-data'),
                 time: activeItem.data('time'),
@@ -126,6 +119,22 @@ class BaseMeasureResult{
         }else{
             this.activeResult = null;
         }
+    }
+
+    updateMarkers() {
+        let instance = this.chart;
+        this.chart.measureResultId = this.activeResult.id;
+        $.ajax({
+            type: "GET",
+            url: '/markers/' + instance.measureResultId,
+            success: function (response) {
+                console.log('Markers fetched for measure-result:', instance.measureResultId, response);
+                instance.marker.points = response;
+                instance.render();
+            },
+            dataType: 'json',
+            contentType: 'application/json'
+        });
     }
 
     setActive(element){
@@ -138,6 +147,11 @@ class BaseMeasureResult{
         $('.chart-data-loader').on('click', function(){
             that.setActive($(this));
             that.updateActiveData();
+
+            that.updateMarkers();
+
+            console.log('Change to measure-result', that.activeResult.id);
+
             that.changeChart(that.activeResult);
             that.changeCalculations(that.activeResult.additionalCalculation);
 
@@ -380,32 +394,6 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
-
-        this.chart.data.datasets[1].data = [
-                {
-                    x: data.left_freq,
-                    y: data.min
-                },
-                {
-                    x: data.left_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.min
-                }
-            ];
-
-        this.chart.data.datasets[2].data = [
-                {
-                    x: data.seek_freq,
-                    y: data.seek_level
-                }
-            ];
     }
 }
 
@@ -418,48 +406,12 @@ class EsmbFftFrequencyCorrMeasureResult extends BaseMeasureResult{
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
-    init(element){
-        this.initVariables(element);
-        this.initChart();
-        this.initEventListeners();
-
-        this.updateActiveData();
-        this.changeChart(this.activeResult);
-        this.changeCalculations(this.activeResult.result);
-    }
-
     postProcessData(ts, data) {
         this.chart.options.scales.yAxes[0].ticks.min = data.min;
         this.chart.options.scales.yAxes[0].ticks.max = data.max;
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
-
-        this.chart.data.datasets[1].data = [
-                {
-                    x: data.left_freq,
-                    y: data.min
-                },
-                {
-                    x: data.left_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.min
-                }
-            ];
-
-        this.chart.data.datasets[2].data = [
-                {
-                    x: data.seek_freq,
-                    y: data.seek_level
-                }
-            ];
     }
 }
 
@@ -472,48 +424,12 @@ class FftFrequencyCorrMeasureResult extends BaseMeasureResult{
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
-    init(element){
-        this.initVariables(element);
-        this.initChart();
-        this.initEventListeners();
-
-        this.updateActiveData();
-        this.changeChart(this.activeResult);
-        this.changeCalculations(this.activeResult.result);
-    }
-
     postProcessData(ts, data) {
         this.chart.options.scales.yAxes[0].ticks.min = data.min;
         this.chart.options.scales.yAxes[0].ticks.max = data.max;
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
-
-        this.chart.data.datasets[1].data = [
-                {
-                    x: data.left_freq,
-                    y: data.min
-                },
-                {
-                    x: data.left_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.min
-                }
-            ];
-
-        this.chart.data.datasets[2].data = [
-                {
-                    x: data.seek_freq,
-                    y: data.seek_level
-                }
-            ];
     }
 }
 
@@ -527,48 +443,12 @@ class FrequencyEkFftMeasureResult extends BaseMeasureResult{
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
-    init(element){
-        this.initVariables(element);
-        this.initChart();
-        this.initEventListeners();
-
-        this.updateActiveData();
-        this.changeChart(this.activeResult);
-        this.changeCalculations(this.activeResult.result);
-    }
-
     postProcessData(ts, data) {
         this.chart.options.scales.yAxes[0].ticks.min = data.min;
         this.chart.options.scales.yAxes[0].ticks.max = data.max;
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
-
-        this.chart.data.datasets[1].data = [
-                {
-                    x: data.left_freq,
-                    y: data.min
-                },
-                {
-                    x: data.left_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.max
-                },
-                {
-                    x: data.right_freq,
-                    y: data.min
-                }
-            ];
-
-        this.chart.data.datasets[2].data = [
-                {
-                    x: data.seek_freq,
-                    y: data.seek_level
-                }
-            ];
     }
 }
 

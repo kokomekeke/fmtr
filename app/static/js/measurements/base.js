@@ -18,7 +18,7 @@ class MeasureHandler {
     }
 
     init() {
-        console.debug('MeasureHandler[' + this.name + ']','initialize ...');
+        console.log('MeasureHandler[' + this.name + ']','initialize ...');
         this.initChart();
         this.initForm();
         this.initStream();
@@ -104,6 +104,11 @@ class MeasureHandler {
             }
         }
         $('#alerts').html('<div class="alert alert-danger">' + errs.join('<br>') + '</div>');
+
+        let event = new CustomEvent("current_meas_state_changed", { compose: true, bubbles: true, detail: {
+            job_running: false
+        }});
+        dispatchEvent(event);
     }
 
     handleSuccess(message) {
@@ -113,7 +118,7 @@ class MeasureHandler {
     }
 
     submitForm(button, only_validating, success_cb, error_cb) {
-        console.debug('MeasureHandler[' + this.name + ']','submit form ...');
+        console.log('MeasureHandler[' + this.name + ']','submit form ...');
 
         let t = this;
         let action_url;
@@ -123,11 +128,7 @@ class MeasureHandler {
         }
 
         if (!only_validating) {
-            if (t.status) {
-                return false;
-            }
             t.setStatus(true);
-
             action_url = t.form.attr('action');
         } else {
             action_url = t.form.data('validate-action');
@@ -169,10 +170,11 @@ class MeasureHandler {
     }
 
     initForm() {
-        console.debug('MeasureHandler[' + this.name + ']','init form');
+        console.log('MeasureHandler[' + this.name + ']','init form');
 
         let t = this;
         t.form.find('button[type="submit"]').on('click', function(){
+
            return  t.submitForm($(this));
         });
     }

@@ -98,7 +98,13 @@ def get_is_working():
     measure_dict = {}
     for eq in eq_list:
         measure_dict[eq.name] = app.kernel().service(eq.slug).get_is_working()
-    return jsonify(measure_dict)
+
+    """ Getting serertime for frontend indicator """
+    sys_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    dict_to_send = {'measure_dict': measure_dict,
+                    'sys_time': sys_time}
+    return jsonify(dict_to_send)
 
 
 @blueprint.route("/login", methods=["GET", "POST"])

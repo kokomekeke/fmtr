@@ -11,7 +11,6 @@ import jsonpickle
 
 @kernel.service_decorator('gps_request')
 class MeasureServiceGPSRequest(MeasureService):
-
     # Data calculation precision
     DATA_PRECISION = 8
 
@@ -28,6 +27,20 @@ class MeasureServiceGPSRequest(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    @property
+    def vertical_title(self):
+        return 'Fok'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         print("configin eq in gps")
         self.config = config
@@ -36,6 +49,29 @@ class MeasureServiceGPSRequest(MeasureService):
         self.equipment_params['port_f'] = self.equipment_db.port
 
         super().config_equipment(self.equipment_params)
+
+    def get_representable_value(self, value, time_zero=None):
+        if isinstance(value, list):
+            return ''.join(value)
+        else:
+            return super().get_representable_value(value, time_zero)
+
+    def generate_export_from_marker(self, measure_result: MeasureResult):
+        """
+        Generate list if the markers.
+        :param measure_result:
+        :return:
+        """
+        markers_of_a_result = []
+        for marker in measure_result.markers:
+            if marker is not None:
+                markers_of_a_result.append([
+                    str(marker['text']),
+                    str(marker['title']),
+                    ''.join(marker['label'])  # TODO: megjavítani a #740-et és utána ezt normalizálni
+
+                ])
+        return markers_of_a_result
 
     def optimize_data_for_chart(self, **kwargs):
         super().optimize_data_for_chart(**kwargs)
@@ -84,20 +120,20 @@ class MeasureServiceGPSRequest(MeasureService):
         # range_value = max_value - min_value
         #
 
-
         locked = TypeLabelMap('gps_locked').get_label(kwargs['locked'])
 
         calculation = dict(
             locked=locked,
-        #     max=max_value,
-        #     median=median_value,
-        #     range=range_value
+            #     max=max_value,
+            #     median=median_value,
+            #     range=range_value
         )
 
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation).physical_value('locked').set_value_from_owner().append()
-            # .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            # .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            # .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation).physical_value(
+            'locked').set_value_from_owner().append()
+        # .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+        # .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+        # .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
         app.kernel().app.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -181,8 +217,16 @@ class MeasureServiceGPSRequest(MeasureService):
     #         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
-        data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [data['result_n'], data['result_e']]
+        data = measure_result.visualization_data
+
+        locked = TypeLabelMap('gps_locked').get_label(data['locked'])
+
+        return [
+            self._convert_timestamp(data['time']),
+            locked,
+            data['result_n'],
+            data['result_e']
+        ]
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)

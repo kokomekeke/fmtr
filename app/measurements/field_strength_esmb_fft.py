@@ -15,7 +15,6 @@ from collections import OrderedDict
 
 @kernel.service_decorator('field_strength_esmb_fft')
 class MeasureServiceFieldStrengthESMBFFT(MeasureService):
-
     # Data calculation precision
     DATA_PRECISION = 2
     SHIFT_NUMBER = 120
@@ -86,6 +85,20 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Frekvencia'
+
+    @property
+    def vertical_title(self):
+        return 'dBuV/m'
+
+    def apply_horizontal_axis(self, figurine):
+        pass
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         self.config = config
         self.config['no_val_f'] = self.NO_VAL
@@ -134,6 +147,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                 current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
                 current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
 
+                k_factor = current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params['esmb_fft_mixer']
+                # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
+                print('current_k_factor1:' + str(k_factor))
+
                 current_x = (start + (step * index))
                 # Frekvencia korrekció a kimért változóból
                 frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
@@ -142,12 +159,22 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=v,
-                        k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
+                        #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
+
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
+                current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
+                current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
+
+                k_factor = current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
+                    'esmb_fft_mixer']
+                # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
+                print('current_k_factor2:' + str(k_factor))
+
                 current_x = (start + (step * index * self.config['data_chunks_len']))
                 # Frekvencia korrekció a kimért változóból
                 frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
@@ -156,8 +183,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=max([float(i) for i in chunk]),
-                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
-                            'esmb_fft_mixer'],
+                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
+                        #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
@@ -166,10 +193,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
-            freq_error=self.equipment_params['esmb_fft_freq_error'],
+            #freq_error=self.equipment_params['esmb_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
         )
@@ -177,7 +204,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
+            #.physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -187,7 +214,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         base_kwargs = super().map_start_status(**kwargs)
 
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(self.esmb_measure.amp_k_fact) + self.equipment_params['esmb_fft_mixer']
+        self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(
+            self.esmb_measure.amp_k_fact) + self.equipment_params['esmb_fft_mixer']
         self.edges = dict(max=self.result_max, min=0)
 
         return dict(
@@ -220,6 +248,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         values = [float(d['y']) for d in kwargs['chart']]
         min_value = min(values)
         max_value = max(values)
+
+
+        self.logger.warning('Displayed number of points: %s' % str(len(values)))
 
         return dict(
             **kwargs,
@@ -323,7 +354,11 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
-        return [self._convert_timestamp(data['time']), str(self._convert_data(data['seek_level']))] + [self._calculate_actual_value(
+        return [
+                   self._convert_timestamp(data['time']),
+                   str(self._convert_data(data['seek_freq'])),
+                   str(self._convert_data(data['seek_level']))
+               ] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]

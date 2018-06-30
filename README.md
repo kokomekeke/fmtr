@@ -69,6 +69,22 @@ Amennyiben változik az adatbázis schema-ja (`app/models.py`-ban bármelyik mod
 
 FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
 
+# Hangjelzések
+
+1. A `pyaudio` csomaghoz telepíteni kell annak Linux OS csomagját is:
+
+```bash
+sudo apt-get install portaudio19-dev
+```
+
+# Export képek
+
+1. A `matplotlib` csomaghoz telepíteni kell annak Linux OS csomagját is:
+
+```bash
+sudo apt-get install python3-tk
+```
+
 ## Hasznos program
 
 DBeaver - Adatbáziskezelő

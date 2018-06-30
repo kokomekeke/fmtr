@@ -60,6 +60,20 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    @property
+    def vertical_title(self):
+        return 'dBuV/m'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         print("configin eq in esmb" + str(config))
         self.config = config
@@ -73,6 +87,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in esmb")
         data = kwargs['result'].strip("\r\n\t")
+        self.amp_k_fact = kwargs['amp_k_fact']
         return dict(
             chart=dict(
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
@@ -91,7 +106,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         values = [float(d['y']) for d in self.session.data['chart']]
 

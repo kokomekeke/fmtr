@@ -5,7 +5,7 @@ from datetime import datetime
 from datetime import timedelta
 
 import jsonpickle
-from flask import Blueprint
+from flask import Blueprint, after_this_request
 from flask import flash
 from flask import jsonify
 from flask import redirect
@@ -18,9 +18,8 @@ from sqlalchemy import func
 
 import app
 from app.exceptions import MeasureException, PersistenceException
-from app.exporters.base_measurement import BaseMeasurementExport
+from app.exporters.base_measurement import BatchMeasurementExport
 from app.exporters.base_measurement import SingleMeasurementExport
-from app.exporters.base_measurement import MassMeasurementExport
 from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
@@ -34,8 +33,11 @@ from app.models import db_session
 from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.utils import _datetime
+from app.utils import __str2time
 
-PER_PAGE = 10
+MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
+
+PER_PAGE = 20
 
 blueprint = Blueprint(
     'measurements.measurements',
@@ -53,6 +55,7 @@ create_success_message = 'Mérés "%s" létrehozva.'
 save_fail_message = 'A mérés bementeinek mentése sikertelen!'
 delete_fail_message = 'A mérés törlése sikertelen!'
 measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
+export_date_error_message = 'A szűrés záró dátuma nem lehet nagyobb mint a kezdő.'
 
 current_kernel = app.kernel()
 
@@ -80,6 +83,15 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
     from_time = __str2time(from_str)
     to_time = __str2time(to_str)
 
+    """ Értelmetlen időszűrés kezelése, felhasználó értesítése """
+    if to_time and from_time and not to_time > from_time:
+        ssr_export_alert = {'class': 'alert-warning',
+                            'msg': export_date_error_message}
+        from_time = datetime.now()
+        to_time = from_time - timedelta(days=1)
+    else:
+        ssr_export_alert = None
+
     # TODO: modelhez
     total_count = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
         Equipment.id == equipment.id).count()
@@ -89,11 +101,16 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     offset = (page - 1) * PER_PAGE
     # TODO: modelhez
-    measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
-        Equipment.id == equipment.id).order_by(
-        asc(Measure.name)).limit(PER_PAGE).offset(offset)
-    measures = measure_query.all()
+    measure_query = db_session.query(Measure) \
+        .filter_by(major=True) \
+        .join(Equipment).filter(Equipment.id == equipment.id) \
+        .order_by(asc(Measure.name))
 
+    measures = measure_query.all()
+    all_meas = measures
+    measures = measures[offset:offset + PER_PAGE]
+
+    # TODO: Ez itt mit csinál vajon??
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:
             if equipment_slug == 'field_strength_esmb_fft':
@@ -107,21 +124,6 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
 
-    """ Paginatorok a eredmenyekhez """
-    paginators = dict()
-    paginated_runs = dict()
-    for measure in measures:
-        """ A jelenleg aktiv oldal lapozasa, a tobbi a nulladik oldalra """
-        active_result_page = 1 if active_result_page is None else active_result_page
-        offset_val = 0 if opened_measure_id != measure.id else (active_result_page - 1) * PER_PAGE
-        """ eredmenyek szurese datum alapjan, es csak az adott paginated page szürése """
-        all_in_interval = measure.get_measure_runs_by_interval(from_ts=from_time, to_ts=to_time)
-        tc = all_in_interval.count() if from_time and to_time else len(all_in_interval)
-        paginated_runs[measure.id] = all_in_interval[offset_val:offset_val + PER_PAGE]
-        """ külön paginator minden eredmenynek """
-        pagination_instance = Pagination(tc, active_result_page, PER_PAGE)
-        paginators[measure.id] = pagination_instance
-
     export_form = ExportForm(
         start_date=from_time if from_str else datetime.now() - timedelta(days=1),
         end_date=to_time if to_str else datetime.now()
@@ -130,19 +132,61 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
     return render_template(
         'measurements/index.html',
         equipment=equipment,
+        equipment_slug=equipment_slug,
         measures=measures,
+        all_meas=all_meas,
         export_form=export_form,
         page=page,
         opened_measure_id=opened_measure_id,
         from_time=from_time,
         to_time=to_time,
+        ssr_export_alert=ssr_export_alert,
         handler_name=measure_service.client_handler_name,
         sched_form=SchedulerForm(),
         shift_number=measure_service.SHIFT_NUMBER,
-        paginated_runs=paginated_runs,
         total_count=total_count,
-        pagination=pagination,
-        paginators=paginators)
+        pagination=pagination)
+
+
+@blueprint.route("/measurement/resultpage/<string:equipment_slug>/<int:measure_id>/",
+                methods = ['GET'])
+def result_paginator(equipment_slug, measure_id):
+    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+
+    active_result_page = int(request.args.get('active_result_page', 1))
+    print("REQUEST: {}".format(request.args.get('from_str', None)))
+    
+    from_time = __str2time(request.args.get('from_str', None))
+    to_time = __str2time(request.args.get('to_str', None))
+
+    # TODO: modelhez
+    measure_query = db_session.query(Measure) \
+        .filter_by(major=True) \
+        .join(Equipment).filter(Equipment.id == equipment.id) \
+        .filter(Measure.id == measure_id) \
+
+    measure = measure_query.first()
+
+    """ Paginatorok a eredmenyekhez """
+
+    """ A jelenleg aktiv oldal lapozasa, a tobbi a nulladik oldalra """
+    active_result_page = 1 if active_result_page is None else active_result_page
+    offset_val = (active_result_page - 1) * PER_PAGE
+
+    """ eredmenyek szurese datum alapjan, es csak az adott paginated page szürése """
+    all_in_interval = measure.get_measure_runs_by_interval(from_time, to_time)
+
+    total_count = all_in_interval.count() if from_time and to_time else len(all_in_interval)
+    print("TC: {}".format(total_count))
+    paginated_runs = all_in_interval[offset_val:offset_val + PER_PAGE]
+
+    paginator = Pagination(total_count, active_result_page, PER_PAGE)
+
+    return render_template('partials/measurements/index/result_pane.html',
+                            measure=measure,
+                            equipment=equipment,
+                            paginated_runs=paginated_runs,
+                            paginator=paginator)
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
@@ -203,7 +247,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         **forms)
 
 
-@blueprint.route("/job/kill/<int:job_id>", methods=['POST','GET'])
+@blueprint.route("/job/kill/<int:job_id>", methods=['POST', 'GET'])
 def kill_measurement_job(job_id):
     try:
         # job_id = request.form['schedule_id']
@@ -266,7 +310,7 @@ def main_apply_measurement_changes():
                         form.data['name'],
                         form_data_with_foreign_keys,
                         measure_service.equipment_db.id,
-                        form.data[measure_service.time_key] + 15  # TODO: recheck, ez mi?
+                        form.data[measure_service.time_key] + 9  # TODO: recheck, ez mi?
                     )
 
                     current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
@@ -312,7 +356,7 @@ def main_apply_measurement_changes():
                         form.data['name'] if form.data['name'] is not None else str(datetime.now()),
                         form_data_with_foreign_keys,
                         measure_service.equipment_db.id,
-                        form.data[measure_service.time_key] + 15,  # TODO: recheck, ez mi?
+                        form.data[measure_service.time_key] + 9,  # TODO: recheck, ez mi?
                         id=request.form['measure_id']
                     )
 
@@ -421,7 +465,7 @@ def main_schedule_measurement(equipment_slug):
             #     form.data['name'] if form.data['name'] is not None else str(datetime.now()),
             #     form_data_with_foreign_keys,
             #     measure_service.equipment_db.id,
-            #     form.data[measure_service.time_key] + 15,  # TODO: recheck, ez mi?
+            #     form.data[measure_service.time_key] + 9,  # TODO: recheck, ez mi?
             #     id=request.form['measure_id']
             # )
 
@@ -479,6 +523,26 @@ def main_validate_measurement(equipment_slug):
             return jsonify({"status": 1})
 
 
+@blueprint.route("/markers/<int:result_id>", methods=['GET', 'POST'])
+def markers(result_id):
+    """
+    List markers of the MeasureResult on GET, save markers on POST.
+    :param result_id: Id of the containing MeasureResult
+    :return: JSON list of markers points.
+    """
+
+    measure_result = db_session.query(MeasureResult).get(result_id)
+
+    if request.method == 'POST':
+        measure_result.markers = request.json
+        app.kernel().app.logger.warning(
+            'Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
+        db_session.add(measure_result)
+        db_session.commit()
+
+    return jsonify(measure_result.markers)
+
+
 @blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>",
     defaults={'from_str': None, 'to_str': None, 'page': 1}, methods=['GET'])
@@ -497,7 +561,8 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 
     print('available to get the id')
     exporter = SingleMeasurementExport(
-        measure_run_id=measure_run.id,
+        measure_run=measure_run,
+        equipment=equipment,
         workstation_id=measure_run.measure.equipment.workstation_id)
     exports = exporter.get_exports_list()
     json_conf = measure_run.measure.config
@@ -569,49 +634,84 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
 def export(equipment_slug, run_id, to_zip=False):
+    @after_this_request
+    def cleanup(response):
+        meas_export.clean_up()
+        return response
+
+    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
-    measure_result_ids = request.form.getlist('export')
-    measure_result_ids = [
-        int(id) for id in measure_result_ids] if measure_result_ids else None
-    print('measure_results_id' + str(measure_result_ids))
-    to_zip = request.form.get("to_zip")
-    to_zip = bool(to_zip)
     from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
     meas_export = SingleMeasurementExport(
-        measure_run_id=measure_run.id,
+        measure_run=measure_run,
+        equipment=equipment,
         from_time=from_time,
         to_time=to_time,
         workstation_id=measure_run.measure.workstation_id,
         to_zip=to_zip)
-    meas_export.export_in_thread()
+    generated_file_path = meas_export.run_export()
+
     if to_zip:
         return meas_export.download_response_zipped()
     else:
         return meas_export.download_response()
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/<int:measure_id>/export_all", methods=['POST'])
-def export_all(equipment_slug, measure_id, to_zip=False):  #
-    measure = db_session.query(Measure).get(measure_id)
+@blueprint.route("/measurements/<string:equipment_slug>/export_batch", methods=['POST'])
+def export_batch(equipment_slug):
+    @after_this_request
+    def cleanup(response_after):
+        meas_export.clean_up()
+        return response_after
 
-    to_zip = request.form.get("to_zip")
-    to_zip = bool(to_zip)
-    from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
-    to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
+    batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
+    request_json = request.get_json(silent=True)
 
-    meas_export = MassMeasurementExport(
-        measure_id=measure.id,
+    from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
+    to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
+
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+
+    measure_seq = []
+    for k in request_json['checkbox_states'].keys():
+        if request_json['checkbox_states'].get(k) == True:
+            measure_seq.append(k)
+
+    current_kernel.socketio.emit("export_state", dict(
+        text_log='%d darab mérés kijelölve exportra' % len(measure_seq),
+    ))
+
+    generate_images = request_json['generate_images']
+    concat_measures = request_json['concat_measures']
+
+    measure_runs = equipment.filter_measure_runs(
+        to_time=to_time,
+        from_time=from_time,
+        measure_seq=measure_seq
+    )
+
+    current_kernel.socketio.emit("export_state", dict(
+        num_of_runs=len(measure_runs.all())
+    ))
+
+    meas_export = BatchMeasurementExport(
+        measure_runs=measure_runs,
+        equipment=equipment,
         from_time=from_time,
         to_time=to_time,
-        workstation_id=measure.workstation_id,
-        to_zip=to_zip
+        workstation_id=app.kernel().workstation.id,
+        to_zip=False,
+        generate_images=generate_images,
+        concat_measures=concat_measures,
+        batch_mode_folder="{}-{}".format(
+            equipment.name,
+            batch_date
+        )
     )
-    meas_export.export_in_thread()
-    if to_zip:
-        return meas_export.download_response_zipped()
-    else:
-        return meas_export.download_response()
+    generated_file_path = meas_export.run_export()
+
+    return meas_export.download_response()
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>",
@@ -840,7 +940,7 @@ def create_related_forms(measure_service, form, forms=dict()):
                 'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
 
             related_measure = MeasureFactory.create_and_save(
-                None,
+                MINOR_MEASUREMENT_NAME % form.data['name'],
                 forms[eq_name].data,
                 related_equipment_services[eq_name].equipment_db.id,
                 int(forms[eq_name].data[related_equipment_services[eq_name].time_key]) + 5,
@@ -865,7 +965,7 @@ def persist_related_forms(measure_service, form, forms=dict()):
             current_kernel.app.logger.info(
                 'Measurement relation to "%s" trying to persist: %s' % (eq_name, forms[eq_name].data))
             related_measure = MeasureFactory.edit_and_save(
-                None,
+                MINOR_MEASUREMENT_NAME % form.data['name'],
                 forms[eq_name].data,
                 related_equipment_services[eq_name].equipment_db.id,
                 int(forms[eq_name].data[related_equipment_services[eq_name].time_key]) + 5,
@@ -882,7 +982,9 @@ def persist_related_forms(measure_service, form, forms=dict()):
 def schedule_related_forms(measure_service, measure_entity: Measure, form, forms=dict()):
     # form_data_with_foreign_keys = form.data
     current_kernel.app.logger.info('Measurement "%s" scheduler form data: %s' % (
-    measure_service.name, form.data if hasattr(form, 'data') else form))
+        measure_service.name,
+        form.data if hasattr(form, 'data') else form
+    ))
     related_equipment_services = measure_service.get_related_services()
     if measure_service.related_equipments is not None:
         related_measurement_map = measure_entity.related_measurements_map
@@ -932,14 +1034,3 @@ def initialize_running_data(measure_service):
         for eq_name in measure_service.related_equipments.keys():
             initial_data[eq_name] = related_equipment_services[eq_name].config
     return initial_data
-
-
-def __str2time(string, time_format='%Y-%m-%d_%H:%M:%S'):
-    if string is None:
-        string = ''
-    try:
-        time = datetime.strptime(string, time_format)
-    except ValueError:
-        time = None
-
-    return time

@@ -1,10 +1,12 @@
+import platform
+import time
+import threading
+
 from flask_socketio import disconnect
 
 from app.common import LoggableMixin
 
 print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
-
-import time
 
 from pyvisa.resources import Resource
 
@@ -22,6 +24,41 @@ class Equipment(LoggableMixin):
     instance = None  # type: Resource
     logging_enabled = False
 
+    # TODO: rendesen kellene az adressseket végig megadni
+    def resolve_serial_address_platform_independent(self, address_part='ASRL/dev/ttyS1'):
+        """
+        Workaround a PyVisa sim soros port olvasasi problemajara
+
+        https://bitbucket.org/sgx/fmeter/issues/688/ek895-soros-port-elnevezes-valtoztatas
+
+        :param address_part:
+        :return:
+        """
+        try:
+            serial_port = address_part.replace('ASRL', '').replace('::INSTR', '')
+            if platform.platform() == 'Windows' or (
+                    kernel.app.config['VISA_BACKEND'] != '@py' or kernel.app.config['VISA_BACKEND'] != '@ni'):
+                digits = [s for s in serial_port.split('ttyS') if s.isdigit()]
+                platform_dependent_port = digits[0]
+            else:
+                platform_dependent_port = serial_port
+
+            serial_resource_name = 'ASRL%s::INSTR' % platform_dependent_port
+
+            self.logger.warning(
+                'Resolved serial resource name[visa-backend="%s", platform="%s", environment="%s"]: "%s" -> "%s"' % (
+                    platform.platform(),
+                    kernel.app.config['VISA_BACKEND'],
+                    kernel.environment,
+                    address_part,
+                    serial_resource_name
+                ))
+
+            return serial_resource_name
+        except BaseException as e:
+            self.logger.error('Serial addres resolving not succeed: %s -> %s, %s, %s' % (
+                address_part, str(e), platform.platform(), kernel.app.config['VISA_BACKEND']))
+
     def __init__(self, **kwargs) -> None:
         super().__init__()
 
@@ -29,8 +66,7 @@ class Equipment(LoggableMixin):
             Equipment.resource_manager = kernel.service('rm')
         self.name = kwargs['name'] if 'name' in kwargs else None
         self.terminated = False
-
-        self.terminated = False
+        self.exited = True
 
     @property
     def distinguised_name(self) -> str:
@@ -83,20 +119,40 @@ class Equipment(LoggableMixin):
             raise MeasureException(
                 message=('ERROR: Key(s) "%s" are missing in parameters list' % ', '.join(missing_keys)))
 
-    def fft_delay_proc(self, **kwargs):
-        """  801 pont - 1 a kerek értékekért """
-        delay = (self.no_val - 1) / self.span
-        elapsed_time = 0
+    def delay_blocking(self, delay, delay_name=None, **kwargs):
+        """ Kill prev. running cntdown """
+        self.terminate_delay_gracefully()
         self.terminated = False
+        self.exited = False
+
+        elapsed_time = 0
+
+        """ Fallback default if delay_name not defiend by call """
+        if delay_name is None:
+            delay_name = "Hátralévő idő"
+
         while elapsed_time <= delay and delay - elapsed_time >= 0 and not self.terminated:
             socket = app.kernel().socketio
             socket.emit('m_' + self.name, dict(
-                context=dict(current_delay_time=delay - elapsed_time),
+                context=dict(current_delay_time=delay - elapsed_time, current_delay_name=delay_name),
                 **kwargs
             ))
-            self.logger.warning('Left %s from delay' % (delay - elapsed_time))
+            self.logger.warning('Left %s from delay %s' % (delay - elapsed_time, delay_name))
             elapsed_time += 1
             time.sleep(1)
+        self.exited = True
+
+    def delay_non_blocking(self, delay, delay_name=None, **kwargs):
+        delay_thread = threading.Thread(target=self.delay_blocking, args=([delay, delay_name]), kwargs=kwargs)
+        delay_thread.daemon = True
+        delay_thread.start()
 
     def terminate_delay(self):
         self.terminated = True
+
+    def terminate_delay_gracefully(self):
+        """ Set terminate flag """
+        self.terminate_delay()
+        """ Wait for termination and check for exited flag """
+        while not self.exited:
+            time.sleep(0.1)
