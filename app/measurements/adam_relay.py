@@ -9,10 +9,8 @@ from app.models import Antenna
 
 @kernel.service_decorator('adam_relay')
 class MeasureServiceAdamRELAY(MeasureService):
-    print("adam measure")
     SHIFT_NUMBER = 0
     name = 'adam_relay'
-    measure_results = []
     amp_k_fact = 0
 
     equipment_param_keys = [
@@ -21,51 +19,68 @@ class MeasureServiceAdamRELAY(MeasureService):
         'ant_addr_f'
     ]
 
-    def __init__(self):
-        super().__init__(frontend_enabled=False)
+    def __init__(self, equipment_entity=None):
+        super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
+
+
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
+
+    @property
+    def vertical_title(self):
+        return ''
+
+    def apply_vertical_axis(self, figurine):
+        pass
 
     def config_equipment(self, config):
-        print("configin eq in adam" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
-
-        print('configure the adam relay')
-
-        # self.equipment_params['ant_addr_f']=
-        print('act adam config:' + str(self.equipment_params))
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizing data for chart in esmb")
         data = kwargs['result'].strip("\r\n\t")
 
-        return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+        return dict(chart=dict(
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
             y=self.do_calculation(data, 0, 0)
-        )
+        ))
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in adam")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    def get_additional_calculation(dataself, **kwargs):
-        print("doing addtiional calculations in esmb")
-        values = [d['y'] for d in kwargs['result']]
+    def get_additional_calculation(self, **kwargs):
+
+        values = [d['y'] for d in kwargs['data']]
 
         min_value = min(values)
         max_value = max(values)
+        median_value = median(values)
+        range_value = max_value - min_value
 
-        calculation = {
-            'min': "%.2f dBuV/m" % min_value,
-            'max': "%.2f dBuV/m" % max_value,
-            'median': "%.2f dBuV/m" % median(values),
-            'range': "%.2f dBuV/m" % (max_value - min_value),
-        }
+        calculation = dict(
+            min=min_value,
+            max=max_value,
+            median=median_value,
+            range=range_value
+        )
 
-        return calculation
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('min').set_value_from_owner().append() \
+            .physical_value('max').set_value_from_owner().append() \
+            .physical_value('median').set_value_from_owner().append() \
+            .physical_value('range').set_value_from_owner().append()
+
+        self.logger.warning('Output %s' % calculation_representation_builder)
+
+        return calculation_representation_builder.build()
 
     def get_indicators(self, **kwargs):
         calculation = dict()
@@ -85,7 +100,7 @@ class MeasureServiceAdamRELAY(MeasureService):
         super().map_chart_data(**kwargs)
         return dict(
             **kwargs,
-            data=kwargs['chart'],
+            data=self.session.data['chart'],
             labels=self.get_labels_for_chart()
         )
 
@@ -121,40 +136,3 @@ class MeasureServiceAdamRELAY(MeasureService):
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]
-
-    # def run(self):
-    #     print("adam running measure")
-    #     # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
-    #
-    #     socket = app.kernel().socketio
-    #     socket.emit('m_' + self.name + '_status', dict(
-    #         status='start',
-    #         labels=self.get_labels_for_chart(),
-    #         config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
-    #                                       measure_config=self.get_label_value_map())
-    #     ))
-    #
-    #     self.measure_results = []
-    #
-    #     equipment = self.get_equipment()  # type: Equipment
-    #
-    #     try:
-    #         for row in equipment.measure(self.equipment_params):
-    #             self.amp_k_fact = row['amp_k_fact']
-    #             self.measure_results.append(self.optimize_data_for_chart(row))
-    #             chart_data = dict(
-    #                 data=self.measure_results,
-    #                 labels=self.get_labels_for_chart(),
-    #                 additional_calculation=LabelMap.get_label_value_map('additional_calculations',
-    #                                                                     self.get_additional_calculation(
-    #                                                                         self.measure_results))
-    #             )
-    #             self.save_result(row, chart_data)
-    #             print('data for' + str(row))
-    #             print(str(chart_data))
-    #             socket.emit('m_' + self.name, chart_data)
-    #             eventlet.sleep(0.001)
-    #     except MeasureException as e:
-    #         socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-    #
-    #     socket.emit('m_' + self.name + '_status', dict(status='stop'))

@@ -217,8 +217,6 @@ class FftMeasureExportMixin(object):
 
 class MeasureService(LoggableMixin):
     # TODO: ezt használni minden mérésnél
-    # A vizualizalt adatok idobelyegenek formatuma
-    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'
 
     DELTA_EPSILON = 0.001
 
