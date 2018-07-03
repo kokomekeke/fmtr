@@ -12,7 +12,6 @@ import json
 
 @kernel.service_decorator('esmb_urh')
 class MeasureServiceEsmbURH(MeasureService):
-    print("esmb urh measure")
     SHIFT_NUMBER = 0
     name = 'esmb_urh'
     measure_results = []
@@ -39,6 +38,20 @@ class MeasureServiceEsmbURH(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
+
+    @property
+    def vertical_title(self):
+        return ''
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         print("configin eq in esmb" + str(config))
         self.config = config
@@ -61,13 +74,12 @@ class MeasureServiceEsmbURH(MeasureService):
         print("optimizing data for chart in ant rot")
         data = kwargs['result'].strip("\r\n\t")
 
-        return dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+        return dict(chart=dict(
+            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
             y=self.do_calculation(data, 0, 0)
-        )
+        ))
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in ant rot")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
@@ -98,7 +110,7 @@ class MeasureServiceEsmbURH(MeasureService):
         super().map_chart_data(**kwargs)
         return dict(
             **kwargs,
-            data=kwargs['chart'],
+            data=self.session.data['chart'],
             labels=self.get_labels_for_chart()
         )
 

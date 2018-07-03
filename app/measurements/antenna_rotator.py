@@ -1,5 +1,3 @@
-import datetime
-
 from app.measurements.base import *
 
 
@@ -36,6 +34,20 @@ class MeasureServiceAntennaROTATOR(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
+
+    @property
+    def vertical_title(self):
+        return ''
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         print("configin eq in ant rot" + str(config))
         self.config = config
@@ -54,7 +66,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         data = kwargs['result'].strip("\r\n\t")
 
         return dict(chart=dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
             y=self.do_calculation(data, 0, 0)
         ))
 
