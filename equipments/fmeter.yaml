@@ -865,12 +865,12 @@ devices:
           command_error: '1, Command error'
     properties:
       actual_position:
-        default: "000"
+#        default: "000"
         getter:
           q: "C"
-          r: "012"
-        setter:
-          q: "M{:.3f}"
+          r: "X=00"
+#        setter:
+#          q: "M{:.3f}"
         specs:
           type: str
 
