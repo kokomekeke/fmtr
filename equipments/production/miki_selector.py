@@ -26,7 +26,8 @@ class EquipmentMikiSELECTOR(Equipment):
         # self.cancel='200'  #second level cancel
         # self.cancel='000'  #first level cancel
 
-        self.logger.debug('[%s] miki config params: %s' % (app.kernel().environment, str(parameters['ant_addr_first_f'])))
+        self.logger.debug(
+            '[%s] miki config params: %s' % (app.kernel().environment, str(parameters['ant_addr_first_f'])))
 
         ip_addr = str(parameters['ip_addr_f'])
         ant_addr_first = str(parameters['ant_addr_first_f'])
@@ -37,7 +38,8 @@ class EquipmentMikiSELECTOR(Equipment):
         inst_addr_second = str(parameters['inst_addr_second_f'])
         inst_addr_third = str(parameters['inst_addr_third_f'])
 
-        self.instance = self.resource_manager.open_resource('GPIB::' + ip_addr + '::INSTR', read_termination='\n', write_termination='\n')
+        self.instance = self.resource_manager.open_resource('GPIB::' + ip_addr + '::INSTR', read_termination='\n',
+                                                            write_termination='\n')
         self.logger.debug('[%s] addressing %s' % (app.kernel().environment, str(ant_addr_first)))
 
         self.write_instance('000')
@@ -59,15 +61,11 @@ class EquipmentMikiSELECTOR(Equipment):
 
         print('inst addr:' + str(ant_addr_first) + str(inst_addr_first))
         print('inst addr2:' + str(ant_addr_second) + str(inst_addr_second))
-        print('inst addr3:'+str(ant_addr_third)+str(inst_addr_third))
+        print('inst addr3:' + str(ant_addr_third) + str(inst_addr_third))
 
         self.write_instance(str(ant_addr_third) + str(inst_addr_third))
 
-
-
-
     def measure(self, parameters):
-        super().measure(parameters)
 
         self.check_parameters([
             "ip_addr_f",

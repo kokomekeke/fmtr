@@ -9,56 +9,64 @@ from app import render_without_request
 
 @kernel.service_decorator('miki_selector')
 class MeasureServiceMikiSELECTOR(MeasureService):
-    print("miki measure")
     SHIFT_NUMBER = 0
     name = 'miki_selector'
     measure_results = []
 
-    equipment_param_keys = ['interval', 'period', 'ant_addr_first_f', 'ant_addr_second_f', 'ant_addr_third_f',
-                            'inst_addr_first_f', 'inst_addr_second_f', 'inst_addr_third_f']
+    equipment_param_keys = [
+        'interval',
+        'period',
+        'ant_addr_first_f',
+        'ant_addr_second_f',
+        'ant_addr_third_f',
+        'inst_addr_first_f',
+        'inst_addr_second_f',
+        'inst_addr_third_f'
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configin eq in miki" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        print('act params:' + str(self.equipment_param_keys))
-        # self.equipment_params['ant_addr_f'] = self.equipment_param_keys['ant_addr_f']
-        print("actual config params miki:" + str(self.equipment_params))
-
         super().config_equipment(self.equipment_params)
 
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
+
+    @property
+    def vertical_title(self):
+        return ''
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizing data for chart in ant rot")
         data = kwargs['result'].strip("\r\n\t")
 
-        return dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+        return dict(chart=dict(
+            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
             y=self.do_calculation(data, 0, 0)
-        )
+        ))
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in ant rot")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
     def get_additional_calculation(self, **kwargs):
-        print("doing addtiional calculations in ant rot")
-
         calculation = dict()
-
         calculation_representation_builder = self.create_additional_calculation_builder(calculation)
-
         return calculation_representation_builder.build()
 
     def get_indicators(self, **kwargs):
         calculation = dict()
-
         calculation_representation_builder = self.create_additional_calculation_builder(calculation)
-
         return calculation_representation_builder.build()
 
     def map_start_status(self, **kwargs):
@@ -72,7 +80,7 @@ class MeasureServiceMikiSELECTOR(MeasureService):
         super().map_chart_data(**kwargs)
         return dict(
             **kwargs,
-            data=kwargs['chart'],
+            data=self.session.data['chart'],
             labels=self.get_labels_for_chart()
         )
 
