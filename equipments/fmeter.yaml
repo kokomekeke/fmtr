@@ -987,5 +987,5 @@ resources:
 
   ASRL0::INSTR:
     device: yaesu_antenna_rotator
-#  ASRL/dev/ttyS0::INSTR:
-#    device: yaesu_antenna_rotator
+  ASRL/dev/ttyS0::INSTR:
+    device: yaesu_antenna_rotator

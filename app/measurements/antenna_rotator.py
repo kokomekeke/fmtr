@@ -1,12 +1,6 @@
-from app.measurements.base import *
-import app
-import eventlet
 import datetime
-from statistics import median
 
-from app.models import Antenna
-from equipments.equipment_base import Equipment
-from app import render_without_request
+from app.measurements.base import *
 
 
 @kernel.service_decorator('antenna_rotator')
@@ -59,13 +53,12 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         print("optimizing data for chart in ant rot")
         data = kwargs['result'].strip("\r\n\t")
 
-        return dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+        return dict(chart=dict(
+            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
             y=self.do_calculation(data, 0, 0)
-        )
+        ))
 
     def get_labels_for_chart(self):
-        print("getting labels for chart in ant rot")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
@@ -81,9 +74,9 @@ class MeasureServiceAntennaROTATOR(MeasureService):
     def get_indicators(self, **kwargs):
         calculation = dict()
 
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
+        indocator_representation_builder = self.create_additional_calculation_builder(calculation)
 
-        return calculation_representation_builder.build()
+        return indocator_representation_builder.build()
 
     def map_start_status(self, **kwargs):
         base_kwargs = super().map_start_status(**kwargs)
@@ -96,7 +89,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         super().map_chart_data(**kwargs)
         return dict(
             **kwargs,
-            data=kwargs['chart'],
+            data=self.session.data['chart'],
             labels=self.get_labels_for_chart()
         )
 
