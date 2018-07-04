@@ -7,7 +7,7 @@ from equipments.test_triggering import EventSystem
 
 
 
-ser = serial.Serial('/dev/ttyS1')
+ser = serial.Serial('/dev/ttyS7')
 
 ser.parity = serial.PARITY_NONE
 ser.bytesize = serial.EIGHTBITS
@@ -278,31 +278,49 @@ class duodem(EventSystem):
 
     #query message is required when the message come back immediately, thus we avoid the byte lose
     def query_message(self, data, port):
-
+        print('data to write:' + str(data))
         final_message = data
         ser.write(final_message)
+        print('try to read')
+        cnt=1
+        i=0
 
-        s = ser.read()  # read 1 byte
-        message = s
-        message_dec = str(int(s[0]))
+        while (1):
+
+            readed = ser.read()
+            # wating till a begin char not occur
+            while readed[0] != 254:
+                readed = ser.read()
+
+                print('prefix:' + str(readed))
+
+            trace = readed
+            print('readed')
+            # waiting till and end char not occur, meanwhile we store the data to self.m variable
+
+            while readed[0] != 255:
+                readed = ser.read()  # read 1 byte
+                message = readed
+
+                # print('raded byte:'+str(message[0]))
+
+                trace = trace + readed
 
 
-        i_m = 1
-        while (s != b'\xff'):
-            # while (s != b'\xff'):
-            i = 1
-            # while(s!=b'\xff' and i<8): #henche we separate byte after byte
+                i = i + cnt
+                # print('part val:'+str(self.s))
 
-            s = ser.read()  # read 1 bytes
-            message = message + s
-            message_dec = message_dec + ',' + str(int(s[0]))
-            i = i + 1
-            i_m = i_m + 1
+            print('include all' + str(trace))
+            # here we need check the crc
 
+            self.m = (trace)  # put full message into self.m variable
+            # self.pole = bool(1 - self.pole) #the end of the prev process generates a negation of pole
+            self.pole = i2
+            # print(self.m)
+            self.trigger("speakEvent")  # assert event after every data packets
+            # print('phy read:'+str(self.m))
+            i2 = i2 + 1
 
-
-        # message decoding function
-        # request=str(binascii.b2a_hex(message))
-        return message
+        return (message)
 
 

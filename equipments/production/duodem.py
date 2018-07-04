@@ -112,16 +112,18 @@ class EquipmentDuodem():
             #time.sleep(1) #instead of this we should apply a waiting time
             self.ready.wait()
             #time.sleep(0.2)
+            print('current duodem inputval:'+str(duod.inputval))
 
+            print("act time:" + str(time.time))
+
+            act_time = time.time()
             if duod.saying!=None:
 
-                print("act time:"+str(time.time))
 
-                act_time=time.time()
-
-                yield dict(time=act_time, inputval=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg  , last_max_index=duod.last_max_index, pi_bytes=duod.pi_bytes )
+                yield dict(time=act_time, result=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg  , last_max_index=duod.last_max_index, pi_bytes=duod.pi_bytes )
             else:
                 print('wrong frame')
+                #yield dict(time=act_time, inputval=0, decoded_rds=0, decoded_ps=0, max_index=0, pilot_index=0, rds_index=0, mpx_fast_avg=0, mpx_itu_avg=0  , last_max_index=0, pi_bytes=0 )
 
 
             self.ready.clear()

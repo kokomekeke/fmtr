@@ -932,6 +932,8 @@ resources:
 
   TCPIP::10.0.1.4::1001::SOCKET:
     device: device 6
+  TCPIP::10.0.2.18::1234::SOCKET:
+    device: device 6
   TCPIP0::10.0.1.4::1001::SOCKET:
     device: device 6
   TCPIP1::10.0.1.4::1001::SOCKET:

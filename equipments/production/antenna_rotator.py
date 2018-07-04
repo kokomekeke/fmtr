@@ -74,6 +74,8 @@ class EquipmentAntennaROTATOR(Equipment):
                 act_pos = self.query_instance('C')
                 actual_rel = int(act_pos.split("=")[1])
                 measurement = str(float(actual_rel) * 1.208)
+
+
                 #yield dict(time=start_time, result=measurement)
                 #print('act R:'+str(actual_rel))
             self.write_instance('S')

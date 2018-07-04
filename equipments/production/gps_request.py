@@ -13,16 +13,15 @@ class EquipmentGPSRequest(Equipment):
         # port = str(parameters['port_f'])
         # Here we set the 129000 Baud rate
 
-        #TODO miert van ez itt behegesztve es miert nem a felso sorokbol veszi?
-        ip_addr = '10.0.1.4'
-        TCP_IP = '10.0.1.4'
-        port = '1001'
+        TCP_IP=ip_addr = str(parameters["ip_addr_f"])
+        port = str(parameters['port_f'])
+
 
         #-----------------------------------------------------------------------
         #itt bele van hegesztve h minden meres elejen teleneten konfiguralja fel
         #a Tibbo eth-serial interfeszt, hogy jo legyen a bitsebessege
         #print("config tibbo")
-
+        '''
         BUFFER_SIZE = 1000
         TCP_PORT = 23  # config via telnet
 
@@ -60,7 +59,7 @@ class EquipmentGPSRequest(Equipment):
 
         stringdata = data.decode('utf-8')
         print("tibbo converter finished with:" + str(stringdata))
-
+        '''
         # time.sleep('2') #TODO miért nem lehet késleltetni
         #-----------------------------------------------------------------------
 
@@ -91,11 +90,11 @@ class EquipmentGPSRequest(Equipment):
         if self.instance is None:
         '''
         print('read from gps')
-        ip_addr = '10.0.1.4'
-        port = '1001'
+        ip_addr =  str(parameters["ip_addr_f"])
+        port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
-
+        print('addr:'+str(ip_addr)+','+str(port))
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
                                                             write_termination='\r', read_termination='\r')
 
@@ -107,6 +106,7 @@ class EquipmentGPSRequest(Equipment):
             # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
             # ez a valasz mondat yaml ben:
             # "$GPRMC,161403.00,A,4722.84,N,01852.64,E,0.0,0.0,040118,0.0,E*56"
+            print('current pos:'+str(gps_coordinates))
             locked = measure_splitted[2]
             measure_result_n = float((measure_splitted[3]))
             measure_result_e = float((measure_splitted[5]))

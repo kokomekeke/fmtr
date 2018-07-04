@@ -1,5 +1,4 @@
 import datetime
-
 from app.measurements.base import *
 
 
@@ -44,11 +43,23 @@ class MeasureServiceDuodem(MeasureService):
 
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in ant rot")
-        data = kwargs['result'].strip("\r\n\t")
+        data = str(kwargs['result']) #.strip("\r\n\t")
+        data_h = str(kwargs['mpx_itu_avg'])
+        data_last_max = str(kwargs['last_max_index'])
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=self.do_calculation(data, 0, 0)
+            chart=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(data, 0, 0)
+            ),
+            chart_h=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(data_h, 0, 0)
+            ),
+            chart_last_max=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(data_last_max, 0, 0)
+            )
         )
 
     def get_labels_for_chart(self):
@@ -81,9 +92,14 @@ class MeasureServiceDuodem(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
+        print('act data to chart:'+str(kwargs['chart']))
+        print('act data to chart:' + str(kwargs['chart_h']))
+        print('act data to chart:' + str(kwargs['chart_last_max']))
         return dict(
             **kwargs,
-            data=kwargs['chart'],
+            data=self.session.data['chart'],
+            data_h=self.session.data['chart_h'],
+            data_last_max=self.session.data['chart_last_max'],
             labels=self.get_labels_for_chart()
         )
 

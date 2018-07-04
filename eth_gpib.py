@@ -279,9 +279,8 @@ class ResourceManager(Thread):
                 self.card.baud_rate = int(self.baud_rate)
                 self.card.timeout = 200000
                 self.card.data_bits = self.data_bits
-                if self.parity == "odd":
+                if self.parity == "Parity.odd":
                     self.card.parity = constants.Parity.odd
-                    print('the ins is in odd')
 
                 elif self.parity == "Parity.none":
                     self.card.parity = constants.Parity.none
@@ -289,6 +288,7 @@ class ResourceManager(Thread):
                 elif self.parity == "Parity.even":
                     self.card.parity = constants.Parity.even
                 else:
+
                     print('the inst has not get parity:' + str(self.parity))
 
                 self.card.parity = constants.Parity.odd
