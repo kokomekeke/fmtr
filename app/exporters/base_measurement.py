@@ -1917,9 +1917,31 @@ class ExporterDataAccessObject(LoggableMixin):
         )
         return measure_runs
 
-class BaseExporter(LoggableMixin):
 
-    def __init__(self, workstation, equipment, with_images=True, only_last_image=True):
+class ExportFeedback(LoggableMixin):
+
+    def emit_state(self, text=None, finished=False):
+        if text is None:
+            socket.emit("export_state", dict(
+                finished=finished
+            ))
+        else:
+            socket.emit("export_state", dict(
+                text_log=text,
+                finished=finished
+            ))
+
+    def emit_number_of_runs(self, size_of_volume):
+        socket.emit("export_state", dict(
+            num_of_runs=size_of_volume
+        ))
+
+
+class BaseExporter(LoggableMixin):
+    TIMESTAMP_FORMAT_IN_NAMES = "%Y_%m_%d-%H_%M_%S"
+    TIMESTAMP_FORMAT_IN_FEEDBACK = "%Y-%m-%d %H:%M:%S"
+
+    def __init__(self, workstation, equipment, with_images=True, only_last_image=True, working_directory=None):
         super().__init__()
         self.equipment = equipment
         self.workstation = workstation
@@ -1930,6 +1952,9 @@ class BaseExporter(LoggableMixin):
         self.only_last_image = only_last_image
 
         self.dao = ExporterDataAccessObject(equipment=equipment)
+        self.feedback = ExportFeedback()
+
+        self.working_directory = working_directory
 
     @property
     def dpi(self):
@@ -1958,10 +1983,6 @@ class BaseExporter(LoggableMixin):
         return os.path.join(kernel.app.config['EXPORT_FOLDER'])
 
     @property
-    def working_directory(self):
-        raise NotImplementedError('Working directory should be overridden')
-
-    @property
     def final_output_file(self):
         raise NotImplementedError('Final name should be overridden')
 
@@ -1978,13 +1999,21 @@ class BaseExporter(LoggableMixin):
         return final_output_path
 
     def run(self):
-        self.export()
-        self.finish()
+        if self.working_directory is not None:
+            os.makedirs(self.working_directory, exist_ok=True)
+        self.feedback.emit_state(text='Exportálás ...')
+        try:
+            self.export()
+            self.finish()
+        except BaseException as e:
+            self.logger.error(e)
+            traceback.print_exc()
 
     def export(self):
         raise NotImplementedError('Method export should overridden')
 
     def finish(self):
+        self.feedback.emit_state(text='Csomagolás ...')
         compressor = ExportCompressor(
             working_directory=self.export_root_directory_name,
             input_root=self.working_directory,
@@ -1992,7 +2021,11 @@ class BaseExporter(LoggableMixin):
         )
         compressor.compress()
 
+        self.feedback.emit_state(text='Csomagolás sikeresen befejezve.')
+
     def clean_up(self):
+
+        self.feedback.emit_state(text='Letöltött adatok takarítása ...')
         if kernel.app.config['CLEANUP_AFTER_EXPORT']:
             # Toroljuk a munka konyvtarat
             shutil.rmtree(self.working_directory)  # , onerror=onerror)
@@ -2012,6 +2045,7 @@ class BaseExporter(LoggableMixin):
         :return:
         """
         self.logger.warning('Download compressed export output "%s"' % self.final_output_file_with_extension)
+        self.feedback.emit_state(text='Letöltés ...')
 
         if os.path.exists(os.path.realpath(self.final_output_path)):
             return send_file(
@@ -2054,17 +2088,17 @@ class BaseExporter(LoggableMixin):
 class SingleMeasurementExporter(BaseExporter):
 
     def __init__(self, workstation, equipment, measure_run, with_images=True, only_last_image=True):
-        super().__init__(workstation=workstation, equipment=equipment, with_images=with_images,
-                         only_last_image=only_last_image)
+        super().__init__(
+            workstation=workstation,
+            equipment=equipment,
+            with_images=with_images,
+            only_last_image=only_last_image,
+            working_directory=os.path.join(kernel.app.config['EXPORT_FOLDER'], 'single', str(measure_run.id))
+        )
 
         self.measure_run = measure_run
         self.measure = measure_run.measure
         self.measure_service = kernel.service(equipment.slug)
-        self.measure = None
-
-    @property
-    def working_directory(self):
-        return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'single', self.measure_run.id)
 
     @property
     def final_output_file(self):
@@ -2084,7 +2118,7 @@ class SingleMeasurementExporter(BaseExporter):
     def data_filename(self):
         return '%s_%s' % (
             self.measure.name,
-            self.measure_run.start_at
+            datetime.strftime(self.measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
         )
 
     @property
@@ -2133,6 +2167,7 @@ class SingleMeasurementExporter(BaseExporter):
             )
 
     def export(self):
+
         self.export_mesure_run(measure_run=self.measure_run)
 
     def export_mesure_run(self, measure_run: MeasureRun):
@@ -2156,21 +2191,28 @@ class BatchMeasurementExporter(BaseExporter):
                  equipment: Equipment,
                  from_time=None,
                  to_time=None, with_images=True, only_last_image=True):
-        super().__init__(workstation=workstation, equipment=equipment, with_images=with_images,
-                         only_last_image=only_last_image)
+        super().__init__(
+            workstation=workstation,
+            equipment=equipment,
+            with_images=with_images,
+            only_last_image=only_last_image,
+
+            working_directory=os.path.join(kernel.app.config['EXPORT_FOLDER'], 'batch', '%s_%s_%s' % (
+                equipment.slug,
+                from_time,
+                to_time
+            ))
+        )
         self.from_time = from_time
         self.to_time = to_time
         self.measure_seq = measure_seq
 
     @property
-    def working_directory(self):
-        return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'batch')
-
-    @property
     def final_output_file(self):
-        return '%s_%s' % (
+        return '%s_%s-%s' % (
             self.equipment.slug,
-            self.measure.name,
+            datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+            datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
         )
 
     @property
@@ -2189,15 +2231,24 @@ class BatchMeasurementExporter(BaseExporter):
         return measure_runs
 
     def export(self):
+        self.feedback.emit_number_of_runs(self.fetch_measure_runs().count())
+
         for measure_run in self.fetch_measure_runs():
             run_exporter = SingleMeasurementExporter(
                 equipment=self.equipment,
+
                 workstation=self.workstation,
                 with_images=self.with_images,
                 only_last_image=self.only_last_image,
                 measure_run=measure_run
             )
+            run_exporter.working_directory = self.working_directory
             run_exporter.export()
+            self.feedback.emit_state(text='[%s:%s] mérés exportálva' % (
+                measure_run.measure.name,
+                datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
+            ))
+            self.feedback.emit_state(finished=True)
 
 
 class MergedMeasurementExporter(BaseExporter):
@@ -2208,15 +2259,24 @@ class MergedMeasurementExporter(BaseExporter):
                  equipment: Equipment,
                  from_time=None,
                  to_time=None, with_images=True, only_last_image=True):
-        super().__init__(workstation=workstation, equipment=equipment, with_images=with_images,
-                         only_last_image=only_last_image)
+        super().__init__(
+            workstation=workstation,
+            equipment=equipment,
+            with_images=with_images,
+            only_last_image=only_last_image,
+            working_directory=os.path.join(kernel.app.config['EXPORT_FOLDER'], 'merged', '%s_%s_%s' % (
+                equipment.slug,
+                from_time,
+                to_time
+            ))
+        )
         self.from_time = from_time
         self.to_time = to_time
         self.measure_seq = measure_seq
 
     @property
     def working_directory(self):
-        return os.path.join(kernel.app.config['EXPORT_FOLDER'], 'merged')
+        return
 
     @property
     def final_output_file(self):
@@ -2247,14 +2307,15 @@ class MergedMeasurementExporter(BaseExporter):
         equipment = self.equipment
         for measure in self.fetch_measures():
             for measure_run in self.fetch_measure_runs(measure=measure):
-                run_exporter = SingleMeasurementExporter(
-                    equipment=equipment,
-                    workstation=self.workstation,
-                    with_images=self.with_images,
-                    only_last_image=self.only_last_image,
-                    measure_run=measure_run
-                )
-                run_exporter.run()
+                with SingleMeasurementExporter(
+                        equipment=equipment,
+                        workstation=self.workstation,
+                        with_images=self.with_images,
+                        only_last_image=self.only_last_image,
+                        measure_run=measure_run
+                ) as run_exporter:
+                    run_exporter.working_directory = self.working_directory
+                    run_exporter.run()
 
 
 class ExportCompressor(LoggableMixin):
@@ -2294,13 +2355,14 @@ class ExportCompressor(LoggableMixin):
 
 class ExportFileWriter:
     CHARACTER_ENCODING = 'utf-8'
+    DATA_EXTENSION = 'csv'
 
     def __init__(self, working_directory, output_filename):
         self.working_directory = working_directory
         self.output_filename = output_filename
         self.fh = None
 
-    def _open_file(self, path, name, mode='x'):
+    def _open_file(self, path, name, mode='w'):
         """
         Open file for export.
         :param path: Root path of the file
@@ -2309,10 +2371,11 @@ class ExportFileWriter:
         :return: File handler
         """
         os.makedirs(path, exist_ok=True)
-        return io.open(os.path.join(path, name), mode, encoding=self.CHARACTER_ENCODING)
+        return io.open(os.path.join(path, '%s.%s' % (name, self.DATA_EXTENSION)), mode,
+                       encoding=self.CHARACTER_ENCODING)
 
     def __enter__(self):
-        self.fh = self._open_file(self.working_directory, self.output_filename, mode='x')
+        self.fh = self._open_file(self.working_directory, self.output_filename, mode='w')
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
