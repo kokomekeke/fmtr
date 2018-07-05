@@ -297,7 +297,8 @@ class Kernel(Command):
             raise ApplicationException(cause=ex, message='Startup parameters initialization failed.')
 
     def apply(self, database_name):
-        self.app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
+        self.app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@10.0.2.3/' + database_name)
+        # self.app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
         self.app.logger.warning('FMeter configuration changed to database %s' % database_name)
 
     def _convert_underscore_to_camelcase(self, word):

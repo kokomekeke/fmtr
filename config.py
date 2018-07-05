@@ -110,7 +110,8 @@ class DevelopmentConfig(Config):
     DEBUG = True
 
 class StagingConfig(Config):
-    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
+    SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@10.0.2.3/fmeter_dev'
+    # SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
     # SQLALCHEMY_MAX_OVERFLOW = 100
