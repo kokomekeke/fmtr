@@ -18,7 +18,8 @@ from sqlalchemy import func
 
 import app
 from app.exceptions import MeasureException, PersistenceException, ExportException
-from app.exporters.base_measurement import BatchMeasurementExport, MergedMeasurementExport
+from app.exporters.base_measurement import BatchMeasurementExport, MergedMeasurementExport, SingleMeasurementExporter, \
+    BatchMeasurementExporter, MergedMeasurementExporter
 from app.exporters.base_measurement import SingleMeasurementExport
 from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
@@ -131,7 +132,8 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         active_result_page = 1 if active_result_page is None else active_result_page
         offset_val = 0 if opened_measure_id != measure.id else (active_result_page - 1) * PER_PAGE
         """ eredmenyek szurese datum alapjan, es csak az adott paginated page szürése """
-        all_in_interval = measure.get_measure_runs_by_interval(from_ts=from_time, to_ts=to_time).order_by(desc(MeasureRun.start_at))
+        all_in_interval = measure.get_measure_runs_by_interval(from_ts=from_time, to_ts=to_time).order_by(
+            desc(MeasureRun.start_at))
         tc = all_in_interval.count() if from_time and to_time else all_in_interval.count()
         paginated_runs[measure.id] = all_in_interval[offset_val:offset_val + PER_PAGE]
         """ külön paginator minden eredmenynek """
@@ -534,7 +536,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     measure_service = app.kernel().service(equipment_slug)  # type: Measure
 
     print('available to get the id')
-    exporter = SingleMeasurementExport(
+    exporter = SingleMeasurementExporter(
         measure_run=measure_run,
         equipment=equipment,
         workstation=app.kernel().workstation)
@@ -622,11 +624,11 @@ def export(equipment_slug, run_id, to_zip=False):
     measure_run = MeasureRun.query.get(run_id)
     from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
-    meas_export = SingleMeasurementExport(
+    meas_export = SingleMeasurementExporter(
         measure_run=measure_run,
         equipment=equipment,
-        from_time=from_time,
-        to_time=to_time,
+        # from_time=from_time,
+        # to_time=to_time,
         workstation=app.kernel().workstation
     )
 
@@ -668,30 +670,47 @@ def export_batch(equipment_slug):
 
         if concat_measures:
             try:
-                meas_export = MergedMeasurementExport(
+                # meas_export = MergedMeasurementExport(
+                #     measure_seq=measure_seq,
+                #     equipment=equipment,
+                #     from_time=from_time,
+                #     to_time=to_time,
+                #     workstation=app.kernel().workstation,
+                #     generate_images=generate_images
+                # )
+                meas_export = MergedMeasurementExporter(
                     measure_seq=measure_seq,
                     equipment=equipment,
                     from_time=from_time,
                     to_time=to_time,
                     workstation=app.kernel().workstation,
-                    generate_images=generate_images
+                    with_images=generate_images
                 )
+
             except BaseException as huhu:
                 traceback.print_exc()
                 current_kernel.app.logger.error(huhu)
         else:
-            measure_runs = equipment.filter_measure_runs(
-                to_time=to_time,
-                from_time=from_time,
-                measure_seq=measure_seq
-            )
-            meas_export = BatchMeasurementExport(
-                measure_runs=measure_runs,
+            # measure_runs = equipment.filter_measure_runs(
+            #     to_time=to_time,
+            #     from_time=from_time,
+            #     measure_seq=measure_seq
+            # )
+            # meas_export = BatchMeasurementExport(
+            #     measure_runs=measure_runs,
+            #     equipment=equipment,
+            #     from_time=from_time,
+            #     to_time=to_time,
+            #     workstation=app.kernel().workstation,
+            #     generate_images=generate_images,
+            # )
+            meas_export = BatchMeasurementExporter(
+                measure_seq=measure_seq,
                 equipment=equipment,
                 from_time=from_time,
                 to_time=to_time,
                 workstation=app.kernel().workstation,
-                generate_images=generate_images,
+                with_images=generate_images,
             )
 
         # generated_file_path = meas_export.run_export_in_separated_thread()
