@@ -611,6 +611,23 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 UI_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 
 
+@blueprint.route("/measurements/export/cancel", methods=['POST'])
+def cancel_export():
+    try:
+        process_id = request.json['process_id']
+        return make_response(jsonify(dict(
+            process_id=process_id,
+            result='ok'
+        )))
+
+    except BaseException as e:
+
+        return make_response(jsonify(dict(
+            message=str(e),
+            result='failed'
+        )))
+
+
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export", methods=['POST'])
 def export(equipment_slug, run_id, to_zip=False):
     start_timestamp = datetime.now()
