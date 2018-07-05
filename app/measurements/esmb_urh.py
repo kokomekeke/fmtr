@@ -85,12 +85,28 @@ class MeasureServiceEsmbURH(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         print("doing addtiional calculations in ant rot")
+        level =  kwargs['result']
+        bandw = kwargs['bandw']
+        offset_freq = kwargs['offset_freq']
 
-        calculation = dict()
 
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
+        calculation = dict(
+            lev=level,
+            bandw=bandw,
+            offset_freq=offset_freq
+
+        )
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('bandw').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('offset_freq').set_value_from_owner().set_unit(unit='Hz').append()
+
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
+
+
 
     def get_indicators(self, **kwargs):
         calculation = dict()

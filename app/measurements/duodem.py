@@ -70,9 +70,43 @@ class MeasureServiceDuodem(MeasureService):
     def get_additional_calculation(self, **kwargs):
         print("doing addtiional calculations in ant rot")
 
-        calculation = dict()
+        level = kwargs['result']
+        decoded_rds = kwargs['decoded_rds']
+        decoded_ps = kwargs['decoded_ps']
+        max_index = kwargs['max_index']
+        pilot_index = kwargs['pilot_index']
+        rds_index = kwargs['rds_index']
+        mpx_fast_avg = kwargs['mpx_fast_avg']
+        mpx_itu_avg= kwargs['mpx_itu_avg']
+        last_max_index = kwargs['last_max_index']
+        pi_bytes = kwargs['pi_bytes']
 
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
+        calculation = dict(
+            lev=level,
+            decoded_rds=decoded_rds,
+            decoded_ps=decoded_ps,
+            max_index=max_index,
+            pilot_index=pilot_index,
+            rds_index=rds_index,
+            mpx_fast_avg=mpx_fast_avg,
+            pi_bytes=pi_bytes,
+            last_max_index=last_max_index,
+            mpx_itu_avg=mpx_itu_avg
+
+        )
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
+            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('decoded_rds').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('max_index').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('pilot_index').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('rds_index').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('pi_bytes').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='Hz').append()
+
+        self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
