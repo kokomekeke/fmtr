@@ -2087,7 +2087,7 @@ class BaseExporter(LoggableMixin):
 
 class SingleMeasurementExporter(BaseExporter):
 
-    def __init__(self, workstation, equipment, measure_run, with_images=True, only_last_image=True):
+    def __init__(self, workstation, equipment, measure_run, with_images=True, only_last_image=True, with_header=True):
         super().__init__(
             workstation=workstation,
             equipment=equipment,
@@ -2099,12 +2099,23 @@ class SingleMeasurementExporter(BaseExporter):
         self.measure_run = measure_run
         self.measure = measure_run.measure
         self.measure_service = kernel.service(equipment.slug)
+        self.with_header = with_header
+
+        self.data_filename = '%s_%s' % (
+            self.measure.name,
+            datetime.strftime(self.measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
+        )
+
+        self.image_filename = '%s_%s' % (
+            self.measure.name,
+            datetime.strftime(self.measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
+        )
 
     @property
     def final_output_file(self):
         return '%s_%s' % (
             self.measure.name,
-            self.measure_run.start_at
+            datetime.strftime(self.measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
         )
 
     @property
@@ -2112,20 +2123,6 @@ class SingleMeasurementExporter(BaseExporter):
         return '%s.%s' % (
             self.final_output_file,
             ExportCompressor.COMPRESSED_OUTPUT_FORMAT_TYPE
-        )
-
-    @property
-    def data_filename(self):
-        return '%s_%s' % (
-            self.measure.name,
-            datetime.strftime(self.measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
-        )
-
-    @property
-    def image_filename(self):
-        return '%s_%s' % (
-            self.measure.name,
-            self.measure_run.start_at
         )
 
     def write_image(self, measure_result: MeasureResult):
@@ -2142,13 +2139,14 @@ class SingleMeasurementExporter(BaseExporter):
             writer.markers(measure_result=measure_result, measure_service=self.measure_service)
             writer.plot(measure_result=measure_result, measure_service=self.measure_service)
 
-    def write_data_file(self, measure_run: MeasureRun, with_header=True):
+    def write_data_file(self, measure_run: MeasureRun):
         with ExportFileWriter(
                 working_directory=self.working_directory,
                 # relative_path=self.measure_run.id,
-                output_filename=self.data_filename
+                output_filename=self.data_filename,
+                mode='w' if self.with_header else 'a'
         ) as writer:
-            if with_header:
+            if self.with_header:
                 writer.header(
                     workstation=self.workstation,
                     measure=self.measure,
@@ -2157,8 +2155,8 @@ class SingleMeasurementExporter(BaseExporter):
                     antenna=Antenna()
                 )
 
-            for measure_result in measure_run.results:
-                writer.markers(measure_result=measure_result)
+                for measure_result in measure_run.results:
+                    writer.markers(measure_result=measure_result)
 
             writer.body(
                 measure=self.measure,
@@ -2190,7 +2188,10 @@ class BatchMeasurementExporter(BaseExporter):
                  workstation: Workstation,
                  equipment: Equipment,
                  from_time=None,
-                 to_time=None, with_images=True, only_last_image=True):
+                 to_time=None,
+                 concatenate_results=False,
+                 with_images=True,
+                 only_last_image=True):
         super().__init__(
             workstation=workstation,
             equipment=equipment,
@@ -2199,13 +2200,29 @@ class BatchMeasurementExporter(BaseExporter):
 
             working_directory=os.path.join(kernel.app.config['EXPORT_FOLDER'], 'batch', '%s_%s_%s' % (
                 equipment.slug,
-                from_time,
-                to_time
+                datetime.strftime(from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+                datetime.strftime(to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
             ))
         )
         self.from_time = from_time
         self.to_time = to_time
         self.measure_seq = measure_seq
+        self.concatenate_results = concatenate_results
+
+    def get_data_filename(self, measure_run: MeasureRun):
+        if self.concatenate_results:
+            return '%s_%s_%s-%s' % (
+                self.equipment.slug,
+                measure_run.measure.name,
+                datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+                datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
+            )
+        else:
+            return '%s_%s_%s' % (
+                self.equipment.slug,
+                measure_run.measure.name,
+                datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
+            )
 
     @property
     def final_output_file(self):
@@ -2230,8 +2247,14 @@ class BatchMeasurementExporter(BaseExporter):
         )
         return measure_runs
 
-    def export(self):
+    def run(self):
         self.feedback.emit_number_of_runs(self.fetch_measure_runs().count())
+        super().run()
+
+    def export(self):
+
+
+        first_run = True
 
         for measure_run in self.fetch_measure_runs():
             run_exporter = SingleMeasurementExporter(
@@ -2240,8 +2263,10 @@ class BatchMeasurementExporter(BaseExporter):
                 workstation=self.workstation,
                 with_images=self.with_images,
                 only_last_image=self.only_last_image,
-                measure_run=measure_run
+                measure_run=measure_run,
+                with_header=first_run
             )
+            run_exporter.data_filename = self.get_data_filename(measure_run=measure_run)
             run_exporter.working_directory = self.working_directory
             run_exporter.export()
             self.feedback.emit_state(text='[%s:%s] mérés exportálva' % (
@@ -2249,6 +2274,8 @@ class BatchMeasurementExporter(BaseExporter):
                 datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
             ))
             self.feedback.emit_state(finished=True)
+            if self.concatenate_results:
+                first_run = False
 
 
 class MergedMeasurementExporter(BaseExporter):
@@ -2258,7 +2285,9 @@ class MergedMeasurementExporter(BaseExporter):
                  workstation: Workstation,
                  equipment: Equipment,
                  from_time=None,
-                 to_time=None, with_images=True, only_last_image=True):
+                 to_time=None,
+                 with_images=True,
+                 only_last_image=True):
         super().__init__(
             workstation=workstation,
             equipment=equipment,
@@ -2266,8 +2295,8 @@ class MergedMeasurementExporter(BaseExporter):
             only_last_image=only_last_image,
             working_directory=os.path.join(kernel.app.config['EXPORT_FOLDER'], 'merged', '%s_%s_%s' % (
                 equipment.slug,
-                from_time,
-                to_time
+                datetime.strftime(from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+                datetime.strftime(to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
             ))
         )
         self.from_time = from_time
@@ -2275,14 +2304,11 @@ class MergedMeasurementExporter(BaseExporter):
         self.measure_seq = measure_seq
 
     @property
-    def working_directory(self):
-        return
-
-    @property
     def final_output_file(self):
-        return '%s_%s' % (
+        return '%s_%s-%s' % (
             self.equipment.slug,
-            self.measure.name,
+            datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+            datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
         )
 
     @property
@@ -2303,19 +2329,30 @@ class MergedMeasurementExporter(BaseExporter):
         )
         return measure_runs
 
+    def run(self):
+        self.feedback.emit_number_of_runs(self.dao.fetch_measure_runs(
+            from_time=self.from_time,
+            to_time=self.to_time,
+            measure_seq=self.measure_seq
+        ).count())
+        super().run()
+
+
     def export(self):
         equipment = self.equipment
         for measure in self.fetch_measures():
-            for measure_run in self.fetch_measure_runs(measure=measure):
-                with SingleMeasurementExporter(
-                        equipment=equipment,
-                        workstation=self.workstation,
-                        with_images=self.with_images,
-                        only_last_image=self.only_last_image,
-                        measure_run=measure_run
-                ) as run_exporter:
-                    run_exporter.working_directory = self.working_directory
-                    run_exporter.run()
+            run_exporter = BatchMeasurementExporter(
+                equipment=equipment,
+                workstation=self.workstation,
+                with_images=self.with_images,
+                only_last_image=self.only_last_image,
+                measure_seq=[measure.id],
+                concatenate_results=True,
+                from_time=self.from_time,
+                to_time=self.to_time
+            )
+            run_exporter.working_directory = self.working_directory
+            run_exporter.export()
 
 
 class ExportCompressor(LoggableMixin):
@@ -2357,9 +2394,10 @@ class ExportFileWriter:
     CHARACTER_ENCODING = 'utf-8'
     DATA_EXTENSION = 'csv'
 
-    def __init__(self, working_directory, output_filename):
+    def __init__(self, working_directory, output_filename, mode='w'):
         self.working_directory = working_directory
         self.output_filename = output_filename
+        self.mode = mode
         self.fh = None
 
     def _open_file(self, path, name, mode='w'):
@@ -2375,7 +2413,7 @@ class ExportFileWriter:
                        encoding=self.CHARACTER_ENCODING)
 
     def __enter__(self):
-        self.fh = self._open_file(self.working_directory, self.output_filename, mode='w')
+        self.fh = self._open_file(self.working_directory, self.output_filename, mode=self.mode)
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -2422,7 +2460,6 @@ class ExportFileWriter:
                 measure_result=measure_result,
                 k_factor=k_factor
             )
-            print('Write body-line: %s' % line)
             self.fh.write("%s\n" % ', '.join(str(e) for e in line))
         return self
 
