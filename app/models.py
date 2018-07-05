@@ -350,7 +350,7 @@ class MeasureRun(db.Model, ModelJsonable):
 
     @property
     def last_result(self):
-        return self.results_query().order_by(desc(MeasureResult.created_at)).first()
+        return self.results_query.order_by(desc(MeasureResult.created_at)).first()
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'

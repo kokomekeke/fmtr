@@ -1956,6 +1956,8 @@ class BaseExporter(LoggableMixin):
 
         self.working_directory = working_directory
 
+        self.pool = eventlet.GreenPool(size=1)
+
     @property
     def dpi(self):
         return kernel.app.config['EXPORT_IMAGE_DPI']
@@ -2003,13 +2005,18 @@ class BaseExporter(LoggableMixin):
             os.makedirs(self.working_directory, exist_ok=True)
         self.feedback.emit_state(text='Exportálás ...')
         try:
-            self.export()
+
+            pile = eventlet.GreenPile(size_or_pool=self.pool)
+
+            self.export(pile=pile)
+            time.sleep(5)
+            self.pool.waitall()
             self.finish()
         except BaseException as e:
             self.logger.error(e)
             traceback.print_exc()
 
-    def export(self):
+    def export(self, pile: eventlet.GreenPile):
         raise NotImplementedError('Method export should overridden')
 
     def finish(self):
@@ -2164,7 +2171,7 @@ class SingleMeasurementExporter(BaseExporter):
                 measure_service=self.measure_service
             )
 
-    def export(self):
+    def export(self, pile: eventlet.GreenPile):
 
         self.export_mesure_run(measure_run=self.measure_run)
 
@@ -2224,6 +2231,21 @@ class BatchMeasurementExporter(BaseExporter):
                 datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
             )
 
+    def get_image_filename(self, measure_run: MeasureRun):
+        if self.concatenate_results:
+            return '%s_%s_%s-%s' % (
+                self.equipment.slug,
+                measure_run.measure.name,
+                datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+                datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
+            )
+        else:
+            return '%s_%s_%s' % (
+                self.equipment.slug,
+                measure_run.measure.name,
+                datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
+            )
+
     @property
     def final_output_file(self):
         return '%s_%s-%s' % (
@@ -2251,12 +2273,8 @@ class BatchMeasurementExporter(BaseExporter):
         self.feedback.emit_number_of_runs(self.fetch_measure_runs().count())
         super().run()
 
-    def export(self):
-
-
-        first_run = True
-
-        for measure_run in self.fetch_measure_runs():
+    def parallel_export(self, pile: eventlet.GreenPile, measure_run, first_run):
+        try:
             run_exporter = SingleMeasurementExporter(
                 equipment=self.equipment,
 
@@ -2267,15 +2285,35 @@ class BatchMeasurementExporter(BaseExporter):
                 with_header=first_run
             )
             run_exporter.data_filename = self.get_data_filename(measure_run=measure_run)
+            run_exporter.data_filename = self.get_image_filename(measure_run=measure_run)
             run_exporter.working_directory = self.working_directory
-            run_exporter.export()
+            run_exporter.export(pile=pile)
             self.feedback.emit_state(text='[%s:%s] mérés exportálva' % (
                 measure_run.measure.name,
                 datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
             ))
             self.feedback.emit_state(finished=True)
-            if self.concatenate_results:
-                first_run = False
+        except BaseException as e:
+            self.logger.error(str(e))
+
+    def export(self, pile: eventlet.GreenPile):
+        first_run = True
+
+        if self.concatenate_results:
+            for measure_run in self.fetch_measure_runs():
+                self.parallel_export(measure_run=measure_run, first_run=first_run, pile=pile)
+                if self.concatenate_results:
+                    first_run = False
+        else:
+            for measure_run in self.fetch_measure_runs():
+                # pile.spawn(self.parallel_export, measure_run=measure_run, first_run=first_run, pile=pile)
+                self.parallel_export(measure_run=measure_run, first_run=first_run, pile=pile)
+                self.logger.warning('[%s:%s] spawned export process' % (
+                    measure_run.measure.name,
+                    datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
+                ))
+                if self.concatenate_results:
+                    first_run = False
 
 
 class MergedMeasurementExporter(BaseExporter):
@@ -2337,8 +2375,7 @@ class MergedMeasurementExporter(BaseExporter):
         ).count())
         super().run()
 
-
-    def export(self):
+    def export(self, pile: eventlet.GreenPile):
         equipment = self.equipment
         for measure in self.fetch_measures():
             run_exporter = BatchMeasurementExporter(
@@ -2352,7 +2389,7 @@ class MergedMeasurementExporter(BaseExporter):
                 to_time=self.to_time
             )
             run_exporter.working_directory = self.working_directory
-            run_exporter.export()
+            run_exporter.export(pile=pile)
 
 
 class ExportCompressor(LoggableMixin):
@@ -2507,7 +2544,10 @@ class ExportImageFileWriter:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.plt.savefig(
-            fname=os.path.join(self.working_directory, self.output_filename),
+            fname=os.path.join(self.working_directory, '%s.%s' % (
+                self.output_filename,
+                self.EXPORT_IMAGE_EXTENSION_TYPE
+            )),
             format=self.EXPORT_IMAGE_EXTENSION_TYPE,
             dpi=self.dpi
         )
