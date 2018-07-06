@@ -242,6 +242,11 @@ class duodem(EventSystem):
             while self.s[0]!=254:
                 self.s=ser.read()
 
+                try:
+                    self.s[0] != 254
+                except IndexError:
+                    break
+
                 print('prefix:'+str(self.s))
 
             trace=self.s

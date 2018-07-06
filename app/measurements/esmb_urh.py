@@ -17,11 +17,6 @@ class MeasureServiceEsmbURH(MeasureService):
     measure_results = []
     amp_k_fact = 0
 
-    related_equipments = {
-        'miki_selector': 'miki_id',
-        'antenna_rotator': 'rotator_id'
-    }
-
     equipment_param_keys = [
         'det_f',
         'interval',
@@ -60,13 +55,7 @@ class MeasureServiceEsmbURH(MeasureService):
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
 
-        miki_id = self.config['miki_id']
-        print('this is the esmb id:' + str(miki_id))
-        self.miki_conf = self.get_config(miki_id)
 
-        rotator_id = self.config['rotator_id']
-        print('this is the rotator id:' + str(rotator_id))
-        self.rotator_conf = self.get_config(rotator_id)
 
         super().config_equipment(self.equipment_params)
 
