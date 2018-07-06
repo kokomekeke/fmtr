@@ -134,6 +134,21 @@ class Scheduler:
         if self.measure.equipment.slug == 'gps_request':
             self.que_id = 5
 
+        if self.measure.equipment.slug == 'duodem':
+            self.que_id = 1
+        if self.measure.equipment.slug == 'esmb_urh':
+            self.que_id = 1
+        if self.measure.equipment.slug == 'miki_selector':
+            self.que_id = 1
+        if self.measure.equipment.slug == 'adam_relay':
+            self.que_id = 1
+        if self.measure.equipment.slug == 'antenna_rotator':
+            self.que_id = 1
+        if self.measure.equipment.slug == 'urh_band_measure_hp':
+            self.que_id = 1
+        if self.measure.equipment.slug == 'sat_tanberg':
+            self.que_id = 2
+
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(
                 schedule_db.start_date,

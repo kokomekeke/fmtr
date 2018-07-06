@@ -12,6 +12,7 @@ class EquipmentFieldStrengthESMB(Equipment):
     def config(self, parameters):
 
         print('config esmb with this params:'+str(parameters))
+        '''
         self.check_parameters([
             "frequency_f",
             "ip_addr_f",
@@ -22,10 +23,13 @@ class EquipmentFieldStrengthESMB(Equipment):
             "dem_f",
             "divider_f"
         ], parameters)
+        '''
 
         frequency = float(parameters['frequency_f'])
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        #ip_addr = str(parameters['ip_addr_f'])
+        ip_addr='10.0.1.6'
+        port='5555'
+        #port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
@@ -56,15 +60,19 @@ class EquipmentFieldStrengthESMB(Equipment):
         time.sleep(TIME_TO_SLEEP)
 
     def measure(self, parameters):
+        '''
         self.check_parameters([
             "ip_addr_f",
             "port_f",
             "interval",
             "period"
         ], parameters)
+        '''
+        #ip_addr = str(parameters['ip_addr_f'])
+        #port = str(parameters['port_f'])
 
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        ip_addr = '10.0.1.6'
+        port = '5555'
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
