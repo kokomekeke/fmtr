@@ -36,13 +36,6 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     adam_measure = None
 
-    related_equipments = {
-        'adam_relay': 'adam_id',
-        'antenna_rotator': 'rotator_id',
-        'miki_selector': 'miki_id'
-
-    }
-
     export_type = 'BANDSCAN'
 
     def __init__(self):
@@ -55,14 +48,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
 
-        adam_id = self.config['adam_id']
-        self.adam_conf = self.get_config(adam_id)
 
-        miki_id = self.config['miki_id']
-        self.miki_conf = self.get_config(miki_id)
-
-        rotator_id = self.config['rotator_id']
-        self.rotator_conf = self.get_config(rotator_id)
 
         self.equipment_params['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
         self.equipment_params['sch_type'] = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
