@@ -112,7 +112,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
         self.logger.info("full esmb fft config:" + str(self.config))
 
-        self.equipment_params['k_factor'] = 20 #db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
+
         # TODO: recheck
         self.equipment_params['delay_time'] = 5#self.config['interval'] + 5
         self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
