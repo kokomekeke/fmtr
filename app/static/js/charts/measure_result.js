@@ -367,12 +367,29 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
 Object.assign(GpsRequestMeasureResult.prototype, general_chartable);
 Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 
-class DuodemMeasureResult extends GpsRequestMeasureResult {
+class DuodemMeasureResult extends BaseMeasureResult {
+
+    initVariables(element) {
+        super.initVariables(element);
+//        this.default_options.data.datasets[0].label = 'Field strength';
+//        this.default_options.data.datasets[1].label = 'Field strength';
+    }
+
+
+    postProcessData(ts, data) {
+        console.debug('DuodemMeasureResult.postProcessData', data);
+        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
+        this.chart.data.datasets[0].data = data.data;
+        this.chart.data.datasets[1].data = data.data_h;
+        this.chart.data.datasets[1].data = data.data_last_max;
+        this.setXAxisAsTime(this.chart.options);
+    }
 
 }
 
 Object.assign(DuodemMeasureResult.prototype, general_chartable);
 Object.assign(DuodemMeasureResult.prototype, duodem_initiable);
+
 
 class SatTandbergMeasureResult extends GpsRequestMeasureResult {
 

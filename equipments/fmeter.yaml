@@ -841,6 +841,39 @@ devices:
         setter:
           q: "L"
 
+  yaesu_antenna_rotator:
+    eom:
+      ASRL INSTR:
+        q: "\r\n"
+        r: "\n"
+      USB INSTR:
+        q: "\n"
+        r: "\n"
+      TCPIP INSTR:
+        q: "\n"
+        r: "\n"
+      GPIB INSTR:
+        q: "\n"
+        r: "\n"
+    dialogues:
+      - q: "*IDN?"
+        r: "YAESU"
+    error:
+      error_queue:
+        - q: ':SYST:ERR?'
+          default: '0, No Error'
+          command_error: '1, Command error'
+    properties:
+      actual_position:
+#        default: "000"
+        getter:
+          q: "C"
+          r: "X=00"
+#        setter:
+#          q: "M{:.3f}"
+        specs:
+          type: str
+
 resources:
 
 
@@ -899,6 +932,8 @@ resources:
 
   TCPIP::10.0.1.4::1001::SOCKET:
     device: device 6
+  TCPIP::10.0.2.18::1234::SOCKET:
+    device: device 6
   TCPIP0::10.0.1.4::1001::SOCKET:
     device: device 6
   TCPIP1::10.0.1.4::1001::SOCKET:
@@ -952,4 +987,7 @@ resources:
   ASRLCOM4::INSTR:
     device: device 11
 
-
+  ASRL0::INSTR:
+    device: yaesu_antenna_rotator
+  ASRL/dev/ttyS0::INSTR:
+    device: yaesu_antenna_rotator
