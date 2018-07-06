@@ -17,16 +17,23 @@ class MeasureServiceDuodem(MeasureService):
         'wbfm_noise_dam_f',
         'nbfm_noise_dam_f',
         'nbfm_vol_f',
-        'ch2_meas_mod_f'
+        'ch2_meas_mod_f',
+        'det_f',
+        'frequency_f',
+        'dem_f',
+        'bw_f',
+        'divider_f',
+        'meas_time_f',
+        'ant_addr_first_f',
+        'ant_addr_second_f',
+        'ant_addr_third_f',
+        'inst_addr_first_f',
+        'inst_addr_second_f',
+        'inst_addr_third_f',
+        'set_pos_f'
 
     ]
 
-    related_equipments = {
-        'esmb_urh': 'esmb_id',
-        'antenna_rotator':'rotator_id',
-        'miki_selector':'miki_id'
-
-    }
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -97,12 +104,10 @@ class MeasureServiceDuodem(MeasureService):
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('decoded_rds').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('max_index').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('pilot_index').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('rds_index').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('pi_bytes').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('last_max_index').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='Hz').append()
 

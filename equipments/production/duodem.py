@@ -13,14 +13,15 @@ from events import Events
 import threading
 from threading import Thread, Event
 import math
-
+from equipments.production import esmb_urh, antenna_rotator, miki_selector
+from equipments.equipment_base import *
 
 
 
 my_duodem = app.kernel().service('duodem_phy')
 
 @kernel.service_decorator('duodem_eq')
-class EquipmentDuodem():
+class EquipmentDuodem(Equipment):
     saying='none'
 
     inputval='none'
@@ -46,12 +47,28 @@ class EquipmentDuodem():
         ch2_meas_mod=parameters['ch2_meas_mod_f']
         #operation_mode=parameters['operation_mode_f']
         operation_mode='ch2_data'
+        #ESMB parameters
+
 
 
         print('act config params:'+str(period)+str(ch1_mod)+','+str(wbfm_noise_dam)+','+str(nbfm_noise_dam)+','+str(nbfm_vol)+','+str(ch2_meas_mod)+',')
         #we use here the configuration method, if it is write- listen type,
         # the query type required immediately read so not need to config that
         #here we can config the basic parameters which are above, and we can issue the services if that is neccessary
+        #esmb_module=esmb_urh.EquipmentEsmbURH.config
+        #esmb_module(Eq, parameters)
+
+        esmb_module = esmb_urh.EquipmentEsmbURH()
+        esmb_module.config(parameters)
+
+        miki_module=miki_selector.EquipmentMikiSELECTOR()
+        miki_module.config(parameters)
+
+
+        rotator_module=antenna_rotator.EquipmentAntennaROTATOR()
+        print('begin to conf the ant rot')
+        rotator_module.config(parameters)
+        print('finish the conf of ant rot')
         '''
         #TODO handle configuration functions, neccessary for every scheduled measures
         duodem_functions.ch1_mod_sel(1, ch1_mod)

@@ -30,6 +30,7 @@ class EquipmentMikiSELECTOR(Equipment):
             '[%s] miki config params: %s' % (app.kernel().environment, str(parameters['ant_addr_first_f'])))
 
         ip_addr = str(parameters['ip_addr_f'])
+        ip_addr='15'
         ant_addr_first = str(parameters['ant_addr_first_f'])
         ant_addr_second = str(parameters['ant_addr_second_f'])
         ant_addr_third = str(parameters['ant_addr_third_f'])

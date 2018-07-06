@@ -6,6 +6,8 @@ import time
 class EquipmentEsmbURH(Equipment):
 
     def config(self, parameters):
+        print('act emsb conf params'+str(parameters))
+        '''
         self.check_parameters([
             "frequency_f",
             "ip_addr_f",
@@ -16,10 +18,10 @@ class EquipmentEsmbURH(Equipment):
             "dem_f",
             "divider_f"
         ], parameters)
-
+        '''
         frequency = float(parameters['frequency_f'])
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        ip_addr = '10.0.1.6' #str(parameters['ip_addr_f'])
+        port = '5555' #str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
