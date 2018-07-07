@@ -125,7 +125,6 @@ class ExportWidget {
         };
 
         export_req.setRequestHeader('Content-type', 'application/json');
-        export_req.
         export_req.send(formData);
 
         this.exportProcessRunningIndication();
@@ -232,23 +231,22 @@ class ExportWidget {
 
     toggleProcessIndicatorsVisbility(visible) {
 
-
+        let self = this;
         let formData = {};
         formData = JSON.stringify({
-            process_id='1'
+            process_id: '1'
         });
 
         const export_req = new XMLHttpRequest();
 
 
-        export_req = new XMLHttpRequest();
         export_req.open('POST', this.cancel_endpoint, true);
 
         export_req.responseType = 'application/json';
         /* Handle file as an ajax response */
         export_req.onload = function () {
             if (this.status === 200) {
-                this.elements.export_progress_box.style.display = visible ? "block" : "none";
+                self.elements.export_progress_box.style.display = visible ? "block" : "none";
             } else {
                 console.log('Cancelling export failed');
             }

@@ -18,9 +18,8 @@ from sqlalchemy import func
 
 import app
 from app.exceptions import MeasureException, PersistenceException, ExportException
-from app.exporters.base_measurement import BatchMeasurementExport, MergedMeasurementExport, SingleMeasurementExporter, \
-    BatchMeasurementExporter, MergedMeasurementExporter
-from app.exporters.base_measurement import SingleMeasurementExport
+from app.exporters.base_measurement import SingleMeasurementExporter, BatchMeasurementExporter, \
+    MergedMeasurementExporter
 from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
