@@ -33,12 +33,12 @@ global kernel_registry
 kernel_registry = KernelRegistry()
 
 eventlet.monkey_patch(
-    os=True,
-    # select=True,
-    socket=True,
-    thread=True,
-    time=True,
-    psycopg=True
+    # os=True,
+    # # select=True,
+    # socket=True,
+    # thread=True,
+    # time=True,
+    # psycopg=True
 )
 
 import psycogreen.eventlet

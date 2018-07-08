@@ -684,8 +684,9 @@ def export_batch(equipment_slug):
         generate_images = request_json['generate_images']
         concat_measures = request_json['concat_measures']
 
-        if concat_measures:
-            try:
+        try:
+            if concat_measures:
+
                 # meas_export = MergedMeasurementExport(
                 #     measure_seq=measure_seq,
                 #     equipment=equipment,
@@ -703,36 +704,38 @@ def export_batch(equipment_slug):
                     with_images=generate_images
                 )
 
-            except BaseException as huhu:
-                traceback.print_exc()
-                current_kernel.app.logger.error(huhu)
-        else:
-            # measure_runs = equipment.filter_measure_runs(
-            #     to_time=to_time,
-            #     from_time=from_time,
-            #     measure_seq=measure_seq
-            # )
-            # meas_export = BatchMeasurementExport(
-            #     measure_runs=measure_runs,
-            #     equipment=equipment,
-            #     from_time=from_time,
-            #     to_time=to_time,
-            #     workstation=app.kernel().workstation,
-            #     generate_images=generate_images,
-            # )
-            meas_export = BatchMeasurementExporter(
-                measure_seq=measure_seq,
-                equipment=equipment,
-                from_time=from_time,
-                to_time=to_time,
-                workstation=app.kernel().workstation,
-                with_images=generate_images,
-            )
 
-        # generated_file_path = meas_export.run_export_in_separated_thread()
-        meas_export.run()
+            else:
+                # measure_runs = equipment.filter_measure_runs(
+                #     to_time=to_time,
+                #     from_time=from_time,
+                #     measure_seq=measure_seq
+                # )
+                # meas_export = BatchMeasurementExport(
+                #     measure_runs=measure_runs,
+                #     equipment=equipment,
+                #     from_time=from_time,
+                #     to_time=to_time,
+                #     workstation=app.kernel().workstation,
+                #     generate_images=generate_images,
+                # )
+                meas_export = BatchMeasurementExporter(
+                    measure_seq=measure_seq,
+                    equipment=equipment,
+                    from_time=from_time,
+                    to_time=to_time,
+                    workstation=app.kernel().workstation,
+                    with_images=generate_images,
+                )
+        except BaseException as huhu:
+            traceback.print_exc()
+            current_kernel.app.logger.error(huhu)
+            raise huhu
+        finally:
+            # generated_file_path = meas_export.run_export_in_separated_thread()
+            meas_export.run()
 
-        export_response = meas_export.download_response()
+            export_response = meas_export.download_response()
 
         @after_this_request
         def cleanup(response_after):
@@ -844,7 +847,7 @@ def schedule_measurement_now(measurement_id):
 @app.all_schedule_permission.require()
 def measurement_schedules(measurement_id):
     print("queryiing schedules with ", measurement_id)
-    schedules = Schedule.query.filter(Schedule.measure_id == measurement_id).all()
+    schedules = db_session.query(Schedule).filter(Schedule.measure_id == measurement_id).all()
     return jsonify({'schedules': schedules})
 
 
@@ -873,7 +876,7 @@ def get_size(equipment_slug, run_id):
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_result/<int:begin>/<int:end>",
                  methods=['GET'])
 def get_result(equipment_slug, run_id, begin, end):
-    measure_run = MeasureRun.query.get(run_id)
+    measure_run = db_session.query(MeasureRun).get(run_id)
     limit = end - begin
     measure_query = db_session.query(MeasureResult) \
         .filter(MeasureResult.measure_run_id == measure_run.id) \

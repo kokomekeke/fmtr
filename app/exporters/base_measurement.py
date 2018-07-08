@@ -13,6 +13,7 @@ from mimetypes import MimeTypes
 from operator import itemgetter
 
 import eventlet
+import multiprocessing
 from eventlet.green.Queue import Queue, Empty
 from flask import send_file
 from sqlalchemy import asc, desc
@@ -97,7 +98,7 @@ class ExporterDataAccessObject(LoggableMixin):
         )
         return measure_runs
 
-    def fetch_measure_results_by_measure_run(self, measure_run):
+    def fetch_measure_results_by_measure_run(self, measure_run: MeasureRun):
         self.logger.info('query measure-results by measure-run equipment=%s, run=%s ...' % (
             self.equipment.slug,
             measure_run.start_at
@@ -228,7 +229,7 @@ class BaseExporter(LoggableMixin):
                 pile = eventlet.GreenPile(size_or_pool=self.pool)
 
                 self.export(pile=pile)
-                time.sleep(5)
+                # time.sleep(5)
                 self.pool.waitall()
                 self.finish()
             except BaseException as e:
@@ -316,7 +317,8 @@ class SingleMeasurementExporter(BaseExporter):
     Szimpla meresi futas exportalasaert felelos osztaly
     """
 
-    def __init__(self, workstation, equipment, measure_run, with_images=True, only_last_image=True, with_header=True):
+    def __init__(self, workstation, equipment, measure_run, with_images=True, only_last_image=True,
+                 with_header=True):
         super().__init__(
             workstation=workstation,
             equipment=equipment,
@@ -339,6 +341,8 @@ class SingleMeasurementExporter(BaseExporter):
             self.measure.name,
             datetime.strftime(self.measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
         )
+
+        self.writer = None
 
     @property
     def final_output_file(self):
@@ -368,13 +372,14 @@ class SingleMeasurementExporter(BaseExporter):
             writer.markers(measure_result=measure_result, measure_service=self.measure_service)
             writer.plot(measure_result=measure_result, measure_service=self.measure_service)
 
-    def write_data_file(self, measure_run: MeasureRun):
+    def write_data_file(self, measure_run: MeasureRun, pile: eventlet.GreenPile):
         with ExportFileWriter(
                 working_directory=self.working_directory,
                 # relative_path=self.measure_run.id,
                 output_filename=self.data_filename,
                 mode='w' if self.with_header else 'a'
         ) as writer:
+            results = self.dao.fetch_measure_results_by_measure_run(measure_run=measure_run)
             if self.with_header:
                 writer.header(
                     workstation=self.workstation,
@@ -383,21 +388,21 @@ class SingleMeasurementExporter(BaseExporter):
                     measure_service=self.measure_service,
                     antenna=Antenna()
                 )
-                for measure_result in self.dao.fetch_measure_results_by_measure_run(measure_run=measure_run):
+                for measure_result in results:
                     writer.markers(measure_result=measure_result)
 
             writer.body(
                 measure=self.measure,
-                measure_result_list=measure_run.results,
+                measure_result_list=results,
                 measure_service=self.measure_service
             )
 
     def export(self, pile: eventlet.GreenPile):
 
-        self.export_mesure_run(measure_run=self.measure_run)
+        self.export_mesure_run(measure_run=self.measure_run, pile=pile)
 
-    def export_mesure_run(self, measure_run: MeasureRun):
-        self.write_data_file(measure_run=measure_run)
+    def export_mesure_run(self, measure_run: MeasureRun, pile: eventlet.GreenPile):
+        self.write_data_file(measure_run=measure_run, pile=pile)
 
         if self.with_images and self.only_last_image:
             measure_result = measure_run.last_result
@@ -495,6 +500,7 @@ class BatchMeasurementExporter(BaseExporter):
 
     def run(self):
         self.feedback.emit_number_of_runs(self.fetch_measure_runs().count())
+
         super().run()
 
     def parallel_export(self, pile: eventlet.GreenPile, measure_run, first_run):
@@ -504,7 +510,6 @@ class BatchMeasurementExporter(BaseExporter):
             try:
                 run_exporter = SingleMeasurementExporter(
                     equipment=self.equipment,
-
                     workstation=self.workstation,
                     with_images=self.with_images,
                     only_last_image=self.only_last_image,
@@ -545,21 +550,14 @@ class BatchMeasurementExporter(BaseExporter):
                     if self.concatenate_results:
                         first_run = False
             else:
-                # fs = []
                 index = 0
+
+                # batch_pile = eventlet.GreenPile(size_or_pool=self.pool)
+
                 for measure_run in self.fetch_measure_runs():
                     try:
-                        # with ThreadPoolExecutor() as executor:
-                        #     future = executor.submit(self.parallel_export, measure_run=measure_run, first_run=first_run,
-                        #                              pile=pile)
-                        #     fs.append(future)
-                        #     self.logger.warning('[%s:%s] spawned export process' % (
-                        #         measure_run.measure.name,
-                        #         datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
-                        #     ))
                         pile.spawn(self.parallel_export, measure_run=measure_run, first_run=first_run, pile=pile)
                         self.logger.warning('[%s] spawned export process %s' % (
-                            # measure_run.measure.name,
                             datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
                             index
                         ))
@@ -717,12 +715,14 @@ class ExportFileWriter:
     """
     CHARACTER_ENCODING = 'utf-8'
     DATA_EXTENSION = 'csv'
+    STOP_TOKEN = "EOF"
 
     def __init__(self, working_directory, output_filename, mode='w'):
         self.working_directory = working_directory
         self.output_filename = output_filename
         self.mode = mode
         self.fh = None
+        self.queue = multiprocessing.Queue()
 
     def _open_file(self, path, name, mode='w'):
         """
@@ -736,13 +736,27 @@ class ExportFileWriter:
         return io.open(os.path.join(path, '%s.%s' % (name, self.DATA_EXTENSION)), mode,
                        encoding=self.CHARACTER_ENCODING)
 
+    def file_hook(self):
+        with self._open_file(self.working_directory, self.output_filename, mode=self.mode) as dest_file:
+            while True:
+                line = self.queue.get()
+                if line == self.STOP_TOKEN:
+                    return
+                dest_file.write(line)
+
     def __enter__(self):
-        self.fh = self._open_file(self.working_directory, self.output_filename, mode=self.mode)
+        self.process = multiprocessing.Process(target=self.file_hook)
+        # self.fh = self._open_file(self.working_directory, self.output_filename, mode=self.mode)
+        self.process.start()
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        self.fh.close()
-        self.fh = None
+
+        self.queue.put(self.STOP_TOKEN)
+        self.process.join()
+
+        # self.fh.close()
+        # self.fh = None
         return self
 
     def header(self, workstation: Workstation, measure_service: MeasureService, measure: Measure,
@@ -753,7 +767,6 @@ class ExportFileWriter:
         :param measure_run: MeasureRun entity
         :return: Export header data map
         """
-
         header_data = measure_service.generate_export_header(
             measure=measure,
             measure_run=measure_run,
@@ -761,13 +774,13 @@ class ExportFileWriter:
             antenna=antenna
         )
         for key in header_data.keys():
-            self.fh.write(
+            self.queue.put(
                 "%s: %s\n" % (
                     header_data[key]['label'],
                     header_data[key]['value']
                 )
             )
-        self.fh.write("\n")
+        self.queue.put("\n")
         return self
 
     def body(self, measure: Measure, measure_result_list: list, measure_service: MeasureService):
@@ -778,13 +791,15 @@ class ExportFileWriter:
                 :param body_data: Exportalt adat torzs
                 :return:
                 """
+
         k_factor = measure.k_factor
         for measure_result in measure_result_list:
             line = measure_service.generate_export_item(
                 measure_result=measure_result,
                 k_factor=k_factor
             )
-            self.fh.write("%s\n" % ', '.join(str(e) for e in line))
+            self.queue.put("%s\n" % ', '.join(str(e) for e in line))
+
         return self
 
     def markers(self, measure_result: MeasureResult):
@@ -794,14 +809,15 @@ class ExportFileWriter:
         :param marker_data: Exportalt adat markerek
         :return:
         """
+
         marker_data = measure_result.effective_markers
         for marker in marker_data:
-            self.fh.write("%s\n" % ', '.join([
+            self.queue.put("%s\n" % ', '.join([
                 marker['text'],
                 marker['title'],
                 marker['label']
             ]))
-        self.fh.write("\n")
+        self.queue.put("\n")
 
         return self
 
