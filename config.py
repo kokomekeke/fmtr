@@ -73,6 +73,9 @@ class Config(object):
     CLEANUP_AFTER_EXPORT = True
 
     # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
+    EXPORT_POOL_SIZE = 1
+
+    # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
     EXPORT_DATABASE_POOL_SIZE = 40
 
     # Megmondja az export soran fajl irasra hasznalt pool maximalis meretet
