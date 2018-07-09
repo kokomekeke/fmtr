@@ -546,7 +546,7 @@ class BatchMeasurementExporter(BaseExporter):
         with kernel.app.app_context():
             if self.concatenate_results:
                 for measure_run in self.fetch_measure_runs():
-                    self.parallel_export(measure_run=measure_run, first_run=first_run, pile=pile)
+                    pile.spawn(self.parallel_export, measure_run=measure_run, first_run=first_run, pile=pile)
                     if self.concatenate_results:
                         first_run = False
             else:
@@ -709,7 +709,7 @@ class ExportCompressor(LoggableMixin):
         ))
 
 
-class ExportFileWriter:
+class ExportFileWriter(LoggableMixin):
     """
     Export adat fajlok irasaert felelos objektim
     """
@@ -718,6 +718,7 @@ class ExportFileWriter:
     STOP_TOKEN = "EOF"
 
     def __init__(self, working_directory, output_filename, mode='w'):
+        super().__init__()
         self.working_directory = working_directory
         self.output_filename = output_filename
         self.mode = mode
@@ -742,7 +743,12 @@ class ExportFileWriter:
                 line = self.queue.get()
                 if line == self.STOP_TOKEN:
                     return
-                dest_file.write(line)
+                else:
+                    self.logger.info('Write (queue has %s items) to %s' % (
+                        self.queue.qsize(),
+                        self.output_filename
+                    ))
+                    dest_file.write(line)
 
     def __enter__(self):
         self.process = multiprocessing.Process(target=self.file_hook)
