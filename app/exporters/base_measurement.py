@@ -762,7 +762,7 @@ class ExportFileWriter(LoggableMixin):
         self.queue.put(self.STOP_TOKEN)
         self.process.join()
 
-        self.fh.close()
+        # self.fh.close()
         # self.fh = None
         return self
 
