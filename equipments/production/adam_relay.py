@@ -33,17 +33,16 @@ class EquipmentAdamRELAY(Equipment):
         current_kernel.app.logger.info('Adam config running.')
         '''
         self.check_parameters([
-            "ip_addr_f",
-            "port_f",
+            "ip_addr_adam_f",
+            "port_adam_f",
             "ant_addr_f"
         ], parameters)
         '''
 
-        #ip_addr = str(parameters['ip_addr_f'])
-        ip_addr='10.0.1.8'
+        ip_addr = str(parameters['ip_addr_adam_f'])
+        
+        port = str(parameters['port_adam_f'])
 
-        #port = str(parameters['port_f'])
-        port='5555'
         ant_addr = float(parameters['ant_addr_f'])
         print('port:' + str(port))
         print('selectable antenna:' + str(ant_addr))
@@ -64,14 +63,14 @@ class EquipmentAdamRELAY(Equipment):
 
     def measure(self, parameters):
         self.check_parameters([
-            "ip_addr_f",
-            "port_f",
+            "ip_addr_adam_f",
+            "port_adam_f",
             "interval",
             "period"
         ], parameters)
 
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        ip_addr = str(parameters['ip_addr_adam_f'])
+        port = str(parameters['port_adam_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 

@@ -16,12 +16,12 @@ class EquipmentAntennaROTATOR(Equipment):
         '''
         print('config ant rot with this params:'+str(parameters))
         self.check_parameters([
-            "port_f",
+            "port_rotator_f",
             "set_pos_f"
         ], parameters)
         '''
 
-        #port = str(parameters['port_f'])
+        #port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
         #print('act port yaesu:'+str(port))
         port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
@@ -95,13 +95,13 @@ class EquipmentAntennaROTATOR(Equipment):
         print("yaesu meas routine")
 
         self.check_parameters([
-            "port_f",
+            "port_rotator_f",
             "interval",
             "period"
         ], parameters)
 
 
-        port = str(parameters['port_f'])
+        port = str(parameters['port_rotator_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 

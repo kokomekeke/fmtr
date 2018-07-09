@@ -8,6 +8,7 @@ from math import ceil
 from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
+from app.models import Equipment as Equipment_db
 
 
 @kernel.service_decorator('urh_band_measure_hp')
@@ -48,6 +49,31 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
 
+        '''
+        #-----------------------ESMB urh-------------------------------------------#
+        self.esmb_urh_inst_id = 14  # Additional eq address
+        esmb_urh_eq_db = db_session.query(Equipment_db).get(int(self.esmb_urh_inst_id))  #
+
+        self.equipment_params['ip_addr_esmb_f'] = esmb_urh_eq_db.ip_addr
+        self.equipment_params['port_esmb_f'] = esmb_urh_eq_db.port
+        '''
+        #-----------------------Adam relay--------------------------------------#
+        self.adam_relay_inst_id = 13  # Additional eq address
+        adam_relay_eq_db = db_session.query(Equipment_db).get(int(self.adam_relay_inst_id))  #
+
+        self.equipment_params['ip_addr_adam_f'] = adam_relay_eq_db.ip_addr
+        self.equipment_params['port_adam_f'] = adam_relay_eq_db.port
+        #----------------------Miki selector
+        self.miki_selector_inst_id = 12  # Additional eq address
+        miki_selector_eq_db = db_session.query(Equipment_db).get(int(self.miki_selector_inst_id))  #
+
+        self.equipment_params['gpib_addr_miki_f'] = miki_selector_eq_db.ip_addr
+        #-------------------Antenna rotator
+        self.antenna_rotator_inst_id = 11  # Additional eq address
+        antenna_rotator_eq_db = db_session.query(Equipment_db).get(int(self.antenna_rotator_inst_id))  #
+
+        self.equipment_params['port_rotator_f'] = antenna_rotator_eq_db.ip_addr
+        #-------------------End of Additional instrument params-------------------------------------------#
 
 
         self.equipment_params['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted

@@ -52,7 +52,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         print("configin eq in ant rot" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['port_f'] = self.equipment_db.port
+        self.equipment_params['port_rotator_f'] = self.equipment_db.port
 
         super().config_equipment(self.equipment_params)
 
