@@ -26,10 +26,8 @@ class EquipmentFieldStrengthESMB(Equipment):
         '''
 
         frequency = float(parameters['frequency_f'])
-        #ip_addr = str(parameters['ip_addr_f'])
-        ip_addr='10.0.1.6'
-        port='5555'
-        #port = str(parameters['port_f'])
+        ip_addr = str(parameters['ip_addr_f'])
+        port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
@@ -68,11 +66,9 @@ class EquipmentFieldStrengthESMB(Equipment):
             "period"
         ], parameters)
         '''
-        #ip_addr = str(parameters['ip_addr_f'])
-        #port = str(parameters['port_f'])
+        ip_addr = str(parameters['ip_addr_f'])
+        port = str(parameters['port_f'])
 
-        ip_addr = '10.0.1.6'
-        port = '5555'
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 

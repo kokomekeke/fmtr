@@ -22,6 +22,7 @@ class EquipmentFieldStrengthEK(Equipment):
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
+        port=str(parameters['port_f'])
         # port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
         port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
         # print('act port'+str(port))
@@ -129,7 +130,7 @@ class EquipmentFieldStrengthEK(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
         print('ek measure port:' + str(port))
-
+        port = str(parameters['port_f'])
         # port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
         port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
 

@@ -68,8 +68,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         esmb_dem = str(parameters['dem_f'])
         esmb_det = str(parameters['det_f'])
 
-        esmb_ip_addr = str('10.0.1.6')  # TODO later get from db
-        esmb_port = str(5555)
+        esmb_ip_addr = str(parameters['ip_addr_f'])
+        esmb_port = str(parameters['port_f'])
 
         self.init_results(self.no_val)
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value

@@ -1,5 +1,6 @@
 import datetime
 from app.models import db_session, Antenna
+from equipments.production import field_strength_ek
 import time
 
 from equipments.equipment_base import *
@@ -46,6 +47,9 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
+
+        ek_module = field_strength_ek.EquipmentFieldStrengthEK()
+        ek_module.config(parameters)
 
         self.init_results(self.no_val)
 

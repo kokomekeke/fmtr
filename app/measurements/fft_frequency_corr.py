@@ -7,6 +7,7 @@ from app.measurements.base import *
 from app.models import Antenna
 from app.utils import hertz as format_hertz
 from equipments.equipment_base import Equipment
+from app.models import Equipment as Equipment_db
 
 
 @kernel.service_decorator('fft_frequency_corr')
@@ -97,6 +98,11 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
+
+        self.additional_inst_id = 5  # Additional eq address
+        additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
+
+        self.equipment_params['port_f'] = additional_eq_db.port
 
         self.logger.info("full ek fft config:" + str(self.config))
 

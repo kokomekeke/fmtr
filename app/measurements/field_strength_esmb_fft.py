@@ -5,6 +5,7 @@ from statistics import median
 
 from app.models import Antenna
 from equipments.equipment_base import Equipment
+from app.models import Equipment as Equipment_db
 from app.utils import hertz as format_hertz
 from app import render_without_request
 import pprint
@@ -110,6 +111,14 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
 
+
+        self.additional_inst_id=4 #Additional eq address
+        additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
+
+        self.equipment_params['ip_addr_f'] =additional_eq_db.ip_addr
+        self.equipment_params['port_f'] =additional_eq_db.port
+        print('act db:' + str(additional_eq_db))
+
         self.logger.info("full esmb fft config:" + str(self.config))
 
 
@@ -148,7 +157,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
 
                 k_factor=self.antenna_factor + self.amp_k_fact + self.current_mixer_k_factor
-                print('current_k_factor1:' + str(k_factor))
+
 
                 current_x = (start + (step * index))
                 # Frekvencia korrekció a kimért változóból
@@ -172,7 +181,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                 k_factor = self.antenna_factor+self.amp_k_fact + self.equipment_params[
                     'esmb_fft_mixer']
                 # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
-                print('current_k_factor2:' + str(k_factor))
+
 
                 current_x = (start + (step * index * self.config['data_chunks_len']))
                 # Frekvencia korrekció a kimért változóból
