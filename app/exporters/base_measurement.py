@@ -739,6 +739,7 @@ class ExportFileWriter(LoggableMixin):
 
     def file_hook(self):
         with self._open_file(self.working_directory, self.output_filename, mode=self.mode) as dest_file:
+            self.fh = dest_file
             while True:
                 line = self.queue.get()
                 if line == self.STOP_TOKEN:
@@ -761,7 +762,7 @@ class ExportFileWriter(LoggableMixin):
         self.queue.put(self.STOP_TOKEN)
         self.process.join()
 
-        # self.fh.close()
+        self.fh.close()
         # self.fh = None
         return self
 
