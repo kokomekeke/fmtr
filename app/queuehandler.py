@@ -2,11 +2,12 @@ import threading
 import time
 import traceback
 from collections import deque
-
+from app.models import db_session
+from app.models import Schedule, Equipment
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
-from app.models import Schedule, db_session, Equipment
+
 from app.alert import AlertPlayer
 
 kernel = app.kernel()
@@ -87,6 +88,7 @@ class QueueHandler(LoggableMixin):
         # flask contexten kívülre került a futás
 
         # TODO request eq_name from schedule db, by schedule_id
+        print('act runnable que:'+str(self.measure_name))
 
         with app.flask_app.app_context():
             schedule_id=((job['schedule_id']))

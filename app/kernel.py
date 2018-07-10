@@ -371,13 +371,15 @@ class Kernel(Command):
             self.services[name] = service
 
     def service(self, name):
-
+        #TODO the "name" should be the actual queue like "queue_handler_2"
         try:
             if name not in self.service_instances:
                 self.service_instances[name] = self.services[name]()
 
             return self.service_instances[name]
         except BaseException as e:
+            print('act name run meas:' + str(name))
+            print('all services:' + str(self.service_instances))
             self.app.logger.error(str(e))
             raise ApplicationException(cause=e, message='Missing services, please check your installation.')
 

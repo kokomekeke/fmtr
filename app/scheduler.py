@@ -346,8 +346,46 @@ class Scheduler:
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
-        que_id = self.que_id #schedule_db.equipment.slug
+
+        if eq_name == 'narda':
+            self.que_id = 1
+        if eq_name == 'occupancy_hp':
+            self.que_id = 2
+        if eq_name == 'field_strength_hp':
+            self.que_id = 2
+        if eq_name == 'field_strength_esmb':
+            self.que_id = 3
+        if eq_name == 'field_strength_ek':
+            self.que_id = 4
+        if eq_name == 'field_strength_esmb_fft':
+            self.que_id = 3
+        if eq_name == 'frequency_ek_fft':
+            self.que_id = 4
+        if eq_name == 'esmb_fft_frequency_corr':
+            self.que_id = 3
+        if eq_name == 'fft_frequency_corr':
+            self.que_id = 4
+        if eq_name == 'gps_request':
+            self.que_id = 5
+
+        if eq_name == 'duodem':
+            self.que_id = 1
+        if eq_name == 'esmb_urh':
+            self.que_id = 1
+        if eq_name == 'miki_selector':
+            self.que_id = 1
+        if eq_name == 'adam_relay':
+            self.que_id = 1
+        if eq_name == 'antenna_rotator':
+            self.que_id = 1
+        if eq_name == 'urh_band_measure_hp':
+            self.que_id = 1
+        if eq_name == 'sat_tanberg':
+            self.que_id = 2
+
+        que_id = self.que_id
         app.kernel().app.logger.info('Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))
 
+        print('deque act que id:'+str(que_id))
         queue_handler = app.kernel().service('queue_handler_'+str(que_id))  # type: QueueHandler
         queue_handler.remove_job(schedule_id=schedule_db.id)
