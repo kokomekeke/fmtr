@@ -12,20 +12,6 @@ from flask import Flask
 from flask_principal import Permission, RoleNeed
 from simplejson import JSONEncoder
 
-
-eventlet.monkey_patch(
-    os=True,
-    select=True,
-    socket=True,
-    thread=True,
-    time=True,
-    psycopg=True
-)
-
-import psycogreen.eventlet
-psycogreen.eventlet.patch_psycopg()
-
-
 from app.dbhandler import DbHandler
 from app.dbseeder import DbSeeder
 from app.kernel import KernelRegistry
@@ -46,6 +32,17 @@ global kernel_registry
 
 kernel_registry = KernelRegistry()
 
+eventlet.monkey_patch(
+    # os=True,
+    # # select=True,
+    # socket=True,
+    # thread=True,
+    # time=True,
+    # psycopg=True
+)
+
+import psycogreen.eventlet
+psycogreen.eventlet.patch_psycopg()
 
 
 def _default(self, obj):
