@@ -154,7 +154,6 @@ def result_paginator(equipment_slug, measure_id):
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
 
     active_result_page = int(request.args.get('active_result_page', 1))
-    print("REQUEST: {}".format(request.args.get('from_str', None)))
     
     from_time = __str2time(request.args.get('from_str', None))
     to_time = __str2time(request.args.get('to_str', None))
