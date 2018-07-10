@@ -152,6 +152,10 @@ class QueueHandler(LoggableMixin):
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
             self.measure_name, self.running_job, len(self.queue)))
 
+        self.measure_name='field_strength_esmb'
+
+
+        print('actual running queue in emit:'+str(self.measure_name)+','+str(self.running_job))
         emit_queue = list(self.queue)
         emit_queue.reverse()
         socket.emit('process_queue_' + self.measure_name, dict(

@@ -378,8 +378,7 @@ class Kernel(Command):
 
             return self.service_instances[name]
         except BaseException as e:
-            print('act name run meas:' + str(name))
-            print('all services:' + str(self.service_instances))
+
             self.app.logger.error(str(e))
             raise ApplicationException(cause=e, message='Missing services, please check your installation.')
 
