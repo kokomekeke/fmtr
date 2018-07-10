@@ -18,6 +18,7 @@ class QueueHandler(LoggableMixin):
     measure_name = None
     measure = None
     running_job = None
+    que_id=None
 
     def __init__(self, socketio, que_id) -> None:
         self.queue = deque()
@@ -25,6 +26,7 @@ class QueueHandler(LoggableMixin):
         #TODO the measure_name choosen automatically, somehow we should obtain it
 
         self.measure_name=str(None)
+        self.que_id = str(None)
 
         super().__init__()
 
@@ -69,6 +71,7 @@ class QueueHandler(LoggableMixin):
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, que_id=None, eq_name=None):
         print('act added name:'+str(measure_name))
         self.measure_name=eq_name
+        self.que_id=que_id
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
@@ -154,10 +157,10 @@ class QueueHandler(LoggableMixin):
             self.measure_name, self.running_job, len(self.queue)))
 
 
-        print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job))
+        print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job)+','+str(self.measure_name))
         emit_queue = list(self.queue)
         emit_queue.reverse()
-        socket.emit('process_queue_' + self.measure_name, dict(
+        socket.emit('process_queue_' + str(self.que_id), dict(
             running_job=self.running_job,
             queue=emit_queue
         ))
