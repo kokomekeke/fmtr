@@ -193,6 +193,7 @@
                                     </div>
                                     <script>
                                         let resultPaneUpdater_{{ measure.id }} = new AsyncPaginator({
+                                                                                measureId: {{ measure.id }},
                                                                                 elementIdToUpdate: 'results-{{ measure.id }}',
                                                                                 updateEndPoint: '{{ url_for("measurements.measurements.result_paginator",
                                                                                                              measure_id=measure.id,
