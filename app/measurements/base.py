@@ -642,7 +642,8 @@ class MeasureService(LoggableMixin):
 
         emit_queue = list(queue_handler.queue)
         emit_queue.reverse()
-        socket.emit('process_queue_' + SLUG_TO_QUEID_RESOLVER.get(self.name), dict(
+        que_id = str(SLUG_TO_QUEID_RESOLVER.get(self.name))
+        socket.emit('process_queue_' + que_id, dict(
             running_job=queue_handler.running_job,
             queue=emit_queue
         ))
