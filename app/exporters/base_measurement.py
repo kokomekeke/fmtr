@@ -818,20 +818,21 @@ class MergedMeasurementExporter(BaseExporter):
                 ))
 
     def export(self, pile: eventlet.GreenPile):
-        equipment = self.equipment
-        for measure in self.fetch_measures():
-            try:
-                pile.spawn(self.parallel_export,
-                           equipment=equipment,
-                           measure=measure,
-                           pile=pile)
+        with kernel.app.app_context():
+            equipment = self.equipment
+            for measure in self.fetch_measures():
+                try:
+                    pile.spawn(self.parallel_export,
+                               equipment=equipment,
+                               measure=measure,
+                               pile=pile)
 
-            except BaseException as e:
-                traceback.print_exc()
-                self.logger.error(str(e))
-                self.feedback.emit_state(text='[%s] hiba a mérés exportálásakor' % (
-                    measure.name
-                ))
+                except BaseException as e:
+                    traceback.print_exc()
+                    self.logger.error(str(e))
+                    self.feedback.emit_state(text='[%s] hiba a mérés exportálásakor' % (
+                        measure.name
+                    ))
 
     def get_data_filename(self, measure):
         return '%s_%s_%s-%s' % (
@@ -906,7 +907,7 @@ class ExportFileWriter(LoggableMixin):
         self.output_filename = output_filename
         self.mode = mode
         self.fh = None
-        self.queue = multiprocessing.Queue()
+        self.queue = multiprocessing.Queue(maxsize=10000)
 
     @property
     def distinguised_name(self) -> str:
@@ -938,16 +939,22 @@ class ExportFileWriter(LoggableMixin):
                             self.logger.warning('End of %s' % self.output_filename)
                             return
                         else:
-                            self.logger.debug('Write (queue has %s items) to %s' % (
+                            self.logger.info('[%s] Write (queue has %s items) to %s' % (
+                                threading.current_thread().name,
+
                                 self.queue.qsize(),
                                 self.output_filename
                             ))
                             dest_file.write(line)
-                            dest_file.flush()
+                            # dest_file.flush()
+
+
                     except BaseException as timeout_exception:
                         traceback.print_exc()
                         self.logger.warning(str(timeout_exception))
-
+                    # finally:
+                    #     dest_file.flush()
+                    #     time.sleep(0.0001)
             except BaseException as e:
                 traceback.print_exc()
                 self.logger.error(str(e))
@@ -955,7 +962,7 @@ class ExportFileWriter(LoggableMixin):
                 dest_file.close()
 
     def __enter__(self):
-        self.process = multiprocessing.Process(target=self.file_hook)
+        self.process = multiprocessing.Process(target=self.file_hook, daemon=True)
         # self.fh = self._open_file(self.working_directory, self.output_filename, mode=self.mode)
         self.process.start()
         self.logger.warning('Start writing session of %s' % self.output_filename)
@@ -986,12 +993,23 @@ class ExportFileWriter(LoggableMixin):
             antenna=antenna
         )
         for key in header_data.keys():
-            self.queue.put(
-                "%s: %s\n" % (
-                    header_data[key]['label'],
-                    header_data[key]['value']
+            try:
+                self.logger.info('[%s] export measure header measure=%s' % (
+                    threading.current_thread().name,
+                    measure.name
+                ))
+                self.queue.put(
+                    "%s: %s\n" % (
+                        str(header_data[key]['label']),
+                        str(header_data[key]['value'])
+                    )
                 )
-            )
+
+            except BaseException as e:
+                self.logger.error(str(e))
+                traceback.print_exc()
+            finally:
+                time.sleep(0.000001)
         self.queue.put("\n")
         return self
 
@@ -1006,12 +1024,23 @@ class ExportFileWriter(LoggableMixin):
 
         k_factor = measure.k_factor
         for measure_result in measure_result_list:
-            line = measure_service.generate_export_item(
-                measure_result=measure_result,
-                k_factor=k_factor
-            )
-            self.queue.put("%s\n" % ', '.join(str(e) for e in line))
+            try:
+                self.logger.info('[%s] export measure-result body timestamp=%s' % (
+                    threading.current_thread().name,
+                    measure_result.created_at
+                ))
+                line = measure_service.generate_export_item(
+                    measure_result=measure_result,
+                    k_factor=k_factor
+                )
 
+                self.queue.put("%s\n" % ', '.join(str(e) for e in line))
+
+            except BaseException as e:
+                self.logger.error(str(e))
+                traceback.print_exc()
+            finally:
+                time.sleep(0.000001)
         return self
 
     def markers(self, measure_result: MeasureResult):
@@ -1024,12 +1053,23 @@ class ExportFileWriter(LoggableMixin):
 
         marker_data = measure_result.effective_markers
         for marker in marker_data:
-            self.queue.put("%s\n" % ', '.join([
-                str(marker['text']),
-                str(marker['title']),
-                str(marker['label'])
-            ]))
-        self.queue.put("\n")
+            try:
+                self.logger.info('[%s] export measure-result markers timestamp=%s' % (
+                    threading.current_thread().name,
+                    measure_result.created_at
+                ))
+                self.queue.put("%s\n" % ', '.join([
+                    str(marker['text']),
+                    str(marker['title']),
+                    str(marker['label'])
+                ]))
+
+            except BaseException as e:
+                self.logger.error(str(e))
+                traceback.print_exc()
+            finally:
+                time.sleep(0.000001)
+        # self.queue.put("\n")
 
         return self
 
