@@ -57,6 +57,10 @@ class ExporterDataAccessObject(LoggableMixin):
         super().__init__()
         self.equipment = equipment
 
+    @property
+    def distinguised_name(self) -> str:
+        return 'export-dao'
+
     def fetch_measure_runs(self, from_time: datetime, to_time: datetime, measure_seq: list):
         self.logger.info('query measure-runs equipment=%s from=%s, to=%s, measure_ids=%s ...' % (
             self.equipment.slug,
@@ -114,6 +118,14 @@ class ExporterDataAccessObject(LoggableMixin):
 
 
 class ExportFeedback(LoggableMixin):
+
+    def __init__(self):
+        super().__init__()
+
+    @property
+    def distinguised_name(self) -> str:
+        return 'export-feedback'
+
     """
     Exportok websocket visszajelzeseit kezelo osztaly
     """
@@ -235,6 +247,7 @@ class BaseExporter(LoggableMixin):
             except BaseException as e:
                 self.logger.error(e)
                 traceback.print_exc()
+                self.feedback.emit_state(text='Szerver oldali kivétel történt export közben.')
 
     def export(self, pile: eventlet.GreenPile):
         raise NotImplementedError('Method export should overridden')
@@ -345,6 +358,10 @@ class SingleMeasurementExporter(BaseExporter):
         self.writer = None
 
     @property
+    def distinguised_name(self) -> str:
+        return 'single-exporter'
+
+    @property
     def final_output_file(self):
         return '%s_%s' % (
             self.measure.name,
@@ -445,6 +462,10 @@ class BatchMeasurementExporter(BaseExporter):
         self.measure_seq = measure_seq
         self.concatenate_results = concatenate_results
 
+    @property
+    def distinguised_name(self) -> str:
+        return 'batch-exporter'
+
     def get_data_filename(self, measure: Measure, measure_run: MeasureRun):
         if self.concatenate_results:
             return '%s_%s_%s-%s' % (
@@ -532,8 +553,8 @@ class BatchMeasurementExporter(BaseExporter):
             except BaseException as e:
                 self.logger.error(str(e))
                 traceback.print_exc()
-                self.feedback.emit_state(text='[%s] hiba a mérés exportálásakor' % (
-                    # measure_run.measure.name,
+                self.feedback.emit_state(text='[%s:%s] hiba a mérés exportálásakor' % (
+                    self.dao.fetch_measure_by_measure_run(measure_run=measure_run).name,
                     datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
                 ))
             finally:
@@ -569,6 +590,10 @@ class BatchMeasurementExporter(BaseExporter):
                     except BaseException as e:
                         traceback.print_exc()
                         self.logger.error(str(e))
+                        self.feedback.emit_state(text='[%s:%s] hiba a mérés exportálásakor' % (
+                            self.dao.fetch_measure_by_measure_run(measure_run=measure_run).name,
+                            datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
+                        ))
 
                 # for f in pile.next():
                 #     try:
@@ -619,6 +644,10 @@ class MergedMeasurementExporter(BaseExporter):
         self.from_time = from_time
         self.to_time = to_time
         self.measure_seq = measure_seq
+
+    @property
+    def distinguised_name(self) -> str:
+        return 'merged-exporter'
 
     @property
     def final_output_file(self):
@@ -683,6 +712,10 @@ class ExportCompressor(LoggableMixin):
         self.input_root = input_root
         self.filename = filename
 
+    @property
+    def distinguised_name(self) -> str:
+        return 'compressor'
+
     def compress(self):
         """
         Becsomagolja az aktualis munka konyvtar tartalmat egy fajlba az export konyvtarban
@@ -725,6 +758,10 @@ class ExportFileWriter(LoggableMixin):
         self.fh = None
         self.queue = multiprocessing.Queue()
 
+    @property
+    def distinguised_name(self) -> str:
+        return 'csv-writer'
+
     def _open_file(self, path, name, mode='w'):
         """
         Open file for export.
@@ -743,6 +780,7 @@ class ExportFileWriter(LoggableMixin):
             while True:
                 line = self.queue.get()
                 if line == self.STOP_TOKEN:
+                    dest_file.close()
                     return
                 else:
                     self.logger.info('Write (queue has %s items) to %s' % (
@@ -829,13 +867,14 @@ class ExportFileWriter(LoggableMixin):
         return self
 
 
-class ExportImageFileWriter:
+class ExportImageFileWriter(LoggableMixin):
     """
     Export kepek irasaert felelos objektum
     """
     EXPORT_IMAGE_EXTENSION_TYPE = 'png'
 
     def __init__(self, working_directory, output_filename, dpi, width, height):
+        super().__init__()
         self.working_directory = working_directory
         self.output_filename = output_filename
         self.width = width
@@ -844,6 +883,10 @@ class ExportImageFileWriter:
         self.plt = None
         self.fig = None
         self.ax = None
+
+    @property
+    def distinguised_name(self) -> str:
+        return 'image-writer'
 
     def __enter__(self):
         import matplotlib.pyplot as plt
@@ -864,6 +907,8 @@ class ExportImageFileWriter:
             format=self.EXPORT_IMAGE_EXTENSION_TYPE,
             dpi=self.dpi
         )
+        self.plt.clf()
+        self.plt.cla()
         self.ax = None
         self.fig = None
         self.plt = None
