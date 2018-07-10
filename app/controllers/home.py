@@ -1,4 +1,3 @@
-import git
 from datetime import datetime
 from flask import jsonify
 from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort
@@ -64,6 +63,7 @@ def get_version():
     version = __import__('app').__version__
     try:
         # TODO: Kell még, csak emiatt a runtime-nak szüksége van rá, hogy git-ben legyen. Miért? Akkor inkább gitből mindig írjuk a setup.cfg-t
+        import git
         repo_head = git.Repo().head
         head_commit_time = repo_head.commit.committed_datetime
         sha = repo_head.object.hexsha[:7]
