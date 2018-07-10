@@ -784,6 +784,16 @@ class MergedMeasurementExporter(BaseExporter):
             self.dao.fetch_measures(from_time=self.from_time, to_time=self.to_time, measure_seq=None).count())
         super().run()
 
+    def write_worker(self, run_exporter: PartMeasurementExporter, pile: eventlet.GreenPile):
+        run_exporter.export(pile=pile)
+
+        self.feedback.emit_state(text='[%s] %s mérés-futás exportálva' % (
+            run_exporter.measure.name,
+            run_exporter.measure.get_measure_runs_by_interval(from_ts=self.from_time,
+                                                              to_ts=self.to_time).count()
+        ))
+        self.feedback.emit_state(finished=True)
+
     def parallel_export(self, equipment: Equipment, measure: Measure, pile: eventlet.GreenPile):
         with kernel.app.app_context():
 
@@ -800,15 +810,20 @@ class MergedMeasurementExporter(BaseExporter):
                 )
                 run_exporter.data_filename = self.get_data_filename(measure=measure)
                 run_exporter.image_filename = self.get_image_filename(measure=measure)
-                run_exporter.export(pile=pile)
 
-                self.feedback.emit_state(text='[%s] %s mérés exportálva' % (
-                    run_exporter.measure.name,
-                    run_exporter.measure.get_measure_runs_by_interval(from_ts=self.from_time,
-                                                                      to_ts=self.to_time).count()
-                ))
-                self.feedback.emit_state(finished=True)
-
+                # run_exporter.export(pile=pile)
+                #
+                # self.feedback.emit_state(text='[%s] %s mérés exportálva' % (
+                #     run_exporter.measure.name,
+                #     run_exporter.measure.get_measure_runs_by_interval(from_ts=self.from_time,
+                #                                                       to_ts=self.to_time).count()
+                # ))
+                # self.feedback.emit_state(finished=True)
+                pile.spawn(
+                    func=self.write_worker,
+                    run_exporter=run_exporter,
+                    pile=pile
+                )
                 db_session.close_session(thread_id=threading.get_ident())
             except BaseException as e:
                 traceback.print_exc()
@@ -822,10 +837,12 @@ class MergedMeasurementExporter(BaseExporter):
             equipment = self.equipment
             for measure in self.fetch_measures():
                 try:
-                    pile.spawn(self.parallel_export,
-                               equipment=equipment,
-                               measure=measure,
-                               pile=pile)
+                    pile.spawn(
+                        func=self.parallel_export,
+                        equipment=equipment,
+                        measure=measure,
+                        pile=pile
+                    )
 
                 except BaseException as e:
                     traceback.print_exc()
@@ -922,9 +939,12 @@ class ExportFileWriter(LoggableMixin):
         :return: File handler
         """
         os.makedirs(path, exist_ok=True)
-        return io.open(os.path.join(path, '%s.%s' % (name, self.DATA_EXTENSION)), mode,
-                       buffering=100,
-                       encoding=self.CHARACTER_ENCODING)
+        return io.open(
+            file=os.path.join(path, '%s.%s' % (name, self.DATA_EXTENSION)),
+            mode=mode,
+            buffering=100,
+            encoding=self.CHARACTER_ENCODING
+        )
 
     def file_hook(self):
         with self._open_file(self.working_directory, self.output_filename, mode=self.mode) as dest_file:
@@ -962,7 +982,7 @@ class ExportFileWriter(LoggableMixin):
                 dest_file.close()
 
     def __enter__(self):
-        self.process = multiprocessing.Process(target=self.file_hook, daemon=True)
+        self.process = multiprocessing.Process(target=self.file_hook)
         # self.fh = self._open_file(self.working_directory, self.output_filename, mode=self.mode)
         self.process.start()
         self.logger.warning('Start writing session of %s' % self.output_filename)
@@ -1009,7 +1029,8 @@ class ExportFileWriter(LoggableMixin):
                 self.logger.error(str(e))
                 traceback.print_exc()
             finally:
-                time.sleep(0.000001)
+                # time.sleep(0.000001)
+                pass
         self.queue.put("\n")
         return self
 
@@ -1040,7 +1061,8 @@ class ExportFileWriter(LoggableMixin):
                 self.logger.error(str(e))
                 traceback.print_exc()
             finally:
-                time.sleep(0.000001)
+                # time.sleep(0.000001)
+                pass
         return self
 
     def markers(self, measure_result: MeasureResult):
@@ -1068,7 +1090,8 @@ class ExportFileWriter(LoggableMixin):
                 self.logger.error(str(e))
                 traceback.print_exc()
             finally:
-                time.sleep(0.000001)
+                # time.sleep(0.000001)
+                pass
         # self.queue.put("\n")
 
         return self
