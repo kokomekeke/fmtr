@@ -26,6 +26,7 @@ from app.models import Workstation
 from app.models import db_session
 from app.scheduler import Scheduler
 from equipments.equipment_base import Equipment
+from scheduler import SLUG_TO_QUEID_RESOLVER
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -641,7 +642,7 @@ class MeasureService(LoggableMixin):
 
         emit_queue = list(queue_handler.queue)
         emit_queue.reverse()
-        socket.emit('process_queue_' + self.name, dict(
+        socket.emit('process_queue_' + SLUG_TO_QUEID_RESOLVER.get(self.name), dict(
             running_job=queue_handler.running_job,
             queue=emit_queue
         ))
