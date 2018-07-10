@@ -35,7 +35,7 @@ from app.scheduler import Scheduler
 from app.utils import _datetime
 from app.utils import __str2time
 
-from scheduler import SLUG_TO_QUEID_RESOLVER
+from app.scheduler import SLUG_TO_QUEID_RESOLVER
 
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
