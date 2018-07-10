@@ -8,6 +8,27 @@ from apscheduler.triggers.date import DateTrigger
 import app
 from app.models import Schedule, db_session, Measure
 
+# TODO: ez az if-es belégetésnél pár fokkal jobb, de ezt is buntetni kellene
+# dbseed nelkul ez van most egyelore....
+SLUG_TO_QUEID_RESOLVER = {
+    'narda': 1,
+    'occupancy_hp': 2,
+    'field_strength_hp': 2,
+    'field_strength_esmb': 3,
+    'field_strength_ek': 4,
+    'field_strength_esmb_fft': 3,
+    'frequency_ek_fft': 4,
+    'esmb_fft_frequency_corr': 3,
+    'fft_frequency_corr': 4,
+    'gps_request': 5,
+    'duodem': 1,
+    'esmb_urh': 1,
+    'miki_selector': 1,
+    'adam_relay': 1,
+    'antenna_rotator': 1,
+    'urh_band_measure_hp': 1,
+    'sat_tanberg': 2
+}
 
 class Scheduler:
     measure = None
@@ -113,41 +134,7 @@ class Scheduler:
         return trigger
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
-        if self.measure.equipment.slug == 'narda':
-            self.que_id = 1
-        if self.measure.equipment.slug == 'occupancy_hp':
-            self.que_id = 2
-        if self.measure.equipment.slug == 'field_strength_hp':
-            self.que_id = 2
-        if self.measure.equipment.slug == 'field_strength_esmb':
-            self.que_id = 3
-        if self.measure.equipment.slug == 'field_strength_ek':
-            self.que_id = 4
-        if self.measure.equipment.slug == 'field_strength_esmb_fft':
-            self.que_id = 3
-        if self.measure.equipment.slug == 'frequency_ek_fft':
-            self.que_id = 4
-        if self.measure.equipment.slug == 'esmb_fft_frequency_corr':
-            self.que_id = 3
-        if self.measure.equipment.slug == 'fft_frequency_corr':
-            self.que_id = 4
-        if self.measure.equipment.slug == 'gps_request':
-            self.que_id = 5
-
-        if self.measure.equipment.slug == 'duodem':
-            self.que_id = 1
-        if self.measure.equipment.slug == 'esmb_urh':
-            self.que_id = 1
-        if self.measure.equipment.slug == 'miki_selector':
-            self.que_id = 1
-        if self.measure.equipment.slug == 'adam_relay':
-            self.que_id = 1
-        if self.measure.equipment.slug == 'antenna_rotator':
-            self.que_id = 1
-        if self.measure.equipment.slug == 'urh_band_measure_hp':
-            self.que_id = 1
-        if self.measure.equipment.slug == 'sat_tanberg':
-            self.que_id = 2
+        self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure.equipment.slug)
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(

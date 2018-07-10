@@ -92,7 +92,10 @@
                 }
                 input.value = x1 + x2;
             }
-        let queue = new QueueWidget('{{ equipment.slug }}', '#{{ service.name }}_queue', socket);
+        let queue = new QueueWidget('{{ que_id }}',
+                                    '{{ equipment.slug }}',
+                                    '#{{ service.name }}_queue',
+                                     socket);
         console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ service.name }}_queue')
         queue.init();
 
