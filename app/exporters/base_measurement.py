@@ -109,15 +109,34 @@ class ExporterDataAccessObject(LoggableMixin):
         ))
         return measure_run.results_query
 
-    def fetch_measure_by_measure_run(self, measure_run):
+    def fetch_measure_by_measure_run(self, measure_run: MeasureRun):
         self.logger.info('query measure by measure-run equipment=%s, run=%s ...' % (
             self.equipment.slug,
             measure_run.start_at
         ))
         return db_session.query(MeasureRun).filter_by(id=measure_run.id).one().measure
 
+    def fetch_measure(self, measure_id):
+        return db_session.query(Measure).get(id=measure_id).one()
+
+    def fetch_measure_results_by_measure(self, measure: Measure, from_time: datetime, to_time: datetime):
+        self.logger.info('query measure-results equipment=%s from=%s, to=%s, measure=%s ...' % (
+            self.equipment.slug,
+            from_time,
+            to_time,
+            measure.name
+        ))
+        measure_results = measure.get_measure_results_by_interval(
+            from_ts=from_time,
+            to_ts=to_time
+        )
+        return measure_results
+
 
 class ExportFeedback(LoggableMixin):
+    """
+    Exportok websocket visszajelzeseit kezelo osztaly
+    """
 
     def __init__(self):
         super().__init__()
@@ -125,10 +144,6 @@ class ExportFeedback(LoggableMixin):
     @property
     def distinguised_name(self) -> str:
         return 'export-feedback'
-
-    """
-    Exportok websocket visszajelzeseit kezelo osztaly
-    """
 
     def emit_state(self, text=None, finished=False):
         """
@@ -330,30 +345,40 @@ class SingleMeasurementExporter(BaseExporter):
     Szimpla meresi futas exportalasaert felelos osztaly
     """
 
-    def __init__(self, workstation, equipment, measure_run, with_images=True, only_last_image=True,
+    def __init__(self, workstation, equipment, measure_run=None, measure=None, working_directory=None, with_images=True,
+                 only_last_image=True,
                  with_header=True):
         super().__init__(
             workstation=workstation,
             equipment=equipment,
             with_images=with_images,
             only_last_image=only_last_image,
-            working_directory=os.path.join(kernel.app.config['EXPORT_FOLDER'], 'single', str(measure_run.id))
+            working_directory=os.path.join(kernel.app.config['EXPORT_FOLDER'], 'single',
+                                           str(measure_run.id)) if working_directory is None else working_directory,
         )
-
         self.measure_run = measure_run
-        self.measure = self.dao.fetch_measure_by_measure_run(measure_run=measure_run)
+
+        if measure is None:
+            self.measure = self.dao.fetch_measure_by_measure_run(measure_run=measure_run)
+        else:
+            self.measure = measure
+
+        if measure_run is not None:
+            self.data_filename = '%s_%s' % (
+                self.measure.name,
+                datetime.strftime(self.measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
+            )
+
+            self.image_filename = '%s_%s' % (
+                self.measure.name,
+                datetime.strftime(self.measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
+            )
+        else:
+            self.data_filename = 'dummy'
+            self.image_filename = 'dummy'
+
         self.measure_service = kernel.service(equipment.slug)
         self.with_header = with_header
-
-        self.data_filename = '%s_%s' % (
-            self.measure.name,
-            datetime.strftime(self.measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
-        )
-
-        self.image_filename = '%s_%s' % (
-            self.measure.name,
-            datetime.strftime(self.measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
-        )
 
         self.writer = None
 
@@ -415,7 +440,6 @@ class SingleMeasurementExporter(BaseExporter):
             )
 
     def export(self, pile: eventlet.GreenPile):
-
         self.export_mesure_run(measure_run=self.measure_run, pile=pile)
 
     def export_mesure_run(self, measure_run: MeasureRun, pile: eventlet.GreenPile):
@@ -617,6 +641,81 @@ class BatchMeasurementExporter(BaseExporter):
                 #     ))
 
 
+class PartMeasurementExporter(SingleMeasurementExporter):
+
+    def __init__(self, workstation, equipment, measure, from_time, to_time, working_directory, with_images=True,
+                 only_last_image=True,
+                 with_header=True):
+        super().__init__(
+            workstation=workstation,
+            equipment=equipment,
+            measure=measure,
+            with_images=with_images,
+            only_last_image=only_last_image,
+            with_header=with_header,
+            working_directory=working_directory
+        )
+        self.from_ts = from_time
+        self.to_ts = to_time
+
+    def export(self, pile: eventlet.GreenPile):
+        self.export_measure(self.measure, pile=pile)
+
+    def export_measure(self, measure: Measure, pile: eventlet.GreenPile):
+        self.write_data_file_merged(measure=measure, pile=pile)
+
+        # if self.with_images and self.only_last_image:
+        #     measure_run = measure.last_run_by_created_at
+        #     measure_result = measure_run.last_result
+        #     self.write_image(measure_result=measure_result)
+        # elif self.with_images and not self.only_last_image:
+        #     for measure_result in measure_run.results:
+        #         self.write_image(measure_result=measure_result)
+        # else:
+        #     pass
+
+    def write_data_file_merged(self, measure: Measure, pile: eventlet.GreenPile):
+
+        with ExportFileWriter(
+                working_directory=self.working_directory,
+                # relative_path=self.measure_run.id,
+                output_filename=self.data_filename,
+                mode='w'
+        ) as writer:
+            try:
+                measure_run = measure.first_run_by_created_at(from_ts=self.from_ts)
+                results = self.dao.fetch_measure_results_by_measure(
+                    measure=measure,
+                    from_time=self.from_ts,
+                    to_time=self.to_ts
+                )
+
+                if self.with_header:
+                    writer.header(
+                        workstation=self.workstation,
+                        measure=self.measure,
+                        measure_run=measure_run,
+                        measure_service=self.measure_service,
+                        antenna=Antenna()
+                    )
+                    for measure_result in results:
+                        writer.markers(measure_result=measure_result)
+
+                writer.body(
+                    measure=self.measure,
+                    measure_result_list=results,
+                    measure_service=self.measure_service
+                )
+            except BaseException as fwe:
+                self.logger.error(str(fwe))
+                traceback.print_exc()
+            finally:
+                print('--------------------------------------------')
+                print('--------------------------------------------')
+                print('--------------------------------------------')
+                writer.queue.put(ExportFileWriter.STOP_TOKEN)
+
+
 class MergedMeasurementExporter(BaseExporter):
     """
     Osszefuzott exportert felelos osztaly
@@ -676,28 +775,79 @@ class MergedMeasurementExporter(BaseExporter):
         return measure_runs
 
     def run(self):
-        self.feedback.emit_number_of_runs(self.dao.fetch_measure_runs(
-            from_time=self.from_time,
-            to_time=self.to_time,
-            measure_seq=self.measure_seq
-        ).count())
+        # self.feedback.emit_number_of_runs(self.dao.fetch_measure_runs(
+        #     from_time=self.from_time,
+        #     to_time=self.to_time,
+        #     measure_seq=self.measure_seq
+        # ).count())
+        self.feedback.emit_number_of_runs(
+            self.dao.fetch_measures(from_time=self.from_time, to_time=self.to_time, measure_seq=None).count())
         super().run()
+
+    def parallel_export(self, equipment: Equipment, measure: Measure, pile: eventlet.GreenPile):
+        with kernel.app.app_context():
+
+            try:
+                run_exporter = PartMeasurementExporter(
+                    equipment=equipment,
+                    workstation=self.workstation,
+                    with_images=self.with_images,
+                    only_last_image=self.only_last_image,
+                    measure=measure,
+                    from_time=self.from_time,
+                    to_time=self.to_time,
+                    working_directory=self.working_directory
+                )
+                run_exporter.data_filename = self.get_data_filename(measure=measure)
+                run_exporter.image_filename = self.get_image_filename(measure=measure)
+                run_exporter.export(pile=pile)
+
+                self.feedback.emit_state(text='[%s] %s mérés exportálva' % (
+                    run_exporter.measure.name,
+                    run_exporter.measure.get_measure_runs_by_interval(from_ts=self.from_time,
+                                                                      to_ts=self.to_time).count()
+                ))
+                self.feedback.emit_state(finished=True)
+
+                db_session.close_session(thread_id=threading.get_ident())
+            except BaseException as e:
+                traceback.print_exc()
+                self.logger.error(str(e))
+                self.feedback.emit_state(text='[%s] hiba a mérés exportálásakor' % (
+                    measure.name
+                ))
 
     def export(self, pile: eventlet.GreenPile):
         equipment = self.equipment
         for measure in self.fetch_measures():
-            run_exporter = BatchMeasurementExporter(
-                equipment=equipment,
-                workstation=self.workstation,
-                with_images=self.with_images,
-                only_last_image=self.only_last_image,
-                measure_seq=[measure.id],
-                concatenate_results=True,
-                from_time=self.from_time,
-                to_time=self.to_time
-            )
-            run_exporter.working_directory = self.working_directory
-            run_exporter.export(pile=pile)
+            try:
+                pile.spawn(self.parallel_export,
+                           equipment=equipment,
+                           measure=measure,
+                           pile=pile)
+
+            except BaseException as e:
+                traceback.print_exc()
+                self.logger.error(str(e))
+                self.feedback.emit_state(text='[%s] hiba a mérés exportálásakor' % (
+                    measure.name
+                ))
+
+    def get_data_filename(self, measure):
+        return '%s_%s_%s-%s' % (
+            self.equipment.slug,
+            measure.name,
+            datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+            datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
+        )
+
+    def get_image_filename(self, measure):
+        return '%s_%s_%s-%s' % (
+            self.equipment.slug,
+            measure.name,
+            datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+            datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
+        )
 
 
 class ExportCompressor(LoggableMixin):
@@ -772,32 +922,49 @@ class ExportFileWriter(LoggableMixin):
         """
         os.makedirs(path, exist_ok=True)
         return io.open(os.path.join(path, '%s.%s' % (name, self.DATA_EXTENSION)), mode,
+                       buffering=100,
                        encoding=self.CHARACTER_ENCODING)
 
     def file_hook(self):
         with self._open_file(self.working_directory, self.output_filename, mode=self.mode) as dest_file:
-            self.fh = dest_file
-            while True:
-                line = self.queue.get()
-                if line == self.STOP_TOKEN:
-                    dest_file.close()
-                    return
-                else:
-                    self.logger.info('Write (queue has %s items) to %s' % (
-                        self.queue.qsize(),
-                        self.output_filename
-                    ))
-                    dest_file.write(line)
+            try:
+                self.fh = dest_file
+                self.logger.warning('Write to %s ...' % self.output_filename)
+                while True:
+                    try:
+                        line = self.queue.get()
+                        if line == self.STOP_TOKEN:
+                            dest_file.close()
+                            self.logger.warning('End of %s' % self.output_filename)
+                            return
+                        else:
+                            self.logger.debug('Write (queue has %s items) to %s' % (
+                                self.queue.qsize(),
+                                self.output_filename
+                            ))
+                            dest_file.write(line)
+                            dest_file.flush()
+                    except BaseException as timeout_exception:
+                        traceback.print_exc()
+                        self.logger.warning(str(timeout_exception))
+
+            except BaseException as e:
+                traceback.print_exc()
+                self.logger.error(str(e))
+            finally:
+                dest_file.close()
 
     def __enter__(self):
         self.process = multiprocessing.Process(target=self.file_hook)
         # self.fh = self._open_file(self.working_directory, self.output_filename, mode=self.mode)
         self.process.start()
+        self.logger.warning('Start writing session of %s' % self.output_filename)
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
 
         self.queue.put(self.STOP_TOKEN)
+        self.logger.warning('End writing session of %s' % self.output_filename)
         self.process.join()
 
         # self.fh.close()
@@ -858,9 +1025,9 @@ class ExportFileWriter(LoggableMixin):
         marker_data = measure_result.effective_markers
         for marker in marker_data:
             self.queue.put("%s\n" % ', '.join([
-                marker['text'],
-                marker['title'],
-                marker['label']
+                str(marker['text']),
+                str(marker['title']),
+                str(marker['label'])
             ]))
         self.queue.put("\n")
 

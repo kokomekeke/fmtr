@@ -320,8 +320,31 @@ class Measure(db.Model, ModelJsonable):
             to_ts=to_timestamp
         ).order_by(asc(MeasureRun.start_at)).first()
 
+    def first_run_by_created_at(self, from_ts: datetime):
+        q = db_session.query(MeasureRun).filter(*[
+            MeasureRun.measure_id == self.id,
+            MeasureRun.start_at >= from_ts
+        ])
+        return q.order_by(asc(MeasureRun.start_at)).first()
+
+    @property
+    def last_run(self):
+        q = db_session.query(MeasureRun).filter(*[
+            MeasureRun.measure_id == self.id,
+        ])
+        return q.order_by(desc(MeasureRun.start_at)).first()
+
+    def last_result(self, from_ts: datetime, to_ts: datetime):
+        q = db_session.query(MeasureResult).join(MeasureRun.results).filter(*[
+            MeasureRun.measure_id == self.id,
+            MeasureResult.created_at > from_ts,
+            MeasureResult.created_at < to_ts,
+        ])
+        return q.order_by(desc(MeasureResult.created_at)).first()
+
     @property
     def no_runs(self):
+
         return db_session.query(MeasureRun).filter_by(measure_id=self.id).count() == 0
 
 
@@ -351,6 +374,7 @@ class MeasureRun(db.Model, ModelJsonable):
     @property
     def last_result(self):
         return self.results_query.order_by(desc(MeasureResult.created_at)).first()
+
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
