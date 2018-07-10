@@ -339,8 +339,9 @@ class Scheduler:
         print('put into sch que:'+str(que_id)+','+str(eq_name))
         queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
 
+        print('act meas params:'+str(measure_name)+','+str(que_id))
         queue_handler.add_job(schedule_id=schedule_id, measure_name=measure_name, measure_data=measure_data,
-                              run_type=run_type, que_id=que_id)
+                              run_type=run_type, que_id=que_id, eq_name=eq_name)
 
     def dequeue_job(self, schedule_id):
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule

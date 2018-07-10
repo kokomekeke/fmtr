@@ -66,8 +66,9 @@ class QueueHandler(LoggableMixin):
             time.sleep(0.001)  # todo Ez kell még, vagy csak debug miatt van bent?
         # self.logger.info("Finished worker for queue %s" % self.measure_name)
 
-    def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, que_id=None):
-        print('act added:'+str(self.measure_name))
+    def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, que_id=None, eq_name=None):
+        print('act added name:'+str(measure_name))
+        self.measure_name=eq_name
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
@@ -152,10 +153,8 @@ class QueueHandler(LoggableMixin):
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
             self.measure_name, self.running_job, len(self.queue)))
 
-        self.measure_name='field_strength_esmb'
 
-
-        print('actual running queue in emit:'+str(self.measure_name)+','+str(self.running_job))
+        print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job))
         emit_queue = list(self.queue)
         emit_queue.reverse()
         socket.emit('process_queue_' + self.measure_name, dict(
