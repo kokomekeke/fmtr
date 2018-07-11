@@ -211,14 +211,16 @@ class MeasureServiceFieldStrengthHP(MeasureService):
             min=kwargs['min'],
             max=kwargs['max'],
             median=median_value,
-            range=range_value
+            range=range_value,
+            sweep_time=kwargs['sweep_time']
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='sec').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
