@@ -12,7 +12,7 @@ class FieldStrengthHpMeasureHandler extends MeasureHandler {
 //        let start = new Date(now.getTime() - 2000);
 //        let end = new Date(start.getTime() + parseInt($('#interval').val()) * 1000 + 1000);
         let start = new Date(data.begin_time);
-        let end = new Date();
+        let end = new Date(data.finish_time);
 
         this.chart.options.scales.xAxes[0].time.min = start;
         this.chart.options.scales.xAxes[0].time.max = end;

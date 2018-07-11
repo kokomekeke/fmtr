@@ -84,7 +84,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         pass
 
     def config_equipment(self, config):
-        print("configing hp field strength measure")
+
         self.config = config
         self.config['start_f'] = self.config['stop_f'] = self.config['center_f']
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
@@ -99,12 +99,14 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['time_domain_result']
-
         interval = float(self.config['interval'])
+        period = float(self.config['period'])
         data_length = len(data)
+
         number_of_values = self.multiplyable_float(self.config['no_val_f'])
 
-        start_time = datetime.fromtimestamp(float(kwargs['time']))
+        start_time_epoch=float(kwargs['start_time'])
+        start_time = datetime.fromtimestamp(float(kwargs['start_time']))
         formatted_start_time = start_time.strftime(self.TIMESTAMP_FORMAT)
 
         if data_length != number_of_values:
@@ -118,7 +120,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
         self.data_target_len = data_length
         self.calculate_chunk_len(number_of_values)
-        step = interval / number_of_values
+        step = period / number_of_values
         self.config['step'] = step
         data_chunks_len = self.config['data_chunks_len']
 
@@ -136,6 +138,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         chart_data = []
         index = 0
 
+        '''
         if data_length < self.data_target_len * 2:
             for v in data:
                 # Aktualis idobelyeg eloallitasa
@@ -154,9 +157,15 @@ class MeasureServiceFieldStrengthHP(MeasureService):
                 ))
                 index += 1
         else:
-            for chunk in self.chunks(data, data_chunks_len):
+        '''
+        x_data=''
+        y_data=''
+        #TODO after each measure thr step number should be the same
+        #TODO this number is fixed!! step=period/no_of_values
+        for chunk in self.chunks(data, data_chunks_len):
                 # Aktualis idobelyeg eloallitasa
                 current_timestamp = start_time + timedelta(seconds=index * step)
+                current_timestamp_epoch = start_time_epoch + (index * step)
                 formatted_timestamp = current_timestamp.strftime(self.TIMESTAMP_FORMAT)
                 # Aktualis meresi eredmeny
                 value = self.do_calculation(
@@ -165,12 +174,17 @@ class MeasureServiceFieldStrengthHP(MeasureService):
                     shift_number=self.SHIFT_NUMBER
                 )
                 # Plottolt pont {x,y}
+
                 chart_data.append(dict(
                     x=formatted_timestamp,
                     y=value)
                 )
+                x_data=x_data+','+str(current_timestamp_epoch)
+                y_data=y_data+','+str(value)
 
                 index += 1
+
+
 
         self.logger.warning('Generated graph data: timestamp=%s, no_point=%s, point[index=0]: %s' % (
             formatted_start_time,
@@ -180,6 +194,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
         return dict(
             chart=chart_data
+
         )
 
     def get_additional_calculation(self, **kwargs):
@@ -244,6 +259,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
         min_value = min(values)
         max_value = max(values)
+
 
         return dict(
             **kwargs,
