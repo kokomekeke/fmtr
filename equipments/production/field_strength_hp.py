@@ -126,9 +126,6 @@ class EquipmentFieldStrengthHP(Equipment):
 
             end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
 
-            print('start time real:'+str(start_date)+', stop'+str(end_date))
-
-            print('act result:'+str(result))
 
             yield dict(
                 start_time=start_time,
@@ -143,6 +140,5 @@ class EquipmentFieldStrengthHP(Equipment):
 
             index=index+1
             sl = period - (act_time - cyc_begin_time)
-            print('act sleep:'+str(sl))
             if sl > 0:
                 time.sleep(sl)

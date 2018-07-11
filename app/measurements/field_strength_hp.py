@@ -84,7 +84,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         pass
 
     def config_equipment(self, config):
-        print("configing hp field strength measure")
+
         self.config = config
         self.config['start_f'] = self.config['stop_f'] = self.config['center_f']
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
@@ -104,8 +104,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         data_length = len(data)
 
         number_of_values = self.multiplyable_float(self.config['no_val_f'])
-
-        print('data len:'+str(data_length)+', no val:'+str(number_of_values))
 
         start_time_epoch=float(kwargs['start_time'])
         start_time = datetime.fromtimestamp(float(kwargs['start_time']))
@@ -164,7 +162,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         y_data=''
         #TODO after each measure thr step number should be the same
         #TODO this number is fixed!! step=period/no_of_values
-        print('act step:'+str(step))
         for chunk in self.chunks(data, data_chunks_len):
                 # Aktualis idobelyeg eloallitasa
                 current_timestamp = start_time + timedelta(seconds=index * step)
@@ -187,16 +184,13 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
                 index += 1
 
-        print('x data:'+str(x_data))
-        print('y data:'+str(y_data))
+
 
         self.logger.warning('Generated graph data: timestamp=%s, no_point=%s, point[index=0]: %s' % (
             formatted_start_time,
             len(chart_data),
             json.dumps(chart_data[0], indent=4, sort_keys=True)
         ))
-
-        print('chart data:'+str(chart_data))
 
         return dict(
             chart=chart_data
@@ -266,8 +260,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         min_value = min(values)
         max_value = max(values)
 
-        print('chart start:'+str(datetime.fromtimestamp(kwargs['start_time']).strftime(self.TIMESTAMP_FORMAT)))
-        print('chart stop:'+str(datetime.fromtimestamp(kwargs['end_time']).strftime(self.TIMESTAMP_FORMAT)))
 
         return dict(
             **kwargs,
