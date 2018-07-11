@@ -101,7 +101,7 @@ class EquipmentFieldStrengthHP(Equipment):
         start_time = time.time()
         index=1
         for x in range(0, int(interval / period)):
-
+            cyc_begin_time=time.time()
             self.write_instance('MKPK HI')
             sweep_time = self.query_instance("ST?")
             measurement = self.query_instance('MKA?')
@@ -142,6 +142,7 @@ class EquipmentFieldStrengthHP(Equipment):
             first_run = False
 
             index=index+1
-            sl = period - (end_time - start_time)
+            sl = period - (act_time - cyc_begin_time)
+            print('act sleep:'+str(sl))
             if sl > 0:
                 time.sleep(sl)
