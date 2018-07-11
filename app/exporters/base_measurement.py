@@ -666,24 +666,10 @@ class PartMeasurementExporter(SingleMeasurementExporter):
     def export_measure(self, measure: Measure, pile: eventlet.GreenPile):
         self.write_data_file_merged(measure=measure, pile=pile)
 
-        # if self.with_images and self.only_last_image:
-        #     measure_run = measure.last_run_by_created_at
-        #     measure_result = measure_run.last_result
-        #     self.write_image(measure_result=measure_result)
-        # elif self.with_images and not self.only_last_image:
-        #     for measure_result in measure_run.results:
-        #         self.write_image(measure_result=measure_result)
-        # else:
-        #     pass
-
-    def build_report(self, writer, measure_run: MeasureRun, measure: Measure):
+    def build_report(self, writer, measure_run: MeasureRun, measure: Measure, results):
         with kernel.app.app_context():
             try:
-                results = self.dao.fetch_measure_results_by_measure(
-                    measure=measure,
-                    from_time=self.from_ts,
-                    to_time=self.to_ts
-                )
+
 
                 if self.with_header:
                     writer.header(
@@ -721,13 +707,21 @@ class PartMeasurementExporter(SingleMeasurementExporter):
             try:
                 measure_run = measure.first_run_by_created_at(from_ts=self.from_ts)
 
+                results = self.dao.fetch_measure_results_by_measure(
+                    measure=measure,
+                    from_time=self.from_ts,
+                    to_time=self.to_ts
+                )
+
                 merge_pile.spawn(
                     func=self.build_report,
                     writer=writer,
                     measure=measure,
                     measure_run=measure_run,
-                    # results=results
+                    results=results
                 )
+                time.sleep(0.000001)
+
             except BaseException as fwe:
                 self.logger.error(str(fwe))
                 traceback.print_exc()
@@ -740,8 +734,8 @@ class PartMeasurementExporter(SingleMeasurementExporter):
                     self.feedback.emit_state(text='[%s] %s mérés exportálva' % (
                         measure.name,
                         measure.get_measure_runs_by_interval(
-                            from_ts=self.from_time,
-                            to_ts=self.to_time).count()
+                            from_ts=self.from_ts,
+                            to_ts=self.to_ts).count()
                     ))
                     self.feedback.emit_state(finished=True)
                 except BaseException as fwe:
@@ -845,6 +839,8 @@ class MergedMeasurementExporter(BaseExporter):
                 run_exporter.image_filename = self.get_image_filename(measure=measure)
 
                 run_exporter.export(pile=pile)
+
+                # time.sleep(0.000001)
 
                 # self.feedback.emit_state(text='[%s] %s mérés exportálva' % (
                 #     run_exporter.measure.name,
@@ -1065,7 +1061,7 @@ class ExportFileWriter(LoggableMixin):
                 self.logger.error(str(e))
                 traceback.print_exc()
             finally:
-                # time.sleep(0.000001)
+                time.sleep(0.000001)
                 pass
         self.queue.put("\n")
         return self
@@ -1097,7 +1093,7 @@ class ExportFileWriter(LoggableMixin):
                 self.logger.error(str(e))
                 traceback.print_exc()
             finally:
-                # time.sleep(0.000001)
+                time.sleep(0.000001)
                 pass
         return self
 
@@ -1126,7 +1122,7 @@ class ExportFileWriter(LoggableMixin):
                 self.logger.error(str(e))
                 traceback.print_exc()
             finally:
-                # time.sleep(0.000001)
+                time.sleep(0.000001)
                 pass
         # self.queue.put("\n")
 
