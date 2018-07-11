@@ -138,6 +138,8 @@ class Kernel(Command):
 
         @identity_loaded.connect_via(self.app)
         def on_identity_loaded(sender, identity):
+
+
             # Identity felhasználó beállítása
             from flask_login import current_user
             import app

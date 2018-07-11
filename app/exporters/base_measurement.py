@@ -129,7 +129,7 @@ class ExporterDataAccessObject(LoggableMixin):
         measure_results = measure.get_measure_results_by_interval(
             from_ts=from_time,
             to_ts=to_time
-        )
+        ).order_by(asc(MeasureResult.created_at))
         return measure_results
 
 
@@ -572,6 +572,7 @@ class BatchMeasurementExporter(BaseExporter):
                     run_exporter.measure.name,
                     datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
                 ))
+                # time.sleep(0.000001)
                 self.feedback.emit_state(finished=True)
                 db_session.close_session(thread_id=threading.get_ident())
             except BaseException as e:
@@ -584,6 +585,7 @@ class BatchMeasurementExporter(BaseExporter):
             finally:
                 # db_session.close_session(thread_id=threading.get_ident())
                 pass
+                #
 
     def export(self, pile: eventlet.GreenPile):
 
@@ -674,16 +676,9 @@ class PartMeasurementExporter(SingleMeasurementExporter):
         # else:
         #     pass
 
-    def write_data_file_merged(self, measure: Measure, pile: eventlet.GreenPile):
-
-        with ExportFileWriter(
-                working_directory=self.working_directory,
-                # relative_path=self.measure_run.id,
-                output_filename=self.data_filename,
-                mode='w'
-        ) as writer:
+    def build_report(self, writer, measure_run: MeasureRun, measure: Measure):
+        with kernel.app.app_context():
             try:
-                measure_run = measure.first_run_by_created_at(from_ts=self.from_ts)
                 results = self.dao.fetch_measure_results_by_measure(
                     measure=measure,
                     from_time=self.from_ts,
@@ -693,27 +688,65 @@ class PartMeasurementExporter(SingleMeasurementExporter):
                 if self.with_header:
                     writer.header(
                         workstation=self.workstation,
-                        measure=self.measure,
+                        measure=measure,
                         measure_run=measure_run,
                         measure_service=self.measure_service,
                         antenna=Antenna()
                     )
+
                     for measure_result in results:
                         writer.markers(measure_result=measure_result)
 
                 writer.body(
-                    measure=self.measure,
+                    measure=measure,
                     measure_result_list=results,
                     measure_service=self.measure_service
+                )
+
+                writer.queue.put(ExportFileWriter.STOP_TOKEN)
+            except BaseException as e:
+                self.logger.error(str(e))
+                traceback.print_exc()
+
+    def write_data_file_merged(self, measure: Measure, pile: eventlet.GreenPile):
+
+        merge_pile = eventlet.GreenPile(size_or_pool=self.pool)
+
+        with ExportFileWriter(
+                working_directory=self.working_directory,
+                # relative_path=self.measure_run.id,
+                output_filename=self.data_filename,
+                mode='w'
+        ) as writer:
+            try:
+                measure_run = measure.first_run_by_created_at(from_ts=self.from_ts)
+
+                merge_pile.spawn(
+                    func=self.build_report,
+                    writer=writer,
+                    measure=measure,
+                    measure_run=measure_run,
+                    # results=results
                 )
             except BaseException as fwe:
                 self.logger.error(str(fwe))
                 traceback.print_exc()
             finally:
-                print('--------------------------------------------')
-                print('--------------------------------------------')
-                print('--------------------------------------------')
-                writer.queue.put(ExportFileWriter.STOP_TOKEN)
+                try:
+                    for t in merge_pile:
+                        pass
+                except StopIteration as sie:
+                    self.logger.info('[%s] measure exporter thread finished', measure.name)
+                    self.feedback.emit_state(text='[%s] %s mérés exportálva' % (
+                        measure.name,
+                        measure.get_measure_runs_by_interval(
+                            from_ts=self.from_time,
+                            to_ts=self.to_time).count()
+                    ))
+                    self.feedback.emit_state(finished=True)
+                except BaseException as fwe:
+                    self.logger.error(str(fwe))
+                    traceback.print_exc()
 
 
 class MergedMeasurementExporter(BaseExporter):
@@ -784,15 +817,15 @@ class MergedMeasurementExporter(BaseExporter):
             self.dao.fetch_measures(from_time=self.from_time, to_time=self.to_time, measure_seq=None).count())
         super().run()
 
-    def write_worker(self, run_exporter: PartMeasurementExporter, pile: eventlet.GreenPile):
-        run_exporter.export(pile=pile)
-
-        self.feedback.emit_state(text='[%s] %s mérés-futás exportálva' % (
-            run_exporter.measure.name,
-            run_exporter.measure.get_measure_runs_by_interval(from_ts=self.from_time,
-                                                              to_ts=self.to_time).count()
-        ))
-        self.feedback.emit_state(finished=True)
+    # def write_worker(self, run_exporter: PartMeasurementExporter, pile: eventlet.GreenPile):
+    #     run_exporter.export(pile=pile)
+    #
+    #     self.feedback.emit_state(text='[%s] %s mérés-futás exportálva' % (
+    #         run_exporter.measure.name,
+    #         run_exporter.measure.get_measure_runs_by_interval(from_ts=self.from_time,
+    #                                                           to_ts=self.to_time).count()
+    #     ))
+    #     self.feedback.emit_state(finished=True)
 
     def parallel_export(self, equipment: Equipment, measure: Measure, pile: eventlet.GreenPile):
         with kernel.app.app_context():
@@ -811,20 +844,22 @@ class MergedMeasurementExporter(BaseExporter):
                 run_exporter.data_filename = self.get_data_filename(measure=measure)
                 run_exporter.image_filename = self.get_image_filename(measure=measure)
 
-                # run_exporter.export(pile=pile)
-                #
+                run_exporter.export(pile=pile)
+
                 # self.feedback.emit_state(text='[%s] %s mérés exportálva' % (
                 #     run_exporter.measure.name,
                 #     run_exporter.measure.get_measure_runs_by_interval(from_ts=self.from_time,
                 #                                                       to_ts=self.to_time).count()
                 # ))
                 # self.feedback.emit_state(finished=True)
-                pile.spawn(
-                    func=self.write_worker,
-                    run_exporter=run_exporter,
-                    pile=pile
-                )
+                # pile.spawn(
+                #     func=self.write_worker,
+                #     run_exporter=run_exporter,
+                #     pile=pile
+                # )
                 db_session.close_session(thread_id=threading.get_ident())
+
+                # time.sleep(0.000001)
             except BaseException as e:
                 traceback.print_exc()
                 self.logger.error(str(e))
@@ -957,6 +992,7 @@ class ExportFileWriter(LoggableMixin):
                         if line == self.STOP_TOKEN:
                             dest_file.close()
                             self.logger.warning('End of %s' % self.output_filename)
+                            # time.sleep(0.000001)
                             return
                         else:
                             self.logger.info('[%s] Write (queue has %s items) to %s' % (
