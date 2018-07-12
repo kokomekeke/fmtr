@@ -409,9 +409,9 @@ const general_chartable = {
                   title=title_first_max+frequency_correction;
               }
               else {
-                  title=title_first_max-frequency_correction;
+                  title=(title_first_max-frequency_correction)+' Hz';
               }
-              label=label_first_max+level_correction;
+              label=(label_first_max+level_correction)+' dBuV/m';
 
 
               // measure width of marker box
