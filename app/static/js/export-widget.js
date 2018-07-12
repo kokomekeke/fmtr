@@ -145,9 +145,9 @@ class ExportWidget {
 
     /* CHECKBOX HANDLER METHODS */
     restoreCheckBoxStates() {
-        console.log("RESTORE CHECKBOX STATE");
+        // console.log("RESTORE CHECKBOX STATE");
         let checkbox_states = JSON.parse(localStorage.getItem(this.local_storage_addr));
-        console.log(this.elements.export_checkboxes);
+        // console.log(this.elements.export_checkboxes);
         if (checkbox_states === null) {
             checkbox_states = {};
             localStorage.setItem(this.local_storage_addr, JSON.stringify(checkbox_states));

@@ -1,5 +1,3 @@
-
-
 class MeasurementList{
 
     constructor(measure_record_selector, schedules_endpoint_pattern){
