@@ -181,7 +181,7 @@ def result_paginator(equipment_slug, measure_id):
 
     paginator = Pagination(total_count, active_result_page, PER_PAGE)
 
-    return render_template('partials/measurements/index/result_pane.html',
+    return render_template('partials/measurements/index/ajax_templates/result_page.html',
                             measure=measure,
                             equipment=equipment,
                             paginated_runs=paginated_runs,
@@ -804,12 +804,12 @@ def schedule_measurement_now(measurement_id):
     return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 
-@blueprint.route("/measurements/<measurement_id>/schedule", methods=['GET'])
+@blueprint.route("/measurements/<measure_id>/schedule", methods=['GET'])
 @app.all_schedule_permission.require()
-def measurement_schedules(measurement_id):
-    print("queryiing schedules with ", measurement_id)
-    schedules = Schedule.query.filter(Schedule.measure_id == measurement_id).all()
-    return jsonify({'schedules': schedules})
+def measurement_schedules(measure_id):
+    # print("queryiing schedules with ", measure_id) - ez elég idegesito, most kivettem nem tudom hogy ezt szokta-e valaki hasznalni.
+    schedules = Schedule.query.filter(Schedule.measure_id == measure_id).all()
+    return jsonify({'schedules': schedules}) 
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_conf", methods=['GET'])
