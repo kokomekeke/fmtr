@@ -1,4 +1,12 @@
 from app.measurements.base import *
+import app
+import eventlet
+import datetime
+from statistics import median
+
+from app.models import Antenna
+from equipments.equipment_base import Equipment
+from app import render_without_request
 
 
 @kernel.service_decorator('antenna_rotator')
@@ -8,7 +16,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
     name = 'antenna_rotator'
     measure_results = []
     amp_k_fact = 0
-    rot_status = False
+    rot_status=False
 
     # Filetype field of the export header
     export_type = 'FIELD_STRENGTH'
@@ -23,6 +31,7 @@ class MeasureServiceAntennaROTATOR(MeasureService):
         'export_type': 0,
         'act_pos_f': 1,
 
+
     }
 
     equipment_param_keys = [
@@ -34,20 +43,6 @@ class MeasureServiceAntennaROTATOR(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
-    @property
-    def horizontal_title(self):
-        return 'Idő'
-
-    def apply_horizontal_axis(self, figurine):
-        figurine.autofmt_xdate()
-
-    @property
-    def vertical_title(self):
-        return ''
-
-    def apply_vertical_axis(self, figurine):
-        pass
-
     def config_equipment(self, config):
         print("configin eq in ant rot" + str(config))
         self.config = config
@@ -56,67 +51,70 @@ class MeasureServiceAntennaROTATOR(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-        self.rot_status = True
+        self.rot_status=True
         print('config rot succeded')
         time.sleep(2)
-        self.rot_status = False
+        self.rot_status=False
 
-    def optimize_data_for_chart(self, **kwargs):
+    def optimize_data_for_chart(self, row):
         print("optimizing data for chart in ant rot")
-        data = kwargs['result'].strip("\r\n\t")
+        data = row['result'].strip("\r\n\t")
 
-        return dict(chart=dict(
-            x=datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
+        return dict(
+            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
             y=self.do_calculation(data, 0, 0)
-        ))
+        )
 
     def get_labels_for_chart(self):
+        print("getting labels for chart in ant rot")
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
         return []
 
-    def get_additional_calculation(self, **kwargs):
+    @staticmethod
+    def get_additional_calculation(data):
         print("doing addtiional calculations in ant rot")
+        values = [d['y'] for d in data]
 
-        calculation = dict()
+        return 0
 
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
+    def run(self):
+        print("ant rot running measure")
+        # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
 
-        return calculation_representation_builder.build()
+        socket = app.kernel().socketio
+        socket.emit('m_' + self.name + '_status', dict(
+            status='start',
+            labels=self.get_labels_for_chart(),
+            config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER,
+                                          measure_config=self.get_label_value_map())
+        ))
 
-    def get_indicators(self, **kwargs):
-        calculation = dict()
+        self.measure_results = []
 
-        indocator_representation_builder = self.create_additional_calculation_builder(calculation)
+        equipment = self.get_equipment()  # type: Equipment
 
-        return indocator_representation_builder.build()
+        try:
+            for row in equipment.measure(self.equipment_params):
+                self.measure_results.append(self.optimize_data_for_chart(row))
+                print('rotator datas:'+str(row))
+                chart_data = dict(
+                    data=self.measure_results,
+                    labels=self.get_labels_for_chart(),
 
-    def map_start_status(self, **kwargs):
-        base_kwargs = super().map_start_status(**kwargs)
+                )
+                self.save_result(row, chart_data)
+                print('data for' + str(row))
+                print(str(chart_data))
+                socket.emit('m_' + self.name, chart_data)
+                eventlet.sleep(0.001)
+        except MeasureException as e:
+            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
-        return dict(
-            **base_kwargs
-        )
+        socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-    def map_chart_data(self, **kwargs):
-        super().map_chart_data(**kwargs)
-        return dict(
-            **kwargs,
-            data=self.session.data['chart'],
-            labels=self.get_labels_for_chart()
-        )
 
-    def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
-
-    def map_end_status(self, **kwargs):
-        base_kwargs = super().map_end_status(**kwargs)
-
-        return dict(
-            **base_kwargs
-        )
-
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
 
         return header_map
 
@@ -126,39 +124,3 @@ class MeasureServiceAntennaROTATOR(MeasureService):
             measure_result=measure_result,
             k_factor=0,
             value=data['result'])]
-
-    # def run(self):
-    #     print("ant rot running measure")
-    #     # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
-    #
-    #     socket = app.kernel().socketio
-    #     socket.emit('m_' + self.name + '_status', dict(
-    #         status='start',
-    #         labels=self.get_labels_for_chart(),
-    #         config=render_without_request('measurements/' + self.name + '/config_form_static.html',
-    #                                       shift_number=self.SHIFT_NUMBER,
-    #                                       measure_config=self.get_label_value_map())
-    #     ))
-    #
-    #     self.measure_results = []
-    #
-    #     equipment = self.get_equipment()  # type: Equipment
-    #
-    #     try:
-    #         for row in equipment.measure(self.equipment_params):
-    #             self.measure_results.append(self.optimize_data_for_chart(row))
-    #             print('rotator datas:' + str(row))
-    #             chart_data = dict(
-    #                 data=self.measure_results,
-    #                 labels=self.get_labels_for_chart(),
-    #
-    #             )
-    #             self.save_result(row, chart_data)
-    #             print('data for' + str(row))
-    #             print(str(chart_data))
-    #             socket.emit('m_' + self.name, chart_data)
-    #             eventlet.sleep(0.001)
-    #     except MeasureException as e:
-    #         socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-    #
-    #     socket.emit('m_' + self.name + '_status', dict(status='stop'))

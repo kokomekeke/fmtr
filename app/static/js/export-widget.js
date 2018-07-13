@@ -5,6 +5,7 @@ class ExportWidget {
         this.socket = init_settings.socket;
         this.export_endpoint = init_settings.export_endpoint;
         this.filter_endpoint = init_settings.filter_endpoint;
+        this.cancel_endpoint = init_settings.cancel_endpoint;
         this.local_storage_addr = init_settings.local_storage_addr;
         this.all_true_checkbox = init_settings.all_true_checkbox
 
@@ -27,25 +28,20 @@ class ExportWidget {
         this.runs = {
             finished: 0,
             all: 0
-        };
-        this.textLogRowCnt = {
-            max: 15,
-            current: 0
-        }
+        }; 
+
     }
 
     init() {
-        let t = this;
-        console.log("[EXPORT WIDGET] created...");
+        console.log("EXPORT WIDGET INITIATED");
         this.toggleProcessIndicatorsVisbility(false);
         
         this.initStream();
+        
 
         document.addEventListener("DOMContentLoaded", function() { 
-            t.restoreCheckBoxStates();
-            t.handleFilter(); /* Automatikus -1 nap ablakos szures kerese betoltes utan */
+            exp_widget.restoreCheckBoxStates();
         });
-        console.debug("[EXPORT WIDGET] - Init done");
     }
 
     handleExport() {
@@ -84,9 +80,7 @@ class ExportWidget {
                 }
                 var type = export_req.getResponseHeader('Content-Type');
 
-                var blob = typeof File === 'function'
-                    ? new File([this.response], filename, {type: type})
-                    : new Blob([this.response], {type: type});
+                var blob = typeof File === 'function' ? new File([this.response], filename, {type: type}) : new Blob([this.response], {type: type});
                 if (typeof window.navigator.msSaveBlob !== 'undefined') {
                     // IE workaround for "HTML7007: One or more blob URLs were revoked by closing the blob for which they were created. These URLs will no longer resolve as the data backing the URL has been freed."
                     window.navigator.msSaveBlob(blob, filename);
@@ -116,19 +110,21 @@ class ExportWidget {
                 }
             } else if (this.status === 204) {
 
-                t.doAlert("info", `Nincs exportálásra kijelölt mérés,
-                                vagy a szűrt ídősávban még nincs mérési eredmény.`)
+                t.doAlert("info", `Nincs exportálásra kijelölt mérés, vagy a szűrt idősávban még nincs mérési eredmény.`);
 
             } else if (this.status === 500) {
 
                 t.doAlert("danger", `<strong>500 - Belső szerver hiba</strong>
-                                        lépett fel az exportálás közben.`)
+                                        lépett fel az exportálás közben.`);
 
+            } else if (this.status === 501) {
+                // FIXME: valmiért az export json objektum nek jön át csak egy array buffer.
+                let message = 'Nincs exportálandó adat.'; //this.response.message
+                t.doAlert("info", '<strong>'+message+'</strong>');
             }
         };
 
         export_req.setRequestHeader('Content-type', 'application/json');
-
         export_req.send(formData);
 
         this.exportProcessRunningIndication();
@@ -136,11 +132,19 @@ class ExportWidget {
     }
 
     handleFilter() {
-            let event = new CustomEvent("filtered", { compose: true, bubbles: true, detail: {
-                from: this.elements.date_from.val().replace(" ", "_"),
-                to: this.elements.date_to.val().replace(" ", "_")
-            }});
-            dispatchEvent(event);
+            let url = this.filter_endpoint;
+            console.log(this.filter_endpoint);
+            let DATE_FROM_FIELD_VAL = this.elements.date_from.val();
+            let DATE_TO_FIELD_VAL = this.elements.date_to.val();
+
+            /* Building request URL */
+            url = url.replace("__FROM__", DATE_FROM_FIELD_VAL.replace(" ", "_"));
+            url = url.replace("__TO__", DATE_TO_FIELD_VAL.replace(" ", "_"));
+
+            console.debug("filter measure-runs from", DATE_FROM_FIELD_VAL, "to", DATE_TO_FIELD_VAL);
+            
+            /* do the request on the URL */
+            window.location.href = url;
     }
 
     /* CHECKBOX HANDLER METHODS */
@@ -205,41 +209,51 @@ class ExportWidget {
     }
 
     writeTextLog(line_to_log) {
-        let logger = this.elements.export_log;
-
-        if(this.textLogRowCnt.current > this.textLogRowCnt.max) {
-            this.clearTextLog();
-        }
-
-        /* Do the logging */
-        logger.innerHTML += ( line_to_log + "\n" );
-        this.textLogRowCnt.current++;
-
+        let log = this.elements.export_log;
+        log.innerText = log.value + "\n" + line_to_log;
         /* AutoScroll to bottom */
-        /* FIXME: Ez a megoldas lehet hogy ForceReflow-t csinál... */
-        logger.scrollTop = logger.scrollHeight;
-    }
-
-    clearTextLog() {
-        this.elements.export_log.innerText = "";
+        log.scrollTop = log.scrollHeight;
     }
 
     setPbar() {
         let pbar = this.elements.pbar;
         pbar.setAttribute("aria-valuenow", this.runs.finished/this.runs.all*100);
         pbar.setAttribute("style", "width:"+this.runs.finished/this.runs.all*100+"%");
-        pbar.innerText = "["+this.runs.finished+"/"+this.runs.all+"]";
+        pbar.innerText = "["+ this.runs.finished + "/" + this.runs.all +" ]";
     }
 
     resetProcessIndicators() {
-        this.clearTextLog();
+        this.elements.export_log.innerText = "";
         this.runs.finished = 0;
         this.runs.all = 0;
         this.setPbar();
     }
 
     toggleProcessIndicatorsVisbility(visible) {
-        this.elements.export_progress_box.style.display = visible ? "block" : "none";
+
+        let self = this;
+        let formData = {};
+        formData = JSON.stringify({
+            process_id: '1'
+        });
+
+        const export_req = new XMLHttpRequest();
+
+
+        export_req.open('POST', this.cancel_endpoint, true);
+
+        export_req.responseType = 'application/json';
+        /* Handle file as an ajax response */
+        export_req.onload = function () {
+            if (this.status === 200) {
+                self.elements.export_progress_box.style.display = visible ? "block" : "none";
+            } else {
+                console.log('Cancelling export failed');
+            }
+        }
+        export_req.setRequestHeader('Content-type', 'application/json');
+        export_req.send(formData);
+
     }
 
     doAlert(alert_type, msg) {
