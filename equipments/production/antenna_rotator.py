@@ -13,21 +13,22 @@ class EquipmentAntennaROTATOR(Equipment):
     def config(self, parameters):
 
         print("yaesu conf routine")
-        '''
+
         print('config ant rot with this params:'+str(parameters))
         self.check_parameters([
             "port_f",
             "set_pos_f"
         ], parameters)
-        '''
 
-        #port = str(parameters['port_f'])
+
+        port = str(parameters['port_f'])
         set_pos = float(parameters['set_pos_f'])
-        #print('act port yaesu:'+str(port))
-        port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
+        print('act port yaesu:'+str(port))
+        #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
         #port='ASRL4'
 
-        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',write_termination='\r\n')
+        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
+                                                            write_termination='\r\n')
 
         self.instance.baud_rate = 9600
         self.instance.data_bits = 8
@@ -50,17 +51,11 @@ class EquipmentAntennaROTATOR(Equipment):
         print('turnable pos:'+str(pos_format))
 
         #query the actual position
+        act_pos = self.query_instance('C')
 
+        print('actual position:' + str(act_pos))
 
-        while(1):
-            try:
-                act_pos = self.query_instance('C')
-
-                print('actual position:' + str(act_pos))
-                actual_rel = int(act_pos.split("=")[1])
-                break
-            except IndexError:
-                print('indexerror')
+        actual_rel = int(act_pos.split("=")[1])
 
         #decide to which direction to start the rotator, it is neccessary to avoid the overlapping
         if (actual_rel>=int(set_pos)):
@@ -70,7 +65,7 @@ class EquipmentAntennaROTATOR(Equipment):
                 actual_rel = int(act_pos.split("=")[1])
                 measurement = str(float(actual_rel) * 1.208)
                 #yield dict(time=start_time, result=measurement)
-                print('act L:'+str(actual_rel))
+                #print('act L:'+str(actual_rel))
             self.write_instance('S')
 
         else:
@@ -79,10 +74,8 @@ class EquipmentAntennaROTATOR(Equipment):
                 act_pos = self.query_instance('C')
                 actual_rel = int(act_pos.split("=")[1])
                 measurement = str(float(actual_rel) * 1.208)
-
-
                 #yield dict(time=start_time, result=measurement)
-                print('act R:'+str(actual_rel))
+                #print('act R:'+str(actual_rel))
             self.write_instance('S')
 
 

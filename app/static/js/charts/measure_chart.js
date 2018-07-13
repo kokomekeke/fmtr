@@ -778,7 +778,7 @@ const gps_request_initiable = {
 
             scaleLabel: {
                 display: true,
-                labelString: 'Fokok'
+                labelString: 'Fok'
             }
         }];
         this.default_options.options.scales.xAxes = [{
@@ -827,7 +827,7 @@ const gps_request_initiable = {
     }
 };
 
-const duodem_initiable  = {
+const duodem_initiable = {
     initChart() {
         console.debug('duodem_initiable init chart');
 
@@ -874,7 +874,7 @@ const duodem_initiable  = {
 
             scaleLabel: {
                 display: true,
-                labelString: 'Ratio'
+                labelString: 'Rate'
             }
         }];
         this.default_options.options.scales.xAxes = [{
@@ -891,45 +891,16 @@ const duodem_initiable  = {
                 [{
 
                     //type: 'line',
-                    label: 'ITU AVG',
+                    label: 'Fast AVG',
                     fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
+
                     data: [],
                     xValueType: "dateTime"
                 }, {
                     //type: 'line',
-                    label: 'AVG',
+                    label: 'ITU AVG',
                     fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(22, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(20, 50, 30, 0.9)',
-                    data: [],
-                    xValueType: "dateTime"
-                },
-                {
-                    //type: 'line',
-                    label: 'LAST max',
-                    fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(22, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(20, 50, 30, 0.9)',
+
                     data: [],
                     xValueType: "dateTime"
                 }]);
@@ -937,6 +908,7 @@ const duodem_initiable  = {
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
+
 
 const esmb_fft_initiable = {
     initChart() {
