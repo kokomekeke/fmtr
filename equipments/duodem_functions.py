@@ -8,7 +8,7 @@ from equipments import duodem_controller
 from equipments import duodem_threading
 
 from equipments import duodem_phy
-port='ttyS1'
+port='ttyS8'
 
 #duodem_measure = app.kernel().service('duodem_phy')
 #print('act meas service:'+str(duodem_measure))
@@ -27,7 +27,7 @@ def ch2_results(port):
     #observe 0x25
 
     ch2_results_framed = duodem_phy.duodem.framing(1, '0B04')  # req
-    duodem_phy.duodem.query_message(ch2_results_framed, ('ttyS1'))
+    duodem_phy.duodem.query_message(1, ch2_results_framed, ('ttyS1'))
     duodem_phy.duodem.reading(1, b'\xfe', b'\xff')
 
 
@@ -91,14 +91,10 @@ def worker(i):
 
 def temperature_request(port):
     temperature_framed =duodem_phy.duodem.framing(1, '0B04')  # req
-    duodem_phy.duodem.send_message(1,  temperature_framed, 'ttyS1')
-    '''
-    temperature=duodem_phy.duodem.read_byte( 1)
+    temperature=duodem_phy.duodem.query_message(1,  temperature_framed, 'ttyS1')
+
     #duodem_phy.duodem.reading(1, 'a', 'b')
 
-
-
-    temperature=1
 
     print('raw data:'+str(temperature))
 
@@ -150,12 +146,12 @@ def temperature_request(port):
 
 
     return temperature
-    '''
+
 
 def version_request(port):
 
-    version_framed = duodem_phy.duodem.framing('0B0F')  # req
-    version = duodem_phy.duodem.query_message(version_framed, 'ttyS1')
+    version_framed = duodem_phy.duodem.framing( '0B0F')  # req
+    version = duodem_phy.duodem.query_message( version_framed, 'ttyS1')
     print('raw data:' + str(version))
     version = duodem_phy.duodem.deframing(version)
 

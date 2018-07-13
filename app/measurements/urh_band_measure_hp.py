@@ -36,48 +36,22 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     adam_measure = None
 
-    related_equipments = {
-        'adam_relay': 'adam_id',
-        'antenna_rotator': 'rotator_id',
-        'miki_selector': 'miki_id'
-
-    }
-
     export_type = 'BANDSCAN'
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
     def config_equipment(self, config):
-        print("configing eq in urh hp:" + str(config))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.config['step'] = round(
-            (int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
+        self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
 
-        print('full urh config:' + str(self.config))
 
-        adam_id = self.config['adam_id']
 
-        print('this is the adam id:' + str(adam_id))
-        self.adam_conf = self.get_config(adam_id)
-        print('adam config params:' + str(self.adam_conf))
-
-        miki_id = self.config['miki_id']
-        print('this is the esmb id:' + str(miki_id))
-        self.miki_conf = self.get_config(miki_id)
-
-        rotator_id = self.config['rotator_id']
-        print('this is the rotator id:' + str(rotator_id))
-        self.rotator_conf = self.get_config(rotator_id)
-
-        # self.equipment_params['start_time_sch']=str(time.time())
         self.equipment_params['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
         self.equipment_params['sch_type'] = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
-        print('asserted:' + str(self.equipment_params['start_time_sch']))
-        print('asserted type:' + str(self.equipment_params['sch_type']))
 
         if int(self.config['no_val_f']) < self.data_target_len * 2:
             self.config['data_chunks_len'] = 1
@@ -86,24 +60,30 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-    def give_schedule(self, sch):
-        print("configing sch in urh hp")
-        self.sch = sch
-        self.equipment_sch['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
-        self.equipment_sch['sch_type'] = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+    def run(self):
+        return self.get_equipment().measure(self.equipment_params, self.adam_measure)
 
-        print('asserted:' + str(self.equipment_sch['start_time_sch']))
-        print('asserted type:' + str(self.equipment_sch['sch_type']))
+    # def give_schedule(self, sch):
+    #     print("configing sch in urh hp")
+    #     self.sch = sch
+    #     self.equipment_sch['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
+    #     self.equipment_sch['sch_type'] = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+    #
+    #     print('asserted:' + str(self.equipment_sch['start_time_sch']))
+    #     print('asserted type:' + str(self.equipment_sch['sch_type']))
+    #
+    #     print('hp eq sch:' + str(self.equipment_sch))
+    #
+    #     super().give_schedule(self.equipment_sch)
 
-        print('hp eq sch:' + str(self.equipment_sch))
-
-        super().give_schedule(self.equipment_sch)
-
-    def optimize_data_for_chart(self, row):
+    def optimize_data_for_chart(self, **kwargs):
         print("optimizng data for charts in urh hp")
+
+
         # row = row.strip("\r\n\t")
         # data = row.split(',')
-        data = row
+        data = kwargs['result']
+
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 
@@ -115,6 +95,8 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         print('current antenna:' + str(current_adam_ant_addr))
 
         chart_data = []
+
+
 
         index = 0
         if data_len < self.data_target_len * 2:
@@ -133,54 +115,111 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
                 ))
                 index += 1
 
-        return chart_data
+        return dict(chart=chart_data)
 
-    def run(self):
-        print("urh hp measure run")
+    def get_additional_calculation(self, **kwargs):
+
+        calculation = dict(
+            sweep_time=kwargs['sweep_time']
+        )
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation).physical_value(
+            'sweep_time').set_value_from_owner().set_unit(unit='s').append()
+
+        return calculation_representation_builder.build()
+
+    def get_indicators(self, **kwargs):
+
+        calculation = dict(
+            # attenuator=kwargs['attenuator'],
+            # reference=float(kwargs['reference'])+self.equipment_params['k_factor'],
+            # sweep_time=kwargs['sweep_time'],
+        )
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation) #\
+        #     .physical_value('attenuator').set_value_from_owner().append() \
+        #     .physical_value('reference').set_value_from_owner().append() \
+        #     .physical_value('sweep_time').set_value_from_owner().set_unit(unit='ms').append()
+
+        return calculation_representation_builder.build()
+
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
 
         self.adam_measure = app.kernel().service('adam_relay')
-        self.rotator_measure = app.kernel().service('antenna_rotator')
-        self.miki_measure = app.kernel().service('miki_selector')
-        self.esmb_measure = app.kernel().service('esmb_urh')
+        self.result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
+        self.edges = dict(max=self.result_max, min=(self.result_max - 140))
 
-        result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
-        edges = {'max': result_max, 'min': result_max - 120}
+        return dict(
+            result_max=self.result_max,
+            edges=self.edges,
+            **base_kwargs
+        )
 
-        socket = app.kernel().socketio
-        socket.emit('m_' + self.name + '_status', dict(
-            status='start',
-            max=edges['max'],
-            min=edges['min'],
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
 
-            # config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER, measure_config=self.get_label_value_map())
-        ))
+        return dict(
+            **base_kwargs
+        )
 
-        equipment = self.get_equipment()  # type: Equipment
+    def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
+        return dict(
+            **kwargs,
+            data=kwargs['chart'],
+            labels=self.get_labels_for_chart()
+        )
 
-        self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
-        self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
 
-        # equipment.measure(self.equipment_params, self.adam_measure)
-
-        try:
-            for row in equipment.measure(self.equipment_params, self.adam_measure):
-                chart_data = self.optimize_data_for_chart(row['result'])
-                print('sweep' + str(row['sweep_time']))
-                self.config['sweep_time'] = (row['sweep_time'])
-                print('sweep after req' + str(self.config['sweep_time']))
-                chart_data = dict(
-                    data=chart_data,
-                    labels=self.get_labels_for_chart(),
-                    max=edges['max'],
-                    min=edges['min'],
-                    sweep_time=float(row['sweep_time']) * 1000)
-                self.save_result(row, chart_data)
-                socket.emit('m_' + self.name, chart_data)
-                eventlet.sleep(0.001)
-        except MeasureException as e:
-            socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-
-        socket.emit('m_' + self.name + '_status', dict(status='stop'))
+    # def run(self):
+    #     print("urh hp measure run")
+    #
+    #     self.adam_measure = app.kernel().service('adam_relay')
+    #     self.rotator_measure = app.kernel().service('antenna_rotator')
+    #     self.miki_measure = app.kernel().service('miki_selector')
+    #     self.esmb_measure = app.kernel().service('esmb_urh')
+    #
+    #     result_max = int(self.config['ref_level_f']) + self.SHIFT_NUMBER + float(self.equipment_params['k_factor'])
+    #     edges = {'max': result_max, 'min': result_max - 120}
+    #
+    #     socket = app.kernel().socketio
+    #     socket.emit('m_' + self.name + '_status', dict(
+    #         status='start',
+    #         max=edges['max'],
+    #         min=edges['min'],
+    #
+    #         # config=render_without_request('measurements/' + self.name + '/config_form_static.html', shift_number = self.SHIFT_NUMBER, measure_config=self.get_label_value_map())
+    #     ))
+    #
+    #     equipment = self.get_equipment()  # type: Equipment
+    #
+    #     self.sch_start = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
+    #     self.sch_type = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
+    #
+    #     # equipment.measure(self.equipment_params, self.adam_measure)
+    #
+    #     try:
+    #         for row in equipment.measure(self.equipment_params, self.adam_measure):
+    #             chart_data = self.optimize_data_for_chart(row['result'])
+    #             print('sweep' + str(row['sweep_time']))
+    #             self.config['sweep_time'] = (row['sweep_time'])
+    #             print('sweep after req' + str(self.config['sweep_time']))
+    #             chart_data = dict(
+    #                 data=chart_data,
+    #                 labels=self.get_labels_for_chart(),
+    #                 max=edges['max'],
+    #                 min=edges['min'],
+    #                 sweep_time=float(row['sweep_time']) * 1000)
+    #             self.save_result(row, chart_data)
+    #             socket.emit('m_' + self.name, chart_data)
+    #             eventlet.sleep(0.001)
+    #     except MeasureException as e:
+    #         socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
+    #
+    #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)

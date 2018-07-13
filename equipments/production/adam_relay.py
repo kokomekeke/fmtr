@@ -31,15 +31,19 @@ class EquipmentAdamRELAY(Equipment):
     def config(self, parameters):
         print("config adam:")
         current_kernel.app.logger.info('Adam config running.')
+        '''
         self.check_parameters([
             "ip_addr_f",
             "port_f",
             "ant_addr_f"
         ], parameters)
+        '''
 
+        #ip_addr = str(parameters['ip_addr_f'])
+        ip_addr='10.0.1.8'
 
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        #port = str(parameters['port_f'])
+        port='5555'
         ant_addr = float(parameters['ant_addr_f'])
         print('port:' + str(port))
         print('selectable antenna:' + str(ant_addr))
