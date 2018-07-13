@@ -16,7 +16,7 @@ import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
 from app.label_map import LabelMap
-from app.models import Equipment as EquipmentModel
+from app.models import Equipment as EquipmentModel, Antenna
 from app.models import GlobalVar
 from app.models import Measure as MeasureModel
 from app.models import MeasureResult
@@ -908,7 +908,7 @@ class MeasureService(LoggableMixin):
     def export_labelmap_key(self):
         return self.name if self.export_header_labelmap is None else self.export_header_labelmap
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
         """
         Generate export header from a MeasureRun entity.
 
@@ -947,7 +947,9 @@ class MeasureService(LoggableMixin):
                 related_measurement_input_data_map = measure_service.generate_export_header(
                     workstation=workstation,
                     measure=related_measure_model,
-                    measure_run=measure_run)
+                    measure_run=measure_run,
+                    antenna=antenna
+                )
 
                 summarized_input_data_map = {
                     **summarized_input_data_map,

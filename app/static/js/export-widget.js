@@ -5,6 +5,7 @@ class ExportWidget {
         this.socket = init_settings.socket;
         this.export_endpoint = init_settings.export_endpoint;
         this.filter_endpoint = init_settings.filter_endpoint;
+        this.cancel_endpoint = init_settings.cancel_endpoint;
         this.local_storage_addr = init_settings.local_storage_addr;
         this.all_true_checkbox = init_settings.all_true_checkbox
 
@@ -124,7 +125,6 @@ class ExportWidget {
         };
 
         export_req.setRequestHeader('Content-type', 'application/json');
-
         export_req.send(formData);
 
         this.exportProcessRunningIndication();
@@ -219,7 +219,7 @@ class ExportWidget {
         let pbar = this.elements.pbar;
         pbar.setAttribute("aria-valuenow", this.runs.finished/this.runs.all*100);
         pbar.setAttribute("style", "width:"+this.runs.finished/this.runs.all*100+"%");
-        pbar.innerText = "["+this.runs.finished+"/"+this.runs.all+"]";
+        pbar.innerText = "["+ this.runs.finished + "/" + this.runs.all +" ]";
     }
 
     resetProcessIndicators() {
@@ -230,7 +230,30 @@ class ExportWidget {
     }
 
     toggleProcessIndicatorsVisbility(visible) {
-        this.elements.export_progress_box.style.display = visible ? "block" : "none";
+
+        let self = this;
+        let formData = {};
+        formData = JSON.stringify({
+            process_id: '1'
+        });
+
+        const export_req = new XMLHttpRequest();
+
+
+        export_req.open('POST', this.cancel_endpoint, true);
+
+        export_req.responseType = 'application/json';
+        /* Handle file as an ajax response */
+        export_req.onload = function () {
+            if (this.status === 200) {
+                self.elements.export_progress_box.style.display = visible ? "block" : "none";
+            } else {
+                console.log('Cancelling export failed');
+            }
+        }
+        export_req.setRequestHeader('Content-type', 'application/json');
+        export_req.send(formData);
+
     }
 
     doAlert(alert_type, msg) {
