@@ -973,7 +973,6 @@ class ExportFileWriter(LoggableMixin):
         return io.open(
             file=os.path.join(path, '%s.%s' % (name, self.DATA_EXTENSION)),
             mode=mode,
-            buffering=100,
             encoding=self.CHARACTER_ENCODING
         )
 
