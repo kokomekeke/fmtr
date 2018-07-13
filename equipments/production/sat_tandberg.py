@@ -135,7 +135,7 @@ class EquipmentSATTandberg(Equipment):
 
             print('dicted:'+str((datas)))
 
-            yield dict(time=start_time, result=datas)
+            yield dict(time=start_time, result=measurement, sum_result=datas)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

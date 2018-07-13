@@ -80,7 +80,7 @@ class Equipment(LoggableMixin):
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
-    def measure(self, parameters):
+    def measure(self, parameters, measurement_service):
         self.logger.info('[%s] measure "%s"' % (app.kernel().environment, parameters))
 
     def write_instance(self, command):
