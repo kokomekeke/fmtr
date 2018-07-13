@@ -27,7 +27,7 @@ class QueueWidget {
                         </tbody>
                     </table>
                 </div>`;
-                
+
     }
 
     init() {

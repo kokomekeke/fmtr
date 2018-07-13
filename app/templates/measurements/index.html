@@ -214,14 +214,19 @@
                                         <span class="glyphicon glyphicon-warning-sign"></span>
                                         A megadott ídősávban jelenleg még nincs felvett eredmény.
                                     </div>
-                                    {% endfor %}
-                                    {% if paginators[measure.id].pages > 1 %}
-                                    <div class="text-center">{{ render_pagination(paginators[measure.id],
-                                        outer_page=pagination.page, opened_measure_id=measure.id) }}
-                                    </div>
-                                    {% endif %}
-                                </table>
-                            </div>
+                                    <script>
+                                        let resultPaneUpdater_{{ measure.id }} = new AsyncPaginator({
+                                                                                measureId: {{ measure.id }},
+                                                                                elementIdToUpdate: 'results-{{ measure.id }}',
+                                                                                updateEndPoint: '{{ url_for("measurements.measurements.result_paginator",
+                                                                                                             measure_id=measure.id,
+                                                                                                             equipment_slug=equipment_slug ) }}',
+                                                                                from_time: "{{ from_time }}",
+                                                                                to_time: "{{ to_time }}",
+                                                                                eventToCatch: 'meas_state_changed__'
+                                                                            });
+                                        resultPaneUpdater_{{ measure.id }}.init();
+                                    </script>
 
                         </div>
                     </div>

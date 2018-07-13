@@ -164,6 +164,47 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         paginators=paginators)
 
 
+@blueprint.route("/measurement/resultpage/<string:equipment_slug>/<int:measure_id>/",
+                methods = ['GET'])
+def result_paginator(equipment_slug, measure_id):
+    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+
+    active_result_page = int(request.args.get('active_result_page', 1))
+    
+    from_time = __str2time(request.args.get('from_str', None))
+    to_time = __str2time(request.args.get('to_str', None))
+
+    # TODO: modelhez
+    measure_query = db_session.query(Measure) \
+        .filter_by(major=True) \
+        .join(Equipment).filter(Equipment.id == equipment.id) \
+        .filter(Measure.id == measure_id) \
+
+    measure = measure_query.first()
+
+    """ Paginatorok a eredmenyekhez """
+
+    """ A jelenleg aktiv oldal lapozasa, a tobbi a nulladik oldalra """
+    active_result_page = 1 if active_result_page is None else active_result_page
+    offset_val = (active_result_page - 1) * PER_PAGE
+
+    """ eredmenyek szurese datum alapjan, es csak az adott paginated page szürése """
+    all_in_interval = measure.get_measure_runs_by_interval(from_time, to_time)
+
+    total_count = all_in_interval.count() if from_time and to_time else len(all_in_interval)
+
+    paginated_runs = all_in_interval[offset_val:offset_val + PER_PAGE]
+
+    paginator = Pagination(total_count, active_result_page, PER_PAGE)
+
+    return render_template('partials/measurements/index/result_pane.html',
+                            measure=measure,
+                            equipment=equipment,
+                            paginated_runs=paginated_runs,
+                            paginator=paginator,
+                            num_of_meas_runs=total_count)
+
+
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
 def main_delete_measurement(equipment_slug, measure_id):
     measure = MeasureFactory.delete(measure_id)

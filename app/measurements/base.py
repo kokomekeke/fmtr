@@ -1068,6 +1068,8 @@ class MeasureService(LoggableMixin):
         """
         return dict(
             # status='stop',
+            # TODO: jo helyen van-e?
+            measure_id=self.measure.id,
             **kwargs
         )
 
