@@ -4,6 +4,7 @@ import app as application
 from app import KernelRegistry
 from app.kernel import Server
 
+from app.exporters.base_measurement import ExportCompressor
 
 class BasicTests(unittest.TestCase):
 

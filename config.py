@@ -7,9 +7,10 @@ import os
 class Config(object):
     SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_POOL_SIZE = 400
-    SQLALCHEMY_POOL_TIMEOUT = 100
-    SQLALCHEMY_MAX_OVERFLOW = 400
+    SQLALCHEMY_POOL_SIZE = 80
+    SQLALCHEMY_POOL_TIMEOUT = 10
+    SQLALCHEMY_MAX_OVERFLOW = 10
+    SQLALCHEMY_POOL_RECYCLE = 15
 
     WORKSTATION_ID = 1
     WTF_CSRF_ENABLED = False
@@ -69,7 +70,25 @@ class Config(object):
     EXPORT_RESOUTION_WIDTH = 1600
     EXPORT_RESOUTION_HEIGHT = 1200
     # Ha igaz, akkor az export letoltese utan toroljuk a letrehozott fajlokat a szerveren
-    CLEANUP_AFTER_EXPORT = False
+    CLEANUP_AFTER_EXPORT = True
+
+    # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
+    EXPORT_POOL_SIZE = 60
+
+    # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
+    EXPORT_DATABASE_POOL_SIZE = 40
+
+    # Megmondja az export soran fajl irasra hasznalt pool maximalis meretet
+    EXPORT_FILESTREAM_POOL_SIZE = 80
+
+    # Megmondja az export soran adatfeldolgozasra hasznalt pool maximalis meretet
+    EXPORT_PROCESSOR_POOL_SIZE = 40
+
+    # Megmondja az export soran adatfeldolgozasra hasznalt pool maximalis meretet
+    EXPORT_PROCESSOR_BATCH_SIZE = 1000
+
+    # Debug mod
+    DEBUG = False
 
 
 class DevelopmentConfig(Config):
@@ -90,6 +109,8 @@ class DevelopmentConfig(Config):
     # Hangjelzések kiadása, ha igaz
     ALERTS = False
 
+    # Debug mod
+    DEBUG = True
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -108,6 +129,8 @@ class StagingConfig(Config):
     # Hangjelzések kiadása, ha igaz
     ALERTS = False
 
+    # Debug mod
+    DEBUG = True
 
 
 class DeploymentConfig(Config):

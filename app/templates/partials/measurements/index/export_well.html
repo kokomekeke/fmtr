@@ -47,7 +47,7 @@
                 </div>
                 <div class="row form-group" style="border-top: 2px solid #ffffff;">
                     <div class="col-sm-12">
-                            <input type="checkbox" id="generate_images" checked>
+                            <input type="checkbox" id="generate_images">
                             <small>képek generálása</small>
                     </div>
                     <div class="col-sm-12">
@@ -62,6 +62,7 @@
                             Exportálás
                             <i id="loading-cog" class="loader hidden gly-spin glyphicon glyphicon-hourglass"></i>
                         </a>
+
                     </div>
                 </div>
             </div>
@@ -96,7 +97,8 @@
         export_div: $('#export_well'),
         export_endpoint: "{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug, equipment_id=equipment.id) }}",
         filter_endpoint: "{{ url_for('measurements.measurements.index', page=page, active_result_page=1, opened_measure_id=1, equipment_slug = equipment.slug, from_str = '__FROM__', to_str = '__TO__') }}",
-        all_true_checkbox: { {% for measure in all_meas %} "{{ measure.id }}": true, {% endfor %} },
+        cancel_endpoint: "{{ url_for('measurements.measurements.cancel_export') }}",
+        all_true_checkbox: { {% for measure in all_meas %} "{{ measure.id }}": {{'false' if measure.no_runs else 'true' }}, {% endfor %} },
         local_storage_addr: "{{ equipment.slug }}-checkbox_states",
         socket: socket
     };
