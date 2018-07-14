@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+
+{% block title %} Nem található a kért export! {% endblock %}
+{% block body %}
+  <h1>Belső hiba!</h1>
+<p>Úgy tűnik egy belső hibába futottal!</p>
+<img src="{{ url_for('static',filename='images/panda.png') }}"/>
+  <p><a href="{{ url_for('home.index') }}">Próbálj meg visszamenni a főoldalra!</a>
+      <p>
+    a hiba:
+          <br>
+    {{ e }}
+</p>
+{% endblock %}

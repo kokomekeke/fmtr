@@ -36,7 +36,7 @@ class Equipment(LoggableMixin):
         """
         try:
             serial_port = address_part.replace('ASRL', '').replace('::INSTR', '')
-            if platform.platform() == 'Windows' or (
+            if platform.platform() == 'win32' or (
                     kernel.app.config['VISA_BACKEND'] != '@py' or kernel.app.config['VISA_BACKEND'] != '@ni'):
                 digits = [s for s in serial_port.split('ttyS') if s.isdigit()]
                 platform_dependent_port = digits[0]

@@ -46,6 +46,8 @@ class QueueWidget {
             t.e.find('tbody').html('');
             if (typeof data.running_job !== 'undefined') {
                 t.handleRunningJob(data.running_job);
+
+
             }
 
             if (typeof data.queue !== 'undefined') {
