@@ -110,6 +110,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
     all_meas = measures
     measures = measures[offset:offset + PER_PAGE]
 
+    # TODO: Ez itt mit csinál vajon??
     if equipment_slug == 'field_strength_esmb_fft' or equipment_slug == 'frequency_ek_fft':
         for x in measures:
             if equipment_slug == 'field_strength_esmb_fft':
@@ -123,22 +124,6 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
 
-    """ Paginatorok a eredmenyekhez """
-    paginators = dict()
-    paginated_runs = dict()
-    for measure in measures:
-        """ A jelenleg aktiv oldal lapozasa, a tobbi a nulladik oldalra """
-        active_result_page = 1 if active_result_page is None else active_result_page
-        offset_val = 0 if opened_measure_id != measure.id else (active_result_page - 1) * PER_PAGE
-        """ eredmenyek szurese datum alapjan, es csak az adott paginated page szürése """
-        all_in_interval = measure.get_measure_runs_by_interval(from_ts=from_time, to_ts=to_time).order_by(
-            desc(MeasureRun.start_at))
-        tc = all_in_interval.count() if from_time and to_time else all_in_interval.count()
-        paginated_runs[measure.id] = all_in_interval[offset_val:offset_val + PER_PAGE]
-        """ külön paginator minden eredmenynek """
-        pagination_instance = Pagination(tc, active_result_page, PER_PAGE)
-        paginators[measure.id] = pagination_instance
-
     export_form = ExportForm(
         start_date=from_time if from_str else datetime.now() - timedelta(days=1),
         end_date=to_time if to_str else datetime.now()
@@ -147,6 +132,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
     return render_template(
         'measurements/index.html',
         equipment=equipment,
+        equipment_slug=equipment_slug,
         measures=measures,
         all_meas=all_meas,
         export_form=export_form,
@@ -158,10 +144,8 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         handler_name=measure_service.client_handler_name,
         sched_form=SchedulerForm(),
         shift_number=measure_service.SHIFT_NUMBER,
-        paginated_runs=paginated_runs,
         total_count=total_count,
-        pagination=pagination,
-        paginators=paginators)
+        pagination=pagination)
 
 
 @blueprint.route("/measurement/resultpage/<string:equipment_slug>/<int:measure_id>/",
@@ -197,7 +181,7 @@ def result_paginator(equipment_slug, measure_id):
 
     paginator = Pagination(total_count, active_result_page, PER_PAGE)
 
-    return render_template('partials/measurements/index/result_pane.html',
+    return render_template('partials/measurements/index/ajax_templates/result_page.html',
                             measure=measure,
                             equipment=equipment,
                             paginated_runs=paginated_runs,
@@ -884,12 +868,12 @@ def schedule_measurement_now(measurement_id):
     return jsonify({'status': 1, 'message': 'Sikeresen elmentve.'})
 
 
-@blueprint.route("/measurements/<measurement_id>/schedule", methods=['GET'])
+@blueprint.route("/measurements/<measure_id>/schedule", methods=['GET'])
 @app.all_schedule_permission.require()
-def measurement_schedules(measurement_id):
-    print("queryiing schedules with ", measurement_id)
-    schedules = db_session.query(Schedule).filter(Schedule.measure_id == measurement_id).all()
-    return jsonify({'schedules': schedules})
+def measurement_schedules(measure_id):
+    # print("queryiing schedules with ", measure_id) - ez elég idegesito, most kivettem nem tudom hogy ezt szokta-e valaki hasznalni.
+    schedules = Schedule.query.filter(Schedule.measure_id == measure_id).all()
+    return jsonify({'schedules': schedules}) 
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_conf", methods=['GET'])

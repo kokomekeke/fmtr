@@ -147,6 +147,8 @@ def delete(id):
 
         if job_id is not None:
             scheduler.remove_job(job_id)
+
+    # FIXME: ez itt nagyon fura... usernek azt mondjuk minden ok, egyebkent meg JobLookUp error.
     except JobLookupError as e:
         app.kernel().app.logger.warning('Job[%s] lookup failed on delete of schedule[%s]' % (job_id, schedule.id))
     flash('Schedule was deleted successfully', 'success')
