@@ -670,7 +670,6 @@ class PartMeasurementExporter(SingleMeasurementExporter):
         with kernel.app.app_context():
             try:
 
-
                 if self.with_header:
                     writer.header(
                         workstation=self.workstation,
@@ -1112,9 +1111,9 @@ class ExportFileWriter(LoggableMixin):
                     measure_result.created_at
                 ))
                 self.queue.put("%s\n" % ', '.join([
-                    str(marker['text']),
                     str(marker['title']),
-                    str(marker['label'])
+                    str(marker['label']),
+                    str(marker['text']),
                 ]))
 
             except BaseException as e:
