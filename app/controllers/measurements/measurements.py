@@ -872,7 +872,7 @@ def schedule_measurement_now(measurement_id):
 @app.all_schedule_permission.require()
 def measurement_schedules(measure_id):
     # print("queryiing schedules with ", measure_id) - ez elég idegesito, most kivettem nem tudom hogy ezt szokta-e valaki hasznalni.
-    schedules = Schedule.query.filter(Schedule.measure_id == measure_id).all()
+    schedules = db_session.query(Schedule).filter(Schedule.measure_id == measure_id).all()
     return jsonify({'schedules': schedules}) 
 
 
