@@ -1,3 +1,8 @@
+class DisableFunctionException(Exception):
+
+    def __init__(self):
+        super().__init__('Ez a funkcionalitás ki van kapcsolva a szerveren.')
+
 class MeasureException(Exception):
     status_code = 502
 

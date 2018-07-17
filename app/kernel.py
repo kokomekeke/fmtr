@@ -139,7 +139,6 @@ class Kernel(Command):
         @identity_loaded.connect_via(self.app)
         def on_identity_loaded(sender, identity):
 
-
             # Identity felhasználó beállítása
             from flask_login import current_user
             import app
@@ -424,6 +423,8 @@ class Server(Kernel, Command):
                dest='workstation',
                default='hun_tarnok_khrh',
                help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
+        Option('--disable-measure', dest='disable_measure', action='store_true', help="Disable measurement"),
+        Option('--disable-scheduler', dest='disable_scheduler', action='store_true', help="Disable schedule"),
         Option('--show-all-measurement', '-a',
                dest='show_all_measurement',
                default=False,
@@ -488,11 +489,17 @@ class Server(Kernel, Command):
         self.app.logger.info('Initialize middlewares')
         self.register_middlewares()
 
-        self.app.logger.info('Run scheduler')
-        self.run_scheduler()
+        if self.app.config['DISABLE_SCHEDULER'] == False:
+            self.app.logger.warning('Run scheduler')
+            self.run_scheduler()
+        else:
+            self.app.logger.warning('Scheduler is disabled, none of the schedule functionality working')
 
-        self.app.logger.info('Initialize queues')
-        self.init_queues()
+        if self.app.config['DISABLE_MEASURE'] == False:
+            self.app.logger.warning('Initialize queues')
+            self.init_queues()
+        else:
+            self.app.logger.warning('Measurement is disabled, none of the measurement functionality working')
 
         def signal_handler(signal, frame):
             import app
@@ -659,9 +666,9 @@ class Server(Kernel, Command):
 
     def shutdown(self):
         self.app.logger.warning('Application shut down')
-
-        scheduler = self.service('scheduler')
-        scheduler.shutdown()
+        if self.app.config['DISABLE_SCHEDULER'] == False:
+            scheduler = self.service('scheduler')
+            scheduler.shutdown()
 
         super().shutdown()
         try:

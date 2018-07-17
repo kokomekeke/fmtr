@@ -17,7 +17,7 @@ from sqlalchemy import desc, asc
 from sqlalchemy import func
 
 import app
-from app.exceptions import MeasureException, PersistenceException, ExportException
+from app.exceptions import MeasureException, PersistenceException, ExportException, DisableFunctionException
 from app.exporters.base_measurement import SingleMeasurementExporter, BatchMeasurementExporter, \
     MergedMeasurementExporter
 from app.forms.export_form import ExportForm
@@ -399,6 +399,9 @@ def main_apply_measurement_changes():
                 except MeasureException as e:
                     current_kernel.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
                     return jsonify({"errors": {'global': e.args[0]}})
+                except DisableFunctionException as de:
+                    current_kernel.app.logger.warning(str(de))
+                    return jsonify({"errors": {'global': de.args[0]}})
 
             if request.form['action'] == 'delete':
                 try:
@@ -442,6 +445,10 @@ def main_schedule_measurement(equipment_slug):
         return redirect(url_for('measurements.' + equipment_slug + '.schedule'))
     else:
         try:
+            if app.kernel().app.config['DISABLE_SCHEDULER'] == True or app.kernel().app.config[
+                'DISABLE_MEASURE'] == True:
+                raise DisableFunctionException()
+
             # Get the factory for the form
             # form_factory = current_kernel.service(equipment_slug + '_form_factory')
             # Create empty form
@@ -500,6 +507,9 @@ def main_schedule_measurement(equipment_slug):
             current_kernel.app.logger.warning("Measurement '%s' scheduling failed." % equipment_slug)
 
             return jsonify({'errors': {'global': str(e)}})
+        except DisableFunctionException as de:
+            current_kernel.app.logger.warning(str(de))
+            return jsonify({"errors": {'global': de.args[0]}})
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/validate", methods=['POST'])
