@@ -19,6 +19,8 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     FREQ_FFT = 12000
     NO_VAL = 801
 
+    EK_CORRECTION_EPSILON = 1.0 # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
+
     equipment_param_keys = [
         'frequency_f',
         'avg_no_f',
@@ -334,5 +336,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         """
 
         avg_freq_error = measure_session.average(key='freq_error')
-        self.save_globals(ek895_fft_freq_error=avg_freq_error)
+        if self.EK_CORRECTION_EPSILON < avg_freq_error:
+            self.save_globals(ek895_fft_freq_error=avg_freq_error)
+
         return
