@@ -103,9 +103,6 @@ class DevelopmentConfig(Config):
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = False
 
-    # Minden indítás előtt törli a logs könyvtárat, ha igaz
-    LOGGING_SINGLE_SHOT = True
-
     # Hangjelzések kiadása, ha igaz
     ALERTS = False
 
@@ -122,9 +119,6 @@ class StagingConfig(Config):
     VISA_BACKEND = '%s@sim' % os.path.join('equipments', 'fmeter.yaml')
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = True
-
-    # Minden indítás előtt törli a logs könyvtárat, ha igaz
-    LOGGING_SINGLE_SHOT = True
 
     # Hangjelzések kiadása, ha igaz
     ALERTS = False
@@ -161,8 +155,6 @@ class ProductionConfig(Config):
     RESOURCE_MANAGER = 'eth_gpib'
     VISA_BACKEND = '@py'
 
-    # Minden indítás előtt törli a logs könyvtárat, ha igaz
-    LOGGING_SINGLE_SHOT = True
 
     # RAID HDD mnt konyvtár ahová az exportok kerülnek.
     EXPORT_FOLDER = '/mnt/Data/fmeter_exports'
