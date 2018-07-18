@@ -350,6 +350,6 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         """
 
         avg_freq_error = measure_session.average(key='freq_error')
-        if self.ESMB_CORRECTION_EPSILON < avg_freq_error:
+        if self.ESMB_CORRECTION_EPSILON >= avg_freq_error:
             self.save_globals(esmb_fft_freq_error=avg_freq_error)
         return
