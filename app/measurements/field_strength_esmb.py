@@ -172,3 +172,11 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             measure_result=measure_result,
             k_factor=k_factor,
             value=data['result'])]
+
+    def map_markers(self, index, marker):
+        return [
+            str(index),
+            str(marker['title']), # Date
+            str(self.strip_unit(marker['label'])), # Field strength
+            str(marker['text']), # Comment
+        ]
