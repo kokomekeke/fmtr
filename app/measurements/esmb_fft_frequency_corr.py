@@ -22,6 +22,8 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     FREQ_FFT = 12000
     NO_VAL = 801
 
+    ESMB_CORRECTION_EPSILON = 1.0 # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
+
     equipment_param_keys = [
         'frequency_f',
         'avg_no_f',
@@ -341,11 +343,13 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         measure_session.declare(freq_error=None)
 
     def post_process(self, measure_session: MeasurementSession):
-        avg_freq_error = measure_session.average(key='freq_error')
-        self.save_globals(esmb_fft_freq_error=avg_freq_error)
         """
         Writing global variable 'freq_error' for frequency error
         :param measure_session: Currently executed MeasureRun
         :return:
         """
+
+        avg_freq_error = measure_session.average(key='freq_error')
+        if self.ESMB_CORRECTION_EPSILON >= avg_freq_error:
+            self.save_globals(esmb_fft_freq_error=avg_freq_error)
         return
