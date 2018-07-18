@@ -908,7 +908,28 @@ class MeasureService(LoggableMixin):
     def export_labelmap_key(self):
         return self.name if self.export_header_labelmap is None else self.export_header_labelmap
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
+    def strip_unit(self, value):
+        if isinstance(value, str):
+            try:
+                tokens = value.split(' ')
+                return float(tokens[0])
+            except BaseException as e:
+                self.logger.warning('Could not parse marker value to strip unit: %s' % value)
+                traceback.print_exc()
+                return 0.0
+        else:
+            return value
+
+    def map_markers(self, index, marker):
+        return [
+            str(index),
+            str(marker['title']),
+            str(marker['label']),
+            str(marker['text']),
+        ]
+
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
         """
         Generate export header from a MeasureRun entity.
 

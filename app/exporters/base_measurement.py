@@ -431,7 +431,7 @@ class SingleMeasurementExporter(BaseExporter):
                     antenna=Antenna()
                 )
                 for measure_result in results:
-                    writer.markers(measure_result=measure_result)
+                    writer.markers(measure_result=measure_result, service=self.service)
 
             writer.body(
                 measure=self.measure,
@@ -680,7 +680,7 @@ class PartMeasurementExporter(SingleMeasurementExporter):
                     )
 
                     for measure_result in results:
-                        writer.markers(measure_result=measure_result)
+                        writer.markers(measure_result=measure_result, service=self.service)
 
                 writer.body(
                     measure=measure,
@@ -1095,7 +1095,7 @@ class ExportFileWriter(LoggableMixin):
                 pass
         return self
 
-    def markers(self, measure_result: MeasureResult):
+    def markers(self, measure_result: MeasureResult, service: MeasureService):
         """
         Markerek irasa fajlba
         :param file_handler: Fajl kezelo
@@ -1104,23 +1104,21 @@ class ExportFileWriter(LoggableMixin):
         """
 
         marker_data = measure_result.effective_markers
+        index = 1
         for marker in marker_data:
             try:
                 self.logger.info('[%s] export measure-result markers timestamp=%s' % (
                     threading.current_thread().name,
                     measure_result.created_at
                 ))
-                self.queue.put("%s\n" % ', '.join([
-                    str(marker['title']),
-                    str(marker['label']),
-                    str(marker['text']),
-                ]))
+                self.queue.put("%s\n" % ', '.join(service.map_markers(index=index, marker=marker)))
 
             except BaseException as e:
                 self.logger.error(str(e))
                 traceback.print_exc()
             finally:
                 time.sleep(0.000001)
+                index += 1
                 pass
         # self.queue.put("\n")
 
