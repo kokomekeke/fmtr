@@ -28,20 +28,25 @@ class ExportWidget {
         this.runs = {
             finished: 0,
             all: 0
-        }; 
-
+        };
+        this.textLogRowCnt = {
+            max: 15,
+            current: 0
+        }
     }
 
     init() {
-        console.log("EXPORT WIDGET INITIATED");
+        let t = this;
+        console.log("[EXPORT WIDGET] created...");
         this.toggleProcessIndicatorsVisbility(false);
         
         this.initStream();
-        
 
         document.addEventListener("DOMContentLoaded", function() { 
-            exp_widget.restoreCheckBoxStates();
+            t.restoreCheckBoxStates();
+            t.handleFilter(); /* Automatikus -1 nap ablakos szures kerese betoltes utan */
         });
+        console.debug("[EXPORT WIDGET] - Init done");
     }
 
     handleExport() {
@@ -132,26 +137,18 @@ class ExportWidget {
     }
 
     handleFilter() {
-            let url = this.filter_endpoint;
-            console.log(this.filter_endpoint);
-            let DATE_FROM_FIELD_VAL = this.elements.date_from.val();
-            let DATE_TO_FIELD_VAL = this.elements.date_to.val();
-
-            /* Building request URL */
-            url = url.replace("__FROM__", DATE_FROM_FIELD_VAL.replace(" ", "_"));
-            url = url.replace("__TO__", DATE_TO_FIELD_VAL.replace(" ", "_"));
-
-            console.debug("filter measure-runs from", DATE_FROM_FIELD_VAL, "to", DATE_TO_FIELD_VAL);
-            
-            /* do the request on the URL */
-            window.location.href = url;
+            let event = new CustomEvent("filtered", { compose: true, bubbles: true, detail: {
+                from: this.elements.date_from.val().replace(" ", "_"),
+                to: this.elements.date_to.val().replace(" ", "_")
+            }});
+            dispatchEvent(event);
     }
 
     /* CHECKBOX HANDLER METHODS */
     restoreCheckBoxStates() {
-        console.log("RESTORE CHECKBOX STATE");
+        // console.log("RESTORE CHECKBOX STATE");
         let checkbox_states = JSON.parse(localStorage.getItem(this.local_storage_addr));
-        console.log(this.elements.export_checkboxes);
+        // console.log(this.elements.export_checkboxes);
         if (checkbox_states === null) {
             checkbox_states = {};
             localStorage.setItem(this.local_storage_addr, JSON.stringify(checkbox_states));
@@ -209,10 +206,23 @@ class ExportWidget {
     }
 
     writeTextLog(line_to_log) {
-        let log = this.elements.export_log;
-        log.innerText = log.value + "\n" + line_to_log;
+        let logger = this.elements.export_log;
+
+        if(this.textLogRowCnt.current > this.textLogRowCnt.max) {
+            this.clearTextLog();
+        }
+
+        /* Do the logging */
+        logger.innerHTML += ( line_to_log + "\n" );
+        this.textLogRowCnt.current++;
+
         /* AutoScroll to bottom */
-        log.scrollTop = log.scrollHeight;
+        /* FIXME: Ez a megoldas lehet hogy ForceReflow-t csinál... */
+        logger.scrollTop = logger.scrollHeight;
+    }
+
+    clearTextLog() {
+        this.elements.export_log.innerText = "";
     }
 
     setPbar() {
@@ -223,7 +233,7 @@ class ExportWidget {
     }
 
     resetProcessIndicators() {
-        this.elements.export_log.innerText = "";
+        this.clearTextLog();
         this.runs.finished = 0;
         this.runs.all = 0;
         this.setPbar();

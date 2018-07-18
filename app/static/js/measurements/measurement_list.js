@@ -1,12 +1,14 @@
-
-
 class MeasurementList{
 
-    constructor(measure_record_selector, schedules_endpoint_pattern, schedule_record_template){
+    constructor(measure_record_selector, schedules_endpoint_pattern){
         this.schedules_endpoint_pattern = schedules_endpoint_pattern;
-        this.schedule_record_template = schedule_record_template;
         this.measureRecordElements = $(measure_record_selector);
 
+        this.init();
+    }
+
+    init(){
+        this.startScheduleRefresh();
         this.scheduleRefreshInterval = setInterval(this.startScheduleRefresh.bind(this), 10000);
     }
 
@@ -34,15 +36,30 @@ class MeasurementList{
             'run_type': capitalize(data.run_type),
             'status': (data.status ? 'Enabled' : 'Disabled' ),
         };
+        
+        let table_row_template = `<tr>
+                                    <td>${values.start_date}</td>
+                                    <td>${values.end_date}</td>
+                                    <td>${values.next_run_time}</td>
+                                    <td>${values.type}
+                                            <br>
+                                            <small>${values.type_meta}</small>
+                                    </td>
+                                    <td>${values.run_type}</td>
+                                    <td>${values.status}</td>
+                                    <td class="text-center">
+                                        <div class="btn-group-vertical" role="group">
+                                            <a href="/schedule/${values.id}" class="btn btn-default btn-xs">Részletek</a>
+                                            <form action="/schedule/${values.id}" class="inline-form delete" method="POST" onsubmit="return confirm('Biztosan szeretné törölni?')">
+                                                <input type="hidden" name="_method" value="DELETE" />
+                                                <button type="submit" class="btn btn-danger btn-xs">Törlés</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>`;
 
-        let record = this.schedule_record_template;
 
-        for(let key in values){
-            let regexp = new RegExp('__' + key + '__', 'g');
-            record = record.replace(regexp, values[key]);
-        }
-
-        record = $(record);
+        let record = $(table_row_template);
         parent.append(record);
 
         if(data.deleteable){

@@ -159,12 +159,12 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=v,
-                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
-                        #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
+                            'esmb_fft_mixer'],
+                        # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
-
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
                 current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
@@ -183,11 +183,13 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=max([float(i) for i in chunk]),
-                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
-                        #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
+                            'esmb_fft_mixer'],
+                        # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
+
 
         return dict(chart=chart_data)
 
@@ -196,7 +198,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         calculation = dict(
-            #freq_error=self.equipment_params['esmb_fft_freq_error'],
+            # freq_error=self.equipment_params['esmb_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
         )
@@ -204,7 +206,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            #.physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
+            # .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -249,7 +251,6 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         min_value = min(values)
         max_value = max(values)
 
-
         self.logger.warning('Displayed number of points: %s' % str(len(values)))
 
         return dict(
@@ -276,77 +277,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         equipment = self.get_equipment()  # type: Equipment
         return equipment.measure(self.equipment_params, self.esmb_measure)
 
-    # def run(self):
-    #     print("esmb fft running in emasure class")
-    #     # TODO hogyan számoljuk ki a várható min maxot
-    #     self.esmb_measure = app.kernel().service('field_strength_esmb')
-    #     result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(
-    #         self.esmb_measure.amp_k_fact) + self.equipment_params['esmb_fft_mixer']
-    #     # result_max = self.SHIFT_NUMBER + float(20.9 + self.esmb_measure.amp_k_fact)
-    #
-    #     edges = {'max': result_max, 'min': 0}
-    #
-    #     socket = app.kernel().socketio
-    #     socket.emit('m_' + self.name + '_status', dict(
-    #         status='start',
-    #         max=edges['max'],
-    #         min=edges['min'],
-    #         # config=render_without_request('measurements/'+self.measure.equipment.slug+'/config_form_together.html', fft_measure=self.measure, esmb_measure=self.esmb_measure.measure)
-    #         # TODO it is wrong
-    #     ))
-    #
-    #     equipment = self.get_equipment()  # type: Equipment
-    #     print('field equipments:' + str(equipment))
-    #
-    #     try:
-    #         for row in equipment.measure(self.equipment_params, self.esmb_measure):
-    #             chart_data = self.optimize_data_for_chart(row['result'])
-    #             print('--------------- optimized chart data' + str(row))
-    #             row['highest']['seek_level'] = round(row['highest']['seek_level'], 2)
-    #             row['highest']['seek_freq'] = round(row['highest']['seek_freq'], 2) - (
-    #                     (self.config['frequency_f']) - float(self.esmb_freq))
-    #             row['obw_data']['right_freq'] = round(row['obw_data']['right_freq'], 2) - (
-    #                     (self.config['frequency_f']) - float(self.esmb_freq))
-    #             row['obw_data']['left_freq'] = round(row['obw_data']['left_freq'], 2) - (
-    #                     (self.config['frequency_f']) - float(self.esmb_freq))
-    #
-    #             self.config['delay_time'] = (row['delay_time'])
-    #
-    #             calculation = self.get_additional_calculation({
-    #                 'results': chart_data,
-    #                 'obw_data': row['obw_data'],
-    #                 'seek_level': row['highest'],
-    #                 'amp_k_fact': self.esmb_measure.amp_k_fact,
-    #                 'delay_time': row['delay_time'],
-    #             })
-    #
-    #             readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
-    #
-    #             chart_data = dict(
-    #                 seek_level=row['highest'],
-    #                 obw_data=row['obw_data'],
-    #                 data=chart_data,
-    #                 labels=self.get_labels_for_chart(),
-    #                 max=edges['max'],
-    #                 min=edges['min'],
-    #                 delay_time=row['delay_time'],
-    #                 additional_calculation=readable_calculation
-    #             )
-    #
-    #             # chart_data['additional_calculation'] = (calculation)
-    #
-    #             # print('after ordering seek:' + str(chart_data['additional_calculation']))
-    #
-    #             self.save_result(row, chart_data)
-    #             socket.emit('m_' + self.name, chart_data)
-    #             eventlet.sleep(0.001)
-    #     except MeasureException as e:
-    #         socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
-    #
-    #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
-
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
 
         # header_map['antenna']['value'] = antenna.name
 
@@ -354,11 +288,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
+
         return [
                    self._convert_timestamp(data['time']),
                    str(self._convert_data(data['seek_freq'])),
                    str(self._convert_data(data['seek_level']))
-               ] + [self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=d) for d in data['result']]
+               ] + [d['y'] for d in data['chart']]
