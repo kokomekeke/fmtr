@@ -78,7 +78,7 @@ current_kernel = app.kernel()
     defaults={},
     methods=['GET'])
 def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_result_page):
-    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 
     from_time = __str2time(from_str)
     to_time = __str2time(to_str)
