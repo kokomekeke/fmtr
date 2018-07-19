@@ -151,7 +151,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 @blueprint.route("/measurement/resultpage/<string:equipment_slug>/<int:measure_id>/",
                 methods = ['GET'])
 def result_paginator(equipment_slug, measure_id):
-    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 
     active_result_page = int(request.args.get('active_result_page', 1))
     
