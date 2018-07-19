@@ -10,7 +10,6 @@ from app.forms.validators import *
 from app.label_map import TypeLabelMap
 from app.measurements.antenna_rotator import MeasureServiceAntennaROTATOR
 
-
 MEASUREMENT_SLUG = 'antenna_rotator'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
@@ -60,5 +59,3 @@ class AntennaROTATORForm(BaseMeasureForm):
             # NumberRange(min=0, max=360, message='Aktuális pozíció értéke 0 és 360 fok között kell legyen.')
         ],
         default=0)
-
-

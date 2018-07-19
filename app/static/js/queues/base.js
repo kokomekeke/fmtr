@@ -29,9 +29,6 @@ class QueueWidget {
                     </table>
                 </div>`;
 
-        this.updateResultsEvent = new CustomEvent("updateResultsEvent", { compose: true, bubbles: true, detail: {
-        }});
-                
     }
 
     init() {
@@ -48,12 +45,10 @@ class QueueWidget {
 
         this.socket.on('process_queue_' + this.que_id, function (data) {
             t.e.find('tbody').html('');
-            /* TODO: lehet hogy nem a legoptimalisabb helyen van eldobva,
-                illetve mindent frissitunk, jo lenne csak measure id alapjan
-                csak azt a paginatort... */
-            dispatchEvent(t.updateResultsEvent);
             if (typeof data.running_job !== 'undefined') {
                 t.handleRunningJob(data.running_job);
+
+
             }
 
             if (typeof data.queue !== 'undefined') {

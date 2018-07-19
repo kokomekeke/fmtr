@@ -111,6 +111,7 @@ class EquipmentOccupancyHP(Equipment):
                                                 .format(time.time() - config_timer))
 
 
+
     def measure(self, parameters):
         meas_timer = time.time()
         self.check_parameters([

@@ -302,10 +302,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     #
     #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
 
-        # header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        # header_map['antenna']['value'] = antenna.name
 
         return header_map
 
@@ -315,7 +315,4 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                    self._convert_timestamp(data['time']),
                    str(self._convert_data(data['seek_freq'])),
                    str(self._convert_data(data['seek_level']))
-               ] + [self._calculate_actual_value(
-            measure_result=measure_result,
-
-            value=d) for d in data['result']]
+               ] + [d['y'] for d in data['chart']]

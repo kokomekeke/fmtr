@@ -5,6 +5,7 @@ class ExportWidget {
         this.socket = init_settings.socket;
         this.export_endpoint = init_settings.export_endpoint;
         this.filter_endpoint = init_settings.filter_endpoint;
+        this.cancel_endpoint = init_settings.cancel_endpoint;
         this.local_storage_addr = init_settings.local_storage_addr;
         this.all_true_checkbox = init_settings.all_true_checkbox
 
@@ -84,9 +85,7 @@ class ExportWidget {
                 }
                 var type = export_req.getResponseHeader('Content-Type');
 
-                var blob = typeof File === 'function'
-                    ? new File([this.response], filename, {type: type})
-                    : new Blob([this.response], {type: type});
+                var blob = typeof File === 'function' ? new File([this.response], filename, {type: type}) : new Blob([this.response], {type: type});
                 if (typeof window.navigator.msSaveBlob !== 'undefined') {
                     // IE workaround for "HTML7007: One or more blob URLs were revoked by closing the blob for which they were created. These URLs will no longer resolve as the data backing the URL has been freed."
                     window.navigator.msSaveBlob(blob, filename);
@@ -116,19 +115,21 @@ class ExportWidget {
                 }
             } else if (this.status === 204) {
 
-                t.doAlert("info", `Nincs exportálásra kijelölt mérés,
-                                vagy a szűrt ídősávban még nincs mérési eredmény.`)
+                t.doAlert("info", `Nincs exportálásra kijelölt mérés, vagy a szűrt idősávban még nincs mérési eredmény.`);
 
             } else if (this.status === 500) {
 
                 t.doAlert("danger", `<strong>500 - Belső szerver hiba</strong>
-                                        lépett fel az exportálás közben.`)
+                                        lépett fel az exportálás közben.`);
 
+            } else if (this.status === 501) {
+                // FIXME: valmiért az export json objektum nek jön át csak egy array buffer.
+                let message = 'Nincs exportálandó adat.'; //this.response.message
+                t.doAlert("info", '<strong>'+message+'</strong>');
             }
         };
 
         export_req.setRequestHeader('Content-type', 'application/json');
-
         export_req.send(formData);
 
         this.exportProcessRunningIndication();
@@ -145,9 +146,9 @@ class ExportWidget {
 
     /* CHECKBOX HANDLER METHODS */
     restoreCheckBoxStates() {
-        console.log("RESTORE CHECKBOX STATE");
+        // console.log("RESTORE CHECKBOX STATE");
         let checkbox_states = JSON.parse(localStorage.getItem(this.local_storage_addr));
-        console.log(this.elements.export_checkboxes);
+        // console.log(this.elements.export_checkboxes);
         if (checkbox_states === null) {
             checkbox_states = {};
             localStorage.setItem(this.local_storage_addr, JSON.stringify(checkbox_states));
@@ -228,7 +229,7 @@ class ExportWidget {
         let pbar = this.elements.pbar;
         pbar.setAttribute("aria-valuenow", this.runs.finished/this.runs.all*100);
         pbar.setAttribute("style", "width:"+this.runs.finished/this.runs.all*100+"%");
-        pbar.innerText = "["+this.runs.finished+"/"+this.runs.all+"]";
+        pbar.innerText = "["+ this.runs.finished + "/" + this.runs.all +" ]";
     }
 
     resetProcessIndicators() {
@@ -239,7 +240,30 @@ class ExportWidget {
     }
 
     toggleProcessIndicatorsVisbility(visible) {
-        this.elements.export_progress_box.style.display = visible ? "block" : "none";
+
+        let self = this;
+        let formData = {};
+        formData = JSON.stringify({
+            process_id: '1'
+        });
+
+        const export_req = new XMLHttpRequest();
+
+
+        export_req.open('POST', this.cancel_endpoint, true);
+
+        export_req.responseType = 'application/json';
+        /* Handle file as an ajax response */
+        export_req.onload = function () {
+            if (this.status === 200) {
+                self.elements.export_progress_box.style.display = visible ? "block" : "none";
+            } else {
+                console.log('Cancelling export failed');
+            }
+        }
+        export_req.setRequestHeader('Content-type', 'application/json');
+        export_req.send(formData);
+
     }
 
     doAlert(alert_type, msg) {
