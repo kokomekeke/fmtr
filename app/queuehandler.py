@@ -2,11 +2,12 @@ import threading
 import time
 import traceback
 from collections import deque
-
+from app.models import db_session
+from app.models import Schedule, Equipment
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
-from app.models import Schedule, db_session
+
 from app.alert import AlertPlayer
 
 kernel = app.kernel()
@@ -17,15 +18,21 @@ class QueueHandler(LoggableMixin):
     measure_name = None
     measure = None
     running_job = None
+    que_id=None
 
-    def __init__(self, socketio, measure_name) -> None:
+    def __init__(self, socketio, que_id) -> None:
         self.queue = deque()
-        self.measure_name = measure_name
+
+        #TODO the measure_name choosen automatically, somehow we should obtain it
+
+        self.measure_name=str(None)
+        self.que_id = str(None)
+
         super().__init__()
 
-        self.measure = kernel.service(self.measure_name)
+        #self.measure = kernel.service(self.measure_name)
         self.emit_queue_change(socketio=socketio)
-        self.logger.info("Initialize queue %s" % measure_name)
+        self.logger.info("Initialize queue %s" % str(que_id))
 
     @property
     def distinguised_name(self):
@@ -61,10 +68,15 @@ class QueueHandler(LoggableMixin):
             time.sleep(0.001)  # todo Ez kell még, vagy csak debug miatt van bent?
         # self.logger.info("Finished worker for queue %s" % self.measure_name)
 
-    def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None):
+    def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, que_id=None, eq_name=None):
+        print('act added name:'+str(measure_name))
+        self.measure_name=eq_name
+        self.que_id=que_id
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
+
+            print('act_data'+str(schedule_id)+'que id'+str(que_id))
             self.queue.appendleft({
                 'measure_name': measure_name,
                 'schedule_id': schedule_id,
@@ -75,9 +87,22 @@ class QueueHandler(LoggableMixin):
             self.emit_queue_change(socketio=kernel.socketio)
 
     def run_job(self, job):
-        self.logger.info("running the job from the queu")
+        self.logger.info("running the job from the queu"+str(job))
         # ez azért kellett mert a thread miatt
         # flask contexten kívülre került a futás
+
+        # TODO request eq_name from schedule db, by schedule_id
+        print('act runnable que:'+str(self.measure_name))
+
+        with app.flask_app.app_context():
+            schedule_id=((job['schedule_id']))
+            schedule_db = db_session.query(Schedule).get(int(schedule_id))
+
+            eq_id=((schedule_db.equipment_id))
+            equipment_db = db_session.query(Equipment).get(int(eq_id))
+        eq_name=str(equipment_db.slug)
+
+        self.measure = kernel.service(eq_name)
         with app.flask_app.app_context():
             self.running_job = job
             self.emit_queue_change(socketio=kernel.socketio)
@@ -110,6 +135,9 @@ class QueueHandler(LoggableMixin):
         :param measure_name: Name of measurement
         :return:
         """
+        #TODO request eq_name from schedule db
+        eq_name='narda'
+        #self.measure = kernel.service(eq_name)
         with app.flask_app.app_context():
             if self.running_job['schedule_id'] == schedule_id:
                 self.measure.close()
@@ -128,9 +156,11 @@ class QueueHandler(LoggableMixin):
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
             self.measure_name, self.running_job, len(self.queue)))
 
+
+        print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job)+','+str(self.measure_name))
         emit_queue = list(self.queue)
         emit_queue.reverse()
-        socket.emit('process_queue_' + self.measure_name, dict(
+        socket.emit('process_queue_' + str(self.que_id), dict(
             running_job=self.running_job,
             queue=emit_queue
         ))

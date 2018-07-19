@@ -8,11 +8,33 @@ from apscheduler.triggers.date import DateTrigger
 import app
 from app.models import Schedule, db_session, Measure
 
+# TODO: ez az if-es belégetésnél pár fokkal jobb, de ezt is buntetni kellene
+# dbseed nelkul ez van most egyelore....
+SLUG_TO_QUEID_RESOLVER = {
+    'narda': 1,
+    'occupancy_hp': 2,
+    'field_strength_hp': 2,
+    'field_strength_esmb': 3,
+    'field_strength_ek': 4,
+    'field_strength_esmb_fft': 3,
+    'frequency_ek_fft': 4,
+    'esmb_fft_frequency_corr': 3,
+    'fft_frequency_corr': 4,
+    'gps_request': 5,
+    'duodem': 1,
+    'esmb_urh': 1,
+    'miki_selector': 1,
+    'adam_relay': 1,
+    'antenna_rotator': 1,
+    'urh_band_measure_hp': 1,
+    'sat_tanberg': 2
+}
 
 class Scheduler:
     measure = None
     measure_configuration = None
     measure_time = 0
+    que_id=None
     schedule_data = None
     bg_scheduler = None
     errors = None
@@ -112,10 +134,14 @@ class Scheduler:
         return trigger
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
+        self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure.equipment.slug)
+
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(
                 schedule_db.start_date,
                 schedule_db.end_date)
+
+
             job = self.bg_scheduler.add_job(
                 self.queue_job,
                 coalesce=True,
@@ -126,7 +152,9 @@ class Scheduler:
                     self.measure.equipment.slug,
                     self.measure.name,
                     self.measure_configuration,
-                    self.run_type
+                    self.run_type,
+                    #self.measure.equipment.que_id
+                    self.que_id
                 ]
             )
             schedule_db.job_id = job.id
@@ -137,7 +165,9 @@ class Scheduler:
                 self.measure.equipment.slug,
                 self.measure.name,
                 self.measure_configuration,
-                self.run_type)
+                self.run_type,
+                #self.measure.equipment.que_id
+                self.que_id)
 
     def validate_schedule_period_in_measure_time(self):
         app.kernel().app.logger.info("validating schedule periond,in measure time")
@@ -285,21 +315,65 @@ class Scheduler:
         schedule.type = self.schedule_data['type']
 
     @staticmethod
-    def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type):
-        app.kernel().app.logger.info("Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s'" % (
+    def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type, que_id):
+        #TODO from this point we should use que id's instead of eq_names
+        app.kernel().app.logger.info("Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
             schedule_id,
             measure_name,
-            eq_name
+            eq_name,
+            que_id
         ))
-        queue_handler = app.kernel().service('queue_handler_' + eq_name)  # type: QueueHandler
+        print('put into sch que:'+str(que_id)+','+str(eq_name))
+        queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
+
+        print('act meas params:'+str(measure_name)+','+str(que_id))
         queue_handler.add_job(schedule_id=schedule_id, measure_name=measure_name, measure_data=measure_data,
-                              run_type=run_type)
+                              run_type=run_type, que_id=que_id, eq_name=eq_name)
 
     def dequeue_job(self, schedule_id):
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
-        app.kernel().app.logger.info('Dequeue job[%s][%s] from %s' % (measure_name, schedule_id, eq_name))
 
-        queue_handler = app.kernel().service('queue_handler_' + eq_name)  # type: QueueHandler
+        if eq_name == 'narda':
+            self.que_id = 1
+        if eq_name == 'occupancy_hp':
+            self.que_id = 2
+        if eq_name == 'field_strength_hp':
+            self.que_id = 2
+        if eq_name == 'field_strength_esmb':
+            self.que_id = 3
+        if eq_name == 'field_strength_ek':
+            self.que_id = 4
+        if eq_name == 'field_strength_esmb_fft':
+            self.que_id = 3
+        if eq_name == 'frequency_ek_fft':
+            self.que_id = 4
+        if eq_name == 'esmb_fft_frequency_corr':
+            self.que_id = 3
+        if eq_name == 'fft_frequency_corr':
+            self.que_id = 4
+        if eq_name == 'gps_request':
+            self.que_id = 5
+
+        if eq_name == 'duodem':
+            self.que_id = 1
+        if eq_name == 'esmb_urh':
+            self.que_id = 1
+        if eq_name == 'miki_selector':
+            self.que_id = 1
+        if eq_name == 'adam_relay':
+            self.que_id = 1
+        if eq_name == 'antenna_rotator':
+            self.que_id = 1
+        if eq_name == 'urh_band_measure_hp':
+            self.que_id = 1
+        if eq_name == 'sat_tanberg':
+            self.que_id = 2
+
+        que_id = self.que_id
+        app.kernel().app.logger.info('Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))
+
+        print('deque act que id:'+str(que_id))
+        queue_handler = app.kernel().service('queue_handler_'+str(que_id))  # type: QueueHandler
         queue_handler.remove_job(schedule_id=schedule_db.id)

@@ -7,6 +7,7 @@ from app.measurements.base import *
 from app.models import Antenna
 from app.utils import hertz as format_hertz
 from equipments.equipment_base import Equipment
+from app.models import Equipment as Equipment_db
 
 
 @kernel.service_decorator('fft_frequency_corr')
@@ -33,9 +34,6 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         'no_val_f'
     ]
 
-    related_equipments = {
-        'field_strength_ek': 'ek_id'
-    }
 
     time_key = 'avg_no_f'
 
@@ -103,13 +101,15 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         # self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
-        self.logger.info("full ek fft config:" + str(self.config))
-        ek_id = self.config['ek_id']
-        self.logger.info('this is the ek id:' + str(ek_id))
-        self.ek_conf = self.get_config(ek_id)
-        self.logger.info('ek config params:' + str(self.ek_conf))
+        self.additional_inst_id = 5  # Additional eq address
+        additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
-        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.ek_conf['antenna']).k_factor
+        self.equipment_params['port_f'] = additional_eq_db.port
+
+        self.logger.info("full ek fft config:" + str(self.config))
+
+
+        self.equipment_params['k_factor'] = 0 #TODO ek does not contain any Antenna factor
 
         self.equipment_params['ek895_fft_mixer'] = GlobalVar.get(key='ek895_fft_mixer').value
 
@@ -130,10 +130,9 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         data_len = len(data)
         self.calculate_chunk_len(data_len)
 
-        obj = self.ek_conf
-        self.logger.info('act freq' + str(obj))
 
-        norm_form = int((obj['frequency_f']))
+
+        norm_form = int((self.config['receiver_frequency_f']))
 
         self.ek_freq = int(norm_form)
 
@@ -148,18 +147,42 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
+
+
+                current_x = (start + (step * index))
+                # Frekvencia korrekció a kimért változóból
+
                 chart_data.append(dict(
-                    x=(start + (step * index)),
-                    y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+                    x=current_x,
+                    y=self.do_calculation(
+                        value=v,
+                        k_factor=0,  # TODO no K factor and amp_k_fact
+                        # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
+
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
-                # self.logger.info(start, step, index, self.config['data_chunks_len'])
+                current_esmb_amp_k_fact = self.amp_k_fact
+                current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
+
+                k_factor = self.antenna_factor + self.amp_k_fact + self.equipment_params[
+                    'esmb_fft_mixer']
+                # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
+                print('current_k_factor2:' + str(k_factor))
+
+                current_x = (start + (step * index * self.config['data_chunks_len']))
+                # Frekvencia korrekció a kimért változóból
+                frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
+
                 chart_data.append(dict(
-                    x=(start + (step * index * self.config['data_chunks_len'])),
-                    y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
-                                          self.SHIFT_NUMBER)
+                    x=frequency_corrected_current_x,
+                    y=self.do_calculation(
+                        value=max([float(i) for i in chunk]),
+                        k_factor=self.antenna_factor + self.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
+                        # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
 
@@ -169,10 +192,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         base_kwargs = super().map_start_status(**kwargs)
 
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        self.result_max = self.SHIFT_NUMBER + \
-                          float(self.equipment_params['k_factor']) + \
-                          float(self.esmb_measure.amp_k_fact) + \
-                          float(self.equipment_params['ek895_fft_mixer'])
+        self.result_max = self.SHIFT_NUMBER + 0
         self.edges = dict(max=self.result_max, min=self.result_max - 170)
 
         return dict(
@@ -192,6 +212,8 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
+        print('data to chart:' + str(kwargs))
         values = [float(d['y']) for d in kwargs['chart']]
         min_value = min(values)
         max_value = max(values)
@@ -204,13 +226,6 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
             max=max_value,
             min=min_value,
 
-            seek_level=round(kwargs['highest']['seek_level'], 6),
-            seek_freq=round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
-
-            right_freq=round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
-            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)),
-
-            band=round(kwargs['obw_data']['band'], 6),
         )
 
     def map_live_data(self, **kwargs):
@@ -219,19 +234,20 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-
+        print('calc data:'+str(kwargs))
         calculation = dict(
-            # obw=kwargs['band'],
-            # obw_left=kwargs['left_freq'],
-            # obw_right=kwargs['right_freq'],
-            seek_freq=kwargs['seek_freq'],
-            seek_level=kwargs['seek_level'],
+            # obw=kwargs['obw_data']['band'],
+            # obw_left=kwargs['obw_data']['left_freq'],
+            # obw_right=kwargs['obw_data']['right_freq'],
+            seek_freq=kwargs['highest']['seek_freq'],
+            seek_level=kwargs['highest']['seek_level'],
             freq_error=self.session.average('freq_error'),
+
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
             # .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
             # .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \

@@ -5,6 +5,7 @@ from statistics import median
 
 from app.models import Antenna
 from equipments.equipment_base import Equipment
+from app.models import Equipment as Equipment_db
 from app.utils import hertz as format_hertz
 from app import render_without_request
 import pprint
@@ -36,13 +37,16 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         'stop_f',
         'no_val_f',
         # 'delay_time',
-        'esmb_fft_mixer'
+        'esmb_fft_mixer',
         # 'gpib_addr_f'
+        'det_f',
+        'receiver_frequency_f',
+        'dem_f',
+        'bw_f',
+        'divider_f',
+        'meas_time_f'
     ]
 
-    related_equipments = {
-        'field_strength_esmb': 'esmb_id'
-    }
 
     time_key = 'avg_no_f'
 
@@ -107,49 +111,53 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
 
+
+        self.additional_inst_id=4 #Additional eq address
+        additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
+
+        self.equipment_params['ip_addr_f'] =additional_eq_db.ip_addr
+        self.equipment_params['port_f'] =additional_eq_db.port
+        print('act db:' + str(additional_eq_db))
+
         self.logger.info("full esmb fft config:" + str(self.config))
-        esmb_id = self.config['esmb_id']
 
-        self.logger.info('this is the esmb id:' + str(esmb_id))
-        self.esmb_conf = self.get_config(esmb_id)
-        self.logger.info('esmb config params:' + str(self.esmb_conf))
 
-        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.esmb_conf['antenna']).k_factor
         # TODO: recheck
-        self.equipment_params['delay_time'] = self.esmb_conf['interval'] + 5
+        self.equipment_params['delay_time'] = 5#self.config['interval'] + 5
         self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
         self.equipment_params['esmb_fft_freq_error'] = GlobalVar.get(key='esmb_fft_freq_error').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
-
+        self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         # print('during the esmb_fft conf')
         super().config_equipment(self.equipment_params)
-        # print('finished the esmb_fft conf')
+        print('finished the esmb_fft conf')
 
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['result']
         data_len = len(data)
         self.calculate_chunk_len(data_len)
-        obj = self.esmb_conf
-        norm_form = int((obj['frequency_f']))
+        #obj = self.esmb_conf
+        norm_form = int((self.config['receiver_frequency_f']))
         self.esmb_freq = int(norm_form)
         start = float(self.esmb_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / data_len)
 
-        # TODO hogyan számoljuk ki a frekvenciatartományt?
+        self.amp_k_fact = kwargs['amp_k_fact']
+        self.current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
+        self.antenna_factor = self.equipment_params['k_factor']
 
         chart_data = []
         index = 0
 
-        current_esmb_k_factor = self.equipment_params['k_factor']
+        self.antenna_factor = self.equipment_params['k_factor']
+        print('actual antenna factor:'+str(self.antenna_factor))
 
         if data_len < self.data_target_len * 2:
             for v in data:
-                current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
-                current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
 
-                k_factor = current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params['esmb_fft_mixer']
-                # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
-                print('current_k_factor1:' + str(k_factor))
+
+                k_factor=self.antenna_factor + self.amp_k_fact + self.current_mixer_k_factor
+
 
                 current_x = (start + (step * index))
                 # Frekvencia korrekció a kimért változóból
@@ -159,21 +167,20 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=v,
-                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
-                            'esmb_fft_mixer'],
-                        # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        k_factor=k_factor, #TODO get the k_fact and amp_k_fact
+                        #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
-                current_esmb_amp_k_fact = self.esmb_measure.amp_k_fact
+                current_esmb_amp_k_fact = self.amp_k_fact
                 current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
 
-                k_factor = current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
+                k_factor = self.antenna_factor+self.amp_k_fact + self.equipment_params[
                     'esmb_fft_mixer']
                 # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
-                print('current_k_factor2:' + str(k_factor))
+
 
                 current_x = (start + (step * index * self.config['data_chunks_len']))
                 # Frekvencia korrekció a kimért változóból
@@ -183,9 +190,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=max([float(i) for i in chunk]),
-                        k_factor=current_esmb_k_factor + self.esmb_measure.amp_k_fact + self.equipment_params[
-                            'esmb_fft_mixer'],
-                        # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        k_factor=self.antenna_factor+self.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
+                        #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
@@ -215,9 +221,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def map_start_status(self, **kwargs):
         base_kwargs = super().map_start_status(**kwargs)
 
-        self.esmb_measure = app.kernel().service('field_strength_esmb')
+        #self.esmb_measure = app.kernel().service('field_strength_esmb')
         self.result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + float(
-            self.esmb_measure.amp_k_fact) + self.equipment_params['esmb_fft_mixer']
+            0) + self.equipment_params['esmb_fft_mixer']
         self.edges = dict(max=self.result_max, min=0)
 
         return dict(
@@ -274,6 +280,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         return self.map_chart_data(**kwargs)
 
     def run(self):
+        self.esmb_measure=None
         equipment = self.get_equipment()  # type: Equipment
         return equipment.measure(self.equipment_params, self.esmb_measure)
 

@@ -13,7 +13,7 @@ class EquipmentMikiSELECTOR(Equipment):
 
         self.check_parameters([
 
-            "ip_addr_f",
+            "gpib_addr_miki_f",
             "ant_addr_first_f",
             "ant_addr_second_f",
             "ant_addr_third_f",
@@ -28,7 +28,8 @@ class EquipmentMikiSELECTOR(Equipment):
 
         self.logger.debug('[%s] miki config params: %s' % (app.kernel().environment, str(parameters['ant_addr_first_f'])))
 
-        ip_addr = str(parameters['ip_addr_f'])
+        ip_addr = str(parameters['gpib_addr_miki_f'])
+    
         ant_addr_first = str(parameters['ant_addr_first_f'])
         ant_addr_second = str(parameters['ant_addr_second_f'])
         ant_addr_third = str(parameters['ant_addr_third_f'])
@@ -70,7 +71,7 @@ class EquipmentMikiSELECTOR(Equipment):
         super().measure(parameters)
 
         self.check_parameters([
-            "ip_addr_f",
+            "gpib_addr_miki_f",
             "interval",
             "ant_addr_first_f",
             "ant_addr_first_f",
@@ -81,7 +82,7 @@ class EquipmentMikiSELECTOR(Equipment):
             "period"
         ], parameters)
 
-        ip_addr = str(parameters['ip_addr_f'])
+        ip_addr = str(parameters['gpib_addr_miki_f'])
         ant_addr = str(parameters['ant_addr_first_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
