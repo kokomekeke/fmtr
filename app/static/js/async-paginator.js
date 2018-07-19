@@ -31,9 +31,11 @@ class AsyncPaginator {
         });
 
         /* Listen for MEASURMENT FINISHED event */
+        /*
         window.addEventListener("updateResultsEvent", function (e) {
             t.reloader.doRequest();
         });
+        */
     }
 
     

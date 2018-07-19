@@ -82,7 +82,7 @@ def status(id, state):
         db_session.commit()
         if schedule.job_id:
             scheduler.resume_job(schedule.job_id)
-            return f'Sikeres modositas (RESUMED) <br> JOB jelenlegi állapota: {schedule.status}'
+            return 'Sikeres modositas (RESUMED)'
         else:
             return 'Ehezz a schedule-hoz nincs felvett job_id.'
     elif state == 'PAUSE':
@@ -90,11 +90,11 @@ def status(id, state):
         db_session.commit()
         if schedule.job_id:
             scheduler.pause_job(schedule.job_id)
-            return f'Sikeres modositas (PAUSED) <br> JOB jelenlegi állapota: {schedule.status}'
+            return 'Sikeres modositas (PAUSED)'
         else:
             return 'Ehezz a schedule-hoz nincs felvett job_id.'
     elif state == 'QUERY':
-        return f'JOB jelenlegi állapota: {schedule.status}'
+        return 'JOB jelenlegi állapota: {}'.format(schedule.status)
 
 @blueprint.route("/schedule/<int:id>", methods=['GET'])
 @login_required

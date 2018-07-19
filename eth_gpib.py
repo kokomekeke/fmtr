@@ -282,7 +282,7 @@ class ResourceManager(Thread):
 
                 #TODO javítani kell, hogy ne innen vegye a cardot!!!
                 rm=visa.ResourceManager('@py')
-                self.card = rm.open_resource('ASRL/dev/ttyS0::INSTR', read_termination='\r\n', write_termination='\r\n')
+                #self.card = rm.open_resource('ASRL/dev/ttyS0::INSTR', read_termination='\r\n', write_termination='\r\n')
                 self.card.baud_rate = int(self.baud_rate)
                 self.card.timeout = 200000
                 self.card.data_bits = self.data_bits
