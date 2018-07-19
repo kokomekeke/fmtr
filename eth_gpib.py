@@ -70,7 +70,7 @@ class ResourceManager(Thread):
             if (self.gpib_d == ('GPIB2')):
 
                 print('2 board init')
-
+                ip_addr='10.0.1.8'
                 lock.acquire()
                 self.card = rm.open_resource('TCPIP::' + ip_addr + '::' + prt + '::SOCKET', write_termination='\n',
                                              read_termination='\n')
@@ -100,7 +100,7 @@ class ResourceManager(Thread):
                 print('1 board init')
 
                 lock.acquire()
-
+                ip_addr_1 = '10.0.1.8'
                 self.card = rm.open_resource('TCPIP::' + str(ip_addr_1) + '::' + prt + '::SOCKET',
                                              write_termination='\n',
                                              read_termination='\n')

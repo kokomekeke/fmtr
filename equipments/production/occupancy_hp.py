@@ -39,6 +39,7 @@ class EquipmentOccupancyHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
+        print('hp id:' + str(self.query_instance('*IDN?')))
         #print('query instance')
 
         #self.write_instance('IP')
@@ -81,6 +82,10 @@ class EquipmentOccupancyHP(Equipment):
         else:
             self.write_instance('CLRW TRA')
 
+        #print('amp unit'+str(self.query_instance('AUNIT?')))
+
+        #self.write_instance('AUNIT 1')
+
         #self.write_instance('MEASOFF')
 
         #buff = (self.query_instance('TRA?'))
@@ -98,6 +103,7 @@ class EquipmentOccupancyHP(Equipment):
         self.write_instance('AT 10')
 
         self.write_instance('RL 0')
+
 
         st_num = float(self.query_instance('ST?'))
         sweep_time = float(('%f' % st_num))
@@ -169,6 +175,8 @@ class EquipmentOccupancyHP(Equipment):
             time.sleep(2*sweep_time)
 
             result = self.query_instance('TRA?')
+
+            print('act trace hp:'+str(result))
 
             yield dict(
                 time=start_time,
