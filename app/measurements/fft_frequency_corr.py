@@ -27,11 +27,15 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         'span_f',
         'window_f',
         'obw',
+        'bw_f',
         'start_f',
         'stop_f',
-        'no_val_f'
+        'no_val_f',
+        'delay_time',
+        'meas_time_f',
+        'receiver_frequency_f',
+        'dem_f'
     ]
-
 
     time_key = 'avg_no_f'
 
