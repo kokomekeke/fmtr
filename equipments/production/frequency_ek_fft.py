@@ -1,7 +1,7 @@
 import datetime
 
 from equipments.equipment_base import *
-from eth_gpib import  constants
+from pyvisa import  constants
 import time
 import eth_gpib
 
