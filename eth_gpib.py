@@ -146,6 +146,7 @@ class ResourceManager(Thread):
                 self.card.data_bits=self.data_bits
                 print('act data bits:'+str(self.data_bits))
                 #self.card.stop_bits=int(self.stop_bits)
+                #parity bit not need to directly match with the card!
 
                 self.card.timeout=20000
 
