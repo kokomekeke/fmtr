@@ -35,6 +35,8 @@ class EquipmentAntennaROTATOR(Equipment):
 
         self.instance.parity = constants.Parity.none
 
+        print('actual parity:'+str(self.instance.parity))
+
         set_pos=float(set_pos)/1.208
 
         pos_format = str("{0:0=3d}".format(int(set_pos)))
