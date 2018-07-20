@@ -118,7 +118,7 @@ class EquipmentAntennaROTATOR(Equipment):
             self.instance.timeout = 20000
 
             self.instance.parity = constants.Parity.none
-            
+
          
         #ez a ciklus ide mar minek ha fentebb beallt az irany?????? beallitja az iranyt es itt meg var ennyit????
         for x in range(0, int(interval / period)):
