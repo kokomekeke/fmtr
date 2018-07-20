@@ -31,14 +31,14 @@ class AsyncPaginator {
             self.reloader.doRequest();
         });
 
-        /* Listen for  MEASURE FINISHED*/
+        /* Listen for  MEASURE FINISHED */
         window.addEventListener("MEASURE_FINISHED", function (e) {
             if (e.detail.measure_id === self.measureId) {
                 console.log("[AsyncPaginator] - updateing results for " + e.detail.measure_id);
                 self.reloader.doRequest();
             }
         });
-        */
+
     }
 
     
