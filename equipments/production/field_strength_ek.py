@@ -2,7 +2,7 @@ import datetime
 
 from equipments.equipment_base import *
 import time
-from pyvisa import constants
+from eth_gpib import constants
 
 
 @kernel.service_decorator('field_strength_ek_eq')
