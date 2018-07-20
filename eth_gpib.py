@@ -5,7 +5,7 @@ import threading
 from threading import *
 import time
 import visa
-from visa import constants
+from visa import constants as constants_visa
 
 lock = threading.Lock()
 
@@ -50,10 +50,12 @@ class ResourceManager(Thread):
 
     class open_resource(Thread):
 
+        data_bits=8
+        baud_rate = 9600
         def __init__(self, addr, read_termination, write_termination):
 
-            self.baud_rate=9600
-            self.data_bits=7
+
+            #self.data_bits=7
             self.stop_bits=1
 
             Thread.__init__(self)
@@ -137,10 +139,16 @@ class ResourceManager(Thread):
                 self.card = rm.open_resource(str(addr), write_termination=write_termination,
                                              read_termination=read_termination)
 
+                print('addr:'+str(addr)+','+str(ascii(write_termination))+','+str(ascii(read_termination)))
+
                 #Does not bother if we employ for ip socket or simply gpib card
                 self.card.baud_rate=self.baud_rate
                 self.card.data_bits=self.data_bits
-                self.card.stop_bits=self.stop_bits
+                print('act data bits:'+str(self.data_bits))
+                #self.card.stop_bits=int(self.stop_bits)
+
+                self.card.timeout=20000
+
 
         def write(self, string_wr):
 
@@ -228,9 +236,10 @@ class ResourceManager(Thread):
                 # print(str('qr result') + ',' + str(self.read_str)+','+str(string_qr))
 
             else:
+                print('trying to read from simply socket:')
 
                 #TODO redirected to pyvisa
-                self.read_str=str(self.card.read())
+                self.read_str=str(self.card.query(str(string_qr)))
 
             return self.read_str
 
@@ -306,13 +315,14 @@ class ResourceManager(Thread):
 
 class constants():
     class Parity:
-        def odd(self):
-            self.card.parity=constants.Parity.odd
-        def even(self):
-            self.card.parity=constants.Parity.even
-        def none(self):
-            self.card.parity=constants.Parity.none
+        # TODO match with dedicated card, probably it match in the production module
+        class odd:
+            constants_visa.Parity.odd
+        class even:
+            constants_visa.Parity.even
+        class none:
+            constants_visa.Parity.none
     class VI_ATTR_ASRL_FLOW_CNTRL:
-        constants.VI_ATTR_ASRL_FLOW_CNTRL
+        constants_visa.VI_ATTR_ASRL_FLOW_CNTRL
     class VI_ASRL_FLOW_RTS_CTS:
-        constants.VI_ASRL_FLOW_RTS_CTS
+        constants_visa.VI_ASRL_FLOW_RTS_CTS
