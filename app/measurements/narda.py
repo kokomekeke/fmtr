@@ -208,7 +208,7 @@ class MeasureServiceNarda(MeasureService):
     def map_markers(self, index, marker):
         return [
             str(index),  # Index
-            str(self.strip_unit(marker['title']) * 1000),  # Frekvencia
+            str(self.strip_unit(marker['title']) / 1000),  # Frekvencia
             str(self.strip_unit(marker['label'])),  # Tererosseg
             str(marker['text']),  # Comment
         ]
