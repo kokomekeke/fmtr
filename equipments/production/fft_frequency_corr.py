@@ -51,7 +51,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.ek_bw = float(parameters['bw_f'])
         ek_port = str(parameters['port_f'])
         ek_port = 'ASRL/dev/ttyS1'
-        # ek_port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
+        ek_port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7

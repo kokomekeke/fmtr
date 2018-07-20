@@ -283,7 +283,7 @@ devices:
       st_req:
         setter:
           q: "ST?"
-          r: "20"
+          r: "0.6"
       spect_trac1:
         setter:
           q: "TRA?"
