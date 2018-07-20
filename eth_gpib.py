@@ -4,9 +4,8 @@ import datetime
 import threading
 from threading import *
 import time
-from visa import *
 import visa
-from visa import *
+from visa import constants
 
 lock = threading.Lock()
 
@@ -53,19 +52,19 @@ class ResourceManager(Thread):
 
         def __init__(self, addr, read_termination, write_termination):
 
+            self.baud_rate=9600
+            self.data_bits=7
+            self.stop_bits=1
+
             Thread.__init__(self)
             rm = visa.ResourceManager(be)
-
-
             # print(gpib_dec)
             global gpib_d
             gpib_first = addr.split('::')
             self.gpib_d = gpib_first[0]
 
-            print('first char of the addr:' + str(self.gpib_d[0]))
-
             if (self.gpib_d == ('GPIB2')):
-
+                #for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 print('2 board init')
 
                 lock.acquire()
@@ -94,6 +93,7 @@ class ResourceManager(Thread):
                 lock.release()
 
             elif (self.gpib_d == ('GPIB1')):
+                #for FFT!!!!!!!
                 print('1 board init')
 
                 lock.acquire()
@@ -131,18 +131,22 @@ class ResourceManager(Thread):
 
                 lock.release()
 
-
             else:
 
-                #TODO redirect to pyvisa
+                #TODO redirect to pyvisa, everything except eth_gpib
+                self.card = rm.open_resource(str(addr), write_termination=write_termination,
+                                             read_termination=read_termination)
+
+                #Does not bother if we employ for ip socket or simply gpib card
+                self.card.baud_rate=self.baud_rate
+                self.card.data_bits=self.data_bits
+                self.card.stop_bits=self.stop_bits
 
         def write(self, string_wr):
 
 
             if (self.gpib_d == ('GPIB2')):
-
-
-                print('2 board write'+ str(string_wr))
+                #for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock.acquire()
 
                 print('gpib write cmd:' + str(self.addressing))
@@ -157,8 +161,7 @@ class ResourceManager(Thread):
                 lock.release()
 
             elif (self.gpib_d == ('GPIB1')):
-
-                print('1 board write'+ str(string_wr))
+                #for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock.acquire()
 
                 print('gpib write cmd:' + str(self.addressing))
@@ -176,6 +179,7 @@ class ResourceManager(Thread):
 
             else:
                 #TODO redirect to pyvisa or define all constants
+                self.card.write(str(string_wr))
 
             return 'succes'
 
@@ -184,6 +188,7 @@ class ResourceManager(Thread):
 
             if (self.gpib_d == ('GPIB2')):
                 print('2 board query'+str(string_qr))
+                #for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
                 lock.acquire()
 
@@ -197,6 +202,7 @@ class ResourceManager(Thread):
 
             elif (self.gpib_d == ('GPIB1')):
                 print('1 board query:'+str(string_qr))
+                #for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
 
                 lock.acquire()
                 #a query itt van megcsinalva egy write/read kombinacioban de vszeg ezt sem lehet ilyen gyorsan kiadni a muszernek...
@@ -224,17 +230,12 @@ class ResourceManager(Thread):
             else:
 
                 #TODO redirected to pyvisa
+                self.read_str=str(self.card.read())
 
             return self.read_str
 
         def read(self):
-
-
-            print('first char of the addr rd:' + str(self.gpib_d[0]))
-
             if (self.gpib_d == ('GPIB2')):
-                print('2 board read')
-
                 # buff = self.card.query('++read eoi')
 
                 lock.acquire()
@@ -247,8 +248,6 @@ class ResourceManager(Thread):
                 lock.release()
 
             elif (self.gpib_d == ('GPIB1')):
-                print('1 board read')
-
                 # buff = self.card.query('++read eoi')
 
                 lock.acquire()
@@ -260,11 +259,11 @@ class ResourceManager(Thread):
 
                 lock.release()
 
-
             else:
                 self.read_str = self.card.read()
 
             return self.read_str
+
 
         def srq_wait(self):
             #this function
@@ -299,9 +298,21 @@ class ResourceManager(Thread):
 
                 lock.release()
 
+
             else:
                 print('there is no available srq')
                 print('available only on ni backend')
 
 
-            def constants():
+class constants():
+    class Parity:
+        def odd(self):
+            self.card.parity=constants.Parity.odd
+        def even(self):
+            self.card.parity=constants.Parity.even
+        def none(self):
+            self.card.parity=constants.Parity.none
+    class VI_ATTR_ASRL_FLOW_CNTRL:
+        constants.VI_ATTR_ASRL_FLOW_CNTRL
+    class VI_ASRL_FLOW_RTS_CTS:
+        constants.VI_ASRL_FLOW_RTS_CTS
