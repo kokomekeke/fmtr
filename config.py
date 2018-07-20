@@ -78,6 +78,11 @@ class Config(object):
     # Debug mod
     DEBUG = False
 
+    # Flag az utemezo ki/bekapcsolasara
+    DISABLE_SCHEDULER = False
+
+    # Flag az meres ki/bekapcsolasara
+    DISABLE_MEASURE = False
 
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
