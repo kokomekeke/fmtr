@@ -4,7 +4,7 @@ import datetime
 import threading
 from threading import *
 import time
-
+from visa import *
 import visa
 from visa import *
 
@@ -20,7 +20,7 @@ class ResourceManager(Thread):
 
         # global ip_add
         # ip_addr=ip_add
-        rm = visa.ResourceManager(backend)
+        rm = visa.ResourceManager(be)
 
         print('============================================================')
         print('ITT PÉDÁNYOSODIK AZ ETH_GPIB')
@@ -55,10 +55,7 @@ class ResourceManager(Thread):
 
             Thread.__init__(self)
             rm = visa.ResourceManager(be)
-            self.parity = 'constants.Parity.none'
 
-            self.baud_rate = 120
-            self.data_bits = 8
 
             # print(gpib_dec)
             global gpib_d
@@ -134,39 +131,10 @@ class ResourceManager(Thread):
 
                 lock.release()
 
-            elif (self.gpib_d == ('GPIB0')):
-                self.card = rm.open_resource(addr, read_termination=read_termination,
-                                             write_termination=write_termination)
-
-                self.card.timeout = 200000
-
-
-            elif (self.gpib_d[0] == ('A')):
-                print('params of rot tty:'+str(read_termination)+','+str(write_termination)+','+str(addr))
-
-
-                self.card = rm.open_resource(addr, read_termination=read_termination,
-                                             write_termination=write_termination)
-                self.card.baud_rate = int(9600)
-                self.card.timeout = 200000
-                self.card.data_bits = 8
-
-                print('actual card:'+str(self.card))
-
-                # FIXME: ez windowson szerintetek hogy fog érvényesulni? Vagy ez csak linux specifikus?
-                if self.gpib_d == 'ASRL/dev/ttyS1':  # for ek instrument
-                    constants.VI_ATTR_ASRL_FLOW_CNTRL
-                    constants.VI_ASRL_FLOW_RTS_CTS
-
-                self.card.timeout = 200000
 
             else:
 
-                print('actual general addr' + str(addr))
-                self.card = rm.open_resource(addr, read_termination=read_termination,
-                                             write_termination=write_termination)
-
-                self.card.timeout = 200000
+                #TODO redirect to pyvisa
 
         def write(self, string_wr):
 
@@ -206,30 +174,8 @@ class ResourceManager(Thread):
                 lock.release()
                 print('send message to fft:' + str(string_wr))
 
-            elif (self.gpib_d[0] == ('A')):
-                self.card.baud_rate = int(self.baud_rate)
-                self.card.timeout = 200000
-                self.card.data_bits = self.data_bits
-
-                if self.parity == "Patity.odd":
-                    self.card.parity = constants.Parity.odd
-
-                if self.parity == "Parity.none":
-                    self.card.parity = constants.Parity.none
-
-                if self.parity == "Parity.even":
-                    self.card.parity = constants.Parity.even
-
-                constants.VI_ATTR_ASRL_FLOW_CNTRL
-                constants.VI_ASRL_FLOW_RTS_CTS
-
-                self.card.parity = constants.Parity.odd
-                #self.card.baud_rate = 2400
-                #self.card.data_bits = 7
-                self.card.write(string_wr)
-
             else:
-                self.card.write(string_wr)
+                #TODO redirect to pyvisa or define all constants
 
             return 'succes'
 
@@ -275,37 +221,9 @@ class ResourceManager(Thread):
                 print('query answer 1:'+str(self.read_str))
                 # print(str('qr result') + ',' + str(self.read_str)+','+str(string_qr))
 
-
-            elif (self.gpib_d[0] == ('A')):
-                print(
-                    'serial initialisation:' + str(self.baud_rate) + ',' + str(self.data_bits) + ',' + str(self.parity))
-
-                #TODO javítani kell, hogy ne innen vegye a cardot!!!
-                rm=visa.ResourceManager('@py')
-                self.card = rm.open_resource('ASRL/dev/ttyS0::INSTR', read_termination='\r\n', write_termination='\r\n')
-                self.card.baud_rate = int(self.baud_rate)
-                self.card.timeout = 200000
-                self.card.data_bits = self.data_bits
-                if self.parity == "Parity.odd":
-                    self.card.parity = constants.Parity.odd
-
-                elif self.parity == "Parity.none":
-                    self.card.parity = constants.Parity.none
-
-                elif self.parity == "Parity.even":
-                    self.card.parity = constants.Parity.even
-                else:
-
-                    print('the inst has not get parity:' + str(self.parity))
-
-                print('actual card:' + str(self.card))
-                #self.card.baud_rate = 2400
-                #self.card.data_bits = 7
-                self.read_str = self.card.query(string_qr)
-
             else:
 
-                self.read_str = self.card.query(string_qr)
+                #TODO redirected to pyvisa
 
             return self.read_str
 
@@ -342,20 +260,6 @@ class ResourceManager(Thread):
 
                 lock.release()
 
-
-            elif (self.gpib_d[0] == ('A')):
-                self.card.baud_rate = int(self.baud_rate)
-                self.card.timeout = 200000
-                self.card.data_bits = self.data_bits
-                if self.parity == "Patity.odd":
-                    self.card.parity = constants.Parity.odd
-
-                if self.parity == "Parity.none":
-                    self.card.parity = constants.Parity.none
-
-                if self.parity == "Parity.even":
-                    self.card.parity = constants.Parity.even
-                self.read_str = self.card.read()
 
             else:
                 self.read_str = self.card.read()
@@ -397,3 +301,7 @@ class ResourceManager(Thread):
 
             else:
                 print('there is no available srq')
+                print('available only on ni backend')
+
+
+            def constants():

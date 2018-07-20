@@ -52,16 +52,16 @@ class EquipmentEsmbURH(Equipment):
         time.sleep(0.5)
 
     def measure(self, parameters):
-
+        '''
         self.check_parameters([
             "ip_addr_f",
             "port_f",
             "interval",
             "period"
         ], parameters)
-
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        '''
+        ip_addr = '10.0.1.6'  # str(parameters['ip_addr_f'])
+        port = '5555'  # str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
