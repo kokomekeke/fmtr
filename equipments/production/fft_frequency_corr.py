@@ -1,6 +1,8 @@
 import datetime
 from app.models import db_session, Antenna
+from equipments.production import field_strength_ek
 import time
+from pyvisa import  constants
 
 from equipments.equipment_base import *
 
@@ -21,11 +23,16 @@ class EquipmentFftFrequencyCorr(Equipment):
     obw_data = dict()
     highest = dict()
     freq_error = dict()
+    ek_frequency = 0
 
     def config(self, parameters):
         self.count = 0
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
+                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw', 'bw_f',
+            'obw',
+            'meas_time_f',
+            'receiver_frequency_f',
+            'dem_f'], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         self.avg_no = float(parameters['avg_no_f'])
@@ -38,6 +45,17 @@ class EquipmentFftFrequencyCorr(Equipment):
         #self.center_freq=12000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
+        self.ek_freq = float(parameters['receiver_frequency_f'])
+        self.ek_meas_time = float(parameters['meas_time_f'])
+        self.ek_dem = str(parameters['dem_f'])
+        self.ek_bw = float(parameters['bw_f'])
+        ek_port = str(parameters['port_f'])
+        ek_port = 'ASRL/dev/ttyS1'
+        # ek_port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
+        baud_rate = 2400
+        parity_value = 'odd'
+        data_bits = 7
+
 
 
         self.obw_data = dict()
@@ -47,11 +65,105 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
 
+        ek_module = field_strength_ek.EquipmentFieldStrengthEK()
+        ek_module.config(parameters)
+
         self.init_results(self.no_val)
 
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
+
+        self.ek_instance = self.resource_manager.open_resource(ek_port + '::INSTR', read_termination='\r',
+                                                               write_termination='\r\n')
+
+        self.ek_instance.baud_rate = baud_rate
+        self.ek_instance.data_bits = data_bits
+        self.ek_instance.timeout = 20000
+
+        # parity setting
+        # it can be "even" "odd" "none"
+        if parity_value == "odd":
+            self.ek_instance.parity = constants.Parity.odd
+
+        if parity_value == "none":
+            self.ek_instance.parity = constants.Parity.none
+
+        if parity_value == "even":
+            self.ek_instance.parity = constants.Parity.even
+
+        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+        # self.instance.timeout = 5000 #tmo in ms
+        self.ek_instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
+        # before fft measure we should set the EK 895 ###############################################################
+        self.ek_instance.write('A00R0')
+        # print('erre atall'+str(self.instance.query('A00R?')))
+
+        print('ek frei:' + str(self.ek_freq))
+
+        self.ek_instance.write('A00F' + str(int(self.ek_freq)))
+
+        self.ek_instance.write('A00R0')
+        self.ek_instance.write('A00DWC' + str(self.ek_meas_time))
+        # ezt a szunetet miert irjuk ki? nem okoz ez valami ismeretlen parancs valaszt?
+        self.ek_instance.write(" ")
+
+        # set demodulation mode
+        if self.ek_dem == "AM":
+            self.ek_instance.write('A00I1')
+        if self.ek_dem == "CW":
+            self.ek_instance.write('A00I5')
+        if self.ek_dem == "LSB":
+            self.ek_instance.write('A00I3')
+        if self.ek_dem == "USB":
+            self.ek_instance.write('A00I2')
+
+        """ Itt állítjuk be a sávszéleséget. """
+        self.ek_instance.write('A00W' + str(self.ek_bw))
+
+        # itt harmadszor irjuk ki az AGC modot, tenyleg kell ennyiszer?
+        self.ek_instance.write('A00R0')  # set the receiver to AGC
+
+        print('EK895REC: start the measurement')
+        # start the measurement
+        self.ek_instance.write('A00STC')
+        self.ek_instance.write('ACO')
+
+        while (1):
+            try:
+                self.compensation_level = (self.ek_instance.query('A00L?'))
+                print(self.compensation_level)
+                if self.compensation_level.strip('\n')[1] == 'P0':
+                    self.compensation_level = (self.ek_instance.query('A00L?'))
+                elif self.compensation_level.strip('\n')[1] == 'P1':
+                    self.compensation_level = (self.ek_instance.query('A00L?'))
+                else:
+                    break
+            except UnicodeDecodeError:
+                print('error a rendszerben')
+            time.sleep(1)
+
+        print('measures level ek' + str(self.compensation_level))
+        measurement = str(self.compensation_level).strip('\nLP')
+        print('ez a dgc szintje' + measurement)
+
+        # measurement=10
+        self.instance.write('A00R2')  # set to DGC
+
+        if int(measurement) < 20:
+            self.ek_instance.write('A00D' + str(99))
+        if int(measurement) < 40 and int(measurement) >= 20:
+            self.ek_instance.write('A00D' + str(80))
+        if int(measurement) < 60 and int(measurement) >= 40:
+            self.ek_instance.write('A00D' + str(60))
+        if int(measurement) < 80 and int(measurement) >= 60:
+            self.ek_instance.write('A00D' + str(40))
+        if int(measurement) >= 80:
+            self.ek_instance.write('A00D00')
+
+            # END of EK 895 config ######################################################################################
+            # self.instance.write('SRQ1')
+            # time.sleep(0.5)
 
 
         print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))

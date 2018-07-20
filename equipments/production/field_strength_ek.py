@@ -22,7 +22,8 @@ class EquipmentFieldStrengthEK(Equipment):
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
-        # port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
+        port=str(parameters['port_f'])
+        port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
         # port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
         # print('act port'+str(port))
 
@@ -49,6 +50,7 @@ class EquipmentFieldStrengthEK(Equipment):
         self.write_instance('A00R0')
         # print('erre atall'+str(self.query_instance('A00R?')))
 
+        print('ek frei:' + str(frequency))
         self.write_instance('A00F' + str(frequency))
         # try:
         #     print('eq freq', self.query_instance(('A00F?')))
@@ -129,8 +131,8 @@ class EquipmentFieldStrengthEK(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
         print('ek measure port:' + str(port))
-
-        # port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
+        port = str(parameters['port_f'])
+        port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
         # port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
 
         baud_rate = 2400

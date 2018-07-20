@@ -30,15 +30,8 @@ class MeasureServiceAdamRELAY(MeasureService):
         print("configin eq in adam" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['port_f'] = self.equipment_db.port
-
-        print('configure the adam relay')
-
-
-
-        #self.equipment_params['ant_addr_f']=
-        print('act adam config:'+str(self.equipment_params))
+        self.equipment_params['ip_addr_adam_f'] = self.equipment_db.ip_addr
+        self.equipment_params['port_adam_f'] = self.equipment_db.port
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):

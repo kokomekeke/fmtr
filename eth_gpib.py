@@ -70,8 +70,8 @@ class ResourceManager(Thread):
             if (self.gpib_d == ('GPIB2')):
 
                 print('2 board init')
-
-                lock_2.acquire()
+                ip_addr='10.0.1.8'
+                lock.acquire()
                 self.card = rm.open_resource('TCPIP::' + ip_addr + '::' + prt + '::SOCKET', write_termination='\n',
                                              read_termination='\n')
 
@@ -99,8 +99,8 @@ class ResourceManager(Thread):
             elif (self.gpib_d == ('GPIB1')):
                 print('1 board init')
 
-                lock_1.acquire()
-
+                lock.acquire()
+                ip_addr_1 = '10.0.1.8'
                 self.card = rm.open_resource('TCPIP::' + str(ip_addr_1) + '::' + prt + '::SOCKET',
                                              write_termination='\n',
                                              read_termination='\n')
@@ -274,8 +274,9 @@ class ResourceManager(Thread):
                 print(
                     'serial initialisation:' + str(self.baud_rate) + ',' + str(self.data_bits) + ',' + str(self.parity))
 
-                # rm=visa.ResourceManager('@py')
-                # self.card = rm.open_resource('ASRL/dev/ttyS1::INSTR', read_termination='\r', write_termination='\r\n')
+                #TODO javítani kell, hogy ne innen vegye a cardot!!!
+                rm=visa.ResourceManager('@py')
+                #self.card = rm.open_resource('ASRL/dev/ttyS0::INSTR', read_termination='\r\n', write_termination='\r\n')
                 self.card.baud_rate = int(self.baud_rate)
                 self.card.timeout = 200000
                 self.card.data_bits = self.data_bits

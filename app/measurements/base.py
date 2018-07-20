@@ -14,7 +14,7 @@ import jsonpickle
 
 import app
 from app.common import LoggableMixin
-from app.exceptions import MeasureException
+from app.exceptions import MeasureException, DisableFunctionException
 from app.label_map import LabelMap
 from app.models import Equipment as EquipmentModel, Antenna
 from app.models import GlobalVar
@@ -26,6 +26,9 @@ from app.models import Workstation
 from app.models import db_session
 from app.scheduler import Scheduler
 from equipments.equipment_base import Equipment
+from app.scheduler import SLUG_TO_QUEID_RESOLVER
+import numpy as np
+import matplotlib.pyplot as plt
 
 kernel = app.kernel()
 
@@ -375,6 +378,7 @@ class MeasureService(LoggableMixin):
         return self.is_working
 
     def set_working(self, status):
+        print('act status:'+str(status))
         self.logger.warning("now setting work status of: %s to :%s", self.name, status)
         # print("set working start")
         self.is_working = self.equipment_db.is_working = status
@@ -640,7 +644,8 @@ class MeasureService(LoggableMixin):
 
         emit_queue = list(queue_handler.queue)
         emit_queue.reverse()
-        socket.emit('process_queue_' + self.name, dict(
+        que_id = str(SLUG_TO_QUEID_RESOLVER.get(self.name))
+        socket.emit('process_queue_' + que_id, dict(
             running_job=queue_handler.running_job,
             queue=emit_queue
         ))
@@ -848,6 +853,9 @@ class MeasureService(LoggableMixin):
         :param measure_entity: MeasureService model
         :return: Scheduler instance
         """
+        if app.kernel().app.config['DISABLE_SCHEDULER'] == True or app.kernel().app.config['DISABLE_MEASURE'] == True:
+            raise DisableFunctionException()
+
         schedule_data = {
             # FIXME: Ez meg megint itt mi? Format és parse ugyanarra?
             'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S'),

@@ -234,8 +234,11 @@
 {% endblock %}
 
 {% block scripts %}
-<script type="text/javascript">
-        let queue = new QueueWidget('{{ equipment.slug }}', '#live-queue', socket);
+    <script type="text/javascript">
+        let queue = new QueueWidget('{{ que_id }}',
+                                    '{{ equipment.slug }}',
+                                    '#live-queue',
+                                    socket);
         queue.init();
 
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', null, null, socket);
