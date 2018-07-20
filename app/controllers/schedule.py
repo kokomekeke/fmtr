@@ -72,24 +72,29 @@ def index(from_str, to_str):
                            now=datetime.now())
 
 
-@blueprint.route("/schedule/<id>/status", methods=['POST'])
+@blueprint.route("/schedule/<id>/status/<string:state>")
 @login_required
-def status(id):
+def status(id, state):
     schedule = db_session.query(Schedule).get(int(id))
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
-    if int(request.form['status']) == 1:
+    if state == 'RESUME':
         schedule.status = True
-        scheduler.resume_job(schedule.job_id)
-    else:
+        db_session.commit()
+        if schedule.job_id:
+            scheduler.resume_job(schedule.job_id)
+            return 'Sikeres modositas (RESUMED)'
+        else:
+            return 'Ehezz a schedule-hoz nincs felvett job_id.'
+    elif state == 'PAUSE':
         schedule.status = False
-        scheduler.pause_job(schedule.job_id)
-
-    db_session.commit()
-
-    flash('Az ütemezés sikeresen frissítve lett.', 'success')
-
-    return redirect(redirect_url())
-
+        db_session.commit()
+        if schedule.job_id:
+            scheduler.pause_job(schedule.job_id)
+            return 'Sikeres modositas (PAUSED)'
+        else:
+            return 'Ehezz a schedule-hoz nincs felvett job_id.'
+    elif state == 'QUERY':
+        return 'JOB jelenlegi állapota: {}'.format(schedule.status)
 
 @blueprint.route("/schedule/<int:id>", methods=['GET'])
 @login_required
