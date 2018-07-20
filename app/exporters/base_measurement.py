@@ -1131,7 +1131,7 @@ class ExportImageFileWriter(LoggableMixin):
     """
     Export kepek irasaert felelos objektum
     """
-    EXPORT_IMAGE_EXTENSION_TYPE = 'png'
+    EXPORT_IMAGE_EXTENSION_TYPE = 'jpg'
 
     def __init__(self, working_directory, output_filename, dpi, width, height):
         super().__init__()
