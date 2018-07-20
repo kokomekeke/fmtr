@@ -14,7 +14,7 @@ import jsonpickle
 
 import app
 from app.common import LoggableMixin
-from app.exceptions import MeasureException
+from app.exceptions import MeasureException, DisableFunctionException
 from app.label_map import LabelMap
 from app.models import Equipment as EquipmentModel, Antenna
 from app.models import GlobalVar
@@ -853,6 +853,9 @@ class MeasureService(LoggableMixin):
         :param measure_entity: MeasureService model
         :return: Scheduler instance
         """
+        if app.kernel().app.config['DISABLE_SCHEDULER'] == True or app.kernel().app.config['DISABLE_MEASURE'] == True:
+            raise DisableFunctionException()
+
         schedule_data = {
             # FIXME: Ez meg megint itt mi? Format és parse ugyanarra?
             'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S'),
