@@ -2,7 +2,7 @@ import datetime
 from app.models import db_session, Antenna
 from equipments.production import field_strength_ek
 import time
-from pyvisa import  constants
+from eth_gpib import  constants
 
 from equipments.equipment_base import *
 
