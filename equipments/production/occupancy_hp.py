@@ -39,7 +39,7 @@ class EquipmentOccupancyHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
-        print('hp id:' + str(self.query_instance('*IDN?')))
+        #print('hp id:' + str(self.query_instance('*IDN?')))
         #print('query instance')
 
         #self.write_instance('IP')

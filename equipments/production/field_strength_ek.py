@@ -23,8 +23,8 @@ class EquipmentFieldStrengthEK(Equipment):
         parity_value = 'odd'
         data_bits = 7
         port=str(parameters['port_f'])
-        port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
-        # port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
+        #port='ASRL/dev/ttyS1' #TODO don't work in pyvisa sim backend
+        port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
         # print('act port'+str(port))
 
         self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r',
