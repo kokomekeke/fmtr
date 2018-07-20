@@ -4,12 +4,11 @@ import datetime
 import threading
 from threading import *
 import time
-
 import visa
-from visa import *
+from visa import constants as constants_visa
 
-lock_1 = threading.Lock()
-lock_2 = threading.Lock()
+lock= threading.Lock()
+
 
 class ResourceManager(Thread):
     def __init__(self, backend):
@@ -20,7 +19,7 @@ class ResourceManager(Thread):
 
         # global ip_add
         # ip_addr=ip_add
-        rm = visa.ResourceManager(backend)
+        rm = visa.ResourceManager(be)
 
         print('============================================================')
         print('ITT PÉDÁNYOSODIK AZ ETH_GPIB')
@@ -51,24 +50,23 @@ class ResourceManager(Thread):
 
     class open_resource(Thread):
 
+        data_bits=8
+        baud_rate = 9600
         def __init__(self, addr, read_termination, write_termination):
+
+
+            #self.data_bits=7
+            self.stop_bits=1
 
             Thread.__init__(self)
             rm = visa.ResourceManager(be)
-            self.parity = 'constants.Parity.none'
-
-            self.baud_rate = 120
-            self.data_bits = 8
-
             # print(gpib_dec)
             global gpib_d
             gpib_first = addr.split('::')
             self.gpib_d = gpib_first[0]
 
-            print('first char of the addr:' + str(self.gpib_d[0]))
-
             if (self.gpib_d == ('GPIB2')):
-
+                #for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 print('2 board init')
                 ip_addr='10.0.1.8'
                 lock.acquire()
@@ -94,9 +92,10 @@ class ResourceManager(Thread):
                 # buff = self.card.query('++read eoi')
 
                 # print(buff)
-                lock_2.release()
+                lock.release()
 
             elif (self.gpib_d == ('GPIB1')):
+                #for FFT!!!!!!!
                 print('1 board init')
 
                 lock.acquire()
@@ -132,44 +131,36 @@ class ResourceManager(Thread):
 
                 print("end of 1 board init")
 
-                lock_1.release()
+                lock.release()
 
-            elif (self.gpib_d == ('GPIB0')):
-                self.card = rm.open_resource(addr, read_termination=read_termination,
-                                             write_termination=write_termination)
-
-                self.card.timeout = 200000
-
-
-            elif (self.gpib_d[0] == ('A')):
-                self.card = rm.open_resource(addr, read_termination=read_termination,
-                                             write_termination=read_termination)
-                self.card = rm.open_resource(addr, read_termination=read_termination,
-                                             write_termination=write_termination)
-
-                # FIXME: ez windowson szerintetek hogy fog érvényesulni? Vagy ez csak linux specifikus?
-                if self.gpib_d == 'ASRL/dev/ttyS1':  # for ek instrument
-                    constants.VI_ATTR_ASRL_FLOW_CNTRL
-                    constants.VI_ASRL_FLOW_RTS_CTS
-
-                self.card.timeout = 200000
 
             else:
 
-                print('actual general addr' + str(addr))
-                self.card = rm.open_resource(addr, read_termination=read_termination,
-                                             write_termination=write_termination)
 
-                self.card.timeout = 200000
+                #TODO redirect to pyvisa, everything except eth_gpib
+                self.card = rm.open_resource(str(addr), write_termination=write_termination,
+                                             read_termination=read_termination)
+
+                print('addr:'+str(addr)+','+str(ascii(write_termination))+','+str(ascii(read_termination)))
+
+                #Does not bother if we employ for ip socket or simply gpib card
+                self.card.baud_rate=self.baud_rate
+                self.card.data_bits=self.data_bits
+                print('act data bits:'+str(self.data_bits))
+                #self.card.stop_bits=int(self.stop_bits)
+                #parity bit not need to directly match with the card!
+
+                self.card.timeout=20000
+
 
         def write(self, string_wr):
 
 
             if (self.gpib_d == ('GPIB2')):
 
+                #for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                lock.acquire()
 
-                print('2 board write'+ str(string_wr))
-                lock_2.acquire()
 
                 print('gpib write cmd:' + str(self.addressing))
 
@@ -180,12 +171,13 @@ class ResourceManager(Thread):
 
                 self.card.write('++auto 1')
 
-                lock_2.release()
+                lock.release()
 
             elif (self.gpib_d == ('GPIB1')):
 
-                print('1 board write'+ str(string_wr))
-                lock_1.acquire()
+                #for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                lock.acquire()
+
 
                 print('gpib write cmd:' + str(self.addressing))
 
@@ -197,33 +189,12 @@ class ResourceManager(Thread):
 
                 #self.card.write('++auto 1')
 
-                lock_1.release()
+                lock.release()
                 print('send message to fft:' + str(string_wr))
 
-            elif (self.gpib_d[0] == ('A')):
-                self.card.baud_rate = int(self.baud_rate)
-                self.card.timeout = 200000
-                self.card.data_bits = self.data_bits
-
-                if self.parity == "Patity.odd":
-                    self.card.parity = constants.Parity.odd
-
-                if self.parity == "Parity.none":
-                    self.card.parity = constants.Parity.none
-
-                if self.parity == "Parity.even":
-                    self.card.parity = constants.Parity.even
-
-                constants.VI_ATTR_ASRL_FLOW_CNTRL
-                constants.VI_ASRL_FLOW_RTS_CTS
-
-                self.card.parity = constants.Parity.odd
-                #self.card.baud_rate = 2400
-                #self.card.data_bits = 7
-                self.card.write(string_wr)
-
             else:
-                self.card.write(string_wr)
+                #TODO redirect to pyvisa or define all constants
+                self.card.write(str(string_wr))
 
             return 'succes'
 
@@ -232,21 +203,23 @@ class ResourceManager(Thread):
 
             if (self.gpib_d == ('GPIB2')):
                 print('2 board query'+str(string_qr))
+                #for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
-                lock_2.acquire()
+                lock.acquire()
 
                 self.card.write('++auto 1')
 
                 self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
 
-                lock_2.release()
+                lock.release()
 
                 print(str('qr result') + ',' + str(self.read_str) + ',' + str(string_qr))
 
             elif (self.gpib_d == ('GPIB1')):
                 print('1 board query:'+str(string_qr))
+                #for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
 
-                lock_1.acquire()
+                lock.acquire()
                 #a query itt van megcsinalva egy write/read kombinacioban de vszeg ezt sem lehet ilyen gyorsan kiadni a muszernek...
                 self.card.write('++addr 8')
                 self.card.write('++auto 0')
@@ -264,97 +237,52 @@ class ResourceManager(Thread):
                 print('REQDT2...:', self.read_str)
                 time.sleep(0.5)
 
-                lock_1.release()
+                lock.release()
 
                 print('query answer 1:'+str(self.read_str))
                 # print(str('qr result') + ',' + str(self.read_str)+','+str(string_qr))
 
 
-            elif (self.gpib_d[0] == ('A')):
-                print(
-                    'serial initialisation:' + str(self.baud_rate) + ',' + str(self.data_bits) + ',' + str(self.parity))
-
-                #TODO javítani kell, hogy ne innen vegye a cardot!!!
-                rm=visa.ResourceManager('@py')
-                #self.card = rm.open_resource('ASRL/dev/ttyS0::INSTR', read_termination='\r\n', write_termination='\r\n')
-                self.card.baud_rate = int(self.baud_rate)
-                self.card.timeout = 200000
-                self.card.data_bits = self.data_bits
-                if self.parity == "odd":
-                    self.card.parity = constants.Parity.odd
-                    print('the ins is in odd')
-
-                elif self.parity == "Parity.none":
-                    self.card.parity = constants.Parity.none
-
-                elif self.parity == "Parity.even":
-                    self.card.parity = constants.Parity.even
-                else:
-                    print('the inst has not get parity:' + str(self.parity))
-
-                self.card.parity = constants.Parity.odd
-                #self.card.baud_rate = 2400
-                #self.card.data_bits = 7
-                self.read_str = self.card.query(string_qr)
-
-
             else:
+                print('trying to read from simply socket:')
 
-                self.read_str = self.card.query(string_qr)
+                #TODO redirected to pyvisa
+                self.read_str=str(self.card.query(str(string_qr)))
 
             return self.read_str
 
         def read(self):
 
-            print('first char of the addr rd:' + str(self.gpib_d[0]))
 
             if (self.gpib_d == ('GPIB2')):
-                print('2 board read')
-
                 # buff = self.card.query('++read eoi')
 
-                lock_2.acquire()
+                lock.acquire()
 
                 self.card.write('++auto 0')
 
                 self.card.write('++auto 1')
                 self.read_str = self.card.read()
 
-                lock_2.release()
+                lock.release()
 
             elif (self.gpib_d == ('GPIB1')):
-                print('1 board read')
-
                 # buff = self.card.query('++read eoi')
 
-                lock_1.acquire()
+                lock.acquire()
 
                 self.card.write('++auto 0')
 
                 self.card.write('++auto 1')
                 self.read_str = self.card.read()
 
-                lock_1.release()
-
-
-            elif (self.gpib_d[0] == ('A')):
-                self.card.baud_rate = int(self.baud_rate)
-                self.card.timeout = 200000
-                self.card.data_bits = self.data_bits
-                if self.parity == "Patity.odd":
-                    self.card.parity = constants.Parity.odd
-
-                if self.parity == "Parity.none":
-                    self.card.parity = constants.Parity.none
-
-                if self.parity == "Parity.even":
-                    self.card.parity = constants.Parity.even
-                self.read_str = self.card.read()
+                lock.release()
 
             else:
                 self.read_str = self.card.read()
 
             return self.read_str
+
 
         def srq_wait(self):
             #this function
@@ -365,21 +293,21 @@ class ResourceManager(Thread):
 
                 # buff = self.card.query('++read eoi')
 
-                lock_2.acquire()
+                lock.acquire()
                 srq=0
                 while srq==0:
                     self.card.write('++srq')
                     srq = self.card.read()
                     time.sleep(0.1)
 
-                lock_2.release()
+                lock.release()
 
             elif (self.gpib_d == ('GPIB1')):
                 print('1 board srq')
 
                 # buff = self.card.query('++read eoi')
 
-                lock_1.acquire()
+                lock.acquire()
 
                 srq = 0
                 while srq == 0:
@@ -387,7 +315,24 @@ class ResourceManager(Thread):
                     print('act srq:'+str(srq))
                     time.sleep(0.01)
 
-                lock_1.release()
+                lock.release()
+
 
             else:
                 print('there is no available srq')
+                print('available only on ni backend')
+
+
+class constants():
+    class Parity:
+        # TODO match with dedicated card, probably it match in the production module
+        class odd:
+            constants_visa.Parity.odd
+        class even:
+            constants_visa.Parity.even
+        class none:
+            constants_visa.Parity.none
+    class VI_ATTR_ASRL_FLOW_CNTRL:
+        constants_visa.VI_ATTR_ASRL_FLOW_CNTRL
+    class VI_ASRL_FLOW_RTS_CTS:
+        constants_visa.VI_ASRL_FLOW_RTS_CTS

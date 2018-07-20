@@ -1,6 +1,6 @@
 from equipments.equipment_base import *
 import time
-from visa import constants
+from eth_gpib import constants
 
 current_kernel = app.kernel()
 
@@ -34,6 +34,8 @@ class EquipmentAntennaROTATOR(Equipment):
         self.instance.timeout = 20000
 
         self.instance.parity = constants.Parity.none
+
+        print('actual parity:'+str(self.instance.parity))
 
         set_pos=float(set_pos)/1.208
 
@@ -110,6 +112,7 @@ class EquipmentAntennaROTATOR(Equipment):
             self.instance.timeout = 20000
 
             self.instance.parity = constants.Parity.none
+
          
         #ez a ciklus ide mar minek ha fentebb beallt az irany?????? beallitja az iranyt es itt meg var ennyit????
         for x in range(0, int(interval / period)):
