@@ -20,7 +20,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     FREQ_FFT = 12000
     NO_VAL = 801
 
-    EK_CORRECTION_EPSILON = 1.0 # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
+    EK_CORRECTION_EPSILON = 1.0  # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
 
     equipment_param_keys = [
         'frequency_f',
@@ -253,9 +253,9 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
-            # .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
-            # .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
-            # .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
+        # .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
+        # .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
+        # .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -326,8 +326,10 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     #
     #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
 
         # header_map['antenna']['value'] = antenna.name
 
@@ -360,3 +362,11 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
             self.save_globals(ek895_fft_freq_error=avg_freq_error)
 
         return
+
+    def map_markers(self, index, marker):
+        return [
+            str(index), # Index
+            str(self.strip_unit(marker['title']) / 1000),  # Frekvencia
+            str(self.strip_unit(marker['label'])),  # Tererosseg
+            str(marker['text']), # Comment
+        ]

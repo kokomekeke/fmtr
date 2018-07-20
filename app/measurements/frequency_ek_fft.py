@@ -255,3 +255,11 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                    str(self._convert_data(data['seek_freq'])),
                    str(self._convert_data(data['seek_level']))
                ] + [d['y'] for d in data['chart']]
+
+    def map_markers(self, index, marker):
+        return [
+            str(index), # Index
+            str(self.strip_unit(marker['title']) / 1000),  # Frekvencia
+            str(self.strip_unit(marker['label'])),  # Tererosseg
+            str(marker['text']), # Comment
+        ]

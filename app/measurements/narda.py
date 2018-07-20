@@ -138,7 +138,7 @@ class MeasureServiceNarda(MeasureService):
 
         calculation = dict(
             attenuator=kwargs['attenuator'],
-            reference=float(kwargs['reference'])+self.equipment_params['k_factor'],
+            reference=float(kwargs['reference']) + self.equipment_params['k_factor'],
             sweep_time=kwargs['sweep_time'],
         )
 
@@ -179,8 +179,10 @@ class MeasureServiceNarda(MeasureService):
     def map_live_data(self, **kwargs):
         return self.map_chart_data(**kwargs)
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
         # Start frequency conversion to kHz
         self._header_map_scale_divide(header_map, 'start_f', 1000)
         # Stop frequency conversion to kHz
@@ -202,3 +204,11 @@ class MeasureServiceNarda(MeasureService):
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]
+
+    def map_markers(self, index, marker):
+        return [
+            str(index),  # Index
+            str(self.strip_unit(marker['title']) / 1000),  # Frekvencia
+            str(self.strip_unit(marker['label'])),  # Tererosseg
+            str(marker['text']),  # Comment
+        ]
