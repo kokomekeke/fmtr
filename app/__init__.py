@@ -1,6 +1,6 @@
 import eventlet
 
-__version__ = '0.9.4'
+__version__ = '0.9.9'
 
 from collections import namedtuple
 from datetime import datetime
@@ -24,15 +24,26 @@ method and uses it to encode the object if found.
 """
 
 
-
 def kernel():
     return kernel_registry.get_current_kernel()
+
 
 global kernel_registry
 
 kernel_registry = KernelRegistry()
 
-eventlet.monkey_patch()
+eventlet.monkey_patch(
+    # os=True,
+    # # select=True,
+    # socket=True,
+    # thread=True,
+    # time=True,
+    # psycopg=True
+)
+
+import psycogreen.eventlet
+psycogreen.eventlet.patch_psycopg()
+
 
 def _default(self, obj):
     if isinstance(obj, datetime):
@@ -67,6 +78,7 @@ EquipmentRunNeed = partial(EquipmentNeed, 'run')
 EquipmentScheduleNeed = partial(EquipmentNeed, 'schedule')
 EquipmentExportNeed = partial(EquipmentNeed, 'export')
 
+
 class EquipmentPermission(Permission):
     def __init__(self, equipment_id):
         super(EquipmentPermission, self).__init__(
@@ -77,6 +89,7 @@ class EquipmentPermission(Permission):
             EquipmentDeleteNeed(str(equipment_id)),
             EquipmentExportNeed(str(equipment_id)),
         )
+
 
 administrator_permission = Permission(
     RoleNeed('administrator'),

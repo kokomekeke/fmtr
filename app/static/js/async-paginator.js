@@ -3,11 +3,12 @@
         ide meg visszaterek. */
 class AsyncPaginator {
 
-    constructor(init_settings) {
-        this.elementIdToUpdate = init_settings.elementIdToUpdate;
-        this.updateEndPoint = init_settings.updateEndPoint;
-        this.from_time = init_settings.from_time ;
-        this.to_time = init_settings.to_time ;
+    constructor(initSettings) {
+        this.measureId = initSettings.measureId;
+        this.elementIdToUpdate = initSettings.elementIdToUpdate;
+        this.updateEndPoint = initSettings.updateEndPoint;
+        this.from_time = initSettings.from_time ;
+        this.to_time = initSettings.to_time ;
         this.current_page = 1; /* Request first page by default */
 
         /* AJAX relaoder to update result pane div async */
@@ -20,20 +21,22 @@ class AsyncPaginator {
     }
 
     init() {
-        let t = this;
+        let self = this;
 
         /* Listen for FILTER BUTTON event */
         window.addEventListener("filtered", function (e) {
-            t.from_time = e.detail.from;
-            t.to_time = e.detail.to;
-            t.setData();
-            t.reloader.doRequest();
+            self.from_time = e.detail.from;
+            self.to_time = e.detail.to;
+            self.setData();
+            self.reloader.doRequest();
         });
 
-        /* Listen for MEASURMENT FINISHED event */
-        /*
-        window.addEventListener("updateResultsEvent", function (e) {
-            t.reloader.doRequest();
+        /* Listen for  MEASURE FINISHED*/
+        window.addEventListener("MEASURE_FINISHED", function (e) {
+            if (e.detail.measure_id === self.measureId) {
+                console.log("[AsyncPaginator] - updateing results for " + e.detail.measure_id);
+                self.reloader.doRequest();
+            }
         });
         */
     }
@@ -48,6 +51,7 @@ class AsyncPaginator {
          de igy nem kell ujra implementalni paginalas logikat. */
         this.reloader.doRequest();
     }
+
 
     setData () {
         if (this.from_time !== "None" && this.to_time !== "None"){

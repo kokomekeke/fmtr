@@ -431,13 +431,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         amp_diff = first_max_level - second_max_level
 
+
         index = 0
         interpolation_index = 0
         while delta_level_lookup_part <= 6:
-            if index == 0:
-                delta_level_lookup = str(delta_level_lookup_part)
-            else:
-                delta_level_lookup = str(delta_level_lookup) + ',' + str(delta_level_lookup_part)
+
             amp_interpol_diff = amp_diff - delta_level_lookup_part
             if (abs(amp_interpol_diff) <= min_diff):
                 min_diff = abs(amp_interpol_diff)
@@ -457,7 +455,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.highest['seek_level'] = first_max_level + level_correction
 
-        # print('esmb seek level'+str(seek_level))
+        print('esmb seek freq'+str(self.highest['seek_freq']))
+        print('esmb seek level' + str(self.highest['seek_level']))
         # print(seek_freq)
 
         # interpolation end

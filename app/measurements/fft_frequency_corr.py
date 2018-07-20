@@ -20,6 +20,8 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     FREQ_FFT = 12000
     NO_VAL = 801
 
+    EK_CORRECTION_EPSILON = 1.0 # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
+
     equipment_param_keys = [
         'frequency_f',
         'avg_no_f',
@@ -324,10 +326,10 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     #
     #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
 
-        # header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        # header_map['antenna']['value'] = antenna.name
 
         return header_map
 
@@ -354,5 +356,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         """
 
         avg_freq_error = measure_session.average(key='freq_error')
-        self.save_globals(ek895_fft_freq_error=avg_freq_error)
+        if self.EK_CORRECTION_EPSILON >= avg_freq_error:
+            self.save_globals(ek895_fft_freq_error=avg_freq_error)
+
         return

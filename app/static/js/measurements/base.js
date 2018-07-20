@@ -274,7 +274,14 @@ class MeasureHandler {
                      dispatchEvent(event);
 //                }
 //            }
-
+                    let measureFinishedEvent = new CustomEvent("MEASURE_FINISHED", {
+                        compose: true,
+                        bubbles: true,
+                        detail: {
+                            measure_id: data.measure_id
+                        }
+                    });
+                    dispatchEvent(measureFinishedEvent);
 
         } else if (data.status == 'start') {
             this.calibrateChart(data);

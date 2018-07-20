@@ -349,8 +349,8 @@ class DbSeeder(Kernel):
             eq_esmb_urh.ip_addr = '10.0.1.6'
             eq_esmb_urh.port = 5555
         else:
-            eq_esmb_urh.ip_addr = '10.0.1.6'
-            eq_esmb_urh.port = 5555
+            eq_esmb_urh.ip_addr = '10.10.10.7'
+            eq_esmb_urh.port = 12345
 
         eq_esmb_urh.antennas.append(ant_rohde_at_tarnok_urh)
         eq_esmb_urh.antennas.append(ant_noant_at_tarnok_urh)
@@ -411,7 +411,7 @@ class DbSeeder(Kernel):
         #eq_duodem.que_id=19
         eq_duodem.name = 'DUODEM FM moduláció analizis'
         eq_duodem.ip_addr = None
-        eq_duodem.port = 'ASRL/dev/ttyS1'
+        eq_duodem.port = 'ASRL2'
         eq_duodem.antennas.append(ant_rohde_at_tarnok_urh)
         eq_duodem.antennas.append(ant_noant_at_tarnok_urh)
         db.session.add(eq_duodem)

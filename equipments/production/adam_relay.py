@@ -31,13 +31,11 @@ class EquipmentAdamRELAY(Equipment):
     def config(self, parameters):
         print("config adam:")
         current_kernel.app.logger.info('Adam config running.')
-        '''
         self.check_parameters([
             "ip_addr_adam_f",
             "port_adam_f",
             "ant_addr_f"
         ], parameters)
-        '''
 
         ip_addr = str(parameters['ip_addr_adam_f'])
         

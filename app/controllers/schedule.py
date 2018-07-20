@@ -26,7 +26,7 @@ from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.forms.scheduler_form import SchedulerForm
 from app.forms.export_form import ExportForm
-from app.exporters.base_measurement import BaseMeasurementExport, SingleMeasurementExport
+from app.exporters.base_measurement import SingleMeasurementExporter
 from flask_sqlalchemy import event
 from app.models import Schedule
 from app.utils import __str2time
@@ -152,6 +152,8 @@ def delete(id):
 
         if job_id is not None:
             scheduler.remove_job(job_id)
+
+    # FIXME: ez itt nagyon fura... usernek azt mondjuk minden ok, egyebkent meg JobLookUp error.
     except JobLookupError as e:
         app.kernel().app.logger.warning('Job[%s] lookup failed on delete of schedule[%s]' % (job_id, schedule.id))
     flash('Schedule was deleted successfully', 'success')
@@ -216,7 +218,7 @@ def detail(schedule_id, run_id, page):
     else:
         measure_results = None
     print('available to get id')
-    exporter = SingleMeasurementExport(
+    exporter = SingleMeasurementExporter(
         measure_run_id=measure_run.id,
         workstation_id=measure.equipment.workstation_id
     )
@@ -248,10 +250,9 @@ def export(id):
     print("exporting in measuremnet base")
     measure_run = db_session.query(MeasureRun).get(id)
     isZip = bool(request.form.get("to_zip"))
-    export = SingleMeasurementExport(
+    export = SingleMeasurementExporter(
         measure_run_id=id,
-        workstation_id=measure_run.measure.equipment.workstation_id,
-        to_zip=isZip
+        workstation_id=measure_run.measure.equipment.workstation_id
     )
     export.run_export()
     if isZip:
@@ -265,7 +266,7 @@ def export(id):
 @login_required
 def download_export(run_id, file_name):
     print("downloeading export in meas base")
-    file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
+    file_path = os.path.join(app.kernel().app.config['EXPORT_FOLDER'], str(run_id), file_name)
 
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
 
