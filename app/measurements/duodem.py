@@ -1,11 +1,6 @@
 from app.measurements.base import *
-import app
-import eventlet
-import datetime
-from statistics import median
-from equipments.equipment_base import Equipment
-from app import render_without_request
-import jsonpickle
+from app.models import Equipment as Equipment_db
+
 
 
 @kernel.service_decorator('duodem')
@@ -41,8 +36,35 @@ class MeasureServiceDuodem(MeasureService):
         print("configin eq in duodem")
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['port_f'] = self.equipment_db.port
+        self.equipment_params['port_duodem_f'] = self.equipment_db.port
+
+
+        #-----------------------ESMB urh-------------------------------------------#
+        self.esmb_urh_inst_id = 14  # Additional eq address
+        esmb_urh_eq_db = db_session.query(Equipment_db).get(int(self.esmb_urh_inst_id))  #
+        self.equipment_params['ip_addr_esmb_f'] = esmb_urh_eq_db.ip_addr
+        self.equipment_params['port_esmb_f'] = esmb_urh_eq_db.port
+        '''
+        # -----------------------Adam relay--------------------------------------#
+        self.adam_relay_inst_id = 13  # Additional eq address
+        adam_relay_eq_db = db_session.query(Equipment_db).get(int(self.adam_relay_inst_id))  #
+
+        self.equipment_params['ip_addr_adam_f'] = adam_relay_eq_db.ip_addr
+        self.equipment_params['port_adam_f'] = adam_relay_eq_db.port
+        '''
+        # ----------------------Miki selector
+        self.miki_selector_inst_id = 12  # Additional eq address
+        miki_selector_eq_db = db_session.query(Equipment_db).get(int(self.miki_selector_inst_id))  #
+
+        self.equipment_params['gpib_addr_miki_f'] = miki_selector_eq_db.ip_addr
+        # -------------------Antenna rotator
+        self.antenna_rotator_inst_id = 11  # Additional eq address
+        antenna_rotator_eq_db = db_session.query(Equipment_db).get(int(self.antenna_rotator_inst_id))  #
+
+        self.equipment_params['port_rotator_f'] = antenna_rotator_eq_db.ip_addr
+        # -------------------End of Additional instrument params-------------------------------------------#
+
+
 
         super().config_equipment(self.equipment_params)
 

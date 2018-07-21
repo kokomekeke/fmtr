@@ -18,8 +18,10 @@ class DbHandler:
     dbs = {}
     app = None
 
+
     def __init__(self, app):
         self.app = app
+        self.thread_count = self.app.config['SQLALCHEMY_POOL_SIZE'] + self.app.config['SQLALCHEMY_MAX_OVERFLOW']
 
     def __getattr__(self, item):
         self.app.logger.debug("getting attr in dbhandler: %s" % item)
@@ -28,7 +30,13 @@ class DbHandler:
 
 
         if thread_id not in self.dbs:
-            self.dbs[thread_id] = app.kernel().service('db')
+            db = app.kernel().service('db')
+            connection = db.engine.connect()
+            # options = dict(bind=connection, binds={})
+            # session = db.create_scoped_session(options=options)
+            # db.session = session
+
+            self.dbs[thread_id] = connection
             self.sessions[thread_id] = self.make_new_session()
             # if threading.current_thread().getName() == 'MainThread':
             #     self.dbs[thread_id] = app.kernel().service('db')
@@ -48,21 +56,51 @@ class DbHandler:
             return getattr(self.sessions[thread_id], item)
 
     def make_new_session(self):
+        db = app.kernel().service('db')
         thread_id = threading.get_ident()
-        self.app.logger.warning("Create new session for thread %s" % threading.current_thread().getName())
-        session_factory = sessionmaker(
-            # bind=db.engine.execution_options(isolation_level="AUTOCOMMIT"),
-            bind=self.dbs[thread_id].engine.execution_options(echo=True, echo_pool=True),
-            expire_on_commit=True,
-            autocommit=False, autoflush=True)
-        sess = scoped_session(session_factory)
-        self.app.logger.info("Making new session %s" % sess)
-        return sess
+        connection = self.dbs[thread_id]
+        options = dict(bind=connection, binds={})
+        session = db.create_scoped_session(options=options)
+        # return session
+        # db.session = session
+        # session_factory = sessionmaker(
+        #     bind=self.dbs[thread_id].engine.execution_options(
+        #         # isolation_level="READ COMMITTED",
+        #         # isolation_level="AUTOCOMMIT",
+        #         echo=True,
+        #         echo_pool=True
+        #     ),
+        #     expire_on_commit=True,
+        #     autocommit=False,
+        #     autoflush=True,
+        #
+        # )
+        # sess = scoped_session(session_factory)
+
+
+        self.app.logger.warning("Open session for thread id=%s, name=%s, session=%s (%s/%s)" % (
+            threading.get_ident(),
+            threading.current_thread().getName(),
+            str(session),
+            len(self.dbs),
+            self.thread_count
+        ))
+
+        return session
 
     def act_sess(self):
         thread_id = threading.get_ident()
         if thread_id not in self.dbs:
-            self.dbs[thread_id] = app.kernel().service('db')
+            # self.dbs[thread_id] = app.kernel().service('db')
+
+            db = app.kernel().service('db')
+            connection = db.engine.connect()
+            # options = dict(bind=connection, binds={})
+            # session = db.create_scoped_session(options=options)
+            # db.session = session
+
+            self.dbs[thread_id] = connection
+
             self.sessions[thread_id] = self.make_new_session()
 
             # self.app.logger.warning("Accessing from worker thread %s" % threading.current_thread().getName())
@@ -76,9 +114,32 @@ class DbHandler:
         return self.sessions[thread_id]
 
     def close_session(self, thread_id = threading.get_ident()):
-        self.sessions[thread_id].close()
-        del self.dbs[thread_id]
-        del self.sessions[thread_id]
+        try:
+            current_session = self.sessions[thread_id]
+            current_session.close()
+            del self.sessions[thread_id]
+
+            self.dbs[thread_id].close()
+
+            del self.dbs[thread_id]
+
+            self.app.logger.warning("Close session for thread id=%s, name=%s, session=%s (%s/%s)" % (
+                threading.get_ident(),
+                threading.current_thread().getName(),
+                str(current_session),
+                len(self.dbs),
+                self.thread_count
+            ))
+        except KeyError as keye:
+            thread_keys = list(self.dbs.keys())
+            self.app.logger.error("Session for thread id=%s, name=%s not in dbhandler, current keys (%s): %s." % (
+                threading.get_ident(),
+                threading.current_thread().getName(),
+                len(thread_keys),
+                thread_keys,
+            ))
+            # raise keye
+
 
     def close_all(self):
         for thread_id in list(self.sessions):
@@ -89,8 +150,7 @@ class DbHandler:
 
 
 class Query:
-    # TODO: csak szemeteli a logot, milyen infromciótartalma van?
-    # print("query class")
+
     def __get__(self, instance, owner):
         from app.models import db_session
         query = db_session.act_sess().query_property()

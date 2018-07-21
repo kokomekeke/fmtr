@@ -1,6 +1,8 @@
 from equipments.equipment_base import *
 import time
 
+from datetime import timedelta
+import datetime
 
 @kernel.service_decorator('field_strength_hp_eq')
 class EquipmentFieldStrengthHP(Equipment):
@@ -97,8 +99,9 @@ class EquipmentFieldStrengthHP(Equipment):
 
         first_run = True
         start_time = time.time()
+        index=1
         for x in range(0, int(interval / period)):
-
+            cyc_begin_time=time.time()
             self.write_instance('MKPK HI')
             sweep_time = self.query_instance("ST?")
             measurement = self.query_instance('MKA?')
@@ -109,9 +112,24 @@ class EquipmentFieldStrengthHP(Equipment):
             else:
                 result = result + ',' + str(self.query_instance('TRA?'))
 
-            act_time = time.time()
+            '''
+            act_time = start_time+(period*x)
+            end_time = start_time+(interval)
+
+            print('time calc:'+str(act_time)+','+str(end_time))
+            '''
+
+            act_time=time.time()
+            end_time=start_time+period*index
+
+            start_date=datetime.datetime.fromtimestamp(start_time).strftime('%Y-%m-%d %H:%M:%S')
+
+            end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
+
+
             yield dict(
                 start_time=start_time,
+                end_time=end_time,
                 time=act_time,
                 result=measurement,
                 time_domain_result=result.strip("\r\n\t").split(','),
@@ -119,7 +137,8 @@ class EquipmentFieldStrengthHP(Equipment):
             )
 
             first_run = False
-            end_time = time.time()
-            sl = period - (end_time - start_time)
+
+            index=index+1
+            sl = period - (act_time - cyc_begin_time)
             if sl > 0:
                 time.sleep(sl)

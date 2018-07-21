@@ -27,6 +27,20 @@ class MeasureServiceGPSRequest(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    @property
+    def vertical_title(self):
+        return 'Fok'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         print("configin eq in gps")
         self.config = config
@@ -35,6 +49,29 @@ class MeasureServiceGPSRequest(MeasureService):
         self.equipment_params['port_f'] = self.equipment_db.port
 
         super().config_equipment(self.equipment_params)
+
+    def get_representable_value(self, value, time_zero=None):
+        if isinstance(value, list):
+            return ''.join(value)
+        else:
+            return super().get_representable_value(value, time_zero)
+
+    def generate_export_from_marker(self, measure_result: MeasureResult):
+        """
+        Generate list if the markers.
+        :param measure_result:
+        :return:
+        """
+        markers_of_a_result = []
+        for marker in measure_result.markers:
+            if marker is not None:
+                markers_of_a_result.append([
+                    str(marker['text']),
+                    str(marker['title']),
+                    ''.join(marker['label'])  # TODO: megjavítani a #740-et és utána ezt normalizálni
+
+                ])
+        return markers_of_a_result
 
     def optimize_data_for_chart(self, **kwargs):
         super().optimize_data_for_chart(**kwargs)
@@ -191,6 +228,6 @@ class MeasureServiceGPSRequest(MeasureService):
             data['result_e']
         ]
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
         return header_map

@@ -36,7 +36,7 @@ class EquipmentDuodem():
     pi_bytes='none'
 
     def config(self, parameters):
-        #port=parameters['port']
+        #port=parameters['port_duodem_f']
         interval=parameters['interval']
         period=parameters['period']
         ch1_mod=parameters['ch1_mod_f']
@@ -74,7 +74,7 @@ class EquipmentDuodem():
     def measure(self, parameters):
         print('doudem during measure')
 
-        port = str(parameters['port_f'])
+        port = str(parameters['port_duodem_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 

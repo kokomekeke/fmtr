@@ -7,9 +7,10 @@ import os
 class Config(object):
     SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_POOL_SIZE = 400
-    SQLALCHEMY_POOL_TIMEOUT = 100
-    SQLALCHEMY_MAX_OVERFLOW = 400
+    SQLALCHEMY_POOL_SIZE = 80
+    SQLALCHEMY_POOL_TIMEOUT = 10
+    SQLALCHEMY_MAX_OVERFLOW = 10
+    SQLALCHEMY_POOL_RECYCLE = 15
 
     WORKSTATION_ID = 1
     WTF_CSRF_ENABLED = False
@@ -63,6 +64,25 @@ class Config(object):
     # Hangjelzések kiadása, ha igaz
     ALERTS = True
 
+    # Export fajl DPI
+    EXPORT_IMAGE_DPI = 100
+    # Export kepeinek felbontasa
+    EXPORT_RESOUTION_WIDTH = 1600
+    EXPORT_RESOUTION_HEIGHT = 1200
+    # Ha igaz, akkor az export letoltese utan toroljuk a letrehozott fajlokat a szerveren
+    CLEANUP_AFTER_EXPORT = True
+
+    # Megmondja az export soran az adatbzais olvasasra hasznalt pool maximalis meretet
+    EXPORT_POOL_SIZE = 1
+
+    # Debug mod
+    DEBUG = False
+
+    # Flag az utemezo ki/bekapcsolasara
+    DISABLE_SCHEDULER = False
+
+    # Flag az meres ki/bekapcsolasara
+    DISABLE_MEASURE = False
 
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -76,12 +96,11 @@ class DevelopmentConfig(Config):
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = False
 
-    # Minden indítás előtt törli a logs könyvtárat, ha igaz
-    LOGGING_SINGLE_SHOT = True
-
     # Hangjelzések kiadása, ha igaz
     ALERTS = False
 
+    # Debug mod
+    DEBUG = True
 
 class StagingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -94,12 +113,11 @@ class StagingConfig(Config):
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = True
 
-    # Minden indítás előtt törli a logs könyvtárat, ha igaz
-    LOGGING_SINGLE_SHOT = True
-
     # Hangjelzések kiadása, ha igaz
     ALERTS = False
 
+    # Debug mod
+    DEBUG = True
 
 
 class DeploymentConfig(Config):
@@ -130,8 +148,6 @@ class ProductionConfig(Config):
     RESOURCE_MANAGER = 'eth_gpib'
     VISA_BACKEND = '@py'
 
-    # Minden indítás előtt törli a logs könyvtárat, ha igaz
-    LOGGING_SINGLE_SHOT = True
 
     # RAID HDD mnt konyvtár ahová az exportok kerülnek.
     EXPORT_FOLDER = '/mnt/Data/fmeter_exports'

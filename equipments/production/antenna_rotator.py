@@ -1,6 +1,6 @@
 from equipments.equipment_base import *
 import time
-from visa import constants
+from eth_gpib import constants
 
 current_kernel = app.kernel()
 
@@ -16,12 +16,11 @@ class EquipmentAntennaROTATOR(Equipment):
 
         print('config ant rot with this params:'+str(parameters))
         self.check_parameters([
-            "port_f",
+            "port_rotator_f",
             "set_pos_f"
         ], parameters)
 
-
-        port = str(parameters['port_f'])
+        #port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
         print('act port yaesu:'+str(port))
         #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
@@ -35,6 +34,8 @@ class EquipmentAntennaROTATOR(Equipment):
         self.instance.timeout = 20000
 
         self.instance.parity = constants.Parity.none
+
+        print('actual parity:'+str(self.instance.parity))
 
         set_pos=float(set_pos)/1.208
 
@@ -88,13 +89,13 @@ class EquipmentAntennaROTATOR(Equipment):
         print("yaesu meas routine")
 
         self.check_parameters([
-            "port_f",
+            "port_rotator_f",
             "interval",
             "period"
         ], parameters)
 
 
-        port = str(parameters['port_f'])
+        port = str(parameters['port_rotator_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
@@ -111,6 +112,7 @@ class EquipmentAntennaROTATOR(Equipment):
             self.instance.timeout = 20000
 
             self.instance.parity = constants.Parity.none
+
          
         #ez a ciklus ide mar minek ha fentebb beallt az irany?????? beallitja az iranyt es itt meg var ennyit????
         for x in range(0, int(interval / period)):

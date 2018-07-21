@@ -24,11 +24,7 @@ class MeasureServiceMikiSELECTOR(MeasureService):
         print("configin eq in miki" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        print('act params:'+str(self.equipment_param_keys))
-        #self.equipment_params['ant_addr_f'] = self.equipment_param_keys['ant_addr_f']
-        print("actual config params miki:"+str(self.equipment_params))
-
+        self.equipment_params['gpib_addr_miki_f'] = self.equipment_db.ip_addr
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, row):

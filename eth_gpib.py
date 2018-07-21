@@ -34,9 +34,9 @@ class ResourceManager(Thread):
 
     def gpib_virtual_pipe(self, ip_address, port, ip_address_1, port1):
         global ip_addr
-        ip_addr = ip_address
+        ip_addr = '10.0.1.8'
         global ip_addr_1
-        ip_addr_1 = ip_address_1
+        ip_addr_1 = '10.0.1.8'
 
         global prt
         prt = port
@@ -142,11 +142,18 @@ class ResourceManager(Thread):
 
 
             elif (self.gpib_d[0] == ('A')):
-                self.card = rm.open_resource(addr, read_termination=read_termination,
-                                             write_termination=read_termination)
+                print('params of rot tty:'+str(read_termination)+','+str(write_termination)+','+str(addr))
+
+
                 self.card = rm.open_resource(addr, read_termination=read_termination,
                                              write_termination=write_termination)
+                self.card.baud_rate = int(9600)
+                self.card.timeout = 200000
+                self.card.data_bits = 8
 
+                print('actual card:'+str(self.card))
+
+                # FIXME: ez windowson szerintetek hogy fog érvényesulni? Vagy ez csak linux specifikus?
                 if self.gpib_d == 'ASRL/dev/ttyS1':  # for ek instrument
                     constants.VI_ATTR_ASRL_FLOW_CNTRL
                     constants.VI_ASRL_FLOW_RTS_CTS
@@ -273,14 +280,14 @@ class ResourceManager(Thread):
                 print(
                     'serial initialisation:' + str(self.baud_rate) + ',' + str(self.data_bits) + ',' + str(self.parity))
 
-                # rm=visa.ResourceManager('@py')
-                # self.card = rm.open_resource('ASRL/dev/ttyS1::INSTR', read_termination='\r', write_termination='\r\n')
+                #TODO javítani kell, hogy ne innen vegye a cardot!!!
+                #rm=visa.ResourceManager('@py')
+                #self.card = rm.open_resource('ASRL/dev/ttyS0::INSTR', read_termination='\r\n', write_termination='\r\n')
                 self.card.baud_rate = int(self.baud_rate)
                 self.card.timeout = 200000
                 self.card.data_bits = self.data_bits
-                if self.parity == "odd":
+                if self.parity == "Parity.odd":
                     self.card.parity = constants.Parity.odd
-                    print('the ins is in odd')
 
                 elif self.parity == "Parity.none":
                     self.card.parity = constants.Parity.none
@@ -288,13 +295,13 @@ class ResourceManager(Thread):
                 elif self.parity == "Parity.even":
                     self.card.parity = constants.Parity.even
                 else:
+
                     print('the inst has not get parity:' + str(self.parity))
 
-                self.card.parity = constants.Parity.odd
+                print('actual card:' + str(self.card))
                 #self.card.baud_rate = 2400
                 #self.card.data_bits = 7
                 self.read_str = self.card.query(string_qr)
-
 
             else:
 
@@ -303,6 +310,7 @@ class ResourceManager(Thread):
             return self.read_str
 
         def read(self):
+
 
             print('first char of the addr rd:' + str(self.gpib_d[0]))
 

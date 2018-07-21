@@ -3,6 +3,8 @@ import app
 import eventlet
 import datetime
 from statistics import median
+from app.models import Equipment as Equipment_db
+
 
 from app.models import Antenna
 from equipments.equipment_base import Equipment
@@ -43,9 +45,29 @@ class MeasureServiceEsmbURH(MeasureService):
         print("configin eq in esmb" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['port_f'] = self.equipment_db.port
+        self.equipment_params['ip_addr_esmb_f'] = self.equipment_db.ip_addr
+        self.equipment_params['port_esmb_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        '''
+        # -----------------------Adam relay--------------------------------------#
+        self.adam_relay_inst_id = 13  # Additional eq address
+        adam_relay_eq_db = db_session.query(Equipment_db).get(int(self.adam_relay_inst_id))  #
+
+        self.equipment_params['ip_addr_adam_f'] = adam_relay_eq_db.ip_addr
+        self.equipment_params['port_adam_f'] = adam_relay_eq_db.port
+        '''
+        # ----------------------Miki selector
+        self.miki_selector_inst_id = 12  # Additional eq address
+        miki_selector_eq_db = db_session.query(Equipment_db).get(int(self.miki_selector_inst_id))  #
+
+        self.equipment_params['gpib_addr_miki_f'] = miki_selector_eq_db.ip_addr
+        # -------------------Antenna rotator
+        self.antenna_rotator_inst_id = 11  # Additional eq address
+        antenna_rotator_eq_db = db_session.query(Equipment_db).get(int(self.antenna_rotator_inst_id))  #
+
+        self.equipment_params['port_rotator_f'] = antenna_rotator_eq_db.ip_addr
+        # -------------------End of Additional instrument params-------------------------------------------#
+
 
         miki_id = self.config['miki_id']
         print('this is the esmb id:' + str(miki_id))
@@ -159,10 +181,10 @@ class MeasureServiceEsmbURH(MeasureService):
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
 
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        header_map['antenna']['value'] = antenna.name
 
         return header_map
 

@@ -240,7 +240,13 @@ class duodem(EventSystem):
             self.s = ser.read()
             #wating till a begin char not occur
             while self.s[0]!=254:
-                self.s=ser.read()
+
+                try:
+                    self.s=ser.read()
+                    self.s[0] != 254
+                except IndexError:
+                    break
+
 
                 print('prefix:'+str(self.s))
 

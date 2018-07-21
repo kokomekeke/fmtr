@@ -215,3 +215,15 @@ def globalvariable():
         return db_session.query(GlobalVar).filter_by(slug=variable_slug).one()
 
     return dict(globalvariable=_get_globalvariable)
+
+
+def __str2time(string, time_format='%Y-%m-%d_%H:%M:%S'):
+    if string is None:
+        string = ''
+    try:
+        time = datetime.strptime(string, time_format)
+    except ValueError:
+        print("VALERR")
+        time = None
+
+    return time

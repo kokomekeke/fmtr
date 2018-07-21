@@ -38,6 +38,20 @@ class MeasureServiceFieldStrengthEK(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    @property
+    def vertical_title(self):
+        return 'dBuV/m'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
@@ -68,7 +82,7 @@ class MeasureServiceFieldStrengthEK(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
         values = [float(d['y']) for d in self.session.data['chart']]
 
@@ -123,10 +137,10 @@ class MeasureServiceFieldStrengthEK(MeasureService):
     def map_live_data(self, **kwargs):
         return self.map_chart_data(**kwargs)
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
 
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        header_map['antenna']['value'] = antenna.name
 
         return header_map
 

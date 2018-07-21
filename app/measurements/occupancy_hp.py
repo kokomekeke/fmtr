@@ -67,6 +67,20 @@ class MeasureServiceOccupancyHP(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Frekvencia'
+
+    @property
+    def vertical_title(self):
+        return 'dBuV/m'
+
+    def apply_horizontal_axis(self, figurine):
+        pass
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         print("configing eq in occupancy hp:" + str(config))
         self.config = config
@@ -200,8 +214,8 @@ class MeasureServiceOccupancyHP(MeasureService):
     def map_live_data(self, **kwargs):
         return self.map_chart_data(**kwargs)
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
 
         # Start frequency conversion to kHz
         self._header_map_scale_divide(header_map, 'start_f', 1000)
@@ -217,7 +231,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         self._header_map_scale_divide(header_map, 'sweep_time', 1000, 3)
 
         # Resolve antenna entity
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        header_map['antenna']['value'] = antenna.name
 
         return header_map
 
@@ -227,3 +241,11 @@ class MeasureServiceOccupancyHP(MeasureService):
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['result']]
+
+    def map_markers(self, index, marker):
+        return [
+            str(index),  # Index
+            str(self.strip_unit(marker['title']) / 1000),  # Frekvencia
+            str(self.strip_unit(marker['label'])),  # Tererosseg
+            str(marker['text']),  # Comment
+        ]

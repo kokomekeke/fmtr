@@ -12,6 +12,7 @@ class EquipmentFieldStrengthESMB(Equipment):
     def config(self, parameters):
 
         print('config esmb with this params:'+str(parameters))
+        '''
         self.check_parameters([
             "frequency_f",
             "ip_addr_f",
@@ -22,6 +23,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             "dem_f",
             "divider_f"
         ], parameters)
+        '''
 
         frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_f'])
@@ -31,34 +33,42 @@ class EquipmentFieldStrengthESMB(Equipment):
         dem = str(parameters['dem_f'])
         det = str(parameters['det_f'])
 
-        TIME_TO_SLEEP = 1 + meas_time/1000
+        TIME_TO_SLEEP = meas_time/1000
 
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
                                                             write_termination='\n', read_termination='\n')
-        print('addressing' + str(ip_addr))
+        #print('addressing' + str(ip_addr))
         self.write_instance('FREQ ' + str(frequency) + ' HZ')
         self.write_instance('BAND ' + str(bw) + ' Hz')
-        self.write_instance('INP:ATT:MODE AUTO')
+        self.write_instance('INP:ATT:MODE LOWD')
+        self.write_instance('INP:ATT:AUTO OFF')
         self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
         self.write_instance('DET ' + det)
         self.write_instance('DEM ' + dem)
         self.write_instance('*TRG')
-        self.write_instance('INP:ATT:AUTO ON')
-        #detector=self.query_instance('DET?')
-        #print('act det:'+str(detector))
+
+        #itt vissza olvassuk az attenuatort
+        att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
+        if att_stat == 1:
+            amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+        else:
+            amp_k_fact = 0
+        #print('esmb att settings:' + str(amp_k_fact))
 
         time.sleep(TIME_TO_SLEEP)
 
     def measure(self, parameters):
+        '''
         self.check_parameters([
             "ip_addr_f",
             "port_f",
             "interval",
             "period"
         ], parameters)
-
+        '''
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
+
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
@@ -74,7 +84,8 @@ class EquipmentFieldStrengthESMB(Equipment):
             # if float(measurement) >= 85:
             #   self.write_instance('INP:ATT:AUTO OFF')
             # else:
-            self.write_instance('INP:ATT:AUTO ON')
+            #itt a meresben mar nem allitjuk ay ATT ot...
+            #self.write_instance('INP:ATT:AUTO ON')
 
             att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
             if att_stat == 1:
@@ -82,9 +93,12 @@ class EquipmentFieldStrengthESMB(Equipment):
             else:
                 amp_k_fact = 0
 
+            #print('esmb att settings:' + str(amp_k_fact))
+            #print('esmb single result:' + str(measurement))
+
             yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
 
-            print('esmb single result:' + str(measurement))
+
 
             end_time = time.time()
             sl = period - (end_time - start_time)

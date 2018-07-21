@@ -8,6 +8,7 @@ from math import ceil
 from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
+from app.models import Equipment as Equipment_db
 
 
 @kernel.service_decorator('urh_band_measure_hp')
@@ -57,23 +58,33 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.config['step'] = round(
             (int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
 
-        print('full urh config:' + str(self.config))
+        '''
+        #-----------------------ESMB urh-------------------------------------------#
+        self.esmb_urh_inst_id = 14  # Additional eq address
+        esmb_urh_eq_db = db_session.query(Equipment_db).get(int(self.esmb_urh_inst_id))  #
 
-        adam_id = self.config['adam_id']
+        self.equipment_params['ip_addr_esmb_f'] = esmb_urh_eq_db.ip_addr
+        self.equipment_params['port_esmb_f'] = esmb_urh_eq_db.port
+        '''
+        #-----------------------Adam relay--------------------------------------#
+        self.adam_relay_inst_id = 13  # Additional eq address
+        adam_relay_eq_db = db_session.query(Equipment_db).get(int(self.adam_relay_inst_id))  #
 
-        print('this is the adam id:' + str(adam_id))
-        self.adam_conf = self.get_config(adam_id)
-        print('adam config params:' + str(self.adam_conf))
+        self.equipment_params['ip_addr_adam_f'] = adam_relay_eq_db.ip_addr
+        self.equipment_params['port_adam_f'] = adam_relay_eq_db.port
+        #----------------------Miki selector
+        self.miki_selector_inst_id = 12  # Additional eq address
+        miki_selector_eq_db = db_session.query(Equipment_db).get(int(self.miki_selector_inst_id))  #
 
-        miki_id = self.config['miki_id']
-        print('this is the esmb id:' + str(miki_id))
-        self.miki_conf = self.get_config(miki_id)
+        self.equipment_params['gpib_addr_miki_f'] = miki_selector_eq_db.ip_addr
+        #-------------------Antenna rotator
+        self.antenna_rotator_inst_id = 11  # Additional eq address
+        antenna_rotator_eq_db = db_session.query(Equipment_db).get(int(self.antenna_rotator_inst_id))  #
 
-        rotator_id = self.config['rotator_id']
-        print('this is the rotator id:' + str(rotator_id))
-        self.rotator_conf = self.get_config(rotator_id)
+        self.equipment_params['port_rotator_f'] = antenna_rotator_eq_db.ip_addr
+        #-------------------End of Additional instrument params-------------------------------------------#
 
-        # self.equipment_params['start_time_sch']=str(time.time())
+
         self.equipment_params['start_time_sch'] = str(self.get_schedule())  # TODO 2 nd case parameter not accepted
         self.equipment_params['sch_type'] = str(self.get_sch_type())  # TODO 2nd case parameter not accepted
         print('asserted:' + str(self.equipment_params['start_time_sch']))
@@ -182,15 +193,15 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
 
         # Start frequency conversion to kHz
         self._header_map_scale_divide(header_map, 'start_f', 1000)
         # Stop frequency conversion to kHz
         self._header_map_scale_divide(header_map, 'stop_f', 1000)
 
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+        header_map['antenna']['value'] = antenna.name
 
         # Update sweep_time from last result and conversion to second
         header_map['sweep_time']['value'] = float(measure_run.results.order_by(desc(MeasureResult.created_at)).first().data['sweep_time'])

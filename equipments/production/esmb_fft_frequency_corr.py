@@ -1,6 +1,7 @@
 import datetime
 import time
-
+from equipments.production import field_strength_esmb
+from app.models import GlobalVar
 from equipments.equipment_base import *
 
 current_kernel = app.kernel()
@@ -56,108 +57,137 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
+        esmb_frequency = float(parameters['receiver_frequency_f'])
+
+        esmb_meas_time = float(parameters['meas_time_f'])
+        esmb_bw = float(parameters['bw_f'])
+        esmb_dem = str(parameters['dem_f'])
+        esmb_det = str(parameters['det_f'])
+        esmb_ip_addr = str(parameters['ip_addr_f'])
+        esmb_port = str(parameters['port_f'])
 
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
 
+        esmb_module = field_strength_esmb.EquipmentFieldStrengthESMB()
+        esmb_module.config(parameters)
         self.init_results(self.no_val)
+
+        self.init_results(self.no_val)
+        self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
         self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
 
+        self.esmb_instance = self.resource_manager.open_resource(
+            'TCPIP0::' + esmb_ip_addr + '::' + esmb_port + '::SOCKET',
+            write_termination='\n', read_termination='\n')
+
+        self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
+        self.esmb_instance.write('BAND ' + str(esmb_bw) + ' Hz')
+        self.esmb_instance.write('INP:ATT:MODE LOWD')
+        self.esmb_instance.write('INP:ATT:AUTO OFF')
+        self.esmb_instance.write('MEAS:TIME ' + str(esmb_meas_time) + ' ms')
+        self.esmb_instance.write('DET ' + esmb_det)
+        self.esmb_instance.write('DEM ' + esmb_dem)
+        self.esmb_instance.write('*TRG')
+
         print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
-        # self.write_instance('SRQ1')
+        # self.instance.write('SRQ1')
         # time.sleep(0.5)
-        self.delay_non_blocking(35.0, "CONFIG")
 
-        # 1.5sec es meg 3.5sec az adat kiolvasasra
-        # alap allapotba hozas
+        self.delay_non_blocking(40.0, 'CONFIG')
+
+        # delay 1.5sec
 
         print('REQER----------------')
-        self.write_instance('++addr 8')
-        self.write_instance('++auto 0')
-        buff = self.write_instance('REQER')
+        self.instance.write('++addr 8')
+        self.instance.write('++auto 0')
+        buff = self.instance.write('REQER')
         print('write1.: ', buff)
         time.sleep(1.5)
         '''
-        self.write_instance('++read 10')
+        self.instance.write('++read 10')
         buff = self.read_instance()
         print('read1..: ', buff)
         print('REQDTN---------------')
-        self.write_instance('++addr 8')
-        self.write_instance('++auto 0')
-        buff = self.write_instance('REQDTN')
+        self.instance.write('++addr 8')
+        self.instance.write('++auto 0')
+        buff = self.instance.write('REQDTN')
         print('write2.: ', buff)
         time.sleep(1.5)
-        self.write_instance('++read 10')
+        self.instance.write('++read 10')
         buff = self.read_instance()
         print('read2..: ', buff)
         print('REQDT----------------')
-        self.write_instance('++addr 8')
-        self.write_instance('++auto 0')
-        buff = self.write_instance('REQDT')
+        self.instance.write('++addr 8')
+        self.instance.write('++auto 0')
+        buff = self.instance.write('REQDT')
         print('write3.: ', buff)
         time.sleep(1.5)
-        self.write_instance('++read 10')
+        self.instance.write('++read 10')
         buff = self.read_instance()
         print('read3..: ', buff)
         print('---------------------')
         '''
+
         # delay 5.5 sec
-        self.write_instance('CHANNEL1')
+        self.instance.write('CHANNEL1')
         time.sleep(0.5)
-        self.write_instance('SENSA0')
+        self.instance.write('SENSA0')  # manual sens
+        # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
-        self.write_instance('SENSADV-30')
+        self.instance.write('SENSADV-35')  # manual sens level
+        # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(0.5)
-        # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
+        # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
-        # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
-        self.write_instance('STOP')
+        # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
+        self.instance.write('STOP')
         time.sleep(0.5)
-        self.write_instance('MSPECTRM')
+        self.instance.write('MSPECTRM')
         time.sleep(0.5)
-        self.write_instance('POWERSCP')
+        self.instance.write('POWERSCP')
         time.sleep(0.5)
-        self.write_instance('LINFRES')
+        self.instance.write('LINFRES')
         time.sleep(0.5)
-        self.write_instance('SINGLET')  # single display mode
+        self.instance.write('SINGLET')  # single display mode
         time.sleep(0.5)
-        self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
+        self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
         time.sleep(0.5)
-        self.write_instance('CHASPCTI')
+        self.instance.write('CHASPCTI')
         time.sleep(0.5)
 
-        self.write_instance(str(window))
-        # self.write_instance('LAGWHANN')
-        # self.write_instance('LAGWRECT')
-        time.sleep(5.5)
+        self.instance.write(str(window))
+        # self.instance.write('LAGWHANN')
+        # self.instance.write('LAGWRECT')
+        time.sleep(0.5)
 
-        # self.write_instance('FRANGKHZ80')  #set up the upper frequency range to 80KHz
+        # self.instance.write('FRANGKHZ80')  #set up the upper frequency range to 80KHz
         # time.sleep(2.5)
 
         # 5.0 sec
-        self.write_instance('STRFHZ' + str(self.start_freq))
+        self.instance.write('STRFHZ' + str(self.start_freq))
         time.sleep(2.5)
-        self.write_instance('STPFHZ' + str(self.stop_freq))
+        self.instance.write('STPFHZ' + str(self.stop_freq))
         time.sleep(2.5)
 
-        # self.write_instance('YSCAUTO')
+        # self.instance.write('YSCAUTO')
         # time.sleep(2.5)
 
         # end of frequency req and set
 
-        # self.write_instance('START')
-        # self.write_instance('STRFHZ ' + str(self.start_freq))
-        # self.write_instance('STPFHZ ' + str(self.stop_freq))
+        # self.instance.write('START')
+        # self.instance.write('STRFHZ ' + str(self.start_freq))
+        # self.instance.write('STPFHZ ' + str(self.stop_freq))
 
         # SRQ settings is required to get the status information from the instrument
 
-        # self.write_instance('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
+        # self.instance.write('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
         # time.sleep(0.5)
 
     def init_results(self, no_val):
@@ -188,10 +218,24 @@ class EquipmentFftFrequencyCorr(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = str(parameters['avg_no_f'])
 
+        esmb_ip_addr = str(parameters['ip_addr_f'])
+        esmb_port = str(parameters['port_f'])
+
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n',
                                                                 read_termination='\n')
+
+            self.esmb_instance = self.resource_manager.open_resource(
+                'TCPIP0::' + esmb_ip_addr + '::' + esmb_port + '::SOCKET',
+                write_termination='\n', read_termination='\n')
+
+        att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
+        if att_stat == 1:
+            self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+        else:
+            self.amp_k_fact = 0
+        self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
         # 15 sec delay
         if parameters['avg_mode_f'] == 'SUM':
             self.write_instance('AVGSUM')
@@ -227,7 +271,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         """  801 pont - 1 a kerek értékekért """
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
-        self.delay_non_blocking(8.0, "READOUT")
+        self.delay_non_blocking(15.0, "READOUT")
         
         # 5sec avg disply bekapcsolas
         self.write_instance('CHAPWSPA')
@@ -272,7 +316,9 @@ class EquipmentFftFrequencyCorr(Equipment):
                 result=self.values,
                 freqs=self.freqs,
                 obw_data=self.obw_data,
-                highest=self.highest)
+                highest=self.highest,
+                amp_k_fact=self.amp_k_fact,
+                seek_freq=0)
 
     def parse_trace(self, trac):
         splitted_trac = trac.split(",")
@@ -328,13 +374,14 @@ class EquipmentFftFrequencyCorr(Equipment):
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
+        print('data req obw:' + str(self.values))
         for i, v in enumerate(self.values):
             level = v
             level_dbuv = level + 120
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + self.k_fact + self.esmb_measure.amp_k_fact + self.esmb_fft_mixer
+            self.trac[i] = level_dbuv + self.k_fact + self.amp_k_fact + self.mixer_fact
             act_freq = act_freq + self.freq_step
 
         obw_sum = 0

@@ -1,6 +1,7 @@
 class QueueWidget {
 
-    constructor(measure_name, element, socket) {
+    constructor(que_id, measure_name, element, socket) {
+        this.que_id = que_id;
         this.measure_name = measure_name;
         this.element = element;
         this.e = $(this.element);
@@ -27,7 +28,7 @@ class QueueWidget {
                         </tbody>
                     </table>
                 </div>`;
-                
+
     }
 
     init() {
@@ -42,7 +43,7 @@ class QueueWidget {
     initStream() {
         let t = this;
 
-        this.socket.on('process_queue_' + this.measure_name, function (data) {
+        this.socket.on('process_queue_' + this.que_id, function (data) {
             t.e.find('tbody').html('');
             if (typeof data.running_job !== 'undefined') {
                 t.handleRunningJob(data.running_job);
