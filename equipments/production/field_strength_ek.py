@@ -9,10 +9,15 @@ from pyvisa import constants
 class EquipmentFieldStrengthEK(Equipment):
 
     def config(self, parameters):
-        self.check_parameters(["frequency_f", "meas_time_f", "bw_f", "dem_f", "port_f"], parameters)
+        self.check_parameters([
+            "frequency_f",
+            "meas_time_f",
+            "bw_f",
+            "dem_f",
+            "port_f"
+        ], parameters)
 
         frequency = int(parameters['frequency_f'])
-        port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
         bw = int(parameters['bw_f'])
         dem = str(parameters['dem_f'])
@@ -23,12 +28,12 @@ class EquipmentFieldStrengthEK(Equipment):
         parity_value = 'odd'
         data_bits = 7
         port=str(parameters['port_f'])
-        port='ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
-        #port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
-        # print('act port'+str(port))
-
-        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r',
-            write_termination='\r\n')
+        visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
+        self.instance = self.resource_manager.open_resource(
+            resource_name=visa_resource_address,
+            read_termination='\r',
+            write_termination='\r\n'
+        )
 
         # basic config for communication
         self.instance.baud_rate = baud_rate
