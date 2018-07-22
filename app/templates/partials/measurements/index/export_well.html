@@ -13,14 +13,23 @@
     </div>
     <form id="export_form">
         <div class="row">
-            <div class="form-horizontal col-sm-8" style="border-right: 2px solid #ffffff;">
+            <div class="form-horizontal col-sm-9" style="border-right: 2px solid #ffffff;">
                 <div class="form-group">
                     <label for="export_start_date" class="col-sm-2 control-label">
                         {{ export_form.start_date.label }}
                     </label>
-                    <div class="col-sm-8">
+                    <div class="col-sm-5">
                         {{ export_form.start_date(class='form-control padding-md datetimepicker',
                                                                     id="from") }}
+                    </div>
+                    <div class="col-sm-1"></div>
+                    <div class="col-sm-4">
+                            <a id="buttonFilter"
+                            class="btn btn-default btn-block"
+                            onclick="exp_widget.handleFilter();">
+                             <span class="glyphicon glyphicon-filter" aria-hidden="true"></span>
+                             Szűrés
+                         </a>
                     </div>
                 </div>
 
@@ -28,24 +37,25 @@
                     <label for="export_end_date" class="col-sm-2 control-label">
                         {{ export_form.end_date.label }}
                     </label>
-                    <div class="col-sm-8">
+                    <div class="col-sm-5">
                         {{ export_form.end_date(class='form-control padding-md datetimepicker',
                                                                 id="to") }}
                     </div>
                 </div>
+            
             </div>
-            <div class="col-sm-4">
-                <div class="row form-group">
+            <div class="col-sm-3">
+                <div class="row form-group" >
                     <div class="col-sm-12">
-                        <a id="buttonFilter"
-                           class="btn btn-default btn-block"
-                           onclick="exp_widget.handleFilter();">
-                            <span class="glyphicon glyphicon-filter" aria-hidden="true"></span>
-                            Szűrés
-                        </a>
+                            <a onclick="exp_widget.handleExport()"
+                                class="btn btn-default btn-block"
+                                id="buttonExport">
+                                <span class="glyphicon glyphicon-export" aria-hidden="true"></span>
+                                Exportálás
+                                <i id="loading-cog" class="loader hidden gly-spin glyphicon glyphicon-hourglass"></i>
+                            </a>
                     </div>
-                </div>
-                <div class="row form-group" style="border-top: 2px solid #ffffff;">
+                    <hr>
                     <div class="col-sm-12">
                             <input type="checkbox" id="generate_images" checked>
                             <small>képek generálása</small>
@@ -53,16 +63,6 @@
                     <div class="col-sm-12">
                             <input type="checkbox" id="concat_measures">
                             <small>összefűzés</small>
-                    </div>
-                    <div class="col-sm-12">
-                        <a onclick="exp_widget.handleExport()"
-                           class="btn btn-default btn-block"
-                           id="buttonExport">
-                            <span class="glyphicon glyphicon-export" aria-hidden="true"></span>
-                            Exportálás
-                            <i id="loading-cog" class="loader hidden gly-spin glyphicon glyphicon-hourglass"></i>
-                        </a>
-
                     </div>
                 </div>
             </div>
