@@ -563,7 +563,7 @@ class Server(Kernel, Command):
 
             from app.queuehandler import QueueHandler
 
-            for que_id in range(1, 5, 1):
+            for que_id in range(1, 6, 1): #here we set the number of the queues
             #for measurement in self.app.config['MEASUREMENTS']:
                 '''                
                 self.app.logger.warning('Try to make connections for equipment "%s"' % measurement)
