@@ -29,11 +29,8 @@ class EquipmentFieldStrengthEK(Equipment):
         data_bits = 7
         port=str(parameters['port_f'])
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
-        self.instance = self.resource_manager.open_resource(
-            resource_name=visa_resource_address,
-            read_termination='\r',
-            write_termination='\r\n'
-        )
+        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r',
+                                                            write_termination='\r\n')
 
         # basic config for communication
         self.instance.baud_rate = baud_rate

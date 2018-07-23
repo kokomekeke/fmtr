@@ -83,11 +83,8 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                             read_termination='\n')
 
         ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=ek_port)
-        self.ek_instance = self.resource_manager.open_resource(
-            resource_name=ek_visa_resource_address,
-            read_termination='\r',
-            write_termination='\r\n'
-        )
+        self.ek_instance = self.resource_manager.open_resource(ek_port + '::INSTR', read_termination='\r',
+                                                            write_termination='\r\n')
 
         self.ek_instance.baud_rate = baud_rate
         self.ek_instance.data_bits = data_bits
