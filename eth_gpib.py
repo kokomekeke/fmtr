@@ -78,17 +78,19 @@ class ResourceManager(Thread):
                 addr = addr.split('::')
                 addr = addr[1]
 
-
-                self.card.write('++eos 3')
-                self.card.write('++eoi 1')
-                self.card.write('++read_tmo_ms 3000')
-                #self.card.write('++addr 18')
-                self.card.write('++eot_enable 0')
                 self.card.write('++mode 1')
-                self.card.write('++read eoi')
-                self.addressing = '++addr ' + str(addr)
 
-                self.card.write(self.addressing)
+                self.card.write('++eot_enable 0')
+                self.card.write('++eot_char 10')
+
+                self.card.write('++eos 1')
+                self.card.write('++eoi 1')
+
+                self.card.write('++read_tmo_ms 3000')
+                self.card.write('++read 10')
+                # TODO not need addr when you open the resource
+                # self.addressing = '++addr ' + str(addr)
+                # self.card.write(self.addressing)
 
                 # buff = self.card.query('++read eoi')
 
@@ -123,8 +125,9 @@ class ResourceManager(Thread):
                 #self.card.write('++addr 8')
                 self.card.write('++read 10')
 
-                self.addressing = '++addr ' + str(addr)
-                self.card.write(self.addressing)
+                #TODO not need addr when you open the resource
+                #self.addressing = '++addr ' + str(addr)
+                #self.card.write(self.addressing)
 
                 #buff = self.card.query('++read eoi')
 
@@ -211,7 +214,7 @@ class ResourceManager(Thread):
                 time.sleep(0.5)
                 self.card.write('++read 10')
                 self.read_str = self.card.read()
-
+                time.sleep(0.5)
 
                 lock.release()
 
