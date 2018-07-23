@@ -728,6 +728,16 @@ class PartMeasurementExporter(SingleMeasurementExporter):
                 try:
                     for t in merge_pile:
                         pass
+
+                    self.feedback.emit_state(text='[%s] %s mérés exportálva' % (
+                        measure.name,
+                        measure.get_measure_runs_by_interval(
+                            from_ts=self.from_ts,
+                            to_ts=self.to_ts).count()
+                    ))
+                    self.feedback.emit_state(finished=True)
+
+
                 except StopIteration as sie:
                     self.logger.info('[%s] measure exporter thread finished', measure.name)
                     self.feedback.emit_state(text='[%s] %s mérés exportálva' % (
@@ -801,24 +811,12 @@ class MergedMeasurementExporter(BaseExporter):
         return measure_runs
 
     def run(self):
-        # self.feedback.emit_number_of_runs(self.dao.fetch_measure_runs(
-        #     from_time=self.from_time,
-        #     to_time=self.to_time,
-        #     measure_seq=self.measure_seq
-        # ).count())
-        self.feedback.emit_number_of_runs(
-            self.dao.fetch_measures(from_time=self.from_time, to_time=self.to_time, measure_seq=None).count())
+        self.feedback.emit_number_of_runs(self.dao.fetch_measures(
+            from_time=self.from_time,
+            to_time=self.to_time,
+            measure_seq=None
+        ).count())
         super().run()
-
-    # def write_worker(self, run_exporter: PartMeasurementExporter, pile: eventlet.GreenPile):
-    #     run_exporter.export(pile=pile)
-    #
-    #     self.feedback.emit_state(text='[%s] %s mérés-futás exportálva' % (
-    #         run_exporter.measure.name,
-    #         run_exporter.measure.get_measure_runs_by_interval(from_ts=self.from_time,
-    #                                                           to_ts=self.to_time).count()
-    #     ))
-    #     self.feedback.emit_state(finished=True)
 
     def parallel_export(self, equipment: Equipment, measure: Measure, pile: eventlet.GreenPile):
         with kernel.app.app_context():
@@ -839,22 +837,9 @@ class MergedMeasurementExporter(BaseExporter):
 
                 run_exporter.export(pile=pile)
 
-                # time.sleep(0.000001)
 
-                # self.feedback.emit_state(text='[%s] %s mérés exportálva' % (
-                #     run_exporter.measure.name,
-                #     run_exporter.measure.get_measure_runs_by_interval(from_ts=self.from_time,
-                #                                                       to_ts=self.to_time).count()
-                # ))
-                # self.feedback.emit_state(finished=True)
-                # pile.spawn(
-                #     func=self.write_worker,
-                #     run_exporter=run_exporter,
-                #     pile=pile
-                # )
                 db_session.close_session(thread_id=threading.get_ident())
 
-                # time.sleep(0.000001)
             except BaseException as e:
                 traceback.print_exc()
                 self.logger.error(str(e))
