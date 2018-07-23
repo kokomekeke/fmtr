@@ -557,7 +557,7 @@ class ScheduleMeasure(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True)
     schedule_id = db.Column(db.Integer, db.ForeignKey('schedules.id'))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
-    schedule = relationship("Schedule")
+    schedule = relationship("Schedule", cascade="all,delete-orphan")
     measure = relationship("Measure")
 
 
