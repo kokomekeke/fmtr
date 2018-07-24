@@ -2,7 +2,6 @@ class TextAreaLogger {
 
     constructor(setup) {
         this.textAreaElement = setup.textArea;
-
         this.maxRowNum = setup.maxRowNum;
      
 

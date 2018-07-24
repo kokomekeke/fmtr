@@ -7,7 +7,10 @@ class ExportWidget {
         this.filter_endpoint = init_settings.filter_endpoint;
         this.cancel_endpoint = init_settings.cancel_endpoint;
         this.local_storage_addr = init_settings.local_storage_addr;
-        this.all_true_checkbox = init_settings.all_true_checkbox
+        this.all_true_checkbox = init_settings.all_true_checkbox;
+
+        /* TextAreaLog buffer size ( rows ) */
+        this.maxRowNum = 15;
 
         /* Elements */
         this.elements = {
@@ -37,7 +40,7 @@ class ExportWidget {
 
         this.logger = new TextAreaLogger({
             textArea: this.elements.export_log,
-            maxRowNum: 5
+            maxRowNum: this.maxRowNum
         });
 
         this.toggleProcessIndicatorsVisbility(false);
