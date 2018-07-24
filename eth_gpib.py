@@ -89,7 +89,7 @@ class ResourceManager(Thread):
                 self.card.write('++read_tmo_ms 3000')
                 self.card.write('++read 10')
                 # TODO not need addr when you open the resource
-                # self.addressing = '++addr ' + str(addr)
+                self.addressing = '++addr ' + str(addr)
                 # self.card.write(self.addressing)
 
                 # buff = self.card.query('++read eoi')
@@ -126,7 +126,7 @@ class ResourceManager(Thread):
                 self.card.write('++read 10')
 
                 #TODO not need addr when you open the resource
-                #self.addressing = '++addr ' + str(addr)
+                self.addressing = '++addr ' + str(addr)
                 #self.card.write(self.addressing)
 
                 #buff = self.card.query('++read eoi')
@@ -166,6 +166,7 @@ class ResourceManager(Thread):
                 print('gpib write cmd:' + str(self.addressing))
 
                 self.card.write(self.addressing)
+                time.sleep(1)
                 self.card.write('++auto 0')
 
                 self.card.write(string_wr)
@@ -181,6 +182,7 @@ class ResourceManager(Thread):
                 print('gpib write cmd:' + str(self.addressing))
 
                 self.card.write(self.addressing)
+                time.sleep(1)
 
                 self.card.write('++auto 0')
 
@@ -209,14 +211,12 @@ class ResourceManager(Thread):
 
                 lock.acquire()
 
+                self.card.write(self.addressing)
+                time.sleep(1)
 
                 self.card.write('++auto 0')
                 buff = self.card.write(string_qr)
                 print('query write return...:', buff)
-                time.sleep(0.5)
-                self.card.write('++read 10')
-                self.read_str = self.card.read()
-                print('TRA1...:', self.read_str)
                 time.sleep(0.5)
                 self.card.write('++read 10')
                 self.read_str = self.card.read()
@@ -232,6 +232,9 @@ class ResourceManager(Thread):
 
                 lock.acquire()
                 #a query itt van megcsinalva egy write/read kombinacioban de vszeg ezt sem lehet ilyen gyorsan kiadni a muszernek...
+
+                self.card.write(self.addressing)
+                time.sleep(1)
 
                 self.card.write('++auto 0')
 
