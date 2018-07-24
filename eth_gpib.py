@@ -5,6 +5,7 @@ import threading
 from threading import *
 import time
 import visa
+import app
 from visa import constants as constants_visa
 
 lock = threading.Lock()
@@ -163,15 +164,15 @@ class ResourceManager(Thread):
                 #for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock.acquire()
 
-                print('gpib write cmd:' + str(self.addressing))
+                app.kernel().app.logger.warning("eth gpib for hp addr:"+str(self.addressing))
 
                 self.card.write(self.addressing)
-                time.sleep(1)
+
                 self.card.write('++auto 0')
 
                 self.card.write(string_wr)
 
-                #self.card.write('++auto 1')
+                self.card.write('++auto 1')
 
                 lock.release()
 
