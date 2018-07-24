@@ -7,7 +7,10 @@ class ExportWidget {
         this.filter_endpoint = init_settings.filter_endpoint;
         this.cancel_endpoint = init_settings.cancel_endpoint;
         this.local_storage_addr = init_settings.local_storage_addr;
-        this.all_true_checkbox = init_settings.all_true_checkbox
+        this.all_true_checkbox = init_settings.all_true_checkbox;
+
+        /* TextAreaLog buffer size ( rows ) */
+        this.maxRowNum = 15;
 
         /* Elements */
         this.elements = {
@@ -22,22 +25,24 @@ class ExportWidget {
             export_progress_box: document.getElementById("export_progress_box"),
             pbar: document.getElementById("progress_bar"),
             export_log: document.getElementById("export_log")
-        }
+        };
 
         /* progress indication */
         this.runs = {
             finished: 0,
             all: 0
         };
-        this.textLogRowCnt = {
-            max: 15,
-            current: 0
-        }
     }
 
     init() {
         let t = this;
         console.log("[EXPORT WIDGET] created...");
+
+        this.logger = new TextAreaLogger({
+            textArea: this.elements.export_log,
+            maxRowNum: this.maxRowNum
+        });
+
         this.toggleProcessIndicatorsVisbility(false);
         
         this.initStream();
@@ -187,7 +192,7 @@ class ExportWidget {
 
         this.socket.on('export_state', function (data) {
             if (typeof data.text_log !== 'undefined') {
-                t.writeTextLog(data.text_log);
+                t.logger.print(data.text_log);
             }
 
             if (typeof data.num_of_runs !== 'undefined') {
@@ -205,26 +210,6 @@ class ExportWidget {
         });
     }
 
-    writeTextLog(line_to_log) {
-        let logger = this.elements.export_log;
-
-        if(this.textLogRowCnt.current > this.textLogRowCnt.max) {
-            this.clearTextLog();
-        }
-
-        /* Do the logging */
-        logger.innerHTML += ( line_to_log + "\n" );
-        this.textLogRowCnt.current++;
-
-        /* AutoScroll to bottom */
-        /* FIXME: Ez a megoldas lehet hogy ForceReflow-t csinál... */
-        logger.scrollTop = logger.scrollHeight;
-    }
-
-    clearTextLog() {
-        this.elements.export_log.innerText = "";
-    }
-
     setPbar() {
         let pbar = this.elements.pbar;
         pbar.setAttribute("aria-valuenow", this.runs.finished/this.runs.all*100);
@@ -233,7 +218,7 @@ class ExportWidget {
     }
 
     resetProcessIndicators() {
-        this.clearTextLog();
+        this.logger.clear();
         this.runs.finished = 0;
         this.runs.all = 0;
         this.setPbar();
@@ -268,13 +253,13 @@ class ExportWidget {
 
     doAlert(alert_type, msg) {
         let node = document.createElement("DIV");
-        node.innerHTML = `<div class="alert alert-`+ alert_type +` alert-dismissible">
+        node.innerHTML = `<div class="alert alert-${alert_type} alert-dismissible">
                                 <a href="#"
                                     class="close"
                                     data-dismiss="alert"
                                     aria-label="close">&times;
                                 </a>
-                            `+ msg +`
+                            ${msg}
                         </div>`;
         this.elements.alerts.appendChild(node);
         
