@@ -186,11 +186,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
 
 
-        self.logger.warning('Generated graph data: timestamp=%s, no_point=%s, point[index=0]: %s' % (
-            formatted_start_time,
-            len(chart_data),
-            json.dumps(chart_data[0], indent=4, sort_keys=True)
-        ))
+        #self.logger.warning('Generated graph data: timestamp=%s, no_point=%s, point[index=0]: %s' % ( formatted_start_time, len(chart_data), json.dumps(chart_data[0], indent=4, sort_keys=True)    ))
 
         return dict(
             chart=chart_data
@@ -222,7 +218,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='sec').append()
 
-        self.logger.warning('Output %s' % calculation_representation_builder)
+        #self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 

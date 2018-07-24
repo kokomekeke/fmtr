@@ -209,8 +209,14 @@ class ResourceManager(Thread):
 
                 lock.acquire()
 
+
                 self.card.write('++auto 0')
-                self.card.write(string_qr)
+                buff = self.card.write(string_qr)
+                print('query write return...:', buff)
+                time.sleep(0.5)
+                self.card.write('++read 10')
+                self.read_str = self.card.read()
+                print('TRA1...:', self.read_str)
                 time.sleep(0.5)
                 self.card.write('++read 10')
                 self.read_str = self.card.read()

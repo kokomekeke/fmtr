@@ -180,7 +180,7 @@ class MeasureServiceOccupancyHP(MeasureService):
             .physical_value('reference').set_value_from_owner().append() \
             .physical_value('sweep_time').set_value_from_owner().append() \
 
-        self.logger.warning('Output %s' % calculation_representation_builder)
+        #self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
