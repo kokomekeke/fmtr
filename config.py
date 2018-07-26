@@ -84,6 +84,9 @@ class Config(object):
     # Flag az meres ki/bekapcsolasara
     DISABLE_MEASURE = False
 
+    # Flag a ui ki/bekapcsolasara
+    DISABLE_UI_EDIT = False
+
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100

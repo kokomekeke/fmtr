@@ -427,6 +427,7 @@ class Server(Kernel, Command):
                help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
         Option('--disable-measure', dest='disable_measure', action='store_true', help="Disable measurement"),
         Option('--disable-scheduler', dest='disable_scheduler', action='store_true', help="Disable schedule"),
+        Option('--disable-ui-edit', dest='disable_ui_edit', action='store_true', help="Disable user-interface"),
         Option('--show-all-measurement', '-a',
                dest='show_all_measurement',
                default=False,
@@ -502,6 +503,12 @@ class Server(Kernel, Command):
             self.init_queues()
         else:
             self.app.logger.warning('Measurement is disabled, none of the measurement functionality working')
+
+        if self.app.config['DISABLE_UI_EDIT']:
+            self.app.logger.warning('User-interface edit mode is disabled, none of the edit functionality working')
+        else:
+            self.app.logger.warning('User-interface edit mode is enabled')
+
 
         def signal_handler(signal, frame):
             import app
