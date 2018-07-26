@@ -37,7 +37,9 @@ class EquipmentFieldStrengthHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
-        self.write_instance('IP')
+        #self.write_instance('IP')
+
+        self.write_instance('ST AUTO')
 
         start_freq = start_freq / 1000  # start freq in kHz
         if start_freq < 1000:
@@ -56,10 +58,11 @@ class EquipmentFieldStrengthHP(Equipment):
         else:
             self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
 
-        self.write_instance('ST ' + str(sweep_time))
+        #TODO we should set the ST or not?
+        #self.write_instance('ST ' + str(sweep_time))
 
         # TODO vbw ratio not need
-        # self.write_instance('VBR ' + vbw_rbw)
+        self.write_instance('VBR ' + vbw_rbw)
 
         if inp_att != "-1":
             self.write_instance('AT ' + inp_att)
@@ -81,6 +84,9 @@ class EquipmentFieldStrengthHP(Equipment):
         self.write_instance('MKPK HI')
         # input impedance config to 50 OHm
         self.write_instance('INZ 50')
+
+        st_num = float(self.query_instance('ST?'))
+        sweep_time = float(('%f' % st_num))
 
     def measure(self, parameters):
         self.check_parameters([

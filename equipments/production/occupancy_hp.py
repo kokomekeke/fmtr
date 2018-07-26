@@ -42,6 +42,7 @@ class EquipmentOccupancyHP(Equipment):
         #print('query instance')
 
         #self.write_instance('IP')
+        self.write_instance('ST AUTO')
 
         start_freq = start_freq / 1000  # start freq in kHz
         if start_freq < 1000:
@@ -103,7 +104,7 @@ class EquipmentOccupancyHP(Equipment):
 
         self.write_instance('RL 0')
 
-
+        #TODO st get stuck into 10 sec!!!!
         st_num = float(self.query_instance('ST?'))
         sweep_time = float(('%f' % st_num))
         #print('Sweep time1........:' + str(sweep_time))
