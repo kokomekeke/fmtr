@@ -237,6 +237,8 @@ class ResourceManager(Thread):
 
                 self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
 
+                time.sleep(0.5)
+
                 lock.release()
 
 
