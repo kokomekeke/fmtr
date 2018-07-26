@@ -229,19 +229,22 @@ class ResourceManager(Thread):
                 # self.card.write('++addr 18')
                 self.card.write('++eot_enable 0')
                 self.card.write('++mode 1')
-                self.card.write('++read eoi')
+                #self.card.write('++read eoi')
                 self.card.write(self.addressing)
 
-                self.card.write('++auto 1')
+                self.card.write('++auto 0')
+                self.card.write(string_qr)
+                self.card.write('++read eoi')
 
-                buff = self.card.query(string_qr)  # you can not interrupt this queu...
+                buff=self.card.read()
 
                 time.sleep(0.5)
 
+                self.card.write('++auto 0')
+                self.card.write(string_qr)
+                self.card.write('++read eoi')
 
-                self.card.write('++auto 1')
-
-                self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
+                self.read_str = str(self.card.read())
 
                 time.sleep(0.5)
 
