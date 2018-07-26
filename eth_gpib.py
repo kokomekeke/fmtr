@@ -113,7 +113,7 @@ class ResourceManager(Thread):
                 print('1 board addr:' + str(addr) + str(ip_addr_1))
 
                 self.card.write('++mode 1')
-                self.card.write('++eot_enable 0')
+                self.card.write('++eot_enable 1')
                 self.card.write('++eot_char 10')
 
                 self.card.write('++eos 1')
@@ -186,7 +186,7 @@ class ResourceManager(Thread):
                 lock.acquire()
 
                 self.card.write('++mode 1')
-                self.card.write('++eot_enable 0')
+                self.card.write('++eot_enable 1')
                 self.card.write('++eot_char 10')
                 self.card.write('++eos 1')
                 self.card.write('++eoi 1')
@@ -266,7 +266,7 @@ class ResourceManager(Thread):
                 lock.acquire()
 
                 #self.card.write('++mode 1')
-                self.card.write('++eot_enable 0')
+                self.card.write('++eot_enable 1')
                 self.card.write('++eot_char 10')
 
                 self.card.write('++eos 1')
@@ -291,7 +291,7 @@ class ResourceManager(Thread):
                 print('REQDT1...:', self.read_str)
                 time.sleep(0.5)
                 self.card.write('++read 10')
-                self.read_str = self.card.read()
+                self.read_str = str(self.card.read())
                 print('REQDT2...:', self.read_str)
                 time.sleep(0.5)
 
