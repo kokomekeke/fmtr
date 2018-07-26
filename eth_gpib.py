@@ -177,7 +177,7 @@ class ResourceManager(Thread):
 
                 self.card.write(string_wr)
 
-                self.card.write('++auto 1')
+                #self.card.write('++auto 1')
 
                 lock.release()
 
@@ -231,6 +231,12 @@ class ResourceManager(Thread):
                 self.card.write('++mode 1')
                 self.card.write('++read eoi')
                 self.card.write(self.addressing)
+
+                self.card.write('++auto 1')
+
+                buff = self.card.query(string_qr)  # you can not interrupt this queu...
+
+                time.sleep(0.5)
 
 
                 self.card.write('++auto 1')
