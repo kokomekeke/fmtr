@@ -231,3 +231,17 @@ class MeasureServiceGPSRequest(MeasureService):
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
         return header_map
+
+    def generate_plot(self, measure_result: MeasureResult, ax):
+        super().generate_plot(measure_result, ax)
+
+        points = measure_result.visualization_data['data_h']
+
+        x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
+
+        ax.plot(x_values, y_values)
+
+
+
+
