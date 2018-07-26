@@ -89,7 +89,7 @@ class ResourceManager(Thread):
 
                 # TODO not need addr when you open the resource
                 self.addressing = '++addr ' + str(addr)
-                # self.card.write(self.addressing)
+                self.card.write(self.addressing)
 
                 # buff = self.card.query('++read eoi')
 
@@ -126,7 +126,7 @@ class ResourceManager(Thread):
 
                 #TODO not need addr when you open the resource
                 self.addressing = '++addr ' + str(addr)
-                #self.card.write(self.addressing)
+                self.card.write(self.addressing)
 
                 #buff = self.card.query('++read eoi')
 
@@ -161,14 +161,13 @@ class ResourceManager(Thread):
             if (self.gpib_d == ('GPIB2')):
                 #for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock.acquire()
-
                 self.card.write('++eos 3')
                 self.card.write('++eoi 1')
-                #self.card.write('++read_tmo_ms 3000')
+                self.card.write('++read_tmo_ms 3000')
+                # self.card.write('++addr 18')
                 self.card.write('++eot_enable 0')
-                #self.card.write('++mode 1')
+                self.card.write('++mode 1')
                 self.card.write('++read eoi')
-
 
                 app.kernel().app.logger.warning("eth gpib for hp addr:"+str(self.addressing))
 
@@ -186,22 +185,16 @@ class ResourceManager(Thread):
                 #for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock.acquire()
 
-                #self.card.write('++mode 1')
+                self.card.write('++mode 1')
                 self.card.write('++eot_enable 0')
                 self.card.write('++eot_char 10')
-
                 self.card.write('++eos 1')
                 self.card.write('++eoi 1')
-
-                #self.card.write('++read_tmo_ms 3000')
-
+                self.card.write('++read_tmo_ms 3000')
                 # self.card.write('++addr 8')
                 self.card.write('++read 10')
-
-                print('gpib write cmd:' + str(self.addressing))
-
                 self.card.write(self.addressing)
-                time.sleep(1)
+                time.sleep(0.5)
 
                 self.card.write('++auto 0')
 
@@ -232,22 +225,18 @@ class ResourceManager(Thread):
 
                 self.card.write('++eos 3')
                 self.card.write('++eoi 1')
-                #self.card.write('++read_tmo_ms 3000')
+                self.card.write('++read_tmo_ms 3000')
                 # self.card.write('++addr 18')
                 self.card.write('++eot_enable 0')
-                #self.card.write('++mode 1')
+                self.card.write('++mode 1')
                 self.card.write('++read eoi')
-
                 self.card.write(self.addressing)
-                time.sleep(1)
 
                 self.card.write('++auto 0')
-                buff = self.card.write(string_qr)
-                print('query write return...:', buff)
+                self.card.write(string_qr)
                 time.sleep(0.5)
-                self.card.write('++read 10')
+                self.card.write('++read eoi')
                 self.read_str = self.card.read()
-                time.sleep(0.5)
 
                 lock.release()
 
@@ -265,8 +254,7 @@ class ResourceManager(Thread):
 
                 self.card.write('++eos 1')
                 self.card.write('++eoi 1')
-
-                #self.card.write('++read_tmo_ms 3000')
+                self.card.write('++read_tmo_ms 3000')
 
                 # self.card.write('++addr 8')
                 self.card.write('++read 10')
