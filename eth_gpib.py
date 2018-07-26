@@ -232,15 +232,13 @@ class ResourceManager(Thread):
                 self.card.write('++read eoi')
                 self.card.write(self.addressing)
 
-                self.card.write('++auto 0')
-                self.card.write(string_qr)
-                time.sleep(0.5)
-                self.card.write('++read eoi')
-                self.read_str = self.card.read()
+
+                self.card.write('++auto 1')
+
+                self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
 
                 lock.release()
 
-                print(str('qr result') + ',' + str(self.read_str) + ',' + str(string_qr))
 
             elif (self.gpib_d == ('GPIB1')):
                 print('1 board query:'+str(string_qr))
