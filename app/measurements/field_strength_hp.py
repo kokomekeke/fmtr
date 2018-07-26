@@ -330,11 +330,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         ]
 
     def generate_plot(self, measure_result: MeasureResult, ax):
-        try:
-            points = measure_result.visualization_data['chart']
-            x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
-            y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
-            ax.plot(x_values, y_values)
-        except BaseException as e:
-            print(str(e))
-            traceback.print_exc()
+        points = measure_result.visualization_data['chart']
+        x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
+        ax.plot(x_values, y_values)
