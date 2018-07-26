@@ -236,6 +236,14 @@ class ResourceManager(Thread):
                 self.card.write(string_qr)
                 self.card.write('++read eoi')
 
+                buff = self.card.read()
+
+                time.sleep(0.5)
+
+                self.card.write('++auto 0')
+                self.card.write(string_qr)
+                self.card.write('++read eoi')
+
                 buff=self.card.read()
 
                 time.sleep(0.5)
