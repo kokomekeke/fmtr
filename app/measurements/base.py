@@ -1224,3 +1224,11 @@ class MeasureService(LoggableMixin):
         :return:
         """
         return list(['' for x in range(0, count - 1, 1)])
+
+    def generate_plot(self, measure_result: MeasureResult, ax):
+        points = measure_result.visualization_data['data']
+
+        x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
+
+        ax.plot(x_values, y_values)

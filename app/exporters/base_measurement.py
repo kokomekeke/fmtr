@@ -1223,11 +1223,6 @@ class ExportImageFileWriter(LoggableMixin):
                 :return:
                 """
 
-        points = measure_result.visualization_data['data']
-
-        x_values = [measure_service.get_representable_value(p['x'], measure_result.created_at) for p in points]
-        y_values = [measure_service.get_representable_value(p['y'], measure_result.created_at) for p in points]
-
-        self.ax.plot(x_values, y_values)
+        measure_service.generate_plot(ax=self.ax, measure_result=measure_result)
 
         return self
