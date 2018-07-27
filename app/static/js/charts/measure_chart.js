@@ -180,6 +180,25 @@ const general_chartable = {
               instance.marker.dragAndDrop.startPosition.y = event.layerY;
             }
 
+            console.log('Add new marker', instance.marker.points);
+              if (instance.measureResultId) {
+                  $.ajax({
+                      type: "POST",
+                      url: '/markers/' + instance.measureResultId,
+                      data: JSON.stringify(instance.marker.points),
+                      success: function (response) {
+                        console.log('Markers saved for measure-result:', instance.measureResultId, response);
+                      },
+                      error: function (response) {
+                        console.log('Error when saving markers', response)
+                      },
+                      dataType: 'json',
+                      contentType: 'application/json'
+                    });
+
+
+              }
+
             // render markers
             instance.chart.render(instance.chart);
           }, // onMouseDownHandler
@@ -464,21 +483,7 @@ const general_chartable = {
                 }
               };
 
-              console.log('Add new marker', instance.marker.points);
-              if (instance.measureResultId) {
-                  $.ajax({
-                      type: "POST",
-                      url: '/markers/' + instance.measureResultId,
-                      data: JSON.stringify(instance.marker.points),
-                      success: function (response) {
-                        console.log('Markers saved for measure-result:', instance.measureResultId, response);
-                      },
-                      dataType: 'json',
-                      contentType: 'application/json'
-                    });
 
-
-              }
             };
           }, // initialize
 

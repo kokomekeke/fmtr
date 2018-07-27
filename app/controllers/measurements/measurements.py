@@ -549,13 +549,17 @@ def markers(result_id):
     measure_result = db_session.query(MeasureResult).get(result_id)
 
     if request.method == 'POST':
-        measure_result.markers = request.json
-        app.kernel().app.logger.warning(
-            'Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
-        db_session.add(measure_result)
-        db_session.commit()
-
-    return jsonify(measure_result.markers)
+        if app.kernel().app.config['DISABLE_UI_EDIT']:
+            app.kernel().app.logger.warning('User interface is disabled')
+            return jsonify({"errors": {'global': 'A felhasználói felület csak olvasható módban fut.'}}), 403
+        else:
+            measure_result.markers = request.json
+            app.kernel().app.logger.warning('Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
+            db_session.add(measure_result)
+            db_session.commit()
+            return jsonify(measure_result.markers)
+    else:
+        return jsonify(measure_result.markers)
 
 
 @blueprint.route(
