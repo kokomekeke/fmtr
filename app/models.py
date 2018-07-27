@@ -84,7 +84,7 @@ class Equipment(db.Model, ModelJsonable):
     __tablename__ = 'equipments'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    #que_id = db.Column(db.Integer)
+    # que_id = db.Column(db.Integer)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
@@ -557,7 +557,7 @@ class ScheduleMeasure(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True)
     schedule_id = db.Column(db.Integer, db.ForeignKey('schedules.id'))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
-    schedule = relationship("Schedule", cascade="all,delete-orphan")
+    schedule = relationship("Schedule", single_parent=True, cascade="all,delete-orphan")
     measure = relationship("Measure")
 
 
