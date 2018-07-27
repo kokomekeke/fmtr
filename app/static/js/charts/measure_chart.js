@@ -501,22 +501,6 @@ const general_chartable = {
 
                 ctx.save();
 
-                // draw marker point
-                if (point.selected == true) {
-                  ctx.globalAlpha = 0.7;
-                } else {
-                  ctx.globalAlpha = 0.5;
-                }
-                ctx.fillStyle = "#a00000";
-                ctx.beginPath();
-                ctx.arc(position.x, position.y, 5, 0, 2 * Math.PI, false);
-                ctx.fill();
-                if (point.selected == true) {
-                  ctx.lineWidth = 2;
-                  ctx.strokeStyle = "#004000";
-                  ctx.stroke();
-                }
-
                 // draw marker box
                 x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
                 y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
