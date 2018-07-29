@@ -161,13 +161,6 @@ class ResourceManager(Thread):
             if (self.gpib_d == ('GPIB2')):
                 #for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock.acquire()
-                self.card.write('++eos 3')
-                self.card.write('++eoi 1')
-                self.card.write('++read_tmo_ms 3000')
-                # self.card.write('++addr 18')
-                self.card.write('++eot_enable 0')
-                self.card.write('++mode 1')
-                self.card.write('++read eoi')
 
                 app.kernel().app.logger.warning("eth gpib for hp addr:"+str(self.addressing))
 
@@ -185,14 +178,6 @@ class ResourceManager(Thread):
                 #for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock.acquire()
 
-                self.card.write('++mode 1')
-                self.card.write('++eot_enable 1')
-                self.card.write('++eot_char 10')
-                self.card.write('++eos 1')
-                self.card.write('++eoi 1')
-                self.card.write('++read_tmo_ms 3000')
-                # self.card.write('++addr 8')
-                self.card.write('++read 10')
                 self.card.write(self.addressing)
                 time.sleep(0.5)
 
@@ -203,7 +188,7 @@ class ResourceManager(Thread):
                 #self.card.write('++auto 1')
 
                 lock.release()
-                print('send message to fft:' + str(string_wr))
+
 
             else:
                 #TODO redirect to pyvisa or define all constants
@@ -231,20 +216,6 @@ class ResourceManager(Thread):
                 self.card.write('++mode 1')
                 #self.card.write('++read eoi')
                 self.card.write(self.addressing)
-
-                self.card.write('++auto 0')
-                self.card.write(string_qr)
-                self.card.write('++read eoi')
-
-                buff = self.card.read()
-
-                time.sleep(0.5)
-
-                self.card.write('++auto 0')
-                self.card.write(string_qr)
-                self.card.write('++read eoi')
-
-                buff=self.card.read()
 
                 time.sleep(0.5)
 
@@ -285,12 +256,13 @@ class ResourceManager(Thread):
                 #self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
                 buff = self.card.write(string_qr)
                 print('query write return...:', buff)
-                time.sleep(0.5)
+                time.sleep(1)
+                #self.card.write('++read 10')
+                #self.read_str = self.card.read()
+                #print('REQDT1...:', self.read_str)
+                #time.sleep(0.5)
                 self.card.write('++read 10')
-                self.read_str = self.card.read()
-                print('REQDT1...:', self.read_str)
-                time.sleep(0.5)
-                self.card.write('++read 10')
+                time.sleep(1)
                 self.read_str = str(self.card.read())
                 print('REQDT2...:', self.read_str)
                 time.sleep(0.5)
