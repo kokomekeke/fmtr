@@ -60,6 +60,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.ek_dem = str(parameters['dem_f'])
         self.ek_bw = float(parameters['bw_f'])
         ek_port= str(parameters['port_f'])
+
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
@@ -172,6 +173,10 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.delay_non_blocking(30.0, 'CONFIG')
         # delay 5.5 sec
+        self.instance.write('STRFHZ7000')
+        time.sleep(2.5)
+        self.instance.write('STPFHZ17000')
+        time.sleep(2.5)
         self.instance.write('CHANNEL1')
         time.sleep(0.5)
         self.instance.write('SENSA0')
@@ -203,10 +208,6 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         #self.instance.write('FRANGKHZ20')  # set up the upper frequency range to 80KHz
         #time.sleep(2.5)
-        self.instance.write('STRFHZ0')
-        time.sleep(2.5)
-        self.instance.write('STPFHZ80000')
-        time.sleep(2.5)
 
         print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # 5.0 sec

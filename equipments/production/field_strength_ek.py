@@ -28,6 +28,7 @@ class EquipmentFieldStrengthEK(Equipment):
         parity_value = 'odd'
         data_bits = 7
         port=str(parameters['port_f'])
+
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
         self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r',
                                                             write_termination='\r\n')
