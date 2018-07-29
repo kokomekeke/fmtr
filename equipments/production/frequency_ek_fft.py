@@ -203,13 +203,17 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         #self.instance.write('FRANGKHZ20')  # set up the upper frequency range to 80KHz
         #time.sleep(2.5)
+        self.instance.write('STRFHZ0')
+        time.sleep(2.5)
+        self.instance.write('STPFHZ80000')
+        time.sleep(2.5)
 
+        print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # 5.0 sec
-        self.instance.write('STPFHZ' + str(self.stop_freq))
+        self.write_instance('STRFHZ' + str(int(self.start_freq)))
         time.sleep(2.5)
-        self.instance.write('STRFHZ' + str(self.start_freq))
+        self.write_instance('STPFHZ' + str(int(self.stop_freq)))
         time.sleep(2.5)
-
         #self.instance.write('YSCAUTO')
         #time.sleep(2.5)
 
