@@ -102,11 +102,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # delay 1.5sec
 
-        print('REQER----------------')
-        self.instance.write('++addr 8')
-        self.instance.write('++auto 0')
-        buff = self.instance.write('REQER')
-        print('write1.: ', buff)
+        #print('REQER----------------')
+        #self.instance.write('++addr 8')
+        #self.instance.write('++auto 0')
+        #buff = self.instance.write('REQER')
+        #print('write1.: ', buff)
         time.sleep(1.5)
         '''
         self.instance.write('++read 10')
@@ -132,10 +132,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('read3..: ', buff)
         print('---------------------')
         '''
-        self.instance.write('STRFHZ70000')
-        time.sleep(2.5)
-        self.instance.write('STPFHZ80000')
-        time.sleep(2.5)
+
 
         # delay 5.5 sec
         self.instance.write('CHANNEL1')
@@ -172,7 +169,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.instance.write('FRANGKHZ80')  #set up the upper frequency range to 80KHz
         # time.sleep(2.5)
-
+        self.instance.write('STRFHZ70000')
+        time.sleep(2.5)
+        self.instance.write('STPFHZ80000')
+        time.sleep(5)
 
         print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # 5.0 sec
