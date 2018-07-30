@@ -120,7 +120,7 @@ class StagingConfig(Config):
     ALERTS = False
 
     # Debug mod
-    DEBUG = True
+    DEBUG = False
 
 
 class DeploymentConfig(Config):
