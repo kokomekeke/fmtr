@@ -120,7 +120,7 @@ class MeasureServiceNarda(MeasureService):
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
-        self.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
+        #self.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
         return dict(chart=chart_data)
 
     def get_additional_calculation(self, **kwargs):

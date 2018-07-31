@@ -105,10 +105,10 @@ class EquipmentFftFrequencyCorr(Equipment):
         # delay 1.5sec
 
         print('REQER----------------')
-        self.instance.write('++addr 8')
-        self.instance.write('++auto 0')
-        buff = self.instance.write('REQER')
-        print('write1.: ', buff)
+        #self.instance.write('++addr 8')
+        #self.instance.write('++auto 0')
+        #buff = self.instance.write('REQER')
+        #print('write1.: ', buff)
         time.sleep(1.5)
         '''
         self.instance.write('++read 10')
@@ -134,6 +134,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         print('read3..: ', buff)
         print('---------------------')
         '''
+
+
 
         # delay 5.5 sec
         self.instance.write('CHANNEL1')
@@ -169,11 +171,18 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.instance.write('FRANGKHZ80')  #set up the upper frequency range to 80KHz
         # time.sleep(2.5)
-
         # 5.0 sec
-        self.instance.write('STRFHZ' + str(self.start_freq))
+        #here set everything to 0
+        self.instance.write('STRFHZ70000')
         time.sleep(2.5)
-        self.instance.write('STPFHZ' + str(self.stop_freq))
+        self.instance.write('STPFHZ80000')
+        time.sleep(5)
+
+        print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+        # 5.0 sec
+        self.write_instance('STRFHZ' + str(int(self.start_freq)))
+        time.sleep(2.5)
+        self.write_instance('STPFHZ' + str(int(self.stop_freq)))
         time.sleep(2.5)
 
         # self.instance.write('YSCAUTO')

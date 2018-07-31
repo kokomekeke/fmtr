@@ -39,10 +39,12 @@ class EquipmentOccupancyHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
-        #print('hp id:' + str(self.query_instance('*IDN?')))
         #print('query instance')
 
-        #self.write_instance('IP')
+        self.write_instance('IP')
+
+        time.sleep(5)
+        #self.write_instance('ST AUTO')
 
         start_freq = start_freq / 1000  # start freq in kHz
         if start_freq < 1000:
@@ -104,13 +106,13 @@ class EquipmentOccupancyHP(Equipment):
 
         self.write_instance('RL 0')
 
-
-        st_num = float(self.query_instance('ST?'))
-        sweep_time = float(('%f' % st_num))
+        #TODO st get stuck into 10 sec!!!!
+        #st_num = float(self.query_instance('ST?'))
+        #sweep_time = float(('%f' % st_num))
         #print('Sweep time1........:' + str(sweep_time))
 
         #varunk egy kicsit h biztosan valid spektrum legzyen a kepernyon
-        time.sleep(2*sweep_time)
+        #time.sleep(2*sweep_time)
 
         # Bertalannak kell majd a config ido csokkentesehez
         app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
