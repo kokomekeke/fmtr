@@ -177,6 +177,6 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         return [
             str(index),
             str(marker['title']), # Date
-            str(self.strip_unit(marker['label'])), # Field strength
+            str(self._convert_data(self.strip_unit(marker['label']))), # Field strength
             str(marker['text']), # Comment
         ]
