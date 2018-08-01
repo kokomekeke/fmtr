@@ -621,26 +621,6 @@ class BatchMeasurementExporter(BaseExporter):
                             datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
                         ))
 
-                # for f in pile.next():
-                #     try:
-                #
-                #         self.logger.warning('[%s] export process %s finished' % (
-                #             # measure_run.measure.name,
-                #             datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
-                #             f
-                #         ))
-                #     except BaseException as e:
-                #         traceback.print_exc()
-                #         self.logger.error(str(e))
-
-                # for f in concurrent.futures.as_completed(fs, timeout=None):
-                #     f.result()
-                #     # pile.spawn(self.parallel_export, measure_run=measure_run, first_run=first_run, pile=pile)
-                #     # self.parallel_export(measure_run=measure_run, first_run=first_run, pile=pile)
-                #     self.logger.warning('[%s:%s] future completed' % (
-                #         measure_run.measure.name,
-                #         datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
-                #     ))
 
 
 class PartMeasurementExporter(SingleMeasurementExporter):
