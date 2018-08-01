@@ -445,6 +445,13 @@ labels = {
         'A': 'IGEN',
         'V': 'NEM'
     },
+    
+    'det_f': {
+        'PAV': 'AVG',
+        'POS': 'PEAK',
+        'FAST': 'FAST',
+        'RMS': 'RMS'
+    }
 }
 
 
