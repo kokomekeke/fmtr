@@ -77,7 +77,6 @@ class EquipmentFieldStrengthHP(Equipment):
         else:
             self.write_instance('CLRW TRA')
 
-        buff = self.query_instance('TRA?')
 
         self.write_instance('MEASOFF')
         self.write_instance('CONTS')
@@ -87,6 +86,7 @@ class EquipmentFieldStrengthHP(Equipment):
 
         st_num = float(self.query_instance('ST?'))
         sweep_time = float(('%f' % st_num))
+        print('act st:'+str(sweep_time))
 
     def measure(self, parameters):
         self.check_parameters([
