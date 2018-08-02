@@ -169,7 +169,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.instance.write('FRANGKHZ80')  #set up the upper frequency range to 80KHz
         # time.sleep(2.5)
-        self.instance.write('STRFHZ70000')
+        self.instance.write('STRFHZ0')
         time.sleep(2.5)
         self.instance.write('STPFHZ80000')
         time.sleep(5)
