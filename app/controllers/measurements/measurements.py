@@ -325,16 +325,7 @@ def main_apply_measurement_changes():
                             'measurements.measurements.main_modify_measurement',
                             equipment_slug=equipment_slug,
                             measure_id=measure.id)})
-                # except IntegrityError as e:
-                #     db_session.act_sess().rollback()
-                #     current_kernel.app.logger.error(str(e))
-                #     current_kernel.app.logger.warning("Measurement '%s' creation failed." % equipment_slug)
-                #     # flash(save_fail_message)
-                #     return jsonify(merge_errors(
-                #         main_form=form,
-                #         forms=forms,
-                #         msg='Nem hozható létre két azonos nevű mérés'
-                #     ))
+
                 except Exception as e:
                     current_kernel.app.logger.error(str(e))
                     current_kernel.app.logger.warning("Measurement '%s' creation failed." % equipment_slug)
@@ -366,17 +357,6 @@ def main_apply_measurement_changes():
                     )
 
 
-
-                # except IntegrityError as e:
-                #     current_kernel.app.logger.error(str(e))
-                #     current_kernel.app.logger.warning("Measurement '%s' creation failed." % equipment_slug)
-                #     db_session.act_sess().rollback()
-                #     # flash(save_fail_message)
-                #     return jsonify(merge_errors(
-                #         main_form=form,
-                #         forms=forms,
-                #         msg='Mérés nem módosítható, már létezik mérés ezen a néven'))
-
                 except Exception as e:
                     current_kernel.app.logger.error(str(e))
                     current_kernel.app.logger.info(traceback.print_exc())
@@ -390,9 +370,6 @@ def main_apply_measurement_changes():
                     ))
 
                 current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
-                # return jsonify({'status': 1, 'message': save_success_message})
-
-                # if app.all_run_permission.can():
             if request.form['action'] == 'start':
                 try:
                     current_kernel.app.logger.info(
@@ -410,10 +387,6 @@ def main_apply_measurement_changes():
 
             if request.form['action'] == 'delete':
                 try:
-                    # form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
-                    # current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
-                    #     measure_service.name, form_data_with_foreign_keys))
-
                     # Save configuration to database
                     deleted_measurement = MeasureFactory.delete(request.form['measure_id'])
 
@@ -454,32 +427,9 @@ def main_schedule_measurement(equipment_slug):
                 'DISABLE_MEASURE'] == True:
                 raise DisableFunctionException()
 
-            # Get the factory for the form
-            # form_factory = current_kernel.service(equipment_slug + '_form_factory')
-            # Create empty form
-            # form = form_factory.create_form()
-            # Create empty form for all related equipment
-            # forms = generate_forms(measure_service)
 
             measure = db_session.query(Measure).get(request.form['measure_id'])
 
-            # # Get the factory for the form
-            # form_factory = application.service(equipment_slug + '_form_factory')
-            # # Create empty form
-            # form = form_factory.create_form(data=measure.configuration)
-
-            # form_data_with_foreign_keys = persist_related_forms(measure_service, form, forms)
-            # current_kernel.app.logger.warning('Form[%s] data with related equipment keys: %s' % (
-            #     measure_service.name, form_data_with_foreign_keys))
-            #
-            # # Save configuration to database
-            # measure = MeasureFactory.edit_and_save(
-            #     form.data['name'] if form.data['name'] is not None else str(datetime.now()),
-            #     form_data_with_foreign_keys,
-            #     measure_service.equipment_db.id,
-            #     form.data[measure_service.time_key] + 9,  # TODO: recheck, ez mi?
-            #     id=request.form['measure_id']
-            # )
 
             sched_form = SchedulerForm()
             if not sched_form.validate():
@@ -651,6 +601,24 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     )
 
 
+@blueprint.route("/measurements/<string:equipment_slug>/result/<int:run_id>/delete", methods=['DELETE'])
+def delete_run(equipment_slug, run_id):
+    try:
+        run = db_session.query(MeasureRun).get(run_id)
+        db_session.delete(run)
+        db_session.commit()
+        current_kernel.app.logger.warning("Measure-run id=%s, start=%s deleted." % (
+            run.id,
+            run.start_at
+        ))
+        # return jsonify(dict(message='Mérési futás %s-%s sikeresen törölve.' % (
+        #     run.start_at,
+        #     run.measure.name
+        # )))
+        return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
+    except BaseException as e:
+        return jsonify(dict(errors={'global': e.args[0]})), 500
+
 UI_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 
 
@@ -731,15 +699,6 @@ def export_batch(equipment_slug):
 
         try:
             if concat_measures:
-
-                # meas_export = MergedMeasurementExport(
-                #     measure_seq=measure_seq,
-                #     equipment=equipment,
-                #     from_time=from_time,
-                #     to_time=to_time,
-                #     workstation=app.kernel().workstation,
-                #     generate_images=generate_images
-                # )
                 meas_export = MergedMeasurementExporter(
                     measure_seq=measure_seq,
                     equipment=equipment,
@@ -749,22 +708,7 @@ def export_batch(equipment_slug):
                     with_images=generate_images,
                     filter_to_filename=filter_to_filename,
                 )
-
-
             else:
-                # measure_runs = equipment.filter_measure_runs(
-                #     to_time=to_time,
-                #     from_time=from_time,
-                #     measure_seq=measure_seq
-                # )
-                # meas_export = BatchMeasurementExport(
-                #     measure_runs=measure_runs,
-                #     equipment=equipment,
-                #     from_time=from_time,
-                #     to_time=to_time,
-                #     workstation=app.kernel().workstation,
-                #     generate_images=generate_images,
-                # )
                 meas_export = BatchMeasurementExporter(
                     measure_seq=measure_seq,
                     equipment=equipment,
@@ -779,7 +723,6 @@ def export_batch(equipment_slug):
             current_kernel.app.logger.error(huhu)
             raise huhu
         finally:
-            # generated_file_path = meas_export.run_export_in_separated_thread()
             meas_export.run()
 
             export_response = meas_export.download_response()
@@ -803,7 +746,6 @@ def export_batch(equipment_slug):
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download/<string:file_name>",
                  methods=['GET'])
 def download_export(equipment_slug, run_id, file_name):
-    print("normal")
     file_path = os.path.join(current_kernel.app.config['EXPORT_FOLDER'], str(run_id), file_name)
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
 
@@ -811,13 +753,8 @@ def download_export(equipment_slug, run_id, file_name):
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/export/download_zipped/<string:file_name>",
                  methods=['GET'])
 def download_export_zipped(equipment_slug, run_id, file_name):
-    print("downloading zipped")
     file_path = os.path.join(current_kernel.app.config['EXPORT_FOLDER'], str(run_id), file_name)
     zip_file_name = file_path.replace(".csv", ".zip")
-    print(zip_file_name)
-    print(file_path)
-    # zip_name = zipfile.ZipFile(zip_file_name, "w", zipfile.ZIP_DEFLATED)
-    # zip_name.write(file_path, file_name)
     return send_file(os.path.realpath(zip_file_name), mimetype='text/plain', as_attachment=True)
 
 
@@ -843,27 +780,6 @@ def schedule_measurement(measurement_id):
     scheduler.schedule()
 
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
-
-
-# @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
-# def schedule_measurement_now(measurement_id):
-#     print("schedule meas with" ,measurement_id)
-#
-#     measure = MeasureService.query.get(measurement_id)
-#     measure_config = jsonpickle.decode(measure.config)
-#
-#     scheduler = Scheduler()
-#     scheduler.set_measure(measure)
-#     scheduler.set_measure_time(measure.run_time)
-#     scheduler.set_immediate_run_type()
-#     scheduler.set_schedule_data({'run_date': datetime.strptime(datetime.now().strftime('%Y-%m-%d %H:%M:%S'), '%Y-%m-%d %H:%M:%S')+timedelta(seconds=5),'type': 'date'})
-#     if not scheduler.validate():
-#         return jsonify({"errors": scheduler.errors})
-#
-#     scheduler.schedule()
-#
-#     return jsonify({'status': 1, 'message': 'ikeresen elmentve'})
-
 
 # TODO: ezt a részt újraírni+ kideírteni hogy a kliens oldalon hogyan fut le az egész,megkeresni a pontos kódot,bemásolni/post request írása kliens oldalon
 @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
@@ -893,7 +809,6 @@ def schedule_measurement_now(measurement_id):
 @blueprint.route("/measurements/<measure_id>/schedule", methods=['GET'])
 @app.all_schedule_permission.require()
 def measurement_schedules(measure_id):
-    # print("queryiing schedules with ", measure_id) - ez elég idegesito, most kivettem nem tudom hogy ezt szokta-e valaki hasznalni.
     schedules = db_session.query(Schedule).filter(Schedule.measure_id == measure_id).all()
     return jsonify({'schedules': schedules}) 
 

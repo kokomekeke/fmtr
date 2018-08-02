@@ -625,6 +625,7 @@ class BatchMeasurementExporter(BaseExporter):
                         ))
 
 
+
 class PartMeasurementExporter(SingleMeasurementExporter):
 
     def __init__(self, workstation, equipment, measure, from_time, to_time, working_directory, with_images=True,
