@@ -1,6 +1,6 @@
 from equipments.equipment_base import *
 import time
-from eth_gpib import constants
+from visa import constants
 
 current_kernel = app.kernel()
 
