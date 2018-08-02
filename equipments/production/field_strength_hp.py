@@ -106,17 +106,37 @@ class EquipmentFieldStrengthHP(Equipment):
         first_run = True
         start_time = time.time()
         index=1
-        for x in range(0, int(interval / period)):
+        for x in range(0, (int(interval / period))+1):
             cyc_begin_time=time.time()
             self.write_instance('MKPK HI')
             sweep_time = self.query_instance("ST?")
-            measurement = self.query_instance('MKA?')
+            mk_lev=measurement = self.query_instance('MKA?')
             self.write_instance('MKOFF ALL')
+
+            self.write_instance('RL ' + str(int(mk_lev) + 10))  # set the required reference level
+            reference = float(self.query_instance("RL?"))
+            # print('Reference level.....:' + str(reference))
+
+            # auto attenuation setting
+            if float(mk_lev) >= 0:
+                self.write_instance('AT 20')
+                attenuator = 20
+            elif float(mk_lev) >= -10:
+                self.write_instance('AT 10')
+                attenuator = 10
+            else:
+                self.write_instance('AT 0')
+                attenuator = 0
+
+            sweep_t= float(('%f' % float(sweep_time)))
+            time.sleep(2 * sweep_t)
 
             if first_run == True:
                 result = str(self.query_instance('TRA?'))
             else:
                 result = result + ',' + str(self.query_instance('TRA?'))
+
+
 
             '''
             act_time = start_time+(period*x)
@@ -132,15 +152,18 @@ class EquipmentFieldStrengthHP(Equipment):
 
             end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
 
+            if (x!=0):
 
-            yield dict(
-                start_time=start_time,
-                end_time=end_time,
-                time=act_time,
-                result=measurement,
-                time_domain_result=result.strip("\r\n\t").split(','),
-                sweep_time=float(sweep_time)
-            )
+                yield dict(
+                    start_time=start_time,
+                    end_time=end_time,
+                    time=act_time,
+                    result=measurement,
+                    time_domain_result=result.strip("\r\n\t").split(','),
+                    attenuator=attenuator,
+                    sweep_time=float(sweep_time),
+                    reference=reference
+                )
 
             first_run = False
 
