@@ -143,7 +143,7 @@ class EquipmentOccupancyHP(Equipment):
         start_time = time.time()
 
 
-        for x in range(0, int(interval / period)):
+        for x in range(0, (int(interval / period)+1)):
             start_time = time.time()
 
             self.write_instance('MKPK HI')
@@ -181,12 +181,13 @@ class EquipmentOccupancyHP(Equipment):
 
             print('act trace hp:'+str(result))
 
-            yield dict(
-                time=start_time,
-                result=result.strip("\r\n\t").split(','),
-                attenuator=attenuator,
-                sweep_time=sweep_time,
-                reference=reference)
+            if (x!=0):
+                yield dict(
+                    time=start_time,
+                    result=result.strip("\r\n\t").split(','),
+                    attenuator=attenuator,
+                    sweep_time=sweep_time,
+                    reference=reference)
 
             end_time = time.time()
             sl = period - (end_time - start_time)
