@@ -460,15 +460,18 @@ class BatchMeasurementExporter(BaseExporter):
     Kotegelt exportert felelos objektum
     """
 
-    def __init__(self,
-                 measure_seq: list,
-                 workstation: Workstation,
-                 equipment: Equipment,
-                 from_time=None,
-                 to_time=None,
-                 concatenate_results=False,
-                 with_images=True,
-                 only_last_image=True):
+    def __init__(
+            self,
+            measure_seq: list,
+            workstation: Workstation,
+            equipment: Equipment,
+            from_time=None,
+            to_time=None,
+            concatenate_results=False,
+            with_images=True,
+            only_last_image=True,
+            filter_to_filename=True,
+    ):
         super().__init__(
             workstation=workstation,
             equipment=equipment,
@@ -485,6 +488,7 @@ class BatchMeasurementExporter(BaseExporter):
         self.to_time = to_time
         self.measure_seq = measure_seq
         self.concatenate_results = concatenate_results
+        self.filter_to_filename = filter_to_filename
 
     @property
     def distinguised_name(self) -> str:
@@ -522,11 +526,14 @@ class BatchMeasurementExporter(BaseExporter):
 
     @property
     def final_output_file(self):
-        return '%s_%s-%s' % (
-            self.equipment.slug,
-            datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
-            datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
-        )
+        if self.filter_to_filename:
+            return '%s_%s-%s' % (
+                self.equipment.slug,
+                datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+                datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
+            )
+        else:
+            return self.equipment.slug
 
     @property
     def final_output_file_with_extension(self):
@@ -583,9 +590,7 @@ class BatchMeasurementExporter(BaseExporter):
                     datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_FEEDBACK),
                 ))
             finally:
-                # db_session.close_session(thread_id=threading.get_ident())
                 pass
-                #
 
     def export(self, pile: eventlet.GreenPile):
 
@@ -598,8 +603,6 @@ class BatchMeasurementExporter(BaseExporter):
                         first_run = False
             else:
                 index = 0
-
-                # batch_pile = eventlet.GreenPile(size_or_pool=self.pool)
 
                 for measure_run in self.fetch_measure_runs():
                     try:
@@ -737,14 +740,17 @@ class MergedMeasurementExporter(BaseExporter):
     Osszefuzott exportert felelos osztaly
     """
 
-    def __init__(self,
-                 measure_seq: list,
-                 workstation: Workstation,
-                 equipment: Equipment,
-                 from_time=None,
-                 to_time=None,
-                 with_images=True,
-                 only_last_image=True):
+    def __init__(
+            self,
+            measure_seq: list,
+            workstation: Workstation,
+            equipment: Equipment,
+            from_time=None,
+            to_time=None,
+            with_images=True,
+            only_last_image=True,
+            filter_to_filename=True,
+    ):
         super().__init__(
             workstation=workstation,
             equipment=equipment,
@@ -759,6 +765,7 @@ class MergedMeasurementExporter(BaseExporter):
         self.from_time = from_time
         self.to_time = to_time
         self.measure_seq = measure_seq
+        self.filter_to_filename = filter_to_filename
 
     @property
     def distinguised_name(self) -> str:
@@ -766,11 +773,14 @@ class MergedMeasurementExporter(BaseExporter):
 
     @property
     def final_output_file(self):
-        return '%s_%s-%s' % (
-            self.equipment.slug,
-            datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
-            datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
-        )
+        if self.filter_to_filename:
+            return '%s_%s-%s' % (
+                self.equipment.slug,
+                datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+                datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
+            )
+        else:
+            return self.equipment.slug
 
     @property
     def final_output_file_with_extension(self):
@@ -817,7 +827,6 @@ class MergedMeasurementExporter(BaseExporter):
 
                 run_exporter.export(pile=pile)
 
-
                 db_session.close_session(thread_id=threading.get_ident())
 
             except BaseException as e:
@@ -847,20 +856,32 @@ class MergedMeasurementExporter(BaseExporter):
                     ))
 
     def get_data_filename(self, measure):
-        return '%s_%s_%s-%s' % (
-            self.equipment.slug,
-            measure.name,
-            datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
-            datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
-        )
+        if self.filter_to_filename:
+            return '%s_%s_%s-%s' % (
+                self.equipment.slug,
+                measure.name,
+                datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+                datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
+            )
+        else:
+            return '%s_%s' % (
+                self.equipment.slug,
+                measure.name,
+            )
 
     def get_image_filename(self, measure):
-        return '%s_%s_%s-%s' % (
-            self.equipment.slug,
-            measure.name,
-            datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
-            datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
-        )
+        if self.filter_to_filename:
+            return '%s_%s_%s-%s' % (
+                self.equipment.slug,
+                measure.name,
+                datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
+                datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
+            )
+        else:
+            return '%s_%s_%s' % (
+                self.equipment.slug,
+                measure.name,
+            )
 
 
 class ExportCompressor(LoggableMixin):

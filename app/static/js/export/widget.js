@@ -21,6 +21,7 @@ class ExportWidget {
             date_to: this.export_div.find("#to"),
             generate_images_chechkbox: document.getElementById("generate_images"),
             concat_measures_chechkbox: document.getElementById("concat_measures"),
+            filter_to_filename_checkbox: document.getElementById("filter_to_filename"),
             alerts: document.getElementById("export_alert"),
             export_progress_box: document.getElementById("export_progress_box"),
             pbar: document.getElementById("progress_bar"),
@@ -62,6 +63,7 @@ class ExportWidget {
 
         formData['generate_images'] = this.elements.generate_images_chechkbox.checked;
         formData['concat_measures'] = this.elements.concat_measures_chechkbox.checked;
+        formData['filter_to_filename'] = this.elements.filter_to_filename_checkbox.checked;
         formData['checkbox_states'] = JSON.parse(localStorage.getItem(this.local_storage_addr));
 
         formData = JSON.stringify(formData);
