@@ -496,15 +496,13 @@ class BatchMeasurementExporter(BaseExporter):
 
     def get_data_filename(self, measure: Measure, measure_run: MeasureRun):
         if self.concatenate_results:
-            return '%s_%s_%s-%s' % (
-                self.equipment.slug,
+            return '%s_%s-%s' % (
                 measure.name,
                 datetime.strftime(self.from_time, self.TIMESTAMP_FORMAT_IN_NAMES),
                 datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
             )
         else:
-            return '%s_%s_%s' % (
-                self.equipment.slug,
+            return '%s_%s' % (
                 measure.name,
                 datetime.strftime(measure_run.start_at, self.TIMESTAMP_FORMAT_IN_NAMES)
             )
