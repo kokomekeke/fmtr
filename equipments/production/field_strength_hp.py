@@ -110,7 +110,7 @@ class EquipmentFieldStrengthHP(Equipment):
             cyc_begin_time=time.time()
             self.write_instance('MKPK HI')
             sweep_time = self.query_instance("ST?")
-            mk_lev=measurement = self.query_instance('MKA?')
+            mk_lev=measurement = float(self.query_instance('MKA?'))
             self.write_instance('MKOFF ALL')
 
             self.write_instance('RL ' + str(int(mk_lev) + 10))  # set the required reference level
