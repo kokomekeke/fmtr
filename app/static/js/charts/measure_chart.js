@@ -297,6 +297,13 @@ const general_chartable = {
             // add tooltips after title handler
             instance.options.tooltips.callbacks.afterTitle = function(tooltipItems, data) {
               var text = $("#marker #text").val();
+
+
+              console.log('TT');
+              console.log(tooltipItems);
+              console.log('DATA');
+              console.log(data);
+
               var title = instance.options.tooltips.callbacks.title(tooltipItems, data);
               var label = instance.options.tooltips.callbacks.label(tooltipItems[0], data);
               //fft interpolation
