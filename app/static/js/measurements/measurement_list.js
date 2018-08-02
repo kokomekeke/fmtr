@@ -49,11 +49,16 @@ class MeasurementList{
                                     <td>${values.status}</td>
                                     <td class="text-center">
                                         <div class="btn-group-vertical" role="group">
-                                            <a href="/schedule/${values.id}" class="btn btn-default btn-xs">Részletek</a>
+                                            <button id="modify_schedule_${values.id}" data-schedule-action schedule="${values.id}" class="btn btn-primary btn-xs">Módosítás</button>
                                             <form action="/schedule/${values.id}" class="inline-form delete" method="POST" onsubmit="return confirm('Biztosan szeretné törölni?')">
                                                 <input type="hidden" name="_method" value="DELETE" />
                                                 <button type="submit" class="btn btn-danger btn-xs">Törlés</button>
                                             </form>
+                                            <script>
+                                                $(function() {
+
+                                                });
+                                            </script>
                                         </div>
                                     </td>
                                 </tr>`;
@@ -61,6 +66,21 @@ class MeasurementList{
 
         let record = $(table_row_template);
         parent.append(record);
+
+        let modifyButton = document.getElementById('modify_schedule_' + values.id);
+        modifyButton.onclick = function()  {
+            console.log('Modify schedule', values.id);
+        };
+//        let scheduleHandler = new ScheduleHandler(
+//            $('#modify_schedule_' + values.id,
+//            '#schedule-modal',
+//            '#schedule-form',
+//            function(button, modal, form){
+//                return button.data('schedule-action');
+//            }).on('ajax_success', function(data){
+////                let measureId = data.lastEventOrigin.closest('.measure-record').data('measure-id');
+////                measureList.updateScheduleList(measureId);
+//            });
 
         if(data.deleteable){
             record.find('form.delete').removeClass('hidden');
