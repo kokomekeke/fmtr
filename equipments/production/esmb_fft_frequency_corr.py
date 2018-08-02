@@ -100,7 +100,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(40.0, 'CONFIG')
+        self.delay_non_blocking(55.0, 'CONFIG')
 
         # delay 1.5sec
 
@@ -173,17 +173,17 @@ class EquipmentFftFrequencyCorr(Equipment):
         # time.sleep(2.5)
         # 5.0 sec
         #here set everything to 0
-        self.instance.write('STRFHZ70000')
-        time.sleep(2.5)
+        self.instance.write('STRFHZ0')
+        time.sleep(5)
         self.instance.write('STPFHZ80000')
         time.sleep(5)
 
         print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # 5.0 sec
         self.write_instance('STRFHZ' + str(int(self.start_freq)))
-        time.sleep(2.5)
+        time.sleep(5)
         self.write_instance('STPFHZ' + str(int(self.stop_freq)))
-        time.sleep(2.5)
+        time.sleep(5)
 
         # self.instance.write('YSCAUTO')
         # time.sleep(2.5)
