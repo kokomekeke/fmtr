@@ -208,14 +208,14 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         self.instance.write('STRFHZ0')
-        time.sleep(2.5)
+        time.sleep(5)
         self.instance.write('STPFHZ80000')
         time.sleep(5)
         # 5.0 sec
         self.write_instance('STRFHZ' + str(int(self.start_freq)))
-        time.sleep(2.5)
+        time.sleep(5)
         self.write_instance('STPFHZ' + str(int(self.stop_freq)))
-        time.sleep(2.5)
+        time.sleep(5)
         #self.instance.write('YSCAUTO')
         #time.sleep(2.5)
 
