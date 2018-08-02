@@ -34,9 +34,9 @@ class ResourceManager(Thread):
 
     def gpib_virtual_pipe(self, ip_address, port, ip_address_1, port1):
         global ip_addr
-        ip_addr = '10.0.1.8'
+        ip_addr = ip_address
         global ip_addr_1
-        ip_addr_1 = '10.0.1.8'
+        ip_addr_1 = ip_address_1
 
         global prt
         prt = port
