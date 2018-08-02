@@ -33,9 +33,8 @@ class EquipmentEsmbURH(Equipment):
         miki_module.config(parameters)
 
         rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-        print('begin to conf the ant rot')
+
         rotator_module.config(parameters)
-        print('finish the conf of ant rot')
 
 
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
