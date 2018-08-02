@@ -6,14 +6,14 @@ import time
 
 current_kernel = app.kernel()
 
-class ModbusMockResponse(ModbusResponse):
 
+class ModbusMockResponse(ModbusResponse):
     def __init__(self, bits, **kwargs):
         super().__init__(**kwargs)
         self.bits = bits
 
-class MockModbusClient(ModbusClientMixin):
 
+class MockModbusClient(ModbusClientMixin):
     def __init__(self, ip_addr) -> None:
         super().__init__()
         self.ip_addr = ip_addr
@@ -25,20 +25,22 @@ class MockModbusClient(ModbusClientMixin):
     def close(self):
         app.kernel().app.logger.warning('disconnect modbus-client %s' % self.ip_addr)
 
+
 @kernel.service_decorator('adam_relay_eq')
 class EquipmentAdamRELAY(Equipment):
-
     def config(self, parameters):
         print("config adam:")
         current_kernel.app.logger.info('Adam config running.')
+        '''
         self.check_parameters([
             "ip_addr_adam_f",
             "port_adam_f",
             "ant_addr_f"
         ], parameters)
+        '''
 
         ip_addr = str(parameters['ip_addr_adam_f'])
-        
+
         port = str(parameters['port_adam_f'])
 
         ant_addr = float(parameters['ant_addr_f'])
