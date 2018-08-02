@@ -44,12 +44,14 @@ class GpsRequestMeasureHandler extends MeasureHandler {
                 //let chart_min = t.chart.scales['y-axis-0'].min;
                 //let chart_max = t.chart.scales['y-axis-0'].max;
                 //t.chart.data.datasets[1].data =[{'x': '2018-01-29 10:29:21', 'y': '18.526400000000002'}, {'x': '2018-01-29 10:29:22', 'y': '18.526400000000002'}];
-                t.chart.data.datasets[1].data =data.data;
+                t.chart.data.datasets[0].data = data.data;
+                t.chart.data.datasets[0].label = 'E';
 
 
 
                 //t.chart.data.datasets[2].data = [{'x': '2018-01-29 10:29:21', 'y': '47.2284'}, {'x': '2018-01-29 10:29:22', 'y': '47.2284'}];
-                t.chart.data.datasets[2].data =data.data_h;
+                t.chart.data.datasets[1].data = data.data_h;
+                t.chart.data.datasets[1].label = 'N';
 
 //            }
 
