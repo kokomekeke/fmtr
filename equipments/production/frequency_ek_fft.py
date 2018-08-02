@@ -171,7 +171,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(30.0, 'CONFIG')
+        self.delay_non_blocking(45.0, 'CONFIG')
         # delay 5.5 sec
 
         self.instance.write('CHANNEL1')

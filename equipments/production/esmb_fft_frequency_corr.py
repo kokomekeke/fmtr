@@ -100,7 +100,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(40.0, 'CONFIG')
+        self.delay_non_blocking(55.0, 'CONFIG')
 
         # delay 1.5sec
 
