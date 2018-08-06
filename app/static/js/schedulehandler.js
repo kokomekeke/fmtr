@@ -46,6 +46,15 @@ class ScheduleHandler {
         }
     }
 
+    setModel(model){
+        this.form.find('#sched_date_run_date').attr('value', model.type);
+        this.form.find('#sched_date_run_date').attr('value', model.run_date);
+        this.form.find('#sched_interval_start_date').attr('value', model.start_date);
+        this.form.find('#sched_interval_end_date').attr('value', model.end_date);
+        this.form.find('#sched_interval_period_value').attr('value', model.period_value);
+        this.form.find('#sched_interval_period_unit').attr('value', model.period_unit);
+    }
+
     getFormData() {
         return this.form.serializeJSON();
     }

@@ -55,17 +55,7 @@ class MeasurementList{
                                                 <button type="submit" class="btn btn-danger btn-xs">Törlés</button>
                                             </form>
                                             <script>
-                                                $(function() {
-                                                    new ScheduleHandler(
-                                                        $('button[data-schedule-action]'), '#schedule-modal',
-                                                        '#schedule-form',
-                                                        function (button, modal, form) {
-                                                            return button.data('schedule-action');
-                                                        }
-                                                    ).on('ajax_success', function (data) {
-                                                        console.log('scheduleajax success');
-                                                    });
-                                                });
+
                                             </script>
                                         </div>
                                     </td>
@@ -75,20 +65,22 @@ class MeasurementList{
         let record = $(table_row_template);
         parent.append(record);
 
+        let scheduleHandler = new ScheduleHandler(
+            $('button[data-schedule-action]'),
+            '#schedule-modal',
+            '#schedule-form',
+            function (button, modal, form) {
+                return button.data('schedule-action');
+            });
+        scheduleHandler.on('ajax_success', function (data) {
+                console.log('scheduleajax success');
+        });
+
         let modifyButton = document.getElementById('modify_schedule_' + values.id);
         modifyButton.onclick = function()  {
             console.log('Modify schedule', values.id);
+            scheduleHandler.setModel(values);
         };
-//        let scheduleHandler = new ScheduleHandler(
-//            $('#modify_schedule_' + values.id,
-//            '#schedule-modal',
-//            '#schedule-form',
-//            function(button, modal, form){
-//                return button.data('schedule-action');
-//            }).on('ajax_success', function(data){
-////                let measureId = data.lastEventOrigin.closest('.measure-record').data('measure-id');
-////                measureList.updateScheduleList(measureId);
-//            });
 
         if(data.deleteable){
             record.find('form.delete').removeClass('hidden');
