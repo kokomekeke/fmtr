@@ -32,7 +32,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         'inp_att_f'
     ]
 
-
     export_type = 'FIELDSTRENGTH'
     export_header_labelmap = 'field_strength_hp_export'
 
@@ -105,7 +104,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
         number_of_values = self.multiplyable_float(self.config['no_val_f'])
 
-        start_time_epoch=float(kwargs['start_time'])
+        start_time_epoch = float(kwargs['start_time'])
         start_time = datetime.fromtimestamp(float(kwargs['start_time']))
         formatted_start_time = start_time.strftime(self.TIMESTAMP_FORMAT)
 
@@ -158,35 +157,33 @@ class MeasureServiceFieldStrengthHP(MeasureService):
                 index += 1
         else:
         '''
-        x_data=''
-        y_data=''
-        #TODO after each measure thr step number should be the same
-        #TODO this number is fixed!! step=period/no_of_values
+        x_data = ''
+        y_data = ''
+        # TODO after each measure thr step number should be the same
+        # TODO this number is fixed!! step=period/no_of_values
         for chunk in self.chunks(data, data_chunks_len):
-                # Aktualis idobelyeg eloallitasa
-                current_timestamp = start_time + timedelta(seconds=index * step)
-                current_timestamp_epoch = start_time_epoch + (index * step)
-                formatted_timestamp = current_timestamp.strftime(self.TIMESTAMP_FORMAT)
-                # Aktualis meresi eredmeny
-                value = self.do_calculation(
-                    value=max([float(i) for i in chunk]),
-                    k_factor=self.equipment_params['k_factor'],
-                    shift_number=self.SHIFT_NUMBER
-                )
-                # Plottolt pont {x,y}
+            # Aktualis idobelyeg eloallitasa
+            current_timestamp = start_time + timedelta(seconds=index * step)
+            current_timestamp_epoch = start_time_epoch + (index * step)
+            formatted_timestamp = current_timestamp.strftime(self.TIMESTAMP_FORMAT)
+            # Aktualis meresi eredmeny
+            value = self.do_calculation(
+                value=max([float(i) for i in chunk]),
+                k_factor=self.equipment_params['k_factor'],
+                shift_number=self.SHIFT_NUMBER
+            )
+            # Plottolt pont {x,y}
 
-                chart_data.append(dict(
-                    x=formatted_timestamp,
-                    y=value)
-                )
-                x_data=x_data+','+str(current_timestamp_epoch)
-                y_data=y_data+','+str(value)
+            chart_data.append(dict(
+                x=formatted_timestamp,
+                y=value)
+            )
+            x_data = x_data + ',' + str(current_timestamp_epoch)
+            y_data = y_data + ',' + str(value)
 
-                index += 1
+            index += 1
 
-
-
-        #self.logger.warning('Generated graph data: timestamp=%s, no_point=%s, point[index=0]: %s' % ( formatted_start_time, len(chart_data), json.dumps(chart_data[0], indent=4, sort_keys=True)    ))
+        # self.logger.warning('Generated graph data: timestamp=%s, no_point=%s, point[index=0]: %s' % ( formatted_start_time, len(chart_data), json.dumps(chart_data[0], indent=4, sort_keys=True)    ))
 
         return dict(
             chart=chart_data
@@ -218,13 +215,12 @@ class MeasureServiceFieldStrengthHP(MeasureService):
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('sweep_time').set_value_from_owner().set_unit(unit='sec').append()
 
-        #self.logger.warning('Output %s' % calculation_representation_builder)
+        # self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
     def get_indicators(self, **kwargs):
         self.logger.warning("%s[%s] indicator calculation" % (self.name, self.measure.name))
-
 
         calculation = dict(
             attenuator=kwargs['attenuator'],
@@ -235,8 +231,8 @@ class MeasureServiceFieldStrengthHP(MeasureService):
             .physical_value('attenuator').set_value_from_owner().append() \
             .physical_value('reference').set_value_from_owner().append() \
             .physical_value('sweep_time').set_value_from_owner().append() \
-
-        #self.logger.warning('Output %s' % calculation_representation_builder)
+ \
+            # self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
@@ -276,7 +272,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         min_value = min(values)
         max_value = max(values)
 
-
         return dict(
             **kwargs,
             min=min_value,
@@ -290,8 +285,10 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     def map_live_data(self, **kwargs):
         return self.map_chart_data(**kwargs)
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
 
         mapper = TypeLabelMap('field_strength_hp')
 
@@ -330,7 +327,18 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
+
+        print('-------------------------')
+        print(measure_result.additional_calculation)
+
+        additional_calculations = measure_result.additional_calculation_map
+
+        return [self._convert_timestamp(data['time'])] + [
+            self.strip_unit(additional_calculations['median']),
+            self.strip_unit(additional_calculations['min']),
+            self.strip_unit(additional_calculations['max']),
+            self.strip_unit(additional_calculations['range']),
+        ] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=d) for d in data['time_domain_result']]
@@ -338,9 +346,9 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     def map_markers(self, index, marker):
         return [
             str(index),
-            str(marker['title']), # Date
-            str(self._convert_data(self.strip_unit(marker['label']))), # Field strength
-            str(marker['text']), # Comment
+            str(marker['title']),  # Date
+            str(self._convert_data(self.strip_unit(marker['label']))),  # Field strength
+            str(marker['text']),  # Comment
         ]
 
     def generate_plot(self, measure_result: MeasureResult, ax):
