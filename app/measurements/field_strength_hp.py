@@ -328,9 +328,6 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
 
-        print('-------------------------')
-        print(measure_result.additional_calculation)
-
         additional_calculations = measure_result.additional_calculation_map
 
         return [self._convert_timestamp(data['time'])] + [
