@@ -56,7 +56,15 @@ class MeasurementList{
                                             </form>
                                             <script>
                                                 $(function() {
-
+                                                    new ScheduleHandler(
+                                                        $('button[data-schedule-action]'), '#schedule-modal',
+                                                        '#schedule-form',
+                                                        function (button, modal, form) {
+                                                            return button.data('schedule-action');
+                                                        }
+                                                    ).on('ajax_success', function (data) {
+                                                        console.log('scheduleajax success');
+                                                    });
                                                 });
                                             </script>
                                         </div>
