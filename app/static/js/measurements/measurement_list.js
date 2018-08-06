@@ -78,7 +78,7 @@ class MeasurementList{
 
         let modifyButton = document.getElementById('modify_schedule_' + values.id);
         modifyButton.onclick = function()  {
-            console.log('Modify schedule', values.id);
+            console.log('Modify schedule', values);
             scheduleHandler.setModel(values);
         };
 
