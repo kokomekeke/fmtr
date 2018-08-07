@@ -62,7 +62,7 @@ class ExportWidget {
             this.elements.generate_images_chechkbox.checked = false;
             this.elements.generate_images_chechkbox.disabled = true;
         } else {
-            this.elements.generate_images_chechkbox.checked = true;
+            this.elements.generate_images_chechkbox.checked = false;
             this.elements.generate_images_chechkbox.disabled = false;
         }
     }
