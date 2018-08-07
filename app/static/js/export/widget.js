@@ -51,8 +51,20 @@ class ExportWidget {
         document.addEventListener("DOMContentLoaded", function() { 
             t.restoreCheckBoxStates();
             t.handleFilter(); /* Automatikus -1 nap ablakos szures kerese betoltes utan */
+            /* Attach event handler to concat checkbox to limit user input */
+            t.elements.concat_measures_chechkbox.addEventListener('change', t.limitOnConcatInput.bind(t))
         });
         console.debug("[EXPORT WIDGET] - Init done");
+    }
+
+    limitOnConcatInput() {
+        if(this.elements.concat_measures_chechkbox.checked){
+            this.elements.generate_images_chechkbox.checked = false;
+            this.elements.generate_images_chechkbox.disabled = true;
+        } else {
+            this.elements.generate_images_chechkbox.checked = true;
+            this.elements.generate_images_chechkbox.disabled = false;
+        }
     }
 
     handleExport() {
