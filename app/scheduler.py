@@ -22,6 +22,7 @@ SLUG_TO_QUEID_RESOLVER = {
     'fft_frequency_corr': 4,
     'gps_request': 5,
     'duodem': 1,
+    'urh_demodulation':1,
     'esmb_urh': 1,
     'miki_selector': 1,
     'adam_relay': 1,
@@ -357,6 +358,8 @@ class Scheduler:
             self.que_id = 5
 
         if eq_name == 'duodem':
+            self.que_id = 1
+        if eq_name == 'urh_demodulation':
             self.que_id = 1
         if eq_name == 'esmb_urh':
             self.que_id = 1
