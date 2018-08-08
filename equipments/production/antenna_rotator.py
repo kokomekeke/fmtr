@@ -1,6 +1,6 @@
 from equipments.equipment_base import *
 import time
-from eth_gpib import constants
+from visa import constants
 
 current_kernel = app.kernel()
 
@@ -20,13 +20,13 @@ class EquipmentAntennaROTATOR(Equipment):
             "set_pos_f"
         ], parameters)
 
-        #port = str(parameters['port_rotator_f'])
+        port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
         print('act port yaesu:'+str(port))
         #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
         #port='ASRL4'
-
-        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
+        visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
+        self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r\n',
                                                             write_termination='\r\n')
 
         self.instance.baud_rate = 9600

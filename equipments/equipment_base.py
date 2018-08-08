@@ -56,7 +56,8 @@ class Equipment(LoggableMixin):
                         serial_resource_name
                     ))
             else:
-                serial_resource_name=address_part
+                serial_resource_name = '%s::INSTR' % address_part
+
 
 
             return serial_resource_name
