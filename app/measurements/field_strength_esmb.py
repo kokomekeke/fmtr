@@ -1,3 +1,4 @@
+from app.label_map import TypeLabelMap, labels
 from app.measurements.base import *
 import app
 import eventlet
@@ -161,8 +162,14 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
-
-        header_map['antenna']['value'] = antenna.name
+        try:
+            header_map['antenna']['value'] = antenna.name
+            # Set mapping to detector value
+            mapper = TypeLabelMap('det_f')
+            detector_value = mapper.get_label(header_map['det_f']['value'], header_map['det_f']['value'])
+            header_map['det_f']['value'] = detector_value
+        except BaseException:
+            traceback.print_exc()
 
         return header_map
 
