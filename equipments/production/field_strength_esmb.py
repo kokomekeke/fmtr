@@ -1,5 +1,7 @@
-from equipments.equipment_base import *
 import time
+
+import app
+from equipments.equipment_base import *
 
 current_kernel = app.kernel()
 
@@ -11,6 +13,8 @@ class EquipmentFieldStrengthESMB(Equipment):
 
     def config(self, parameters):
 
+        env=app.kernel().environment
+        print('act env:'+str(env))
         print('config esmb with this params:'+str(parameters))
         '''
         self.check_parameters([
