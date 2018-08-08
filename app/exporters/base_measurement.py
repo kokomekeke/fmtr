@@ -874,7 +874,7 @@ class MergedMeasurementExporter(BaseExporter):
                 datetime.strftime(self.to_time, self.TIMESTAMP_FORMAT_IN_NAMES)
             )
         else:
-            return '%s_%s_%s' % (
+            return '%s_%s' % (
                 self.equipment.slug,
                 measure.name,
             )
