@@ -291,11 +291,39 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
-        trace = self.query_instance('REQDT')
+
+
+        try:
+            trace = self.query_instance('REQDT')
+        except TimeoutError:
+            #crate 801 datapoint, stuffed with -200 dBV
+            trace=""
+            for stuffer in range(1,  802):
+                trace=trace+"-200, "
+
+        # TODO exception handling to prevent not expected data
+
         print('trace.........:' + str(trace))
 
-        trac = trace.split(' ')[1].strip('\r\n').strip('\r').strip('\n')
-        print('trac..........: ', trac)
+        trac = trace.split('SPACDIV')[1]
+        # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
+        trac_elem = trac.split(',')
+        trac = ""
+        for i_err_handle in range(1, 800):
+            try:
+                act_elem = float(trac_elem[i_err_handle])
+                if i_err_handle == 1:
+                    trac = str(act_elem)
+                else:
+                    trac = trac + ',' + str(act_elem)
+            except (IndexError, ValueError):
+                print('occured a value or index error')
+                self.logger.warning('occured a value or index error')
+                act_elem = float('-100.02E+00')
+                if i_err_handle == 1:
+                    trac = str(act_elem)
+                else:
+                    trac = trac + ',' + str(act_elem)
 
         spectrum_array = self.parse_trace(trac)
         # print('s1', spectrum)
