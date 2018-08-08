@@ -27,8 +27,9 @@ SLUG_TO_QUEID_RESOLVER = {
     'miki_selector': 1,
     'adam_relay': 1,
     'antenna_rotator': 1,
+    'sat_tandberg': 2,
     'urh_band_measure_hp': 1,
-    'sat_tanberg': 2
+
 }
 
 class Scheduler:
@@ -136,6 +137,7 @@ class Scheduler:
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
         self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure.equipment.slug)
+       
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(

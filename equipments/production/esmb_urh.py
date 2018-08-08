@@ -22,8 +22,8 @@ class EquipmentEsmbURH(Equipment):
         ], parameters)
         '''
         frequency = float(parameters['frequency_f'])
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        ip_addr = str(parameters['ip_addr_esmb_f'])
+        port = str(parameters['port_esmb_f'])
         meas_time = float(parameters['meas_time_f'])
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
@@ -60,8 +60,8 @@ class EquipmentEsmbURH(Equipment):
             "period"
         ], parameters)
         '''
-        ip_addr = str(parameters['ip_addr_f'])
-        port =  str(parameters['port_f'])
+        ip_addr = str(parameters['ip_addr_esmb_f'])
+        port =  str(parameters['port_esmb_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
