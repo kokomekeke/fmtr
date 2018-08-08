@@ -27,11 +27,7 @@ class MeasureServiceDuodem(MeasureService):
         'divider_f',
         'meas_time_f',
         'ant_addr_first_f',
-        'ant_addr_second_f',
-        'ant_addr_third_f',
         'inst_addr_first_f',
-        'inst_addr_second_f',
-        'inst_addr_third_f',
         'set_pos_f'
 
     ]

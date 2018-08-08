@@ -94,6 +94,18 @@ labels = {
         'port_f': 'Port szám',
         # 'k_factor': 'K faktor',
         'auto_export': 'Export ha kész',
+        'det_f': 'Detektor',
+        'antenna': 'Antenna típus',
+        'frequency_f': 'Vételi frekvencia',
+        'dem_f': 'Demodulátor mód',
+        'bw_f': 'Sávszélesség',
+        'divider_f': 'Bemeneti osztó',
+        'meas_time_f': 'Detektor időállandó',
+        'ip_addr_f': 'IP cím',
+        'k_factor': 'K faktor',
+        'ant_addr_first_f': 'Antenna cím',
+        'inst_addr_first_f':'Műszer cím',
+        'set_pos_f':'Forgatási pozíció'
     },
     'esmb_urh': {
         'det_f': 'Detektor',
