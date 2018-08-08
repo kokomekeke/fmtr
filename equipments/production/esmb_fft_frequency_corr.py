@@ -3,6 +3,7 @@ import time
 from equipments.production import field_strength_esmb
 from app.models import GlobalVar
 from equipments.equipment_base import *
+import visa
 
 current_kernel = app.kernel()
 
@@ -295,11 +296,14 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         try:
             trace = self.query_instance('REQDT')
-        except TimeoutError:
-            #crate 801 datapoint, stuffed with -200 dBV
-            trace=""
-            for stuffer in range(1,  802):
-                trace=trace+"-200, "
+        except visa.VisaIOError:
+            # crate 801 datapoint, stuffed with -200 dBV
+            trace = ""
+            for stuffer in range(1, 801):
+                if stuffer==1:
+                    trace='SPACDIV -200.02E+00'
+                else:
+                    trace = trace + ",-200.02E+00"
 
         # TODO exception handling to prevent not expected data
 
@@ -309,7 +313,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
         trac_elem = trac.split(',')
         trac = ""
-        for i_err_handle in range(1, 800):
+        for i_err_handle in range(1, 800): #TODO get the no of values from sw
             try:
                 act_elem = float(trac_elem[i_err_handle])
                 if i_err_handle == 1:
