@@ -1,5 +1,5 @@
 print('IMPORT ETH_GPIB')
-
+import ping
 import datetime
 import threading
 from threading import *
@@ -8,8 +8,50 @@ import visa
 import app
 from visa import constants as constants_visa
 
+
+
+
 lock1 = threading.Lock()
 lock2 = threading.Lock()
+
+#TODO get the status with ICMP
+
+class Status_request():
+    def __init__(self, ip_address, port, ip_address_1, port1):
+        global ip_addr
+        ip_addr = ip_address
+        global ip_addr_1
+        ip_addr_1 = ip_address_1
+
+        global prt
+        prt = port
+        global prt1
+        prt1 = port1
+
+    def get_status_1(self):
+        lock2.acquire()
+        status_1 = ping.verbose_ping(str(ip_addr))
+        time.sleep(0.2)
+        lock2.release()
+        return status_1
+
+    def get_status_2(self):
+        lock1.acquire()
+        status_2 = ping.verbose_ping(str(ip_addr_1))
+        time.sleep(0.2)
+        lock1.release()
+        return status_2
+
+
+    def reconfigurate_1(self, mac_1):
+        configurator_addr=ip_addr
+        print(1)
+        return 0
+    def reconfigurate_2(self, mac_2):
+        configurator_addr_1 = ip_addr_1
+        print(1)
+        return 0
+
 
 class ResourceManager(Thread):
     def __init__(self, backend):
