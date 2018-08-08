@@ -171,12 +171,9 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(30.0, 'CONFIG')
+        self.delay_non_blocking(45.0, 'CONFIG')
         # delay 5.5 sec
-        self.instance.write('STRFHZ7000')
-        time.sleep(2.5)
-        self.instance.write('STPFHZ17000')
-        time.sleep(2.5)
+
         self.instance.write('CHANNEL1')
         time.sleep(0.5)
         self.instance.write('SENSA0')
@@ -210,11 +207,15 @@ class EquipmentFrequencyEKFFT(Equipment):
         #time.sleep(2.5)
 
         print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+        self.instance.write('STRFHZ0')
+        time.sleep(5)
+        self.instance.write('STPFHZ80000')
+        time.sleep(5)
         # 5.0 sec
         self.write_instance('STRFHZ' + str(int(self.start_freq)))
-        time.sleep(2.5)
+        time.sleep(5)
         self.write_instance('STPFHZ' + str(int(self.stop_freq)))
-        time.sleep(2.5)
+        time.sleep(5)
         #self.instance.write('YSCAUTO')
         #time.sleep(2.5)
 

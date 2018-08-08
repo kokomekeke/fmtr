@@ -358,7 +358,9 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
         console.debug('GpsRequestMeasureResult.postProcessData', data);
         this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
         this.chart.data.datasets[0].data = data.data;
+        this.chart.data.datasets[0].label = 'N';
         this.chart.data.datasets[1].data = data.data_h;
+        this.chart.data.datasets[1].label = 'E';
         this.setXAxisAsTime(this.chart.options);
     }
 

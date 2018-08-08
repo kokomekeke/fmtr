@@ -9,6 +9,12 @@
                 <a href="{{ url_for('measurements.measurements.results', equipment_slug=equipment.slug, run_id=run.id) }}"
                    class="btn btn-default btn-xs">Részletek</a>
             </td>
+            <td>
+                <form action="{{ url_for('measurements.measurements.delete_run', equipment_slug=equipment.slug, run_id=run.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Biztosan törli a {{ measure.name }}-{{ run.start_at }} mérési futást?')">
+                    <input type="hidden" name="_method" value="DELETE" />
+                    <button type="submit" class="btn btn-danger btn-xs">Törlés</button>
+                </form>
+            </td>
         </tr>
     {% else %}
         <div class="alert alert-warning">

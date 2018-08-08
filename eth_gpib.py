@@ -8,8 +8,8 @@ import visa
 import app
 from visa import constants as constants_visa
 
-lock = threading.Lock()
-
+lock1 = threading.Lock()
+lock2 = threading.Lock()
 
 class ResourceManager(Thread):
     def __init__(self, backend):
@@ -34,9 +34,9 @@ class ResourceManager(Thread):
 
     def gpib_virtual_pipe(self, ip_address, port, ip_address_1, port1):
         global ip_addr
-        ip_addr = '10.0.1.8'
+        ip_addr = ip_address
         global ip_addr_1
-        ip_addr_1 = '10.0.1.8'
+        ip_addr_1 = ip_address_1
 
         global prt
         prt = port
@@ -71,7 +71,7 @@ class ResourceManager(Thread):
                 #for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 print('2 board init')
 
-                lock.acquire()
+                lock2.acquire()
                 self.card = rm.open_resource('TCPIP::' + ip_addr + '::' + prt + '::SOCKET', write_termination='\n',
                                              read_termination='\n')
 
@@ -94,13 +94,13 @@ class ResourceManager(Thread):
                 # buff = self.card.query('++read eoi')
 
                 # print(buff)
-                lock.release()
+                lock2.release()
 
             elif (self.gpib_d == ('GPIB1')):
                 #for FFT!!!!!!!
                 print('1 board init')
 
-                lock.acquire()
+                lock1.acquire()
 
                 self.card = rm.open_resource('TCPIP::' + str(ip_addr_1) + '::' + prt + '::SOCKET',
                                              write_termination='\n',
@@ -134,7 +134,7 @@ class ResourceManager(Thread):
 
                 print("end of 1 board init")
 
-                lock.release()
+                lock1.release()
 
             else:
 
@@ -160,7 +160,7 @@ class ResourceManager(Thread):
 
             if (self.gpib_d == ('GPIB2')):
                 #for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                lock.acquire()
+                lock2.acquire()
 
                 app.kernel().app.logger.warning("eth gpib for hp addr:"+str(self.addressing))
 
@@ -172,11 +172,11 @@ class ResourceManager(Thread):
 
                 #self.card.write('++auto 1')
 
-                lock.release()
+                lock2.release()
 
             elif (self.gpib_d == ('GPIB1')):
                 #for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                lock.acquire()
+                lock1.acquire()
 
                 self.card.write(self.addressing)
                 time.sleep(0.5)
@@ -187,7 +187,7 @@ class ResourceManager(Thread):
 
                 #self.card.write('++auto 1')
 
-                lock.release()
+                lock1.release()
 
 
             else:
@@ -206,7 +206,7 @@ class ResourceManager(Thread):
                 print('2 board query'+str(string_qr))
                 #for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
-                lock.acquire()
+                lock2.acquire()
 
                 self.card.write('++eos 3')
                 self.card.write('++eoi 1')
@@ -242,14 +242,14 @@ class ResourceManager(Thread):
 
                 time.sleep(0.5)
 
-                lock.release()
+                lock2.release()
 
 
             elif (self.gpib_d == ('GPIB1')):
                 print('1 board query:'+str(string_qr))
                 #for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
 
-                lock.acquire()
+                lock1.acquire()
 
                 #self.card.write('++mode 1')
                 self.card.write('++eot_enable 1')
@@ -283,7 +283,7 @@ class ResourceManager(Thread):
                 print('REQDT2...:', self.read_str)
                 time.sleep(0.5)
 
-                lock.release()
+                lock1.release()
 
                 print('query answer 1:'+str(self.read_str))
                 # print(str('qr result') + ',' + str(self.read_str)+','+str(string_qr))
@@ -303,26 +303,26 @@ class ResourceManager(Thread):
             if (self.gpib_d == ('GPIB2')):
                 # buff = self.card.query('++read eoi')
 
-                lock.acquire()
+                lock2.acquire()
 
                 self.card.write('++auto 0')
 
                 self.card.write('++auto 1')
                 self.read_str = self.card.read()
 
-                lock.release()
+                lock2.release()
 
             elif (self.gpib_d == ('GPIB1')):
                 # buff = self.card.query('++read eoi')
 
-                lock.acquire()
+                lock1.acquire()
 
                 self.card.write('++auto 0')
 
                 self.card.write('++auto 1')
                 self.read_str = self.card.read()
 
-                lock.release()
+                lock1.release()
 
             else:
                 self.card.parity = self.parity
@@ -342,21 +342,21 @@ class ResourceManager(Thread):
 
                 # buff = self.card.query('++read eoi')
 
-                lock.acquire()
+                lock2.acquire()
                 srq=0
                 while srq==0:
                     self.card.write('++srq')
                     srq = self.card.read()
                     time.sleep(0.1)
 
-                lock.release()
+                lock2.release()
 
             elif (self.gpib_d == ('GPIB1')):
                 print('1 board srq')
 
                 # buff = self.card.query('++read eoi')
 
-                lock.acquire()
+                lock1.acquire()
 
                 srq = 0
                 while srq == 0:
@@ -364,7 +364,7 @@ class ResourceManager(Thread):
                     print('act srq:'+str(srq))
                     time.sleep(0.01)
 
-                lock.release()
+                lock1.release()
 
 
             else:

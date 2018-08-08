@@ -46,14 +46,11 @@
             </td>
             <td>{{ 'Enabled' if schedule.status else 'Disabled' }}</td>
             <td class="text-right">
-                {% if schedule.start_date.timestamp() > now.timestamp() %}
                 <form action="{{ url_for('schedule.delete', id=schedule.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
                     <input type="hidden" name="_method" value="DELETE" />
                     <button type="submit" class="btn btn-danger btn-sm">Törlés</button>
                 </form>
-                {% endif %}
 
-                <a href="{{ url_for('schedule.show', id=schedule.id) }}" class="btn btn-default btn-sm">Részletek</a>
             </td>
         </tr>
     {% endfor %}
