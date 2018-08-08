@@ -966,6 +966,7 @@ class MeasureService(LoggableMixin):
             current_measure_configuration = measure.configuration
             current_measure_configuration['level_units'] = 'dBuV/m'
 
+
             input_data_map = LabelMap.get_label_value_map(current_labelmap_key, current_measure_configuration)
             summarized_input_data_map = input_data_map
 
