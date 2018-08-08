@@ -289,6 +289,10 @@ labels = {
         'k_factor': 'K faktor',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'ant_addr_first_f': 'Antenna cím',
+        'inst_addr_first_f':'Műszer cím',
+        'set_pos_f':'Forgatási pozíció',
+        'ant_addr_f':'Plisch cím',
     },
     'urh_band_measure_hp_tandberg': {
         'start_f': 'Start frekvencia',
