@@ -108,7 +108,10 @@ labels = {
         'ip_addr_f': 'IP cím',
         'port_f': 'Port szám',
         'k_factor': 'K faktor',
+        'ant_addr_first_f': 'Antenna cím',
+        'inst_addr_first_f':'Műszer cím',
         'auto_export': 'Export ha kész',
+        'set_pos_f':'Forgatási pozíció'
     },
     'miki_selector': {
         'interval': 'Mérés hossza',
