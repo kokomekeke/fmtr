@@ -17,11 +17,9 @@ class MeasureServiceMikiSELECTOR(MeasureService):
         'interval',
         'period',
         'ant_addr_first_f',
-        'ant_addr_second_f',
-        'ant_addr_third_f',
+
         'inst_addr_first_f',
-        'inst_addr_second_f',
-        'inst_addr_third_f'
+
     ]
 
     def __init__(self):
