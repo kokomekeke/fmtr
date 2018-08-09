@@ -20,14 +20,16 @@ class EquipmentAntennaROTATOR(Equipment):
         ], parameters)
         '''
 
-        # port = str(parameters['port_rotator_f'])
+        port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
-        # print('act port yaesu:'+str(port))
-        port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
+        print('act port yaesu:' + str(port))
+        # port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
         # port='ASRL4'
+        visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
+        print('act visa addr:' + str(visa_resource_address))
+        self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r\n',
 
-        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
-                                                            write_termination='\r\n')
+        write_termination = '\r\n')
 
         self.instance.baud_rate = 9600
         self.instance.data_bits = 8
