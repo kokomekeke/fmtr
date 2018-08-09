@@ -1,7 +1,6 @@
 import random
 
 print('IMPORT ETH_GPIB')
-import ping
 import datetime
 import threading
 from threading import *
