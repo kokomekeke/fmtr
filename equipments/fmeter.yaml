@@ -803,7 +803,8 @@ devices:
 
         setter:
           q: "ST_ANT {:}"
-  device 11:
+
+  rotator:
 
     eom:
 
@@ -950,12 +951,13 @@ resources:
 
 
   ASRL/dev/ttyS0::INSTR:
-    device: device 11
-  ASRL4::INSTR:
-    device: device 11
-  ASRL4::INSTR:
-    device: device 11
-  ASRLCOM4::INSTR:
-    device: device 11
+      device: rotator
+  ASRL0::INSTR:
+      device: rotator
+  ASRL0::INSTR:
+      device: rotator
+  ASRLCOM0::INSTR:
+      device: rotator
+
 
 

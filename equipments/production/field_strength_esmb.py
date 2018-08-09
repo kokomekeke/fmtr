@@ -1,5 +1,7 @@
-from equipments.equipment_base import *
 import time
+
+import app
+from equipments.equipment_base import *
 
 current_kernel = app.kernel()
 
@@ -11,7 +13,7 @@ class EquipmentFieldStrengthESMB(Equipment):
 
     def config(self, parameters):
 
-        print('config esmb with this params:'+str(parameters))
+
         '''
         self.check_parameters([
             "frequency_f",

@@ -30,7 +30,8 @@ class EquipmentFieldStrengthEK(Equipment):
         port=str(parameters['port_f'])
 
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
-        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r',
+        print('returned visa addr:'+str(visa_resource_address))
+        self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r',
                                                             write_termination='\r\n')
 
         # basic config for communication
@@ -135,7 +136,7 @@ class EquipmentFieldStrengthEK(Equipment):
         period = int(parameters["period"])
         print('ek measure port:' + str(port))
         port = str(parameters['port_f'])
-        port='ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
+        #port='ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
         # port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
 
         baud_rate = 2400
@@ -143,7 +144,8 @@ class EquipmentFieldStrengthEK(Equipment):
         data_bits = 7
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r',
+            visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
+            self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r',
                                                                 write_termination='\r\n')
 
         # basic config for communication
