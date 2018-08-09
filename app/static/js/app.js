@@ -14,14 +14,14 @@ $( document ).ready(function() {
 function renderGPIBStatusTemplate(id, stateCode){
     let lookup = {
         0: {
+            text: 'nem elérhető',
+            icon: 'transfer',
+            color: 'text-danger'
+        },
+        1: {
             text: 'elérhető',
             icon: 'transfer',
             color: 'text-success'
-            },
-        1: {
-            nem: 'nem elérhető',
-            icon: 'transfer',
-            color: 'text-danger'
         },
         3: {
             text: 'VISA',
