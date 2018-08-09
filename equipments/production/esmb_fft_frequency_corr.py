@@ -301,7 +301,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             trace = ""
             for stuffer in range(1, 801):
                 if stuffer==1:
-                    trace='SPACDIV -200.02E+00'
+                    trace='SPCADV -200.02E+00'
                 else:
                     trace = trace + ",-200.02E+00"
 
@@ -309,7 +309,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         print('trace.........:' + str(trace))
 
-        trac = trace.split('SPACDIV')[1]
+        trac = trace.split('SPCADV')[1]
         # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
         trac_elem = trac.split(',')
         trac = ""
