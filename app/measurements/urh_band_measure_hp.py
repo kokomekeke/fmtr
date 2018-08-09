@@ -72,7 +72,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.antenna_rotator_inst_id = 11  # Additional eq address
         antenna_rotator_eq_db = db_session.query(Equipment_db).get(int(self.antenna_rotator_inst_id))  #
 
-        self.equipment_params['port_rotator_f'] = antenna_rotator_eq_db.ip_addr
+        self.equipment_params['port_rotator_f'] = antenna_rotator_eq_db.port
         #-------------------End of Additional instrument params-------------------------------------------#
 
 
