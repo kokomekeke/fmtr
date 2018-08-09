@@ -1,5 +1,5 @@
 import random
-
+import subprocess
 print('IMPORT ETH_GPIB')
 import datetime
 import threading
@@ -72,13 +72,13 @@ class ResourceManager(Thread):
 
     @staticmethod
     def test(ip_to_check):
-        #lock2.acquire()
         try:
-            status = not subprocess.check_call(['ping', '-c1', str(ip_to_check)])
+            status = int(not subprocess.check_call(['ping', '-c1', str(ip_to_check)],
+                                                    stdout=subprocess.DEVNULL,
+                                                    stderr=subprocess.DEVNULL))
         except:
             status = 0
         time.sleep(0.2) # Todo: Kelll ez nekünk?
-        #lock2.release()
         return status
 
     class open_resource(Thread):
