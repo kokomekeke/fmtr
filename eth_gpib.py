@@ -19,54 +19,18 @@ lock2 = threading.Lock()
 
 #TODO get the status with ICMP
 def test_resource_manager_1():
+    global ip_addr_1 # Ez igy...
     if app.kernel().app.config['RESOURCE_MANAGER'] == 'eth_gpib':
-        return app.kernel().service('rm').test_1()
+        return app.kernel().service('rm').test(ip_addr_1)
     else:
-        return 'VISA'
+        return 3 # == 'VISA'
 
 def test_resource_manager_2():
+    global ip_addr # Ez igy ....
     if app.kernel().app.config['RESOURCE_MANAGER'] == 'eth_gpib':
-        return app.kernel().service('rm').test_1()
+        return app.kernel().service('rm').test(ip_addr)
     else:
-        return 'VISA'
-
-
-class Status_request():
-    def __init__(self, ip_address, port, ip_address_1, port1):
-        global ip_addr
-        ip_addr = ip_address
-        global ip_addr_1
-        ip_addr_1 = ip_address_1
-
-        global prt
-        prt = port
-        global prt1
-        prt1 = port1
-
-    def get_status_1(self):
-        lock2.acquire()
-        status_1 = ping.verbose_ping(str(ip_addr))
-        time.sleep(0.2)
-        lock2.release()
-        return status_1
-
-    def get_status_2(self):
-        lock1.acquire()
-        status_2 = ping.verbose_ping(str(ip_addr_1))
-        time.sleep(0.2)
-        lock1.release()
-        return status_2
-
-
-    def reconfigurate_1(self, mac_1):
-        configurator_addr=ip_addr
-        print(1)
-        return 0
-    def reconfigurate_2(self, mac_2):
-        configurator_addr_1 = ip_addr_1
-        print(1)
-        return 0
-
+        return 3 # == 'VISA'
 
 
 class ResourceManager(Thread):
@@ -107,23 +71,16 @@ class ResourceManager(Thread):
         print('GPIB1: %s:%s' % (ip_addr_1, port1))
         print('============================================================')
 
-
-
-    def test_1(self):
+    @staticmethod
+    def test(ip_to_check):
         #lock2.acquire()
-        status_1 = ping.verbose_ping(str(ip_addr))
-        time.sleep(0.2)
+        try:
+            status = not subprocess.check_call(['ping', '-c1', str(ip_to_check)])
+        except:
+            status = 0
+        time.sleep(0.2) # Todo: Kelll ez nekünk?
         #lock2.release()
-        ETH_GPIB_STATUS_1 = 'gip status: %s' % str(status_1)
-        return ETH_GPIB_STATUS_1
-
-    def test_2(self):
-        #lock1.acquire()
-        status_2 = ping.verbose_ping(str(ip_addr_1))
-        time.sleep(0.2)
-        #lock1.release()
-        ETH_GPIB_STATUS_2 = 'gip status: %s' % str(status_2)
-        return ETH_GPIB_STATUS_2
+        return status
 
     class open_resource(Thread):
 
