@@ -1,5 +1,6 @@
 import datetime
 import time
+import visa
 
 from equipments.equipment_base import *
 from app.models import GlobalVar
@@ -273,11 +274,40 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
-        trace = self.instance.query('REQDT')
+
+        try:
+            trace = self.query_instance('REQDT')
+        except visa.VisaIOError:
+            # crate 801 datapoint, stuffed with -200 dBV
+            trace = ""
+            for stuffer in range(1, 801):
+                if stuffer==1:
+                    trace='SPACDIV -200.02E+00'
+                else:
+                    trace = trace + ",-200.02E+00"
         print('trace.........:' + str(trace))
 
-        trac = trace.split(' ')[1].strip('\r\n').strip('\r').strip('\n')
+        trac = trace.split('SPACDIV')[1]
         print('trac..........: ', trac)
+        # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
+        trac_elem=trac.split(',')
+        trac=""
+        for i_err_handle in range(1, 800): #TODO get the no of values from sw
+            try:
+                act_elem=float(trac_elem[i_err_handle])
+                if i_err_handle==1:
+                    trac=str(act_elem)
+                else:
+                    trac=trac+','+str(act_elem)
+            except (IndexError, ValueError):
+                print('occured a value or index error')
+                self.logger.warning('occured a value or index error')
+                act_elem = float('-100.02E+00')
+                if i_err_handle==1:
+                    trac=str(act_elem)
+                else:
+                    trac=trac+','+str(act_elem)
+
 
         spectrum_array = self.parse_trace(trac)
         # spectrum = trac
