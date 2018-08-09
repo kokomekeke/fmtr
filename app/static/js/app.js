@@ -29,7 +29,7 @@ function renderGPIBStatusTemplate(id, stateCode){
             color: 'text-info'
         }
     }
-    let current = lookup[stateCode]
+    let current = lookup[stateCode];
     return `<label>
                 ETH GPIB ${id}: <span class="glyphicon glyphicon-${current.icon} ${current.color}">
                                         ${current.text}
