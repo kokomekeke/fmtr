@@ -9,6 +9,34 @@ $( document ).ready(function() {
 });
 
 });
+
+
+function renderGPIBStatusTemplate(id, stateCode){
+    let lookup = {
+        0: {
+            text: 'nem elérhető',
+            icon: 'transfer',
+            color: 'text-danger'
+        },
+        1: {
+            text: 'elérhető',
+            icon: 'transfer',
+            color: 'text-success'
+        },
+        3: {
+            text: 'VISA',
+            icon: 'glyphicon glyphicon-play-circle',
+            color: 'text-info'
+        }
+    }
+    let current = lookup[stateCode];
+    return `<label>
+                ETH GPIB ${id}: <span class="glyphicon glyphicon-${current.icon} ${current.color}">
+                                        ${current.text}
+                                    </span>
+            </label>`;    
+}
+
 $(function() {
     var init = function() {
         $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
@@ -46,10 +74,12 @@ $(function() {
 //
 //
           $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
+            
               /* RENDSZERIDŐ FRISSITÉSE SZERVEROLDALRÓL */
               $("#date").html("Rendszeridő : "+data.sys_time);
-              $("#eth_gpib_status_1").html(data.eth_gpib_status_1);
-              $("#eth_gpib_status_2").html(data.eth_gpib_status_2);
+              $("#eth_gpib_status_1").html(renderGPIBStatusTemplate(1, data.eth_gpib_status_1));
+              $("#eth_gpib_status_2").html(renderGPIBStatusTemplate(2, data.eth_gpib_status_2));
+
 ////              console.log(data)
               $.each(data.measure_dict, function (key, value) {
                   if (value == true ) {
@@ -71,9 +101,7 @@ $(function() {
       }, 1500)
   });
 
-
-
-
+  
 
 (function( $ ){
     $.fn.serializeJSON=function() {
