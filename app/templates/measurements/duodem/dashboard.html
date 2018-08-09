@@ -1,9 +1,5 @@
 
 
-{% with form=esmb_urh %}
-{% include 'measurements/esmb_urh/dashboard.html' %}
-{% endwith %}
-
 <div class="col-sm-12">
     <h5>Duodem Paraméterek</h5>
 </div>
@@ -79,3 +75,123 @@
     </div>
 </div>
 
+<div class="col-sm-12">
+    <h5>ESMB Paraméterek</h5>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.antenna(class='form-control input-sm', readonly=True) }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.frequency_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                <input class="form-control 000-cleavejs">
+                {{ form.frequency_f(class='form-control hidden', type='number', min=10000, max=30000000) }}
+                <span class="input-group-addon">Hz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.det_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.det_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.dem_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.dem_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.bw_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.bw_f(class='form-control input-sm') }}
+                <span class="input-group-addon">Hz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.divider_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.divider_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.meas_time_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.meas_time_f(class='form-control', type='number', min=200, max=10000, step=10) }}
+                <span class="input-group-addon">ms</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-sm-12">
+    <h5>Antenna forgató</h5>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.set_pos_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.set_pos_f(class='form-control', type='number', min=0, max=360, step=1) }}
+                <span class="input-group-addon">deg</span>
+            </div>
+        </div>
+    </div>
+</div>
+<!--TODO: ez kell?-->
+<div class="form-group col-sm-12" style="display:none;">
+    <div class="row">
+        {{ form.act_pos_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.act_pos_f(class='form-control', type='number', min=0, max=360, step=1) }}
+
+                <span class="input-group-addon">deg</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-sm-12">
+    <h5>Miki selector</h5>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.ant_addr_first_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.ant_addr_first_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.inst_addr_first_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.inst_addr_first_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>

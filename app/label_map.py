@@ -94,6 +94,18 @@ labels = {
         'port_f': 'Port szám',
         # 'k_factor': 'K faktor',
         'auto_export': 'Export ha kész',
+        'det_f': 'Detektor',
+        'antenna': 'Antenna típus',
+        'frequency_f': 'Vételi frekvencia',
+        'dem_f': 'Demodulátor mód',
+        'bw_f': 'Sávszélesség',
+        'divider_f': 'Bemeneti osztó',
+        'meas_time_f': 'Detektor időállandó',
+        'ip_addr_f': 'IP cím',
+        'k_factor': 'K faktor',
+        'ant_addr_first_f': 'Antenna cím',
+        'inst_addr_first_f':'Műszer cím',
+        'set_pos_f':'Forgatási pozíció'
     },
     'esmb_urh': {
         'det_f': 'Detektor',
@@ -108,7 +120,10 @@ labels = {
         'ip_addr_f': 'IP cím',
         'port_f': 'Port szám',
         'k_factor': 'K faktor',
+        'ant_addr_first_f': 'Antenna cím',
+        'inst_addr_first_f':'Műszer cím',
         'auto_export': 'Export ha kész',
+        'set_pos_f':'Forgatási pozíció'
     },
     'miki_selector': {
         'interval': 'Mérés hossza',
@@ -274,6 +289,10 @@ labels = {
         'k_factor': 'K faktor',
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
+        'ant_addr_first_f': 'Antenna cím',
+        'inst_addr_first_f':'Műszer cím',
+        'set_pos_f':'Forgatási pozíció',
+        'ant_addr_f':'Plisch cím',
     },
     'urh_band_measure_hp_tandberg': {
         'start_f': 'Start frekvencia',

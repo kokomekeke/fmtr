@@ -396,13 +396,17 @@ devices:
         setter:
           q: "SENS:FUNC {:}"
 
+      data_request_2:
+
+        setter:
+          q: "SENS:DATA2?"
+          r: "60, 20, 10"
+
       data_request:
 
         setter:
           q: "SENS:DATA?"
           r: "60"
-
-
 
       att_state_request:
 
