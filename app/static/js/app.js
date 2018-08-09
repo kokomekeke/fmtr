@@ -48,8 +48,8 @@ $(function() {
           $.getJSON($SCRIPT_ROOT + '/get_is_working', function (data) {
               /* RENDSZERIDŐ FRISSITÉSE SZERVEROLDALRÓL */
               $("#date").html("Rendszeridő : "+data.sys_time);
-              $("#eth_gpib_status").html(data.eth_gpib_status);
-
+              $("#eth_gpib_status_1").html(data.eth_gpib_status_1);
+              $("#eth_gpib_status_2").html(data.eth_gpib_status_2);
 ////              console.log(data)
               $.each(data.measure_dict, function (key, value) {
                   if (value == true ) {
