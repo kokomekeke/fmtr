@@ -236,40 +236,42 @@ class ResourceManager(Thread):
                 # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
                 lock2.acquire()
+                try:
+                    self.card.write('++eos 3')
+                    self.card.write('++eoi 1')
+                    self.card.write('++read_tmo_ms 3000')
+                    # self.card.write('++addr 18')
+                    self.card.write('++eot_enable 0')
+                    self.card.write('++mode 1')
+                    # self.card.write('++read eoi')
+                    self.card.write(self.addressing)
+                    time.sleep(0.5)
 
-                self.card.write('++eos 3')
-                self.card.write('++eoi 1')
-                self.card.write('++read_tmo_ms 3000')
-                # self.card.write('++addr 18')
-                self.card.write('++eot_enable 0')
-                self.card.write('++mode 1')
-                # self.card.write('++read eoi')
-                self.card.write(self.addressing)
-                time.sleep(0.5)
+                    self.card.write('++auto 0')
+                    self.card.write(string_qr)
+                    self.card.write('++read eoi')
 
-                self.card.write('++auto 0')
-                self.card.write(string_qr)
-                self.card.write('++read eoi')
+                    self.read_str = str(self.card.read())
 
-                self.read_str = str(self.card.read())
+                    time.sleep(0.5)
 
-                time.sleep(0.5)
+                    self.card.write('++auto 0')
+                    self.card.write(string_qr)
+                    self.card.write('++read eoi')
 
-                self.card.write('++auto 0')
-                self.card.write(string_qr)
-                self.card.write('++read eoi')
+                    self.read_str = str(self.card.read())
 
-                self.read_str = str(self.card.read())
+                    time.sleep(0.5)
 
-                time.sleep(0.5)
+                    self.card.write('++auto 0')
+                    self.card.write(string_qr)
+                    self.card.write('++read eoi')
 
-                self.card.write('++auto 0')
-                self.card.write(string_qr)
-                self.card.write('++read eoi')
+                    self.read_str = str(self.card.read())
 
-                self.read_str = str(self.card.read())
-
-                time.sleep(0.5)
+                    time.sleep(0.5)
+                except visa.VisaIOError:
+                    self.read_str='eth_gpib_query_failed'
 
                 lock2.release()
 
@@ -279,38 +281,40 @@ class ResourceManager(Thread):
                 # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
 
                 lock1.acquire()
+                try:
+                    # self.card.write('++mode 1')
+                    self.card.write('++eot_enable 1')
+                    self.card.write('++eot_char 10')
 
-                # self.card.write('++mode 1')
-                self.card.write('++eot_enable 1')
-                self.card.write('++eot_char 10')
+                    self.card.write('++eos 1')
+                    self.card.write('++eoi 1')
+                    self.card.write('++read_tmo_ms 3000')
 
-                self.card.write('++eos 1')
-                self.card.write('++eoi 1')
-                self.card.write('++read_tmo_ms 3000')
+                    # self.card.write('++addr 8')
+                    self.card.write('++read 10')
+                    # a query itt van megcsinalva egy write/read kombinacioban de vszeg ezt sem lehet ilyen gyorsan kiadni a muszernek...
 
-                # self.card.write('++addr 8')
-                self.card.write('++read 10')
-                # a query itt van megcsinalva egy write/read kombinacioban de vszeg ezt sem lehet ilyen gyorsan kiadni a muszernek...
+                    self.card.write(self.addressing)
+                    time.sleep(1)
 
-                self.card.write(self.addressing)
-                time.sleep(1)
+                    self.card.write('++auto 0')
 
-                self.card.write('++auto 0')
+                    # self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
+                    buff = self.card.write(string_qr)
+                    print('query write return...:', buff)
+                    time.sleep(1)
+                    self.card.write('++read 10')
+                    self.read_str = self.card.read()
+                    print('REQDT1...:', self.read_str)
+                    buff = self.card.write(string_qr)
 
-                # self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
-                buff = self.card.write(string_qr)
-                print('query write return...:', buff)
-                time.sleep(1)
-                self.card.write('++read 10')
-                self.read_str = self.card.read()
-                print('REQDT1...:', self.read_str)
-                buff = self.card.write(string_qr)
-
-                self.card.write('++read 10')
-                time.sleep(1)
-                self.read_str = str(self.card.read())
-                print('REQDT2...:', self.read_str)
-                time.sleep(0.5)
+                    self.card.write('++read 10')
+                    time.sleep(1)
+                    self.read_str = str(self.card.read())
+                    print('REQDT2...:', self.read_str)
+                    time.sleep(0.5)
+                except visa.VisaIOError:
+                    self.read_str = 'eth_gpib_query_failed'
 
                 lock1.release()
 
