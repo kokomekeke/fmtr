@@ -428,6 +428,7 @@ labels = {
         'bw_f': 'Sávszélesség',
         'divider_f': 'Bemeneti osztó',
         'meas_time_f': 'Detektor időállandó',
+        'PAV': 'AVG',
     },
     'fft_spectrum': {
         'antenna': 'Antenna típus',
@@ -464,6 +465,13 @@ labels = {
         'A': 'IGEN',
         'V': 'NEM'
     },
+
+    'det_f': {
+        'PAV': 'AVG',
+        'POS': 'PEAK',
+        'FAST': 'FAST',
+        'RMS': 'RMS'
+    }
 }
 
 

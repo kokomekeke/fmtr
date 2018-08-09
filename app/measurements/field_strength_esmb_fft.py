@@ -134,7 +134,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['result']
+        #TODO handle not accetable data, here we can handle the exception
+        print('act data:'+str(data))
         data_len = len(data)
+        print('act len:'+str(data_len))
         self.calculate_chunk_len(data_len)
         #obj = self.esmb_conf
         norm_form = int((self.config['receiver_frequency_f']))

@@ -392,6 +392,10 @@ class MeasureResult(db.Model, ModelJsonable):
     def additional_calculation(self) -> list:
         return jsonpickle.decode(self.serialized_additional_calculation)
 
+    @property
+    def additional_calculation_map(self) -> dict:
+        return {item['label'].lower(): item['value'] for item in self.additional_calculation}
+
     @additional_calculation.setter
     def additional_calculation(self, value: OrderedDict):
         data = []
