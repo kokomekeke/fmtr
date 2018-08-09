@@ -1,4 +1,4 @@
-from wtforms import IntegerField, SelectField
+from wtforms import IntegerField, SelectField, BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
 
@@ -243,3 +243,8 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             # NumberRange(min=0, max=360, message='Aktuális pozíció értéke 0 és 360 fok között kell legyen.')
         ],
         default=0)
+
+    rot_req_f = BooleanField(
+        label=labels.get_label('rot_req_f'),
+
+        default=False)

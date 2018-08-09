@@ -20,15 +20,16 @@ class EquipmentURHBandMeasureHP(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
-        print('sweep_from_lab' + str((parameters['sweep_time'])))
+        rot_req = (parameters['rot_req_f'])
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
-        rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-        rotator_module.config(parameters)
+        if rot_req==True:
+            rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+            rotator_module.config(parameters)
 
         miki_module = miki_selector.EquipmentMikiSELECTOR()
         miki_module.config(parameters)

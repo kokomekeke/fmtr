@@ -1,5 +1,5 @@
 from wtforms import IntegerField
-from wtforms import SelectField
+from wtforms import SelectField, BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 from wtforms.validators import DataRequired, NumberRange
@@ -195,3 +195,8 @@ class EsmbURHForm(BaseMeasureForm):
 
         ])
 
+    #TODO new parameter as rot_req_f
+    rot_req_f = BooleanField(
+        label=labels.get_label('rot_req_f'),
+
+        default=False)
