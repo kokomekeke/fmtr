@@ -13,7 +13,7 @@ class EquipmentFieldStrengthESMB(Equipment):
 
     def config(self, parameters):
 
-        env=app.kernel().environment
+
         '''
         self.check_parameters([
             "frequency_f",
