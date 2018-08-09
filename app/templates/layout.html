@@ -33,9 +33,9 @@
             src="{{ url_for('static', filename='node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js') }}"></script>
     <script type="text/javascript"
             src="{{ url_for('static', filename='js/bootstrap-datetimepicker.min.js') }}"></script>
-            <script type="text/javascript"
+    <script type="text/javascript"
             src="{{ url_for('static', filename='js/hu.js') }}"></script>
-            <script type="text/javascript"
+    <script type="text/javascript"
             src="{{ url_for('static', filename='node_modules/cleave.js/dist/cleave.min.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_chart.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_result.js') }}"></script>
@@ -59,7 +59,7 @@
 
     <script type="text/javascript" src="{{ url_for('static',filename='js/std_err.js') }}"></script>
 
-    
+
     {% block head_scripts %}{% endblock %}
 </head>
 <body>
@@ -110,7 +110,14 @@
                     <a href="{{ url_for('home.logout') }}">Kijelentkezés ({{ current_user.username }})</a>
                 </li>
                 {% endif %}
+
+
             </ul>
+
+            <div style="text-align: right ;font-size:10px">
+                <label>Eth GPIB:</label>
+                <span id="eth_gpib_status">-</span>
+            </div>
 
             <div id="version" style="text-align: right ;font-size:10px"></div>
             <ul class="horizontal-list">
@@ -135,6 +142,9 @@
 
 
 
+
+
+
 </script>
 
 <div class="container">
@@ -149,6 +159,9 @@
         let stdErrWidget = new StdErrWidget(socket);
         stdErrWidget.init();
     });
+
+
+
 </script>
 
 {% block modals %}{% endblock %}
