@@ -15,6 +15,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     # Data calculation precision
     DATA_PRECISION = 2
+    alert_status='Normal'
 
     SHIFT_NUMBER = 0
     name = 'field_strength_esmb'
@@ -102,6 +103,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
         #TODO give the parameter to the gui
         self.logger.warning("%s actual alert" % (self.alert_status))
+
         return str(self.alert_status)
 
     def optimize_data_for_chart(self, **kwargs):
@@ -109,6 +111,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         data = kwargs['result'].strip("\r\n\t")
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
+        alert=self.alert_status
         self.amp_k_fact = kwargs['amp_k_fact']
         return dict(
             chart=dict(
@@ -122,7 +125,11 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             chart_limit_min=dict(
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_min
-            )
+            ),
+            alert_status=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.alert_status
+            ),
         )
 
     def get_labels_for_chart(self):
@@ -184,6 +191,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             data=self.session.data['chart'],
             data_limit_max=self.session.data['chart_limit_max'],
             data_limit_min=self.session.data['chart_limit_min'],
+            alert=self.session.data['alert_status'],
             labels=self.get_labels_for_chart(),
             begin_time=self.begin_time
         )
