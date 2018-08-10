@@ -94,6 +94,29 @@
 </div>
 
 <div class="col-sm-12">
+    <h5>Miki selector</h5>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.ant_addr_first_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.ant_addr_first_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.inst_addr_first_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.inst_addr_first_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="col-sm-12">
     <h5>Antenna forgató</h5>
 </div>
 <div class="form-group col-sm-12">
@@ -120,26 +143,13 @@
         </div>
     </div>
 </div>
-
-<div class="col-sm-12">
-    <h5>Miki selector</h5>
-</div>
-
 <div class="form-group col-sm-12">
     <div class="row">
-        {{ form.ant_addr_first_f.label(class="col-sm-4 text-right meas-label") }}
+        {{ form.rot_req_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            {{ form.ant_addr_first_f(class='form-control input-sm') }}
-        </div>
-    </div>
-</div>
-
-
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.inst_addr_first_f.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            {{ form.inst_addr_first_f(class='form-control input-sm') }}
+            <div class="input-group input-group-sm">
+                <input type="checkbox" id="rot_req_f" name="rot_req_f" value="True">
+            </div>
         </div>
     </div>
 </div>

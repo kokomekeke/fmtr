@@ -1,4 +1,6 @@
-from wtforms import IntegerField, SelectField
+from wtforms import IntegerField
+from wtforms import SelectField
+from wtforms import  BooleanField
 from wtforms.validators import DataRequired
 
 import app
@@ -234,5 +236,8 @@ class DuodemForm(BaseMeasureForm):
             ('5', 'HP-4402')
 
         ])
+    rot_req_f = BooleanField(
+        label=labels.get_label('rot_req_f'),
 
+        default=False)
 

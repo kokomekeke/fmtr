@@ -45,6 +45,8 @@ class EquipmentDuodem(Equipment):
         nbfm_noise_dam=parameters['nbfm_noise_dam_f']
         nbfm_vol=parameters['nbfm_vol_f']
         ch2_meas_mod=parameters['ch2_meas_mod_f']
+        rot_req = (parameters['rot_req_f'])
+
         #operation_mode=parameters['operation_mode_f']
         operation_mode='ch2_data'
         #ESMB parameters
@@ -65,10 +67,9 @@ class EquipmentDuodem(Equipment):
         miki_module.config(parameters)
 
 
-        rotator_module=antenna_rotator.EquipmentAntennaROTATOR()
-        print('begin to conf the ant rot')
-        rotator_module.config(parameters)
-        print('finish the conf of ant rot')
+        if rot_req==True:
+            rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+            rotator_module.config(parameters)
         '''
         #TODO handle configuration functions, neccessary for every scheduled measures
         duodem_functions.ch1_mod_sel(1, ch1_mod)
