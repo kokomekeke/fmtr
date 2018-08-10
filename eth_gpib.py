@@ -272,6 +272,7 @@ class ResourceManager(Thread):
                     time.sleep(0.5)
                 except visa.VisaIOError:
                     self.read_str='eth_gpib_query_failed'
+                    app.kernel().app.logger.warning("eth gpib 2 read failed:")
 
                 lock2.release()
 
@@ -315,6 +316,8 @@ class ResourceManager(Thread):
                     time.sleep(0.5)
                 except visa.VisaIOError:
                     self.read_str = 'eth_gpib_query_failed'
+                    app.kernel().app.logger.warning("eth gpib 2 read failed:")
+
 
                 lock1.release()
 
