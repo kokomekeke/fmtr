@@ -62,7 +62,7 @@ labels = {
         'auto_export': 'Export ha kész',
         'min_limit_f':'Alsó tolerancia',
         'max_limit_f':'Felső tolerancia',
-        
+
     },
     'antenna_rotator': {
         'set_pos_f': 'Pozíció',

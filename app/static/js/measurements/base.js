@@ -317,22 +317,7 @@ class MeasureHandler {
                      dispatchEvent(event);
                 }
             }
-        } else if (data.status == 'alert_over_none') {
-            this.calibrateChart(data);
-            this.setStatus(true, data.measure_run_id);
 
-            if (this.channelBound) {
-                if (data.measure_run_id === this.measureRunId) {
-                    let event = new CustomEvent("current_meas_state_changed", {
-                        compose: true,
-                        bubbles: true,
-                        detail: {
-                            alert_state_over: false
-                        }
-                     });
-                     dispatchEvent(event);
-                }
-            }
         } else if (data.status == 'alert_under') {
             this.calibrateChart(data);
             this.setStatus(true, data.measure_run_id);
@@ -349,7 +334,7 @@ class MeasureHandler {
                      dispatchEvent(event);
                 }
             }
-        } else if (data.status == 'alert_under_none') {
+        } else if (data.status == 'alert_normal') {
             this.calibrateChart(data);
             this.setStatus(true, data.measure_run_id);
 
@@ -359,12 +344,13 @@ class MeasureHandler {
                         compose: true,
                         bubbles: true,
                         detail: {
-                            alert_state_under: false
+                            alert_state_normal: true
                         }
                      });
                      dispatchEvent(event);
                 }
             }
+
         } else if (data.status == 'error') {
             this.handleErrors(data.errors);
         }

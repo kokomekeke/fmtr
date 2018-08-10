@@ -798,12 +798,7 @@ class MeasureService(LoggableMixin):
                         self.emit_data(**alert_status_data)
                     else:
                         alert_status_data = self.map_start_status(
-                            status='alert_over_none',
-                            measure_run_id=self.measure_run_id
-                        )
-                        self.emit_data(**alert_status_data)
-                        alert_status_data = self.map_start_status(
-                            status='alert_under_none',
+                            status='alert_normal',
                             measure_run_id=self.measure_run_id
                         )
                         self.emit_data(**alert_status_data)
