@@ -183,11 +183,15 @@ window.addEventListener('current_meas_state_changed', function (e) {
     if (e.detail.job_running){
         inputs_to_disable.attr('readonly', 'readonly')
         //$('#base_properties').css('color', 'red');
+        $('#base_properties').css('background', 'grey');
+        $('#dashboard').css('background', 'grey');
         $('#saveMeasurementButton').prop('disabled', true);
 
 
     } else {
         inputs_to_disable.removeAttr('readonly', 'readonly')
+        $('#base_properties').css('background', 'grey');
+        $('#dashboard').css('background', 'grey');
         $('#saveMeasurementButton').prop('disabled', false);
 
 
