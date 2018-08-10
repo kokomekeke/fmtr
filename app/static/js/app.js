@@ -178,13 +178,65 @@ window.addEventListener('current_meas_state_changed', function (e) {
     let inputs_to_disable = $('#dashboard, #base_properties')
                             .find('input, textarea, button, select')
                             .not(readonly_on_load)
+
+
     if (e.detail.job_running){
         inputs_to_disable.attr('readonly', 'readonly')
-
+        //$('#base_properties').css('color', 'red');
         $('#saveMeasurementButton').prop('disabled', true);
+        $('#base_properties').css('color', 'black');
+        $('#dashboard').css('color', 'black');
+
     } else {
         inputs_to_disable.removeAttr('readonly', 'readonly')
         $('#saveMeasurementButton').prop('disabled', false);
+        $('#base_properties').css('color', 'black');
+        $('#dashboard').css('color', 'black');
+    }
+
+
+
+    console.log('current_meas_state_changed');
+});
+
+
+window.addEventListener('current_meas_state_changed', function (e) {
+    let inputs_to_alert_over = $('#dashboard, #base_properties')
+                            .find('input, textarea, button, select')
+                            .not(readonly_on_load)
+
+
+    if (e.detail.alert_state_over){
+        inputs_to_alert_over.attr('readonly', 'readonly')
+
+        $('#base_properties').css('background', 'red');
+        $('#dashboard').css('background', 'red');
+    } else {
+        inputs_to_alert_over.removeAttr('readonly', 'readonly')
+
+        $('#base_properties').css('background', 'grey');
+        $('#dashboard').css('background', 'grey');
+    }
+
+    console.log('current_meas_state_changed');
+});
+
+window.addEventListener('current_meas_state_changed', function (e) {
+    let inputs_to_alert_under = $('#dashboard, #base_properties')
+                            .find('input, textarea, button, select')
+                            .not(readonly_on_load)
+
+
+    if (e.detail.alert_state_under){
+        inputs_to_alert_under.attr('readonly', 'readonly')
+
+        $('#base_properties').css('background', 'yellow');
+        $('#dashboard').css('background', 'yellow');
+    } else {
+        inputs_to_alert_underr.removeAttr('readonly', 'readonly')
+
+        $('#base_properties').css('background', 'grey');
+        $('#dashboard').css('background', 'grey');
     }
 
     console.log('current_meas_state_changed');

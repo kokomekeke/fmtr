@@ -283,6 +283,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         return self.map_chart_data(**kwargs)
 
     def run(self):
+
         self.esmb_measure=None
         equipment = self.get_equipment()  # type: Equipment
         return equipment.measure(self.equipment_params, self.esmb_measure)

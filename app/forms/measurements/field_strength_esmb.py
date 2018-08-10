@@ -114,3 +114,17 @@ class FieldStrengthESMBForm(BaseMeasureForm):
             DataRequired('Measurement time is required')
         ],
         default=200)
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            DataRequired('Measurement min limit is required')
+        ],
+        default=40)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            DataRequired('Measurement max limit is required')
+        ],
+        default=140)

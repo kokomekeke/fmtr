@@ -82,8 +82,27 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        self.min_limit=config['min_limit_f']
+        self.max_limit = config['max_limit_f']
+
 
         super().config_equipment(self.equipment_params)
+
+    def tolerance_decision(self, **kwargs):
+        #TODO decide by max level is the measure in the tolerance
+        raw_data = float(kwargs['result'].strip("\r\n\t"))
+        data=self.do_calculation(raw_data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+
+        if ((data)>(self.max_limit)):
+            self.alert_status='Over'
+        elif ((data)<(self.min_limit)):
+            self.alert_status='Under'
+        else:
+            self.alert_status='Normal'
+
+        #TODO give the parameter to the gui
+        self.logger.warning("%s actual alert" % (self.alert_status))
+        return str(self.alert_status)
 
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in esmb")
