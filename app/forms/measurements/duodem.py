@@ -1,4 +1,6 @@
-from wtforms import IntegerField, SelectField, BooleanField
+from wtforms import IntegerField
+from wtforms import SelectField
+from wtforms import  BooleanField
 from wtforms.validators import DataRequired
 
 import app
