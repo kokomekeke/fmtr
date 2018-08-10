@@ -144,6 +144,8 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        alert=str(self.alert_status)
+
 
         values = [float(d['y']) for d in self.session.data['chart']]
 
@@ -156,14 +158,16 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             min=min_value,
             max=max_value,
             median=median_value,
-            range=range_value
+            range=range_value,
+            alert=alert,
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('alert').set_value_from_owner().set_unit(unit='-').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 

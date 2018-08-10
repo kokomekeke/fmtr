@@ -62,6 +62,7 @@ labels = {
         'auto_export': 'Export ha kész',
         'min_limit_f':'Alsó tolerancia',
         'max_limit_f':'Felső tolerancia',
+        
     },
     'antenna_rotator': {
         'set_pos_f': 'Pozíció',
@@ -351,6 +352,7 @@ labels = {
         'delay_time': 'Várakozási idő',
         'bandw': 'Mért sávszélesség',
         'offset_frequency': 'Frekvencia eltérés',
+        'alert':'Riasztási szint',
 
         'sweep_time': 'ScanTime',
 
