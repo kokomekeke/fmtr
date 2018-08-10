@@ -819,9 +819,8 @@ class MeasureService(LoggableMixin):
                     ))
 
                     # Adatok mentése
-                    print('act data:'+str(chart_data))
+
                     self.save_result(
-                        #alert=inst_alert, #TODO save the current alert state
                         data=row,
                         chart_data=chart_data,
                         additional_calculation=readable_calculation

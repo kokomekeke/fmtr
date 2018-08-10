@@ -126,7 +126,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_min
             ),
-            alert_status=dict(
+            alert_to_log=dict(
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=self.alert_status
             ),
@@ -167,7 +167,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('alert').set_value_from_owner().set_unit(unit='-').append()
+            .physical_value('alert').set_value_from_owner().append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -195,7 +195,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             data=self.session.data['chart'],
             data_limit_max=self.session.data['chart_limit_max'],
             data_limit_min=self.session.data['chart_limit_min'],
-            alert=self.session.data['alert_status'],
+            alert=self.session.data['alert_to_log'],
             labels=self.get_labels_for_chart(),
             begin_time=self.begin_time
         )
