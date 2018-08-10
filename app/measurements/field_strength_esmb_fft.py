@@ -174,6 +174,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.antenna_factor = self.equipment_params['k_factor']
 
         chart_data = []
+        chart_limit_min_data = []
+        chart_limit_max_data = []
         index = 0
 
         self.antenna_factor = self.equipment_params['k_factor']
@@ -196,7 +198,15 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                         value=v,
                         k_factor=k_factor, #TODO get the k_fact and amp_k_fact
                         #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
-                        shift_number=self.SHIFT_NUMBER)
+                        shift_number=self.SHIFT_NUMBER),
+                ))
+                chart_limit_min_data.append(dict(
+                    x=frequency_corrected_current_x,
+                    y=self.min_limit
+                ))
+                chart_limit_max_data.append(dict(
+                    x=frequency_corrected_current_x,
+                    y=self.max_limit
                 ))
                 index += 1
         else:
@@ -219,12 +229,21 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                         value=max([float(i) for i in chunk]),
                         k_factor=self.antenna_factor+self.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
                         #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
-                        shift_number=self.SHIFT_NUMBER)
+                        shift_number=self.SHIFT_NUMBER),
                 ))
+                chart_limit_min_data.append(dict(
+                    x=frequency_corrected_current_x,
+                    y=self.min_limit
+                ))
+                chart_limit_max_data.append(dict(
+                    x=frequency_corrected_current_x,
+                    y=self.max_limit
+                ))
+
                 index += 1
 
 
-        return dict(chart=chart_data)
+        return dict(chart=chart_data, chart_limit_min=chart_limit_min_data, chart_limit_max=chart_limit_max_data)
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
@@ -302,6 +321,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
             right_freq=frequency_corrected_right_freq,
             left_freq=frequency_corrected_left_freq,
+            data_limit_max=kwargs['chart_limit_max'],
+            data_limit_min=kwargs['chart_limit_min'],
+            alert=self.alert_status,
 
             band=round(kwargs['obw_data']['band'], 6),
         )

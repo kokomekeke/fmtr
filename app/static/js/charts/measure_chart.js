@@ -1099,35 +1099,25 @@ const esmb_fft_initiable = {
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
+
                     type: 'line',
-                    label: 'OBW',
-                    fill: true,
-                    backgroundColor: 'rgba(228, 122, 15, 0.2)',
-                    lineTension: 0,
-                    pointRadius: 0,
-                    pointBorderWidth: 0,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'transparent',
-                    borderColor: 'rgba(228, 122, 15, 0.9)',
+                    borderColor: "red",
+                    label: 'MAX limit',
+                    fill: false,
+                    radius: 0 ,
+
                     data: []
                 }, {
                     type: 'line',
-                    label: 'Interpolált érték',
+                    borderColor: "yellow",
+                    label: 'MIN limit',
                     fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    radius: 0 ,
                     data: []
                 }]);
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
-    },
+    }
 
 };
 

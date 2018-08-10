@@ -769,6 +769,7 @@ class MeasureService(LoggableMixin):
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
+                    print('act opt chart data:'+str(optimized_chart_data))
 
                     self.process(**{
                         **row,
