@@ -107,11 +107,21 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in esmb")
         data = kwargs['result'].strip("\r\n\t")
+        data_limit_min = self.min_limit
+        data_limit_max = self.max_limit
         self.amp_k_fact = kwargs['amp_k_fact']
         return dict(
             chart=dict(
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+            ),
+            chart_limit_max=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=data_limit_max
+            ),
+            chart_limit_min=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=data_limit_min
             )
         )
 
@@ -172,6 +182,8 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         return dict(
             **kwargs,
             data=self.session.data['chart'],
+            data_limit_max=self.session.data['chart_limit_max'],
+            data_limit_min=self.session.data['chart_limit_min'],
             labels=self.get_labels_for_chart(),
             begin_time=self.begin_time
         )

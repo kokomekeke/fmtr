@@ -789,7 +789,7 @@ class MeasureService(LoggableMixin):
                             measure_run_id=self.measure_run_id
                         )
                         self.emit_data(**alert_status_data)
-                        
+
                     elif inst_alert=='Under':
                         alert_status_data = self.map_start_status(
                             status='alert_under',
