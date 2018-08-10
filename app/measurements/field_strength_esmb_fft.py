@@ -24,6 +24,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     FREQ_FFT = 75000
     NO_VAL = 801
     esmb_measure = None
+    alert_status = 'Normal'
+    seek_level=0
 
     equipment_param_keys = [
         'frequency_f',
@@ -110,6 +112,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
 
         self.additional_inst_id=4 #Additional eq address
@@ -132,12 +136,32 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         super().config_equipment(self.equipment_params)
         print('finished the esmb_fft conf')
 
+    def tolerance_decision(self, **kwargs):
+        #TODO decide by whole span max, looking for the max
+        self.seek_level = float(round(kwargs['highest']['seek_level'], 6))
+        print('data from fft:'+str(self.seek_level))
+
+
+        #TODO do dBuV/m calculation, use seek level!!!!
+
+        if ((self.seek_level)>(self.max_limit)):
+            self.alert_status='Over'
+        elif ((self.seek_level)<(self.min_limit)):
+            self.alert_status='Under'
+        else:
+            self.alert_status='Normal'
+
+        #TODO give the parameter to the gui
+        self.logger.warning("%s actual alert" % (self.alert_status))
+
+        return str(self.alert_status)
+
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['result']
         #TODO handle not accetable data, here we can handle the exception
         print('act data:'+str(data))
         data_len = len(data)
-        print('act len:'+str(data_len))
+
         self.calculate_chunk_len(data_len)
         #obj = self.esmb_conf
         norm_form = int((self.config['receiver_frequency_f']))
@@ -205,16 +229,19 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        alert = str(self.alert_status)
 
         calculation = dict(
             # freq_error=self.equipment_params['esmb_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
+            alert=alert,
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('alert').set_value_from_owner().append()
             # .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)

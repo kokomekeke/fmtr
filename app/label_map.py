@@ -34,7 +34,9 @@ labels = {
         'k_factor': 'K factor',
         'sweep_time': 'Sweepelési idő',
         'auto_export': 'Export ha kész',
-        'inp_att_f': 'Bemeneti csillapító'
+        'inp_att_f': 'Bemeneti csillapító',
+        'min_limit_f':'Alsó tolerancia',
+        'max_limit_f':'Felső tolerancia',
     },
     'field_strength_ek': {
         'interval': 'Mérés hossza',
@@ -45,6 +47,8 @@ labels = {
         'bw_f': 'Sávszélesség',
         'meas_time_f': 'Detektor időállandó',
         'auto_export': 'Export ha kész',
+        'min_limit_f':'Alsó tolerancia',
+        'max_limit_f':'Felső tolerancia',
     },
     'field_strength_esmb': {
         'det_f': 'Detektor',
@@ -126,7 +130,9 @@ labels = {
         'ant_addr_first_f': 'Antenna cím',
         'inst_addr_first_f':'Műszer cím',
         'auto_export': 'Export ha kész',
-        'set_pos_f':'Forgatási pozíció'
+        'set_pos_f':'Forgatási pozíció',
+        'min_limit_f':'Alsó tolerancia',
+        'max_limit_f':'Felső tolerancia',
     },
     'miki_selector': {
         'interval': 'Mérés hossza',
@@ -187,6 +193,8 @@ labels = {
         'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
+        'min_limit_f':'Alsó tolerancia',
+        'max_limit_f':'Felső tolerancia',
     },
     'urh_demodulation': {
         'interval': 'Mérés hossza',
@@ -210,6 +218,8 @@ labels = {
         'gpib_addr_f': 'GPIB cím',
         'auto_export': 'Export ha kész',
         'no_val_f': 'Pontszám',
+        'min_limit_f':'Alsó tolerancia',
+        'max_limit_f':'Felső tolerancia',
     },
     'frequency_ek_fft': {
         'antenna': 'Antenna típus',
@@ -224,7 +234,9 @@ labels = {
         'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
-        'ek895_mixer': 'Mixer átvitel'
+        'ek895_mixer': 'Mixer átvitel',
+        'min_limit_f':'Alsó tolerancia',
+        'max_limit_f':'Felső tolerancia',
     },
     'fft_frequency_corr': {
         'antenna': 'Antenna típus',
@@ -240,6 +252,8 @@ labels = {
         'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
+        'min_limit_f':'Alsó tolerancia',
+        'max_limit_f':'Felső tolerancia',
     },
     'esmb_fft_frequency_corr': {
         'antenna': 'Antenna típus',
@@ -255,6 +269,8 @@ labels = {
         'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
+        'min_limit_f':'Alsó tolerancia',
+        'max_limit_f':'Felső tolerancia',
     },
     'occupancy_hp': {
         'start_f': 'Start frekvencia',
@@ -275,6 +291,8 @@ labels = {
         'auto_export': 'Export ha kész',
         'avg_f': 'Átlagolási szám',
         'attenuator': 'Csillapító',
+        'min_limit_f':'Alsó tolerancia',
+        'max_limit_f':'Felső tolerancia',
     },
     'urh_band_measure_hp': {
         'start_f': 'Start frekvencia',
