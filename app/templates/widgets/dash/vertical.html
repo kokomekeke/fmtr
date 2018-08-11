@@ -2,7 +2,6 @@
     <tbody>
         {% for eq in get_equipments() %}
             <tr onclick="window.location.href = '{{ url_for('measurements.measurements.index', equipment_slug=eq.slug) }}' "
-                class="lead"
                 style="cursor:pointer"
                 id="state_cell_{{ eq.slug }}">
                 <td>
