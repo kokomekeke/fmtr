@@ -505,6 +505,8 @@ const general_chartable = {
                 var y = 0;
                 var lineX = 0;
                 var lineY = 0;
+                var marker_x=instance.marker.convertPercentToX(point.box.x);
+                var marker_y=instance.marker.convertPercentToY(point.box.y);
 
                 ctx.save();
 
@@ -520,7 +522,7 @@ const general_chartable = {
                 ctx.lineWidth = 1;
                 ctx.fillStyle = "#000000";
                 ctx.strokeStyle = "#000000";
-                ctx.moveTo(x, y);
+                ctx.moveTo(position.x,marker_y+10);
 
                 var halfWidth = point.box.width / 2;
                 var halfHeight = point.box.height / 2;
