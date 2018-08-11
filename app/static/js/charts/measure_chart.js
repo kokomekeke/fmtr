@@ -1057,31 +1057,15 @@ const duodem_initiable = {
         }];
         general_chartable.setXAxisAsTime(this.default_options.options);
 
-        this.default_options.data.datasets[0] =
-            this.default_options.data.datasets.concat(
-                [{
+        this.default_options.data.datasets[0].type='line';
+        this.default_options.data.datasets[0].yAxisID='left_axis';
 
-                    type: 'line',
-                    borderColor: "blue",
-                    label: 'MAX Index',
-                    fill: false,
-                    radius: 0 ,
-                    data: [],
-                    xValueType: "dateTime"
-                }
-                ]);
-        this.default_options.options.scales.yAxes = [{
-            id: "A",
-            scaleLabel: {
-                display: true,
-                labelString: 'kHz'
-            },
-            position: 'left'
-        }];
+
 
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
-                [{
+                [
+                    {
 
                     type: 'line',
                     borderColor: "purple",
@@ -1100,32 +1084,25 @@ const duodem_initiable = {
                     xValueType: "dateTime"
                 }
                 ]);
+
+
         this.default_options.options.scales.yAxes = [{
-            id: "B",
+            id: "right_axis",
             scaleLabel: {
                 display: true,
-                labelString: 'dBr'
-            },
-            position: 'right'
-        }];
-        /*
-        this.default_options.options.scales.yAxes = [{
-            id: "A",
-            scaleLabel: {
-                display: true,
-                labelString: 'dBr'
+                labelString: 'Avg szint [dBr]'
             },
             position: 'right'
         }, {
-            id: "B",
+            id: "left_axis",
             scaleLabel: {
                 display: true,
-                labelString: 'index'
+                labelString: 'Löket [kHz]'
             },
             position: 'left'
 
         }];
-        */
+
 
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
