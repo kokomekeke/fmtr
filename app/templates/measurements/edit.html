@@ -9,6 +9,8 @@
 
 {% block body %}
 
+<div id="horizontal_eq_table"></div>
+
 <form id="form" method="post"
       data-validate-action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = measure.equipment.slug) }}"
       action="{{ url_for('measurements.measurements.main_apply_measurement_changes') }}">

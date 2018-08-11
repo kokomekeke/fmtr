@@ -121,7 +121,7 @@ class DashWidget {
         for (let key in dict){
             let color = dict[key].state ? this.alert_levelClassLookup[dict[key].alert_level] : '';
             cols += `<td onclick="window.location.href = '${this.endpoints.measurements + dict[key].slug}'"
-                         class="${color}"
+                         class="${color} statetable_col"
                          style="cursor:pointer">
                         ${key}
                             ${dict[key].state ? 
@@ -132,7 +132,7 @@ class DashWidget {
                      </td>`;
         }
 
-        return `<table class="table table-condensed">
+        return `<table class="table table-bordered">
                         <tr>
                             ${cols}
                         </tr>
