@@ -1048,16 +1048,6 @@ const duodem_initiable = {
 
 
 
-
-
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.options.scales.yAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Rate'
-            }
-        }];
         this.default_options.options.scales.xAxes = [{
 
             scaleLabel: {
@@ -1067,24 +1057,76 @@ const duodem_initiable = {
         }];
         general_chartable.setXAxisAsTime(this.default_options.options);
 
+        this.default_options.data.datasets[0] =
+            this.default_options.data.datasets.concat(
+                [{
+
+                    type: 'line',
+                    borderColor: "blue",
+                    label: 'MAX Index',
+                    fill: false,
+                    radius: 0 ,
+                    data: [],
+                    xValueType: "dateTime"
+                }
+                ]);
+        this.default_options.options.scales.yAxes = [{
+            id: "A",
+            scaleLabel: {
+                display: true,
+                labelString: 'kHz'
+            },
+            position: 'left'
+        }];
+
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
 
-                    //type: 'line',
+                    type: 'line',
+                    borderColor: "purple",
                     label: 'Fast AVG',
                     fill: false,
-
+                    radius: 0 ,
                     data: [],
                     xValueType: "dateTime"
-                }, {
-                    //type: 'line',
+                } , {
+                    type: 'line',
+                    borderColor: "green",
                     label: 'ITU AVG',
                     fill: false,
-
+                    radius: 0 ,
                     data: [],
                     xValueType: "dateTime"
-                }]);
+                }
+                ]);
+        this.default_options.options.scales.yAxes = [{
+            id: "B",
+            scaleLabel: {
+                display: true,
+                labelString: 'dBr'
+            },
+            position: 'right'
+        }];
+        /*
+        this.default_options.options.scales.yAxes = [{
+            id: "A",
+            scaleLabel: {
+                display: true,
+                labelString: 'dBr'
+            },
+            position: 'right'
+        }, {
+            id: "B",
+            scaleLabel: {
+                display: true,
+                labelString: 'index'
+            },
+            position: 'left'
+
+        }];
+        */
+
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
