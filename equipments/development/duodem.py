@@ -6,30 +6,24 @@ import random
 class EquipmentDuodem(Equipment):
 
     def config(self, parameters):
-        self.check_parameters([ "ip_addr_f", "port_f" ], parameters)
+
         time.sleep(1)
 
     def measure(self, parameters):
-        self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
+        self.check_parameters([ "interval", "period"], parameters)
 
-        ipaddr = str(parameters["ip_addr_f"])
+
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            gps_coordinates='$GPRMC,161403.00,A,4722.84,N,01852.64,E,0.0,0.0,040118,0.0,E*56'
-            measure_splitted=gps_coordinates.split(',')
-            measure_result_n=measure_splitted[3]
-            measure_result_e = measure_splitted[5]
-
-            res_n=str(random.randint(-1400, -800) / 10)
-            res_e=str(random.randint(-1400, -800) / 10)
-
-
-            yield dict(time=start_time, result_n=res_n, result_e=res_e)
-
+            act_time = time.time()
+            yield dict(time=act_time, result=str(-110), decoded_rds=str(random.randint(-1400, -800) / 10), decoded_ps=str(random.randint(-1400, -800) / 10),
+                       max_index=str(random.randint(-1400, -800) / 10), pilot_index=str(random.randint(-1400, -800) / 10), rds_index=str(random.randint(-1400, -800) / 10),
+                       mpx_fast_avg=str(random.randint(-1400, -800) / 10), mpx_itu_avg=str(random.randint(-1400, -800) / 10), last_max_index=str(random.randint(-1400, -800) / 10),
+                       pi_bytes=str(random.randint(-1400, -800) / 10))
 
             end_time = time.time()
             sl = period - (end_time - start_time)
