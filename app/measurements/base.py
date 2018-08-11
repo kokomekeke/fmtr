@@ -616,7 +616,7 @@ class MeasureService(LoggableMixin):
         return {}
 
     def tolerance_decision(self, **kwargs):
-        return {}
+        return ''
 
     def get_indicators(self, **kwargs):
         return {}

@@ -12,6 +12,7 @@ class DashWidget {
         }
 
         this.alert_levelClassLookup = {
+            '': 'success',
             'Normal': 'success',
             'Over': 'danger',
             'Under': 'warning'
@@ -35,8 +36,7 @@ class DashWidget {
 
     getElements(){
         this.elements = {
-            eqTable: document.getElementById('eq_table'),
-            horizontal_eqTable: document.getElementById('horizontal_eq_table'),
+            eqTable: document.getElementById('eq_state_table'),
             date: document.getElementById('date'),
             version: document.getElementById('version'),
             ethGpibStatus: {
@@ -51,11 +51,9 @@ class DashWidget {
             this.setClock(data);
             this.setGPIBStatuses(data);
 
-            /* Are we on the homepage? */
+            /* Do we have a eq table */
             if (this.elements.eqTable != null){
                 this.setEqTable(data);
-            } else if (this.elements.horizontal_eqTable != null) {
-                this.setHorizontalEqTable(data);
             }
 
         });
@@ -71,11 +69,13 @@ class DashWidget {
     }
 
     setEqTable(data){
-        this.elements.eqTable.innerHTML = this._renderEqStateTable(data);
-    }
-    
-    setHorizontalEqTable(data){
-        this.elements.horizontal_eqTable.innerHTML = this._renderHorizontalEqStateTable(data);
+        let dict =  data.measure_dict;
+
+        for (let key in dict){
+            this._setCellColor(dict[key]);
+            this._setIcon(dict[key]);
+        }
+
     }
 
     setVersion(){
@@ -87,56 +87,14 @@ class DashWidget {
         });
     }
 
-    _renderEqStateTable(data){
-        let dict =  data.measure_dict;
-        let rows = ``;
-
-        for (let key in dict){
-            let color = dict[key].state ? this.alert_levelClassLookup[dict[key].alert_level] : '';
-            rows += `<tr onclick="window.location.href = '${this.endpoints.measurements + dict[key].slug}'"
-                         class="lead ${color}"
-                         style="cursor:pointer">
-                        <td>${key}</td>
-                        <td>
-                            ${dict[key].state ? 
-                                `<i class="glyphicon glyphicon-cog gly-spin"></i>`
-                                    :
-                                `<i class="glyphicon glyphicon-minus"></i>`
-                            }
-                        </td>
-                     </tr>`;
-        }
-
-        return `<table class="table table-hover">
-                    <tbody>
-                        ${rows}
-                    </tbody>
-                </table>`;
+    _setCellColor(i){
+        let color = i.state ? `statetable_col ${this.alert_levelClassLookup[i.alert_level]}` : `statetable_col`;
+        document.getElementById(`state_cell_${i.slug}`).className = color;
     }
 
-    _renderHorizontalEqStateTable(data){
-        let dict =  data.measure_dict;
-        let cols = ``;
-
-        for (let key in dict){
-            let color = dict[key].state ? this.alert_levelClassLookup[dict[key].alert_level] : '';
-            cols += `<td onclick="window.location.href = '${this.endpoints.measurements + dict[key].slug}'"
-                         class="${color} statetable_col"
-                         style="cursor:pointer">
-                        ${key}
-                            ${dict[key].state ? 
-                                `<i class="glyphicon glyphicon-cog gly-spin"></i>`
-                                    :
-                                `<i class="glyphicon glyphicon-minus"></i>`
-                            }
-                     </td>`;
-        }
-
-        return `<table class="table table-bordered">
-                        <tr>
-                            ${cols}
-                        </tr>
-                </table>`;
+    _setIcon(i){
+        let icon = i.state ? `glyphicon glyphicon-cog gly-spin` : `glyphicon glyphicon-minus`;
+        document.getElementById(`state_indicator_${i.slug}`).className = icon;
     }
 
     _renderGPIBStatusTemplate(id, stateCode){
@@ -179,7 +137,7 @@ class DashWidget {
         };
 
         request.onerror = () => {
-            // There was a connection error of some sort
+            console.log('ERROR DURING REQUEST...');
         };
 
         request.send();
