@@ -256,6 +256,7 @@ class MeasureService(LoggableMixin):
     SHIFT_NUMBER = 107.0
     data_target_len = 500
     is_working = False
+    inst_alert="Normal"
 
     # Kapcsolódó mérés nevek
     related_equipments = None
@@ -376,6 +377,10 @@ class MeasureService(LoggableMixin):
 
     def get_is_working(self):
         return self.is_working
+
+    def get_alert_level(self):
+        return self.inst_alert
+
 
     def set_working(self, status):
         print('act status:'+str(status))
@@ -758,6 +763,8 @@ class MeasureService(LoggableMixin):
             self.set_working(True)
 
             measure_dataset = self.run()
+
+
             if measure_dataset is None:
                 self.logger.error('Empty dataset')
                 return
@@ -783,15 +790,15 @@ class MeasureService(LoggableMixin):
                         # **self.session.data
                     })
                     #tolerance decision
-                    inst_alert=self.tolerance_decision(**chart_data)
-                    if inst_alert=='Over':
+                    self.inst_alert=self.tolerance_decision(**chart_data)
+                    if self.inst_alert=='Over':
                         alert_status_data = self.map_start_status(
                             status='alert_over',
                             measure_run_id=self.measure_run_id
                         )
                         self.emit_data(**alert_status_data)
 
-                    elif inst_alert=='Under':
+                    elif self.inst_alert=='Under':
                         alert_status_data = self.map_start_status(
                             status='alert_under',
                             measure_run_id=self.measure_run_id
@@ -803,8 +810,9 @@ class MeasureService(LoggableMixin):
                             measure_run_id=self.measure_run_id
                         )
                         self.emit_data(**alert_status_data)
-                    print('current alert:'+str(inst_alert))
+                    print('current alert:'+str(self.inst_alert))
                     # Egyéb számítások
+
                     calculation = self.get_additional_calculation(**chart_data)
                     indicators = self.get_indicators(**chart_data)
                     # Adatok felcímkézése
