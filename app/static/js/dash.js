@@ -6,9 +6,17 @@ class DashWidget {
         this.elements = {};
 
         this.endpoints = {
+            measurements: '/measurements/',
             get_is_working: '/get_is_working',
             get_version: '/get_version'
         }
+
+        this.alert_levelClassLookup = {
+            'Normal': 'success',
+            'Over': 'danger',
+            'Under': 'warning'
+        }
+
 
         /* ----[ Init when all DOM el. are available ]---- */
         addEventListener('DOMContentLoaded', this.init.bind(this));
@@ -28,6 +36,7 @@ class DashWidget {
     getElements(){
         this.elements = {
             eqTable: document.getElementById('eq_table'),
+            horizontal_eqTable: document.getElementById('horizontal_eq_table'),
             date: document.getElementById('date'),
             version: document.getElementById('version'),
             ethGpibStatus: {
@@ -45,7 +54,10 @@ class DashWidget {
             /* Are we on the homepage? */
             if (this.elements.eqTable != null){
                 this.setEqTable(data);
+            } else if (this.elements.horizontal_eqTable != null) {
+                this.setHorizontalEqTable(data);
             }
+
         });
     }
 
@@ -60,6 +72,10 @@ class DashWidget {
 
     setEqTable(data){
         this.elements.eqTable.innerHTML = this._renderEqStateTable(data);
+    }
+    
+    setHorizontalEqTable(data){
+        this.elements.horizontal_eqTable.innerHTML = this._renderHorizontalEqStateTable(data);
     }
 
     setVersion(){
@@ -76,10 +92,13 @@ class DashWidget {
         let rows = ``;
 
         for (let key in dict){
-            rows += `<tr class="lead ${dict[key] ? `success` : `` }">
+            let color = dict[key].state ? this.alert_levelClassLookup[dict[key].alert_level] : '';
+            rows += `<tr onclick="window.location.href = '${this.endpoints.measurements + dict[key].slug}'"
+                         class="lead ${color}"
+                         style="cursor:pointer">
                         <td>${key}</td>
                         <td>
-                            ${dict[key] ? 
+                            ${dict[key].state ? 
                                 `<i class="glyphicon glyphicon-cog gly-spin"></i>`
                                     :
                                 `<i class="glyphicon glyphicon-minus"></i>`
@@ -88,10 +107,35 @@ class DashWidget {
                      </tr>`;
         }
 
-        return `<table class="table table-condensed">
+        return `<table class="table table-hover">
                     <tbody>
                         ${rows}
                     </tbody>
+                </table>`;
+    }
+
+    _renderHorizontalEqStateTable(data){
+        let dict =  data.measure_dict;
+        let cols = ``;
+
+        for (let key in dict){
+            let color = dict[key].state ? this.alert_levelClassLookup[dict[key].alert_level] : '';
+            cols += `<td onclick="window.location.href = '${this.endpoints.measurements + dict[key].slug}'"
+                         class="${color}"
+                         style="cursor:pointer">
+                        ${key}
+                            ${dict[key].state ? 
+                                `<i class="glyphicon glyphicon-cog gly-spin"></i>`
+                                    :
+                                `<i class="glyphicon glyphicon-minus"></i>`
+                            }
+                     </td>`;
+        }
+
+        return `<table class="table table-condensed">
+                        <tr>
+                            ${cols}
+                        </tr>
                 </table>`;
     }
 
