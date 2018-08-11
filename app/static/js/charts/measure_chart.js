@@ -1048,16 +1048,6 @@ const duodem_initiable = {
 
 
 
-
-
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.options.scales.yAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Rate'
-            }
-        }];
         this.default_options.options.scales.xAxes = [{
 
             scaleLabel: {
@@ -1067,24 +1057,54 @@ const duodem_initiable = {
         }];
         general_chartable.setXAxisAsTime(this.default_options.options);
 
+        this.default_options.data.datasets[0].type='line';
+        this.default_options.data.datasets[0].yAxisID='left_axis';
+
+
+
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
-                [{
-
-                    //type: 'line',
+                [
+                    {
+                    yAxisID:"right_axis",
+                    type: 'line',
+                    borderColor: "purple",
                     label: 'Fast AVG',
                     fill: false,
-
+                    radius: 0 ,
                     data: [],
                     xValueType: "dateTime"
-                }, {
-                    //type: 'line',
+                } , {
+                    yAxisID:"right_axis",
+                    type: 'line',
+                    borderColor: "green",
                     label: 'ITU AVG',
                     fill: false,
-
+                    radius: 0 ,
                     data: [],
                     xValueType: "dateTime"
-                }]);
+                }
+                ]);
+
+
+        this.default_options.options.scales.yAxes = [{
+            id: "right_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'Avg szint [dBr]'
+            },
+            position: 'right'
+        }, {
+            id: "left_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'Löket [kHz]'
+            },
+            position: 'left'
+
+        }];
+
+
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
