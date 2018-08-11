@@ -27,7 +27,8 @@ class MeasureServiceEsmbURH(MeasureService):
         'dem_f',
         'bw_f',
         'divider_f',
-        'meas_time_f'
+        'meas_time_f',
+        'rot_req_f',
     ]
 
     export_type = 'BANDSCAN'

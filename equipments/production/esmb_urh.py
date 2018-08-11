@@ -28,13 +28,14 @@ class EquipmentEsmbURH(Equipment):
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
         det = str(parameters['det_f'])
+        rot_req = (parameters['rot_req_f'])
 
         miki_module = miki_selector.EquipmentMikiSELECTOR()
         miki_module.config(parameters)
 
-        rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
-
-        rotator_module.config(parameters)
+        if rot_req==True:
+            rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+            rotator_module.config(parameters)
 
 
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',

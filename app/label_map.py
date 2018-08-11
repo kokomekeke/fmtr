@@ -97,7 +97,7 @@ labels = {
         'nbfm_noise_dam_f': 'Detektor',
         'nbfm_vol_f': 'Mérés hossza',
         'ch2_meas_mod_f': 'Mintavételi idő',
-
+        'rot_req_f':'Antenna Forgatás',
         'port_f': 'Port szám',
         # 'k_factor': 'K faktor',
         'auto_export': 'Export ha kész',
@@ -133,6 +133,7 @@ labels = {
         'set_pos_f':'Forgatási pozíció',
         'min_limit_f':'Alsó tolerancia',
         'max_limit_f':'Felső tolerancia',
+        'rot_req_f':'Antenna Forgatás',
     },
     'miki_selector': {
         'interval': 'Mérés hossza',
@@ -314,6 +315,7 @@ labels = {
         'inst_addr_first_f':'Műszer cím',
         'set_pos_f':'Forgatási pozíció',
         'ant_addr_f':'Plisch cím',
+        'rot_req_f':'Antenna Forgatás',
     },
     'urh_band_measure_hp_tandberg': {
         'start_f': 'Start frekvencia',
