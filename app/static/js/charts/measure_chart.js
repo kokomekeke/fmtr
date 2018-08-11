@@ -306,8 +306,8 @@ const general_chartable = {
 
               var title = instance.options.tooltips.callbacks.title(tooltipItems, data);
               var label = instance.options.tooltips.callbacks.label(tooltipItems[0], data);
-              //fft interpolation
-              if (data.datasets.length==3){
+              //TODO fft interpolation, más módszerrel kell eldönteni !!!, all line not only data
+              if (data.datasets.length==5){
                           //TODO lookup fft interpolation and lookup table
                       var frequency_lookup_fft={
                             0 :0.50 ,
@@ -520,7 +520,7 @@ const general_chartable = {
                 ctx.lineWidth = 1;
                 ctx.fillStyle = "#000000";
                 ctx.strokeStyle = "#000000";
-                ctx.moveTo(position.x, position.y);
+                ctx.moveTo(x, y);
 
                 var halfWidth = point.box.width / 2;
                 var halfHeight = point.box.height / 2;
@@ -759,9 +759,7 @@ const urh_band_measure_hp_tandberg_initiable = {
 const field_strength_esmb_initiable = {
     initChart() {
         console.debug('esmb_initiable init chart');
-
         let ctx = this.getCanvasContext(this.element);
-
 
 
         this.default_options.options.tooltips.callbacks={
@@ -771,24 +769,13 @@ const field_strength_esmb_initiable = {
                     label : function(tooltipItem, data) {
                     let label = data.datasets[tooltipItem.datasetIndex].label;
                     //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
-                    return [label + ':' + tooltipItem.yLabel];
+                    return [label + ':' + tooltipItem.yLabel+' dBuV/m'];
                     }
 
         };
 
-
-
-
-
         this.default_options.data.datasets[0].type = 'line';
-        /*
-        this.default_options.options.scales.yAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'dBuV/m'
-            }
-        }]*/
+        this.default_options.data.datasets[0].label = 'Térerősség';
         this.default_options.options.scales.xAxes = [{
 
             scaleLabel: {
