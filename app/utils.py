@@ -223,7 +223,7 @@ def __str2time(string, time_format='%Y-%m-%d_%H:%M:%S'):
     try:
         time = datetime.strptime(string, time_format)
     except ValueError:
-        print("VALERR")
+        kernel.app.logger.error('value error raised while using str2time util... INPUT STRING: "{}"'.format(string))
         time = None
 
     return time
