@@ -311,6 +311,7 @@ class MeasureHandler {
                         compose: true,
                         bubbles: true,
                         detail: {
+                            job_running: true,
                             alert_state_over: true
                         }
                      });
@@ -328,6 +329,7 @@ class MeasureHandler {
                         compose: true,
                         bubbles: true,
                         detail: {
+                            job_running: true,
                             alert_state_under: true
                         }
                      });
@@ -344,6 +346,7 @@ class MeasureHandler {
                         compose: true,
                         bubbles: true,
                         detail: {
+                            job_running: true,
                             alert_state_normal: true
                         }
                      });

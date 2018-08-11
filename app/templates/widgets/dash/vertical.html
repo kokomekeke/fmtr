@@ -1,0 +1,16 @@
+<table id="eq_state_table" class="table table-hover">
+    <tbody>
+        {% for eq in get_equipments() %}
+            <tr onclick="window.location.href = '{{ url_for('measurements.measurements.index', equipment_slug=eq.slug) }}' "
+                style="cursor:pointer"
+                id="state_cell_{{ eq.slug }}">
+                <td>
+                    {{ eq.name }}
+                </td>
+                <td>
+                    <i id="state_indicator_{{ eq.slug }}"></i>
+                </td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>

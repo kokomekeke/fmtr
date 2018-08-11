@@ -6,9 +6,18 @@ class DashWidget {
         this.elements = {};
 
         this.endpoints = {
+            measurements: '/measurements/',
             get_is_working: '/get_is_working',
             get_version: '/get_version'
         }
+
+        this.alert_levelClassLookup = {
+            '': 'success',
+            'Normal': 'success',
+            'Over': 'danger',
+            'Under': 'warning'
+        }
+
 
         /* ----[ Init when all DOM el. are available ]---- */
         addEventListener('DOMContentLoaded', this.init.bind(this));
@@ -27,7 +36,7 @@ class DashWidget {
 
     getElements(){
         this.elements = {
-            eqTable: document.getElementById('eq_table'),
+            eqTable: document.getElementById('eq_state_table'),
             date: document.getElementById('date'),
             version: document.getElementById('version'),
             ethGpibStatus: {
@@ -42,10 +51,11 @@ class DashWidget {
             this.setClock(data);
             this.setGPIBStatuses(data);
 
-            /* Are we on the homepage? */
+            /* Do we have a eq table */
             if (this.elements.eqTable != null){
                 this.setEqTable(data);
             }
+
         });
     }
 
@@ -59,7 +69,13 @@ class DashWidget {
     }
 
     setEqTable(data){
-        this.elements.eqTable.innerHTML = this._renderEqStateTable(data);
+        let dict =  data.measure_dict;
+
+        for (let key in dict){
+            this._setCellColor(dict[key]);
+            this._setIcon(dict[key]);
+        }
+
     }
 
     setVersion(){
@@ -71,28 +87,14 @@ class DashWidget {
         });
     }
 
-    _renderEqStateTable(data){
-        let dict =  data.measure_dict;
-        let rows = ``;
+    _setCellColor(i){
+        let color = i.state ? `statetable_col ${this.alert_levelClassLookup[i.alert_level]}` : `statetable_col`;
+        document.getElementById(`state_cell_${i.slug}`).className = color;
+    }
 
-        for (let key in dict){
-            rows += `<tr class="lead ${dict[key] ? `success` : `` }">
-                        <td>${key}</td>
-                        <td>
-                            ${dict[key] ? 
-                                `<i class="glyphicon glyphicon-cog gly-spin"></i>`
-                                    :
-                                `<i class="glyphicon glyphicon-minus"></i>`
-                            }
-                        </td>
-                     </tr>`;
-        }
-
-        return `<table class="table table-condensed">
-                    <tbody>
-                        ${rows}
-                    </tbody>
-                </table>`;
+    _setIcon(i){
+        let icon = i.state ? `glyphicon glyphicon-cog gly-spin` : `glyphicon glyphicon-minus`;
+        document.getElementById(`state_indicator_${i.slug}`).className = icon;
     }
 
     _renderGPIBStatusTemplate(id, stateCode){
@@ -135,7 +137,7 @@ class DashWidget {
         };
 
         request.onerror = () => {
-            // There was a connection error of some sort
+            console.log('ERROR DURING REQUEST...');
         };
 
         request.send();

@@ -3,6 +3,24 @@
 {% block title %} Index oldal {% endblock %}
 
 {% block body %}
-    <div id="eq_table"></div>
+
+<ul class="nav nav-tabs nav-justified" role="tablist">
+    <li class="active"><a href="#meas_state" data-toggle="tab">Mérések állapota</a></li>
+    <li><a href="#que_widgets" data-toggle="tab">Mérési sorok</a></li>
+    <li><a href="#events" data-toggle="tab">Eseménynapló</a></li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane active panel panel-default" id="meas_state">
+        {% include 'widgets/dash/vertical.html' %}
+    </div>
+
+    <div class="tab-pane" id="que_widgets">
+    </div>
+
+    <div class="tab-pane" id="events">
+    </div>
+</div>
+
 {% endblock %}
 

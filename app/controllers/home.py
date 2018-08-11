@@ -99,7 +99,9 @@ def get_is_working():
         measure_list_eq.append(eq.slug)
     measure_dict = {}
     for eq in eq_list:
-        measure_dict[eq.name] = app.kernel().service(eq.slug).get_is_working()
+        measure_dict[eq.name] = {'state': app.kernel().service(eq.slug).get_is_working(),
+                                 'alert_level': app.kernel().service(eq.slug).get_alert_level(),
+                                 'slug': eq.slug}
 
     # Getting servertime for frontend indicator
     sys_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
