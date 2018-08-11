@@ -1066,7 +1066,7 @@ const duodem_initiable = {
             this.default_options.data.datasets.concat(
                 [
                     {
-
+                    yAxisID:"right_axis",
                     type: 'line',
                     borderColor: "purple",
                     label: 'Fast AVG',
@@ -1075,6 +1075,7 @@ const duodem_initiable = {
                     data: [],
                     xValueType: "dateTime"
                 } , {
+                    yAxisID:"right_axis",
                     type: 'line',
                     borderColor: "green",
                     label: 'ITU AVG',
