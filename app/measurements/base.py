@@ -388,6 +388,7 @@ class MeasureService(LoggableMixin):
         db_session.commit()
         # print("set working 3")
 
+
     def config_equipment(self, parameters):
         self.logger.warning("Configure equipment in measure %s: %s" % (self.name, parameters))
         if self.get_is_working():
@@ -609,6 +610,9 @@ class MeasureService(LoggableMixin):
     def get_additional_calculation(self, **kwargs):
         return {}
 
+    def tolerance_decision(self, **kwargs):
+        return {}
+
     def get_indicators(self, **kwargs):
         return {}
 
@@ -729,18 +733,23 @@ class MeasureService(LoggableMixin):
 
         # self.terminated = False;
 
+
         socket = app.kernel().socketio
 
         self.session = MeasurementSession()
         self.session.new_variable('raw').new_variable('chart')
+
         try:
 
             self.pre_process(measure_session=self.session)
+
             start_status_data = self.map_start_status(
                 status='start',
                 measure_run_id=self.measure_run_id
             )
+
             self.emit_data(**start_status_data)
+
 
             kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
 
@@ -760,6 +769,7 @@ class MeasureService(LoggableMixin):
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
+                    print('act opt chart data:'+str(optimized_chart_data))
 
                     self.process(**{
                         **row,
@@ -772,7 +782,28 @@ class MeasureService(LoggableMixin):
                         **optimized_chart_data,
                         # **self.session.data
                     })
+                    #tolerance decision
+                    inst_alert=self.tolerance_decision(**chart_data)
+                    if inst_alert=='Over':
+                        alert_status_data = self.map_start_status(
+                            status='alert_over',
+                            measure_run_id=self.measure_run_id
+                        )
+                        self.emit_data(**alert_status_data)
 
+                    elif inst_alert=='Under':
+                        alert_status_data = self.map_start_status(
+                            status='alert_under',
+                            measure_run_id=self.measure_run_id
+                        )
+                        self.emit_data(**alert_status_data)
+                    else:
+                        alert_status_data = self.map_start_status(
+                            status='alert_normal',
+                            measure_run_id=self.measure_run_id
+                        )
+                        self.emit_data(**alert_status_data)
+                    print('current alert:'+str(inst_alert))
                     # Egyéb számítások
                     calculation = self.get_additional_calculation(**chart_data)
                     indicators = self.get_indicators(**chart_data)
@@ -789,6 +820,7 @@ class MeasureService(LoggableMixin):
                     ))
 
                     # Adatok mentése
+
                     self.save_result(
                         data=row,
                         chart_data=chart_data,

@@ -178,15 +178,93 @@ window.addEventListener('current_meas_state_changed', function (e) {
     let inputs_to_disable = $('#dashboard, #base_properties')
                             .find('input, textarea, button, select')
                             .not(readonly_on_load)
+
+
     if (e.detail.job_running){
         inputs_to_disable.attr('readonly', 'readonly')
-
+        //$('#base_properties').css('color', 'red');
+        $('#base_properties').css('background', 'grey');
+        $('#dashboard').css('background', 'grey');
         $('#saveMeasurementButton').prop('disabled', true);
+
+
     } else {
         inputs_to_disable.removeAttr('readonly', 'readonly')
+        $('#base_properties').css('background', 'grey');
+        $('#dashboard').css('background', 'grey');
         $('#saveMeasurementButton').prop('disabled', false);
+
+
     }
+
+
 
     console.log('current_meas_state_changed');
 });
 
+
+window.addEventListener('current_meas_state_changed', function (e) {
+    let inputs_to_alert_over = $('#dashboard, #base_properties')
+                            .find('input, textarea, button, select')
+                            .not(readonly_on_load)
+
+
+    if (e.detail.alert_state_over){
+        inputs_to_alert_over.attr('readonly', 'readonly')
+
+        $('#base_properties').css('background', 'red');
+        $('#dashboard').css('background', 'red');
+    } /*else {
+        inputs_to_alert_over.removeAttr('readonly', 'readonly')
+
+        $('#base_properties').css('background', 'grey');
+        $('#dashboard').css('background', 'grey');
+    }
+    */
+
+    console.log('current_meas_state_changed');
+});
+
+window.addEventListener('current_meas_state_changed', function (e) {
+    let inputs_to_alert_under = $('#dashboard, #base_properties')
+                            .find('input, textarea, button, select')
+                            .not(readonly_on_load)
+
+
+    if (e.detail.alert_state_under){
+        inputs_to_alert_under.attr('readonly', 'readonly')
+
+        $('#base_properties').css('background', 'yellow');
+        $('#dashboard').css('background', 'yellow');
+    } /*else {
+        inputs_to_alert_under.removeAttr('readonly', 'readonly')
+
+        $('#base_properties').css('background', 'grey');
+        $('#dashboard').css('background', 'grey');
+    }
+    */
+
+    console.log('current_meas_state_changed');
+});
+
+window.addEventListener('current_meas_state_changed', function (e) {
+    let inputs_to_alert_normal = $('#dashboard, #base_properties')
+                            .find('input, textarea, button, select')
+                            .not(readonly_on_load)
+
+
+    if (e.detail.alert_state_normal){
+        inputs_to_alert_normal.attr('readonly', 'readonly')
+
+        $('#base_properties').css('background', 'grey');
+        $('#dashboard').css('background', 'grey');
+    } /*else {
+        inputs_to_alert_normal.removeAttr('readonly', 'readonly')
+
+        $('#base_properties').css('background', 'grey');
+        $('#dashboard').css('background', 'grey');
+    }
+    */
+
+    console.log('current_meas_state_changed');
+});
