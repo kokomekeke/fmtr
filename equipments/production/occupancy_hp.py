@@ -177,7 +177,28 @@ class EquipmentOccupancyHP(Equipment):
 
             time.sleep(2*sweep_time)
 
-            result = self.query_instance('TRA?')
+            trac = self.query_instance('TRA?')
+
+            trac_elem = trac.split(',')
+            trac=""
+            for i_err_handle in range(1, 401):  # TODO get the no of values from sw
+                try:
+                    act_elem = float(trac_elem[i_err_handle])
+                    if i_err_handle == 1:
+                        trac = str(act_elem)
+                    else:
+                        trac = trac + ',' + str(act_elem)
+                except (IndexError, ValueError):
+                    print('occured a value or index error')
+                    self.logger.warning('occured a value or index error')
+                    act_elem = float('-100.02')
+                    if i_err_handle == 1:
+                        trac = str(act_elem)
+                    else:
+                        trac = trac + ',' + str(act_elem)
+
+
+            result=trac
 
             print('act trace hp:'+str(result))
 
