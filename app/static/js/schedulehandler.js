@@ -46,14 +46,36 @@ class ScheduleHandler {
         }
     }
 
+    // TODO: ilyet sose csinalunk, de sajnos az az informacio elveszett hogy mi a tipus kodja
     setModel(model){
-        this.form.find('#sched_date_run_date').attr('value', model.type);
-        this.form.find('#sched_date_run_date').attr('value', model.run_date);
-        this.form.find('#sched_interval_start_date').attr('value', model.start_date);
-        this.form.find('#sched_interval_end_date').attr('value', model.end_date);
-        this.form.find('#sched_interval_period_value').attr('value', model.period_value);
-        this.form.find('#sched_interval_period_unit').attr('value', model.period_unit);
+        let t = this.resolveScheduleType(model.type);
+        this.form.find('#sched_type')[0].options.selectedIndex = t;
+        if (t === 0) {
+            this.form.find('#sched_date_run_date').attr('value', model.start_date);
+        } else if (t === 1) {
+            this.form.find('#sched_interval_start_date').attr('value', model.start_date);
+            this.form.find('#sched_interval_end_date').attr('value', model.end_date);
+            this.form.find('#sched_interval_period_value').attr('value', model.period_value);
+            this.form.find('#sched_interval_period_unit').attr('value', model.period_unit);
+        } else {
+            this.form.find('#sched_infinite_start_date').attr('value', model.start_date);
+            this.form.find('#sched_infinite_period_value').attr('value', model.period_value);
+            this.form.find('#sched_infinite_period_unit').attr('value', model.period_unit);
+        }
+
+
+
+        console.log('shedule-handler set model', model);
     }
+    resolveScheduleType(value) {
+        let scheduleTypeOptionsList = ['date', 'interval', 'infinite'];
+        let result = '';
+        if (value === 'Exact date') result = 'date';
+        else if (value === 'Végtelen') result = 'infinite';
+        else result = 'interval';
+        return scheduleTypeOptionsList.indexOf(result);
+    }
+
 
     getFormData() {
         return this.form.serializeJSON();
