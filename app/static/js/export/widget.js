@@ -21,6 +21,7 @@ class ExportWidget {
             date_to: this.export_div.find("#to"),
             generate_images_chechkbox: document.getElementById("generate_images"),
             concat_measures_chechkbox: document.getElementById("concat_measures"),
+            filter_to_filename_checkbox: document.getElementById("filter_to_filename"),
             alerts: document.getElementById("export_alert"),
             export_progress_box: document.getElementById("export_progress_box"),
             pbar: document.getElementById("progress_bar"),
@@ -50,8 +51,20 @@ class ExportWidget {
         document.addEventListener("DOMContentLoaded", function() { 
             t.restoreCheckBoxStates();
             t.handleFilter(); /* Automatikus -1 nap ablakos szures kerese betoltes utan */
+            /* Attach event handler to concat checkbox to limit user input */
+            t.elements.concat_measures_chechkbox.addEventListener('change', t.limitOnConcatInput.bind(t))
         });
         console.debug("[EXPORT WIDGET] - Init done");
+    }
+
+    limitOnConcatInput() {
+        if(this.elements.concat_measures_chechkbox.checked){
+            this.elements.generate_images_chechkbox.checked = false;
+            this.elements.generate_images_chechkbox.disabled = true;
+        } else {
+            this.elements.generate_images_chechkbox.checked = false;
+            this.elements.generate_images_chechkbox.disabled = false;
+        }
     }
 
     handleExport() {
@@ -62,6 +75,7 @@ class ExportWidget {
 
         formData['generate_images'] = this.elements.generate_images_chechkbox.checked;
         formData['concat_measures'] = this.elements.concat_measures_chechkbox.checked;
+        formData['filter_to_filename'] = this.elements.filter_to_filename_checkbox.checked;
         formData['checkbox_states'] = JSON.parse(localStorage.getItem(this.local_storage_addr));
 
         formData = JSON.stringify(formData);

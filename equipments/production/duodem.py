@@ -13,14 +13,15 @@ from events import Events
 import threading
 from threading import Thread, Event
 import math
-
+from equipments.production import esmb_urh, antenna_rotator, miki_selector
+from equipments.equipment_base import *
 
 
 
 my_duodem = app.kernel().service('duodem_phy')
 
 @kernel.service_decorator('duodem_eq')
-class EquipmentDuodem():
+class EquipmentDuodem(Equipment):
     saying='none'
 
     inputval='none'
@@ -44,14 +45,31 @@ class EquipmentDuodem():
         nbfm_noise_dam=parameters['nbfm_noise_dam_f']
         nbfm_vol=parameters['nbfm_vol_f']
         ch2_meas_mod=parameters['ch2_meas_mod_f']
+        rot_req = (parameters['rot_req_f'])
+
         #operation_mode=parameters['operation_mode_f']
         operation_mode='ch2_data'
+        #ESMB parameters
+
 
 
         print('act config params:'+str(period)+str(ch1_mod)+','+str(wbfm_noise_dam)+','+str(nbfm_noise_dam)+','+str(nbfm_vol)+','+str(ch2_meas_mod)+',')
         #we use here the configuration method, if it is write- listen type,
         # the query type required immediately read so not need to config that
         #here we can config the basic parameters which are above, and we can issue the services if that is neccessary
+        #esmb_module=esmb_urh.EquipmentEsmbURH.config
+        #esmb_module(Eq, parameters)
+
+        esmb_module = esmb_urh.EquipmentEsmbURH()
+        esmb_module.config(parameters)
+
+        miki_module=miki_selector.EquipmentMikiSELECTOR()
+        miki_module.config(parameters)
+
+
+        if rot_req==True:
+            rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+            rotator_module.config(parameters)
         '''
         #TODO handle configuration functions, neccessary for every scheduled measures
         duodem_functions.ch1_mod_sel(1, ch1_mod)
@@ -112,16 +130,16 @@ class EquipmentDuodem():
             #time.sleep(1) #instead of this we should apply a waiting time
             self.ready.wait()
             #time.sleep(0.2)
+            print('current duodem inputval:'+str(duod.inputval))
 
+            print("act time:" + str(time.time))
+
+            act_time = time.time()
             if duod.saying!=None:
-
-                print("act time:"+str(time.time))
-
-                act_time=time.time()
-
-                yield dict(time=act_time, inputval=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg  , last_max_index=duod.last_max_index, pi_bytes=duod.pi_bytes )
+                yield dict(time=act_time, result=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg  , last_max_index=duod.last_max_index, pi_bytes=duod.pi_bytes )
             else:
                 print('wrong frame')
+                #yield dict(time=act_time, inputval=0, decoded_rds=0, decoded_ps=0, max_index=0, pilot_index=0, rds_index=0, mpx_fast_avg=0, mpx_itu_avg=0  , last_max_index=0, pi_bytes=0 )
 
 
             self.ready.clear()

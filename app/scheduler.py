@@ -22,12 +22,14 @@ SLUG_TO_QUEID_RESOLVER = {
     'fft_frequency_corr': 4,
     'gps_request': 5,
     'duodem': 1,
+    'urh_demodulation':1,
     'esmb_urh': 1,
     'miki_selector': 1,
     'adam_relay': 1,
     'antenna_rotator': 1,
+    'sat_tandberg': 2,
     'urh_band_measure_hp': 1,
-    'sat_tanberg': 2
+
 }
 
 class Scheduler:
@@ -135,6 +137,7 @@ class Scheduler:
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
         self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure.equipment.slug)
+       
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(
@@ -357,6 +360,8 @@ class Scheduler:
             self.que_id = 5
 
         if eq_name == 'duodem':
+            self.que_id = 1
+        if eq_name == 'urh_demodulation':
             self.que_id = 1
         if eq_name == 'esmb_urh':
             self.que_id = 1

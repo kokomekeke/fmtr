@@ -7,7 +7,7 @@ from equipments.test_triggering import EventSystem
 
 
 
-ser = serial.Serial('/dev/ttyS1')
+ser = serial.Serial('/dev/ttyS7')
 
 ser.parity = serial.PARITY_NONE
 ser.bytesize = serial.EIGHTBITS
@@ -220,6 +220,7 @@ class duodem(EventSystem):
         final_message=data
         ser.write(final_message)
         #ser.write(b'\xfe\x00\x00\x00\x00\x02\x0b\x04\x03\xd0\xff')
+        print('write operand finished')
 
 
 

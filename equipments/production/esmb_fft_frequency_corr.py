@@ -3,6 +3,7 @@ import time
 from equipments.production import field_strength_esmb
 from app.models import GlobalVar
 from equipments.equipment_base import *
+import visa
 
 current_kernel = app.kernel()
 
@@ -100,7 +101,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(40.0, 'CONFIG')
+        self.delay_non_blocking(55.0, 'CONFIG')
 
         # delay 1.5sec
 
@@ -173,17 +174,17 @@ class EquipmentFftFrequencyCorr(Equipment):
         # time.sleep(2.5)
         # 5.0 sec
         #here set everything to 0
-        self.instance.write('STRFHZ70000')
-        time.sleep(2.5)
+        self.instance.write('STRFHZ0')
+        time.sleep(5)
         self.instance.write('STPFHZ80000')
         time.sleep(5)
 
         print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # 5.0 sec
         self.write_instance('STRFHZ' + str(int(self.start_freq)))
-        time.sleep(2.5)
+        time.sleep(5)
         self.write_instance('STPFHZ' + str(int(self.stop_freq)))
-        time.sleep(2.5)
+        time.sleep(5)
 
         # self.instance.write('YSCAUTO')
         # time.sleep(2.5)
@@ -291,11 +292,42 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
-        trace = self.query_instance('REQDT')
+
+
+        try:
+            trace = self.query_instance('REQDT')
+        except visa.VisaIOError:
+            # crate 801 datapoint, stuffed with -200 dBV
+            trace = ""
+            for stuffer in range(1, 801):
+                if stuffer==1:
+                    trace='SPCADV -200.02E+00'
+                else:
+                    trace = trace + ",-200.02E+00"
+
+        # TODO exception handling to prevent not expected data
+
         print('trace.........:' + str(trace))
 
-        trac = trace.split(' ')[1].strip('\r\n').strip('\r').strip('\n')
-        print('trac..........: ', trac)
+        trac = trace.split('SPCADV')[1]
+        # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
+        trac_elem = trac.split(',')
+        trac = ""
+        for i_err_handle in range(1, 800): #TODO get the no of values from sw
+            try:
+                act_elem = float(trac_elem[i_err_handle])
+                if i_err_handle == 1:
+                    trac = str(act_elem)
+                else:
+                    trac = trac + ',' + str(act_elem)
+            except (IndexError, ValueError):
+                print('occured a value or index error')
+                self.logger.warning('occured a value or index error')
+                act_elem = float('-100.02E+00')
+                if i_err_handle == 1:
+                    trac = str(act_elem)
+                else:
+                    trac = trac + ',' + str(act_elem)
 
         spectrum_array = self.parse_trace(trac)
         # print('s1', spectrum)

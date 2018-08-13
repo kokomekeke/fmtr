@@ -256,6 +256,7 @@ class MeasureService(LoggableMixin):
     SHIFT_NUMBER = 107.0
     data_target_len = 500
     is_working = False
+    inst_alert="Normal"
 
     # Kapcsolódó mérés nevek
     related_equipments = None
@@ -377,6 +378,10 @@ class MeasureService(LoggableMixin):
     def get_is_working(self):
         return self.is_working
 
+    def get_alert_level(self):
+        return self.inst_alert
+
+
     def set_working(self, status):
         print('act status:'+str(status))
         self.logger.warning("now setting work status of: %s to :%s", self.name, status)
@@ -387,6 +392,7 @@ class MeasureService(LoggableMixin):
         # print("set working 2")
         db_session.commit()
         # print("set working 3")
+
 
     def config_equipment(self, parameters):
         self.logger.warning("Configure equipment in measure %s: %s" % (self.name, parameters))
@@ -609,6 +615,9 @@ class MeasureService(LoggableMixin):
     def get_additional_calculation(self, **kwargs):
         return {}
 
+    def tolerance_decision(self, **kwargs):
+        return ''
+
     def get_indicators(self, **kwargs):
         return {}
 
@@ -729,18 +738,23 @@ class MeasureService(LoggableMixin):
 
         # self.terminated = False;
 
+
         socket = app.kernel().socketio
 
         self.session = MeasurementSession()
         self.session.new_variable('raw').new_variable('chart')
+
         try:
 
             self.pre_process(measure_session=self.session)
+
             start_status_data = self.map_start_status(
                 status='start',
                 measure_run_id=self.measure_run_id
             )
+
             self.emit_data(**start_status_data)
+
 
             kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
 
@@ -749,6 +763,8 @@ class MeasureService(LoggableMixin):
             self.set_working(True)
 
             measure_dataset = self.run()
+
+
             if measure_dataset is None:
                 self.logger.error('Empty dataset')
                 return
@@ -760,6 +776,7 @@ class MeasureService(LoggableMixin):
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
+                    print('act opt chart data:'+str(optimized_chart_data))
 
                     self.process(**{
                         **row,
@@ -772,8 +789,30 @@ class MeasureService(LoggableMixin):
                         **optimized_chart_data,
                         # **self.session.data
                     })
+                    #tolerance decision
+                    self.inst_alert=self.tolerance_decision(**chart_data)
+                    if self.inst_alert=='Over':
+                        alert_status_data = self.map_start_status(
+                            status='alert_over',
+                            measure_run_id=self.measure_run_id
+                        )
+                        self.emit_data(**alert_status_data)
 
+                    elif self.inst_alert=='Under':
+                        alert_status_data = self.map_start_status(
+                            status='alert_under',
+                            measure_run_id=self.measure_run_id
+                        )
+                        self.emit_data(**alert_status_data)
+                    else:
+                        alert_status_data = self.map_start_status(
+                            status='alert_normal',
+                            measure_run_id=self.measure_run_id
+                        )
+                        self.emit_data(**alert_status_data)
+                    print('current alert:'+str(self.inst_alert))
                     # Egyéb számítások
+
                     calculation = self.get_additional_calculation(**chart_data)
                     indicators = self.get_indicators(**chart_data)
                     # Adatok felcímkézése
@@ -789,6 +828,7 @@ class MeasureService(LoggableMixin):
                     ))
 
                     # Adatok mentése
+
                     self.save_result(
                         data=row,
                         chart_data=chart_data,
@@ -965,6 +1005,7 @@ class MeasureService(LoggableMixin):
 
             current_measure_configuration = measure.configuration
             current_measure_configuration['level_units'] = 'dBuV/m'
+
 
             input_data_map = LabelMap.get_label_value_map(current_labelmap_key, current_measure_configuration)
             summarized_input_data_map = input_data_map

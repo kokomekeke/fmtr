@@ -283,6 +283,8 @@ class MeasureHandler {
                     });
                     dispatchEvent(measureFinishedEvent);
 
+
+
         } else if (data.status == 'start') {
             this.calibrateChart(data);
             this.setStatus(true, data.measure_run_id);
@@ -299,10 +301,63 @@ class MeasureHandler {
                      dispatchEvent(event);
                 }
             }
+        } else if (data.status == 'alert_over') {
+            this.calibrateChart(data);
+            this.setStatus(true, data.measure_run_id);
+
+            if (this.channelBound) {
+                if (data.measure_run_id === this.measureRunId) {
+                    let event = new CustomEvent("current_meas_state_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: {
+                            job_running: true,
+                            alert_state_over: true
+                        }
+                     });
+                     dispatchEvent(event);
+                }
+            }
+
+        } else if (data.status == 'alert_under') {
+            this.calibrateChart(data);
+            this.setStatus(true, data.measure_run_id);
+
+            if (this.channelBound) {
+                if (data.measure_run_id === this.measureRunId) {
+                    let event = new CustomEvent("current_meas_state_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: {
+                            job_running: true,
+                            alert_state_under: true
+                        }
+                     });
+                     dispatchEvent(event);
+                }
+            }
+        } else if (data.status == 'alert_normal') {
+            this.calibrateChart(data);
+            this.setStatus(true, data.measure_run_id);
+
+            if (this.channelBound) {
+                if (data.measure_run_id === this.measureRunId) {
+                    let event = new CustomEvent("current_meas_state_changed", {
+                        compose: true,
+                        bubbles: true,
+                        detail: {
+                            job_running: true,
+                            alert_state_normal: true
+                        }
+                     });
+                     dispatchEvent(event);
+                }
+            }
 
         } else if (data.status == 'error') {
             this.handleErrors(data.errors);
         }
+
     }
 }
 

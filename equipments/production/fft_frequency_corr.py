@@ -83,7 +83,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                             read_termination='\n')
 
         ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=ek_port)
-        self.ek_instance = self.resource_manager.open_resource(ek_port + '::INSTR', read_termination='\r',
+        self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                             write_termination='\r\n')
 
         self.ek_instance.baud_rate = baud_rate
@@ -180,12 +180,9 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
-        self.delay_non_blocking(40.0, "CONFIG")
+        self.delay_non_blocking(55.0, "CONFIG")
         # delay 5.5 sec
-        self.instance.write('STRFHZ7000')
-        time.sleep(2.5)
-        self.instance.write('STPFHZ17000')
-        time.sleep(2.5)
+
         self.instance.write('STRFHZ70000')
         time.sleep(2.5)
         self.instance.write('STPFHZ80000')
@@ -224,10 +221,14 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # 5.0 sec
+        self.instance.write('STRFHZ0')
+        time.sleep(5)
+        self.instance.write('STPFHZ80000')
+        time.sleep(5)
         self.write_instance('STRFHZ' + str(int(self.start_freq)))
-        time.sleep(2.5)
+        time.sleep(5)
         self.write_instance('STPFHZ' + str(int(self.stop_freq)))
-        time.sleep(2.5)
+        time.sleep(5)
 
         # self.write_instance('YSCAUTO')
         # time.sleep(2.5)
@@ -261,6 +262,10 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n',
                                                                 read_termination='\n')
+
+            ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=ek_port)
+            self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
+                                                                   write_termination='\r\n')
         self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
         # 15 sec delay
         if parameters['avg_mode_f'] == 'SUM':

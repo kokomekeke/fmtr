@@ -1,5 +1,6 @@
 from equipments.equipment_base import *
 import time
+from equipments.production import esmb_urh, antenna_rotator, miki_selector
 
 
 
@@ -7,6 +8,8 @@ import time
 class EquipmentEsmbURH(Equipment):
 
     def config(self, parameters):
+        print('act emsb conf params'+str(parameters))
+        '''
         self.check_parameters([
             "frequency_f",
             "ip_addr_f",
@@ -17,14 +20,24 @@ class EquipmentEsmbURH(Equipment):
             "dem_f",
             "divider_f"
         ], parameters)
-
+        '''
         frequency = float(parameters['frequency_f'])
-        ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        ip_addr = str(parameters['ip_addr_esmb_f'])
+        port = str(parameters['port_esmb_f'])
         meas_time = float(parameters['meas_time_f'])
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
         det = str(parameters['det_f'])
+        rot_req = (parameters['rot_req_f'])
+
+        miki_module = miki_selector.EquipmentMikiSELECTOR()
+        miki_module.config(parameters)
+
+        if rot_req==True:
+            rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+            rotator_module.config(parameters)
+
+
         self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
                                                             write_termination='\n', read_termination='\n')
         print('addressing' + str(ip_addr))
@@ -48,8 +61,8 @@ class EquipmentEsmbURH(Equipment):
             "period"
         ], parameters)
         '''
-        ip_addr = '10.0.1.6'  # str(parameters['ip_addr_f'])
-        port = '5555'  # str(parameters['port_f'])
+        ip_addr = str(parameters['ip_addr_esmb_f'])
+        port =  str(parameters['port_esmb_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
@@ -103,3 +116,4 @@ class EquipmentEsmbURH(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+

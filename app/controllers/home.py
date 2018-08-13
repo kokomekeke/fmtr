@@ -8,6 +8,7 @@ from sqlalchemy import asc
 from app.models import Equipment
 import app.forms.login_form
 from app.models import User, db_session, Equipment, Role
+from eth_gpib import test_resource_manager_1, test_resource_manager_2
 
 print('IMPORT APP.CONTROLLERS.HOME')
 
@@ -78,6 +79,7 @@ def get_version():
         })
     return result
 
+
 @blueprint.route("/get_is_working")
 @login_required
 def get_is_working():
@@ -97,13 +99,19 @@ def get_is_working():
         measure_list_eq.append(eq.slug)
     measure_dict = {}
     for eq in eq_list:
-        measure_dict[eq.name] = app.kernel().service(eq.slug).get_is_working()
+        measure_dict[eq.name] = {'state': app.kernel().service(eq.slug).get_is_working(),
+                                 'alert_level': app.kernel().service(eq.slug).get_alert_level(),
+                                 'slug': eq.slug}
 
-    """ Getting serertime for frontend indicator """
+    # Getting servertime for frontend indicator
     sys_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    
-    dict_to_send = {'measure_dict': measure_dict,
-                    'sys_time': sys_time}
+
+    dict_to_send = dict(
+        eth_gpib_status_1=test_resource_manager_1(),
+        eth_gpib_status_2=test_resource_manager_2(),
+        measure_dict=measure_dict,
+        sys_time=sys_time
+    )
     return jsonify(dict_to_send)
 
 

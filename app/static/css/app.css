@@ -275,3 +275,12 @@ select[readonly]{
 select[readonly] option{
   display:none;
 }
+
+.top_row_indicator_text {
+  text-align: right;
+  font-size: 10px;
+}
+
+.statetable_col:hover {
+  background-color: #F5F5F5;
+}

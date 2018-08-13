@@ -1,9 +1,8 @@
 from equipments.equipment_base import *
 import time
-from eth_gpib import constants
+from visa import constants
 
 current_kernel = app.kernel()
-
 
 
 @kernel.service_decorator('antenna_rotator_eq')
@@ -13,21 +12,26 @@ class EquipmentAntennaROTATOR(Equipment):
     def config(self, parameters):
 
         print("yaesu conf routine")
-
+        '''
         print('config ant rot with this params:'+str(parameters))
         self.check_parameters([
             "port_rotator_f",
             "set_pos_f"
         ], parameters)
+        '''
 
-        #port = str(parameters['port_rotator_f'])
+        port = str(parameters['port_rotator_f'])
         set_pos = float(parameters['set_pos_f'])
+
+
         print('act port yaesu:'+str(port))
         #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
         #port='ASRL4'
-
-        self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
+        visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
+        print('act visa addr:'+str(visa_resource_address))
+        self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r\n',
                                                             write_termination='\r\n')
+
 
         self.instance.baud_rate = 9600
         self.instance.data_bits = 8
@@ -35,9 +39,9 @@ class EquipmentAntennaROTATOR(Equipment):
 
         self.instance.parity = constants.Parity.none
 
-        print('actual parity:'+str(self.instance.parity))
+        print('actual parity:' + str(self.instance.parity))
 
-        set_pos=float(set_pos)/1.208
+        set_pos = float(set_pos) / 1.208
 
         pos_format = str("{0:0=3d}".format(int(set_pos)))
 
@@ -47,38 +51,44 @@ class EquipmentAntennaROTATOR(Equipment):
 
         self.write_instance('X2')
 
-        self.write_instance('M'+str(pos_format))
+        self.write_instance('M' + str(pos_format))
 
-        print('turnable pos:'+str(pos_format))
+        print('turnable pos:' + str(pos_format))
 
-        #query the actual position
-        act_pos = self.query_instance('C')
+        # query the actual position
 
-        print('actual position:' + str(act_pos))
 
-        actual_rel = int(act_pos.split("=")[1])
+        while (1):
+            try:
+                act_pos = self.query_instance('C')
 
-        #decide to which direction to start the rotator, it is neccessary to avoid the overlapping
-        if (actual_rel>=int(set_pos)):
-            self.write_instance('L') #begin the rotation to left
-            while actual_rel>int(set_pos):
+                print('actual position:' + str(act_pos))
+                actual_rel = int(act_pos.split("=")[1])
+                break
+            except IndexError:
+                print('indexerror')
+
+        # decide to which direction to start the rotator, it is neccessary to avoid the overlapping
+        if (actual_rel >= int(set_pos)):
+            self.write_instance('L')  # begin the rotation to left
+            while actual_rel > int(set_pos):
                 act_pos = self.query_instance('C')
                 actual_rel = int(act_pos.split("=")[1])
                 measurement = str(float(actual_rel) * 1.208)
-                #yield dict(time=start_time, result=measurement)
-                #print('act L:'+str(actual_rel))
+                # yield dict(time=start_time, result=measurement)
+                print('act L:' + str(actual_rel))
             self.write_instance('S')
 
         else:
             self.write_instance('R')  # begin the rotation to right
-            while actual_rel<int(set_pos):
+            while actual_rel < int(set_pos):
                 act_pos = self.query_instance('C')
                 actual_rel = int(act_pos.split("=")[1])
                 measurement = str(float(actual_rel) * 1.208)
-                #yield dict(time=start_time, result=measurement)
-                #print('act R:'+str(actual_rel))
-            self.write_instance('S')
 
+                # yield dict(time=start_time, result=measurement)
+                print('act R:' + str(actual_rel))
+            self.write_instance('S')
 
         time.sleep(0.5)
 
@@ -94,15 +104,14 @@ class EquipmentAntennaROTATOR(Equipment):
             "period"
         ], parameters)
 
-
         port = str(parameters['port_rotator_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        #port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
-        #port='ASRL4'
+        # port = 'ASRL/dev/ttyS0'  # TODO don't work in pyvisa sim backend
+        # port='ASRL4'
 
-		#itt miert kell ujra megnyitni a resource manager t?????????
+        # itt miert kell ujra megnyitni a resource manager t?????????
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(port + '::INSTR', read_termination='\r\n',
                                                                 write_termination='\r\n')
@@ -113,18 +122,17 @@ class EquipmentAntennaROTATOR(Equipment):
 
             self.instance.parity = constants.Parity.none
 
-         
-        #ez a ciklus ide mar minek ha fentebb beallt az irany?????? beallitja az iranyt es itt meg var ennyit????
+        # ez a ciklus ide mar minek ha fentebb beallt az irany?????? beallitja az iranyt es itt meg var ennyit????
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
             act_pos = self.query_instance('C')
 
-            print('actual position:'+str(act_pos))
+            print('actual position:' + str(act_pos))
 
-            measurement=act_pos.split("=")[1]
+            measurement = act_pos.split("=")[1]
 
-            measurement=str(float(measurement)*1.208)
+            measurement = str(float(measurement) * 1.208)
 
             yield dict(time=start_time, result=measurement)
 

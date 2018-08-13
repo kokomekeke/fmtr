@@ -353,10 +353,8 @@ class Kernel(Command):
                     ip_address_1=self.app.config['ETH_GPIB1_HOST'],
                     port1=self.app.config['ETH_GPIB1_PORT']
                 )
-                logging.warning(
-                    'ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
-                logging.warning(
-                    'ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
+                logging.warning('ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
+                logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
 
             self.register_service('rm', rm)
             logging.warning('Instantiated %s resource manager with backend: %s' % (ResourceManagerClass, visa_backend))
@@ -375,7 +373,10 @@ class Kernel(Command):
     def service(self, name):
         #TODO the "name" should be the actual queue like "queue_handler_2"
         try:
+
             if name not in self.service_instances:
+                print('all service instances:'+str(self.service_instances))
+
                 self.service_instances[name] = self.services[name]()
 
             return self.service_instances[name]

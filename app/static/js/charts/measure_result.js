@@ -396,6 +396,7 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
+
     }
 }
 
@@ -414,6 +415,7 @@ class EsmbFftFrequencyCorrMeasureResult extends BaseMeasureResult{
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
+
     }
 }
 

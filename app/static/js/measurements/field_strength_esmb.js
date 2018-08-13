@@ -20,6 +20,8 @@ class FieldStrengthEsmbMeasureHandler extends MeasureHandler {
         this.chart.options.scales.yAxes[0].ticks.max = data.max;
 
         this.chart.data.datasets[0].data = data.data;
+        this.chart.data.datasets[1].data =data.data_limit_max;
+        this.chart.data.datasets[2].data =data.data_limit_min;
 
         $('#parameters tbody').html(data.config);
 

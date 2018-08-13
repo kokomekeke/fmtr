@@ -126,9 +126,12 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 
     measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
 
+    tmrw = datetime.now() + timedelta(days=1)
+    tmrw_midnight = tmrw.replace(hour=0, minute=0, second=0, microsecond=0)
+
     export_form = ExportForm(
-        start_date=from_time if from_str else datetime.now() - timedelta(days=1),
-        end_date=to_time if to_str else datetime.now()
+        start_date=from_time if from_str else tmrw_midnight - timedelta(days=1),
+        end_date=to_time if to_str else tmrw_midnight
     )
 
     return render_template(
@@ -695,6 +698,7 @@ def export_batch(equipment_slug):
 
         generate_images = request_json['generate_images']
         concat_measures = request_json['concat_measures']
+        filter_to_filename = request_json['filter_to_filename']
 
         try:
             if concat_measures:
@@ -704,7 +708,8 @@ def export_batch(equipment_slug):
                     from_time=from_time,
                     to_time=to_time,
                     workstation=app.kernel().workstation,
-                    with_images=generate_images
+                    with_images=generate_images,
+                    filter_to_filename=filter_to_filename,
                 )
             else:
                 meas_export = BatchMeasurementExporter(
@@ -714,6 +719,7 @@ def export_batch(equipment_slug):
                     to_time=to_time,
                     workstation=app.kernel().workstation,
                     with_images=generate_images,
+                    filter_to_filename=filter_to_filename,
                 )
         except BaseException as huhu:
             traceback.print_exc()
