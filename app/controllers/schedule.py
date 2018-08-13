@@ -161,7 +161,7 @@ def delete(id):
     return redirect(redirect_url())
 
 
-@blueprint.route("/schedule/<int:schedule_id>", methods=['POST'])
+@blueprint.route("/schedule/<schedule_id>", methods=['POST'])
 @login_required
 @app.all_schedule_permission.require()
 def edit(schedule_id):

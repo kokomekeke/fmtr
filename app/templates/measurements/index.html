@@ -248,7 +248,9 @@
 
         let measureList = new MeasurementList(
             '.measure-record',
-            '{{ url_for('measurements.measurements.measurement_schedules', measure_id='__id__') }}'
+            '{{ url_for('measurements.measurements.measurement_schedules', measure_id='__id__') }}',
+            '{{ url_for('schedule.edit', schedule_id='__id__') }}',
+
         );
 
         $(function () {

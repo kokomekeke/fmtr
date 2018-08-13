@@ -1,7 +1,8 @@
 class MeasurementList{
 
-    constructor(measure_record_selector, schedules_endpoint_pattern){
+    constructor(measure_record_selector, schedules_endpoint_pattern, schedule_edit_endpoint_pattern){
         this.schedules_endpoint_pattern = schedules_endpoint_pattern;
+        this.schedule_edit_endpoint_pattern = schedule_edit_endpoint_pattern;
         this.measureRecordElements = $(measure_record_selector);
 
         this.init();
@@ -28,6 +29,11 @@ class MeasurementList{
         return endpoint;
     }
 
+    getScheduleEditEndpoint(schedule_id) {
+        let endpoint = this.schedule_edit_endpoint_pattern.replace('__id__', schedule_id);
+        return endpoint;
+    }
+
     addScheduleRecord(parent, data){
         // TODO: triger_metadata dupla stringelés kiszedése backenden
         data.trigger_metadata_parsed = JSON.parse(data.trigger_metadata)
@@ -41,7 +47,7 @@ class MeasurementList{
             'run_type': capitalize(data.run_type),
             'status': (data.status ? 'Enabled' : 'Disabled' )
         };
-        let endpoint = this.getEndpoint(data.measure_id);
+        let endpoint = this.getScheduleEditEndpoint(data.id);
         
         let table_row_template = `<tr>
                                     <td>${values.start_date}</td>
