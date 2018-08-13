@@ -162,7 +162,7 @@ class Kernel(Command):
                 from app import EquipmentPermission
                 from app.models import User, EquipmentRoles, Role
                 from app.models import db_session
-                for right in db_session.query(Role).join('equipment_roles').filter_by(id=current_user.id):
+                for right in db_session.query(Role).join('equipment_roles').join('users').filter(User.id==current_user.id):
                     identity.provides.add(app.EquipmentCreateNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentModifyNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentDeleteNeed(str(right.equipment_id)))
