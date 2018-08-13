@@ -23,6 +23,11 @@ class MeasurementList{
         return this.measureRecordElements.filter('#measure-' + measure_id)
     }
 
+    getEndpoint(measure_id) {
+        let endpoint = this.schedules_endpoint_pattern.replace('__id__', measure_id);
+        return endpoint;
+    }
+
     addScheduleRecord(parent, data){
         // TODO: triger_metadata dupla stringelés kiszedése backenden
         data.trigger_metadata_parsed = JSON.parse(data.trigger_metadata)
@@ -34,8 +39,9 @@ class MeasurementList{
             'type': (data.type === 'date'? 'Exact date' : (data.type === 'infinite' ? 'Végtelen': 'Periodical')),
             'type_meta': data.type === 'date' ? '' : data.trigger_metadata_parsed.period_value+' '+data.trigger_metadata_parsed.period_unit,
             'run_type': capitalize(data.run_type),
-            'status': (data.status ? 'Enabled' : 'Disabled' ),
+            'status': (data.status ? 'Enabled' : 'Disabled' )
         };
+        let endpoint = this.getEndpoint(data.measure_id);
         
         let table_row_template = `<tr>
                                     <td>${values.start_date}</td>
@@ -49,7 +55,7 @@ class MeasurementList{
                                     <td>${values.status}</td>
                                     <td class="text-center">
                                         <div class="btn-group-vertical" role="group">
-                                            <button id="modify_schedule_${values.id}" data-schedule-action schedule="${values.id}" class="btn btn-primary btn-xs">Módosítás</button>
+                                            <button id="modify_schedule_${values.id}" data-schedule-action="${endpoint}" schedule="${values.id}" class="btn btn-primary btn-xs">Módosítás</button>
                                             <form action="/schedule/${values.id}" class="inline-form delete" method="POST" onsubmit="return confirm('Biztosan szeretné törölni?')">
                                                 <input type="hidden" name="_method" value="DELETE" />
                                                 <button type="submit" class="btn btn-danger btn-xs">Törlés</button>
@@ -103,7 +109,7 @@ class MeasurementList{
     updateScheduleList(measure_id){
         let schedulesTable = this.getMeasureRecordElement(measure_id).find('.schedules table tbody');
 
-        let endpoint = this.schedules_endpoint_pattern.replace('__id__', measure_id);
+        let endpoint = this.getEndpoint(measure_id);
         $.get(endpoint, [], (response) => {
             schedulesTable.empty();
 
