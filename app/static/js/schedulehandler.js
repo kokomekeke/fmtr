@@ -59,9 +59,10 @@ class ScheduleHandler {
             this.form.find('#sched_interval_period_unit').attr('value', model.period_unit);
         } else {
             this.form.find('#sched_infinite_start_date').attr('value', model.start_date);
-            this.form.find('#sched_infinite_period_value').attr('value', model.period_value);
-            this.form.find('#sched_infinite_period_unit').attr('value', model.period_unit);
+            this.form.find('#sched_interval_period_value').attr('value', model.period_value);
+            this.form.find('#sched_interval_period_unit').attr('value', model.period_unit);
         }
+
 
 
 
