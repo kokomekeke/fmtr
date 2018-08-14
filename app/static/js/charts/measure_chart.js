@@ -301,7 +301,7 @@ const general_chartable = {
 
               console.log('TT');
               console.log(tooltipItems);
-              console.log('DATA');
+              console.log('DATA_tool_tip');
               console.log(data);
 
               var title = instance.options.tooltips.callbacks.title(tooltipItems, data);
@@ -505,8 +505,8 @@ const general_chartable = {
                 var y = 0;
                 var lineX = 0;
                 var lineY = 0;
-                var marker_x=instance.marker.convertPercentToX(point.box.x);
-                var marker_y=instance.marker.convertPercentToY(point.box.y);
+                var marker_x=instance.marker.convertPercentToX(position.xLabel);
+                var marker_y=element.tooltipPosition().y;
 
                 ctx.save();
 
@@ -522,7 +522,7 @@ const general_chartable = {
                 ctx.lineWidth = 1;
                 ctx.fillStyle = "#000000";
                 ctx.strokeStyle = "#000000";
-                ctx.moveTo(position.x,marker_y+10);
+                ctx.moveTo(position.x,marker_y); //TODO pos not correct
 
                 var halfWidth = point.box.width / 2;
                 var halfHeight = point.box.height / 2;
@@ -1003,26 +1003,28 @@ const duodem_initiable = {
 
         let ctx = this.getCanvasContext(this.element);
 
-        /*
+
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' N koordináta';
             }
         };
-        */
-        /*
+
+
         this.default_options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
                         return (tooltipItems[0].xLabel);
                     },
+                    //let: label = data.datasets[tooltipItem.datasetIndex].label;
+
                     label: function (tooltipItem, data) {
-                        return tooltipItem.yLabel + ' '+data.datasets[2].label +  ' koordináta';
+                        return tooltipItem.yLabel + ' '+data.datasets[1].label +  ' koordináta';
                     }
 
         };
-        */
 
 
+        /*
         this.default_options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
                         return (tooltipItems[0].xLabel);
@@ -1034,6 +1036,7 @@ const duodem_initiable = {
                     }
 
         };
+        */
 
 
 
