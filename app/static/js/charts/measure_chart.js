@@ -1,4 +1,5 @@
-var current_index=0;
+var current_line_index=0;
+var max_curve_num=10;
 
 
 const general_chartable = {
@@ -164,15 +165,23 @@ const general_chartable = {
             return ((pointerX > boxX) && (pointerX < (boxX + box.width)) && (pointerY > boxY) && (pointerY < (boxY + box.height)));
           }, // pointerIsInBox
 
-          // mouse down event handler
+          // mouse down event handler TODO modify
+            //TODO trying to useing the modified index
           onMouseDownHandler: function(event) {
+            var modyfied_index=(instance.marker.data.index*max_curve_num)+current_line_index;
+            console.log('Data actaul index///////////////////////////////////////////');
+                console.log(modyfied_index);
+            console.log('Data index from derect');
+                console.log(instance.marker.data.index);
+
+
             if (instance.marker.dragAndDrop.lastSelectedBoxIndex == null) {
-              if (instance.marker.points[instance.marker.data.index] == null) {
+              if (instance.marker.points[modyfied_index] == null) {
                 // set marker point
-                instance.marker.points[instance.marker.data.index] = instance.marker.data;
+                instance.marker.points[modyfied_index] = instance.marker.data;
               } else {
                 // clear marker point
-                delete instance.marker.points[instance.marker.data.index];
+                delete instance.marker.points[modyfied_index];
               }
             } else {
               // start "drag and drop"
@@ -206,7 +215,9 @@ const general_chartable = {
             instance.chart.render(instance.chart);
           }, // onMouseDownHandler
 
-          // mouse up event handler
+
+          // mouse up event handler TODO modify probably not need for TIME domain measures
+
           onMouseUpHandler: function(event) {
             if (instance.marker.dragAndDrop.lastSelectedBoxIndex != null) {
               var point = instance.marker.points[instance.marker.dragAndDrop.lastSelectedBoxIndex];
@@ -225,7 +236,8 @@ const general_chartable = {
             instance.chart.render(instance.chart);
           }, // onMouseUpHandler
 
-          // mouse move event handler
+          // mouse move event handler TODO modify probably not need for TIME domain measures
+
           onMouseMoveHandler: function(event) {
             // set pointer position
             instance.marker.pointer = {
@@ -241,20 +253,21 @@ const general_chartable = {
               point.box.offsetY = instance.marker.convertPercentToY(instance.marker.pointer.y) - instance.marker.dragAndDrop.startPosition.y;
             } else {
               // update point and box selection
+
               instance.marker.dragAndDrop.lastSelectedBoxIndex = null;
-              instance.chart.getDatasetMeta(0).data.forEach(function(element, index) {
-                if (instance.marker.points[index] != null) {
-                  var point = instance.marker.points[index];
+              instance.chart.getDatasetMeta(current_line_index).data.forEach(function(element, index) {
+                if (instance.marker.points[(index*(max_curve_num+1))+current_line_index] != null) {
+                  var point = instance.marker.points[(index*(max_curve_num+1))+current_line_index];
 
                   // update point selection
-                  point.selected = (instance.marker.data.index == index);
+                  point.selected = (instance.marker.data.index == (index*(max_curve_num+1))+current_line_index);
 
                   // update box selection
                   point.box.selected = instance.marker.pointerIsInBox(point.box);
 
                   // set last selected box index
                   if (point.box.selected == true) {
-                    instance.marker.dragAndDrop.lastSelectedBoxIndex = index;
+                    instance.marker.dragAndDrop.lastSelectedBoxIndex = (index*(max_curve_num+1))+current_line_index;
                   }
                 }
               });
@@ -263,7 +276,7 @@ const general_chartable = {
             // render markers
             instance.chart.render(instance.chart);
           }, // onMouseMoveHandler
-
+            
           // initialize
           initialize: function() {
             // register plugin afterDatasetsDraw handler
@@ -500,14 +513,15 @@ const general_chartable = {
           // render markers
           render: function(element) {
             //var data_index=element.tooltipItems[0].datasetIndex;
-            instance.chart.getDatasetMeta(current_index).data.forEach(function(element, index) {
-              if (instance.marker.points[index] != null) {
+            instance.chart.getDatasetMeta(current_line_index).data.forEach(function(element, index) {
+              if (instance.marker.points[(index*(max_curve_num))+current_line_index] != null) {
                 var ctx = instance.chart.ctx;
                 var position = element.tooltipPosition();
-                var point = instance.marker.points[index];
+                var point = instance.marker.points[(index*(max_curve_num))+current_line_index];
                 console.log('Data index');
-                console.log(current_index);
-                console.log('DATA index');
+                console.log((index*(max_curve_num))+current_line_index);
+                console.log('Time index');
+                console.log(index);
                 var x = 0;
                 var y = 0;
                 var lineX = 0;
@@ -1025,13 +1039,13 @@ const duodem_initiable = {
                     //let: label = data.datasets[tooltipItem.datasetIndex].label;
 
                     label: function (tooltipItem, data) {
-                        current_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
+                        current_line_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
                         return tooltipItem.yLabel + ' '+data.datasets[tooltipItem.datasetIndex].label +  ' koordináta';
                     }
 
         };
 
-        
+
         /*
         this.default_options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
