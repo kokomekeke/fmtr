@@ -47,16 +47,17 @@ class EquipmentNarda(Equipment):
 
 
 
-        config = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
+        spect_setup = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
             'ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
 
-        #print('narda config:' + str(config))
+        self.write_instance(spect_setup)
+        self.logger.info('narda setup spect:'+str(spect_setup))
 
-        print('narda finished')
-        #print(self.query_instance(config))
 
         config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
-        print(self.query_instance(config))
+        self.write_instance(config)
+        self.logger.info('narda config:'+str(config))
+
 
         swe_stat = 0
         max_query = 1000
@@ -78,7 +79,8 @@ class EquipmentNarda(Equipment):
             "period"
         ], parameters)
 
-        print('narda meres')
+        self.logger.info('narda meas begin in prod')
+
         no_of_values = str(parameters['no_val_f'])
         detector = str(parameters['det_f'])
         tracemode = str(parameters['tracemode_f'])
@@ -152,3 +154,5 @@ class EquipmentNarda(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+        self.logger.info('narda finished in prod')
