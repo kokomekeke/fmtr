@@ -1,3 +1,6 @@
+var current_index=0;
+
+
 const general_chartable = {
     default_options: {
         type: 'line',
@@ -495,12 +498,16 @@ const general_chartable = {
           }, // initialize
 
           // render markers
-          render: function() {
-            instance.chart.getDatasetMeta(0).data.forEach(function(element, index) {
+          render: function(element) {
+            //var data_index=element.tooltipItems[0].datasetIndex;
+            instance.chart.getDatasetMeta(current_index).data.forEach(function(element, index) {
               if (instance.marker.points[index] != null) {
                 var ctx = instance.chart.ctx;
                 var position = element.tooltipPosition();
                 var point = instance.marker.points[index];
+                console.log('Data index');
+                console.log(current_index);
+                console.log('DATA index');
                 var x = 0;
                 var y = 0;
                 var lineX = 0;
@@ -1018,12 +1025,13 @@ const duodem_initiable = {
                     //let: label = data.datasets[tooltipItem.datasetIndex].label;
 
                     label: function (tooltipItem, data) {
-                        return tooltipItem.yLabel + ' '+data.datasets[1].label +  ' koordináta';
+                        current_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
+                        return tooltipItem.yLabel + ' '+data.datasets[tooltipItem.datasetIndex].label +  ' koordináta';
                     }
 
         };
 
-
+        
         /*
         this.default_options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
