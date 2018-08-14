@@ -1,5 +1,5 @@
-<div class="well well-smt">
-    <div id=export_alert>
+<div id="export_well" class="well well-smt">
+    <div id="export_alert">
         {% if ssr_export_alert %}
             <div class="alert {{ ssr_export_alert.class }} alert-dismissible">
                     <a href="#"
@@ -13,14 +13,23 @@
     </div>
     <form id="export_form">
         <div class="row">
-            <div class="form-horizontal col-sm-8" style="border-right: 2px solid #ffffff;">
+            <div class="form-horizontal col-sm-9" style="border-right: 2px solid #ffffff;">
                 <div class="form-group">
                     <label for="export_start_date" class="col-sm-2 control-label">
                         {{ export_form.start_date.label }}
                     </label>
-                    <div class="col-sm-8">
+                    <div class="col-sm-5">
                         {{ export_form.start_date(class='form-control padding-md datetimepicker',
                                                                     id="from") }}
+                    </div>
+                    <div class="col-sm-1"></div>
+                    <div class="col-sm-4">
+                            <a id="buttonFilter"
+                            class="btn btn-default btn-block"
+                            onclick="exp_widget.handleFilter();">
+                             <span class="glyphicon glyphicon-filter" aria-hidden="true"></span>
+                             Szűrés
+                         </a>
                     </div>
                 </div>
 
@@ -28,185 +37,76 @@
                     <label for="export_end_date" class="col-sm-2 control-label">
                         {{ export_form.end_date.label }}
                     </label>
-                    <div class="col-sm-8">
+                    <div class="col-sm-5">
                         {{ export_form.end_date(class='form-control padding-md datetimepicker',
                                                                 id="to") }}
                     </div>
                 </div>
+            
             </div>
-            <div class="col-sm-4">
-                <div class="row form-group">
+            <div class="col-sm-3">
+                <div class="row form-group" >
                     <div class="col-sm-12">
-                        <a id="buttonFilter"
-                           class="btn btn-default btn-block">
-                            <span class="glyphicon glyphicon-filter" aria-hidden="true"></span>
-                            Szűrés
-                        </a>
+                            <a onclick="exp_widget.handleExport()"
+                                class="btn btn-default btn-block"
+                                id="buttonExport">
+                                <span class="glyphicon glyphicon-export" aria-hidden="true"></span>
+                                Exportálás
+                                <i id="loading-cog" class="loader hidden gly-spin glyphicon glyphicon-hourglass"></i>
+                            </a>
                     </div>
-                </div>
-                <div class="row form-group">
+                    <hr>
                     <div class="col-sm-12">
-                        <a onclick="sendForm()"
-                           class="btn btn-default btn-block"
-                           id="buttonExport">
-                            <span class="glyphicon glyphicon-export" aria-hidden="true"></span>
-                            Exportálás
-                            <i id="loading-cog" class="loader hidden gly-spin glyphicon glyphicon-hourglass"></i>
-                        </a>
+                            <input type="checkbox" id="generate_images">
+                            <small>képek generálása</small>
+                    </div>
+                    <div class="col-sm-12">
+                            <input type="checkbox" id="concat_measures">
+                            <small>összefűzés</small>
+                    </div>
+                    <div class="col-sm-12">
+                            <input type="checkbox" id="filter_to_filename" checked="true">
+                            <small>intervallum hozzáadás fájlnévhez</small>
                     </div>
                 </div>
             </div>
         </div>
 
     </form>
+    <div id="export_progress_box" class="panel panel-info" style="display:none;">
+        <div class="panel-heading">
+            Az export jelenlegi állapota
+            <a href="#" class="close"
+            onclick="exp_widget.toggleProcessIndicatorsVisbility(false);"
+            aria-label="close">
+            &times;
+            </a>
+        </div>
+        <div class="panel-body">
+            <div class="progress">
+                <div id="progress_bar" class="progress-bar progress-bar-info active" role="progressbar"
+                aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">
+                    [0/0]
+                </div>
+            </div>
+            <textarea class="form-control" rows="10" id="export_log" readonly="true" >
+            </textarea>
+        </div>
+    </div>
+    
 </div>
 
 <script>
-    function sendForm() {
-        let formData = {};
-        formData.form = $("#export_form").serializeArray();
-        formData['checkbox_states'] = JSON.parse(localStorage.getItem("{{ equipment.slug }}-checkbox_states"));
-        formData = JSON.stringify(formData);
-        const batch_zip = new XMLHttpRequest();
-        let url = "{{ url_for('measurements.measurements.export_batch',
-                                        equipment_slug=equipment.slug,
-                                        equipment_id=equipment.id) }}"
-        batch_zip.open('POST', url, true);
-        batch_zip.responseType = 'arraybuffer';
-        /* Handle file as an ajax response */
-        batch_zip.onload = function () {
-            /* Export process stop indication */
-            $('#loading-cog').addClass('hidden');
-            $('#buttonExport').removeAttr('disabled');
-                    
-            export_alert_template = `<div class="alert [[TYPE]] alert-dismissible">
-                                        <a href="#"
-                                            class="close"
-                                            data-dismiss="alert"
-                                            aria-label="close">&times;
-                                        </a>
-                                        [[MSG]]
-                                     </div>`
-
-            if (this.status === 200) {
-                
-                /* Felhasználó értesítése sikeres export állapotárol */
-                $("#export_alert").html(export_alert_template
-                    .replace("[[TYPE]]", "alert-success")
-                    .replace("[[MSG]]", "Az exportok elkészültek, a letöltés hamarosan elindul"));
-            
-                var filename = "";
-                var disposition = batch_zip.getResponseHeader('Content-Disposition');
-                if (disposition && disposition.indexOf('attachment') !== -1) {
-                    var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
-                    var matches = filenameRegex.exec(disposition);
-                    if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
-                }
-                var type = batch_zip.getResponseHeader('Content-Type');
-
-                var blob = typeof File === 'function'
-                    ? new File([this.response], filename, {type: type})
-                    : new Blob([this.response], {type: type});
-                if (typeof window.navigator.msSaveBlob !== 'undefined') {
-                    // IE workaround for "HTML7007: One or more blob URLs were revoked by closing the blob for which they were created. These URLs will no longer resolve as the data backing the URL has been freed."
-                    window.navigator.msSaveBlob(blob, filename);
-                } else {
-                    var URL = window.URL || window.webkitURL;
-                    var downloadUrl = URL.createObjectURL(blob);
-
-                    if (filename) {
-                        // use HTML5 a[download] attribute to specify filename
-                        var a = document.createElement("a");
-                        // safari doesn't support this yet
-                        if (typeof a.download === 'undefined') {
-                            window.location = downloadUrl;
-                        } else {
-                            a.href = downloadUrl;
-                            a.download = filename;
-                            document.body.appendChild(a);
-                            a.click();
-                        }
-                    } else {
-                        window.location = downloadUrl;
-                    }
-
-                    setTimeout(function () {
-                        URL.revokeObjectURL(downloadUrl);
-                    }, 100); // cleanup
-                }
-            } else if (this.status === 204){
-                /* Felhasználó értesítése export hiba válaszrol */
-                $("#export_alert").html(export_alert_template
-                .replace("[[TYPE]]", "alert-info")
-                .replace("[[MSG]]", `Nincs exportálásra kijelölt mérés,
-                                     vagy a szűrt ídősávban még nincs mérési eredmény.`));
-            } else if (this.status === 500){
-                 /* Felhasználó értesítése belső szerver hiba válaszrol */
-                $("#export_alert").html(export_alert_template
-                .replace("[[TYPE]]", "alert-danger")
-                .replace("[[MSG]]", `<strong>500 - Belső szerver hiba</strong>
-                                     lépett fel az exportálás közben.`));
-            }
-        };
-        batch_zip.setRequestHeader('Content-type', 'application/json');
-        batch_zip.send(formData);
-
-         /* Export process start indication */
-         $('#loading-cog').removeClass('hidden');
-         $('#buttonExport').attr('disabled', 'disabled');
-
-    }
-
-
-    $(document).ready(function () {
-        restoreCheckBoxStates()
-    });
-
-    function restoreCheckBoxStates() {
-        let checkbox_states = JSON.parse(localStorage.getItem("{{ equipment.slug }}-checkbox_states"));
-        if (checkbox_states === null) {
-            checkbox_states = {};
-            localStorage.setItem('{{ equipment.slug }}-checkbox_states', JSON.stringify(checkbox_states));
-        }
-        let checkboxs = $('.export-check-box');
-        for (let i = 0; i < checkboxs.length; i++) {
-            let selected = checkboxs[i];
-            selected.checked = checkbox_states[selected.value]
-        }
-    }
-
-    function setCheckBoxState(item) {
-        let checkbox_states = JSON.parse(localStorage.getItem("{{ equipment.slug }}-checkbox_states"));
-        if (!checkbox_states) {
-            checkbox_states = {};
-        }
-        checkbox_states[item.value] = item.checked;
-        localStorage.setItem('{{ equipment.slug }}-checkbox_states', JSON.stringify(checkbox_states));
-    }
-
-
-    function setAllCheckbox(item) {
-        let all_true_checkbox = { {% for measure in all_meas %}
-                "{{ measure.id }}": true,
-            {% endfor %} };
-        if (item.checked) {
-            localStorage.setItem('{{ equipment.slug }}-checkbox_states', JSON.stringify(all_true_checkbox));
-        } else {
-            localStorage.setItem('{{ equipment.slug }}-checkbox_states', JSON.stringify({}));
-        }
-        restoreCheckBoxStates();
-    }
-
-
-    // add buttonFilter onclick handler
-    $("#buttonFilter").on("click", function () {
-        let url = '{{ url_for('measurements.measurements.index', page=page, active_result_page=1, opened_measure_id=1, equipment_slug = equipment.slug, from_str = '__FROM__', to_str = '__TO__') }}';
-        let DATE_FROM_FIELD_VAL = $("#from").val();
-        let DATE_TO_FIELD_VAL = $("#to").val();
-        url = url.replace("__FROM__", DATE_FROM_FIELD_VAL.replace(" ", "_"));
-        url = url.replace("__TO__", DATE_TO_FIELD_VAL.replace(" ", "_"));
-        console.debug("filter measure-runs from", DATE_FROM_FIELD_VAL, "to", DATE_TO_FIELD_VAL);
-        // reload page
-        window.location.href = url;
-    });
+    const init_settings = {
+        export_div: $('#export_well'),
+        export_endpoint: "{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug, equipment_id=equipment.id) }}",
+        filter_endpoint: "{{ url_for('measurements.measurements.index', page=page, active_result_page=1, opened_measure_id=1, equipment_slug = equipment.slug, from_str = '__FROM__', to_str = '__TO__') }}",
+        cancel_endpoint: "{{ url_for('measurements.measurements.cancel_export') }}",
+        all_true_checkbox: { {% for measure in all_meas %} "{{ measure.id }}": {{'false' if measure.no_runs else 'true' }}, {% endfor %} },
+        local_storage_addr: "{{ equipment.slug }}-checkbox_states",
+        socket: socket
+    };
+    $
+    const exp_widget = new ExportWidget(init_settings);
+    exp_widget.init();
 </script>

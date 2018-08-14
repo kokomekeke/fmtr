@@ -34,25 +34,31 @@ class Equipment(LoggableMixin):
         :param address_part:
         :return:
         """
+
         try:
-            serial_port = address_part.replace('ASRL', '').replace('::INSTR', '')
-            if platform.platform() == 'Windows' or (
-                    kernel.app.config['VISA_BACKEND'] != '@py' or kernel.app.config['VISA_BACKEND'] != '@ni'):
-                digits = [s for s in serial_port.split('ttyS') if s.isdigit()]
-                platform_dependent_port = digits[0]
+            if ((kernel.environment) != 'deployment'):
+                serial_port = address_part.replace('ASRL', '').replace('::INSTR', '')
+                if platform.platform() == 'win32' or (
+                        kernel.app.config['VISA_BACKEND'] != '@py' or kernel.app.config['VISA_BACKEND'] != '@ni'):
+                    digits = [s for s in serial_port.split('ttyS') if s.isdigit()]
+                    platform_dependent_port = digits[0]
+                else:
+                    platform_dependent_port = serial_port
+
+                serial_resource_name = 'ASRL%s::INSTR' % platform_dependent_port
+
+                self.logger.warning(
+                    'Resolved serial resource name[visa-backend="%s", platform="%s", environment="%s"]: "%s" -> "%s"' % (
+                        platform.platform(),
+                        kernel.app.config['VISA_BACKEND'],
+                        kernel.environment,
+                        address_part,
+                        serial_resource_name
+                    ))
             else:
-                platform_dependent_port = serial_port
+                serial_resource_name = '%s::INSTR' % address_part
 
-            serial_resource_name = 'ASRL%s::INSTR' % platform_dependent_port
 
-            self.logger.warning(
-                'Resolved serial resource name[visa-backend="%s", platform="%s", environment="%s"]: "%s" -> "%s"' % (
-                    platform.platform(),
-                    kernel.app.config['VISA_BACKEND'],
-                    kernel.environment,
-                    address_part,
-                    serial_resource_name
-                ))
 
             return serial_resource_name
         except BaseException as e:

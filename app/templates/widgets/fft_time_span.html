@@ -48,9 +48,11 @@
 
             /* Indicator ertek es Label csereje, a ws kapott allapot alapjan */
             window.addEventListener('current_context_changed', function (e) {
-                $('#fft_time_span_indicator').val(e.detail.current_delay_time);
-                $('#fft_time_span_label').html(e.detail.current_delay_name);
-                console.debug('Context changed', e.detail);
+                if (e.detail) {
+                    $('#fft_time_span_indicator').val(e.detail.current_delay_time);
+                    $('#fft_time_span_label').html(e.detail.current_delay_name);
+                    console.debug('Context changed', e.detail);
+                }
             });
         });
 </script>

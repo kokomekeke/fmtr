@@ -1,19 +1,4 @@
 <div class="col-sm-12">
-    <h5>Yaesu</h5>
-</div>
-{% with form=antenna_rotator %}
-{% include 'measurements/antenna_rotator/dashboard.html' %}
-{% endwith %}
-
-<div class="col-sm-12">
-    <h5>MIKI Paraméterek</h5>
-</div>
-{% with form=miki_selector %}
-{% include 'measurements/miki_selector/dashboard.html' %}
-{% endwith %}
-
-
-<div class="col-sm-12">
     <h5>ESMB Paraméterek</h5>
 </div>
 
@@ -45,28 +30,7 @@
         </div>
     </div>
 </div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.interval.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                {{ form.interval(class='form-control input-sm', type='number', min=1, max=900) }}
-                <span class="input-group-addon">sec</span>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        {{ form.period.label(class="col-sm-4 text-right meas-label") }}
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                {{ form.period(class='form-control input-sm', type='number', min=1, max=60) }}
-                <span class="input-group-addon">sec</span>
-            </div>
-        </div>
-    </div>
-</div>
+
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.dem_f.label(class="col-sm-4 text-right meas-label") }}
@@ -105,3 +69,88 @@
         </div>
     </div>
 </div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.interval.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.interval(class='form-control input-sm', type='number', min=1, max=900) }}
+                <span class="input-group-addon">sec</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.period.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.period(class='form-control input-sm', type='number', min=1, max=60) }}
+                <span class="input-group-addon">sec</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-sm-12">
+    <h5>Miki selector</h5>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.ant_addr_first_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.ant_addr_first_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.inst_addr_first_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            {{ form.inst_addr_first_f(class='form-control input-sm') }}
+        </div>
+    </div>
+</div>
+
+<div class="col-sm-12">
+    <h5>Antenna forgató</h5>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.set_pos_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.set_pos_f(class='form-control', type='number', min=0, max=360, step=1) }}
+                <span class="input-group-addon">deg</span>
+            </div>
+        </div>
+    </div>
+</div>
+<!--TODO: ez kell?-->
+<div class="form-group col-sm-12" style="display:none;">
+    <div class="row">
+        {{ form.act_pos_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.act_pos_f(class='form-control', type='number', min=0, max=360, step=1) }}
+
+                <span class="input-group-addon">deg</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.rot_req_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                <input type="checkbox" id="rot_req_f" name="rot_req_f" value="True">
+            </div>
+        </div>
+    </div>
+</div>
+

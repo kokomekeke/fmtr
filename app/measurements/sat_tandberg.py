@@ -4,6 +4,7 @@ import eventlet
 import datetime
 from statistics import median
 
+
 from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
@@ -51,44 +52,28 @@ class MeasureServiceSATTandberg(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-    def optimize_data_for_chart(self, row):
-        data = row['sum_result']
-        data = float(data['signal_level'])
+    def optimize_data_for_chart(self, **kwargs):
+        data = kwargs['result']
+        print('tandberg data:'+str(data))
+        data_level = int(data['signal_level'])
+        data_cn = int(data['cn_ratio']) / 100
+        data_margin = int(data['ebn_margin']) / 100
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=data
+            chart_level=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(data_level, 0, 0)
+            ),
+            chart_cn=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(data_cn, 0, 0)
+            ),
+            chart_margin=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(data_margin, 0, 0)
+            )
         )
 
-    def optimize_data_for_cn(self, row):
-        data = row['sum_result']
-        data=float(data['cn_ratio'])/100
-
-
-        return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=data
-        )
-
-    def optimize_data_for_margin(self, row):
-        data = row['sum_result']
-        data=float(data['ebn_margin'])/100
-
-
-        return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=data
-        )
-
-    def optimize_data_for_input_level(self, row):
-        data = row['sum_result']
-        data=data['signal_level']
-
-
-        return dict(
-            x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            y=data
-        )
 
 
     def get_labels_for_chart(self):
@@ -97,16 +82,13 @@ class MeasureServiceSATTandberg(MeasureService):
         return []
 
 
-    def get_additional_calculation(self, data, input_level, cn):
-        print("doing addtiional calculations in sat"+str(data))
-        cn_ratio = float((data['cn_ratio'])/100)
-        signal_level = float(data['signal_level'])
-        ebn_margin = float((data['ebn_margin'])/100)
-        ber =float( data['ber'])
-
-
-        #data=[{'y': 57.1, 'x': '2018-04-17 19:12:08'}, {'y': 57.2, 'x': '2018-04-17 19:12:09'}, {'y': 57.0, 'x': '2018-04-17 19:12:10'}, {'y': 56.9, 'x': '2018-04-17 19:12:11'}, {'y': 57.0, 'x': '2018-04-17 19:12:12'}, {'y': 56.9, 'x': '2018-04-17 19:12:13'}]
-        data=input_level
+    def get_additional_calculation(self, **kwargs):
+        data = kwargs['result']
+        print('tandberg data:' + str(data))
+        signal_level = int(data['signal_level'])
+        data_cn = int(data['cn_ratio']) / 100
+        data_margin = int(data['ebn_margin']) / 100
+        '''
         values = [d['y'] for d in data]
 
         min_value = min(values)
@@ -116,43 +98,61 @@ class MeasureServiceSATTandberg(MeasureService):
 
         min_value_cn = min(values_cn)
         max_value_cn = max(values_cn)
-
+        '''
         calculation = {
 
-            'min': min_value,
-            'max': max_value,
-            'median': median(values),
-            'range': (max_value - min_value),
-            'min_cn': min_value_cn,
-            'max_cn': max_value_cn,
-            'median_cn': median(values_cn),
-            'range_cn': (max_value_cn - min_value_cn),
-            'cn_ratio': cn_ratio,
             'signal_level': signal_level,
-            'ebn_margin': ebn_margin,
-            'ber': ber,
-
 
         }
 
+
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('signal_level').set_value_from_owner().set_unit(unit='dBm').append() \
-            .physical_value('max').set_value_from_owner().set_unit(unit='dBm').append() \
-            .physical_value('median').set_value_from_owner().set_unit(unit='dBm').append() \
-            .physical_value('min').set_value_from_owner().set_unit(unit='dBm').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBm').append() \
-            .physical_value('cn_ratio').set_value_from_owner().set_unit(unit='dB').append() \
-            .physical_value('max_cn').set_value_from_owner().set_unit(unit='dB').append() \
-            .physical_value('median_cn').set_value_from_owner().set_unit(unit='dB').append() \
-            .physical_value('min_cn').set_value_from_owner().set_unit(unit='dB').append() \
-            .physical_value('range_cn').set_value_from_owner().set_unit(unit='dB').append() \
-            .physical_value('ebn_margin').set_value_from_owner().set_unit(unit='dB').append() \
-            .physical_value('ber').set_value_from_owner().set_unit(unit='').append() \
+
+
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
+    def get_indicators(self, **kwargs):
+        calculation = dict()
+
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation)
+
+        return calculation_representation_builder.build()
+
+    def map_start_status(self, **kwargs):
+        base_kwargs = super().map_start_status(**kwargs)
+
+        return dict(
+            **base_kwargs
+        )
+
+    def map_chart_data(self, **kwargs):
+        super().map_chart_data(**kwargs)
+        print('act data to chart:'+str(kwargs['chart_level']))
+        print('act data to chart:' + str(kwargs['chart_cn']))
+        print('act data to chart:' + str(kwargs['chart_margin']))
+        return dict(
+            **kwargs,
+            data_level=self.session.data['chart_level'],
+            data_cn=self.session.data['chart_cn'],
+            data_margin=self.session.data['chart_margin'],
+            labels=self.get_labels_for_chart()
+        )
+
+    def map_live_data(self, **kwargs):
+        return self.map_chart_data(**kwargs)
+
+    def map_end_status(self, **kwargs):
+        base_kwargs = super().map_end_status(**kwargs)
+
+        return dict(
+            **base_kwargs
+        )
+
+    '''
     def run(self):
         print("sat running measure")
         # NEM KELL GRAFIKON MIN MAX, UGRALOSAN KERIK
@@ -186,13 +186,13 @@ class MeasureServiceSATTandberg(MeasureService):
                 print('jsonable res:'+str(self.measure_margin))
 
                 chart_data = dict(
-                    data=self.measure_results,
-                    data_cn=self.measure_cn,
-                    data_mg=self.measure_margin,
-                    labels=self.get_labels_for_chart(),
-                    additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(row['sum_result'], self.measure_input_level, self.measure_cn))
+                    data=self.measure_results
+                    #data_cn=self.measure_cn,
+                    #data_mg=self.measure_margin,
+                    #labels=self.get_labels_for_chart(),
+                    #additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(row['sum_result'], self.measure_input_level, self.measure_cn))
                 )
-                self.save_result(row, chart_data)
+                self.save_result(row, chart_data, additional_calculation=LabelMap.get_label_value_map('additional_calculations', self.get_additional_calculation(row['sum_result'], self.measure_input_level, self.measure_cn)))
                 print('data for'+str(row['sum_result']))
 
                 print(str(chart_data))
@@ -202,7 +202,7 @@ class MeasureServiceSATTandberg(MeasureService):
             socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
 
         socket.emit('m_' + self.name + '_status', dict(status='stop'))
-
+    '''
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)

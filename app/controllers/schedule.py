@@ -26,7 +26,7 @@ from app.pagination import Pagination
 from app.scheduler import Scheduler
 from app.forms.scheduler_form import SchedulerForm
 from app.forms.export_form import ExportForm
-from app.exporters.base_measurement import BaseMeasurementExport, SingleMeasurementExport
+from app.exporters.base_measurement import SingleMeasurementExporter
 from flask_sqlalchemy import event
 from app.models import Schedule
 from app.utils import __str2time
@@ -72,24 +72,29 @@ def index(from_str, to_str):
                            now=datetime.now())
 
 
-@blueprint.route("/schedule/<id>/status", methods=['POST'])
+@blueprint.route("/schedule/<id>/status/<string:state>")
 @login_required
-def status(id):
+def status(id, state):
     schedule = db_session.query(Schedule).get(int(id))
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
-    if int(request.form['status']) == 1:
+    if state == 'RESUME':
         schedule.status = True
-        scheduler.resume_job(schedule.job_id)
-    else:
+        db_session.commit()
+        if schedule.job_id:
+            scheduler.resume_job(schedule.job_id)
+            return 'Sikeres modositas (RESUMED)'
+        else:
+            return 'Ehezz a schedule-hoz nincs felvett job_id.'
+    elif state == 'PAUSE':
         schedule.status = False
-        scheduler.pause_job(schedule.job_id)
-
-    db_session.commit()
-
-    flash('Az ütemezés sikeresen frissítve lett.', 'success')
-
-    return redirect(redirect_url())
-
+        db_session.commit()
+        if schedule.job_id:
+            scheduler.pause_job(schedule.job_id)
+            return 'Sikeres modositas (PAUSED)'
+        else:
+            return 'Ehezz a schedule-hoz nincs felvett job_id.'
+    elif state == 'QUERY':
+        return 'JOB jelenlegi állapota: {}'.format(schedule.status)
 
 @blueprint.route("/schedule/<int:id>", methods=['GET'])
 @login_required
@@ -147,6 +152,8 @@ def delete(id):
 
         if job_id is not None:
             scheduler.remove_job(job_id)
+
+    # FIXME: ez itt nagyon fura... usernek azt mondjuk minden ok, egyebkent meg JobLookUp error.
     except JobLookupError as e:
         app.kernel().app.logger.warning('Job[%s] lookup failed on delete of schedule[%s]' % (job_id, schedule.id))
     flash('Schedule was deleted successfully', 'success')
@@ -211,7 +218,7 @@ def detail(schedule_id, run_id, page):
     else:
         measure_results = None
     print('available to get id')
-    exporter = SingleMeasurementExport(
+    exporter = SingleMeasurementExporter(
         measure_run_id=measure_run.id,
         workstation_id=measure.equipment.workstation_id
     )
@@ -243,12 +250,11 @@ def export(id):
     print("exporting in measuremnet base")
     measure_run = db_session.query(MeasureRun).get(id)
     isZip = bool(request.form.get("to_zip"))
-    export = SingleMeasurementExport(
+    export = SingleMeasurementExporter(
         measure_run_id=id,
-        workstation_id=measure_run.measure.equipment.workstation_id,
-        to_zip=isZip
+        workstation_id=measure_run.measure.equipment.workstation_id
     )
-    export.export_in_thread()
+    export.run_export()
     if isZip:
         datetime_time.sleep(200)
         return export.download_response_zipped()
@@ -260,7 +266,7 @@ def export(id):
 @login_required
 def download_export(run_id, file_name):
     print("downloeading export in meas base")
-    file_path = os.path.join(BaseMeasurementExport.EXPORT_FOLDER, str(run_id), file_name)
+    file_path = os.path.join(app.kernel().app.config['EXPORT_FOLDER'], str(run_id), file_name)
 
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
 

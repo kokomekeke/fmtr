@@ -8,6 +8,8 @@ from app.forms.widgets import GlobalVarWidget
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_esmb_fft import MeasureServiceFieldStrengthESMBFFT
 from app.models import GlobalVar
+from wtforms.ext.sqlalchemy.fields import QuerySelectField
+from app.forms import antennas
 
 MEASUREMENT_SLUG = 'field_strength_esmb_fft'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
@@ -25,17 +27,21 @@ class FieldStrengthESMBFFTFormFactory():
 
 
 class FieldStrengthESMBFFTForm(BaseMeasureForm):
-    esmb_id = IntegerField(
-        validators=[
-            validators.optional()
-        ]
-    )
 
     # mixer_factor = IntegerField(labels.get_label('mixer_factor'), validators=[DataRequired('Factor is required')], default=10)
 
+    antenna = QuerySelectField(
+        label=labels.get_label('antenna'),
+        validators=[DataRequired('Antenna type is required.')],
+        query_factory=antennas(MEASUREMENT_SLUG),
+        get_pk=lambda x: x.id,
+        get_label=lambda x: x.name,
+        default=1)
+
+
     frequency_f = IntegerField(
         label=labels.get_label('frequency_f'),
-        validators=[DataRequired('Frequency is required')],
+        validators=[DataRequired('FFT frequency is required')],
         default=75000
     )
 
@@ -111,3 +117,82 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         default=GlobalVar.get('esmb_fft_mixer'),
         widget=GlobalVarWidget()
     )
+
+    det_f = SelectField(
+        labels.get_label('det_f'),
+        validators=[DataRequired('Detector is required.')],
+        choices=[
+            ('POS', 'PEAK'),
+            ('PAV', 'AVG'),
+            ('FAST', 'FAST'),
+            ('RMS', 'RMS')
+        ],
+        default='PAV')
+
+    receiver_frequency_f = IntegerField(
+        labels.get_label('frequency_f'),
+        validators=[
+            DataRequired('Receiver frequency is required')
+        ],
+        default=540000)
+
+    dem_f = SelectField(
+        labels.get_label('dem_f'),
+        validators=[DataRequired('Demodulation mode is required.')],
+        choices=[
+            ('AM', 'AM'),
+            ('CW', 'CW'),
+            ('USB', 'USB'),
+            ('ISB', 'ISB'),
+            ('LSB', 'LSB')
+        ], default='AM')
+
+    bw_f = SelectField(
+        labels.get_label('bw_f'),
+        validators=[
+            DataRequired('KF bandwidth is required.')
+        ], choices=[
+            (150, '150'),
+            (300, '300'),
+            (600, '600'),
+            (1000, '1000'),
+            (1500, '1500'),
+            (2500, '2500'),
+            (3000, '3000'),
+            (4000, '4000'),
+            (6000, '6000'),
+            (8000, '8000'),
+            (9000, '9000')
+        ],
+        default=9000,
+        coerce=int)
+
+    divider_f = SelectField(
+        labels.get_label('divider_f'),
+        validators=[DataRequired('Divider mode is required.')], choices=[
+            ('LOW NOISE', 'LOW NOISE'),
+            ('NORMAL', 'NORMAL'),
+            ('LOW DISTORSION', 'LOW DISTORSION')
+        ], default='NORMAL')
+
+    meas_time_f = IntegerField(
+        labels.get_label('meas_time_f'),
+        validators=[
+            DataRequired('Measurement time is required')
+        ],
+        default=200)
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            DataRequired('Measurement min limit is required')
+        ],
+        default=40)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            DataRequired('Measurement max limit is required'),
+            GreaterThan('min_limit_f', message='Max limit must be larger than Start frequency.')
+        ],
+        default=140)

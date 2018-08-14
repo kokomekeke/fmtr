@@ -138,6 +138,7 @@ class Kernel(Command):
 
         @identity_loaded.connect_via(self.app)
         def on_identity_loaded(sender, identity):
+
             # Identity felhasználó beállítása
             from flask_login import current_user
             import app
@@ -160,7 +161,8 @@ class Kernel(Command):
                 # Eszköz szintű jogosultságok frissítése
                 from app import EquipmentPermission
                 from app.models import User, EquipmentRoles, Role
-                for right in EquipmentRoles.query.join(Role).join(Role.users).filter_by(id=current_user.id):
+                from app.models import db_session
+                for right in db_session.query(EquipmentRoles).join(Role).join(Role.users).filter_by(id=current_user.id):
                     identity.provides.add(app.EquipmentCreateNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentModifyNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentDeleteNeed(str(right.equipment_id)))
@@ -351,10 +353,8 @@ class Kernel(Command):
                     ip_address_1=self.app.config['ETH_GPIB1_HOST'],
                     port1=self.app.config['ETH_GPIB1_PORT']
                 )
-                logging.warning(
-                    'ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
-                logging.warning(
-                    'ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
+                logging.warning('ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
+                logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
 
             self.register_service('rm', rm)
             logging.warning('Instantiated %s resource manager with backend: %s' % (ResourceManagerClass, visa_backend))
@@ -371,12 +371,17 @@ class Kernel(Command):
             self.services[name] = service
 
     def service(self, name):
+        #TODO the "name" should be the actual queue like "queue_handler_2"
         try:
+
             if name not in self.service_instances:
+                print('all service instances:'+str(self.service_instances))
+
                 self.service_instances[name] = self.services[name]()
 
             return self.service_instances[name]
         except BaseException as e:
+
             self.app.logger.error(str(e))
             raise ApplicationException(cause=e, message='Missing services, please check your installation.')
 
@@ -421,6 +426,9 @@ class Server(Kernel, Command):
                dest='workstation',
                default='hun_tarnok_khrh',
                help="Set the current workstation, by slug, default=hun_tarnok_khrh"),
+        Option('--disable-measure', dest='disable_measure', action='store_true', help="Disable measurement"),
+        Option('--disable-scheduler', dest='disable_scheduler', action='store_true', help="Disable schedule"),
+        Option('--disable-ui-edit', dest='disable_ui_edit', action='store_true', help="Disable user-interface"),
         Option('--show-all-measurement', '-a',
                dest='show_all_measurement',
                default=False,
@@ -485,11 +493,23 @@ class Server(Kernel, Command):
         self.app.logger.info('Initialize middlewares')
         self.register_middlewares()
 
-        self.app.logger.info('Run scheduler')
-        self.run_scheduler()
+        if self.app.config['DISABLE_SCHEDULER'] == False:
+            self.app.logger.warning('Run scheduler')
+            self.run_scheduler()
+        else:
+            self.app.logger.warning('Scheduler is disabled, none of the schedule functionality working')
 
-        self.app.logger.info('Initialize queues')
-        self.init_queues()
+        if self.app.config['DISABLE_MEASURE'] == False:
+            self.app.logger.warning('Initialize queues')
+            self.init_queues()
+        else:
+            self.app.logger.warning('Measurement is disabled, none of the measurement functionality working')
+
+        if self.app.config['DISABLE_UI_EDIT']:
+            self.app.logger.warning('User-interface edit mode is disabled, none of the edit functionality working')
+        else:
+            self.app.logger.warning('User-interface edit mode is enabled')
+
 
         def signal_handler(signal, frame):
             import app
@@ -550,14 +570,66 @@ class Server(Kernel, Command):
         try:
 
             from app.queuehandler import QueueHandler
-            for measurement in self.app.config['MEASUREMENTS']:
+
+
+            for que_id in range(1, 6, 1): #here we set the number of the queues
+
+            #for measurement in self.app.config['MEASUREMENTS']:
+                '''                
                 self.app.logger.warning('Try to make connections for equipment "%s"' % measurement)
+
+                if measurement=='narda':
+                    que_id=1
+                if measurement=='occupancy_hp':
+                    que_id=2
+                if measurement=='field_strength_hp':
+                    que_id=3
+                if measurement=='field_strength_esmb':
+                    que_id=4
+                if measurement=='field_strength_ek':
+                    que_id=5
+                if measurement=='field_strength_esmb_fft':
+                    que_id=4
+                if measurement=='frequency_ek_fft':
+                    que_id=7
+                if measurement=='esmb_fft_frequency_corr':
+                    que_id=8
+                if measurement=='fft_frequency_corr':
+                    que_id=9
+
+                if measurement=='gps_request':
+                    que_id=10
+                if measurement=='antenna_rotator':
+                    que_id=11
+                if measurement=='miki_selector':
+                    que_id=12
+                if measurement=='adam_relay':
+                    que_id=13
+                if measurement=='esmb_urh':
+                    que_id=14
+                if measurement=='urh_band_measure_hp':
+                    que_id=15
+                if measurement=='urh_band_measure_hp_tandberg':
+                    que_id=16
+                if measurement=='urh_demodulation':
+                    que_id=17
+                if measurement=='sat_tandberg':
+                    que_id=18
+                if measurement=='duodem':
+                    que_id=19
+                '''
+
+                #TODO the que handler indentified by the IDs!!!
+                #TODO we check the begin of the que
                 queue_handler = QueueHandler(
                     socketio=self.socketio,
-                    measure_name=measurement
+                    que_id=que_id
                 )
                 queue_handler.start_worker()
-                self.register_service('queue_handler_' + measurement, queue_handler)
+
+                self.register_service('queue_handler_' + str(que_id), queue_handler)
+                print('put into que handler:'+'id:'+str(que_id))
+
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Measurement queues initialization failed')
@@ -588,6 +660,10 @@ class Server(Kernel, Command):
             raise ApplicationException(cause=ex, message='Scheduler initialization failed')
 
     def register_blueprints(self):
+        import matplotlib
+        matplotlib.use('Agg')
+        current_app.logger.info("Set Matplotlib backend: %s" % matplotlib.get_backend())
+
         current_app.logger.info("Registering blueprints ...")
 
         from app.controllers.measurements.narda import blueprint as narda_blueprint
@@ -652,9 +728,9 @@ class Server(Kernel, Command):
 
     def shutdown(self):
         self.app.logger.warning('Application shut down')
-
-        scheduler = self.service('scheduler')
-        scheduler.shutdown()
+        if self.app.config['DISABLE_SCHEDULER'] == False:
+            scheduler = self.service('scheduler')
+            scheduler.shutdown()
 
         super().shutdown()
         try:

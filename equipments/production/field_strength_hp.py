@@ -1,6 +1,8 @@
 from equipments.equipment_base import *
 import time
 
+from datetime import timedelta
+import datetime
 
 @kernel.service_decorator('field_strength_hp_eq')
 class EquipmentFieldStrengthHP(Equipment):
@@ -35,7 +37,9 @@ class EquipmentFieldStrengthHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
-        self.write_instance('IP')
+        #self.write_instance('IP')
+
+        self.write_instance('ST AUTO')
 
         start_freq = start_freq / 1000  # start freq in kHz
         if start_freq < 1000:
@@ -54,10 +58,11 @@ class EquipmentFieldStrengthHP(Equipment):
         else:
             self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
 
-        self.write_instance('ST ' + str(sweep_time))
+        #TODO we should set the ST or not?
+        #self.write_instance('ST ' + str(sweep_time))
 
         # TODO vbw ratio not need
-        # self.write_instance('VBR ' + vbw_rbw)
+        self.write_instance('VBR ' + vbw_rbw)
 
         if inp_att != "-1":
             self.write_instance('AT ' + inp_att)
@@ -72,13 +77,16 @@ class EquipmentFieldStrengthHP(Equipment):
         else:
             self.write_instance('CLRW TRA')
 
-        buff = self.query_instance('TRA?')
 
         self.write_instance('MEASOFF')
         self.write_instance('CONTS')
         self.write_instance('MKPK HI')
         # input impedance config to 50 OHm
         self.write_instance('INZ 50')
+
+        st_num = float(self.query_instance('ST?'))
+        sweep_time = float(('%f' % st_num))
+        print('act st:'+str(sweep_time))
 
     def measure(self, parameters):
         self.check_parameters([
@@ -97,29 +105,89 @@ class EquipmentFieldStrengthHP(Equipment):
 
         first_run = True
         start_time = time.time()
-        for x in range(0, int(interval / period)):
-
+        index=1
+        for x in range(0, (int(interval / period))+1):
+            cyc_begin_time=time.time()
             self.write_instance('MKPK HI')
             sweep_time = self.query_instance("ST?")
-            measurement = self.query_instance('MKA?')
+            mk_lev=measurement = float(self.query_instance('MKA?'))
             self.write_instance('MKOFF ALL')
 
-            if first_run == True:
-                result = str(self.query_instance('TRA?'))
-            else:
-                result = result + ',' + str(self.query_instance('TRA?'))
+            self.write_instance('RL ' + str(int(mk_lev) + 10))  # set the required reference level
+            reference = float(self.query_instance("RL?"))
+            # print('Reference level.....:' + str(reference))
 
-            act_time = time.time()
-            yield dict(
-                start_time=start_time,
-                time=act_time,
-                result=measurement,
-                time_domain_result=result.strip("\r\n\t").split(','),
-                sweep_time=float(sweep_time)
-            )
+            # auto attenuation setting
+            if float(mk_lev) >= 0:
+                self.write_instance('AT 20')
+                attenuator = 20
+            elif float(mk_lev) >= -10:
+                self.write_instance('AT 10')
+                attenuator = 10
+            else:
+                self.write_instance('AT 0')
+                attenuator = 0
+
+            sweep_t= float(('%f' % float(sweep_time)))
+            time.sleep(2 * sweep_t)
+
+            trac=str(self.query_instance('TRA?'))
+
+            trac_elem = trac.split(',')
+            trac = ""
+            for i_err_handle in range(1, 401):  # TODO get the no of values from sw
+                try:
+                    act_elem = float(trac_elem[i_err_handle])
+                    if i_err_handle == 1:
+                        trac = str(act_elem)
+                    else:
+                        trac = trac + ',' + str(act_elem)
+                except (IndexError, ValueError):
+                    print('occured a value or index error')
+                    self.logger.warning('occured a value or index error')
+                    act_elem = float('-100.02')
+                    if i_err_handle == 1:
+                        trac = str(act_elem)
+                    else:
+                        trac = trac + ',' + str(act_elem)
+
+            if first_run == True:
+                result = trac
+            else:
+                result = result + ',' + trac
+
+
+
+            '''
+            act_time = start_time+(period*x)
+            end_time = start_time+(interval)
+
+            print('time calc:'+str(act_time)+','+str(end_time))
+            '''
+
+            act_time=time.time()
+            end_time=start_time+period*index
+
+            start_date=datetime.datetime.fromtimestamp(start_time).strftime('%Y-%m-%d %H:%M:%S')
+
+            end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
+
+            if (x!=0):
+
+                yield dict(
+                    start_time=start_time,
+                    end_time=end_time,
+                    time=act_time,
+                    result=measurement,
+                    time_domain_result=result.strip("\r\n\t").split(','),
+                    attenuator=attenuator,
+                    sweep_time=float(sweep_time),
+                    reference=reference
+                )
 
             first_run = False
-            end_time = time.time()
-            sl = period - (end_time - start_time)
+
+            index=index+1
+            sl = period - (act_time - cyc_begin_time)
             if sl > 0:
                 time.sleep(sl)

@@ -1,3 +1,4 @@
+from app.label_map import TypeLabelMap, labels
 from app.measurements.base import *
 import app
 import eventlet
@@ -14,6 +15,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     # Data calculation precision
     DATA_PRECISION = 2
+    alert_status='Normal'
 
     SHIFT_NUMBER = 0
     name = 'field_strength_esmb'
@@ -60,6 +62,20 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    @property
+    def horizontal_title(self):
+        return 'Idő'
+
+    @property
+    def vertical_title(self):
+        return 'dBuV/m'
+
+    def apply_horizontal_axis(self, figurine):
+        figurine.autofmt_xdate()
+
+    def apply_vertical_axis(self, figurine):
+        pass
+
     def config_equipment(self, config):
         print("configin eq in esmb" + str(config))
         self.config = config
@@ -67,18 +83,53 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        self.min_limit=config['min_limit_f']
+        self.max_limit = config['max_limit_f']
+
 
         super().config_equipment(self.equipment_params)
+
+    def tolerance_decision(self, **kwargs):
+        #TODO decide by max level is the measure in the tolerance
+        raw_data = float(kwargs['result'].strip("\r\n\t"))
+        data=self.do_calculation(raw_data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
+
+        if ((data)>(self.max_limit)):
+            self.alert_status='Over'
+        elif ((data)<(self.min_limit)):
+            self.alert_status='Under'
+        else:
+            self.alert_status='Normal'
+
+        #TODO give the parameter to the gui
+        self.logger.warning("%s actual alert" % (self.alert_status))
+
+        return str(self.alert_status)
 
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in esmb")
         data = kwargs['result'].strip("\r\n\t")
+        data_limit_min = self.min_limit
+        data_limit_max = self.max_limit
+        alert=self.alert_status
         self.amp_k_fact = kwargs['amp_k_fact']
         return dict(
             chart=dict(
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
-            )
+            ),
+            chart_limit_max=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=data_limit_max
+            ),
+            chart_limit_min=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=data_limit_min
+            ),
+            alert_to_log=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.alert_status
+            ),
         )
 
     def get_labels_for_chart(self):
@@ -92,7 +143,9 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        self.logger.warning('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        alert=str(self.alert_status)
+
 
         values = [float(d['y']) for d in self.session.data['chart']]
 
@@ -105,14 +158,16 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             min=min_value,
             max=max_value,
             median=median_value,
-            range=range_value
+            range=range_value,
+            alert=alert,
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
+            .physical_value('alert').set_value_from_owner().append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -138,6 +193,9 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         return dict(
             **kwargs,
             data=self.session.data['chart'],
+            data_limit_max=self.session.data['chart_limit_max'],
+            data_limit_min=self.session.data['chart_limit_min'],
+            alert=self.session.data['alert_to_log'],
             labels=self.get_labels_for_chart(),
             begin_time=self.begin_time
         )
@@ -145,10 +203,16 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     def map_live_data(self, **kwargs):
         return self.map_chart_data(**kwargs)
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure)
-
-        header_map['antenna']['value'] = db_session.query(Antenna).get(header_map['antenna']['value']).name
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
+        try:
+            header_map['antenna']['value'] = antenna.name
+            # Set mapping to detector value
+            mapper = TypeLabelMap('det_f')
+            detector_value = mapper.get_label(header_map['det_f']['value'], header_map['det_f']['value'])
+            header_map['det_f']['value'] = detector_value
+        except BaseException:
+            traceback.print_exc()
 
         return header_map
 
@@ -158,3 +222,11 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             measure_result=measure_result,
             k_factor=k_factor,
             value=data['result'])]
+
+    def map_markers(self, index, marker):
+        return [
+            str(index),
+            str(marker['title']), # Date
+            str(self._convert_data(self.strip_unit(marker['label']))), # Field strength
+            str(marker['text']), # Comment
+        ]

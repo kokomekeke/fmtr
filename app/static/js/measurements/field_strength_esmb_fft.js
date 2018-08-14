@@ -30,33 +30,42 @@ class FieldStrengthEsmbFftMeasureHandler extends MeasureHandler {
 
         t.chart_data = d;
 
-        t.chart.data.datasets[0].data = d.data;
+        this.chart.data.datasets[0].data = d.data;
 
-//        t.chart.data.datasets[1].data = [
-//            {
-//                x: d.left_freq,
-//                y: chart_min
-//            },
-//            {
-//                x: d.left_freq,
-//                y: chart_max
-//            },
-//            {
-//                x: d.right_freq,
-//                y: chart_max
-//            },
-//            {
-//                x: d.right_freq,
-//                y: chart_min
-//            }
-//        ];
+        this.chart.data.datasets[1].data = d.data_limit_max;
+        this.chart.data.datasets[2].data = d.data_limit_min;
+        /*
+       this.chart.data.datasets[1].data = [
+            {
+                x: d.left_freq,
+               y: d.data_limit_max
+           },
+           {
+                x: d.right_freq,
+                y: d.data_limit_max
+            }
+       ];
+       this.chart.data.datasets[2].data = [
+            {
+                x: d.left_freq,
+               y: d.data_limit_min
+           },
+           {
+                x: d.right_freq,
+                y: d.data_limit_min
+            }
+       ];
+       */
+
 //
-//        t.chart.data.datasets[2].data = [
-//            {
-//                x: d.seek_freq,
-//                y: d.seek_level
-//            }
-//        ];
+       /*
+        this.chart.data.datasets[1].data = [
+           {
+                x: d.seek_freq,
+               y: d.seek_level
+            }
+        ];
+        */
 
         this.chart.options.scales.yAxes[0].ticks.min = data.min;
         this.chart.options.scales.yAxes[0].ticks.max = data.max;

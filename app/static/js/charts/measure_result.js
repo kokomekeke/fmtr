@@ -80,17 +80,6 @@ class BaseMeasureResult{
             console.debug('BaseMeasureResult.changeCalculations', additional_calculation);
 
             let calculations = null;
-//            if (typeof data.additional_calculation !== 'undefined' || typeof data.sweep_time !== 'undefined') {
-//                calculations = data.additional_calculation ? data.additional_calculation : {};
-//
-//                if(data.sweep_time){
-//                    calculations['sweep_time'] = {
-//                        'label': 'Sweep time',
-//                        'value': data.sweep_time + ' ms',
-//                    };
-//                }
-//            }
-//
             let results_element = $('#results');
 
             calculations = additional_calculation ? additional_calculation : {}
@@ -138,7 +127,6 @@ class BaseMeasureResult{
         $.ajax({
             type: "GET",
             url: '/markers/' + instance.measureResultId,
-//            data: JSON.stringify(instance.marker.points),
             success: function (response) {
                 console.log('Markers fetched for measure-result:', instance.measureResultId, response);
                 instance.marker.points = response;
@@ -370,7 +358,9 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
         console.debug('GpsRequestMeasureResult.postProcessData', data);
         this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
         this.chart.data.datasets[0].data = data.data;
+        this.chart.data.datasets[0].label = 'N';
         this.chart.data.datasets[1].data = data.data_h;
+        this.chart.data.datasets[1].label = 'E';
         this.setXAxisAsTime(this.chart.options);
     }
 
@@ -406,6 +396,7 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
+
     }
 }
 
@@ -418,22 +409,13 @@ class EsmbFftFrequencyCorrMeasureResult extends BaseMeasureResult{
         this.default_options.data.datasets[0].label = 'Field strength';
     }
 
-    init(element){
-        this.initVariables(element);
-        this.initChart();
-        this.initEventListeners();
-
-        this.updateActiveData();
-        this.changeChart(this.activeResult);
-        this.changeCalculations(this.activeResult.result);
-    }
-
     postProcessData(ts, data) {
         this.chart.options.scales.yAxes[0].ticks.min = data.min;
         this.chart.options.scales.yAxes[0].ticks.max = data.max;
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
+
     }
 }
 
@@ -444,16 +426,6 @@ class FftFrequencyCorrMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
-    }
-
-    init(element){
-        this.initVariables(element);
-        this.initChart();
-        this.initEventListeners();
-
-        this.updateActiveData();
-        this.changeChart(this.activeResult);
-        this.changeCalculations(this.activeResult.result);
     }
 
     postProcessData(ts, data) {
@@ -473,16 +445,6 @@ class FrequencyEkFftMeasureResult extends BaseMeasureResult{
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
-    }
-
-    init(element){
-        this.initVariables(element);
-        this.initChart();
-        this.initEventListeners();
-
-        this.updateActiveData();
-        this.changeChart(this.activeResult);
-        this.changeCalculations(this.activeResult.result);
     }
 
     postProcessData(ts, data) {

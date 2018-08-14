@@ -9,6 +9,8 @@
 
 {% block body %}
 
+{% include 'widgets/dash/horizontal.html' %}
+
 <form id="form" method="post"
       data-validate-action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = measure.equipment.slug) }}"
       action="{{ url_for('measurements.measurements.main_apply_measurement_changes') }}">
@@ -92,7 +94,10 @@
                 }
                 input.value = x1 + x2;
             }
-        let queue = new QueueWidget('{{ equipment.slug }}', '#{{ service.name }}_queue', socket);
+        let queue = new QueueWidget('{{ que_id }}',
+                                    '{{ equipment.slug }}',
+                                    '#{{ service.name }}_queue',
+                                     socket);
         console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ service.name }}_queue')
         queue.init();
 

@@ -1,10 +1,10 @@
-
 const general_chartable = {
     default_options: {
         type: 'line',
         data: {
             datasets: [{
                 label: 'dBuV/m',
+                title: 'Hz',
                 fill: false,
                 lineTension: 0,
                 pointRadius: 0,
@@ -107,7 +107,7 @@ const general_chartable = {
             text: null,
             title: null,
             label: null,
-             
+
             box: {
               selected: false,
               x: 0,
@@ -180,6 +180,25 @@ const general_chartable = {
               instance.marker.dragAndDrop.startPosition.y = event.layerY;
             }
 
+            console.log('Add new marker', instance.marker.points);
+              if (instance.measureResultId) {
+                  $.ajax({
+                      type: "POST",
+                      url: '/markers/' + instance.measureResultId,
+                      data: JSON.stringify(instance.marker.points),
+                      success: function (response) {
+                        console.log('Markers saved for measure-result:', instance.measureResultId, response);
+                      },
+                      error: function (response) {
+                        console.log('Error when saving markers', response)
+                      },
+                      dataType: 'json',
+                      contentType: 'application/json'
+                    });
+
+
+              }
+
             // render markers
             instance.chart.render(instance.chart);
           }, // onMouseDownHandler
@@ -187,7 +206,7 @@ const general_chartable = {
           // mouse up event handler
           onMouseUpHandler: function(event) {
             if (instance.marker.dragAndDrop.lastSelectedBoxIndex != null) {
-              var point = instance.marker.points[instance.marker.dragAndDrop.lastSelectedBoxIndex];  
+              var point = instance.marker.points[instance.marker.dragAndDrop.lastSelectedBoxIndex];
 
               // finalize "drag and drop"
 	      point.box.x = instance.marker.convertXToPercent(instance.marker.convertPercentToX(point.box.x) + point.box.offsetX);
@@ -212,7 +231,7 @@ const general_chartable = {
             };
 
             if (instance.marker.dragAndDrop.active == true) {
-              var point = instance.marker.points[instance.marker.dragAndDrop.lastSelectedBoxIndex];  
+              var point = instance.marker.points[instance.marker.dragAndDrop.lastSelectedBoxIndex];
 
               // perform "drag and drop"
               point.box.offsetX = instance.marker.convertPercentToX(instance.marker.pointer.x) - instance.marker.dragAndDrop.startPosition.x;
@@ -223,7 +242,7 @@ const general_chartable = {
               instance.chart.getDatasetMeta(0).data.forEach(function(element, index) {
                 if (instance.marker.points[index] != null) {
                   var point = instance.marker.points[index];
-            
+
                   // update point selection
                   point.selected = (instance.marker.data.index == index);
 
@@ -253,7 +272,7 @@ const general_chartable = {
             });
 
             // create marker toolbar
-            var toolbar = "<div class=\"panel-heading text-right\";>" + 
+            var toolbar = "<div class=\"panel-heading text-right\";>" +
                 "<div id=\"marker\" style=\"display: inline; margin: 0px 10px 0px 0px;\">Marker szöveg<input id=\"text\" type=\"text\" style=\"width: 140px; margin-left: 10px;\" value></div>" +
                 "<a href=\"#\" class=\"btn btn-primary btn-xs chart-exporter\" target=\"_blank\">Letöltés képként</a>" +
               "</div>";
@@ -262,8 +281,8 @@ const general_chartable = {
             // add "download as picture" button handler
             $(".chart-exporter").click(function(event) {
               var image = instance.toBase64Image('image/jpeg', 1.0);
-              $(this).attr({ 
-                download: (this.activeResult != null) ? this.activeResult.title : 'download' 
+              $(this).attr({
+                download: (this.activeResult != null) ? this.activeResult.title : 'download'
               });
               event.originalEvent.currentTarget.href = image;
             });
@@ -278,8 +297,146 @@ const general_chartable = {
             // add tooltips after title handler
             instance.options.tooltips.callbacks.afterTitle = function(tooltipItems, data) {
               var text = $("#marker #text").val();
+
+
+              console.log('TT');
+              console.log(tooltipItems);
+              console.log('DATA');
+              console.log(data);
+
               var title = instance.options.tooltips.callbacks.title(tooltipItems, data);
               var label = instance.options.tooltips.callbacks.label(tooltipItems[0], data);
+              //fft interpolation
+              if (data.datasets.length==3){
+                          //TODO lookup fft interpolation and lookup table
+                      var frequency_lookup_fft={
+                            0 :0.50 ,
+                            1 : 0.48,
+                            2 : 0.47,
+                            3 : 0.45,
+                            4 : 0.43,
+                            5 : 0.41,
+                            6 : 0.40,
+                            7 : 0.38,
+                            8 : 0.36,
+                            9: 0.35,
+                            10 : 0.33,
+                            11 : 0.31,
+                            12 : 0.29,
+                            13 : 0.28,
+                            14 : 0.26,
+                            15 : 0.24,
+                            16 : 0.23,
+                            17 :0.21,
+                            18 : 0.19,
+                            19 : 0.18,
+                            20 : 0.16,
+                            21 : 0.14,
+                            22 : 0.13,
+                            23 : 0.11,
+                            24 : 0.1,
+                            25 : 0.08,
+                            26 : 0.06,
+                            27 : 0.05,
+                            28 : 0.03,
+                            29 : 0.02,
+                            30 : 0.0
+                        };
+
+                      var level_lookup_fft={
+                            0 : 1.42,
+                            1 :  1.33,
+                            2 :  1.23,
+                            3 :  1.14,
+                            4 :  1.05,
+                            5 :  0.97,
+                            6 :  0.89,
+                            7 : 0.81,
+                            8 :  0.74,
+                            9: 0.67,
+                            10 : 0.61,
+                            11 : 0.55,
+                            12 : 0.49,
+                            13 : 0.43,
+                            14 :  0.38,
+                            15 :  0.33,
+                            16 :  0.29,
+                            17 :0.25,
+                            18 :  0.21,
+                            19 :  0.18,
+                            20 :  0.14,
+                            21 :  0.12,
+                            22 : 0.09,
+                            23 :  0.07,
+                            24 :  0.05,
+                            25 :  0.04,
+                            26 :  0.02,
+                            27 :  0.01,
+                            28 :  0.01,
+                            29 :  0.00,
+                            30 :  0.00
+                        };
+                      //TODO perform fft interpolation, we have to calculate the "title" and "label"
+
+                      title= instance.options.tooltips.callbacks.title(tooltipItems, data);
+                      label=tooltipItems[0].index;
+                      label=data.datasets[0].data[tooltipItems[0].index-1].x; //.labels[tooltipItems[0].index];
+                      var i=0;
+                      var min_diff = 6;
+                      var title_pointed=title;
+                      //TODO obtain the adjacent points, and values which are important for interp calculation
+                      var title_first_max=data.datasets[0].data[tooltipItems[0].index].x;
+                      var title_second_left=data.datasets[0].data[tooltipItems[0].index-1].x;
+                      var title_second_right=data.datasets[0].data[tooltipItems[0].index+1].x;
+                      var label_first_max=data.datasets[0].data[tooltipItems[0].index].y;
+                      var label_second_left=data.datasets[0].data[tooltipItems[0].index-1].y;
+                      var label_second_right=data.datasets[0].data[tooltipItems[0].index+1].y;
+                      //define the two point where the interpolation should be use, the two point are the pointed and the second highest relative to the pointed point
+                        //label represent the voltage
+                        //title represent the the frequency
+                      var min_diff=6;
+                      var label_second_max;
+                      var title_second_max;
+                      //obtain the second max level
+                      if (label_second_left<label_second_right){
+                        label_second_max=label_second_right;
+                        title_second_max=title_second_right;
+                      }
+                      else {
+                        label_second_max=label_second_left;
+                        title_second_max=title_second_left;
+                      }
+                      var i=0;
+                      var interpolation_i=0;
+                      var delta_look_up=0;
+                      var amp_interp_diff;
+                      var amp_diff;
+                      amp_diff=label_first_max-label_second_max;
+                      var frequency_correction=0;
+                      var level_correction=0;
+
+                    //TODO perform the interpolation
+                      while (delta_look_up <= 6) {
+                          amp_interp_diff = amp_diff - delta_look_up;
+                          if ((Math.abs(amp_interp_diff) <= min_diff)){
+                            min_diff = Math.abs(amp_interp_diff);
+                            interpolation_i = i;
+                          }
+                        delta_look_up=delta_look_up+0.2;
+                        i++;
+                        }
+                      frequency_correction=frequency_lookup_fft[interpolation_i];
+                      level_correction=level_lookup_fft[interpolation_i];
+
+                      if (title_first_max <= title_second_max){
+                          title=title_first_max+frequency_correction;
+                      }
+                      else {
+                          title=(title_first_max-frequency_correction)+' '+(data.datasets[0].title); //TODO beégetés kivétele
+                      }
+                      label=(label_first_max+level_correction)+'  '+data.datasets[0].label;
+                }
+
 
               // measure width of marker box
               var ctx = instance.chart.ctx;
@@ -333,21 +490,7 @@ const general_chartable = {
                 }
               };
 
-              console.log('Add new marker', instance.marker.points);
-              if (instance.measureResultId) {
-                  $.ajax({
-                      type: "POST",
-                      url: '/markers/' + instance.measureResultId,
-                      data: JSON.stringify(instance.marker.points),
-                      success: function (response) {
-                        console.log('Markers saved for measure-result:', instance.measureResultId, response);
-                      },
-                      dataType: 'json',
-                      contentType: 'application/json'
-                    });
 
-
-              }
             };
           }, // initialize
 
@@ -362,24 +505,8 @@ const general_chartable = {
                 var y = 0;
                 var lineX = 0;
                 var lineY = 0;
-    
-                ctx.save();
 
-                // draw marker point
-                if (point.selected == true) {
-                  ctx.globalAlpha = 0.7;
-                } else {
-                  ctx.globalAlpha = 0.5;
-                }
-                ctx.fillStyle = "#a00000";
-                ctx.beginPath();
-                ctx.arc(position.x, position.y, 5, 0, 2 * Math.PI, false);
-                ctx.fill();
-                if (point.selected == true) {
-                  ctx.lineWidth = 2;
-                  ctx.strokeStyle = "#004000";
-                  ctx.stroke();
-                }
+                ctx.save();
 
                 // draw marker box
                 x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
@@ -412,7 +539,7 @@ const general_chartable = {
                 if ((position.y - lineY) > halfHeight) {
                   lineY = y + point.box.height;
                 }
-                                	
+
                 ctx.lineTo(lineX, lineY);
                 ctx.stroke();
                 ctx.rect(x, y, point.box.width, point.box.height);
@@ -448,7 +575,7 @@ const general_chartable = {
 
         // initialize marker extension
         instance.marker.initialize();
-  
+
         return (instance);
     },
 
@@ -630,15 +757,69 @@ const urh_band_measure_hp_tandberg_initiable = {
 
 
 const field_strength_esmb_initiable = {
-    initChart(){
-        console.debug('field_strength_esmb_initiable init chart');
+    initChart() {
+        console.debug('esmb_initiable init chart');
+
         let ctx = this.getCanvasContext(this.element);
-        this.default_options.options.tooltips.callbacks = {
-            label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
-            }
+
+
+
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    label : function(tooltipItem, data) {
+                    let label = data.datasets[tooltipItem.datasetIndex].label;
+                    //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
+                    return [label + ':' + tooltipItem.yLabel];
+                    }
+
         };
+
+
+
+
+
+        this.default_options.data.datasets[0].type = 'line';
+        /*
+        this.default_options.options.scales.yAxes = [{
+
+            scaleLabel: {
+                display: true,
+                labelString: 'dBuV/m'
+            }
+        }]*/
+        this.default_options.options.scales.xAxes = [{
+
+            scaleLabel: {
+                display: true,
+                labelString: 'Time'
+            }
+        }];
         general_chartable.setXAxisAsTime(this.default_options.options);
+
+        this.default_options.data.datasets =
+            this.default_options.data.datasets.concat(
+                [{
+
+                    type: 'line',
+                    borderColor: "red",
+                    label: 'MAX limit',
+                    fill: false,
+                    radius: 0 ,
+
+                    data: [],
+                    xValueType: "dateTime"
+                }, {
+                    type: 'line',
+                    borderColor: "yellow",
+                    label: 'MIN limit',
+                    fill: false,
+                    radius: 0 ,
+                    data: [],
+                    xValueType: "dateTime"
+                }]);
+        delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -867,16 +1048,6 @@ const duodem_initiable = {
 
 
 
-
-
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.options.scales.yAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Rate'
-            }
-        }];
         this.default_options.options.scales.xAxes = [{
 
             scaleLabel: {
@@ -886,24 +1057,54 @@ const duodem_initiable = {
         }];
         general_chartable.setXAxisAsTime(this.default_options.options);
 
+        this.default_options.data.datasets[0].type='line';
+        this.default_options.data.datasets[0].yAxisID='left_axis';
+
+
+
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
-                [{
-
-                    //type: 'line',
+                [
+                    {
+                    yAxisID:"right_axis",
+                    type: 'line',
+                    borderColor: "purple",
                     label: 'Fast AVG',
                     fill: false,
-
+                    radius: 0 ,
                     data: [],
                     xValueType: "dateTime"
-                }, {
-                    //type: 'line',
+                } , {
+                    yAxisID:"right_axis",
+                    type: 'line',
+                    borderColor: "green",
                     label: 'ITU AVG',
                     fill: false,
-
+                    radius: 0 ,
                     data: [],
                     xValueType: "dateTime"
-                }]);
+                }
+                ]);
+
+
+        this.default_options.options.scales.yAxes = [{
+            id: "right_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'Avg szint [dBr]'
+            },
+            position: 'right'
+        }, {
+            id: "left_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'Löket [kHz]'
+            },
+            position: 'left'
+
+        }];
+
+
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
@@ -915,38 +1116,28 @@ const esmb_fft_initiable = {
         console.debug('esmb_fft_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
         this.default_options.data.datasets[0].type = 'line';
-        this.default_options.data.datasets = 
+        this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
+
                     type: 'line',
-                    label: 'OBW',
-                    fill: true,
-                    backgroundColor: 'rgba(228, 122, 15, 0.2)',
-                    lineTension: 0,
-                    pointRadius: 0,
-                    pointBorderWidth: 0,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'transparent',
-                    borderColor: 'rgba(228, 122, 15, 0.9)',
+                    borderColor: "red",
+                    label: 'MAX limit',
+                    fill: false,
+                    radius: 0 ,
+
                     data: []
                 }, {
                     type: 'line',
-                    label: 'Interpolált érték',
+                    borderColor: "yellow",
+                    label: 'MIN limit',
                     fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
+                    radius: 0 ,
                     data: []
                 }]);
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
-    },
+    }
 
 };
 

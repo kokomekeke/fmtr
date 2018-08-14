@@ -3,7 +3,8 @@ import time
 import sys
 import jsonpickle
 import calendar
-
+from equipments.production import antenna_rotator, miki_selector, adam_relay
+from equipments.equipment_base import *
 
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
@@ -19,12 +20,22 @@ class EquipmentURHBandMeasureHP(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
-        print('sweep_from_lab' + str((parameters['sweep_time'])))
+        rot_req = (parameters['rot_req_f'])
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
+
+        if rot_req==True:
+            rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
+            rotator_module.config(parameters)
+
+        miki_module = miki_selector.EquipmentMikiSELECTOR()
+        miki_module.config(parameters)
+
+        adam_module=adam_relay.EquipmentAdamRELAY()
+        adam_module.config(parameters)
 
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n',
                                                             read_termination='\n')

@@ -1,5 +1,7 @@
-from equipments.equipment_base import *
 import time
+
+import app
+from equipments.equipment_base import *
 
 current_kernel = app.kernel()
 
@@ -11,7 +13,8 @@ class EquipmentFieldStrengthESMB(Equipment):
 
     def config(self, parameters):
 
-        print('config esmb with this params:'+str(parameters))
+
+        '''
         self.check_parameters([
             "frequency_f",
             "ip_addr_f",
@@ -22,6 +25,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             "dem_f",
             "divider_f"
         ], parameters)
+        '''
 
         frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_f'])
@@ -56,15 +60,17 @@ class EquipmentFieldStrengthESMB(Equipment):
         time.sleep(TIME_TO_SLEEP)
 
     def measure(self, parameters):
+        '''
         self.check_parameters([
             "ip_addr_f",
             "port_f",
             "interval",
             "period"
         ], parameters)
-
+        '''
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
+
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 

@@ -11,23 +11,22 @@ import app
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_ek import MeasureServiceFieldStrengthEK
 from app.models import Antenna
+from app.forms import antennas
+
+MEASUREMENT_SLUG = 'field_strength_ek'
+MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
-measure = kernel.service('field_strength_ek')  # type: MeasureServiceFieldStrengthEK
-labels = TypeLabelMap('field_strength_ek')
+
+measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceFieldStrengthEK
+labels = TypeLabelMap(MEASUREMENT_SLUG)
 
 
-@kernel.service_decorator('field_strength_ek_form_factory')
+@kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class FieldStrengthEKFormFactory():
     def create_form(self, data=None):
         print("creating field strength ek form factory")
         return FieldStrengthEKForm(data=data)
-
-
-def antennas():
-    sess = kernel.service("db").session
-    antennak = sess.query(Antenna).filter(Antenna.equipments.any(slug=measure.equipment_db.slug)).all()
-    return antennak
 
 
 class FieldStrengthEKForm(BaseMeasureForm):
@@ -48,14 +47,14 @@ class FieldStrengthEKForm(BaseMeasureForm):
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),
         validators=[DataRequired('Antenna type is required.')],
-        query_factory=antennas,
+        query_factory=antennas(MEASUREMENT_SLUG),
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
-        default=1)
+        default=Antenna.no_input_antenna())
 
     frequency_f = IntegerFieldWithDefault(
         label=labels.get_label('frequency_f'),
-        validators=[DataRequired('Frequency is required')],
+        validators=[DataRequired('Frequency is required EK')],
         )
 
     dem_f = SelectField(
