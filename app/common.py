@@ -106,6 +106,28 @@ class Alert(LoggableMixin):
         else:
             raise KeyError('Alert fails, because measurement context not contains "%s" key')
 
+class ArrayArray(Alert):
+
+    def tolerance_decision(self, parameters, data):
+        maximum = self.max_limit if self.max_param is None else parameters[self.max_param]
+        minimum = self.min_limit if self.min_param is None else parameters[self.min_param]
+
+        if self.name in data.keys():
+            max_value = max(data[self.name])
+            min_value = min(data[self.name])
+            if (max_value > maximum):
+                alert_status = self.TOLERANCE_DECISION_TYPE_OVER
+            elif (min_value < minimum):
+                alert_status = self.TOLERANCE_DECISION_TYPE_UNDER
+            else:
+                alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
+
+            self.logger.warning("%s actual alert" % (alert_status))
+    
+            return alert_status
+        else:
+            raise KeyError('Alert fails, because measurement context not contains "%s" key')
+
 
 class EventLog():
     """
