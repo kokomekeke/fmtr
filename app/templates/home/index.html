@@ -35,8 +35,14 @@
                 <td>{{ event.id }}</td>
                 <td>{{ event.timestamp }}</td>
                 <td>{{ event.message }}</td>
+                <td>
+                    <label>{{ event.equipment.name }}</label>
+                    <span>:</span>
+                    <label>{{ event.measure.name }}</label>
+                </td>
                 <td class="text-right">
-                    <form action="{{ url_for('home.event_approve', id=event.id) }}" class="inline-form" method="POST">
+                    <form action="{{ url_for('home.event_approve', event_id=event.id) }}" class="inline-form"
+                          method="POST">
                         <input type="hidden" name="_method" value="POST"/>
                         <button type="submit" class="btn btn-danger btn-sm">Jóváhagyás</button>
                     </form>
@@ -75,6 +81,7 @@
             socket.on("message",function () {
                 location.reload();
             })
+
 
         </script>
 
