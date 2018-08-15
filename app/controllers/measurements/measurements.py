@@ -6,7 +6,6 @@ from datetime import timedelta
 
 import jsonpickle
 from flask import Blueprint, after_this_request, make_response
-from flask import flash
 from flask import jsonify
 from flask import redirect
 from flask import render_template
@@ -198,7 +197,6 @@ def result_paginator(equipment_slug, measure_id):
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
 def main_delete_measurement(equipment_slug, measure_id):
     measure = MeasureFactory.delete(measure_id)
-    flash('Mérés "#{}" törölve'.format(measure_id))
     return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
 
 
@@ -322,7 +320,6 @@ def main_apply_measurement_changes():
                     )
 
                     current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
-                    # flash(create_success_message % measure.name)
                     return jsonify({
                         'link': url_for(
                             'measurements.measurements.main_modify_measurement',
@@ -332,7 +329,6 @@ def main_apply_measurement_changes():
                 except Exception as e:
                     current_kernel.app.logger.error(str(e))
                     current_kernel.app.logger.warning("Measurement '%s' creation failed." % equipment_slug)
-                    # flash(save_fail_message)
                     return jsonify(merge_errors(
                         main_form=form,
                         forms=forms,
@@ -364,8 +360,6 @@ def main_apply_measurement_changes():
                     current_kernel.app.logger.error(str(e))
                     current_kernel.app.logger.info(traceback.print_exc())
                     current_kernel.app.logger.warning("Measurement '%s' save failed." % equipment_slug)
-                    # flash(save_fail_message)
-
                     return jsonify(merge_errors(
                         main_form=form,
                         forms=forms,
@@ -396,7 +390,6 @@ def main_apply_measurement_changes():
                     current_kernel.app.logger.warning("Measurement '%s' deleted successfully." % equipment_slug)
                     # return jsonify({'status': 1, 'message': save_success_message})
                     #     return jsonify({'status': 1, 'message': delete_success_message})
-                    flash(delete_success_message % deleted_measurement.name)
                     return jsonify({'link': url_for('measurements.measurements.index', equipment_slug=equipment_slug)})
                 except Exception as e:
                     current_kernel.app.logger.error(str(e))
