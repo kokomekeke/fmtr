@@ -248,13 +248,11 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-        alert = str(self.alert_status)
 
         calculation = dict(
             # freq_error=self.equipment_params['esmb_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
-            alert=alert,
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \

@@ -53,6 +53,10 @@ def station_controller_state():
         'message': STATION_CONTROLLER_STATES[station_controller_state]
     })
 
+@blueprint.route("/event_log")
+def event_log():
+    # TODO: ide jon a query az eventlogra
+    return []
 
 @blueprint.route("/get_version")
 def get_version():
