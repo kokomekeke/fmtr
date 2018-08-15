@@ -1,5 +1,5 @@
 var current_line_index=0;
-var max_curve_num=10;
+var max_curve_num=3;
 
 
 const general_chartable = {
@@ -213,6 +213,7 @@ const general_chartable = {
 
             // render markers
             instance.chart.render(instance.chart);
+
           }, // onMouseDownHandler
 
 
@@ -514,11 +515,10 @@ const general_chartable = {
           }, // initialize
 
           // render markers all available data curves simultaneously
-
-          render: function(element) {
+          render: function() {
             //var data_index=element.tooltipItems[0].datasetIndex;
             var render_index;
-            for(render_index=0;render_index<3;render_index++) {
+            for(render_index=0;render_index<1;render_index++) {
                 instance.chart.getDatasetMeta(current_line_index).data.forEach(function (element, index) {
                     if (instance.marker.points[(index * (max_curve_num)) + current_line_index] != null) {
                         var ctx = instance.chart.ctx;
@@ -540,18 +540,24 @@ const general_chartable = {
                         ctx.save();
 
                         // draw marker box
+                        console.log('Drawing marker box/////////////////');
+                        //TODO the box display should be another function due to simultaneous displaying
                         x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
                         y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
                         if ((point.selected == true) || (point.box.selected == true)) {
+                            console.log('Something selected/////////////////');
+                            console.log(current_line_index);
                             ctx.globalAlpha = 0.7;
                         } else {
+                            console.log('Not selected/////////////////');
+                            console.log(current_line_index);
                             ctx.globalAlpha = 0.5;
                         }
                         ctx.beginPath();
                         ctx.lineWidth = 1;
                         ctx.fillStyle = "#000000";
                         ctx.strokeStyle = "#000000";
-                        ctx.moveTo(position.x, marker_y); //TODO pos not correct
+                        ctx.moveTo(position.x, marker_y);
 
                         var halfWidth = point.box.width / 2;
                         var halfHeight = point.box.height / 2;
@@ -600,23 +606,18 @@ const general_chartable = {
                     }
                 });
             }
-          }, // render
-            
-            /*
-          render: function(element) {
-            //var data_index=element.tooltipItems[0].datasetIndex;
-            var render_index;
-            for(render_index=0;render_index<3;render_index++) {
-                instance.chart.getDatasetMeta(current_line_index).data.forEach(function (element, index) {
 
+            for(render_index=0;render_index<max_curve_num;render_index++) {
+                instance.chart.getDatasetMeta(render_index).data.forEach(function (element, index) {
+                    if (instance.marker.points[(index * (max_curve_num)) + render_index] != null) {
                         var ctx = instance.chart.ctx;
                         var position = element.tooltipPosition();
-                        var point = instance.marker.points[(index * (max_curve_num)) + current_line_index];
+                        var point = instance.marker.points[(index * (max_curve_num)) + render_index];
                         console.log('Data index');
                         console.log((index * (max_curve_num)) + render_index);
                         console.log('Time index');
                         console.log(index);
-                        console.log('Render display line index');
+                        console.log('Line index');
                         console.log(render_index);
                         var x = 0;
                         var y = 0;
@@ -628,18 +629,75 @@ const general_chartable = {
                         ctx.save();
 
                         // draw marker box
+                        console.log('Drawing marker box/////////////////');
+                        //TODO the box display should be another function due to simultaneous displaying
                         x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
                         y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
-                        ctx.globalAlpha = 0.7;
+                        if ((point.selected == true) || (point.box.selected == true)) {
+                            console.log('Something selected/////////////////');
+                            console.log(render_index);
+                            ctx.globalAlpha = 0.7;
+                        } else {
+                            console.log('Not selected/////////////////');
+                            console.log(render_index);
+                            ctx.globalAlpha = 0.5;
+                        }
+                        ctx.beginPath();
+                        ctx.lineWidth = 1;
+                        ctx.fillStyle = "#000000";
+                        ctx.strokeStyle = "#000000";
+                        ctx.moveTo(position.x, marker_y);
 
+                        var halfWidth = point.box.width / 2;
+                        var halfHeight = point.box.height / 2;
 
+                        lineX = x + halfWidth;
+                        if ((lineX - position.x) > halfWidth) {
+                            lineX = x;
+                        }
+                        if ((position.x - lineX) > halfWidth) {
+                            lineX = x + point.box.width;
+                        }
+                        lineY = y + halfHeight;
+                        if ((lineY - position.y) > halfHeight) {
+                            lineY = y;
+                        }
+                        if ((position.y - lineY) > halfHeight) {
+                            lineY = y + point.box.height;
+                        }
+
+                        ctx.lineTo(lineX, lineY);
+                        ctx.stroke();
+                        ctx.rect(x, y, point.box.width, point.box.height);
+                        ctx.fill();
+
+                        // draw marker text
+                        ctx.globalAlpha = 1.0;
+
+                        x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX + 4;
+                        y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY + 3;
+                        ctx.fillStyle = "#ffffff";
+                        if (point.text != null) {
+                            if (point.text.length != 0) {
+                                ctx.font = "14px Arial";
+                                ctx.fillText(point.text, x, y);
+                                y = y + 16;
+                            }
+                        }
+                        ctx.font = "12px Arial";
+                        ctx.fillText(self.assembleLabelForX(point), x, y);
+                        y = y + 14;
+
+                        ctx.fillText(self.assembleLabelForY(point), x, y);
+                        y = y + 14;
 
                         ctx.restore();
-
+                    }
                 });
             }
-          }, // render_display
-          */
+
+          }, // render
+
         };
 
         // initialize marker extension
