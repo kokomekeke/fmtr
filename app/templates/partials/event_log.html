@@ -1,0 +1,65 @@
+<table class="table table-striped table-hover" id="eventDataTable">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Időbélyeg</th>
+                <th>Üzenet</th>
+                <th>Mérés</th>
+                <th class="text-right">Műveletek</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for event in events %}
+            <tr>
+                <td>{{ event.id }}</td>
+                <td>{{ event.timestamp }}</td>
+                <td>{{ event.message }}</td>
+                <td>
+                    <label>{{ event.equipment.name }}</label>
+                    <span>:</span>
+                    <label>{{ event.measure.name }}</label>
+                </td>
+                <td class="text-right">
+                    <form action="{{ url_for('home.event_approve', event_id=event.id) }}" class="inline-form"
+                          method="POST">
+                        <input type="hidden" name="_method" value="POST"/>
+                        <button type="submit" class="btn btn-danger btn-sm">Jóváhagyás</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <script>
+            $(document).ready(function() {
+                $('#eventDataTable').DataTable( {
+                    "order": [[ 2, "desc" ]],
+                    initComplete: function () {
+                        this.api().columns().every( function () {
+                            var column = this;
+                            var select = $('<select><option value=""></option></select>')
+                                .appendTo( $(column.footer()).empty() )
+                                .on( 'change', function () {
+                                    var val = $.fn.dataTable.util.escapeRegex(
+                                        $(this).val()
+                                    );
+                            //to select and search from grid
+                                    column
+                                        .search( val ? '^'+val+'$' : '', true, false )
+                                        .draw();
+                                } );
+
+                            column.data().unique().sort().each( function ( d, j ) {
+                                select.append( '<option value="'+d+'">'+d+'</option>' )
+                            } );
+                        } );
+                    }
+                } );
+            } );
+            socket.on("message",function () {
+                location.reload();
+            })
+
+
+        </script>
