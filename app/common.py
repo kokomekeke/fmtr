@@ -1,7 +1,10 @@
 import logging
+import traceback
 from datetime import datetime
 
 import app
+from app.label_map import TypeLabelMap
+from app.models import EventLog, db_session
 
 
 class LoggableMixin(object):
@@ -36,16 +39,27 @@ class LoggableMixin(object):
         fh.setFormatter(formatter)
         return fh
 
-    def log_event(self, message, alert):
-        event_log = EventLog(
-            timestamp=datetime.now(),
-            message=message,
-            alert=alert
-        )
-        self.logger.info(event_log)
-        socket = app.kernel().socketio
-        socket.emit(self.EVENT_LOG_SOCKET, event_log.to_json())
-        return event_log
+    def log_event(self, message, alert, equipment_id=None, measure_id=None, run_id=None, result_id=None):
+        event_log = EventLog()
+        event_log.timestamp = datetime.now()
+        event_log.message = message
+        event_log.alert = alert
+        event_log.equipment_id = equipment_id
+        event_log.measure_id = measure_id
+        event_log.run_id = run_id
+        event_log.result_id = result_id
+
+        try:
+            self.logger.info(event_log)
+            socket = app.kernel().socketio
+            socket.emit(self.EVENT_LOG_SOCKET, event_log.to_json())
+            db_session.add(event_log)
+            db_session.commit()
+        except BaseException as e:
+            self.logger.error(e)
+            traceback.print_exc()
+        finally:
+            return event_log
 
     @property
     def formatter_string(self) -> str:
@@ -89,13 +103,13 @@ class Alert(LoggableMixin):
         return 'alert'
 
     def tolerance_decision(self, parameters, data) -> str:
-        maximum = self.max_limit if self.max_param is None else parameters[self.max_param]
-        minimum = self.min_limit if self.min_param is None else parameters[self.min_param]
+        maximum = float(self.max_limit if self.max_param is None else parameters[self.max_param])
+        minimum = float(self.min_limit if self.min_param is None else parameters[self.min_param])
 
         if self.name in data.keys():
-            if (data[self.name] > maximum):
+            if (float(data[self.name]) > maximum):
                 alert_status = self.TOLERANCE_DECISION_TYPE_OVER
-            elif (data[self.name] < minimum):
+            elif (float(data[self.name]) < minimum):
                 alert_status = self.TOLERANCE_DECISION_TYPE_UNDER
             else:
                 alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
@@ -106,11 +120,16 @@ class Alert(LoggableMixin):
         else:
             raise KeyError('Alert fails, because measurement context not contains "%s" key')
 
+    def text(self, type):
+        type_value = TypeLabelMap('alert').get_label(type)
+        return 'Mérés a limit %s' % type_value
+
+
 class ArrayArray(Alert):
 
     def tolerance_decision(self, parameters, data):
-        maximum = self.max_limit if self.max_param is None else parameters[self.max_param]
-        minimum = self.min_limit if self.min_param is None else parameters[self.min_param]
+        maximum = float(self.max_limit if self.max_param is None else parameters[self.max_param])
+        minimum = float(self.min_limit if self.min_param is None else parameters[self.min_param])
 
         if self.name in data.keys():
             max_value = max(data[self.name])
@@ -123,26 +142,7 @@ class ArrayArray(Alert):
                 alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
 
             self.logger.warning("%s actual alert" % (alert_status))
-    
+
             return alert_status
         else:
             raise KeyError('Alert fails, because measurement context not contains "%s" key')
-
-
-class EventLog():
-    """
-    Esemeny naplo entitas, tarolja az egyes riasztasokhoz tarsitott perzisztalt naploesemenyeket.
-    """
-
-    def __init__(self, timestamp, alert=None, message=None, approved=False):
-        self.timestamp = timestamp
-        self.alert = alert
-        self.message = message
-        self.approved = approved
-
-    def to_json(self):
-        return dict(
-            timestamp=self.timestamp,
-            message=self.message,
-            approved=self.approved
-        )

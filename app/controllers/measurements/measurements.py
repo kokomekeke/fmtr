@@ -24,7 +24,7 @@ from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
 from app.measurements.factory import MeasureFactory
-from app.models import Equipment, Workstation
+from app.models import Equipment, Workstation, EventLog
 from app.models import Measure
 from app.models import MeasureResult
 from app.models import MeasureRun
@@ -153,6 +153,11 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         total_count=total_count,
         pagination=pagination)
 
+
+@blueprint.route("/measurement/<string:equipment_slug>/event_log", methods=['GET'])
+def event_log(equipment_slug):
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+    return db_session.query(EventLog).filter(equipment_id=equipment.id).order_by(desc(EventLog.timestamp)).all()
 
 @blueprint.route("/measurement/resultpage/<string:equipment_slug>/<int:measure_id>/",
                 methods = ['GET'])

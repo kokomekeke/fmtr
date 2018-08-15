@@ -791,8 +791,13 @@ class MeasureService(LoggableMixin):
                     })
 
                     # Riasztasok - tolerancia dontes
-                    self.process_alerts(context=chart_data, *self.alerts)
-
+                    self.process_alerts(
+                        equipment=self.equipment_db,
+                        measure=self.measure,
+                        run=self.measure_run,
+                        context=chart_data,
+                        alerts=self.alerts
+                    )
 
                     # Egyéb számítások
 
@@ -1167,8 +1172,6 @@ class MeasureService(LoggableMixin):
     def generate_export_columns(self, measure, measure_run, workstation, items):
         return None
 
-
-
     def graph_title(self, measure: MeasureModel, equipment: EquipmentModel, timestamp=""):
         return '%s: %s %s' % (equipment.name, measure.name, timestamp)
 
@@ -1253,8 +1256,8 @@ class MeasureService(LoggableMixin):
 
         ax.plot(x_values, y_values)
 
-
-    def process_alerts(self, context, *alerts):
+    def process_alerts(self, context, alerts, equipment: EquipmentModel = None, execution=None, measure=None, run=None,
+                       result=None):
         """
         Riasztasok ervenyessegenek eldontese
         :param context: Aktualis meresi kontextus
@@ -1268,7 +1271,11 @@ class MeasureService(LoggableMixin):
                     data=context
                 )
                 self.log_event(
-                    message='Ennyi vot az alert: %s, %s' % (alert, alert_status),
+                    message=alert.text(alert_status),
+                    equipment_id=equipment.id if equipment is not None else None,
+                    measure_id=measure.id if measure is not None else None,
+                    run_id=run.id if run is not None else None,
+                    result_id=result.id if result is not None else None,
                     alert=alert
                 )
             except KeyError as alert_key_error:

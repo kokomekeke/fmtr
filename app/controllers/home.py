@@ -1,11 +1,12 @@
+import traceback
 from datetime import datetime
 from flask import jsonify
 from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort
 from flask_login import login_user, login_required, logout_user, current_user
 from flask_principal import Identity, identity_changed
-from sqlalchemy import asc
+from sqlalchemy import asc, desc
 
-from app.models import Equipment
+from app.models import Equipment, EventLog
 import app.forms.login_form
 from app.models import User, db_session, Equipment, Role
 from eth_gpib import test_resource_manager_1, test_resource_manager_2
@@ -27,11 +28,29 @@ blueprint = Blueprint(
 
 # flask_app.logger.addHandler(logging.getLogger(__name__))
 
+
+@blueprint.route("/events", methods=['GET'])
+def events():
+    return db_session.query(EventLog).order_by(desc(EventLog.timestamp)).all()
+
+
+@blueprint.route("/event/<int:event_id>", methods=['POST'])
+def event_approve(event_id):
+    try:
+        event = db_session.query(EventLog).get(id=event_id)  # type: EventLog
+        event.approve = True
+        db_session.commit(event)
+    except BaseException as e:
+        app.kernel().app.logger.error(e)
+        traceback.print_exc()
+
+
 @blueprint.route("/")
 @login_required
 def index():
     current_app.logger.info("get index page")
-    return render_template("home/index.html")
+    event_list = events()
+    return render_template("home/index.html", events = event_list)
 
 
 STATION_CONTROLLER_STATES = {
@@ -53,10 +72,6 @@ def station_controller_state():
         'message': STATION_CONTROLLER_STATES[station_controller_state]
     })
 
-@blueprint.route("/event_log")
-def event_log():
-    # TODO: ide jon a query az eventlogra
-    return []
 
 @blueprint.route("/get_version")
 def get_version():

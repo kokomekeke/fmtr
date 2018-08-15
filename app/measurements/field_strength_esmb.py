@@ -97,7 +97,6 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         data = kwargs['result'].strip("\r\n\t")
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
-        alert = self.alert_status
         self.amp_k_fact = kwargs['amp_k_fact']
         return dict(
             chart=dict(
@@ -112,10 +111,11 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_min
             ),
-            alert_to_log=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-                y=self.alert_status
-            ),
+            # TODO: #887, ez mi akar lenni?
+            # alert_to_log=dict(
+            #     x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            #     y=self.alert_status
+            # ),
         )
 
     def get_labels_for_chart(self):
@@ -149,8 +149,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('alert').set_value_from_owner().append()
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() 
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -178,7 +177,8 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             data=self.session.data['chart'],
             data_limit_max=self.session.data['chart_limit_max'],
             data_limit_min=self.session.data['chart_limit_min'],
-            alert=self.session.data['alert_to_log'],
+            # TODO: #887, ez mi akar lenni?
+            # alert=self.session.data['alert_to_log'],
             labels=self.get_labels_for_chart(),
             begin_time=self.begin_time
         )
