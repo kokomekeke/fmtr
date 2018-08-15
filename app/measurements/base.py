@@ -791,8 +791,8 @@ class MeasureService(LoggableMixin):
                     })
 
                     # Riasztasok - tolerancia dontes
-
                     self.process_alerts(context=chart_data, *self.alerts)
+
 
                     # Egyéb számítások
 
@@ -1262,11 +1262,15 @@ class MeasureService(LoggableMixin):
         :return:
         """
         for alert in alerts:
-            alert_status = alert.tolerance_decision(
-                parameters=self.config,
-                data=context
-            )
-            self.log_event(
-                message='Ennyi vot az alert: %s, %s' % (alert, alert_status),
-                alert=alert
-            )
+            try:
+                alert_status = alert.tolerance_decision(
+                    parameters=self.config,
+                    data=context
+                )
+                self.log_event(
+                    message='Ennyi vot az alert: %s, %s' % (alert, alert_status),
+                    alert=alert
+                )
+            except KeyError as alert_key_error:
+                self.logger.error(alert_key_error)
+                traceback.print_exc()
