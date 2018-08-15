@@ -640,3 +640,8 @@ class EventLog(db.Model, ModelJsonable):
     @alert.setter
     def alert(self, value):
         self.serialized_alert = jsonpickle.encode(value)
+
+    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+        d = super().to_json(additional_attributes=additional_attributes, blacklisted_attributes=blacklisted_attributes)
+        d['alert'] = self.alert
+        return d

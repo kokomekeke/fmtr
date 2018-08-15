@@ -43,7 +43,7 @@ class LoggableMixin(object):
         event_log = EventLog()
         event_log.timestamp = datetime.now()
         event_log.message = message
-        event_log.alert = alert
+        event_log.alert = alert.to_dict()
         event_log.equipment_id = equipment_id
         event_log.measure_id = measure_id
         event_log.run_id = run_id
@@ -101,6 +101,15 @@ class Alert(LoggableMixin):
     @property
     def distinguised_name(self):
         return 'alert'
+
+    def to_dict(self):
+        return dict(
+            name=self.name,
+            max_limit=self.max_limit,
+            max_param=self.max_param,
+            min_limit=self.min_limit,
+            min_param=self.min_param,
+        )
 
     def tolerance_decision(self, parameters, data) -> str:
         maximum = float(self.max_limit if self.max_param is None else parameters[self.max_param])

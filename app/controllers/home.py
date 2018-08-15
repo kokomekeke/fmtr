@@ -34,16 +34,19 @@ def events():
     return db_session.query(EventLog).order_by(desc(EventLog.timestamp)).all()
 
 
-@blueprint.route("/event/<int:event_id>", methods=['POST'])
+@blueprint.route("/event/<int:event_id>", methods=['GET','POST'])
 def event_approve(event_id):
-    try:
-        event = db_session.query(EventLog).get(id=event_id)  # type: EventLog
-        event.approve = True
-        db_session.commit(event)
-    except BaseException as e:
-        app.kernel().app.logger.error(e)
-        traceback.print_exc()
-
+    if request.method == 'POST':
+        try:
+            event = db_session.query(EventLog).get(event_id)  # type: EventLog
+            event.approve = True
+            db_session.commit()
+            return jsonify(event.to_json('alert', blacklisted_attributes='serialized_alert'))
+        except BaseException as e:
+            app.kernel().app.logger.error(e)
+            traceback.print_exc()
+    else:
+        return jsonify(db_session.query(EventLog).get(event_id).to_json(additional_attributes='alert', blacklisted_attributes='serialized_alert'))
 
 @blueprint.route("/")
 @login_required
