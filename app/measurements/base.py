@@ -229,6 +229,9 @@ class MeasureService(LoggableMixin):
     # Data calculation precision
     DATA_PRECISION = 0
 
+    # Key of the context, which store the plotted data
+    DATA_ATTRIBUTE_IN_RESULT = 'data'
+
     # Dictionary to map environments to fmeter modules
     module_env_map = {
         'development': 'development',
@@ -801,8 +804,7 @@ class MeasureService(LoggableMixin):
                     readable_indicators = LabelMap.get_label_value_map('indicators', indicators)
                     # Élő adat előállítása
                     live_data = self.map_live_data(**dict(
-                        **row,
-                        **optimized_chart_data,
+                        **chart_data,
                         additional_calculation=readable_calculation,
                         indicators=readable_indicators,
                         measure_run_id=self.measure_run_id,
@@ -822,8 +824,9 @@ class MeasureService(LoggableMixin):
                         measure=self.measure,
                         run=self.measure_run,
                         result=result,
-                        context=chart_data,
-                        alerts=self.alerts
+                        context=live_data,
+                        alerts=self.alerts,
+                        data_attribute=self.DATA_ATTRIBUTE_IN_RESULT
                     )
 
                     # Élő továbbítása a UI felé
@@ -1260,7 +1263,7 @@ class MeasureService(LoggableMixin):
 
         ax.plot(x_values, y_values)
 
-    def process_alerts(self, context, alerts, equipment: EquipmentModel = None, measure=None, run=None, result=None):
+    def process_alerts(self, context, alerts, data_attribute='data', equipment: EquipmentModel = None, measure=None, run=None, result=None):
         """
         Riasztasok ervenyessegenek eldontese
         :param context: Aktualis meresi kontextus
@@ -1281,31 +1284,35 @@ class MeasureService(LoggableMixin):
                     result_id=result.id if result is not None else None,
                     alert=alert
                 )
-                print('-------------------------------------------------')
-                print('-------------------------------------------------')
-                print('-------------------------------------------------')
-                print(json.dumps(context))
+                maximum = alert.max_limit_value(parameters=self.config)
+                if maximum > context['max']:
+                    context['max'] = maximum
+
                 context['data_limit_max'] = [
                     dict(
-                        x=context['data'][0]['x'],
-                        y=alert.max_limit_value(parameters=self.config),
+                        x=context[data_attribute][0]['x'],
+                        y=maximum,
                     ),
                     dict(
-                        x=context['data'][-1]['x'],
-                        y=alert.max_limit_value(parameters=self.config),
+                        x=context[data_attribute][-1]['x'],
+                        y=maximum,
                     )
                 ]
+                minimum = alert.min_limit_value(parameters=self.config)
+                if minimum < context['min']:
+                    context['min'] = minimum
                 context['data_limit_min'] = [
                     dict(
-                        x=context['data'][0]['x'],
-                        y=alert.min_limit_value(parameters=self.config),
+                        x=context[data_attribute][0]['x'],
+                        y=minimum,
                     ),
                     dict(
-                        x=context['data'][-1]['x'],
-                        y=alert.max_limit_value(parameters=self.config),
+                        x=context[data_attribute][-1]['x'],
+                        y=minimum,
                     )
                 ]
 
             except KeyError as alert_key_error:
                 self.logger.error(alert_key_error)
+                self.logger.error(context.keys())
                 traceback.print_exc()
