@@ -253,6 +253,14 @@ class MeasureHandler {
         this.showCalculations(calculations);
         this.showIndicators(data.indicators);
 
+        // Ha van alert definialva, akkor es betoltjuk
+        if (data.data_limit_max) {
+            this.chart.data.datasets[1].data = data.data_limit_max;
+        }
+        if (data.data_limit_min) {
+            this.chart.data.datasets[2].data = data.data_limit_min;
+        }
+
         this.chart_data = data;
         this.calibrateChart(data);
         this.updateData(data);
