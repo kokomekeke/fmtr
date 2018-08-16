@@ -4,7 +4,7 @@
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 {{ form.min_limit_f(class='form-control input-sm', type='number', min=0, max=200) }}
-                <span class="input-group-addon">dBuV/m</span>
+                <span class="input-group-addon">{{ alert_unit }}</span>
             </div>
         </div>
     </div>
@@ -15,7 +15,7 @@
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
                 {{ form.max_limit_f(class='form-control input-sm', type='number', min=0, max=200) }}
-                <span class="input-group-addon">dBuV/m</span>
+                <span class="input-group-addon">{{ alert_unit }}</span>
             </div>
         </div>
     </div>

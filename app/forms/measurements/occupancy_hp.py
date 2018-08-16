@@ -192,4 +192,17 @@ class OccupancyHPForm(BaseMeasureForm):
             ('256', '256')
         ])
 
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            DataRequired('Measurement min limit is required')
+        ],
+        default=40)
 
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            DataRequired('Measurement max limit is required'),
+            GreaterThan('min_limit_f', message='Max limit must be larger than Start frequency.')
+        ],
+        default=140)

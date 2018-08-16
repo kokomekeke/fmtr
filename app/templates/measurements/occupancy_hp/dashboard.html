@@ -159,6 +159,6 @@
 <div class="col-sm-12">
     <h5>Riasztási szintek</h5>
 </div>
-{% with form=form %}
+{% with form=form, alert_unit='dBuV/m' %}
 {% include 'measurements/alert_level.html' %}
 {% endwith %}

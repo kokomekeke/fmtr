@@ -3,6 +3,7 @@ from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 
 import app
+from app.forms.validators import GreaterThan
 from app.forms.widgets import GlobalVarWidget
 from app.forms import antennas
 from app.forms.measurements.base import BaseMeasureForm
@@ -163,3 +164,18 @@ class FftFrequencyCorrForm(BaseMeasureForm):
         ],
         default=540000
     )
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            DataRequired('Measurement min limit is required')
+        ],
+        default=20)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            DataRequired('Measurement max limit is required'),
+            GreaterThan('min_limit_f', message='Max limit must be larger than Start frequency.')
+        ],
+        default=140)
