@@ -134,7 +134,7 @@ class Alert(LoggableMixin):
         return 'Mérés a limit %s' % type_value
 
 
-class ArrayArray(Alert):
+class ArrayAlert(Alert):
 
     def tolerance_decision(self, parameters, data):
         maximum = float(self.max_limit if self.max_param is None else parameters[self.max_param])

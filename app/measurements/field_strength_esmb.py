@@ -59,8 +59,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     ]
 
     alerts = [
-        Alert(name='result', min_limit=0, max_limit=1000), # TODO: eltavolitani, ez csak teszt
-        Alert(name='result', min_param='min_limit_f', max_param='max_limit_f'),
+        Alert(name=('data'), name_second=('0'), name_third=('y'), min_param='min_limit_f', max_param='max_limit_f'),
     ]
 
     def __init__(self):

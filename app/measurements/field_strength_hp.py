@@ -3,6 +3,7 @@ from statistics import median
 
 from sqlalchemy import desc
 
+from app.common import ArrayAlert
 from app.label_map import TypeLabelMap
 from app.measurements.base import *
 from app.models import Antenna
@@ -65,6 +66,16 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         'no_val_f': 10,
     }
 
+    alerts = [
+        ArrayAlert(
+            name='chart',
+            name_second=(''),
+            name_third=(''),
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -90,6 +101,9 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.equipment_params['no_val_f'] = self.config['no_val_f']
+
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
         super().config_equipment(self.equipment_params)
 

@@ -57,6 +57,8 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, **kwargs):

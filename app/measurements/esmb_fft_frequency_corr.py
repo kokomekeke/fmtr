@@ -1,3 +1,4 @@
+from app.common import Alert
 from app.label_map import LabelMap
 from app.measurements.base import *
 import app
@@ -23,7 +24,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     FREQ_FFT = 12000
     NO_VAL = 801
 
-    ESMB_CORRECTION_EPSILON = 1.0 # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
+    ESMB_CORRECTION_EPSILON = 1.0  # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
 
     equipment_param_keys = [
         'frequency_f',
@@ -36,7 +37,6 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         'stop_f',
         'no_val_f'
     ]
-
 
     time_key = 'avg_no_f'
 
@@ -76,6 +76,16 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         'gpib_addr_f': 28,
     }
 
+    alerts = [
+        Alert(
+            name='highest',
+            name_second=('seek_level'),
+            name_third=(''),
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
     def __init__(self, equipment_entity=None):
         super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
 
@@ -114,6 +124,9 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         self.logger.info("full esmb fft config:" + str(self.config))
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
 
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
+
         super().config_equipment(self.equipment_params)
 
     def process(self, **kwargs):
@@ -146,9 +159,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
-
-
-                k_factor=self.antenna_factor + self.amp_k_fact + self.current_mixer_k_factor
+                k_factor = self.antenna_factor + self.amp_k_fact + self.current_mixer_k_factor
                 print('current_k_factor1:' + str(k_factor))
 
                 current_x = (start + (step * index))
@@ -158,8 +169,8 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                     x=current_x,
                     y=self.do_calculation(
                         value=v,
-                        k_factor=k_factor, #TODO get the k_fact and amp_k_fact
-                        #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        k_factor=k_factor,  # TODO get the k_fact and amp_k_fact
+                        # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
@@ -169,7 +180,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                 current_esmb_amp_k_fact = self.amp_k_fact
                 current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
 
-                k_factor = self.antenna_factor+self.amp_k_fact + self.equipment_params[
+                k_factor = self.antenna_factor + self.amp_k_fact + self.equipment_params[
                     'esmb_fft_mixer']
                 # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
                 print('current_k_factor2:' + str(k_factor))
@@ -182,8 +193,8 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.do_calculation(
                         value=max([float(i) for i in chunk]),
-                        k_factor=self.antenna_factor+self.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
-                        #k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        k_factor=self.antenna_factor + self.amp_k_fact + self.equipment_params['esmb_fft_mixer'],
+                        # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
@@ -192,8 +203,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     def map_start_status(self, **kwargs):
         base_kwargs = super().map_start_status(**kwargs)
-        print('Act results:'+str(kwargs))
-
+        print('Act results:' + str(kwargs))
 
         self.result_max = self.SHIFT_NUMBER + \
                           float(self.equipment_params['k_factor']) + \
@@ -218,7 +228,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
-        print('data to chart:'+str(kwargs))
+        print('data to chart:' + str(kwargs))
         values = [float(d['y']) for d in kwargs['chart']]
         min_value = min(values)
         max_value = max(values)
@@ -238,8 +248,8 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
-        #self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-        print('calc data:'+str(kwargs))
+        # self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        print('calc data:' + str(kwargs))
         calculation = dict(
             # obw=kwargs['obw_data']['band'],
             # obw_left=kwargs['obw_data']['left_freq'],
@@ -254,9 +264,9 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('freq_error').set_value_from_owner().set_unit(unit='Hz').append()
-            # .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
-            # .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
-            # .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
+        # .physical_value('obw_left').set_value_from_owner().set_unit(unit='Hz').append() \
+        # .physical_value('obw_right').set_value_from_owner().set_unit(unit='Hz').append() \
+        # .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append() \
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -339,8 +349,10 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     #
     #     socket.emit('m_' + self.name + '_status', dict(status='stop'))
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
 
         # header_map['antenna']['value'] = antenna.name
 
@@ -376,8 +388,8 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     def map_markers(self, index, marker):
         return [
-            str(index), # Index
+            str(index),  # Index
             str(self._convert_data(self.strip_unit(marker['title']) / 1000)),  # Frekvencia
             str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
-            str(marker['text']), # Comment
+            str(marker['text']),  # Comment
         ]
