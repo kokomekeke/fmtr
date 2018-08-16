@@ -14,6 +14,17 @@ class MeasureHandler {
         this.status = false;
         this.measureRunId = null;
         this.channelBound = false;
+        this.dataset_limit_prototype = {
+            fill: false,
+            lineTension: 0,
+            pointRadius: 0,
+            pointBorderWidth: 0,
+            borderWidth: 1,
+            pointBorderColor: 'transparent',
+            pointBackgroundColor: 'transparent',
+            borderColor: 'rgba(0, 76, 153, 0.9)',
+            data: [],
+        };
         console.debug('New MeasureHandler', this.name, this.dataset_label);
     }
 
@@ -253,17 +264,25 @@ class MeasureHandler {
         this.showCalculations(calculations);
         this.showIndicators(data.indicators);
 
-        // Ha van alert definialva, akkor es betoltjuk
-        if (data.data_limit_max) {
-            this.chart.data.datasets[1].data = data.data_limit_max;
-        }
-        if (data.data_limit_min) {
-            this.chart.data.datasets[2].data = data.data_limit_min;
-        }
-
         this.chart_data = data;
         this.calibrateChart(data);
         this.updateData(data);
+    }
+
+    initAndSetDataset(index, data, label, title, color) {
+        if (data) {
+            let dataset = JSON.parse(JSON.stringify(this.dataset_limit_prototype));
+            dataset.data = data;
+            dataset.label=label;
+            dataset.title = title;
+            dataset.borderColor = color;
+            this.chart.data.datasets[index] = dataset;
+//            if (this.chart.data.datasets[index]) {
+//                this.chart.data.datasets.push(dataset);
+//            } else {
+//                this.chart.data.datasets[index].data = data;
+//            }
+        }
     }
 
     onStateSocket(data){
