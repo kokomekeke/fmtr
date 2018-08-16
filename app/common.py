@@ -120,10 +120,7 @@ class Alert(LoggableMixin):
         return minimum
 
     def resolve(self, data, tokens=None) -> float:
-        print('iiiiiiiiiiiiiiiiiiiiiiiiiiiiiii')
-        print(tokens)
-        print(self.name)
-        print(data)
+
         try:
             if tokens is None:
                 return float(data[self.name])
@@ -137,7 +134,8 @@ class Alert(LoggableMixin):
                         return self.resolve(data=data[tokens[0]], tokens=tokens[1:])
         except BaseException as e:
             traceback.print_exc()
-            raise KeyError('Alert fails, because measurement context not contains "%s" key' % self.name)
+            raise KeyError('Alert fails, because measurement context not contains "%s" key (available: "%s")' % (
+                '.'.join(tokens), list(data.keys()) if isinstance(data, dict) else ''))
 
     def tolerance_decision(self, parameters, data) -> str:
         maximum = self.max_limit_value(parameters=parameters)
@@ -179,28 +177,43 @@ class ArrayAlert(Alert):
         )
         self.suffix = suffix
 
-    def tolerance_decision(self, parameters, data):
+    def resolve(self, data, tokens=None):
+
+        try:
+            if tokens is None:
+                return data[self.name]
+            else:
+                if len(tokens) == 0:
+                    return data
+                else:
+                    if isinstance(data, list):
+                        return self.resolve(data=data[int(tokens[0])], tokens=tokens[1:])
+                    else:
+                        return self.resolve(data=data[tokens[0]], tokens=tokens[1:])
+        except BaseException as e:
+            traceback.print_exc()
+            raise KeyError('Alert fails, because measurement context not contains "%s" key (available: "%s")' % (
+                '.'.join(tokens), list(data.keys()) if isinstance(data, dict) else ''))
+
+    def tolerance_decision(self, parameters, data) -> str:
         maximum = self.max_limit_value(parameters=parameters)
         minimum = self.min_limit_value(parameters=parameters)
         value_array = self.resolve(data=data, tokens=self.name.split('.'))
 
         resolved_array = [self.resolve(value, tokens=self.suffix) for value in value_array]
 
-        if self.name in data.keys():
-            max_value = max(resolved_array)
-            min_value = min(resolved_array)
-            if (max_value > maximum):
-                alert_status = self.TOLERANCE_DECISION_TYPE_OVER
-            elif (min_value < minimum):
-                alert_status = self.TOLERANCE_DECISION_TYPE_UNDER
-            else:
-                alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
-
-            self.logger.warning("%s actual alert" % (alert_status))
-
-            return alert_status
+        max_value = max(resolved_array)
+        min_value = min(resolved_array)
+        if (max_value > maximum):
+            alert_status = self.TOLERANCE_DECISION_TYPE_OVER
+        elif (min_value < minimum):
+            alert_status = self.TOLERANCE_DECISION_TYPE_UNDER
         else:
-            raise KeyError('Alert fails, because measurement context not contains "%s" key')
+            alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
+
+        self.logger.warning("%s actual alert" % (alert_status))
+
+        return alert_status
 
 
 class AndrisAlert(Alert):
