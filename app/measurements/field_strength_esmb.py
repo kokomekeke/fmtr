@@ -1,4 +1,4 @@
-from app.common import Alert
+from app.common import Alert, AndrisAlert
 from app.label_map import TypeLabelMap, labels
 from app.measurements.base import *
 import app
@@ -59,7 +59,18 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     ]
 
     alerts = [
-        Alert(name=('data'), name_second=('0'), name_third=('y'), min_param='min_limit_f', max_param='max_limit_f'),
+        # AndrisAlert(
+        #     name=('data'),
+        #     name_second=('0'),
+        #     name_third=('y'),
+        #     min_param='min_limit_f',
+        #     max_param='max_limit_f'
+        # ),
+        Alert(
+            name='chart.y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
     ]
 
     def __init__(self):

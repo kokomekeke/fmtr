@@ -3,7 +3,7 @@ from collections import OrderedDict
 
 import eventlet
 
-from app.common import Alert
+from app.common import Alert, AndrisAlert
 from app.measurements.base import *
 from app.models import Antenna
 from app.utils import hertz as format_hertz
@@ -79,10 +79,15 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     }
 
     alerts = [
+        # AndrisAlert(
+        #     name='highest',
+        #     name_second=('seek_level'),
+        #     name_third=(''),
+        #     min_param='min_limit_f',
+        #     max_param='max_limit_f'
+        # ),
         Alert(
-            name='highest',
-            name_second=('seek_level'),
-            name_third=(''),
+            name='highest.seek_level',
             min_param='min_limit_f',
             max_param='max_limit_f'
         ),

@@ -681,6 +681,8 @@ class MeasureService(LoggableMixin):
         db_session.commit()
         # db_session.flush()
 
+        return mr
+
     def initialize_variables(self, **kwargs):
         self.logger.info(
             "Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
@@ -790,15 +792,6 @@ class MeasureService(LoggableMixin):
                         # **self.session.data
                     })
 
-                    # Riasztasok - tolerancia dontes
-                    self.process_alerts(
-                        equipment=self.equipment_db,
-                        measure=self.measure,
-                        run=self.measure_run,
-                        context=chart_data,
-                        alerts=self.alerts
-                    )
-
                     # Egyéb számítások
 
                     calculation = self.get_additional_calculation(**chart_data)
@@ -817,11 +810,22 @@ class MeasureService(LoggableMixin):
 
                     # Adatok mentése
 
-                    self.save_result(
+                    result = self.save_result(
                         data=row,
                         chart_data=chart_data,
                         additional_calculation=readable_calculation
                     )
+
+                    # Riasztasok - tolerancia dontes
+                    self.process_alerts(
+                        equipment=self.equipment_db,
+                        measure=self.measure,
+                        run=self.measure_run,
+                        result=result,
+                        context=chart_data,
+                        alerts=self.alerts
+                    )
+
                     # Élő továbbítása a UI felé
                     socket.emit('m_' + self.name, live_data)
                     # Státusz továbbítása
@@ -1256,8 +1260,7 @@ class MeasureService(LoggableMixin):
 
         ax.plot(x_values, y_values)
 
-    def process_alerts(self, context, alerts, equipment: EquipmentModel = None, execution=None, measure=None, run=None,
-                       result=None):
+    def process_alerts(self, context, alerts, equipment: EquipmentModel = None, measure=None, run=None, result=None):
         """
         Riasztasok ervenyessegenek eldontese
         :param context: Aktualis meresi kontextus
@@ -1278,6 +1281,31 @@ class MeasureService(LoggableMixin):
                     result_id=result.id if result is not None else None,
                     alert=alert
                 )
+                print('-------------------------------------------------')
+                print('-------------------------------------------------')
+                print('-------------------------------------------------')
+                print(json.dumps(context))
+                context['data_limit_max'] = [
+                    dict(
+                        x=context['data'][0]['x'],
+                        y=alert.max_limit_value(parameters=self.config),
+                    ),
+                    dict(
+                        x=context['data'][-1]['x'],
+                        y=alert.max_limit_value(parameters=self.config),
+                    )
+                ]
+                context['data_limit_min'] = [
+                    dict(
+                        x=context['data'][0]['x'],
+                        y=alert.min_limit_value(parameters=self.config),
+                    ),
+                    dict(
+                        x=context['data'][-1]['x'],
+                        y=alert.max_limit_value(parameters=self.config),
+                    )
+                ]
+
             except KeyError as alert_key_error:
                 self.logger.error(alert_key_error)
                 traceback.print_exc()
