@@ -7,22 +7,6 @@ from equipments.test_triggering import EventSystem
 
 
 
-ser = serial.Serial('/dev/ttyS7')
-
-ser.parity = serial.PARITY_NONE
-ser.bytesize = serial.EIGHTBITS
-ser.stopbits = serial.STOPBITS_TWO
-# serial.XOFF
-# new_serial.rts=serial.rts
-# new_serial.dtr=serial.dtr
-ser.baudrate = 9600
-# ser.xonxoff=True
-ser.timeout = 200
-
-
-
-
-
 class Fetch():
 
 
@@ -43,14 +27,30 @@ class Fetch():
 
 @kernel.service_decorator('duodem_phy')
 class duodem(EventSystem):
+    print('trying to init')
+    serial_enable=True
+    '''
+    ser = serial.Serial('/dev/ttyS7')
 
+    ser.parity = serial.PARITY_NONE
+    ser.bytesize = serial.EIGHTBITS
+    ser.stopbits = serial.STOPBITS_TWO
+    # serial.XOFF
+    # new_serial.rts=serial.rts
+    # new_serial.dtr=serial.dtr
+    ser.baudrate = 9600
+    # ser.xonxoff=True
+    ser.timeout = 200
+    '''
     s=10
+
     def __init__(self):
+        #port = '/dev/ttyS7'
         EventSystem.__init__(self)
         self.s = 100
         self.m="none"
         self.pole=True
-        print("init was succeeded")
+        #print("init was succeeded+port:"+str(self.ser))
 
 
 
@@ -171,33 +171,34 @@ class duodem(EventSystem):
 
         return mutable_bytes
 
-    def reading(self, start_char, end_char):
+    def reading(self, start_char, end_char, port):
         #this function can be instances
-        print('start_reading')
-        ser = serial.Serial('/dev/ttyS1')
 
-        ser.parity = serial.PARITY_NONE
-        ser.bytesize = serial.EIGHTBITS
-        ser.stopbits = serial.STOPBITS_TWO
+        self.port = port
+        self.ser = serial.Serial(self.port)
+
+        self.ser.parity = serial.PARITY_NONE
+        self.ser.bytesize = serial.EIGHTBITS
+        self.ser.stopbits = serial.STOPBITS_TWO
         # serial.XOFF
         # new_serial.rts=serial.rts
         # new_serial.dtr=serial.dtr
-        ser.baudrate = 9600
-        # ser.xonxoff=True
-        ser.timeout = 200
-        ser.close()
-        ser.open()
+        self.ser.baudrate = 9600
+        # self.ser.xonxoff=True
+        self.ser.timeout = 200
+        self.ser.close()
+        self.ser.open()
         message=''
         s=b'\xff'
         print('instance value:'+str(s))
-        s = ser.read()
+        s = self.ser.read()
         print('first read:'+str())
 
         #while(end_char!=s[0]):
         i=0
         cnt=0
-        while(1):
-            s = ser.read()  # read 1 byte
+        while(self.serial_enable==True):
+            s = self.ser.read()  # read 1 byte
             message = message+','+str(s[0])
             #time.sleep(0.1)
             if s[0]==37 or i>=57:
@@ -206,19 +207,30 @@ class duodem(EventSystem):
 
             i=i+cnt
 
-        print('actual listened message:'+str())
+        print('actual listened message:'+str(self.serial_enable))
 
-        ser.close()
+        self.ser.close()
 
         return message
 
 
     def send_message(self, data, port):
         print('data to write:'+str(data))
+        self.port = port
+        self.ser = serial.Serial(self.port)
 
+        self.ser.parity = serial.PARITY_NONE
+        self.ser.bytesize = serial.EIGHTBITS
+        self.ser.stopbits = serial.STOPBITS_TWO
+        # serial.XOFF
+        # new_serial.rts=serial.rts
+        # new_serial.dtr=serial.dtr
+        self.ser.baudrate = 9600
+        # self.ser.xonxoff=True
+        self.ser.timeout = 200
 
         final_message=data
-        ser.write(final_message)
+        self.ser.write(final_message)
         #ser.write(b'\xfe\x00\x00\x00\x00\x02\x0b\x04\x03\xd0\xff')
         print('write operand finished')
 
@@ -227,25 +239,38 @@ class duodem(EventSystem):
         return 0
 
     def read_byte(self, port):
+        self.port = port
+        self.ser = serial.Serial(self.port)
 
+        self.ser.parity = serial.PARITY_NONE
+        self.ser.bytesize = serial.EIGHTBITS
+        self.ser.stopbits = serial.STOPBITS_TWO
+        # serial.XOFF
+        # new_serial.rts=serial.rts
+        # new_serial.dtr=serial.dtr
+        self.ser.baudrate = 9600
+        # self.ser.xonxoff=True
+        self.ser.timeout = 200
         #every frame available after then end char self.m variable will be refreshed
-        print('try to read')
+        print('try to read+port:'+str(self.ser))
         i = 0
         cnt = 0
         self.pole=True
 
         self.s = 50
         i2=1
-        while(1):
+        while(self.serial_enable==True):
 
-            self.s = ser.read()
+
+            self.s = self.ser.read()
             #wating till a begin char not occur
             while self.s[0]!=254:
 
                 try:
-                    self.s=ser.read()
+                    self.s=self.ser.read()
                     self.s[0] != 254
                 except IndexError:
+                    self.ser.close()
                     break
 
 
@@ -256,7 +281,7 @@ class duodem(EventSystem):
             #waiting till and end char not occur, meanwhile we store the data to self.m variable
 
             while self.s[0]!=255:
-                self.s = ser.read()  # read 1 byte
+                self.s = self.ser.read()  # read 1 byte
                 message = self.s
 
                 #print('raded byte:'+str(message[0]))
@@ -280,16 +305,32 @@ class duodem(EventSystem):
             #print('phy read:'+str(self.m))
             i2=i2+1
 
+        print("serial state:"+str(self.serial_enable))
+        self.ser.close()
+
+
 
         return (message)
 
     #query message is required when the message come back immediately, thus we avoid the byte lose
     def query_message(self, data, port):
+        self.port = port
+        self.ser = serial.Serial(self.port)
+
+        self.ser.parity = serial.PARITY_NONE
+        self.ser.bytesize = serial.EIGHTBITS
+        self.ser.stopbits = serial.STOPBITS_TWO
+        # serial.XOFF
+        # new_serial.rts=serial.rts
+        # new_serial.dtr=serial.dtr
+        self.ser.baudrate = 9600
+        # self.ser.xonxoff=True
+        self.ser.timeout = 200
 
         final_message = data
-        ser.write(final_message)
+        self.ser.write(final_message)
 
-        s = ser.read()  # read 1 byte
+        s = self.ser.read()  # read 1 byte
         message = s
         message_dec = str(int(s[0]))
 
@@ -300,7 +341,7 @@ class duodem(EventSystem):
             i = 1
             # while(s!=b'\xff' and i<8): #henche we separate byte after byte
 
-            s = ser.read()  # read 1 bytes
+            s = self.ser.read()  # read 1 bytes
             message = message + s
             message_dec = message_dec + ',' + str(int(s[0]))
             i = i + 1
@@ -311,5 +352,9 @@ class duodem(EventSystem):
         # message decoding function
         # request=str(binascii.b2a_hex(message))
         return message
+
+    def close_port(self):
+        print('close current port:'+str(self.port))
+        serial.Serial(self.port).close()
 
 

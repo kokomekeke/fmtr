@@ -49,6 +49,7 @@ class EquipmentEsmbURH(Equipment):
         self.write_instance('DEM ' + dem)
         self.write_instance('*TRG')
         self.write_instance('INP:ATT:AUTO ON')
+        print('addressing end')
 
         time.sleep(0.5)
 
