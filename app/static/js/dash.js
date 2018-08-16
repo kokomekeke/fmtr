@@ -13,9 +13,9 @@ class DashWidget {
 
         this.alert_levelClassLookup = {
             '': 'success',
-            'Normal': 'success',
-            'Over': 'danger',
-            'Under': 'warning'
+            'normal': 'success',
+            'over': 'danger',
+            'under': 'warning'
         }
 
 
