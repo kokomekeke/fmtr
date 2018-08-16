@@ -1,6 +1,6 @@
 import threading
 import time
-from equipments import duodem_threading, duodem_functions
+from equipments import duodem_threading, duodem_functions, duodem_phy
 
 
 lock = threading.Lock()

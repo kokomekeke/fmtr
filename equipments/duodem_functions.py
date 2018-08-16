@@ -20,15 +20,16 @@ port='ttyS1'
 
 def ch1_status(port):
     #observe 0x26
-    duodem_phy.duodem.send_message('1E', port) #continous IF2 measure enabling
+    duodem_serial = duodem_phy.duodem(port)
+    duodem_serial.send_message('1E') #continous IF2 measure enabling
 
 
 def ch2_results(port):
     #observe 0x25
-
-    ch2_results_framed = duodem_phy.duodem.framing(1, '0B04')  # req
-    duodem_phy.duodem.query_message(ch2_results_framed, ('ttyS1'))
-    duodem_phy.duodem.reading(1, b'\xfe', b'\xff')
+    duodem_serial = duodem_phy.duodem(port)
+    ch2_results_framed = duodem_serial.framing('0B04')  # req
+    duodem_serial.query_message(ch2_results_framed)
+    duodem_serial.reading( b'\xfe', b'\xff')
 
 
 def spectrum_request(port):
@@ -38,9 +39,10 @@ def spectrum_request(port):
     #we need observe the serial port continuously
     #the observation channel is the continuously pasting port "read_from(message, char_from)"
 
-    spect_request_framed = duodem_phy.duodem.framing(1, '0B61')  # req
-    duodem_phy.duodem.send_message(1, spect_request_framed, ('ttyS1'))
-    duodem_phy.duodem.send_message(1, '0B61', port)
+    duodem_serial = duodem_phy.duodem(port)
+    spect_request_framed = duodem_serial.framing('0B61')  # req
+    duodem_serial.send_message( spect_request_framed)
+    duodem_serial.send_message('0B61')
     '''
     s = duodem_phy.duodem.read_byte('ttyS1')
     while (s != b'\x25'):
@@ -90,8 +92,9 @@ def worker(i):
 
 
 def temperature_request(port):
-    temperature_framed =duodem_phy.duodem.framing(1, '0B04')  # req
-    duodem_phy.duodem.send_message(1,  temperature_framed, 'ttyS1')
+    duodem_serial = duodem_phy.duodem(port)
+    temperature_framed =duodem_serial.framing('0B04')  # req
+    duodem_serial.send_message(temperature_framed)
     '''
     temperature=duodem_phy.duodem.read_byte( 1)
     #duodem_phy.duodem.reading(1, 'a', 'b')
@@ -153,11 +156,11 @@ def temperature_request(port):
     '''
 
 def version_request(port):
-
-    version_framed = duodem_phy.duodem.framing('0B0F')  # req
-    version = duodem_phy.duodem.query_message(version_framed, 'ttyS1')
+    duodem_serial = duodem_phy.duodem(port)
+    version_framed = duodem_serial.framing('0B0F')  # req
+    version = duodem_serial.query_message(version_framed)
     print('raw data:' + str(version))
-    version = duodem_phy.duodem.deframing(version)
+    version = duodem_serial.deframing(version)
 
     i = 0
     flag = 0
@@ -181,10 +184,11 @@ def version_request(port):
     return version
 
 def port_request(port):
-    version_framed = duodem_phy.duodem.framing('0B08')  # req
-    version = duodem_phy.duodem.query_message(version_framed, 'ttyS1')
+    duodem_serial = duodem_phy.duodem(port)
+    version_framed = duodem_serial.framing('0B08')  # req
+    version = duodem_serial.query_message(version_framed)
     print('raw data:' + str(version))
-    version = duodem_phy.duodem.deframing(version)
+    version = duodem_serial.deframing(version)
 
     i = 0
     flag = 0
@@ -209,89 +213,99 @@ def port_request(port):
 
 
 
-    return port_message
-
-
 def distribution(port):
     # x60 indicate the begin of the spectrum
     #available only during the triggered measurements
-    duodem_phy.duodem.send_message('0B60', port)
-    duodem_phy.duodem.receive_message()
+    duodem_serial = duodem_phy.duodem(port)
+    duodem_serial.send_message('0B60')
+    duodem_serial.receive_message()
 
 def rds_stop(port):
-    duodem_phy.duodem.send_message('28', port)
+    duodem_serial = duodem_phy.duodem(port)
+    duodem_serial.send_message('28')
 
     return 0
 
 def hw_reset(port):
-    version_framed = duodem_phy.duodem.framing(1, 'C0')
-    duodem_phy.duodem.send_message(1, version_framed, port)
+    duodem_serial = duodem_phy.duodem(port)
+    version_framed = duodem_serial.framing( 'C0')
+    duodem_serial.send_message(version_framed)
 
     return 0
 
 
 def rds_start(port):
-    duodem_phy.duodem.send_message('27', port)
+    duodem_serial = duodem_phy.duodem(port)
+    duodem_serial.send_message('27')
     #in every 10 sec we need repetition
 
     return 0
 
 def if2_restart(port):
-    duodem_phy.duodem.send_message('24', port)
+    duodem_serial = duodem_phy.duodem(port)
+    duodem_serial.send_message('24')
 
     return 0
 
 def if1_stop(port):
-    duodem_phy.duodem.send_message('23', port)
+    duodem_serial = duodem_phy.duodem(port)
+    duodem_serial.send_message('23')
 
     return 0
 
 def if1_result_request(port):
-    duodem_phy.duodem.send_message('22', port)
+    duodem_serial = duodem_phy.duodem(port)
+    duodem_serial.send_message('22')
     #every 10 sec we need repeat it
     return 0
 
 def all_chanel_stop(port):
-    duodem_phy.duodem.send_message('20', port)
+    duodem_serial = duodem_phy.duodem(port)
+    duodem_serial.send_message('20')
     #stop both channels
     return 0
 
 def triggered_if2_measure(start, stop, port):
-    duodem_phy.duodem.send_message('1F', port)
+    duodem_serial = duodem_phy.duodem(port)
+    duodem_serial.send_message('1F')
 
     return 0
 
 def cont_if2_measure(port):
-    if2_cmd_framed = duodem_phy.duodem.framing(1, '1E')  # req
-    duodem_phy.duodem.send_message(1, if2_cmd_framed, 'ttyS1')
+    duodem_serial = duodem_phy.duodem(port)
+    if2_cmd_framed = duodem_serial.framing( '1E')  # req
+    duodem_serial=duodem_phy.duodem(port)
+    duodem_serial.send_message(if2_cmd_framed)
     #response is the results from th ch2
 
     return 0
 
 def vol_set(port, nbfm_vol_f):
     nbfm_vol_f = '00000000'
-    duodem_phy.duodem.send_message('0100000004' + str(nbfm_vol_f),
-                 'tttyS1')  # ch1 nbfm_noise_dam_f choose, last eight num (4 byte)is the representation of volume
+    duodem_serial = duodem_phy.duodem(port)
+    duodem_serial.send_message('0100000004' + str(nbfm_vol_f))  # ch1 nbfm_noise_dam_f choose, last eight num (4 byte)is the representation of volume
 
     return 0
 
 def ch1_mod_sel(port, ch1_mod_f):
+    duodem_serial = duodem_phy.duodem(port)
     ch1_mod_f = 1
-    duodem_phy.duodem.send_message('01000000010000000' + str(ch1_mod_f), 'tttyS1')  # ch1 modulation selection, last num is mod type
+    duodem_serial.send_message('01000000010000000' + str(ch1_mod_f))  # ch1 modulation selection, last num is mod type
 
     return 0
 
 def wbfm_noise_dam_set(port, wbfm_noise_dam_f):
+    duodem_serial = duodem_phy.duodem(port)
     wbfm_noise_dam_f = '00'
-    duodem_phy.duodem.send_message('0100000002000000' + str(wbfm_noise_dam_f),
-                 'tttyS1')  # ch1 wbfm_noise_dam_f choose, last two num is 0x00 or 0xFF
+    duodem_serial.send_message('0100000002000000' + str(wbfm_noise_dam_f))  # ch1 wbfm_noise_dam_f choose, last two num is 0x00 or 0xFF
 
     return 0
 
 
 def nbfm_noise_dam_set(port, nbfm_noise_dam_f):
+    duodem_serial = duodem_phy.duodem(port)
     nbfm_noise_dam_f = '00'
-    duodem_phy.duodem.send_message('0100000003000000' + str(nbfm_noise_dam_f),'tttyS1')  # ch1 nbfm_noise_dam_f choose, last two num is 0x00 or 0xFF
+    duodem_serial.send_message('0100000003000000' + str(nbfm_noise_dam_f))  # ch1 nbfm_noise_dam_f choose, last two num is 0x00 or 0xFF
 
     return 0
 

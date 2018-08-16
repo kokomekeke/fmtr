@@ -2,7 +2,7 @@ import time
 import serial
 from equipments import duodem_phy
 from equipments.equipment_base import kernel
-from equipments import duodem_functions, duodem_phy
+from equipments import duodem_functions
 import time
 from app.measurements.base import app
 import numpy as np
@@ -35,6 +35,7 @@ class EquipmentDuodem(Equipment):
     ready = Event()
     last_max_index='none'
     pi_bytes='none'
+    duodem_phy.duodem('/dev/ttyS7')  # define port
 
     def config(self, parameters):
         #port=parameters['port_duodem_f']
@@ -91,8 +92,11 @@ class EquipmentDuodem(Equipment):
 
     def measure(self, parameters):
         print('doudem during measure')
+        #TODO if it begin open the serial port!!!!!!!!!!!!!!!!!!!
 
         port = str(parameters['port_duodem_f'])
+
+        serial_duodem=duodem_phy.duodem('/dev/ttyS7')
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
@@ -107,7 +111,7 @@ class EquipmentDuodem(Equipment):
 
         #duodem_functions.if2_restart(1)
         #time.sleep(2)
-        duodem_functions.cont_if2_measure(1)
+        duodem_functions.cont_if2_measure('/dev/ttyS7')
 
 
         my_duodem = app.kernel().service('duodem_phy')
@@ -143,8 +147,11 @@ class EquipmentDuodem(Equipment):
 
 
             self.ready.clear()
-            duodem_functions.cont_if2_measure(1)
+            duodem_functions.cont_if2_measure('/dev/ttyS7')
+        serial_duodem.close_port()
         print("time is over finished the process")
+
+        # TODO if it close connection port!!!!!!!!!!!!!!!!!!!!!!!
 
     def calc_temp(self):
         data = my_duodem.m
@@ -155,7 +162,8 @@ class EquipmentDuodem(Equipment):
 
             spectr_data = my_duodem.m
 
-            spectr_deframed = duodem_phy.duodem.deframing(1, spectr_data)
+            duodem_serial = duodem_phy.duodem('/dev/ttyS7')
+            spectr_deframed=duodem_serial.deframing(spectr_data)
 
             print('distribution deframed:' + str(spectr_deframed))
             i = 0
@@ -223,7 +231,8 @@ class EquipmentDuodem(Equipment):
         data = (my_duodem.m)
         print(data[0])
 
-        status = duodem_phy.duodem.deframing(1, data)
+        duodem_serial=duodem_phy.duodem('/dev/ttyS7')
+        status = duodem_serial.deframing(data)
 
         if data[7] == 37 and status!='wrong data':
 
@@ -233,7 +242,7 @@ class EquipmentDuodem(Equipment):
 
             print('ch1 data:'+str(ch1_data))
 
-            ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
+            ch1_deframed = duodem_serial.deframing(ch1_data)
 
 
 
@@ -419,8 +428,12 @@ class EquipmentDuodem(Equipment):
             self.pilot_index = pilot_index[0]
             self.rds_index = rds_index[0]
             # mpx calculation
-            self.mpx_fast_avg =10* math.log10((float(mpx_fast_avg[0])/1.0))
-            self.mpx_itu_avg =10* math.log10((float(mpx_itu_avg[0])/1.0))
+            try:
+                self.mpx_fast_avg =10* math.log10((float(mpx_fast_avg[0])/1.0))
+                self.mpx_itu_avg =10* math.log10((float(mpx_itu_avg[0])/1.0))
+            except ValueError:
+                self.mpx_fast_avg=0
+                self.mpx_itu_avg=0
             self.last_max_index=last_max_index[0]
             self.pi_bytes=pi_bytes
 
@@ -501,7 +514,8 @@ class temperature_evaluate(object):
 
             spectr_data = my_duodem.m
 
-            spectr_deframed = duodem_phy.duodem.deframing(1, spectr_data)
+            duodem_serial=duodem_phy.duodem('/dev/ttyS7')
+            spectr_deframed = duodem_serial.deframing(spectr_data)
 
             print('distribution deframed:' + str(spectr_deframed))
             i = 0
@@ -575,8 +589,8 @@ class peak_index_distribution(object):
             print("valid data to calculate distribution params")
 
             distr_data = my_duodem.m
-
-            distr_deframed = duodem_phy.duodem.deframing(1, distr_data)
+            duodem_serial = duodem_phy.duodem('/dev/ttyS7')
+            distr_deframed = duodem_serial.deframing(distr_data)
 
             print('distribution deframed:' + str(distr_deframed))
             i = 0
@@ -631,8 +645,8 @@ class ch1_status(object):
             print("valid data to calculate ch1 params")
 
             ch1_data = my_duodem.m
-
-            ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
+            duodem_serial = duodem_phy.duodem('/dev/ttyS7')
+            ch1_deframed = duodem_serial.deframing(ch1_data)
 
             print('sch1 deframed:' + str(ch1_deframed))
             i = 0
@@ -713,8 +727,8 @@ class ch2_status(object):
             print("valid data to calculate ch2 params")
 
             ch1_data = my_duodem.m
-
-            ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
+            duodem_serial = duodem_phy.duodem('/dev/ttyS7')
+            ch1_deframed = duodem_serial.deframing(ch1_data)
 
             print('sch1 deframed:' + str(ch1_deframed))
             i = 0
