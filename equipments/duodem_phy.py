@@ -27,6 +27,7 @@ class Fetch():
 
 @kernel.service_decorator('duodem_phy')
 class duodem(EventSystem):
+    serial_enable=True
     '''
     ser = serial.Serial('/dev/ttyS7')
 
@@ -43,7 +44,8 @@ class duodem(EventSystem):
     s=10
     def __init__(self, port = '/dev/ttyS7'):
         #port = '/dev/ttyS7'
-        self.ser = serial.Serial(port)
+        self.port=port
+        self.ser = serial.Serial(self.port)
 
         self.ser.parity = serial.PARITY_NONE
         self.ser.bytesize = serial.EIGHTBITS
@@ -204,7 +206,7 @@ class duodem(EventSystem):
         #while(end_char!=s[0]):
         i=0
         cnt=0
-        while(1):
+        while(self.serial_enable==True):
             s = self.ser.read()  # read 1 byte
             message = message+','+str(s[0])
             #time.sleep(0.1)
@@ -214,7 +216,7 @@ class duodem(EventSystem):
 
             i=i+cnt
 
-        print('actual listened message:'+str())
+        print('actual listened message:'+str(self.serial_enable))
 
         self.ser.close()
 
@@ -244,7 +246,7 @@ class duodem(EventSystem):
 
         self.s = 50
         i2=1
-        while(1):
+        while(self.serial_enable==True):
 
             self.s = self.ser.read()
             #wating till a begin char not occur
@@ -255,7 +257,6 @@ class duodem(EventSystem):
                     self.s[0] != 254
                 except IndexError:
                     self.ser.close()
-                    self.ser.open()
                     break
 
 
@@ -289,6 +290,9 @@ class duodem(EventSystem):
             self.trigger("speakEvent") #assert event after every data packets
             #print('phy read:'+str(self.m))
             i2=i2+1
+
+        print("serial state:"+str(self.serial_enable))
+        self.ser.close()
 
 
 
@@ -324,7 +328,7 @@ class duodem(EventSystem):
         return message
 
     def close_port(self):
-        print('close current port:'+str(self.ser))
-        self.ser.close()
+        print('close current port:'+str(self.port))
+        serial.Serial(self.port).close()
 
 

@@ -17,7 +17,7 @@ from equipments.production import esmb_urh, antenna_rotator, miki_selector
 from equipments.equipment_base import *
 
 
-
+#TODO serial port start by program!!!!!
 my_duodem = app.kernel().service('duodem_phy')
 
 @kernel.service_decorator('duodem_eq')
@@ -91,8 +91,10 @@ class EquipmentDuodem(Equipment):
         print("config finished")
 
     def measure(self, parameters):
+        my_duodem = app.kernel().service('duodem_phy')
         print('doudem during measure')
         #TODO if it begin open the serial port!!!!!!!!!!!!!!!!!!!
+        my_duodem.serial_enable=True
 
         port = str(parameters['port_duodem_f'])
 
@@ -113,8 +115,6 @@ class EquipmentDuodem(Equipment):
         #time.sleep(2)
         duodem_functions.cont_if2_measure('/dev/ttyS7')
 
-
-        my_duodem = app.kernel().service('duodem_phy')
 
         # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
         my_duodem.on("speakEvent", spect.speak)  # not need to wait for interrupt
@@ -148,9 +148,10 @@ class EquipmentDuodem(Equipment):
 
             self.ready.clear()
             duodem_functions.cont_if2_measure('/dev/ttyS7')
-        serial_duodem.close_port()
-        print("time is over finished the process")
 
+        print("time is over finished the process")
+        my_duodem.serial_enable=False
+        # TODO we should make only one instance
         # TODO if it close connection port!!!!!!!!!!!!!!!!!!!!!!!
 
     def calc_temp(self):

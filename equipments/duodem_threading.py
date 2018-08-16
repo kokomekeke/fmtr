@@ -27,7 +27,7 @@ class Fetch(threading.Thread):
         #the 0. is only for start the continous read
         if (self.seq==0):
             read=my_duodem.read_byte()
-            print('readed:'+str(read))
+            print('readed in threading:'+str(read))
         else:
             #duodem_functions.temperature_request(1)
             #if not zero go on
