@@ -631,7 +631,7 @@ class EventLog(db.Model, ModelJsonable):
     run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
     run = relationship('MeasureRun')
     result_id = db.Column(db.Integer, db.ForeignKey('measure_results.id'))
-    result = relationship('MeasureRun')
+    result = relationship('MeasureResult')
 
     @property
     def alert(self):
@@ -645,3 +645,13 @@ class EventLog(db.Model, ModelJsonable):
         d = super().to_json(additional_attributes=additional_attributes, blacklisted_attributes=blacklisted_attributes)
         d['alert'] = self.alert
         return d
+
+    def __str__(self):
+        return 'EventLog: %s, alert=%s, equipment=%s, measure=%s, run=%s, result=%s' % (
+            self.message,
+            self.alert,
+            self.equipment_id,
+            self.measure_id,
+            self.run_id,
+            self.result_id
+        )
