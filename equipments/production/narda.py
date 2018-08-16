@@ -50,13 +50,13 @@ class EquipmentNarda(Equipment):
         spect_setup = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
             'ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
 
-        self.write_instance(spect_setup)
-        self.logger.info('narda setup spect:'+str(spect_setup))
+        sp_resp=self.query_instance(spect_setup)
+        self.logger.info('narda setup spect:'+str(sp_resp))
 
 
         config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
-        self.write_instance(config)
-        self.logger.info('narda config:'+str(config))
+        conf_resp=self.query_instance(config)
+        self.logger.info('narda config:'+str(conf_resp))
 
 
         swe_stat = 0

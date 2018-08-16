@@ -159,7 +159,6 @@ def login():
                 db_session.commit()
 
                 login_user(user)
-                flash('Logged in successfully.')
 
                 # Tell Flask-Principal the identity changed
                 identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
