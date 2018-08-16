@@ -161,13 +161,34 @@ class Alert(LoggableMixin):
 
 class ArrayAlert(Alert):
 
+    def __init__(
+            self,
+            name: str,
+            suffix: str,
+            min_limit: float = 0.0,
+            max_limit: float = 1.0,
+            min_param: str = None,
+            max_param: str = None
+    ):
+        super().__init__(
+            name=name,
+            min_limit=min_limit,
+            max_limit=max_limit,
+            min_param=min_param,
+            max_param=max_param
+        )
+        self.suffix = suffix
+
     def tolerance_decision(self, parameters, data):
-        maximum = float(self.max_limit if self.max_param is None else parameters[self.max_param])
-        minimum = float(self.min_limit if self.min_param is None else parameters[self.min_param])
+        maximum = self.max_limit_value(parameters=parameters)
+        minimum = self.min_limit_value(parameters=parameters)
+        value_array = self.resolve(data=data, tokens=self.name.split('.'))
+
+        resolved_array = [self.resolve(value, tokens=self.suffix) for value in value_array]
 
         if self.name in data.keys():
-            max_value = max(data[self.name])
-            min_value = min(data[self.name])
+            max_value = max(resolved_array)
+            min_value = min(resolved_array)
             if (max_value > maximum):
                 alert_status = self.TOLERANCE_DECISION_TYPE_OVER
             elif (min_value < minimum):

@@ -73,6 +73,7 @@ class MeasureServiceNarda(MeasureService):
         # ),
         ArrayAlert(
             name='data',
+            suffix='y',
             min_param='min_limit_f',
             max_param='max_limit_f'
         ),

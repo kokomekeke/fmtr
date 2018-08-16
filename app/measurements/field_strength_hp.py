@@ -76,6 +76,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         # ),
         ArrayAlert(
             name='chart',
+            suffix='y',
             min_param='min_limit_f',
             max_param='max_limit_f'
         ),
