@@ -17,7 +17,7 @@ class Fetch(threading.Thread):
         print('act name:'+str(name_str))
 
 
-    def run(self, seq):
+    def run(self, seq, port_read):
         self.seq=seq
         #my_duodem = duodem_phy.duodem()
         my_duodem = app.kernel().service('duodem_phy')
@@ -26,7 +26,7 @@ class Fetch(threading.Thread):
         #print('command:'+str(self.command))
         #the 0. is only for start the continous read
         if (self.seq==0):
-            read=my_duodem.read_byte()
+            read=my_duodem.read_byte(port_read)
             print('readed in threading:'+str(read))
         else:
             #duodem_functions.temperature_request(1)

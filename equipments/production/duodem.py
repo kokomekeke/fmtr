@@ -35,7 +35,7 @@ class EquipmentDuodem(Equipment):
     ready = Event()
     last_max_index='none'
     pi_bytes='none'
-    duodem_phy.duodem('/dev/ttyS7')  # define port
+
 
     def config(self, parameters):
         #port=parameters['port_duodem_f']
@@ -93,12 +93,13 @@ class EquipmentDuodem(Equipment):
     def measure(self, parameters):
         my_duodem = app.kernel().service('duodem_phy')
         print('doudem during measure')
-        #TODO if it begin open the serial port!!!!!!!!!!!!!!!!!!!
+
         my_duodem.serial_enable=True
-
         port = str(parameters['port_duodem_f'])
+        port=('/dev/ttyS7') #TODO later get from db
+        duodem_functions.duodem_process_start(port) #this starts the actual duodem process
 
-        serial_duodem=duodem_phy.duodem('/dev/ttyS7')
+
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
@@ -113,7 +114,7 @@ class EquipmentDuodem(Equipment):
 
         #duodem_functions.if2_restart(1)
         #time.sleep(2)
-        duodem_functions.cont_if2_measure('/dev/ttyS7')
+        duodem_functions.cont_if2_measure(port)
 
 
         # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
@@ -147,7 +148,7 @@ class EquipmentDuodem(Equipment):
 
 
             self.ready.clear()
-            duodem_functions.cont_if2_measure('/dev/ttyS7')
+            duodem_functions.cont_if2_measure(port)
 
         print("time is over finished the process")
         my_duodem.serial_enable=False
@@ -163,8 +164,8 @@ class EquipmentDuodem(Equipment):
 
             spectr_data = my_duodem.m
 
-            duodem_serial = duodem_phy.duodem('/dev/ttyS7')
-            spectr_deframed=duodem_serial.deframing(spectr_data)
+
+            spectr_deframed=duodem_phy.duodem.deframing(1, spectr_data)
 
             print('distribution deframed:' + str(spectr_deframed))
             i = 0
@@ -232,8 +233,7 @@ class EquipmentDuodem(Equipment):
         data = (my_duodem.m)
         print(data[0])
 
-        duodem_serial=duodem_phy.duodem('/dev/ttyS7')
-        status = duodem_serial.deframing(data)
+        status = duodem_phy.duodem.deframing(1, data)
 
         if data[7] == 37 and status!='wrong data':
 
@@ -243,7 +243,7 @@ class EquipmentDuodem(Equipment):
 
             print('ch1 data:'+str(ch1_data))
 
-            ch1_deframed = duodem_serial.deframing(ch1_data)
+            ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
 
 
 
@@ -515,8 +515,8 @@ class temperature_evaluate(object):
 
             spectr_data = my_duodem.m
 
-            duodem_serial=duodem_phy.duodem('/dev/ttyS7')
-            spectr_deframed = duodem_serial.deframing(spectr_data)
+
+            spectr_deframed = duodem_phy.duodem.deframing(1, spectr_data)
 
             print('distribution deframed:' + str(spectr_deframed))
             i = 0
@@ -590,8 +590,8 @@ class peak_index_distribution(object):
             print("valid data to calculate distribution params")
 
             distr_data = my_duodem.m
-            duodem_serial = duodem_phy.duodem('/dev/ttyS7')
-            distr_deframed = duodem_serial.deframing(distr_data)
+
+            distr_deframed = duodem_phy.duodem.deframing(1, distr_data)
 
             print('distribution deframed:' + str(distr_deframed))
             i = 0
@@ -646,8 +646,8 @@ class ch1_status(object):
             print("valid data to calculate ch1 params")
 
             ch1_data = my_duodem.m
-            duodem_serial = duodem_phy.duodem('/dev/ttyS7')
-            ch1_deframed = duodem_serial.deframing(ch1_data)
+
+            ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
 
             print('sch1 deframed:' + str(ch1_deframed))
             i = 0
@@ -728,8 +728,8 @@ class ch2_status(object):
             print("valid data to calculate ch2 params")
 
             ch1_data = my_duodem.m
-            duodem_serial = duodem_phy.duodem('/dev/ttyS7')
-            ch1_deframed = duodem_serial.deframing(ch1_data)
+
+            ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
 
             print('sch1 deframed:' + str(ch1_deframed))
             i = 0
@@ -949,7 +949,7 @@ duodem_functions.cont_if2_measure(1)
 #duodem_functions.spectrum_request(1)  # in these functions we neccessary to read directly without interupt
 
 print("launched the if process")
-my_duodem = app.kernel().service('duodem_phy')
+my_duodem = app.kernel().service('duodem_phy.duodem')
 
 # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
 my_duodem.on("speakEvent", spect.speak)  # not need to wait for interrupt

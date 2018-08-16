@@ -9,7 +9,7 @@ t1 = duodem_threading.Fetch('18')
 t2 = duodem_threading.Fetch('8')
 
 #this routine create the continuosly reading on serial port
-def worker(i):
+def worker(i, port):
     """thread worker function"""
     val=i%2
     print (val)
@@ -19,27 +19,26 @@ def worker(i):
 
         #print('fft')
 
-        t2.run(0)
+        t2.run(0, port)
 
 
     else:
 
         #while(1):
-            res=t1.run(1)
+            res=t1.run(1, port)
 
             print(res)
             time.sleep(10)
 
 
-
-
-threads = []
-i=0
-while i<2:
-    t = threading.Thread(target=worker, args=(i,))
-    threads.append(t)
-    t.start()
-    time.sleep(4)
-    i=i+1
+def process_start(ports):
+    threads = []
+    i=0
+    while i<2:
+        t = threading.Thread(target=worker, args=(i,ports,))
+        threads.append(t)
+        t.start()
+        time.sleep(4)
+        i=i+1
 
 

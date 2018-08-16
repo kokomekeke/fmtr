@@ -27,6 +27,7 @@ class Fetch():
 
 @kernel.service_decorator('duodem_phy')
 class duodem(EventSystem):
+    print('trying to init')
     serial_enable=True
     '''
     ser = serial.Serial('/dev/ttyS7')
@@ -42,25 +43,14 @@ class duodem(EventSystem):
     ser.timeout = 200
     '''
     s=10
-    def __init__(self, port = '/dev/ttyS7'):
-        #port = '/dev/ttyS7'
-        self.port=port
-        self.ser = serial.Serial(self.port)
 
-        self.ser.parity = serial.PARITY_NONE
-        self.ser.bytesize = serial.EIGHTBITS
-        self.ser.stopbits = serial.STOPBITS_TWO
-        # serial.XOFF
-        # new_serial.rts=serial.rts
-        # new_serial.dtr=serial.dtr
-        self.ser.baudrate = 9600
-        # self.ser.xonxoff=True
-        self.ser.timeout = 200
+    def __init__(self):
+        #port = '/dev/ttyS7'
         EventSystem.__init__(self)
         self.s = 100
         self.m="none"
         self.pole=True
-        print("init was succeeded")
+        #print("init was succeeded+port:"+str(self.ser))
 
 
 
@@ -181,10 +171,11 @@ class duodem(EventSystem):
 
         return mutable_bytes
 
-    def reading(self, start_char, end_char):
+    def reading(self, start_char, end_char, port):
         #this function can be instances
-        print('start_reading')
-        self.ser = serial.Serial('/dev/ttyS1')
+
+        self.port = port
+        self.ser = serial.Serial(self.port)
 
         self.ser.parity = serial.PARITY_NONE
         self.ser.bytesize = serial.EIGHTBITS
@@ -193,7 +184,7 @@ class duodem(EventSystem):
         # new_serial.rts=serial.rts
         # new_serial.dtr=serial.dtr
         self.ser.baudrate = 9600
-        # ser.xonxoff=True
+        # self.ser.xonxoff=True
         self.ser.timeout = 200
         self.ser.close()
         self.ser.open()
@@ -223,9 +214,20 @@ class duodem(EventSystem):
         return message
 
 
-    def send_message(self, data):
+    def send_message(self, data, port):
         print('data to write:'+str(data))
+        self.port = port
+        self.ser = serial.Serial(self.port)
 
+        self.ser.parity = serial.PARITY_NONE
+        self.ser.bytesize = serial.EIGHTBITS
+        self.ser.stopbits = serial.STOPBITS_TWO
+        # serial.XOFF
+        # new_serial.rts=serial.rts
+        # new_serial.dtr=serial.dtr
+        self.ser.baudrate = 9600
+        # self.ser.xonxoff=True
+        self.ser.timeout = 200
 
         final_message=data
         self.ser.write(final_message)
@@ -236,10 +238,21 @@ class duodem(EventSystem):
 
         return 0
 
-    def read_byte(self):
+    def read_byte(self, port):
+        self.port = port
+        self.ser = serial.Serial(self.port)
 
+        self.ser.parity = serial.PARITY_NONE
+        self.ser.bytesize = serial.EIGHTBITS
+        self.ser.stopbits = serial.STOPBITS_TWO
+        # serial.XOFF
+        # new_serial.rts=serial.rts
+        # new_serial.dtr=serial.dtr
+        self.ser.baudrate = 9600
+        # self.ser.xonxoff=True
+        self.ser.timeout = 200
         #every frame available after then end char self.m variable will be refreshed
-        print('try to read')
+        print('try to read+port:'+str(self.ser))
         i = 0
         cnt = 0
         self.pole=True
@@ -247,6 +260,7 @@ class duodem(EventSystem):
         self.s = 50
         i2=1
         while(self.serial_enable==True):
+
 
             self.s = self.ser.read()
             #wating till a begin char not occur
@@ -299,7 +313,19 @@ class duodem(EventSystem):
         return (message)
 
     #query message is required when the message come back immediately, thus we avoid the byte lose
-    def query_message(self, data):
+    def query_message(self, data, port):
+        self.port = port
+        self.ser = serial.Serial(self.port)
+
+        self.ser.parity = serial.PARITY_NONE
+        self.ser.bytesize = serial.EIGHTBITS
+        self.ser.stopbits = serial.STOPBITS_TWO
+        # serial.XOFF
+        # new_serial.rts=serial.rts
+        # new_serial.dtr=serial.dtr
+        self.ser.baudrate = 9600
+        # self.ser.xonxoff=True
+        self.ser.timeout = 200
 
         final_message = data
         self.ser.write(final_message)
