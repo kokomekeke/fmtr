@@ -14,6 +14,9 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 2
 
+    # Key of the context, which store the plotted data
+    DATA_ATTRIBUTE_IN_RESULT = 'chart'
+
     # A vizualizalt adatok idobelyegenek formatuma
     TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S.%f'
 
@@ -303,7 +306,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        return kwargs
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
                                antenna: Antenna):
