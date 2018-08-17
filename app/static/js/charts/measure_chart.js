@@ -1,5 +1,6 @@
 var current_line_index=0;
 var max_curve_num=3;
+var interpolation_choose=0;
 
 
 const general_chartable = {
@@ -327,7 +328,7 @@ const general_chartable = {
               var title = instance.options.tooltips.callbacks.title(tooltipItems, data);
               var label = instance.options.tooltips.callbacks.label(tooltipItems[0], data);
               //TODO fft interpolation, más módszerrel kell eldönteni !!!, all line not only data
-              if (data.datasets.length==5){
+              if (interpolation_choose==1){
                           //TODO lookup fft interpolation and lookup table
                       var frequency_lookup_fft={
                             0 :0.50 ,
@@ -831,6 +832,9 @@ const sat_tandberg_initiable = {
 const narda_initiable = {
     initChart(){
         console.debug('narda_initiable init chart');
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
@@ -844,7 +848,11 @@ const narda_initiable = {
 const occupancy_hp_initiable = {
     initChart(){
         console.debug('occupancy_hp_initiable init chart');
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
+
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
@@ -887,7 +895,9 @@ const field_strength_esmb_initiable = {
     initChart() {
         console.debug('esmb_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
-
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
 
         this.default_options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
@@ -942,6 +952,7 @@ const urh_demodulation_initiable = {
     initChart(){
         console.debug('urh_demodulation_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
+
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
@@ -999,6 +1010,9 @@ const esmb_urh_initiable = {
     initChart(){
         console.debug('esmb_urh_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
@@ -1013,7 +1027,11 @@ const field_strength_ek_initiable = {
     initChart(){
         console.debug('field_strength_ek_initiable init chart');
 
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
+
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV';
@@ -1144,6 +1162,8 @@ const duodem_initiable = {
 
                     label: function (tooltipItem, data) {
                         current_line_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
+                        max_curve_num=3; //each measure define the max markerable
+                        interpolation_choose=0;
                         return tooltipItem.yLabel + ' '+data.datasets[tooltipItem.datasetIndex].label +  ' koordináta';
                     }
 
@@ -1233,6 +1253,9 @@ const esmb_fft_initiable = {
     initChart() {
         console.debug('esmb_fft_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=1;
         this.default_options.data.datasets[0].type = 'line';
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
@@ -1262,6 +1285,9 @@ const esmb_fft_initiable = {
 const esmb_fft_frequency_corr_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=1;
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
@@ -1301,6 +1327,9 @@ const esmb_fft_frequency_corr_initiable = {
 const fft_frequency_corr_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=1;
         this.default_options.data.datasets[0].type = 'line';
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
@@ -1342,6 +1371,9 @@ const fft_frequency_corr_initiable = {
 const frequency_ek_fft_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=1;
         this.default_options.data.datasets[0].type = 'line';
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
@@ -1383,7 +1415,9 @@ const frequency_ek_fft_initiable = {
 const field_strength_hp_initiable = {
     initChart() {
         console.debug('field_strength_hp_initiable init chart');
-
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
         delete this.default_options.options.tooltips.callbacks.title;
 
