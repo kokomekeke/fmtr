@@ -13,6 +13,7 @@ SNMP_PORT = 161
 
 @kernel.service_decorator('sat_tandberg_eq')
 class EquipmentSATTandberg(Equipment):
+    lock_state = False
 
     def config(self, parameters):
         print('config init pars:'+str(parameters))
@@ -66,8 +67,7 @@ class EquipmentSATTandberg(Equipment):
             print(g)
             print(next(g))
 
-
-
+        self.lock_state = True
         print('config the eq')
 
 
@@ -80,58 +80,59 @@ class EquipmentSATTandberg(Equipment):
         period = int(parameters["period"])
         port=161
 
+        if lock_state==True:
+            for x in range(0, int(interval / period)):
+                start_time = time.time()
 
-        for x in range(0, int(interval / period)):
-            start_time = time.time()
+                oid = {# BER request
+                        '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0':'ber',
+                        # EBN margin request
+                        '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0':'ebn_margin',
 
-            oid = {# BER request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0':'ber',
-                    # EBN margin request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0':'ebn_margin',
+                        # Special status for only S2 card
+                        # s2 signal level request
+                        '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.4.0':'signal_level',
+                        # Signal to noise ratio request (CNR)
+                        '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0':'cn_ratio'}
 
-                    # Special status for only S2 card
-                    # s2 signal level request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.4.0':'signal_level',
-                    # Signal to noise ratio request (CNR)
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0':'cn_ratio'}
+                sum_result=""
+                i=0
+                datas = dict()
+                for f in oid:
+                    g = getCmd(SnmpEngine(),
+                               # UsmUserData('usr-md5-des', 'authkey1', 'privkey1'),
+                               CommunityData('public', mpModel=0),
 
-            sum_result=""
-            i=0
-            datas = dict()
-            for f in oid:
-                g = getCmd(SnmpEngine(),
-                           # UsmUserData('usr-md5-des', 'authkey1', 'privkey1'),
-                           CommunityData('public', mpModel=0),
+                               # CommunityData('public'),
+                               UdpTransportTarget(('10.0.1.10', 161)),
+                               ContextData(),
+                               ObjectType(ObjectIdentity(f)))
+                    print(g)
+                    meas_result = (next(g))
+                    print('current full:'+str(meas_result))
 
-                           # CommunityData('public'),
-                           UdpTransportTarget(('10.0.1.10', 161)),
-                           ContextData(),
-                           ObjectType(ObjectIdentity(f)))
-                print(g)
-                meas_result = (next(g))
-                print('current full:'+str(meas_result))
+                    value = str(meas_result[3])
+                    value_sp = value.split('payload')
+                    value_data = (value_sp[2]).split('>')
+                    value_data = value_data[0]
+                    print(value_data)
+                    forwarded_data = value_data.replace(']', ' ')
+                    forwarded_data = forwarded_data.replace('[', ' ')
 
-                value = str(meas_result[3])
-                value_sp = value.split('payload')
-                value_data = (value_sp[2]).split('>')
-                value_data = value_data[0]
-                print(value_data)
-                forwarded_data = value_data.replace(']', ' ')
-                forwarded_data = forwarded_data.replace('[', ' ')
+                    print('act forward value:'+str(forwarded_data)+str(oid[f]))
+                    print('act forward value:' + str(forwarded_data))
 
-                print('act forward value:'+str(forwarded_data)+str(oid[f]))
-                print('act forward value:' + str(forwarded_data))
+                    measurement=str(forwarded_data)
 
-                measurement=str(forwarded_data)
+                    if i!=0:
+                        sum_result=sum_result+', '+str(oid[f])+'='+str(float(forwarded_data))
+                    else:
+                        sum_result=str(oid[f])+'='+str(float(forwarded_data))
 
-                if i!=0:
-                    sum_result=sum_result+', '+str(oid[f])+'='+str(float(forwarded_data))
-                else:
-                    sum_result=str(oid[f])+'='+str(float(forwarded_data))
+                    i=i+1
 
-                i=i+1
-
-                datas[oid[f]]=float(forwarded_data)
+                    datas[oid[f]]=float(forwarded_data)
+                else: datas=None
 
             print('dicted:'+str((datas)))
 

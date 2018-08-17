@@ -48,7 +48,7 @@ class MeasureServiceSATTandberg(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
-
+        #TODO lock request before measure
 
         super().config_equipment(self.equipment_params)
 
