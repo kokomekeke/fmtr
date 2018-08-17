@@ -5,7 +5,7 @@
                 <th>Időbélyeg</th>
                 <th>Üzenet</th>
                 <th>Mérés</th>
-                <th class="text-right">Műveletek</th>
+                <!--<th class="text-right">Műveletek</th>-->
             </tr>
             </thead>
             <tbody>
@@ -19,13 +19,13 @@
                     <span>:</span>
                     <label>{{ event.measure.name }}</label>
                 </td>
-                <td class="text-right">
-                    <form action="{{ url_for('home.event_approve', event_id=event.id) }}" class="inline-form"
-                          method="POST">
-                        <input type="hidden" name="_method" value="POST"/>
-                        <button type="submit" class="btn btn-danger btn-sm">Jóváhagyás</button>
-                    </form>
-                </td>
+                <!--<td class="text-right">-->
+                    <!--<form action="{{ url_for('home.event_approve', event_id=event.id) }}" class="inline-form"-->
+                          <!--method="POST">-->
+                        <!--<input type="hidden" name="_method" value="POST"/>-->
+                        <!--<button type="submit" class="btn btn-danger btn-sm">Jóváhagyás</button>-->
+                    <!--</form>-->
+                <!--</td>-->
             </tr>
             {% endfor %}
             </tbody>
