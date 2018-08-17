@@ -146,7 +146,6 @@ class MeasureServiceFieldStrengthEK(MeasureService):
 
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in self.session.data['chart']]
-        # return self.map_chart_data(**kwargs)
         return dict(
             **kwargs,
             min = min(values),

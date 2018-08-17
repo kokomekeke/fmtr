@@ -194,7 +194,12 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in self.session.data['chart']]
+        return dict(
+            **kwargs,
+            min = min(values),
+            max = max(values),
+        )
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
                                antenna: Antenna):
