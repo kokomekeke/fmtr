@@ -24,9 +24,10 @@ class SatTandbergMeasureHandler extends MeasureHandler {
         if (typeof data.config !== 'undefined') {
             $('#parameters tbody').html(data.config);
         }
-        this.chart.data.datasets[0].data =data.data;
+        this.chart.data.datasets[0].data =data.data_level;
         this.chart.data.datasets[1].data =data.data_cn;
-        this.chart.data.datasets[2].data =data.data_mg;
+        this.chart.data.datasets[2].data =data.data_margin;
+        this.chart.data.datasets[3].data =data.data_ber;
 
         //document.getElementById("frequency_f").value = 15;
         this.chart.update();

@@ -13,19 +13,19 @@ class EquipmentSATTandberg(Equipment):
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
 
-        self.lock_state=False
+        self.lock_state=True
         ipaddr = str(parameters["ip_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        result = dict(signal_level=int(100),
-                      cn_ratio=int(10),
-                      ebn_margin=int(20),
-                      ber=0.00001)
+
         if self.lock_state == True:
             for x in range(0, int(interval / period)):
                 start_time = time.time()
-
+                result = dict(signal_level=int(random.randint(-100, 10)),
+                              cn_ratio=int(random.randint(-100, 10)),
+                              ebn_margin=int(random.randint(-100, 10)),
+                              ber=0.00001)
                 yield dict(time=start_time, result=result, locking=self.lock_state)
 
                 end_time = time.time()

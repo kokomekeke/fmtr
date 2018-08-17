@@ -146,6 +146,7 @@ class MeasureServiceSATTandberg(MeasureService):
             data_level=self.session.data['chart_level'],
             data_cn=self.session.data['chart_cn'],
             data_margin=self.session.data['chart_margin'],
+            data_ber=self.session.data['chart_ber'],
             labels=self.get_labels_for_chart()
         )
 

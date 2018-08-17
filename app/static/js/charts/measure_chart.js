@@ -777,6 +777,9 @@ const sat_tandberg_initiable = {
                         return (tooltipItems[0].xLabel);
                     },
                     label : function(tooltipItem, data) {
+                    current_line_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
+                    max_curve_num=4; //each measure define the max markerable
+                    interpolation_choose=0;
                     let label = data.datasets[tooltipItem.datasetIndex].label;
                     //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
                     return [label + ':' + tooltipItem.yLabel];
@@ -789,40 +792,63 @@ const sat_tandberg_initiable = {
 
 
         this.default_options.data.datasets[0].type = 'line';
-        this.default_options.options.scales.yAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Values'
-            }
-        }];
-        this.default_options.options.scales.xAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Time'
-            }
-        }];
         general_chartable.setXAxisAsTime(this.default_options.options);
+
+        this.default_options.data.datasets[0].type = 'line';
+        this.default_options.data.datasets[0].yAxisID='left_axis';
+
+
 
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
-                [{
-
-                    //type: 'line',
-                    label: 'CN ratio',
+                [
+                    {
+                    yAxisID:"right_axis",
+                    type: 'line',
+                    borderColor: "purple",
+                    label: 'CN',
                     fill: false,
-
+                    radius: 0 ,
+                    data: [],
+                    xValueType: "dateTime"
+                } , {
+                    yAxisID:"right_axis",
+                    type: 'line',
+                    borderColor: "green",
+                    label: 'CN margin',
+                    fill: false,
+                    radius: 0 ,
                     data: [],
                     xValueType: "dateTime"
                 }, {
-                    //type: 'line',
-                    label: 'Margin',
+                    yAxisID:"right_axis",
+                    type: 'line',
+                    borderColor: "red",
+                    label: 'BER',
                     fill: false,
-
+                    radius: 0 ,
                     data: [],
                     xValueType: "dateTime"
-                }]);
+                }
+                ]);
+
+
+        this.default_options.options.scales.yAxes = [{
+            id: "right_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'CN,CN-margin, BER [dB]'
+            },
+            position: 'right'
+        }, {
+            id: "left_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'Bemeneti jelszint [dBm]'
+            },
+            position: 'left'
+
+        }];
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
