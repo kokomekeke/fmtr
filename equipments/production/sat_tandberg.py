@@ -87,7 +87,7 @@ class EquipmentSATTandberg(Equipment):
                 oid = {# BER request
                         '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0':'ber',
                         #get general current lock state
-                        '1.3.6.1.4.1.1773.1.3.200.4.1.1.0':'lock_state',
+                        #'1.3.6.1.4.1.1773.1.3.200.4.1.1.0':'lock_state',
 
                         # EBN margin request
                         '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0':'ebn_margin',
@@ -139,7 +139,7 @@ class EquipmentSATTandberg(Equipment):
 
                 print('dicted in tandberg:'+str((datas)))
 
-                current_lock=datas['lock_state']
+                current_lock=2 #datas['lock_state']
                 if int(current_lock)==2:
                     yield dict(time=start_time, result=datas)
                 else:
