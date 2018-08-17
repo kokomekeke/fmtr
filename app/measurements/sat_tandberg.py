@@ -91,7 +91,11 @@ class MeasureServiceSATTandberg(MeasureService):
     def get_additional_calculation(self, **kwargs):
         data = kwargs['result']
         lock_state=str(data['lock_state'])
-        print('tandberg data:' + str(data))
+
+        if int(lock_state)==2:
+            lock_state_bool=('Locked')
+        else:
+            lock_state_bool=('Unlocked')
         signal_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100
         data_margin = int(data['ebn_margin']) / 100
@@ -109,7 +113,7 @@ class MeasureServiceSATTandberg(MeasureService):
         calculation = {
 
             'signal_level': signal_level,
-            'lock_state':lock_state
+            'lock_state':lock_state_bool,
 
         }
 
