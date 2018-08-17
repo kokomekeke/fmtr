@@ -5,7 +5,7 @@ import random
 
 @kernel.service_decorator('sat_tandberg_eq')
 class EquipmentSATTandberg(Equipment):
-
+    lock_state = False
     def config(self, parameters):
 
         time.sleep(1)
@@ -13,20 +13,30 @@ class EquipmentSATTandberg(Equipment):
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
 
+        self.lock_state=False
         ipaddr = str(parameters["ip_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        for x in range(0, int(interval / period)):
+        result = dict(signal_level=int(100),
+                      cn_ratio=int(10),
+                      ebn_margin=int(20),
+                      ber=0.00001)
+        if self.lock_state == True:
+            for x in range(0, int(interval / period)):
+                start_time = time.time()
+
+                yield dict(time=start_time, result=result, locking=self.lock_state)
+
+                end_time = time.time()
+                sl = period - (end_time - start_time)
+                if sl > 0:
+                    time.sleep(sl)
+        else:
             start_time = time.time()
-            result=dict(signal_level = int(100),
-            cn_ratio = int(10),
-            ebn_margin = int(20),
-            ber=0.00001)
+            result = dict(signal_level=int(0),
+                          cn_ratio=int(0),
+                          ebn_margin=int(0),
+                          ber=0)
+            yield dict(time=start_time, result=result, locking=self.lock_state)
 
-            yield dict(time=start_time, result=result)
-
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)

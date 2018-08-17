@@ -90,6 +90,7 @@ class MeasureServiceSATTandberg(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         data = kwargs['result']
+        lock_state=str(kwargs['locking'])
         print('tandberg data:' + str(data))
         signal_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100
@@ -108,14 +109,14 @@ class MeasureServiceSATTandberg(MeasureService):
         calculation = {
 
             'signal_level': signal_level,
+            'lock_state':lock_state
 
         }
 
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('signal_level').set_value_from_owner().set_unit(unit='dBm').append() \
-
-
+            .physical_value('lock_state').set_value_from_owner().append() \
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 

@@ -67,10 +67,6 @@ class EquipmentSATTandberg(Equipment):
             print(g)
             print(next(g))
 
-        self.lock_state = True
-        print('config the eq')
-
-
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
 
@@ -79,8 +75,12 @@ class EquipmentSATTandberg(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
         port=161
+        # TODO request the current lock state
+        self.lock_state = True
+        print('config the eq')
 
-        if lock_state==True:
+        #if the tandberg not locked the measure will not perform
+        if self.lock_state==True:
             for x in range(0, int(interval / period)):
                 start_time = time.time()
 
@@ -134,12 +134,21 @@ class EquipmentSATTandberg(Equipment):
                     datas[oid[f]]=float(forwarded_data)
                 else: datas=None
 
-            print('dicted:'+str((datas)))
+                print('dicted:'+str((datas)))
 
-            yield dict(time=start_time, result=datas)
+                yield dict(time=start_time, result=datas, locking=self.lock_state)
 
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)
+
+                end_time = time.time()
+                sl = period - (end_time - start_time)
+                if sl > 0:
+                    time.sleep(sl)
+
+        else:
+            start_time = time.time()
+            result = dict(signal_level=int(0),
+                          cn_ratio=int(0),
+                          ebn_margin=int(0),
+                          ber=0)
+            yield dict(time=start_time, result=result, locking=self.lock_state)
 
