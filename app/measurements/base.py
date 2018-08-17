@@ -781,7 +781,7 @@ class MeasureService(LoggableMixin):
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
-                    print('act opt chart data:' + str(optimized_chart_data))
+                    self.logger.debug('act opt chart data:' + str(optimized_chart_data))
 
                     self.process(**{
                         **row,
@@ -1278,7 +1278,7 @@ class MeasureService(LoggableMixin):
                 )
 
                 self.log_event(
-                    message=alert.text(alert_status),
+                    message=str(alert),
                     equipment_id=equipment.id if equipment is not None else None,
                     measure_id=measure.id if measure is not None else None,
                     run_id=run.id if run is not None else None,
@@ -1290,34 +1290,39 @@ class MeasureService(LoggableMixin):
                 self.inst_alert = alert_status
 
                 # Maximum vonal
-                maximum = alert.max_limit_value(parameters=self.config)
-                if maximum > context['max']:
-                    context['max'] = maximum
+                maximum = alert.max_limit
+                if alert.has_max_limit(parameters=self.config):
+                    if maximum > context['max']:
+                        context['max'] = maximum
 
-                context['data_limit_max'] = [
-                    dict(
-                        x=context[data_attribute][0]['x'],
-                        y=maximum,
-                    ),
-                    dict(
-                        x=context[data_attribute][-1]['x'],
-                        y=maximum,
-                    )
-                ]
+                    context['data_limit_max'] = [
+                        dict(
+                            x=context[data_attribute][0]['x'],
+                            y=maximum,
+                        ),
+                        dict(
+                            x=context[data_attribute][-1]['x'],
+                            y=maximum,
+                        )
+                    ]
+                    self.logger.info('Add maximum limit to chart, %s' % context['data_limit_max'])
                 # Minimum vonal
-                minimum = alert.min_limit_value(parameters=self.config)
-                if minimum < context['min']:
-                    context['min'] = minimum
-                context['data_limit_min'] = [
-                    dict(
-                        x=context[data_attribute][0]['x'],
-                        y=minimum,
-                    ),
-                    dict(
-                        x=context[data_attribute][-1]['x'],
-                        y=minimum,
-                    )
-                ]
+                minimum = alert.min_limit
+                if alert.has_min_limit(parameters=self.config):
+
+                    if minimum < context['min']:
+                        context['min'] = minimum
+                    context['data_limit_min'] = [
+                        dict(
+                            x=context[data_attribute][0]['x'],
+                            y=minimum,
+                        ),
+                        dict(
+                            x=context[data_attribute][-1]['x'],
+                            y=minimum,
+                        )
+                    ]
+                    self.logger.info('Add minimum limit to chart, %s' % context['data_limit_min'])
 
             except KeyError as alert_key_error:
                 self.logger.error(alert_key_error)

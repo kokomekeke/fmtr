@@ -1,4 +1,4 @@
-from app.common import Alert, AndrisAlert
+from app.common import Alert
 from app.label_map import LabelMap
 from app.measurements.base import *
 import app
@@ -79,13 +79,6 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     time_key = 'avg_no_f'
 
     alerts = [
-        # AndrisAlert(
-        #     name='highest',
-        #     name_second=('seek_level'),
-        #     name_third=(''),
-        #     min_param='min_limit_f',
-        #     max_param='max_limit_f'
-        # ),
         Alert(
             name='highest.seek_level',
             min_param='min_limit_f',

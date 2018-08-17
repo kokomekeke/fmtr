@@ -1,4 +1,4 @@
-from app.common import Alert, AndrisAlert
+from app.common import Alert
 from app.measurements.base import *
 import app
 import eventlet
@@ -89,13 +89,6 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     }
 
     alerts = [
-        AndrisAlert(
-            name='highest',
-            name_second=('seek_level'),
-            name_third=(''),
-            min_param='min_limit_f',
-            max_param='max_limit_f'
-        ),
         Alert(
             name='highest.seek_level',
             min_param='min_limit_f',
