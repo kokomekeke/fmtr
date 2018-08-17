@@ -8,6 +8,7 @@ from equipments.equipment_base import *
 
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
+    obw_data = dict()
     def config(self, parameters):
 
         print('hp actual parameters:' + str(parameters))
@@ -21,6 +22,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         rot_req = (parameters['rot_req_f'])
+        self.k_fact = float(parameters['k_factor'])
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
@@ -109,7 +111,15 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sch_typ = sch_typ
 
     def measure(self, parameters, adam_measure):
+        self.start_freq = float(parameters['start_f'])
+        self.stop_freq = float(parameters['stop_f'])
+        self.no_val = 401
+        self.freq_step = (self.stop_freq-self.start_freq) / (self.no_val)
+        self.values = [None] * self.no_val
+        self.freqs = [None] * self.no_val
+        self.sums = [0] * self.no_val
         self.adam_measure = adam_measure
+        self.obw = float(parameters['obw'])
 
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
         print('agilent inst is ready to measure'+str(adam_measure))
@@ -139,12 +149,87 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
 
+            spect_array=self.parse_trace(result)
+            print('data spect res enum:' + str(spect_array))
+            for i, v in enumerate(spect_array):
+                v = float(v)
+                if self.values[i] is None:
+                    self.values[i] = v
+                else:
+                    self.values[i] = v
+            
+            self.calculate_obw()
+
+            print('data res enum:' + str(result))
             yield dict(
                 time=start_time,
                 result=result.strip("\r\n\t").split(','),
+                obw_data=self.obw_data,
                 sweep_time=sweep_time)
 
             end_time = time.time()
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+    def calculate_obw(self):
+        obw = [None] * self.no_val
+        self.trac = [None] * self.no_val
+        act_freq = self.start_freq
+        # print(self.no_val)
+        # print(len(self.values))
+        print('data req obw:' + str(self.values))
+        for i, v in enumerate(self.values):
+            level = v
+            level_dbuv = level + 120
+            level_dbm = level + 13
+            obw[i] = level_dbm
+            self.freqs[i] = act_freq
+            self.trac[i] = level_dbuv + self.k_fact
+            act_freq = act_freq + self.freq_step
+
+        obw_sum = 0
+        for i, v in enumerate(self.values):
+            obw_value_mw = 10 ** (obw[i] / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            obw_sum += obw_value_mw  # the result is the sum power on the observed band
+
+        border_value_mw = obw_sum * (((100 - self.obw) / 2) / 100)
+
+        left_pow = 0.0
+        i = 0
+        left_freq = 0
+        while left_pow < border_value_mw:
+            left_value_dbm = obw[i]
+            left_value_mw = 10 ** (
+                    left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            left_pow += left_value_mw
+            left_freq = self.start_freq + (i * self.freq_step)
+            i += 1
+
+        self.obw_data['left_freq'] = left_freq
+
+        # right frequency calculation
+        right_pow = 0.0
+        right_freq = 0
+        i = self.no_val - 1
+        while right_pow < border_value_mw:
+            right_value_dbm = obw[i]
+            right_value_mw = 10 ** (
+                    right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            right_pow += right_value_mw
+            right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
+            i -= 1
+
+        self.obw_data['right_freq'] = right_freq
+        self.obw_data['band'] = right_freq - left_freq
+
+    def parse_trace(self, trac):
+        splitted_trac = trac.split(",")
+        spectrum_array = []
+        for raw_item in splitted_trac:
+            try:
+                item = float(raw_item)
+                spectrum_array.append(item)
+            except ValueError as e:
+                self.logger.warning('float konvertalasi hiba: %s' % str(e))
+        return spectrum_array
