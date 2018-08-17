@@ -156,7 +156,7 @@ class EquipmentFieldStrengthHP(Equipment):
             else:
                 result = result + ',' + trac
 
-
+            single_time_domain_result = trac
 
             '''
             act_time = start_time+(period*x)
@@ -182,6 +182,7 @@ class EquipmentFieldStrengthHP(Equipment):
                     time_domain_result=result.strip("\r\n\t").split(','),
                     attenuator=attenuator,
                     sweep_time=float(sweep_time),
+                    single_time_domain_result=single_time_domain_result.strip("\r\n\t").split(','), # TODO később ezt kell használni
                     reference=reference
                 )
 

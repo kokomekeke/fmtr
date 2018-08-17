@@ -610,3 +610,48 @@ class UserRoles(db.Model, ModelJsonable):
     id = db.Column(db.Integer(), primary_key=True)
     user_id = db.Column(db.Integer(), db.ForeignKey('users.id', ondelete='CASCADE'))
     role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))
+
+
+class EventLog(db.Model, ModelJsonable):
+    """
+    Esemeny naplo entitas, tarolja az egyes riasztasokhoz tarsitott perzisztalt naploesemenyeket.
+    """
+    __tablename__ = 'event_logs'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    serialized_alert = db.Column(db.TEXT(convert_unicode=True), default='{}')
+    message = db.Column(db.String(255), nullable=True)
+    timestamp = db.Column(db.DateTime(timezone=False))
+    approved = db.Column(db.Boolean(), default=False)
+
+    equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
+    equipment = relationship('Equipment')
+    measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
+    measure = relationship('Measure')
+    run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
+    run = relationship('MeasureRun')
+    result_id = db.Column(db.Integer, db.ForeignKey('measure_results.id'))
+    result = relationship('MeasureResult')
+
+    @property
+    def alert(self):
+        return jsonpickle.decode(self.serialized_alert)
+
+    @alert.setter
+    def alert(self, value):
+        self.serialized_alert = jsonpickle.encode(value)
+
+    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+        d = super().to_json(additional_attributes=additional_attributes, blacklisted_attributes=blacklisted_attributes)
+        d['alert'] = self.alert
+        return d
+
+    def __str__(self):
+        return 'EventLog: %s, alert=%s, equipment=%s, measure=%s, run=%s, result=%s' % (
+            self.message,
+            self.alert,
+            self.equipment_id,
+            self.measure_id,
+            self.run_id,
+            self.result_id
+        )

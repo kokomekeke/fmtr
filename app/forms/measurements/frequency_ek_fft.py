@@ -1,11 +1,12 @@
 from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators, FloatField, TextField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired
+from wtforms.validators import DataRequired, Optional
 
 import app
+from app.forms.validators import GreaterThan
 from app.forms.widgets import GlobalVarWidget
 from app.forms import antennas
-from app.forms.measurements.base import BaseMeasureForm
+from app.forms.measurements.base import BaseMeasureForm, validate_max_limit_f
 from app.label_map import TypeLabelMap
 from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
 from app.models import Antenna, GlobalVar
@@ -24,7 +25,6 @@ class FreqEKFFTFormFactory():
 
 
 class FrequencyEKFFTForm(BaseMeasureForm):
-
     frequency_f = IntegerField(
         labels.get_label('frequency_f'),
         validators=[
@@ -117,7 +117,6 @@ class FrequencyEKFFTForm(BaseMeasureForm):
         ]
     )
 
-
     dem_f = SelectField(
         label=labels.get_label('dem_f'),
         validators=[
@@ -163,3 +162,18 @@ class FrequencyEKFFTForm(BaseMeasureForm):
         ],
         default=540000
     )
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+        ],
+        default=40)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=140)

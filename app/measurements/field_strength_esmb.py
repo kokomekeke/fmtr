@@ -1,3 +1,4 @@
+from app.common import Alert
 from app.label_map import TypeLabelMap, labels
 from app.measurements.base import *
 import app
@@ -12,10 +13,8 @@ from app import render_without_request
 
 @kernel.service_decorator('field_strength_esmb')
 class MeasureServiceFieldStrengthESMB(MeasureService):
-
     # Data calculation precision
     DATA_PRECISION = 2
-    alert_status='Normal'
 
     SHIFT_NUMBER = 0
     name = 'field_strength_esmb'
@@ -59,6 +58,14 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         'meas_time_f'
     ]
 
+    alerts = [
+        Alert(
+            name='chart.y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -83,35 +90,16 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.min_limit=config['min_limit_f']
+        self.min_limit = config['min_limit_f']
         self.max_limit = config['max_limit_f']
 
-
         super().config_equipment(self.equipment_params)
-
-    def tolerance_decision(self, **kwargs):
-        #TODO decide by max level is the measure in the tolerance
-        raw_data = float(kwargs['result'].strip("\r\n\t"))
-        data=self.do_calculation(raw_data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
-
-        if ((data)>(self.max_limit)):
-            self.alert_status='Over'
-        elif ((data)<(self.min_limit)):
-            self.alert_status='Under'
-        else:
-            self.alert_status='Normal'
-
-        #TODO give the parameter to the gui
-        self.logger.warning("%s actual alert" % (self.alert_status))
-
-        return str(self.alert_status)
 
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in esmb")
         data = kwargs['result'].strip("\r\n\t")
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
-        alert=self.alert_status
         self.amp_k_fact = kwargs['amp_k_fact']
         return dict(
             chart=dict(
@@ -126,10 +114,11 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_min
             ),
-            alert_to_log=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-                y=self.alert_status
-            ),
+            # TODO: #887, ez mi akar lenni?
+            # alert_to_log=dict(
+            #     x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            #     y=self.alert_status
+            # ),
         )
 
     def get_labels_for_chart(self):
@@ -144,8 +133,6 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-        alert=str(self.alert_status)
-
 
         values = [float(d['y']) for d in self.session.data['chart']]
 
@@ -159,15 +146,13 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             max=max_value,
             median=median_value,
             range=range_value,
-            alert=alert,
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('min').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('max').set_value_from_owner().set_unit(unit='dBuV/m').append() \
             .physical_value('median').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('alert').set_value_from_owner().append()
+            .physical_value('range').set_value_from_owner().set_unit(unit='dBuV/m').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -195,16 +180,24 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             data=self.session.data['chart'],
             data_limit_max=self.session.data['chart_limit_max'],
             data_limit_min=self.session.data['chart_limit_min'],
-            alert=self.session.data['alert_to_log'],
+            # TODO: #887, ez mi akar lenni?
+            # alert=self.session.data['alert_to_log'],
             labels=self.get_labels_for_chart(),
             begin_time=self.begin_time
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in self.session.data['chart']]
+        return dict(
+            **kwargs,
+            min = min(values),
+            max = max(values),
+        )
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
         try:
             header_map['antenna']['value'] = antenna.name
             # Set mapping to detector value
@@ -226,7 +219,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
     def map_markers(self, index, marker):
         return [
             str(index),
-            str(marker['title']), # Date
-            str(self._convert_data(self.strip_unit(marker['label']))), # Field strength
-            str(marker['text']), # Comment
+            str(marker['title']),  # Date
+            str(self._convert_data(self.strip_unit(marker['label']))),  # Field strength
+            str(marker['text']),  # Comment
         ]

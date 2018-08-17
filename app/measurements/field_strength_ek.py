@@ -2,6 +2,7 @@ from statistics import median
 
 from flask import current_app
 
+from app.common import Alert
 from app.measurements.base import *
 import app
 import eventlet
@@ -14,7 +15,6 @@ from app import render_without_request
 
 @kernel.service_decorator('field_strength_ek')
 class MeasureServiceFieldStrengthEK(MeasureService):
-
     # Data calculation precision
     DATA_PRECISION = 2
 
@@ -34,6 +34,14 @@ class MeasureServiceFieldStrengthEK(MeasureService):
 
     # Filetype field of the export header
     export_type = 'FIELD_STRENGTH'
+
+    alerts = [
+        Alert(
+            name='chart.y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -57,6 +65,8 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, **kwargs):
@@ -130,15 +140,22 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         return dict(
             **kwargs,
             data=self.session.data['chart'],
-            labels=self.get_labels_for_chart(),
+            # labels=self.get_labels_for_chart(),
             begin_time=self.begin_time
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in self.session.data['chart']]
+        return dict(
+            **kwargs,
+            min = min(values),
+            max = max(values),
+        )
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
 
         header_map['antenna']['value'] = antenna.name
 

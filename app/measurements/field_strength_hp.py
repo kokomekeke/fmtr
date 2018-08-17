@@ -3,6 +3,7 @@ from statistics import median
 
 from sqlalchemy import desc
 
+from app.common import ArrayAlert
 from app.label_map import TypeLabelMap
 from app.measurements.base import *
 from app.models import Antenna
@@ -12,6 +13,9 @@ from app.models import Antenna
 class MeasureServiceFieldStrengthHP(MeasureService):
     # Data calculation precision
     DATA_PRECISION = 2
+
+    # Key of the context, which store the plotted data
+    DATA_ATTRIBUTE_IN_RESULT = 'chart'
 
     # A vizualizalt adatok idobelyegenek formatuma
     TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S.%f'
@@ -65,6 +69,15 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         'no_val_f': 10,
     }
 
+    alerts = [
+        ArrayAlert(
+            name='chart',
+            suffix='y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -90,6 +103,9 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.equipment_params['no_val_f'] = self.config['no_val_f']
+
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
         super().config_equipment(self.equipment_params)
 
@@ -283,7 +299,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        return kwargs
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
                                antenna: Antenna):
