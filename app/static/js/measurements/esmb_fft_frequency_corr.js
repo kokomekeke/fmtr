@@ -27,16 +27,18 @@ class EsmbFftFrequencyCorrMeasureHandler extends MeasureHandler {
     postProcessData(data) {
         console.debug('EsmbFftFrequencyCorrMeasureHandler.postProcessData', data);
 
-        let t = this;
         let chart_min = data.min;
         let chart_max = data.max;
-        let d = data;
+        
+        this.showCalculations(data.additional_calculation);
 
-        t.showCalculations(d.additional_calculation);
+        this.chart_data = data;
 
-        t.chart_data = d;
+        this.chart.data.datasets[0].data = data.data;
 
-        t.chart.data.datasets[0].data = d.data;
+        // Riasztasi tolerancia also es felso hatara
+        this.initAndSetDataset(1, data.data_limit_max, this.unit, 'MAX limit', 'yellow');
+        this.initAndSetDataset(2, data.data_limit_min, this.unit, 'MIN limit', 'red');
     }
 
 }
