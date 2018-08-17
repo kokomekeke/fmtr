@@ -1309,8 +1309,8 @@ class MeasureService(LoggableMixin):
                 # Minimum vonal
                 minimum = alert.min_limit
                 if alert.has_min_limit(parameters=self.config):
-
-                    if minimum < context['min']:
+                    print('actual missing:'+str(minimum)) #TODO gáz van, valamikor none -al tér vissza
+                    if float(minimum) < float(context['min']):
                         context['min'] = minimum
                     context['data_limit_min'] = [
                         dict(
