@@ -7,16 +7,7 @@ import random
 class EquipmentSATTandberg(Equipment):
 
     def config(self, parameters):
-        self.check_parameters([
-            "frequency_f",
-            "ip_addr_f",
-            "port_f",
-            "det_f",
-            "meas_time_f",
-            "bw_f",
-            "dem_f",
-            "divider_f"
-        ], parameters)
+
         time.sleep(1)
 
     def measure(self, parameters):
@@ -28,8 +19,12 @@ class EquipmentSATTandberg(Equipment):
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
+            result=dict(signal_level = int(100),
+            cn_ratio = int(10),
+            ebn_margin = int(20),
+            ber=0.00001)
 
-            yield dict(time=start_time, result=str(random.randint(-1400, -800) / 10), amp_k_fact=30)
+            yield dict(time=start_time, result=result)
 
             end_time = time.time()
             sl = period - (end_time - start_time)

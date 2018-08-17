@@ -58,6 +58,7 @@ class MeasureServiceSATTandberg(MeasureService):
         data_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100
         data_margin = int(data['ebn_margin']) / 100
+        ber=int(data['ber'])
 
         return dict(
             chart_level=dict(
@@ -71,7 +72,12 @@ class MeasureServiceSATTandberg(MeasureService):
             chart_margin=dict(
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data_margin, 0, 0)
+            ),
+            chart_ber=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(ber, 0, 0)
             )
+
         )
 
 
