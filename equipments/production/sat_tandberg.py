@@ -38,7 +38,7 @@ class EquipmentSATTandberg(Equipment):
                                "freq_search_range_f", "pol_select_f", "lnb_switch_f", "lnb_22khz_f",
                                "spectr_sense_f", "inp_roll_off_f", "inp_mod_type_f", "input_no_f"], parameters)
 
-
+        print('current input:'+str(input_no))
         oid = {'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.'+str(input_no): symbol_rate,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.3.'+str(input_no): fec_rate,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.5.'+str(input_no): freq_set,
@@ -50,7 +50,7 @@ class EquipmentSATTandberg(Equipment):
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.13.'+str(input_no): spectr_sense,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.15.'+str(input_no): inp_roll_off,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.16.'+str(input_no): inp_mod_type,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0': input_no}
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0': str(input_no+1)}
 
         print(oid)
 
@@ -86,8 +86,7 @@ class EquipmentSATTandberg(Equipment):
 
                 oid = {# BER request
                         '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0':'ber',
-                        #get general current lock state
-                        #'1.3.6.1.4.1.1773.1.3.200.4.1.1.0':'lock_state',
+
 
                         # EBN margin request
                         '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0':'ebn_margin',
@@ -96,7 +95,10 @@ class EquipmentSATTandberg(Equipment):
                         # s2 signal level request
                         '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.4.0':'signal_level',
                         # Signal to noise ratio request (CNR)
-                        '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0':'cn_ratio'}
+                        '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0':'cn_ratio',
+                        # get general current lock state
+                        '1.3.6.1.4.1.1773.1.3.200.4.1.1.0': 'lock_state',
+                }
 
                 sum_result=""
                 i=0
@@ -135,11 +137,11 @@ class EquipmentSATTandberg(Equipment):
                     i=i+1
 
                     datas[oid[f]]=float(forwarded_data)
-                else: datas=None
+
 
                 print('dicted in tandberg:'+str((datas)))
 
-                current_lock=2 #datas['lock_state']
+                current_lock=datas['lock_state']
                 if int(current_lock)==2:
                     yield dict(time=start_time, result=datas)
                 else:

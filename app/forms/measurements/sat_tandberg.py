@@ -84,8 +84,8 @@ class SATTandbergForm(BaseMeasureForm):
     input_no_f = SelectField(labels.get_label('input_no_f'),
                               validators=[DataRequired('Input number is required.')],
                               choices=[
-                                  ('2', '1'), ('3', '2'), ('4', '3'), ('5', '4')
-                              ], default='5')
+                                  ('1', '1'), ('2', '2'), ('3', '3'), ('4', '4')
+                              ], default='4')
 
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),

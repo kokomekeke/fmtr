@@ -92,7 +92,7 @@ class MeasureServiceSATTandberg(MeasureService):
         data = kwargs['result']
         lock_state=str(data['lock_state'])
 
-        if int(lock_state)==2:
+        if float(lock_state)==2:
             lock_state_bool=('Locked')
         else:
             lock_state_bool=('Unlocked')
