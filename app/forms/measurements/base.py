@@ -1,15 +1,21 @@
 import app
+from app.forms.validators import GreaterThan
 from app.forms.widgets import FieldTextWidget, CheckBoxWidget
 
 print('IMPORT APP.FORMS.MEASUREMENTS.BASE')
 from datetime import datetime
 from flask_wtf import FlaskForm
-from wtforms import BooleanField
+from wtforms import BooleanField, ValidationError
 from wtforms import StringField
 from app.label_map import TypeLabelMap
 
 labels = TypeLabelMap('base_measure')
 
+
+def validate_max_limit_f(form, field):
+    other = form['min_limit_f']
+    if field.data is not None and other.data is not None:
+        GreaterThan('min_limit_f', message='Felső tolerancia nagyobb kell legyen, mint az alsó.')(form, field)
 
 class BaseMeasureForm(FlaskForm):
     keyword_attributes = [
@@ -49,4 +55,6 @@ class BaseMeasureForm(FlaskForm):
         is_valid = super().validate()
         app.kernel().app.logger.warning('Validate form for %s: %s' % (self._prefix, is_valid))
         return is_valid
+
+
 
