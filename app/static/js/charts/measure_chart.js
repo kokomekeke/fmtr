@@ -865,12 +865,33 @@ const occupancy_hp_initiable = {
 const urh_band_measure_hp_initiable = {
     initChart(){
         console.debug('urh_band_measure_hp_initiable init chart');
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
+        this.default_options.data.datasets[0].type = 'line';
+        this.default_options.data.datasets =
+            this.default_options.data.datasets.concat(
+                [{
+
+                    type: 'line',
+                    label: 'OBW',
+                    fill: true,
+                    backgroundColor: 'rgba(228, 122, 15, 0.2)',
+                    lineTension: 0,
+                    pointRadius: 0,
+                    pointBorderWidth: 0,
+                    borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'transparent',
+                    borderColor: 'rgba(228, 122, 15, 0.9)',
+                    data: []
+                }]);
 //        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }

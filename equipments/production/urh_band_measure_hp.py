@@ -160,7 +160,7 @@ class EquipmentURHBandMeasureHP(Equipment):
             
             self.calculate_obw()
 
-            print('data res enum:' + str(result))
+            print('data res enum:' + str(self.obw_data))
             yield dict(
                 time=start_time,
                 result=result.strip("\r\n\t").split(','),
