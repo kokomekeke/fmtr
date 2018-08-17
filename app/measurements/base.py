@@ -1276,6 +1276,7 @@ class MeasureService(LoggableMixin):
                     parameters=self.config,
                     data=context
                 )
+
                 self.log_event(
                     message=alert.text(alert_status),
                     equipment_id=equipment.id if equipment is not None else None,
@@ -1284,6 +1285,11 @@ class MeasureService(LoggableMixin):
                     result_id=result.id if result is not None else None,
                     alert=alert
                 )
+
+                # Aktualis szerviz allapot beallitasa
+                self.inst_alert = alert_status
+
+                # Maximum vonal
                 maximum = alert.max_limit_value(parameters=self.config)
                 if maximum > context['max']:
                     context['max'] = maximum
@@ -1298,6 +1304,7 @@ class MeasureService(LoggableMixin):
                         y=maximum,
                     )
                 ]
+                # Minimum vonal
                 minimum = alert.min_limit_value(parameters=self.config)
                 if minimum < context['min']:
                     context['min'] = minimum
