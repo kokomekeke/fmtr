@@ -90,7 +90,7 @@ class MeasureServiceSATTandberg(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         data = kwargs['result']
-        lock_state=str(kwargs['locking'])
+        lock_state=str(data['lock_state'])
         print('tandberg data:' + str(data))
         signal_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100

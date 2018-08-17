@@ -77,15 +77,18 @@ class EquipmentSATTandberg(Equipment):
         port=161
         # TODO request the current lock state
         self.lock_state = True
-        print('config the eq')
+
 
         #if the tandberg not locked the measure will not perform
-        if self.lock_state==True:
-            for x in range(0, int(interval / period)):
+
+        for x in range(0, int(interval / period)):
                 start_time = time.time()
 
                 oid = {# BER request
                         '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0':'ber',
+                        #get general current lock state
+                        '1.3.6.1.4.1.1773.1.3.200.4.1.1.0':'lock_state',
+
                         # EBN margin request
                         '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0':'ebn_margin',
 
@@ -134,21 +137,23 @@ class EquipmentSATTandberg(Equipment):
                     datas[oid[f]]=float(forwarded_data)
                 else: datas=None
 
-                print('dicted:'+str((datas)))
+                print('dicted in tandberg:'+str((datas)))
 
-                yield dict(time=start_time, result=datas, locking=self.lock_state)
-
+                current_lock=datas['lock_state']
+                if int(current_lock)==2:
+                    yield dict(time=start_time, result=datas)
+                else:
+                    result = dict(signal_level=int(0),
+                                  cn_ratio=int(0),
+                                  ebn_margin=int(0),
+                                  ber=0,
+                                  lock_state=3)
+                    yield dict(time=start_time, result=result)
+                    break
 
                 end_time = time.time()
                 sl = period - (end_time - start_time)
                 if sl > 0:
                     time.sleep(sl)
 
-        else:
-            start_time = time.time()
-            result = dict(signal_level=int(0),
-                          cn_ratio=int(0),
-                          ebn_margin=int(0),
-                          ber=0)
-            yield dict(time=start_time, result=result, locking=self.lock_state)
 
