@@ -44,6 +44,7 @@ class NardaForm(BaseMeasureForm):
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
         default=1)
+    print('current antenna id :'+str(antenna))
     k_fact = db_session.query(Antenna).get(1).k_factor
 
     print("narda form")
