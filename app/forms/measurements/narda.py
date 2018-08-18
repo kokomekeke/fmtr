@@ -35,6 +35,15 @@ class NardaFormFactory():
 # TODO: the antenna name should be a uuid.
 
 class NardaForm(BaseMeasureForm):
+    antenna = QuerySelectField(
+        label=labels.get_label('antenna'),
+        validators=[
+            DataRequired('Antenna type is required.')
+        ],
+        query_factory=antennas(MEASUREMENT_SLUG),
+        get_pk=lambda x: x.id,
+        get_label=lambda x: x.name,
+        default=1)
     k_fact = db_session.query(Antenna).get(1).k_factor
 
     print("narda form")
@@ -158,16 +167,6 @@ class NardaForm(BaseMeasureForm):
         ],
         default=1)
 
-    antenna = QuerySelectField(
-        label=labels.get_label('antenna'),
-        validators=[
-            DataRequired('Antenna type is required.')
-        ],
-        query_factory=antennas(MEASUREMENT_SLUG),
-        get_pk=lambda x: x.id,
-        get_label=lambda x: x.name,
-        default=1)
-
 
     tracemode_f = SelectField(
         labels.get_label('tracemode_f'),
@@ -193,6 +192,16 @@ class NardaForm(BaseMeasureForm):
             DataRequired('Reference level is required.')
         ],
         choices=[
+            ('-30', str(77 + k_fact)),
+            ('-29', str(78 + k_fact)),
+            ('-28', str(79 + k_fact)),
+            ('-27', str(80 + k_fact)),
+            ('-26', str(81 + k_fact)),
+            ('-25', str(82 + k_fact)),
+            ('-24', str(83 + k_fact)),
+            ('-23', str(84 + k_fact)),
+            ('-22', str(85 + k_fact)),
+            ('-21', str(86 + k_fact)),
             ('-20', str(87+k_fact)),
             ('-19', str(88+k_fact)),
             ('-18', str(89+k_fact)),
@@ -236,21 +245,14 @@ class NardaForm(BaseMeasureForm):
             ('20', str(127 + k_fact))
         ],
         default='0')
-
-    inp_att_f = SelectField(
+    #TODO not settable, get its value automatically from ref level
+    inp_att_f = IntegerField(
         labels.get_label('inp_att_f'),
         validators=[
-            DataRequired('Input damping is required.')
+            DataRequired('Input attenuator is required.')
         ],
-        choices=[
-            ('-1 (AUTO)', '-1 (AUTO)'),
-            ('0', '0'),
-            ('10', '10'),
-            ('20', '20'),
-            ('30', '30'),
-            ('40', '40')
-        ],
-        default='-1 (AUTO)')
+        default='0')
+
 
     avg_time_f = IntegerField(
         labels.get_label('avg_time_f'),
@@ -283,6 +285,7 @@ class NardaForm(BaseMeasureForm):
         labels.get_label('sweep_time'),
         default=100)
 
+    '''
     ref_level_f_sent = FloatField(
         labels.get_label('ref_level_f'),
         validators=[],
@@ -292,7 +295,7 @@ class NardaForm(BaseMeasureForm):
         labels.get_label('inp_att_f'),
         validators=[],
         default=0)
-
+    '''
     min_limit_f = IntegerField(
         labels.get_label('min_limit_f'),
         validators=[

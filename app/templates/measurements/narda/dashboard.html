@@ -103,7 +103,7 @@
         {{ form.inp_att_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-            {{ form.inp_att_f(class='form-control input-sm') }}
+            {{ form.inp_att_f(class='form-control input-sm', readonly='readonly') }}
             <span class="input-group-addon">dB</span>
             </div>
         </div>
@@ -111,41 +111,6 @@
 </div>
 
 
-
-
-
-<div class="form-group col-sm-12">
-    <div class="row">
-        <!-- FIXME: Miért nem labelmapból vesszük?-->
-        <label class="col-sm-4 text-right meas-label">Referencia szint</label>
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                <input class='form-control input-sm',
-                       id='ref_level_f',
-                       readonly='readonly'
-                       >
-                </input>
-                <span class="input-group-addon">dBuV/m</span>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        <!-- FIXME: Miért nem labelmapból vesszük?-->
-        <label class="col-sm-4 text-right meas-label">Bemeneti csillapító</label>
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                <input class='form-control input-sm',
-                       id='attenuator',
-                       readonly='readonly'
-                       >
-                </input>
-                <span class="input-group-addon">dB</span>
-            </div>
-        </div>
-    </div>
-</div>
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.interval.label(class="col-sm-4 text-right meas-label") }}
@@ -197,3 +162,14 @@
 {% with form=form, alert_unit='dBuV/m' %}
 {% include 'measurements/alert_level.html' %}
 {% endwith %}
+
+<script type="text/javascript">
+
+
+        $('#ref_level_f').bind('keyup mouseup change', function() {
+            $('#inp_att_f').val(String(parseInt(Number($(this).val()))+30));
+            //$('#inp_att_f').val(($(this).val()));
+        });
+
+
+</script>
