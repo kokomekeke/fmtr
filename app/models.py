@@ -11,7 +11,7 @@ import jsonpickle
 from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
 from jsonpickle import decode
-from sqlalchemy.orm import relationship, scoped_session
+from sqlalchemy.orm import relationship, scoped_session, backref
 from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -625,13 +625,13 @@ class EventLog(db.Model, ModelJsonable):
     approved = db.Column(db.Boolean(), default=False)
 
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
-    equipment = relationship('Equipment')
+    equipment = relationship('Equipment', backref=backref("events", cascade="all,delete"))
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
-    measure = relationship('Measure')
+    measure = relationship('Measure', backref=backref("events", cascade="all,delete"))
     run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
-    run = relationship('MeasureRun')
+    run = relationship('MeasureRun', backref=backref("events", cascade="all,delete"))
     result_id = db.Column(db.Integer, db.ForeignKey('measure_results.id'))
-    result = relationship('MeasureResult')
+    result = relationship(MeasureResult, backref=backref("events", cascade="all,delete"))
 
     @property
     def alert(self):
