@@ -6,6 +6,7 @@
         </div>
     </div>
 </div>
+
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.start_f.label(class="col-sm-4 text-right meas-label") }}
@@ -168,8 +169,38 @@
 
         $('#ref_level_f').bind('keyup mouseup change', function() {
             $('#inp_att_f').val(String(parseInt(Number($(this).val()))+30));
-            //$('#inp_att_f').val(($(this).val()));
+
         });
 
+
+</script>
+
+//<script type="text/javascript">
+        //TODO use python models.py to get the antenna k_fact
+//        $('#antenna').bind('keyup mouseup change', function() {
+//            $('#ref_level_f').val(String(parseInt(Number($('#ref_level_f').val()))+(Number($('#antenna').val()))));
+//        });
+
+//</script>
+
+<script>
+    //TODO perform antenna k_fact query due to we are not able to handling in 'py' forms
+
+    $('#antenna').bind('keyup mouseup change', function(){
+    var selected_status = $('#antenna').val();
+    var status_text = (selected_status);
+    $.ajax({
+            url : '/app/forms/measurements/narda.py', // the endpoint
+            type : 'GET', // http method
+            data : { 'stat' : status_text
+                }, // data sent with the post request
+            // handle a successful response
+            success : function(data) {
+            },
+    });
+                $('#inp_att_f').val(String(parseInt(Number($(this).val()))+30));
+
+
+});
 
 </script>

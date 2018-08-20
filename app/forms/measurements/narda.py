@@ -1,4 +1,6 @@
 from app.forms import antennas
+import request
+from app.templates.measurements import narda
 
 print('IMPORT APP.FORMS.MEASUREMENTS.NARDA')
 from wtforms import IntegerField
@@ -17,12 +19,22 @@ from app.measurements.narda import MeasureServiceNarda
 from app.models import Antenna
 from app.measurements.base import *
 
+
 MEASUREMENT_SLUG = 'narda'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
 kernel = app.kernel()
 measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceNarda
 labels = TypeLabelMap(MEASUREMENT_SLUG)
+
+#TODO request data by this
+class get_k_factor():
+    antenna_id=1
+    def get_factor(self, antenna_id):
+        print('trying to get id')
+        k_fact = db_session.query(Antenna).get(antenna_id).k_factor
+        return k_fact
+
 
 
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
@@ -44,10 +56,11 @@ class NardaForm(BaseMeasureForm):
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
         default=1)
-    print('current antenna id :'+str(antenna))
-    k_fact = db_session.query(Antenna).get(1).k_factor
+    current_id= request.GET
+    print('selected antenna id:'+str(current_id))
+    k=get_k_factor()
+    k_fact=k.get_factor(1) #INIT with default antenn id=1
 
-    print("narda form")
     start_f = IntegerField(
         labels.get_label('start_f'),
         validators=[
@@ -245,8 +258,8 @@ class NardaForm(BaseMeasureForm):
             ('19', str(126 + k_fact)),
             ('20', str(127 + k_fact))
         ],
+
         default='0')
-    #TODO not settable, get its value automatically from ref level
     inp_att_f = IntegerField(
         labels.get_label('inp_att_f'),
         validators=[
@@ -311,3 +324,4 @@ class NardaForm(BaseMeasureForm):
             validate_max_limit_f
         ],
         default=140)
+
