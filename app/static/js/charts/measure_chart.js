@@ -1196,7 +1196,7 @@ const duodem_initiable = {
 
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' N koordináta';
+                return tooltipItem.yLabel;
             }
         };
 
@@ -1211,7 +1211,7 @@ const duodem_initiable = {
                         current_line_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
                         max_curve_num=3; //each measure define the max markerable
                         interpolation_choose=0;
-                        return tooltipItem.yLabel + ' '+data.datasets[tooltipItem.datasetIndex].label +  ' koordináta';
+                        return tooltipItem.yLabel + ' '+data.datasets[tooltipItem.datasetIndex].label;
                     }
 
         };
@@ -1366,6 +1366,11 @@ const esmb_fft_frequency_corr_initiable = {
                 }]);
 
         console.debug('esmb_fft_frequency_corr_initiable init chart');
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV';
+            }
+        };
 
         this.chart = this.createChart(ctx, this.default_options);
     }
@@ -1378,6 +1383,7 @@ const fft_frequency_corr_initiable = {
         max_curve_num=1; //each measure define the max markerable
         interpolation_choose=1;
         this.default_options.data.datasets[0].type = 'line';
+        this.default_options.data.datasets[0].label='dBuV';
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
@@ -1422,6 +1428,7 @@ const frequency_ek_fft_initiable = {
         max_curve_num=1; //each measure define the max markerable
         interpolation_choose=1;
         this.default_options.data.datasets[0].type = 'line';
+        this.default_options.data.datasets[0].label='dBuV';
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
@@ -1453,6 +1460,11 @@ const frequency_ek_fft_initiable = {
                 }]);
 
         console.debug('frequency_ek_fft_initiable init chart');
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV';
+            }
+        };
 
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
