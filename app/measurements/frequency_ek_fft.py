@@ -95,7 +95,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     @property
     def vertical_title(self):
-        return 'dBuV/m'
+        return 'dBuV'
 
     def apply_horizontal_axis(self, figurine):
         figurine.autofmt_xdate()
