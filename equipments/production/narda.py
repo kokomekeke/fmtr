@@ -136,7 +136,7 @@ class EquipmentNarda(Equipment):
 
             sweep_time = int(sweep[1])
 
-            reference=int(reference_level)+107
+            reference=(round(float(reference_level), 0))+107
 
             attenuator=float(10)
 
