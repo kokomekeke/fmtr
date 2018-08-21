@@ -26,6 +26,7 @@ labels = {
         'antenna': 'Antenna típus',
         'tracemode_f': 'Kijelző mód',
         'ref_level_f': 'Referencia szint',
+        'ref_level_normalized':'Referencia szint',
         'avg_time_f': 'Átlagolási idő',
         'avg_stat': 'AVG stat',
         'avg_mode_f': 'Átlagolási mód',

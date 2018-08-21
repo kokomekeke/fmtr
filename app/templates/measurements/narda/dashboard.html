@@ -116,7 +116,7 @@
         {{ form.ref_level_normalized.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type='number')}}
+            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type='number', step=0.1)}}
             <span class="input-group-addon">dBuV/m</span>
             </div>
         </div>
@@ -190,16 +190,6 @@
 {% include 'measurements/alert_level.html' %}
 {% endwith %}
 
-<script type="text/javascript">
-
-
-        $('#ref_level_f').bind('keyup mouseup change', function() {
-            $('#inp_att_f').val(String(parseInt(Number($(this).val()))+30));
-
-        });
-
-
-</script>
 
 <script>
     //TODO perform antenna k_fact query due to we are not able to handling in 'py' forms
@@ -217,6 +207,8 @@
                 response_obj = $.parseJSON(response);
                 console.log(response_obj);
                 $('#ant_k_fact').val(String(parseFloat(Number(response_obj.k_factor))));
+                $('#ref_level_normalized').val(parseFloat(parseFloat((Number($('#ant_k_fact').val()))))+107); //set to 0DBM the ref level by default
+
 
             },
             error: function(error) {
@@ -224,8 +216,7 @@
 
             }
         });
-        console.log('succesfully finished request');
-        console.log(response_obj.k_factor); //This is the k_factor
+
         //$('#inp_att_f').val(String(parseInt(Number($(this).val()))+30));
         //$('#ant_k_fact').val(String(parseFloat(Number(response_obj.k_factor))));
 
@@ -236,23 +227,25 @@
 
 
 <script>
+
     //TODO change the ref_lev_in dBuV/m calculate and set the nearest value
     //TODO round by k_fact
     //TODO react to k_fact change, only required when mouse change
     //TODO modify max and min limit
     $('#ref_level_normalized').bind('keyup mouseup change', function() {
-        //var maximum=20+($('#ant_k_fact').val())+107;
         var maximum=parseFloat((Number($('#ant_k_fact').val())))+127;
         var minimum=parseFloat((Number($('#ant_k_fact').val())))+77;
         if (this.value > maximum) {
             $('#ref_level_normalized').val((parseFloat(Number(maximum))));
+            //$.msgbox("Válasszon kisebb referencia szintet.");
         } else if (this.value < minimum) {
             $('#ref_level_normalized').val((parseFloat(Number(minimum))));
+            //$.msgbox("Válasszon nagyobb referencia szintet.");
         }
         //ref_level_f should be tracking the normalized value
         $('#ref_level_f').val(String(parseInt(Number($('#ref_level_normalized').val())-Number($('#ant_k_fact').val()))-107));
-
-
+        $('#inp_att_f').val(String(parseInt(Number($('#ref_level_f').val()))+30));
+        //console.log('gui ra ki kell tenni'+ $('#ref_level_normalized').val());
 
     })
 </script>
