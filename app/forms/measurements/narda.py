@@ -1,7 +1,12 @@
 from app.forms import antennas
-import request
-from app.templates.measurements import narda
 
+from app.templates.measurements import narda
+from flask import jsonify, request
+
+
+from flask import Flask
+app_flask = Flask(__name__)
+Flask(__name__, template_folder="templates")
 print('IMPORT APP.FORMS.MEASUREMENTS.NARDA')
 from wtforms import IntegerField
 from wtforms import SelectField
@@ -18,7 +23,13 @@ from app.label_map import TypeLabelMap
 from app.measurements.narda import MeasureServiceNarda
 from app.models import Antenna
 from app.measurements.base import *
+from flask import Blueprint
 
+blueprint = Blueprint(
+    'measurements.measurements',
+    __name__,
+    template_folder='../../templates'
+)
 
 MEASUREMENT_SLUG = 'narda'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
@@ -26,16 +37,6 @@ MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 kernel = app.kernel()
 measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceNarda
 labels = TypeLabelMap(MEASUREMENT_SLUG)
-
-#TODO request data by this
-class get_k_factor():
-    antenna_id=1
-    def get_factor(self, antenna_id):
-        print('trying to get id')
-        k_fact = db_session.query(Antenna).get(antenna_id).k_factor
-        return k_fact
-
-
 
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class NardaFormFactory():
@@ -56,11 +57,11 @@ class NardaForm(BaseMeasureForm):
         get_pk=lambda x: x.id,
         get_label=lambda x: x.name,
         default=1)
-    current_id= request.GET
+    current_id=1
     print('selected antenna id:'+str(current_id))
-    k=get_k_factor()
-    k_fact=k.get_factor(1) #INIT with default antenn id=1
-
+    #k=get_k_factor()
+    #k_fact=k.get_factor(1) #INIT with default antenn id=1
+    #k_fact = db_session.query(Antenna).get(1).k_factor
     start_f = IntegerField(
         labels.get_label('start_f'),
         validators=[
@@ -197,77 +198,6 @@ class NardaForm(BaseMeasureForm):
         ],
         default='ACT')
 
-    ref_level_f = SelectField(
-
-
-
-        labels.get_label('ref_level_f'),
-        validators=[
-            DataRequired('Reference level is required.')
-        ],
-        choices=[
-            ('-30', str(77 + k_fact)),
-            ('-29', str(78 + k_fact)),
-            ('-28', str(79 + k_fact)),
-            ('-27', str(80 + k_fact)),
-            ('-26', str(81 + k_fact)),
-            ('-25', str(82 + k_fact)),
-            ('-24', str(83 + k_fact)),
-            ('-23', str(84 + k_fact)),
-            ('-22', str(85 + k_fact)),
-            ('-21', str(86 + k_fact)),
-            ('-20', str(87+k_fact)),
-            ('-19', str(88+k_fact)),
-            ('-18', str(89+k_fact)),
-            ('-17', str(90+k_fact)),
-            ('-16', str(91+k_fact)),
-            ('-15', str(92 + k_fact)),
-            ('-14', str(93 + k_fact)),
-            ('-13', str(94+ k_fact)),
-            ('-12', str(95 + k_fact)),
-            ('-11', str(96 + k_fact)),
-            ('-10', str(97 + k_fact)),
-            ('-9', str(98 + k_fact)),
-            ('-8', str(99+ k_fact)),
-            ('-7', str(100 + k_fact)),
-            ('-6', str(101 + k_fact)),
-            ('-5', str(102 + k_fact)),
-            ('-4', str(103 + k_fact)),
-            ('-3', str(104+ k_fact)),
-            ('-2', str(105 + k_fact)),
-            ('-1', str(106+ k_fact)),
-            ('0', str(107 + k_fact)),
-            ('1', str(108 + k_fact)),
-            ('2', str(109 + k_fact)),
-            ('3', str(110 + k_fact)),
-            ('4', str(111 + k_fact)),
-            ('5', str(112+ k_fact)),
-            ('6', str(113 + k_fact)),
-            ('7', str(114+ k_fact)),
-            ('8', str(115 + k_fact)),
-            ('9', str(116 + k_fact)),
-            ('10', str(117 + k_fact)),
-            ('11', str(118 + k_fact)),
-            ('12', str(119 + k_fact)),
-            ('13', str(120 + k_fact)),
-            ('14', str(121 + k_fact)),
-            ('15', str(122 + k_fact)),
-            ('16', str(123 + k_fact)),
-            ('17', str(124 + k_fact)),
-            ('18', str(125 + k_fact)),
-            ('19', str(126 + k_fact)),
-            ('20', str(127 + k_fact))
-        ],
-
-        default='0')
-    inp_att_f = IntegerField(
-        labels.get_label('inp_att_f'),
-        validators=[
-            DataRequired('Input attenuator is required.')
-        ],
-        default='0')
-
-
     avg_time_f = IntegerField(
         labels.get_label('avg_time_f'),
         validators=[
@@ -325,3 +255,96 @@ class NardaForm(BaseMeasureForm):
         ],
         default=140)
 
+    # TODO the k_fact addition perform in html due to it changing
+    #TODO this list generation should be performed in html due to changing k_fact
+    #TODO generate list in html
+    #TODO list is not necessary, a band required only which contains the ref level
+    antenna_id = 1 #request.form['antenna']
+    k_fact = db_session.query(Antenna).get(antenna_id).k_factor
+    print('useing python+curr k_fact:'+str(k_fact))
+    ref_level_f= FloatField(
+        labels.get_label('ref_level_f'),
+        validators=[
+            DataRequired('Referencia szint szükséges!'),
+        ],
+        default='0')
+
+    ref_level_normalized = FloatField(
+        labels.get_label('ref_level_normalized'),
+        validators=[
+            DataRequired('Referencia szint szükséges!'),
+        ],
+        default='0')
+
+    '''
+    ref_level_f = SelectField(
+           
+
+            labels.get_label('ref_level_f'),
+            validators=[
+                DataRequired('Reference level is required.')
+            ],
+            choices=[
+                ('-30', str(77 + k_fact)),
+                ('-29', str(78 + k_fact)),
+                ('-28', str(79 + k_fact)),
+                ('-27', str(80 + k_fact)),
+                ('-26', str(81 + k_fact)),
+                ('-25', str(82 + k_fact)),
+                ('-24', str(83 + k_fact)),
+                ('-23', str(84 + k_fact)),
+                ('-22', str(85 + k_fact)),
+                ('-21', str(86 + k_fact)),
+                ('-20', str(87+k_fact)),
+                ('-19', str(88+k_fact)),
+                ('-18', str(89+k_fact)),
+                ('-17', str(90+k_fact)),
+                ('-16', str(91+k_fact)),
+                ('-15', str(92 + k_fact)),
+                ('-14', str(93 + k_fact)),
+                ('-13', str(94+ k_fact)),
+                ('-12', str(95 + k_fact)),
+                ('-11', str(96 + k_fact)),
+                ('-10', str(97 + k_fact)),
+                ('-9', str(98 + k_fact)),
+                ('-8', str(99+ k_fact)),
+                ('-7', str(100 + k_fact)),
+                ('-6', str(101 + k_fact)),
+                ('-5', str(102 + k_fact)),
+                ('-4', str(103 + k_fact)),
+                ('-3', str(104+ k_fact)),
+                ('-2', str(105 + k_fact)),
+                ('-1', str(106+ k_fact)),
+                ('0', str(107 + k_fact)),
+                ('1', str(108 + k_fact)),
+                ('2', str(109 + k_fact)),
+                ('3', str(110 + k_fact)),
+                ('4', str(111 + k_fact)),
+                ('5', str(112+ k_fact)),
+                ('6', str(113 + k_fact)),
+                ('7', str(114+ k_fact)),
+                ('8', str(115 + k_fact)),
+                ('9', str(116 + k_fact)),
+                ('10', str(117 + k_fact)),
+                ('11', str(118 + k_fact)),
+                ('12', str(119 + k_fact)),
+                ('13', str(120 + k_fact)),
+                ('14', str(121 + k_fact)),
+                ('15', str(122 + k_fact)),
+                ('16', str(123 + k_fact)),
+                ('17', str(124 + k_fact)),
+                ('18', str(125 + k_fact)),
+                ('19', str(126 + k_fact)),
+                ('20', str(127 + k_fact))
+            ],
+
+            default='0')
+    '''
+    #TODO this should be performed in html, this directly come from ref_level
+    inp_att_f = IntegerField(
+        labels.get_label('inp_att_f'),
+        validators=[
+            DataRequired('Input attenuator is required.'),
+            NumberRange(min=0, max=50)
+        ],
+        default='0')

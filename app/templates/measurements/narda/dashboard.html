@@ -92,7 +92,19 @@
         {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-            {{ form.ref_level_f(class='form-control input-sm') }}
+            {{ form.ref_level_f(class='form-control input-sm', class='form-control', type='number', min=-30, max=20, onKeyUp="if(this.value>20){this.value='20';}else if(this.value<-30){this.value='-30';}") }}
+            <span class="input-group-addon">dBm</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.ref_level_normalized.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type='number', min=-30, max=20, onKeyUp="if(this.value>20){this.value='20';}else if(this.value<-30){this.value='-30';}") }}
             <span class="input-group-addon">dBuV/m</span>
             </div>
         </div>
@@ -175,30 +187,33 @@
 
 </script>
 
-//<script type="text/javascript">
-        //TODO use python models.py to get the antenna k_fact
-//        $('#antenna').bind('keyup mouseup change', function() {
-//            $('#ref_level_f').val(String(parseInt(Number($('#ref_level_f').val()))+(Number($('#antenna').val()))));
-//        });
-
-//</script>
-
 <script>
     //TODO perform antenna k_fact query due to we are not able to handling in 'py' forms
+    //TODO generate band
 
+    var response_obj;
     $('#antenna').bind('keyup mouseup change', function(){
-    var selected_status = $('#antenna').val();
-    var status_text = (selected_status);
+    //var selected_status = $('#antenna').val();
+    //var status_text = (selected_status);
     $.ajax({
-            url : '/app/forms/measurements/narda.py', // the endpoint
-            type : 'GET', // http method
-            data : { 'stat' : status_text
-                }, // data sent with the post request
-            // handle a successful response
-            success : function(data) {
+            url: '/signUpUser',
+            data: $('#antenna'),
+            type: 'POST',
+            success: function(response) {
+                response_obj = $.parseJSON(response);
+                console.log(response_obj);
+
+
             },
-    });
-                $('#inp_att_f').val(String(parseInt(Number($(this).val()))+30));
+            error: function(error) {
+                console.log('gaz van');
+
+            }
+        });
+
+        console.log(response_obj.k_factor); //This is the k_factor
+        //$('#inp_att_f').val(String(parseInt(Number($(this).val()))+30));
+        $('#ref_level_f').val(String(parseInt(Number(response_obj.k_factor))));
 
 
 });
