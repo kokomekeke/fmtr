@@ -348,3 +348,12 @@ class NardaForm(BaseMeasureForm):
             NumberRange(min=0, max=50)
         ],
         default='0')
+
+    #TODO set to default antenna in html
+    ant_k_fact = FloatField(
+        labels.get_label('ant_k_fact'),
+        validators=[
+            DataRequired('Input attenuator is required.'),
+            NumberRange(min=0, max=100)
+        ],
+        default='0')

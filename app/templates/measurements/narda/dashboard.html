@@ -9,6 +9,18 @@
 
 <div class="form-group col-sm-12">
     <div class="row">
+        {{ form.ant_k_fact.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+            {{ form.ant_k_fact(class='form-control input-sm', readonly='readonly') }}
+            <span class="input-group-addon">dB/m</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
         {{ form.start_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm" onkeyup="format(this)">
@@ -104,7 +116,7 @@
         {{ form.ref_level_normalized.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type='number', min=-30, max=20, onKeyUp="if(this.value>20){this.value='20';}else if(this.value<-30){this.value='-30';}") }}
+            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type='number')}}
             <span class="input-group-addon">dBuV/m</span>
             </div>
         </div>
@@ -122,6 +134,8 @@
         </div>
     </div>
 </div>
+
+
 
 
 <div class="form-group col-sm-12">
@@ -196,13 +210,13 @@
     //var selected_status = $('#antenna').val();
     //var status_text = (selected_status);
     $.ajax({
-            url: '/signUpUser',
+            url: '/get_k_factor',
             data: $('#antenna'),
             type: 'POST',
             success: function(response) {
                 response_obj = $.parseJSON(response);
                 console.log(response_obj);
-
+                $('#ant_k_fact').val(String(parseFloat(Number(response_obj.k_factor))));
 
             },
             error: function(error) {
@@ -210,12 +224,35 @@
 
             }
         });
-
+        console.log('succesfully finished request');
         console.log(response_obj.k_factor); //This is the k_factor
         //$('#inp_att_f').val(String(parseInt(Number($(this).val()))+30));
-        $('#ref_level_f').val(String(parseInt(Number(response_obj.k_factor))));
+        //$('#ant_k_fact').val(String(parseFloat(Number(response_obj.k_factor))));
 
 
 });
 
+</script>
+
+
+<script>
+    //TODO change the ref_lev_in dBuV/m calculate and set the nearest value
+    //TODO round by k_fact
+    //TODO react to k_fact change, only required when mouse change
+    //TODO modify max and min limit
+    $('#ref_level_normalized').bind('keyup mouseup change', function() {
+        //var maximum=20+($('#ant_k_fact').val())+107;
+        var maximum=parseFloat((Number($('#ant_k_fact').val())))+127;
+        var minimum=parseFloat((Number($('#ant_k_fact').val())))+77;
+        if (this.value > maximum) {
+            $('#ref_level_normalized').val((parseFloat(Number(maximum))));
+        } else if (this.value < minimum) {
+            $('#ref_level_normalized').val((parseFloat(Number(minimum))));
+        }
+        //ref_level_f should be tracking the normalized value
+        $('#ref_level_f').val(String(parseInt(Number($('#ref_level_normalized').val())-Number($('#ant_k_fact').val()))-107));
+
+
+
+    })
 </script>
