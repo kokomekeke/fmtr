@@ -4,9 +4,6 @@ from app.templates.measurements import narda
 from flask import jsonify, request
 
 
-from flask import Flask
-app_flask = Flask(__name__)
-Flask(__name__, template_folder="templates")
 print('IMPORT APP.FORMS.MEASUREMENTS.NARDA')
 from wtforms import IntegerField
 from wtforms import SelectField
@@ -23,13 +20,7 @@ from app.label_map import TypeLabelMap
 from app.measurements.narda import MeasureServiceNarda
 from app.models import Antenna
 from app.measurements.base import *
-from flask import Blueprint
 
-blueprint = Blueprint(
-    'measurements.measurements',
-    __name__,
-    template_folder='../../templates'
-)
 
 MEASUREMENT_SLUG = 'narda'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
