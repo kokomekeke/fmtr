@@ -279,6 +279,8 @@
     $('#ref_level_normalized').on('mousewheel', function(event){
         var maximum=parseFloat((Number($('#ant_k_fact').val())))+127;
         var minimum=parseFloat((Number($('#ant_k_fact').val())))+77;
+        event.preventDefault();
+        event.stopPropagation();
 
                console.log('ez erkezik be a js szamlaloba'+ ref_level_default);
                var delta = event.originalEvent.deltaY;
@@ -335,6 +337,6 @@
         //ref_level_f should be tracking the normalized value
         $('#ref_level_f').val(String(parseInt(Number($('#ref_level_normalized').val())-Number($('#ant_k_fact').val()))-107));
         $('#inp_att_f').val(String(parseInt(Number($('#ref_level_f').val()))+30));
-       
+
     })
 </script>
