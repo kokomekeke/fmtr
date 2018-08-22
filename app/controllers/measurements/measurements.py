@@ -1044,7 +1044,7 @@ def initialize_running_data(measure_service):
 
 #this method required only the Narda measure
 @blueprint.route('/get_k_factor', methods=['POST'])
-def signUpUser():
+def get_narda_k_factor():
     antenna_id =  request.form['antenna']
     k_fact = db_session.query(Antenna).get(antenna_id).k_factor
     return json.dumps({'k_factor':k_fact})
