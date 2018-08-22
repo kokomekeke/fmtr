@@ -273,8 +273,7 @@ class NardaForm(BaseMeasureForm):
         labels.get_label('ref_level_normalized'),
         validators=[
             DataRequired('Referencia szint szükséges!'),
-        ],
-        default='0')
+        ],)
 
     '''
     ref_level_f = SelectField(

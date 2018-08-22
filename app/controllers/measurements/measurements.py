@@ -1049,3 +1049,5 @@ def signUpUser():
     k_fact = db_session.query(Antenna).get(antenna_id).k_factor
     return json.dumps({'k_factor':k_fact})
 
+#TODO rebuild ref_level_normalized table
+
