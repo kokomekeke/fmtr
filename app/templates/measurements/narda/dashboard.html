@@ -117,7 +117,8 @@
         {{ form.ref_level_normalized.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type='number',step="any")}}
+            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type="number",step="any", readonly="true")}}
+
             <span class="input-group-addon">dBuV/m</span>
             </div>
         </div>
@@ -227,9 +228,52 @@
 
 </script>
 
+<!--
+<script>
+    //TODO increment by 1 from default roll up and down, with spinner
+    var ref_level_default=107+Number($('#ant_k_fact').val());
+
+    //$('#ref_level_normalized').on('input change', function()
+    $('#ref_level_normalized').spinner("input change", function(event){
+        var maximum=parseFloat((Number($('#ant_k_fact').val())))+127;
+        var minimum=parseFloat((Number($('#ant_k_fact').val())))+77;
+
+               console.log('ez erkezik be a js szamlaloba'+ ref_level_default);
+               var delta = event.detail;
+               console.log('ez erkezik be a js delta val: '+ Number(delta));
+               var element = Number($('#ref_level_normalized').val());
+
+               // Set rules here
+               if ((delta) < 0) {
+                   ref_level_default=Number(ref_level_default)+1;
+                    $('#ref_level_normalized').val(parseFloat(Number(ref_level_default)));
+
+               }else {
+                   ref_level_default=Number(ref_level_default)-1;
+                   $('#ref_level_normalized').val(parseFloat(Number(ref_level_default)));
+               }
+               if (ref_level_default > maximum) {
+                   ref_level_default=maximum;
+                $('#ref_level_normalized').val((parseFloat(Number(maximum))));
+                //$.msgbox("Válasszon kisebb referencia szintet.");
+                } else if (this.value < minimum) {
+                   ref_level_default=minimum;
+                $('#ref_level_normalized').val((parseFloat(Number(minimum))));
+                //$.msgbox("Válasszon nagyobb referencia szintet.");
+                }
+        //ref_level_f should be tracking the normalized value
+        $('#ref_level_f').val(String(parseInt(Number($('#ref_level_normalized').val())-Number($('#ant_k_fact').val()))-107));
+        $('#inp_att_f').val(String(parseInt(Number($('#ref_level_f').val()))+30));
+        console.log('ez megy ki a js szamlalobol'+ Number($('#ref_level_normalized').val()));
+
+
+    })
+</script>
+-->
+
 <script>
     //TODO increment by 1 from default roll up and down
-
+    var ref_level_default=107+Number($('#ant_k_fact').val());
 
     //$('#ref_level_normalized').on('input change', function()
     $('#ref_level_normalized').on('mousewheel', function(event){
@@ -265,5 +309,32 @@
         console.log('ez megy ki a js szamlalobol'+ Number($('#ref_level_normalized').val()));
 
 
+    })
+</script>
+
+
+<script>
+    //TODO round when write
+    var ref_level_default=107+Number($('#ant_k_fact').val());
+
+    //$('#ref_level_normalized').on('input change', function()
+    $('#ref_level_normalized').on('keyup mouseup change', function(event){
+        var maximum=parseFloat((Number($('#ant_k_fact').val())))+127;
+        var minimum=parseFloat((Number($('#ant_k_fact').val())))+77;
+
+               if (ref_level_default > maximum) {
+                   ref_level_default=maximum;
+                $('#ref_level_normalized').val((parseFloat(Number(maximum))));
+                //$.msgbox("Válasszon kisebb referencia szintet.");
+                } else if (this.value < minimum) {
+                   ref_level_default=minimum;
+                $('#ref_level_normalized').val((parseFloat(Number(minimum))));
+                //$.msgbox("Válasszon nagyobb referencia szintet.");
+                }
+
+        //ref_level_f should be tracking the normalized value
+        $('#ref_level_f').val(String(parseInt(Number($('#ref_level_normalized').val())-Number($('#ant_k_fact').val()))-107));
+        $('#inp_att_f').val(String(parseInt(Number($('#ref_level_f').val()))+30));
+       
     })
 </script>
