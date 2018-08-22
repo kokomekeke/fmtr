@@ -295,6 +295,13 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.instance.write('AVGLIMIT' + avg_no)
             time.sleep(2.5)
 
+        #TODO calculation sensitivity level
+        sens_f=-35
+        self.instance.write('SENSA0')  # manual sens
+        # self.instance.write('SENSA1')  #auto sensitivity
+        time.sleep(0.5)
+        # TODO sensitivity setting
+        self.instance.write('SENSADV'+str(sens_f))  # manual sens level
         self.instance.write('AVGREJEC0')
         time.sleep(2.5)
         self.instance.write('AVGOVLMX')

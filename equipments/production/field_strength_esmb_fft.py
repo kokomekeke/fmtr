@@ -136,12 +136,13 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
 
         # delay 5.5 sec
-        self.instance.write('CHANNEL1')
+        # TODO calculation sensitivity level
+        sens_f = -35
+        self.instance.write('SENSA0')  # manual sens
+        # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
-        self.instance.write('SENSA0')  #manual sens
-        #self.instance.write('SENSA1')  #auto sensitivity
-        time.sleep(0.5)
-        self.instance.write('SENSADV-35')  #manual sens level
+        # TODO sensitivity setting
+        self.instance.write('SENSADV' + str(sens_f))  # manual sens level
         #self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(0.5)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
