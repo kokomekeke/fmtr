@@ -393,7 +393,7 @@ class MeasureService(LoggableMixin):
         return self.inst_alert
 
     def set_working(self, status):
-        print('act status:' + str(status))
+
         self.logger.warning("now setting work status of: %s to :%s", self.name, status)
         # print("set working start")
         self.is_working = self.equipment_db.is_working = status
@@ -1309,7 +1309,7 @@ class MeasureService(LoggableMixin):
                 # Minimum vonal
                 minimum = alert.min_limit
                 if alert.has_min_limit(parameters=self.config):
-                    print('actual missing:'+str(minimum)) #TODO gáz van, valamikor none -al tér vissza
+                    #TODO gáz van, valamikor none -al tér vissza
                     if float(minimum) < float(context['min']):
                         context['min'] = minimum
                     context['data_limit_min'] = [
