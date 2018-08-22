@@ -177,9 +177,20 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.instance.write('CHANNEL1')
         time.sleep(0.5)
-        self.instance.write('SENSA0')
+        # TODO calculation sensitivity level
+
+        self.instance.write('SENSA0')  # manual sens
+        # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
-        self.instance.write('SENSADV-10')
+        # TODO sensitivity setting
+        if float(measurement) >= 60:
+            self.instance.write('SENSADV-35')  # manual sens level
+        elif float(measurement) >= 45:
+            self.instance.write('SENSADV-50')  # manual sens level
+        elif float(measurement) >= 30:
+            self.instance.write('SENSADV-75')  # manual sens level
+        else:
+            self.instance.write('SENSADV-90')  # manual sens level
         time.sleep(0.5)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
@@ -295,13 +306,6 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.instance.write('AVGLIMIT' + avg_no)
             time.sleep(2.5)
 
-        #TODO calculation sensitivity level
-        sens_f=-35
-        self.instance.write('SENSA0')  # manual sens
-        # self.instance.write('SENSA1')  #auto sensitivity
-        time.sleep(0.5)
-        # TODO sensitivity setting
-        self.instance.write('SENSADV'+str(sens_f))  # manual sens level
         self.instance.write('AVGREJEC0')
         time.sleep(2.5)
         self.instance.write('AVGOVLMX')

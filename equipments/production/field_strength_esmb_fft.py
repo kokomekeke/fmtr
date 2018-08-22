@@ -91,8 +91,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.esmb_instance.write('DET ' + esmb_det)
         self.esmb_instance.write('DEM ' + esmb_dem)
         self.esmb_instance.write('*TRG')
+        self.esmb_lev = self.esmb_instance.query('SENS:DATA?')
 
-        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
@@ -137,12 +137,18 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # delay 5.5 sec
         # TODO calculation sensitivity level
-        sens_f = -35
         self.instance.write('SENSA0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
         # TODO sensitivity setting
-        self.instance.write('SENSADV' + str(sens_f))  # manual sens level
+        if float(self.esmb_lev) >= 60:
+            self.instance.write('SENSADV-35')  # manual sens level
+        elif float(self.esmb_lev) >= 45:
+            self.instance.write('SENSADV-50')  # manual sens level
+        elif float(self.esmb_lev) >= 30:
+            self.instance.write('SENSADV-75')  # manual sens level
+        else:
+            self.instance.write('SENSADV-90')  # manual sens level
         #self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(0.5)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
