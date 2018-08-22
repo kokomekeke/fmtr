@@ -178,19 +178,18 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.instance.write('CHANNEL1')
         time.sleep(0.5)
         # TODO calculation sensitivity level
-
+        #self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
         self.instance.write('SENSA0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
         # TODO sensitivity setting
+        # TODO realization the reason of the overload
         if float(measurement) >= 60:
-            self.instance.write('SENSADV-35')  # manual sens level
-        elif float(measurement) >= 45:
-            self.instance.write('SENSADV-50')  # manual sens level
-        elif float(measurement) >= 30:
-            self.instance.write('SENSADV-75')  # manual sens level
+            self.instance.write('SENSADV-20')  # manual sens level
+        elif float(measurement) >= 40:
+            self.instance.write('SENSADV-40')  # manual sens level
         else:
-            self.instance.write('SENSADV-90')  # manual sens level
+            self.instance.write('SENSADV-60')  # manual sens level
         time.sleep(0.5)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)

@@ -141,14 +141,13 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
         # TODO sensitivity setting
+        #TODO realization the reason of the overload
         if float(self.esmb_lev) >= 60:
-            self.instance.write('SENSADV-35')  # manual sens level
-        elif float(self.esmb_lev) >= 45:
-            self.instance.write('SENSADV-50')  # manual sens level
-        elif float(self.esmb_lev) >= 30:
-            self.instance.write('SENSADV-75')  # manual sens level
+            self.instance.write('SENSADV-20')  # manual sens level
+        elif float(self.esmb_lev) >= 40:
+            self.instance.write('SENSADV-40')  # manual sens level
         else:
-            self.instance.write('SENSADV-90')  # manual sens level
+            self.instance.write('SENSADV-60')  # manual sens level
         #self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(0.5)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
