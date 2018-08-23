@@ -153,9 +153,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         else:
             self.instance.write('SENSADV-60')  # manual sens level
         # self.instance.write('AUTORNGA1')   #auto range up and down
-        time.sleep(0.5)
+        time.sleep(4)
         # self.instance.write('AUTORNGA1')   #auto range up and down
-        time.sleep(0.5)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
