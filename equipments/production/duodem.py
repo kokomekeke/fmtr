@@ -2,7 +2,7 @@ import time
 import serial
 from equipments import duodem_phy
 from equipments.equipment_base import kernel
-from equipments import duodem_functions, duodem_phy
+from equipments import duodem_functions
 import time
 from app.measurements.base import app
 import numpy as np
@@ -17,7 +17,7 @@ from equipments.production import esmb_urh, antenna_rotator, miki_selector
 from equipments.equipment_base import *
 
 
-
+#TODO serial port start by program!!!!!
 my_duodem = app.kernel().service('duodem_phy')
 
 @kernel.service_decorator('duodem_eq')
@@ -35,6 +35,7 @@ class EquipmentDuodem(Equipment):
     ready = Event()
     last_max_index='none'
     pi_bytes='none'
+
 
     def config(self, parameters):
         #port=parameters['port_duodem_f']
@@ -90,9 +91,15 @@ class EquipmentDuodem(Equipment):
         print("config finished")
 
     def measure(self, parameters):
+        my_duodem = app.kernel().service('duodem_phy')
         print('doudem during measure')
 
+        my_duodem.serial_enable=True
         port = str(parameters['port_duodem_f'])
+        port=('/dev/ttyS7') #TODO later get from db
+        duodem_functions.duodem_process_start(port) #this starts the actual duodem process
+
+
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
@@ -107,10 +114,8 @@ class EquipmentDuodem(Equipment):
 
         #duodem_functions.if2_restart(1)
         #time.sleep(2)
-        duodem_functions.cont_if2_measure(1)
+        duodem_functions.cont_if2_measure(port)
 
-
-        my_duodem = app.kernel().service('duodem_phy')
 
         # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
         my_duodem.on("speakEvent", spect.speak)  # not need to wait for interrupt
@@ -132,19 +137,21 @@ class EquipmentDuodem(Equipment):
             #time.sleep(0.2)
             print('current duodem inputval:'+str(duod.inputval))
 
-            print("act time:" + str(time.time))
-
             act_time = time.time()
             if duod.saying!=None:
-                yield dict(time=act_time, result=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg  , last_max_index=duod.last_max_index, pi_bytes=duod.pi_bytes )
+                yield dict(time=act_time, result=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg  , last_max_index=duod.last_max_index, pi_bytes=duod.pi_bytes, start_for_chart=start, act_for_chart=act_time )
             else:
                 print('wrong frame')
                 #yield dict(time=act_time, inputval=0, decoded_rds=0, decoded_ps=0, max_index=0, pilot_index=0, rds_index=0, mpx_fast_avg=0, mpx_itu_avg=0  , last_max_index=0, pi_bytes=0 )
 
 
             self.ready.clear()
-            duodem_functions.cont_if2_measure(1)
+            duodem_functions.cont_if2_measure(port)
+
         print("time is over finished the process")
+        my_duodem.serial_enable=False
+        # TODO we should make only one instance
+        # TODO if it close connection port!!!!!!!!!!!!!!!!!!!!!!!
 
     def calc_temp(self):
         data = my_duodem.m
@@ -155,7 +162,8 @@ class EquipmentDuodem(Equipment):
 
             spectr_data = my_duodem.m
 
-            spectr_deframed = duodem_phy.duodem.deframing(1, spectr_data)
+
+            spectr_deframed=duodem_phy.duodem.deframing(1, spectr_data)
 
             print('distribution deframed:' + str(spectr_deframed))
             i = 0
@@ -419,8 +427,12 @@ class EquipmentDuodem(Equipment):
             self.pilot_index = pilot_index[0]
             self.rds_index = rds_index[0]
             # mpx calculation
-            self.mpx_fast_avg =10* math.log10((float(mpx_fast_avg[0])/1.0))
-            self.mpx_itu_avg =10* math.log10((float(mpx_itu_avg[0])/1.0))
+            try:
+                self.mpx_fast_avg =10* math.log10((float(mpx_fast_avg[0])/1.0))
+                self.mpx_itu_avg =10* math.log10((float(mpx_itu_avg[0])/1.0))
+            except ValueError:
+                self.mpx_fast_avg=0
+                self.mpx_itu_avg=0
             self.last_max_index=last_max_index[0]
             self.pi_bytes=pi_bytes
 
@@ -500,6 +512,7 @@ class temperature_evaluate(object):
             print("valid data to calculate spectrum params")
 
             spectr_data = my_duodem.m
+
 
             spectr_deframed = duodem_phy.duodem.deframing(1, spectr_data)
 
@@ -934,7 +947,7 @@ duodem_functions.cont_if2_measure(1)
 #duodem_functions.spectrum_request(1)  # in these functions we neccessary to read directly without interupt
 
 print("launched the if process")
-my_duodem = app.kernel().service('duodem_phy')
+my_duodem = app.kernel().service('duodem_phy.duodem')
 
 # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
 my_duodem.on("speakEvent", spect.speak)  # not need to wait for interrupt

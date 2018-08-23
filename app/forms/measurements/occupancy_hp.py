@@ -2,11 +2,11 @@ from wtforms import IntegerField
 from wtforms import SelectField
 from wtforms import FloatField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired, NumberRange
+from wtforms.validators import DataRequired, NumberRange, Optional
 
 import app
 from app.forms import antennas
-from app.forms.measurements.base import BaseMeasureForm
+from app.forms.measurements.base import BaseMeasureForm, validate_max_limit_f
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
 from app.measurements.occupancy_hp import MeasureServiceOccupancyHP
@@ -192,4 +192,17 @@ class OccupancyHPForm(BaseMeasureForm):
             ('256', '256')
         ])
 
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+        ],
+        default=40)
 
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=140)

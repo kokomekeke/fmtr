@@ -3,6 +3,7 @@ from wtforms import SelectField
 from wtforms import  BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
+from wtforms import DecimalField
 
 import app
 from app.forms import antennas
@@ -106,6 +107,14 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             ('BLAN', 'BLANK')
         ],
         default='OFF')
+
+    obw = DecimalField(
+        labels.get_label('obw'),
+        validators=[
+            DataRequired('Performance bandwidth is required.')
+        ],
+        default=99
+    )
 
     rbw_vbw_f = SelectField(
         label=labels.get_label('rbw_vbw_f'),

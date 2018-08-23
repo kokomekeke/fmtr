@@ -495,6 +495,12 @@ labels = {
         'POS': 'PEAK',
         'FAST': 'FAST',
         'RMS': 'RMS'
+    },
+
+    'alert': {
+        'normal': 'határon belül',
+        'under': 'alatt',
+        'above': 'felett'
     }
 }
 

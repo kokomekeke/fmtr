@@ -1,10 +1,16 @@
 import logging
+import traceback
+from datetime import datetime
 
 import app
+from app.label_map import TypeLabelMap
+from app.models import EventLog, db_session
 
 
 class LoggableMixin(object):
     loggers = []
+
+    EVENT_LOG_SOCKET = 'event_log'
 
     def __init__(self) -> None:
         super().__init__()
@@ -33,6 +39,29 @@ class LoggableMixin(object):
         fh.setFormatter(formatter)
         return fh
 
+    def log_event(self, message, alert: 'Alert', equipment_id=None, measure_id=None, run_id=None, result_id=None):
+        event_log = EventLog()
+        event_log.timestamp = datetime.now()
+        event_log.message = message
+        event_log.alert = alert.to_dict()
+        event_log.equipment_id = equipment_id
+        event_log.measure_id = measure_id
+        event_log.run_id = run_id
+        event_log.result_id = result_id
+
+        try:
+            if alert.status is not Alert.TOLERANCE_DECISION_TYPE_NORMAL:
+                self.logger.warning(event_log)
+                socket = app.kernel().socketio
+                socket.emit(self.EVENT_LOG_SOCKET, event_log.to_json())
+                db_session.add(event_log)
+                db_session.commit()
+        except BaseException as e:
+            self.logger.error(e)
+            traceback.print_exc()
+        finally:
+            return event_log
+
     @property
     def formatter_string(self) -> str:
         return '[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s'
@@ -44,3 +73,172 @@ class LoggableMixin(object):
         :return:
         """
         return str(self)
+
+
+class Alert(LoggableMixin):
+    """
+    Riasztas, ami meghatároz eg toleranciatartomanyt
+    """
+
+    TOLERANCE_DECISION_TYPE_OVER = 'over'
+    TOLERANCE_DECISION_TYPE_UNDER = 'under'
+    TOLERANCE_DECISION_TYPE_NORMAL = 'normal'
+
+    TOLERANCE_DECISION_TYPES = [
+        (TOLERANCE_DECISION_TYPE_OVER, 'Over'),
+        (TOLERANCE_DECISION_TYPE_NORMAL, 'Normal'),
+        (TOLERANCE_DECISION_TYPE_UNDER, 'Under'),
+    ]
+
+    def __init__(self, name: str, min_limit: float = None, max_limit: float = None, min_param: str = None,
+                 max_param: str = None):
+        super().__init__()
+        self.name = name
+        self.max_limit = max_limit
+        self.max_param = max_param
+        self.min_limit = min_limit
+        self.min_param = min_param
+
+        self.status = self.TOLERANCE_DECISION_TYPE_NORMAL
+        self.value = None
+
+
+    @property
+    def distinguised_name(self):
+        return 'alert'
+
+    def to_dict(self):
+        return dict(
+            name=self.name,
+            max_limit=self.max_limit,
+            max_param=self.max_param,
+            min_limit=self.min_limit,
+            min_param=self.min_param,
+            value=self.value,
+            status=self.status,
+        )
+
+    def max_limit_value(self, parameters) -> float:
+        maximum = self.max_limit if self.max_param is None else float(parameters[self.max_param])
+        self.max_limit= maximum
+        return maximum
+
+    def has_max_limit(self, parameters):
+        return self.max_param is not None and self.max_param in parameters and parameters[self.max_param] is not None
+
+    def min_limit_value(self, parameters) -> float:
+        minimum = self.min_limit if self.min_param is None else float(parameters[self.min_param])
+        self.min_limit = minimum
+        return minimum
+
+    def has_min_limit(self, parameters):
+        return self.min_param is not None and self.min_param in parameters and parameters[self.min_param] is not None
+
+    def resolve(self, data, tokens=None) -> float:
+
+        try:
+            if tokens is None:
+                return float(data[self.name])
+            else:
+                if len(tokens) == 0:
+                    return float(data)
+                else:
+                    if isinstance(data, list):
+                        return self.resolve(data=data[int(tokens[0])], tokens=tokens[1:])
+                    else:
+                        return self.resolve(data=data[tokens[0]], tokens=tokens[1:])
+        except BaseException as e:
+            traceback.print_exc()
+            raise KeyError('Alert fails, because measurement context not contains "%s" key (available: "%s")' % (
+                '.'.join(tokens), list(data.keys()) if isinstance(data, dict) else ''))
+
+    def tolerance_decision(self, parameters, data) -> str:
+
+        value = self.resolve(data=data, tokens=self.name.split('.'))
+
+
+        if (self.has_max_limit(parameters=parameters) and value > self.max_limit_value(parameters=parameters)):
+            alert_status = self.TOLERANCE_DECISION_TYPE_OVER
+            self.value = value
+        elif (self.has_min_limit(parameters=parameters) and value < self.min_limit_value(parameters=parameters)):
+            alert_status = self.TOLERANCE_DECISION_TYPE_UNDER
+            self.value = value
+        else:
+            alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
+
+        self.logger.warning("%s actual alert" % (alert_status))
+
+        self.status = alert_status
+
+        return alert_status
+
+    def text(self, type):
+        type_value = TypeLabelMap('alert').get_label(type)
+        return 'Mérés a limit %s: %s nincs a %s-%s tartományban' % (
+            type_value,
+            self.value,
+            self.min_limit if self.min_limit is not None else '*',
+            self.max_limit if self.max_limit is not None else '*'
+        )
+
+    def __str__(self):
+        return self.text(self.status)
+
+
+class ArrayAlert(Alert):
+
+    def __init__(
+            self,
+            name: str,
+            suffix: str = None,
+            min_limit: float = None,
+            max_limit: float = None,
+            min_param: str = None,
+            max_param: str = None
+    ):
+        super().__init__(
+            name=name,
+            min_limit=min_limit,
+            max_limit=max_limit,
+            min_param=min_param,
+            max_param=max_param,
+        )
+        self.suffix = suffix
+
+    def resolve(self, data, tokens=None):
+
+        try:
+            if tokens is None:
+                return data[self.name]
+            else:
+                if len(tokens) == 0:
+                    return data
+                else:
+                    if isinstance(data, list):
+                        return self.resolve(data=data[int(tokens[0])], tokens=tokens[1:])
+                    else:
+                        return self.resolve(data=data[tokens[0]], tokens=tokens[1:])
+        except BaseException as e:
+            traceback.print_exc()
+            raise KeyError('Alert fails, because measurement context not contains "%s" key (available: "%s")' % (
+                '.'.join(tokens), list(data.keys()) if isinstance(data, dict) else ''))
+
+    def tolerance_decision(self, parameters, data) -> str:
+        value_array = self.resolve(data=data, tokens=self.name.split('.'))
+        resolved_array = [self.resolve(value, tokens=self.suffix) if self.suffix is not None else value for value in value_array]
+        max_value = max(resolved_array)
+        min_value = min(resolved_array)
+        if (self.has_max_limit(parameters=parameters) and max_value > self.max_limit_value(parameters=parameters)):
+            alert_status = self.TOLERANCE_DECISION_TYPE_OVER
+            self.value = max_value
+        elif (self.has_min_limit(parameters=parameters) and min_value < self.min_limit_value(parameters=parameters)):
+            alert_status = self.TOLERANCE_DECISION_TYPE_UNDER
+            self.value = min_value
+        else:
+            alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
+
+        self.logger.warning("%s actual alert" % (alert_status))
+
+        self.status = alert_status
+
+        return alert_status

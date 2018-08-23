@@ -1,11 +1,12 @@
+import traceback
 from datetime import datetime
 from flask import jsonify
 from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort
 from flask_login import login_user, login_required, logout_user, current_user
 from flask_principal import Identity, identity_changed
-from sqlalchemy import asc
+from sqlalchemy import asc, desc
 
-from app.models import Equipment
+from app.models import Equipment, EventLog
 import app.forms.login_form
 from app.models import User, db_session, Equipment, Role
 from eth_gpib import test_resource_manager_1, test_resource_manager_2
@@ -27,11 +28,32 @@ blueprint = Blueprint(
 
 # flask_app.logger.addHandler(logging.getLogger(__name__))
 
+
+@blueprint.route("/events", methods=['GET'])
+def events():
+    return db_session.query(EventLog).order_by(desc(EventLog.timestamp)).all()
+
+
+@blueprint.route("/event/<int:event_id>", methods=['GET','POST'])
+def event_approve(event_id):
+    if request.method == 'POST':
+        try:
+            event = db_session.query(EventLog).get(event_id)  # type: EventLog
+            event.approve = True
+            db_session.commit()
+            return jsonify(event.to_json('alert', blacklisted_attributes='serialized_alert'))
+        except BaseException as e:
+            app.kernel().app.logger.error(e)
+            traceback.print_exc()
+    else:
+        return jsonify(db_session.query(EventLog).get(event_id).to_json(additional_attributes='alert', blacklisted_attributes='serialized_alert'))
+
 @blueprint.route("/")
 @login_required
 def index():
     current_app.logger.info("get index page")
-    return render_template("home/index.html")
+    event_list = events()
+    return render_template("home/index.html", events = event_list)
 
 
 STATION_CONTROLLER_STATES = {
@@ -137,7 +159,6 @@ def login():
                 db_session.commit()
 
                 login_user(user)
-                flash('Logged in successfully.')
 
                 # Tell Flask-Principal the identity changed
                 identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))

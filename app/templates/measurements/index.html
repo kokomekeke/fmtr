@@ -148,58 +148,61 @@
 
                         <div class="tab-content">
 
-                                    <div class="tab-pane active panel panel-default parameters"
-                                         id="parameters-{{ measure.id }}">
-                                        <table class="table table-striped">
-                                            <tbody>
-                                            {% if (equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure or
-                                            equipment.slug == 'esmb_fft_frequency_corr' and measure.esmb_measure) %}
-                                                {% with shift_number=shift_number, fft_measure=measure, esmb_measure=measure.esmb_measure %}
-                                                    {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
-                                            missing %}
-                                                {% endwith %}
-                                            {% elif equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
-                                                {% with shift_number=shift_number, fft_measure=measure, ek_measure=measure.ek_measure %}
-                                                    {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
-                                            missing %}
-                                                {% endwith %}
-                                            {% else %}
-                                                {% with shift_number=shift_number, measure_config=label_map.get_label_value_map(equipment.slug,
-                                            measure.config|from_json) %}
-                                                    {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore
-                                            missing %}
-                                                {% endwith %}
-                                            {% endif %}
-                                            </tbody>
-                                        </table>
-                                    </div>
+                            <div class="tab-pane active panel panel-default parameters"
+                                 id="parameters-{{ measure.id }}">
+                                <table class="table table-striped">
+                                    <tbody>
+                                    {% if (equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure or
+                                    equipment.slug == 'esmb_fft_frequency_corr' and measure.esmb_measure) %}
+                                    {% with shift_number=shift_number, fft_measure=measure,
+                                    esmb_measure=measure.esmb_measure %}
+                                    {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
+                                    missing %}
+                                    {% endwith %}
+                                    {% elif equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
+                                    {% with shift_number=shift_number, fft_measure=measure,
+                                    ek_measure=measure.ek_measure %}
+                                    {% include 'measurements/'+equipment.slug+'/config_form_together.html' ignore
+                                    missing %}
+                                    {% endwith %}
+                                    {% else %}
+                                    {% with shift_number=shift_number,
+                                    measure_config=label_map.get_label_value_map(equipment.slug,
+                                    measure.config|from_json) %}
+                                    {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore
+                                    missing %}
+                                    {% endwith %}
+                                    {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
 
-                                    <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
-                                        <table class="table table-striped table-hover table-condensed table-bordered">
-                                            <thead>
-                                            <tr>
-                                                <th>{{ sched_form.run_date.label }}</th>
-                                                <th>{{ sched_form.end_date.label }}</th>
-                                                <th>Következő futás</th>
-                                                <th>{{ sched_form.type.label }}</th>
-                                                <th>Futás típusa</th>
-                                                <th>Aktuális státusz</th>
-                                                <th class="text-right">Műveletek</th>
-                                            </tr>
-                                            </thead>
+                            <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
+                                <table class="table table-striped table-hover table-condensed table-bordered">
+                                    <thead>
+                                    <tr>
+                                        <th>{{ sched_form.run_date.label }}</th>
+                                        <th>{{ sched_form.end_date.label }}</th>
+                                        <th>Következő futás</th>
+                                        <th>{{ sched_form.type.label }}</th>
+                                        <th>Futás típusa</th>
+                                        <th>Aktuális státusz</th>
+                                        <th class="text-right">Műveletek</th>
+                                    </tr>
+                                    </thead>
 
-                                            <tbody>
-                                                {# SCHEDULES TBODY IS - "Lazy loaded" and Updated every 10 seconds #}
-                                            </tbody>
+                                    <tbody>
+                                    {# SCHEDULES TBODY IS - "Lazy loaded" and Updated every 10 seconds #}
+                                    </tbody>
 
-                                        </table>
-                                        
-                                    </div>
+                                </table>
 
-                                    <div class="tab-pane results" id="results-{{ measure.id }}">
-                                        {# RESULTS PANE IS - "Lazy loaded" with AjaxReloader #}
-                                    </div>
-                                    <script>
+                            </div>
+
+                            <div class="tab-pane results" id="results-{{ measure.id }}">
+                                {# RESULTS PANE IS - "Lazy loaded" with AjaxReloader #}
+                            </div>
+                            <script>
                                         const resultPaneUpdater_{{ measure.id }} = new AsyncPaginator({
                                             measureId: {{ measure.id }},
                                             elementIdToUpdate: 'results-{{ measure.id }}',
@@ -210,7 +213,8 @@
                                             to_time: "{{ to_time }}"
                                         });
                                         resultPaneUpdater_{{ measure.id }}.init();
-                                    </script>
+
+                            </script>
 
                         </div>
                     </div>
@@ -235,7 +239,7 @@
 {% endblock %}
 
 {% block scripts %}
-    <script type="text/javascript">
+<script type="text/javascript">
         let queue = new QueueWidget('{{ que_id }}',
                                     '{{ equipment.slug }}',
                                     '#live-queue',
@@ -278,6 +282,7 @@
                     $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').get(0).scrollIntoView();
                 }
             {% endif %}
+
 
 
 

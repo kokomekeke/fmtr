@@ -146,11 +146,17 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     def get_additional_calculation(self, **kwargs):
 
         calculation = dict(
-            sweep_time=kwargs['sweep_time']
+            sweep_time=kwargs['sweep_time'],
+            left_freq=round(kwargs['obw_data']['left_freq'], 6),
+            right_freq=round(kwargs['obw_data']['right_freq'], 6),
+            obw_val=round(kwargs['obw_data']['band'], 6),
         )
 
-        calculation_representation_builder = self.create_additional_calculation_builder(calculation).physical_value(
-            'sweep_time').set_value_from_owner().set_unit(unit='s').append()
+        calculation_representation_builder = self.create_additional_calculation_builder(calculation)\
+            .physical_value('sweep_time').set_value_from_owner().set_unit(unit='s').append() \
+            .physical_value('left_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw_val').set_value_from_owner().set_unit(unit='Hz').append()
 
         return calculation_representation_builder.build()
 
@@ -193,6 +199,8 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         super().map_chart_data(**kwargs)
         return dict(
             **kwargs,
+            right_freq=round(kwargs['obw_data']['right_freq'], 6),
+            left_freq=round(kwargs['obw_data']['left_freq'], 6),
             data=kwargs['chart'],
             labels=self.get_labels_for_chart()
         )

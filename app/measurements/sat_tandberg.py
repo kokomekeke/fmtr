@@ -48,7 +48,7 @@ class MeasureServiceSATTandberg(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
-
+        #TODO lock request before measure
 
         super().config_equipment(self.equipment_params)
 
@@ -58,6 +58,7 @@ class MeasureServiceSATTandberg(MeasureService):
         data_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100
         data_margin = int(data['ebn_margin']) / 100
+        ber=int(data['ber'])
 
         return dict(
             chart_level=dict(
@@ -71,7 +72,12 @@ class MeasureServiceSATTandberg(MeasureService):
             chart_margin=dict(
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data_margin, 0, 0)
+            ),
+            chart_ber=dict(
+                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(ber, 0, 0)
             )
+
         )
 
 
@@ -84,7 +90,12 @@ class MeasureServiceSATTandberg(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         data = kwargs['result']
-        print('tandberg data:' + str(data))
+        lock_state=str(data['lock_state'])
+
+        if float(lock_state)==2:
+            lock_state_bool=('Locked')
+        else:
+            lock_state_bool=('Unlocked')
         signal_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100
         data_margin = int(data['ebn_margin']) / 100
@@ -102,14 +113,14 @@ class MeasureServiceSATTandberg(MeasureService):
         calculation = {
 
             'signal_level': signal_level,
+            'lock_state':lock_state_bool,
 
         }
 
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('signal_level').set_value_from_owner().set_unit(unit='dBm').append() \
-
-
+            .physical_value('lock_state').set_value_from_owner().append() \
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 
@@ -139,6 +150,7 @@ class MeasureServiceSATTandberg(MeasureService):
             data_level=self.session.data['chart_level'],
             data_cn=self.session.data['chart_cn'],
             data_margin=self.session.data['chart_margin'],
+            data_ber=self.session.data['chart_ber'],
             labels=self.get_labels_for_chart()
         )
 
