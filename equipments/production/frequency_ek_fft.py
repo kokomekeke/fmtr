@@ -152,18 +152,11 @@ class EquipmentFrequencyEKFFT(Equipment):
         print('ez a dgc szintje' + measurement)
 
         # measurement=10
-        self.instance.write('A00R2')  # set to DGC
+        self.ek_instance.write('A00R2')  # set to DGC
 
-        if int(measurement) < 20:
-            self.ek_instance.write('A00D' + str(99))
-        if int(measurement) < 40 and int(measurement) >= 20:
-            self.ek_instance.write('A00D' + str(80))
-        if int(measurement) < 60 and int(measurement) >= 40:
-            self.ek_instance.write('A00D' + str(60))
-        if int(measurement) < 80 and int(measurement) >= 60:
-            self.ek_instance.write('A00D' + str(40))
-        if int(measurement) >= 80:
-            self.ek_instance.write('A00D00')
+
+        self.ek_instance.write('A00D100')
+
             
         #END of EK 895 config ######################################################################################
         # self.instance.write('SRQ1')
