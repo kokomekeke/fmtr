@@ -202,7 +202,18 @@ def result_paginator(equipment_slug, measure_id):
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
 def main_delete_measurement(equipment_slug, measure_id):
+    current_kernel.app.logger.warning("Measure %s-%s delete ..." % (
+        equipment_slug,
+        measure_id,
+    ))
+    begin_ts = datetime.now()
     measure = MeasureFactory.delete(measure_id)
+    end_ts = datetime.now()
+    current_kernel.app.logger.warning("Measure id=%s, name=%s deleted (took %s seconds)." % (
+        measure.id,
+        measure.name,
+        (end_ts - begin_ts).total_seconds()
+    ))
     return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
 
 
