@@ -606,12 +606,20 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 @blueprint.route("/measurements/<string:equipment_slug>/result/<int:run_id>/delete", methods=['DELETE'])
 def delete_run(equipment_slug, run_id):
     try:
+        current_kernel.app.logger.warning("Measure-run %s-%s delete ..." % (
+            equipment_slug,
+            run_id,
+        ))
+        begin_ts = datetime.now()
         run = db_session.query(MeasureRun).get(run_id)
         db_session.delete(run)
         db_session.commit()
-        current_kernel.app.logger.warning("Measure-run id=%s, start=%s deleted." % (
+
+        end_ts = datetime.now()
+        current_kernel.app.logger.warning("Measure-run id=%s, start=%s deleted (took %s seconds)." % (
             run.id,
-            run.start_at
+            run.start_at,
+            (end_ts - begin_ts).total_seconds()
         ))
         # return jsonify(dict(message='Mérési futás %s-%s sikeresen törölve.' % (
         #     run.start_at,
