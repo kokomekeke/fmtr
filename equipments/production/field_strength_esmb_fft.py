@@ -50,7 +50,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
         self.center_freq = float(parameters['frequency_f'])
-        print('center:' + str(self.center_freq))
         # self.center_freq=75000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])

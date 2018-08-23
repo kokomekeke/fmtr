@@ -99,14 +99,11 @@ class EquipmentFrequencyEKFFT(Equipment):
         if parity_value == "even":
             self.ek_instance.parity = constants.Parity.even
 
-        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
         self.ek_instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
         #before fft measure we should set the EK 895 ###############################################################
         self.ek_instance.write('A00R0')
         # print('erre atall'+str(self.instance.query('A00R?')))
-
-        print('ek frei:'+str(self.ek_freq))
 
         self.ek_instance.write('A00F' + str(int(self.ek_freq)))
 
