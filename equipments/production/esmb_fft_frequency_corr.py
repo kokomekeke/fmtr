@@ -93,15 +93,16 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.esmb_instance.write('DET ' + esmb_det)
         self.esmb_instance.write('DEM ' + esmb_dem)
         self.esmb_instance.write('*TRG')
+        self.esmb_lev = self.esmb_instance.query('SENS:DATA?')
 
-        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(55.0, 'CONFIG')
+        self.delay_non_blocking(57.0, 'CONFIG')
 
         # delay 1.5sec
 
@@ -144,9 +145,16 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.instance.write('SENSA0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
-        self.instance.write('SENSADV-35')  # manual sens level
+        #self.instance.write('SENSADV-35') #in the case of fixed
+        if float(self.esmb_lev) >= 60:
+            self.instance.write('SENSADV-20')  # manual sens level
+        elif float(self.esmb_lev) >= 40:
+            self.instance.write('SENSADV-40')  # manual sens level
+        else:
+            self.instance.write('SENSADV-60')  # manual sens level
         # self.instance.write('AUTORNGA1')   #auto range up and down
-        time.sleep(0.5)
+        time.sleep(4)
+        # self.instance.write('AUTORNGA1')   #auto range up and down
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben

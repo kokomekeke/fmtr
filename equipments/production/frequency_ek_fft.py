@@ -99,14 +99,11 @@ class EquipmentFrequencyEKFFT(Equipment):
         if parity_value == "even":
             self.ek_instance.parity = constants.Parity.even
 
-        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
         self.ek_instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
         #before fft measure we should set the EK 895 ###############################################################
         self.ek_instance.write('A00R0')
         # print('erre atall'+str(self.instance.query('A00R?')))
-
-        print('ek frei:'+str(self.ek_freq))
 
         self.ek_instance.write('A00F' + str(int(self.ek_freq)))
 
@@ -155,18 +152,11 @@ class EquipmentFrequencyEKFFT(Equipment):
         print('ez a dgc szintje' + measurement)
 
         # measurement=10
-        self.instance.write('A00R2')  # set to DGC
+        self.ek_instance.write('A00R2')  # set to DGC
 
-        if int(measurement) < 20:
-            self.ek_instance.write('A00D' + str(99))
-        if int(measurement) < 40 and int(measurement) >= 20:
-            self.ek_instance.write('A00D' + str(80))
-        if int(measurement) < 60 and int(measurement) >= 40:
-            self.ek_instance.write('A00D' + str(60))
-        if int(measurement) < 80 and int(measurement) >= 60:
-            self.ek_instance.write('A00D' + str(40))
-        if int(measurement) >= 80:
-            self.ek_instance.write('A00D00')
+
+        self.ek_instance.write('A00D100')
+
             
         #END of EK 895 config ######################################################################################
         # self.instance.write('SRQ1')
@@ -177,10 +167,23 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.instance.write('CHANNEL1')
         time.sleep(0.5)
-        self.instance.write('SENSA0')
+        # TODO calculation sensitivity level
+        #self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
+        self.instance.write('SENSA0')  # manual sens
+        # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
+        # TODO sensitivity setting
+        # TODO realization the reason of the overload
         self.instance.write('SENSADV-10')
+        '''
+        if float(measurement) >= 60:
+            self.instance.write('SENSADV-20')  # manual sens level
+        elif float(measurement) >= 40:
+            self.instance.write('SENSADV-40')  # manual sens level
+        else:
+            self.instance.write('SENSADV-60')  # manual sens level
         time.sleep(0.5)
+        '''
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben

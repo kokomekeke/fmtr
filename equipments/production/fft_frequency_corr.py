@@ -152,29 +152,17 @@ class EquipmentFftFrequencyCorr(Equipment):
                 print('error a rendszerben')
             time.sleep(1)
 
-        print('measures level ek' + str(self.compensation_level))
         measurement = str(self.compensation_level).strip('\nLP')
-        print('ez a dgc szintje' + measurement)
 
         # measurement=10
-        self.instance.write('A00R2')  # set to DGC
+        self.ek_instance.write('A00R2')  # set to DGC
 
-        if int(measurement) < 20:
-            self.ek_instance.write('A00D' + str(99))
-        if int(measurement) < 40 and int(measurement) >= 20:
-            self.ek_instance.write('A00D' + str(80))
-        if int(measurement) < 60 and int(measurement) >= 40:
-            self.ek_instance.write('A00D' + str(60))
-        if int(measurement) < 80 and int(measurement) >= 60:
-            self.ek_instance.write('A00D' + str(40))
-        if int(measurement) >= 80:
-            self.ek_instance.write('A00D00')
+        self.ek_instance.write('A00D100')
 
-            # END of EK 895 config ######################################################################################
+        # END of EK 895 config ######################################################################################
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
 
-        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
@@ -191,8 +179,17 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         self.write_instance('SENSA0')
         time.sleep(0.5)
-        self.write_instance('SENSADV-10')
+        self.instance.write('SENSADV-10')
+        '''
+        if float(measurement) >= 60:
+            self.instance.write('SENSADV-20')  # manual sens level
+        elif float(measurement) >= 40:
+            self.instance.write('SENSADV-40')  # manual sens level
+        else:
+            self.instance.write('SENSADV-60')  # manual sens level
         time.sleep(0.5)
+        
+        '''
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
