@@ -16,7 +16,7 @@ class EsmbUrhMeasureHandler extends MeasureHandler {
         this.initAndSetDataset(1, data.data_limit_max, this.unit, 'MAX limit', 'red');
         this.initAndSetDataset(2, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
 
-        $('#parameters tbody').html(data.config);
+
         $('#parameters tbody').html(data.config);
         this.chart.update();
 //

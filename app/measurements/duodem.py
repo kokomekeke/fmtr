@@ -1,3 +1,4 @@
+from app.common import Alert
 import datetime
 from app.measurements.base import *
 from app.models import Equipment as Equipment_db
@@ -32,6 +33,14 @@ class MeasureServiceDuodem(MeasureService):
 
     ]
 
+    alerts = [
+        Alert(
+            name='chart.y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -41,6 +50,8 @@ class MeasureServiceDuodem(MeasureService):
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['port_duodem_f'] = self.equipment_db.port
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
 
         #-----------------------ESMB urh-------------------------------------------#
@@ -73,6 +84,7 @@ class MeasureServiceDuodem(MeasureService):
         super().config_equipment(self.equipment_params)
 
 
+
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in ant rot")
         data = str(kwargs['last_max_index']) #.strip("\r\n\t")
@@ -80,12 +92,22 @@ class MeasureServiceDuodem(MeasureService):
         data_itu_avg = str(kwargs['mpx_itu_avg'])
         start_time=float(kwargs['start_for_chart'])
         act_time=float(kwargs['act_for_chart'])
+        data_limit_min = self.min_limit
+        data_limit_max = self.max_limit
 
 
         chart=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data, 0, 0)
         )
+        chart_limit_max = dict(
+        x = datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+        y = data_limit_max)
+
+        chart_limit_min = dict(
+        x = datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+        y = data_limit_min)
+
         chart_fast_avg=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data_fast_avg, 0, 0)
@@ -100,7 +122,7 @@ class MeasureServiceDuodem(MeasureService):
             )
 
 
-        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg)
+        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min)
 
     def get_labels_for_chart(self):
         print("getting labels for chart in ant rot")
@@ -168,13 +190,20 @@ class MeasureServiceDuodem(MeasureService):
         return dict(
             **kwargs,
             data=self.session.data['chart'],
+            data_limit_max=self.session.data['chart_limit_max'],
+            data_limit_min=self.session.data['chart_limit_min'],
             data_itu_avg=self.session.data['chart_itu_avg'],
             data_fast_avg=self.session.data['chart_fast_avg'],
             labels=self.get_labels_for_chart()
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in self.session.data['chart']]
+        return dict(
+            **kwargs,
+            min=min(values),
+            max=max(values),
+        )
 
     def map_end_status(self, **kwargs):
         base_kwargs = super().map_end_status(**kwargs)

@@ -2,6 +2,9 @@ from wtforms import IntegerField
 from wtforms import SelectField
 from wtforms import  BooleanField
 from wtforms.validators import DataRequired
+from wtforms.validators import  Optional
+
+from app.forms.measurements.base import validate_max_limit_f
 
 import app
 from app.forms.measurements.base import BaseMeasureForm
@@ -240,4 +243,19 @@ class DuodemForm(BaseMeasureForm):
         label=labels.get_label('rot_req_f'),
 
         default=False)
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+        ],
+        default=40)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=140)
 
