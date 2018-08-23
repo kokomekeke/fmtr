@@ -9,6 +9,7 @@ from app.models import Antenna
 from equipments.equipment_base import Equipment
 from app import render_without_request
 from app.models import Equipment as Equipment_db
+from app.common import ArrayAlert
 
 
 @kernel.service_decorator('urh_band_measure_hp')
@@ -35,6 +36,15 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         'sch_type'
     ]
 
+    alerts = [
+        ArrayAlert(
+            name='data',
+            suffix='y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
     adam_measure = None
 
     export_type = 'BANDSCAN'
@@ -48,6 +58,8 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.config['step'] = round((int(self.config['stop_f']) - int(self.config['start_f'])) / int(self.config['no_val_f']), 2)
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
         '''
         #-----------------------ESMB urh-------------------------------------------#
@@ -206,7 +218,12 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in kwargs['chart']]
+        return dict(
+            **kwargs,
+            min=min(values),
+            max=max(values),
+        )
 
     # def run(self):
     #     print("urh hp measure run")
