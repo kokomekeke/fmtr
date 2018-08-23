@@ -33,7 +33,7 @@ class AjaxReloader {
             } else if ( this.status === 500 ){
                 t.el.updateTarget.innerHTML = this.error_500_template;
             }
-            console.log('ajax-reload', response);
+            console.log('ajax-reload', this.status);
         }
         req.send();
         /* FIXME: csak akkor jelenjen meg ha x sec-nel tovabb tart a request 
