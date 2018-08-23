@@ -45,9 +45,10 @@ blueprint = Blueprint(
 def receive_(mapper, connection, target):
     print("listens for after update")
 
+
 @login_required
-@blueprint.route('/schedules/', defaults={ 'from_str': None,
-                                           'to_str': None })
+@blueprint.route('/schedules/', defaults={'from_str': None,
+                                          'to_str': None})
 @blueprint.route('/schedules/fiter_by_date/<string:from_str>/<string:to_str>')
 def index(from_str, to_str):
     if not from_str and not to_str:
@@ -95,6 +96,7 @@ def status(id, state):
             return 'Ehezz a schedule-hoz nincs felvett job_id.'
     elif state == 'QUERY':
         return 'JOB jelenlegi állapota: {}'.format(schedule.status)
+
 
 @blueprint.route("/schedule/<int:id>", methods=['GET'])
 @login_required
@@ -165,7 +167,7 @@ def delete(id):
 @login_required
 @app.all_schedule_permission.require()
 def edit(schedule_id):
-    schedule_entity = db_session.query(Schedule).get(schedule_id)
+    schedule_entity = db_session.query(Schedule).get(schedule_id)  # type: Schedule
 
     sched_form = SchedulerForm(obj=schedule_entity)
     if not sched_form.validate():
@@ -175,7 +177,12 @@ def edit(schedule_id):
     scheduler.set_schedule_data(sched_form.data)
     try:
         scheduler.reschedule(schedule_entity.job_id)
-        return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
+        return jsonify(dict(
+            status=1,
+            message='Measurement have been successfully re-scheduled.',
+            schedule_id=schedule_id,
+            measure_id=schedule_entity.measure_id
+        ))
     except JobLookupError as e:
         app.kernel().app.logger.warning('Schedule[%s] not executed yet: %s' % (schedule_id, str(e)))
         return jsonify({'errors': {'global': 'Nem található ilyen feladat az ütemezőben.'}})
@@ -185,8 +192,6 @@ def edit(schedule_id):
 @blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>/page/<int:page>", methods=['GET'])
 @login_required
 def detail(schedule_id, run_id, page):
-
-
     print("now showing detail for ", schedule_id, " ", run_id)
     global PER_PAGE
 
@@ -201,8 +206,6 @@ def detail(schedule_id, run_id, page):
         jsonpickle.decode(measure.config))
 
     sched_form = SchedulerForm(obj=schedule)
-
-
 
     total_count = db_session.query(func.count(MeasureResult.id)) \
         .filter(MeasureResult.measure_run_id == run_id).scalar()
@@ -269,5 +272,3 @@ def download_export(run_id, file_name):
     file_path = os.path.join(app.kernel().app.config['EXPORT_FOLDER'], str(run_id), file_name)
 
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
-
-

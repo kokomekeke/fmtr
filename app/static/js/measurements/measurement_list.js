@@ -35,6 +35,8 @@ class MeasurementList{
     }
 
     addScheduleRecord(parent, data){
+        let self = this;
+        let data_id
         // TODO: triger_metadata dupla stringelés kiszedése backenden
         data.trigger_metadata_parsed = JSON.parse(data.trigger_metadata)
         let values = {
@@ -48,6 +50,7 @@ class MeasurementList{
             'status': (data.status ? 'Enabled' : 'Disabled' )
         };
         let endpoint = this.getScheduleEditEndpoint(data.id);
+
         
         let table_row_template = `<tr>
                                     <td>${values.start_date}</td>
@@ -85,7 +88,8 @@ class MeasurementList{
                 return button.data('schedule-action');
             });
         scheduleHandler.on('ajax_success', function (data) {
-                console.log('scheduleajax success');
+                console.log('scheduleajax success', data.response);
+                self.updateScheduleList(data.response.measure_id);
         });
 
         let modifyButton = document.getElementById('modify_schedule_' + values.id);
