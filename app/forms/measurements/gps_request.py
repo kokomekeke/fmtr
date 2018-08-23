@@ -42,3 +42,6 @@ class GPSRequestForm(BaseMeasureForm):
             DataRequired('Sampling period is required.')
         ],
         default=1)
+
+    min_limit_f=0
+    max_limit_f=360

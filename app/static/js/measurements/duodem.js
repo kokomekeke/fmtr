@@ -48,39 +48,14 @@ class DuodemMeasureHandler extends MeasureHandler {
         t.chart.data.datasets[0].data =data.data; //last max index in kHz
         t.chart.data.datasets[1].data =data.data_fast_avg; //fast_avg in dBr
         t.chart.data.datasets[2].data =data.data_itu_avg; //avg_index in dBr
+        this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red');
+        this.initAndSetDataset(4, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
 
 
-//            }
+        $('#parameters tbody').html(data.config);
 
-//            //t.calibrateChart(d);
-//            t.chart.update();
+
     }
-
-//    calibrateChart(data) {
-//        console.debug('MeasureHandler[' + this.name + ']','calibrate data', data);
-//        if (typeof data.labels !== 'undefined') {
-//            this.setLabels(data.labels);
-//        }
-//        if (typeof data.min !== 'undefined') {
-//            this.chart.options.scales.yAxes[0].ticks.min = data.min;
-//        }
-//        if (typeof data.max !== 'undefined') {
-//            this.chart.options.scales.yAxes[0].ticks.max = data.max;
-//        }
-//
-//        this.chart.update();
-//    }
-
-//    updateData(data) {
-//        console.debug('MeasureHandler[' + this.name + ']', 'update', data)
-//        if (typeof data.config !== 'undefined') {
-//            $('tbody#parameters').html(data.config);
-//        }
-//
-//        if (typeof data.sweep_time !== 'undefined' && document.getElementById("sweep_time") !== null) {
-//            document.getElementById("sweep_time").value = data.sweep_time;
-//        }
-//    }
 
 }
 

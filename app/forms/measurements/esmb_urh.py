@@ -2,12 +2,15 @@ from wtforms import IntegerField
 from wtforms import SelectField, BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
-from wtforms.validators import DataRequired, NumberRange
+from wtforms.validators import  NumberRange
+from wtforms.validators import  Optional
 
 import app
 from app.forms import antennas
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
+from app.forms.measurements.base import validate_max_limit_f
+
 from app.label_map import TypeLabelMap
 from app.measurements.esmb_urh import MeasureServiceEsmbURH
 from app.models import Antenna
@@ -200,3 +203,18 @@ class EsmbURHForm(BaseMeasureForm):
         label=labels.get_label('rot_req_f'),
 
         default=False)
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+        ],
+        default=40)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=140)

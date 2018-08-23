@@ -59,6 +59,11 @@ class UrhBandMeasureHpMeasureHandler extends MeasureHandler {
 
         this.chart.options.scales.yAxes[0].ticks.min = data.min;
         this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        this.initAndSetDataset(2, data.data_limit_max, this.unit, 'MAX limit', 'red');
+        this.initAndSetDataset(3, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
+
+
+        $('#parameters tbody').html(data.config);
     }
 
 //
