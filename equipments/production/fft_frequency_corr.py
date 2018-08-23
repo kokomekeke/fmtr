@@ -188,8 +188,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         self.write_instance('SENSA0')
         time.sleep(0.5)
-        # TODO sensitivity setting
-        # TODO realization the reason of the overload
+        self.instance.write('SENSADV-10')
+        '''
         if float(measurement) >= 60:
             self.instance.write('SENSADV-20')  # manual sens level
         elif float(measurement) >= 40:
@@ -197,7 +197,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         else:
             self.instance.write('SENSADV-60')  # manual sens level
         time.sleep(0.5)
-        time.sleep(0.5)
+        
+        '''
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
