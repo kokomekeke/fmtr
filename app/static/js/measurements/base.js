@@ -200,107 +200,6 @@ class MeasureHandler {
         $('#sweep_time span').html(sweep_time+' ms');
     }
 
-    //TODO avoid the usage of the jquery variables, use local variables
-    //this function sens the antenna selection
-    refreshAntennaFactor(antenna){
-        var response_obj;
-        //$('#antenna').bind('keyup mouseup change', function(){
-        //var selected_status = $('#antenna').val();
-        //var status_text = (selected_status);
-
-        $.ajax({
-                url: '/get_k_factor',
-                data: antenna,
-                type: 'POST',
-                success: function(response) {
-                    response_obj = $.parseJSON(response);
-                    console.log(response_obj);
-                    global_k_factor=Number(response_obj.k_factor);
-                    global_ref_level_normalized=global_k_factor+107; //set to 0DBM the ref level by default
-                    ref_level_default=global_ref_level_normalized;
-                    global_ref_level_f=global_ref_level_normalized-global_k_factor-107;
-                },
-                error: function(error) {
-                    console.log('gaz van');
-                }
-            });
-        //TODO put values into html gui, initialized
-        $('#ant_k_fact').val(String(parseFloat(Number(global_k_factor))));
-        $('#ref_level_normalized').val(parseFloat(parseFloat(Number(global_ref_level_normalized)))); //set to 0DBM the ref level by defa
-        $('#ref_level_f').val(parseFloat(parseFloat(Number(global_ref_level_f))));
-
-    }
-
-    //TODO avoid the usage of the jquery variables, use local variables
-    //TODO this function sens the scrolling
-    refreshNormalizedReference(){
-
-        //$('#ref_level_normalized').on('input change', function()
-        //$('#ref_level_normalized').on('mousewheel', function(event){ #scrolling
-        var maximum=parseFloat(Number(global_k_factor)+127);
-        var minimum=parseFloat(Number(global_k_factor)+77);
-        event.preventDefault();
-        event.stopPropagation();
-
-               console.log('ez erkezik be a js szamlaloba'+ ref_level_default);
-               var delta = event.originalEvent.deltaY;
-               console.log('ez erkezik be a js delta val: '+ Number(delta));
-               var element = Number(global_ref_level_normalized);
-
-               // Set rules here
-               if ((delta) < 0) {
-                   ref_level_default=Number(ref_level_default)+1;
-                   global_ref_level_normalized=Number(ref_level_default);
-
-               }else {
-                   ref_level_default=Number(ref_level_default)-1;
-                   global_ref_level_normalized=Number(ref_level_default);
-               }
-               if (ref_level_default > maximum) {
-                   ref_level_default=maximum;
-                   global_ref_level_normalized=Number(maximum);
-               } else if (this.value < minimum) {
-                   ref_level_default=minimum;
-                   global_ref_level_normalized=Number(minimum);
-                }
-        //TODO final calculation
-        global_ref_level_f=Number(global_ref_level_normalized)-Number(global_k_factor)-107;
-        global_inp_att_f=Number(global_ref_level_f)+30;
-        console.log('ez megy ki a js szamlalobol'+ Number(global_ref_level_normalized));
-        //TODO put values into html gui
-        $('#ref_level_normalized_f').val(String(parseInt(Number(global_ref_level_normalized))));
-        $('#ref_level_f').val(String(parseInt(Number(global_ref_level_f))));
-        $('#inp_att_f').val(String(parseInt(Number(global_inp_att_f))));
-
-
-    }
-
-
-    //TODO not need when we use only in scrolling mode
-    setNormalizedLimit(){
-        var ref_level_default=107+Number($('#ant_k_fact').val());
-
-        //$('#ref_level_normalized').on('input change', function()
-        //$('#ref_level_normalized').on('keyup mouseup change', function(event){
-        var maximum=parseFloat((Number($('#ant_k_fact').val())))+127;
-        var minimum=parseFloat((Number($('#ant_k_fact').val())))+77;
-
-               if (ref_level_default > maximum) {
-                   ref_level_default=maximum;
-                $('#ref_level_normalized').val((parseFloat(Number(maximum))));
-                //$.msgbox("Válasszon kisebb referencia szintet.");
-                } else if (this.value < minimum) {
-                   ref_level_default=minimum;
-                $('#ref_level_normalized').val((parseFloat(Number(minimum))));
-                //$.msgbox("Válasszon nagyobb referencia szintet.");
-                }
-
-        //ref_level_f should be tracking the normalized value
-        $('#ref_level_f').val(String(parseInt(Number($('#ref_level_normalized').val())-Number($('#ant_k_fact').val()))-107));
-        $('#inp_att_f').val(String(parseInt(Number($('#ref_level_f').val()))+30));
-
-    }
-
 
     showIndicators(indicators){
         console.debug('MeasureHandler[' + this.name + ']','show indicators', indicators);
@@ -493,6 +392,82 @@ class MeasureHandler {
 
     }
 }
+
+    //TODO avoid the usage of the jquery variables, use local variables
+    //this function sens the antenna selection
+function refreshAntennaFactor( antenna){
+        var response_obj;
+        //$('#antenna').bind('keyup mouseup change', function(){
+        //var selected_status = $('#antenna').val();
+        //var status_text = (selected_status);
+
+        $.ajax({
+                url: '/get_k_factor',
+                data: $('#antenna'),
+                type: 'POST',
+                success: function(response) {
+                    response_obj = $.parseJSON(response);
+                    console.log(response_obj);
+                    global_k_factor=Number(response_obj.k_factor);
+                    global_ref_level_normalized=global_k_factor+107; //set to 0DBM the ref level by default
+                    ref_level_default=global_ref_level_normalized;
+                    global_ref_level_f=global_ref_level_normalized-global_k_factor-107;
+                    console.log('antenna changing'+global_ref_level_f);
+                    document.getElementById("ant_k_fact").value = global_k_factor;
+                    document.getElementById("ref_level_f").value = global_ref_level_f;
+                    document.getElementById("ref_level_normalized").value = global_ref_level_normalized;
+                },
+                error: function(error) {
+                    console.log('gaz van');
+                }
+            });
+        //TODO put values into html gui, initialize
+    }
+
+    //TODO avoid the usage of the jquery variables, use local variables
+    //TODO this function sens the scrolling
+function refreshNormalizedReference(){
+        console.log('mouse changing');
+        //$('#ref_level_normalized').on('input change', function()
+        //$('#ref_level_normalized').on('mousewheel', function(event){ #scrolling
+        var maximum=parseFloat(Number(global_k_factor)+127);
+        var minimum=parseFloat(Number(global_k_factor)+77);
+        event.preventDefault();
+        event.stopPropagation();
+
+               console.log('ez erkezik be a js szamlaloba'+ ref_level_default);
+               var delta = event.deltaY;
+               console.log('ez erkezik be a js delta val: '+ Number(delta));
+               var element = Number(global_ref_level_normalized);
+
+               // Set rules here
+               if ((delta) < 0) {
+                   ref_level_default=Number(ref_level_default)+1;
+                   global_ref_level_normalized=Number(ref_level_default);
+
+               }else {
+                   ref_level_default=Number(ref_level_default)-1;
+                   global_ref_level_normalized=Number(ref_level_default);
+               }
+               if (ref_level_default > maximum) {
+                   ref_level_default=maximum;
+                   global_ref_level_normalized=Number(maximum);
+               } else if (ref_level_default < minimum) {
+                   ref_level_default=minimum;
+                   global_ref_level_normalized=Number(minimum);
+                }
+        //TODO final calculation
+        global_ref_level_f=Number(global_ref_level_normalized)-Number(global_k_factor)-107;
+        global_inp_att_f=Number(global_ref_level_f)+30;
+        console.log('ez megy ki a js szamlalobol'+ Number(global_ref_level_normalized));
+        //TODO put values into html gui
+        document.getElementById("ref_level_f").value = global_ref_level_f;
+        document.getElementById("ref_level_normalized").value = global_ref_level_normalized;
+        document.getElementById("inp_att_f").value = global_inp_att_f;
+
+    }
+
+
 
 Object.assign(MeasureHandler.prototype, general_chartable);
 Object.assign(MeasureHandler.prototype, base_initiable);

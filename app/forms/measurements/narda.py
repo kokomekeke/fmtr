@@ -49,6 +49,9 @@ class NardaForm(BaseMeasureForm):
         get_label=lambda x: x.name,
         default=1)
 
+    k_fact = db_session.query(Antenna).get(1).k_factor
+    print('current db:' + str(db_session))
+
 
     start_f = IntegerField(
         labels.get_label('start_f'),
