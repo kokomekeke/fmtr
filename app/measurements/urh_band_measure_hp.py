@@ -121,6 +121,9 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = kwargs['result']
+        left_freq = round(kwargs['obw_data']['left_freq'])
+        right_freq = round(kwargs['obw_data']['right_freq'], 6)
+        obw_val = round(kwargs['obw_data']['band'], 6)
 
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
@@ -129,11 +132,12 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         step = int(self.config['step'])
 
         current_adam_ant_addr = self.adam_measure.measure_results
+        print('current left freq:'+str(left_freq))
 
         print('current antenna:' + str(current_adam_ant_addr))
 
         chart_data = []
-
+        obw_data=[]
 
 
         index = 0
@@ -143,6 +147,16 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
                     x=(start + (step * index)),
                     y=self.do_calculation(v, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
                 ))
+                if float(start + (step * index * self.config['data_chunks_len']))>=left_freq and float(start + (step * index * self.config['data_chunks_len']))<=right_freq:
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.max_limit
+                    ))
+                else:
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.min_limit
+                    ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
@@ -151,9 +165,19 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
                     y=self.do_calculation(max([float(i) for i in chunk]), self.equipment_params['k_factor'],
                                           self.SHIFT_NUMBER)
                 ))
+                if float(start + (step * index * self.config['data_chunks_len']))>=left_freq and float(start + (step * index * self.config['data_chunks_len']))<=right_freq:
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.max_limit
+                    ))
+                else:
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.min_limit
+                    ))
                 index += 1
 
-        return dict(chart=chart_data)
+        return dict(chart=chart_data, chart_obw=obw_data)
 
     def get_additional_calculation(self, **kwargs):
 
@@ -214,6 +238,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
             right_freq=round(kwargs['obw_data']['right_freq'], 6),
             left_freq=round(kwargs['obw_data']['left_freq'], 6),
             data=kwargs['chart'],
+            obw_curve=kwargs['chart_obw'],
             labels=self.get_labels_for_chart()
         )
 

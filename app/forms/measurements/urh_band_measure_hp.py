@@ -14,7 +14,6 @@ from app.forms.validators import *
 from app.label_map import TypeLabelMap
 from app.measurements.urh_band_measure_hp import MeasureURHBandMeasureServiceHP
 
-
 MEASUREMENT_SLUG = 'urh_band_measure_hp'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
@@ -110,14 +109,6 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             ('BLAN', 'BLANK')
         ],
         default='OFF')
-
-    obw = DecimalField(
-        labels.get_label('obw'),
-        validators=[
-            DataRequired('Performance bandwidth is required.')
-        ],
-        default=99
-    )
 
     rbw_vbw_f = SelectField(
         label=labels.get_label('rbw_vbw_f'),
@@ -277,3 +268,11 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             validate_max_limit_f,
         ],
         default=140)
+
+    obw = DecimalField(
+        labels.get_label('obw'),
+        validators=[
+            DataRequired('Performance bandwidth is required.')
+        ],
+        default=99
+    )
