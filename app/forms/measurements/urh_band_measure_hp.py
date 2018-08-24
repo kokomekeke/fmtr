@@ -14,6 +14,7 @@ from app.forms.validators import *
 from app.label_map import TypeLabelMap
 from app.measurements.urh_band_measure_hp import MeasureURHBandMeasureServiceHP
 
+
 MEASUREMENT_SLUG = 'urh_band_measure_hp'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 
