@@ -27,8 +27,8 @@ SLUG_TO_QUEID_RESOLVER = {
     'miki_selector': 1,
     'adam_relay': 1,
     'antenna_rotator': 1,
-    'sat_tandberg': 2,
     'urh_band_measure_hp': 1,
+    'sat_tandberg': 2,
 
 }
 

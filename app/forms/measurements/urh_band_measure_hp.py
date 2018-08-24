@@ -110,14 +110,6 @@ class URHBandMeasureHPForm(BaseMeasureForm):
         ],
         default='OFF')
 
-    obw = DecimalField(
-        labels.get_label('obw'),
-        validators=[
-            DataRequired('Performance bandwidth is required.')
-        ],
-        default=99
-    )
-
     rbw_vbw_f = SelectField(
         label=labels.get_label('rbw_vbw_f'),
         validators=[
@@ -276,3 +268,11 @@ class URHBandMeasureHPForm(BaseMeasureForm):
             validate_max_limit_f,
         ],
         default=140)
+
+    obw = DecimalField(
+        labels.get_label('obw'),
+        validators=[
+            DataRequired('Performance bandwidth is required.')
+        ],
+        default=99
+    )

@@ -16,7 +16,9 @@ class UrhBandMeasureHpMeasureHandler extends MeasureHandler {
         t.chart_data = d;
 
         this.chart.data.datasets[0].data = d.data;
-       this.chart.data.datasets[1].data = [
+        this.chart.data.datasets[1].data = d.obw_curve;
+        /*
+        this.chart.data.datasets[1].data = [
                     {
                         x: parseFloat(d.obw_data.left_freq),
                         y: 0
@@ -34,18 +36,8 @@ class UrhBandMeasureHpMeasureHandler extends MeasureHandler {
                         y: 0
                     }
                 ];
-       /*
-       this.chart.data.datasets[2].data = [
-            {
-                x: d.left_freq,
-               y: d.data_limit_min
-           },
-           {
-                x: d.right_freq,
-                y: d.data_limit_min
-            }
-       ];
-       */
+                */
+
 
 //
        /*
