@@ -196,6 +196,104 @@ class MeasureHandler {
         $('#sweep_time span').html(sweep_time+' ms');
     }
 
+    //TODO working proper
+    getAntennaFactor(antenna){
+        var response_obj;
+        var  global_ref_level;
+        //$('#antenna').bind('keyup mouseup change', function(){
+        //var selected_status = $('#antenna').val();
+        //var status_text = (selected_status);
+
+        $.ajax({
+                url: '/get_k_factor',
+                data: $('#antenna'),
+                type: 'POST',
+                success: function(response) {
+                    response_obj = $.parseJSON(response);
+                    console.log(response_obj);
+                    $('#ant_k_fact').val(String(parseFloat(Number(response_obj.k_factor))));
+                    $('#ref_level_normalized').val(parseFloat(parseFloat((Number($('#ant_k_fact').val()))))+107); //set to 0DBM the ref level by default
+                    console.log('itt meg jo'+ $('#ref_level_normalized').val());
+                    ref_level_default=$('#ref_level_normalized').val();
+
+                },
+                error: function(error) {
+                    console.log('gaz van');
+
+                }
+            });
+
+    }
+
+
+    setNormalizedReference(){
+    var ref_level_default=107+Number($('#ant_k_fact').val());
+
+    //$('#ref_level_normalized').on('input change', function()
+    //$('#ref_level_normalized').on('mousewheel', function(event){ #scrolling
+        var maximum=parseFloat((Number($('#ant_k_fact').val())))+127;
+        var minimum=parseFloat((Number($('#ant_k_fact').val())))+77;
+        event.preventDefault();
+        event.stopPropagation();
+
+               console.log('ez erkezik be a js szamlaloba'+ ref_level_default);
+               var delta = event.originalEvent.deltaY;
+               console.log('ez erkezik be a js delta val: '+ Number(delta));
+               var element = Number($('#ref_level_normalized').val());
+
+               // Set rules here
+               if ((delta) < 0) {
+                   ref_level_default=Number(ref_level_default)+1;
+                    $('#ref_level_normalized').val(parseFloat(Number(ref_level_default)));
+
+               }else {
+                   ref_level_default=Number(ref_level_default)-1;
+                   $('#ref_level_normalized').val(parseFloat(Number(ref_level_default)));
+               }
+               if (ref_level_default > maximum) {
+                   ref_level_default=maximum;
+                $('#ref_level_normalized').val((parseFloat(Number(maximum))));
+                //$.msgbox("Válasszon kisebb referencia szintet.");
+                } else if (this.value < minimum) {
+                   ref_level_default=minimum;
+                $('#ref_level_normalized').val((parseFloat(Number(minimum))));
+                //$.msgbox("Válasszon nagyobb referencia szintet.");
+                }
+        //ref_level_f should be tracking the normalized value
+        $('#ref_level_f').val(String(parseInt(Number($('#ref_level_normalized').val())-Number($('#ant_k_fact').val()))-107));
+        $('#inp_att_f').val(String(parseInt(Number($('#ref_level_f').val()))+30));
+        console.log('ez megy ki a js szamlalobol'+ Number($('#ref_level_normalized').val()));
+
+
+    }
+
+
+    //not need when we use only in scrolling mode
+    setNormalizedLimit(){
+    var ref_level_default=107+Number($('#ant_k_fact').val());
+
+    //$('#ref_level_normalized').on('input change', function()
+    //$('#ref_level_normalized').on('keyup mouseup change', function(event){
+        var maximum=parseFloat((Number($('#ant_k_fact').val())))+127;
+        var minimum=parseFloat((Number($('#ant_k_fact').val())))+77;
+
+               if (ref_level_default > maximum) {
+                   ref_level_default=maximum;
+                $('#ref_level_normalized').val((parseFloat(Number(maximum))));
+                //$.msgbox("Válasszon kisebb referencia szintet.");
+                } else if (this.value < minimum) {
+                   ref_level_default=minimum;
+                $('#ref_level_normalized').val((parseFloat(Number(minimum))));
+                //$.msgbox("Válasszon nagyobb referencia szintet.");
+                }
+
+        //ref_level_f should be tracking the normalized value
+        $('#ref_level_f').val(String(parseInt(Number($('#ref_level_normalized').val())-Number($('#ant_k_fact').val()))-107));
+        $('#inp_att_f').val(String(parseInt(Number($('#ref_level_f').val()))+30));
+
+    }
+
+
     showIndicators(indicators){
         console.debug('MeasureHandler[' + this.name + ']','show indicators', indicators);
         $.each(indicators, function(index, indicator) {
