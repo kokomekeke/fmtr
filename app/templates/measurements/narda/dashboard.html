@@ -2,7 +2,7 @@
     <div class="row">
         {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            {{ form.antenna(class='form-control input-sm') }}
+            {{ form.antenna(class='form-control input-sm', onMouseUp="refreshAntennaFactor") }}
         </div>
     </div>
 </div>
@@ -117,7 +117,7 @@
         {{ form.ref_level_normalized.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type="number",step="any", readonly='readonly')}}
+            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type="number",step="any", readonly='readonly', onMousewheel="refreshNormalizedReference")}}
 
             <span class="input-group-addon">dBuV/m</span>
             </div>
@@ -191,109 +191,11 @@
 {% endwith %}
 
 
+
 <script>
-    //TODO perform antenna k_fact query due to we are not able to handling in 'py' forms
-    //TODO generate band
-
-    var response_obj;
-    var  global_ref_level;
-    $('#antenna').bind('keyup mouseup change', function(){
-    //var selected_status = $('#antenna').val();
-    //var status_text = (selected_status);
-
-    $.ajax({
-            url: '/get_k_factor',
-            data: $('#antenna'),
-            type: 'POST',
-            success: function(response) {
-                response_obj = $.parseJSON(response);
-                console.log(response_obj);
-                $('#ant_k_fact').val(String(parseFloat(Number(response_obj.k_factor))));
-                $('#ref_level_normalized').val(parseFloat(parseFloat((Number($('#ant_k_fact').val()))))+107); //set to 0DBM the ref level by default
-                console.log('itt meg jo'+ $('#ref_level_normalized').val());
-                ref_level_default=$('#ref_level_normalized').val();
-
-            },
-            error: function(error) {
-                console.log('gaz van');
-
-            }
-        });
-
-        //$('#inp_att_f').val(String(parseInt(Number($(this).val()))+30));
-        //$('#ant_k_fact').val(String(parseFloat(Number(response_obj.k_factor))));
-
-
-});
-
+    //TODO call refreshAntennaFactor when key, mouse up change in antenna label
 </script>
 
 <script>
-    //TODO increment by 1 from default roll up and down
-    var ref_level_default=107+Number($('#ant_k_fact').val());
-
-    //$('#ref_level_normalized').on('input change', function()
-    $('#ref_level_normalized').on('mousewheel', function(event){
-        var maximum=parseFloat((Number($('#ant_k_fact').val())))+127;
-        var minimum=parseFloat((Number($('#ant_k_fact').val())))+77;
-        event.preventDefault();
-        event.stopPropagation();
-
-               console.log('ez erkezik be a js szamlaloba'+ ref_level_default);
-               var delta = event.originalEvent.deltaY;
-               console.log('ez erkezik be a js delta val: '+ Number(delta));
-               var element = Number($('#ref_level_normalized').val());
-
-               // Set rules here
-               if ((delta) < 0) {
-                   ref_level_default=Number(ref_level_default)+1;
-                    $('#ref_level_normalized').val(parseFloat(Number(ref_level_default)));
-
-               }else {
-                   ref_level_default=Number(ref_level_default)-1;
-                   $('#ref_level_normalized').val(parseFloat(Number(ref_level_default)));
-               }
-               if (ref_level_default > maximum) {
-                   ref_level_default=maximum;
-                $('#ref_level_normalized').val((parseFloat(Number(maximum))));
-                //$.msgbox("Válasszon kisebb referencia szintet.");
-                } else if (this.value < minimum) {
-                   ref_level_default=minimum;
-                $('#ref_level_normalized').val((parseFloat(Number(minimum))));
-                //$.msgbox("Válasszon nagyobb referencia szintet.");
-                }
-        //ref_level_f should be tracking the normalized value
-        $('#ref_level_f').val(String(parseInt(Number($('#ref_level_normalized').val())-Number($('#ant_k_fact').val()))-107));
-        $('#inp_att_f').val(String(parseInt(Number($('#ref_level_f').val()))+30));
-        console.log('ez megy ki a js szamlalobol'+ Number($('#ref_level_normalized').val()));
-
-
-    })
-</script>
-
-
-<script>
-    //TODO round when write
-    var ref_level_default=107+Number($('#ant_k_fact').val());
-
-    //$('#ref_level_normalized').on('input change', function()
-    $('#ref_level_normalized').on('keyup mouseup change', function(event){
-        var maximum=parseFloat((Number($('#ant_k_fact').val())))+127;
-        var minimum=parseFloat((Number($('#ant_k_fact').val())))+77;
-
-               if (ref_level_default > maximum) {
-                   ref_level_default=maximum;
-                $('#ref_level_normalized').val((parseFloat(Number(maximum))));
-                //$.msgbox("Válasszon kisebb referencia szintet.");
-                } else if (this.value < minimum) {
-                   ref_level_default=minimum;
-                $('#ref_level_normalized').val((parseFloat(Number(minimum))));
-                //$.msgbox("Válasszon nagyobb referencia szintet.");
-                }
-
-        //ref_level_f should be tracking the normalized value
-        $('#ref_level_f').val(String(parseInt(Number($('#ref_level_normalized').val())-Number($('#ant_k_fact').val()))-107));
-        $('#inp_att_f').val(String(parseInt(Number($('#ref_level_f').val()))+30));
-
-    })
+    //TODO refreshNormalizedReference when mousewheel is on
 </script>
