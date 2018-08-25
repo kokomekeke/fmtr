@@ -38,6 +38,7 @@ labels = {
         'inp_att_f': 'Bemeneti csillapító',
         'min_limit_f':'Alsó tolerancia',
         'max_limit_f':'Felső tolerancia',
+        'ant_k_fact':'Antenna faktor'
     },
     'field_strength_ek': {
         'interval': 'Mérés hossza',

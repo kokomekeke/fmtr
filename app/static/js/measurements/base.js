@@ -427,9 +427,16 @@ function refreshAntennaFactor( antenna){
     //TODO avoid the usage of the jquery variables, use local variables
     //TODO this function sens the scrolling
 function refreshNormalizedReference(){
-        console.log('mouse changing');
+        console.log('mouse changing'+global_ref_level_normalized);
         //$('#ref_level_normalized').on('input change', function()
         //$('#ref_level_normalized').on('mousewheel', function(event){ #scrolling
+    if(global_ref_level_normalized==undefined){ //when we not yet choose any antenna before scrolling
+        global_ref_level_normalized=document.getElementById("ref_level_normalized").value;
+        ref_level_default=document.getElementById("ref_level_normalized").value;
+
+        global_k_factor=document.getElementById("ant_k_fact").value;
+    }
+
         var maximum=parseFloat(Number(global_k_factor)+127);
         var minimum=parseFloat(Number(global_k_factor)+77);
         event.preventDefault();

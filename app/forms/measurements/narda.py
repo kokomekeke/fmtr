@@ -243,13 +243,9 @@ class NardaForm(BaseMeasureForm):
         ],
         default=140)
 
-    # TODO the k_fact addition perform in html due to it changing
-    #TODO this list generation should be performed in html due to changing k_fact
-    #TODO generate list in html
-    #TODO list is not necessary, a band required only which contains the ref level
+    #set default k_factors during init
     antenna_id = 1 #request.form['antenna']
     k_fact = db_session.query(Antenna).get(antenna_id).k_factor
-    print('useing python+curr k_fact:'+str(k_fact))
     ref_level_f= FloatField(
         labels.get_label('ref_level_f'),
         validators=[
@@ -261,7 +257,8 @@ class NardaForm(BaseMeasureForm):
         labels.get_label('ref_level_normalized'),
         validators=[
             DataRequired('Referencia szint szükséges!'),
-        ],)
+        ],
+        default=(k_fact+107))
 
 
     #TODO this should be performed in html, this directly come from ref_level
@@ -280,4 +277,4 @@ class NardaForm(BaseMeasureForm):
             DataRequired('Input attenuator is required.'),
             NumberRange(min=0, max=100)
         ],
-        default='0')
+        default=k_fact)
