@@ -269,14 +269,18 @@ class MeasureHandler {
         this.updateData(data);
     }
 
-    initAndSetDataset(index, data, label, title, color) {
+    initAndSetDataset(index, data, label, title, color, yaxis) {
         if (data) {
             let dataset = JSON.parse(JSON.stringify(this.dataset_limit_prototype));
+            if (yaxis!=undefined){
+                            dataset.yAxisID=yaxis; //by default we set alert only the major excited signa
+            }
             dataset.data = data;
             dataset.label=label;
             dataset.title = title;
             dataset.borderColor = color;
             this.chart.data.datasets[index] = dataset;
+
 //            if (this.chart.data.datasets[index]) {
 //                this.chart.data.datasets.push(dataset);
 //            } else {

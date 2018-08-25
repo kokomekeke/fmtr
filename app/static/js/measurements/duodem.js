@@ -48,8 +48,9 @@ class DuodemMeasureHandler extends MeasureHandler {
         t.chart.data.datasets[0].data =data.data; //last max index in kHz
         t.chart.data.datasets[1].data =data.data_fast_avg; //fast_avg in dBr
         t.chart.data.datasets[2].data =data.data_itu_avg; //avg_index in dBr
-        this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red');
-        this.initAndSetDataset(4, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
+
+        this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red', "left_axis");
+        this.initAndSetDataset(4, data.data_limit_min, this.unit, 'MIN limit', 'yellow', "left_axis");
 
 
         $('#parameters tbody').html(data.config);
