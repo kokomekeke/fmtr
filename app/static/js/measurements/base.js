@@ -273,6 +273,9 @@ class MeasureHandler {
         if (data) {
             let dataset = JSON.parse(JSON.stringify(this.dataset_limit_prototype));
             if (yaxis!=undefined){
+                            console.log('set axis to:'+dataset.yAxis);
+                            //this.chart.data.datasets[index].yAxisID=yaxis;
+                            //this.default_options.data.datasets[index].yAxisID='left_axis';
                             dataset.yAxisID=yaxis; //by default we set alert only the major excited signa
             }
             dataset.data = data;

@@ -43,11 +43,11 @@ class DuodemMeasureHandler extends MeasureHandler {
                 //let chart_min = t.chart.scales['y-axis-0'].min;
                 //let chart_max = t.chart.scales['y-axis-0'].max;
                 //t.chart.data.datasets[1].data =[{'x': '2018-01-29 10:29:21', 'y': '18.526400000000002'}, {'x': '2018-01-29 10:29:22', 'y': '18.526400000000002'}];
-
-                //t.chart.data.datasets[2].data = [{'x': '2018-01-29 10:29:21', 'y': '47.2284'}, {'x': '2018-01-29 10:29:22', 'y': '47.2284'}];
         t.chart.data.datasets[0].data =data.data; //last max index in kHz
         t.chart.data.datasets[1].data =data.data_fast_avg; //fast_avg in dBr
         t.chart.data.datasets[2].data =data.data_itu_avg; //avg_index in dBr
+        //TODO take care data_itu_avg occuring only after 60 sec!!!!!!!!!4
+         console.log('set axis to after cnf:'+data.data_itu_avg);
 
         this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red', "left_axis");
         this.initAndSetDataset(4, data.data_limit_min, this.unit, 'MIN limit', 'yellow', "left_axis");

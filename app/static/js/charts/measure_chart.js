@@ -1272,14 +1272,9 @@ const duodem_initiable = {
                 ]);
 
 
-        this.default_options.options.scales.yAxes = [{
-            id: "right_axis",
-            scaleLabel: {
-                display: true,
-                labelString: 'Avg szint [dBr]'
-            },
-            position: 'right'
-        }, {
+        this.default_options.options.scales.yAxes = [
+
+            {
             id: "left_axis",
             scaleLabel: {
                 display: true,
@@ -1287,9 +1282,18 @@ const duodem_initiable = {
             },
             position: 'left'
 
+            },
+            {
+
+            id: "right_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'Avg szint [dBr]'
+            },
+            position: 'right'
         }];
 
-
+        console.log('creat default chart');
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
