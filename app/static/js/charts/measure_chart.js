@@ -1294,6 +1294,7 @@ const duodem_initiable = {
         }];
 
         console.log('creat default chart');
+
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
