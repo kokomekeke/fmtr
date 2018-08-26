@@ -209,9 +209,6 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         return dict(
             result_max=self.result_max,
             edges=self.edges,
-            # TODO:???
-            max=self.edges['max'],
-            min=self.edges['min'],
             **base_kwargs
         )
 
@@ -225,22 +222,22 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
         print('data to chart:' + str(kwargs))
-        values = [float(d['y']) for d in kwargs['chart']]
-        min_value = min(values)
-        max_value = max(values)
 
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
 
-            max=max_value,
-            min=min_value,
-
         )
 
     def map_live_data(self, **kwargs):
-        return kwargs
+        values = [float(d['y']) for d in kwargs['chart']]
+        print('current values:' + str(values))
+        return dict(
+            **kwargs,
+            min=min(values),
+            max=max(values),
+        )
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))

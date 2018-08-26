@@ -179,14 +179,11 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         self.esmb_measure = app.kernel().service('field_strength_esmb')
         self.result_max = self.SHIFT_NUMBER + 0
-        self.edges = dict(max=self.result_max, min=0)
+        self.edges = dict(max=self.result_max, min=(self.result_max - 140))
 
         return dict(
             result_max=self.result_max,
             edges=self.edges,
-            # TODO:???
-            max=self.edges['max'],
-            min=self.edges['min'],
             **base_kwargs
         )
 
@@ -209,15 +206,12 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         frequency_corrected_seek_freq = seek_freq + self.equipment_params['ek895_fft_freq_error']
 
         values = [float(d['y']) for d in kwargs['chart']]
-        min_value = min(values)
-        max_value = max(values)
+
 
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
-            max=max_value,
-            min=min_value,
             delay_time=self.equipment_params['delay_time'],
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=frequency_corrected_seek_freq,
@@ -229,7 +223,13 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         )
 
     def map_live_data(self, **kwargs):
-        return kwargs
+        values = [float(d['y']) for d in kwargs['chart']]
+        print('current values:' + str(values))
+        return dict(
+            **kwargs,
+            min=min(values),
+            max=max(values),
+        )
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))

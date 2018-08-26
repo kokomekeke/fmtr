@@ -269,14 +269,67 @@ class MeasureHandler {
         this.updateData(data);
     }
 
-    initAndSetDataset(index, data, label, title, color) {
+    getMaxOfJson(jsonalreadyparsed, property) {
+    var max = null;
+    for (var i=0 ; i<jsonalreadyparsed.length ; i++) {
+
+            if(max == null){
+
+                max = jsonalreadyparsed[i][property];
+
+            } else {
+
+            if (parseFloat(jsonalreadyparsed[i][property]) > max){
+
+                max = jsonalreadyparsed[i][property];
+
+            }
+
+        }
+
+    }
+    return max;
+    }
+
+    getMinOfJson(jsonalreadyparsed, property) {
+    var min = null;
+    for (var i=0 ; i<jsonalreadyparsed.length ; i++) {
+
+            if(min == null){
+
+                min = jsonalreadyparsed[i][property];
+
+            } else {
+
+            if (parseFloat(jsonalreadyparsed[i][property]) < min){
+
+                min = jsonalreadyparsed[i][property];
+
+            }
+
+        }
+
+    }
+    return min;
+    }
+
+    initAndSetDataset(index, data, label, title, color, yaxis) {
         if (data) {
             let dataset = JSON.parse(JSON.stringify(this.dataset_limit_prototype));
+            if (yaxis!=undefined){
+                            //this.chart.data.datasets[index].yAxisID=yaxis;
+                            //this.default_options.data.datasets[index].yAxisID='left_axis';
+                            dataset.yAxisID=yaxis; //by default we set alert only the major excited signa
+            }
             dataset.data = data;
             dataset.label=label;
             dataset.title = title;
             dataset.borderColor = color;
             this.chart.data.datasets[index] = dataset;
+            console.log('limit set end:');
+
+
+
 //            if (this.chart.data.datasets[index]) {
 //                this.chart.data.datasets.push(dataset);
 //            } else {
