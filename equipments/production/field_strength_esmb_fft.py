@@ -314,40 +314,45 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
 
         spectrum_array = self.parse_trace(trac)
-        # spectrum = trac
-        # print('s1', spectrum)
-        # spectrum_array = spectrum.split(",")
-        print('spectrum_array: ', spectrum_array)
-
-        if len(spectrum_array) != self.no_val:
-            self.init_results(len(spectrum_array))
-
-        self.count += 1
-        if parameters['avg_mode_f'] == 'LINEAR':
-            self.average_linear(spectrum_array)
+        if float(min(spectrum_array)) < -800:
+            print('goto config')
+            # TODO goto config, begin process again
+            self.config(parameters=parameters)
         else:
-            self.average_maxhold(spectrum_array)
+            # spectrum = trac
+            # print('s1', spectrum)
+            # spectrum_array = spectrum.split(",")
+            print('spectrum_array: ', spectrum_array)
 
-        # obw számítás, polinomiálás
-        self.calculate_obw()
-        self.calculate_highest_level()
+            if len(spectrum_array) != self.no_val:
+                self.init_results(len(spectrum_array))
 
-        print('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
+            self.count += 1
+            if parameters['avg_mode_f'] == 'LINEAR':
+                self.average_linear(spectrum_array)
+            else:
+                self.average_maxhold(spectrum_array)
 
-        att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
-        if att_stat == 1:
-            self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
-        else:
-            self.amp_k_fact = 0
+            # obw számítás, polinomiálás
+            self.calculate_obw()
+            self.calculate_highest_level()
 
-        yield dict(
-            time=time.time(),
-            result=self.values,
-            freqs=self.freqs,
-            obw_data=self.obw_data,
-            highest=self.highest,
-            amp_k_fact=self.amp_k_fact,
-            delay_time=fft_delay)
+            print('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
+
+            att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
+            if att_stat == 1:
+                self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+            else:
+                self.amp_k_fact = 0
+
+            yield dict(
+                time=time.time(),
+                result=self.values,
+                freqs=self.freqs,
+                obw_data=self.obw_data,
+                highest=self.highest,
+                amp_k_fact=self.amp_k_fact,
+                delay_time=fft_delay)
 
     def parse_trace(self, trac):
         splitted_trac = trac.split(",")

@@ -338,36 +338,41 @@ class EquipmentFftFrequencyCorr(Equipment):
                     trac = trac + ',' + str(act_elem)
 
         spectrum_array = self.parse_trace(trac)
-        # print('s1', spectrum)
-        print('spectrum_array: ', spectrum_array)
-
-        if len(spectrum_array) != self.no_val:
-            self.init_results(len(spectrum_array))
-
-        self.count += 1
-        if parameters['avg_mode_f'] == 'LINEAR':
-            self.average_linear(spectrum_array)
+        if float(min(spectrum_array)) < -800:
+            print('goto config')
+            # TODO goto config, begin process again
+            self.config(parameters=parameters)
         else:
-            self.average_maxhold(spectrum_array)
+            # print('s1', spectrum)
+            print('spectrum_array: ', spectrum_array)
 
-        # obw számítás, polinomiálás
-        self.calculate_obw()
-        self.calculate_highest_level()
+            if len(spectrum_array) != self.no_val:
+                self.init_results(len(spectrum_array))
+
+            self.count += 1
+            if parameters['avg_mode_f'] == 'LINEAR':
+                self.average_linear(spectrum_array)
+            else:
+                self.average_maxhold(spectrum_array)
+
+            # obw számítás, polinomiálás
+            self.calculate_obw()
+            self.calculate_highest_level()
 
 
-        interpolated_freq = self.calculate_highest_level()
+            interpolated_freq = self.calculate_highest_level()
 
-        self.freq_error = self.calc_frequency_error(spectrum_array, interpolated_freq)
+            self.freq_error = self.calc_frequency_error(spectrum_array, interpolated_freq)
 
-        yield dict(
-                time=time.time(),
-                freq_error=self.freq_error,
-                result=self.values,
-                freqs=self.freqs,
-                obw_data=self.obw_data,
-                highest=self.highest,
-                amp_k_fact=self.amp_k_fact,
-                seek_freq=0)
+            yield dict(
+                    time=time.time(),
+                    freq_error=self.freq_error,
+                    result=self.values,
+                    freqs=self.freqs,
+                    obw_data=self.obw_data,
+                    highest=self.highest,
+                    amp_k_fact=self.amp_k_fact,
+                    seek_freq=0)
 
     def parse_trace(self, trac):
         splitted_trac = trac.split(",")

@@ -317,26 +317,29 @@ class EquipmentFftFrequencyCorr(Equipment):
         spectrum = trac[1].strip('\r\n')
         # print('s1', spectrum)
         spectrum = spectrum.split(",")
-
-        if len(spectrum) != self.no_val:
-            self.init_results(len(spectrum))
-
-        self.count += 1
-        if parameters['avg_mode_f'] == 'LINEAR':
-            self.average_linear(spectrum)
+        if float(spectrum[1]) < -800:
+            # TODO goto config, begin process again
+            self.config(parameters=parameters)
         else:
-            self.average_maxhold(spectrum)
+            if len(spectrum) != self.no_val:
+                self.init_results(len(spectrum))
 
-        # obw számítás, polinomiálás
-        self.calculate_obw()
-        self.calculate_highest_level()
+            self.count += 1
+            if parameters['avg_mode_f'] == 'LINEAR':
+                self.average_linear(spectrum)
+            else:
+                self.average_maxhold(spectrum)
 
-        interpolated_freq = self.calculate_highest_level()
+            # obw számítás, polinomiálás
+            self.calculate_obw()
+            self.calculate_highest_level()
 
-        self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
+            interpolated_freq = self.calculate_highest_level()
 
-        yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs,
-                   obw_data=self.obw_data, highest=self.highest)
+            self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
+
+            yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs,
+                       obw_data=self.obw_data, highest=self.highest)
 
     def calc_frequency_error(self, spectrum, interpolated):
         self.max_value = -200

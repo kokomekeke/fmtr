@@ -335,30 +335,33 @@ class EquipmentFrequencyEKFFT(Equipment):
         # print('trac', trac)
 
         spectrum = trac[1].strip('\r\n')
-        # print('s1', spectrum)
         spectrum = spectrum.split(",")
-
-
-        if len(spectrum) != self.no_val:
-            self.init_results(len(spectrum))
-
-        self.count += 1
-        if parameters['avg_mode_f'] == 'LINEAR':
-            self.average_linear(spectrum)
+        # TODO if first element less than -800 jump back to config
+        if float(spectrum[1]) < -800:
+            # TODO goto config, begin process again
+            self.config(parameters=parameters)
         else:
-            self.average_maxhold(spectrum)
 
-        # obw számítás, polinomiálás
-        self.calculate_obw()
-        self.calculate_highest_level()
+            if len(spectrum) != self.no_val:
+                self.init_results(len(spectrum))
+
+            self.count += 1
+            if parameters['avg_mode_f'] == 'LINEAR':
+                self.average_linear(spectrum)
+            else:
+                self.average_maxhold(spectrum)
+
+            # obw számítás, polinomiálás
+            self.calculate_obw()
+            self.calculate_highest_level()
 
 
-        yield dict(
-            time=time.time(),
-            result=self.values,
-            freqs=self.freqs,
-            obw_data=self.obw_data,
-            highest=self.highest)
+            yield dict(
+                time=time.time(),
+                result=self.values,
+                freqs=self.freqs,
+                obw_data=self.obw_data,
+                highest=self.highest)
 
 
 
