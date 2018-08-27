@@ -240,7 +240,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
 
         calculation = dict(
             attenuator=kwargs['attenuator'],
-            reference=kwargs['reference'],
+            reference=float(kwargs['reference'])+float(self.equipment_params['k_factor']),
             sweep_time=kwargs['sweep_time'],
         )
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
