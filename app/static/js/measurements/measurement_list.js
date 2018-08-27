@@ -64,7 +64,7 @@ class MeasurementList{
                                     <td>${values.status}</td>
                                     <td class="text-center">
                                         <div class="btn-group-vertical" role="group">
-                                            <button id="modify_schedule_${values.id}" data-schedule-action="${endpoint}" schedule="${values.id}" class="btn btn-primary btn-xs">Módosítás</button>
+                                            <button id="modify_schedule_${values.id}" type="button" data-schedule-action="${endpoint}" schedule="${values.id}" class="schedule btn btn-primary btn-xs">Módosítás</button>
                                             <form action="/schedule/${values.id}" class="inline-form delete" method="POST" onsubmit="return confirm('Biztosan szeretné törölni?')">
                                                 <input type="hidden" name="_method" value="DELETE" />
                                                 <button type="submit" class="btn btn-danger btn-xs">Törlés</button>
@@ -79,14 +79,12 @@ class MeasurementList{
 
         let record = $(table_row_template);
         parent.append(record);
-
+        let button = $('button[data-schedule-action]');
         let scheduleHandler = new ScheduleHandler(
-            $('button[data-schedule-action]'),
+            button,
             '#schedule-modal',
             '#schedule-form',
-            function (button, modal, form) {
-                return button.data('schedule-action');
-            });
+            button.data('schedule-action'));
         scheduleHandler.on('ajax_success', function (data) {
                 console.log('scheduleajax success', data.response);
                 self.updateScheduleList(data.response.measure_id);
