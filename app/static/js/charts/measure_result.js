@@ -388,8 +388,8 @@ class DuodemMeasureResult extends BaseMeasureResult {
         console.log('display histo data'+JSON.stringify(data.data_index_histo));
         this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
         //this.chart.data.datasets[0].data =data.chart_fast_avg_histo;
-        //this.chart.data.datasets[0].data =data.chart_index_histo;
-        //this.chart.data.labels =['1', '2', '3', '4','5', '6','7','8','9'];
+        this.chart.data.datasets[0].data =data.chart_index_histo;
+        this.chart.data.labels =['1', '2', '3', '4','5', '6','7','8','9'];
 
         //this.chart.data.datasets[0].data = data.data;
 
