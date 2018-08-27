@@ -46,6 +46,8 @@ class BaseMeasureResult{
 
       options.scales= {
           xAxes: [{
+                        barPercentage: 1,
+                        categoryPercentage: 0.9,
                         display: true,
                         ticks: {
                             min: 0
@@ -392,26 +394,38 @@ Object.assign(GpsRequestMeasureResult.prototype, general_chartable);
 Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 
 class DuodemMeasureResult extends BaseMeasureResult {
-    //TODO perform histogram
-    //TODO calculate histogram elements, performed in python
-    //TODO displaying another chart the time domain results
-    //TODO in sum we need 4 chart
-
+    //TODO one chart enough
     postProcessData(ts, data) {
-        this.chart.data.datasets[0].data =data.chart_index_histo;
-        console.log('display histo data'+JSON.stringify(data.chart_index_histo));
-        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
-        //this.chart.data.datasets[0].data =data.chart_fast_avg_histo;
 
-        //this.chart.data.datasets[0].data=[{'x': '1', 'y': '50.0'}, {'x': '2', 'y': '5.0'}, {'x': '3', 'y': '1.0'}, {'x': '4', 'y': '0.0'}, {'x': '5', 'y': '8.0'}, {'x': '6', 'y': '0.0'}, {'x': '7', 'y': '0.0'}, {'x': '8', 'y': '4.0'}, {'x': '9', 'y': '0.0'}];
 
-        this.chart.data.labels =['1', '2', '3', '4','5', '6','7','8','9'];
-        this.chart.data.datasets[0].label="Eloszlás";
-        //this.chart.data.datasets[0].borderColor="rgba(220,220,220,0.75)";
+        var distIndex = {
+            label: 'Index',
+            backgroundColor: 'rgba(99, 132, 0, 0.6)',
+            borderWidth: 0,
+              data: data.chart_index_histo
+            };
 
-        //this.chart.update();
-        console.log('end of histogram refreshing')
-        //TODO here redefined everything
+        var distMpxFast = {
+            label: 'MPX FAST',
+            backgroundColor: 'rgba(0, 99, 132, 0.6)',
+            borderWidth: 0,
+              data: data.chart_fast_avg_histo
+            };
+
+        var distMpxItu = {
+            label: 'MPX ITU',
+            backgroundColor: 'rgba(200, 0, 132, 0.6)',
+            borderWidth: 0,
+              data: data.chart_fast_avg_histo
+            };
+
+
+        this.chart.data = {
+          labels: ['1', '2', '3', '4','5', '6','7','8','9'],
+          datasets: [distIndex, distMpxFast, distMpxItu]
+        };
+        //this.chart.options=chartOptions;
+
         this.setAsHistogram(this.chart.options);
         //this.setXAxisAsTime(this.chart.options);
     }
