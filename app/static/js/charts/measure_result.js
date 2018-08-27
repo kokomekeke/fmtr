@@ -13,6 +13,7 @@ class BaseMeasureResult{
         this.changeCalculations(this.activeResult.additionalCalculation);
 
         this.updateMarkers();
+        console.log('initialization end')
 
     }
 
@@ -20,6 +21,8 @@ class BaseMeasureResult{
         this.element = element;
         this.title_text =
             'Név: ' + this.name + '  Tipus: ' + this.equipment_type;
+        console.log('naming end')
+
     }
 
 
@@ -40,13 +43,20 @@ class BaseMeasureResult{
     }
 
     setAsHistogram(options) {
-      options.scales.xAxes = [{
-        type: "linear",
-        ticks: {
-          autoSkip: true,
-          maxTicksLimit: 20
-        }
-      }];
+
+      options.scales= {
+          xAxes: [{
+                        display: true,
+                        ticks: {
+                            min: 0
+                        }
+                    }],
+          yAxes: [{
+                        display: true
+                    }]
+                }
+
+
     }
 
     changeChart(data){
@@ -70,6 +80,8 @@ class BaseMeasureResult{
             this.chart.update();
 
             $('#parameters tbody').html(result.config);
+            console.log('update end')
+
 
 //            this.changeCalculations(data);
 
@@ -384,21 +396,23 @@ class DuodemMeasureResult extends BaseMeasureResult {
     //TODO calculate histogram elements, performed in python
     //TODO displaying another chart the time domain results
     //TODO in sum we need 4 chart
+
     postProcessData(ts, data) {
-        console.log('display histo data'+JSON.stringify(data.data_index_histo));
+        this.chart.data.datasets[0].data =data.chart_index_histo;
+        console.log('display histo data'+JSON.stringify(data.chart_index_histo));
         this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
         //this.chart.data.datasets[0].data =data.chart_fast_avg_histo;
-        this.chart.data.datasets[0].data =data.chart_index_histo;
+
+        //this.chart.data.datasets[0].data=[{'x': '1', 'y': '50.0'}, {'x': '2', 'y': '5.0'}, {'x': '3', 'y': '1.0'}, {'x': '4', 'y': '0.0'}, {'x': '5', 'y': '8.0'}, {'x': '6', 'y': '0.0'}, {'x': '7', 'y': '0.0'}, {'x': '8', 'y': '4.0'}, {'x': '9', 'y': '0.0'}];
+
         this.chart.data.labels =['1', '2', '3', '4','5', '6','7','8','9'];
+        this.chart.data.datasets[0].label="Eloszlás";
+        //this.chart.data.datasets[0].borderColor="rgba(220,220,220,0.75)";
 
-        //this.chart.data.datasets[0].data = data.data;
-
-
-        //this.chart.data.datasets[0].label = 'Előfordulás';
-        //this.chart.data.datasets[1].data = data.data_h;
-        //this.chart.data.datasets[1].label = 'E';
-        //this.chart.data.datasets[0].type='line';
-        //this.setAsHistogram(this.chart.options);
+        //this.chart.update();
+        console.log('end of histogram refreshing')
+        //TODO here redefined everything
+        this.setAsHistogram(this.chart.options);
         //this.setXAxisAsTime(this.chart.options);
     }
 }
