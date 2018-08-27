@@ -83,6 +83,7 @@ class MeasureServiceDuodem(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
+    #only need in duodem!!!
 
 
     def optimize_data_for_chart(self, **kwargs):
@@ -94,7 +95,22 @@ class MeasureServiceDuodem(MeasureService):
         act_time=float(kwargs['act_for_chart'])
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
+        x_resolution = 1
+        # x axis max representation
+        index_max = 10
+        mpx_itu_avg_max = 10
+        mpx_fast_avg_max = 10
+        index_histo=[] #reset the old histogram
+        try:
+            old_index_histo=self.session.data['chart_index_histo']
+            self.session.data['chart_index_histo'] = []
 
+        except KeyError:
+            old_index_histo=[]
+        try:
+            print('old index histo:'+str(self.session.data['chart_index_histo']))
+        except:
+            print('bad token')
 
         chart=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
@@ -120,9 +136,30 @@ class MeasureServiceDuodem(MeasureService):
         else:
             chart_itu_avg = dict(
             )
+        #TODO histogram part
+        print('current old hist:'+str(old_index_histo))
+        for i_hist in range(1, index_max, x_resolution):
+            if (float(data) <= float(i_hist) and float(i_hist-x_resolution)<float(data)):
+                try:
+                    current_y=old_index_histo[0][i_hist-1]['y'] + 1
+                except:
+                    print('there is no data in inner')
+                    current_y=1
+                index_histo.append(dict(
+                    x=i_hist,
+                    y=current_y))
+            else:
+                try:
+                    current_y=old_index_histo[0][i_hist-1]['y'] + 0
+                except:
+                    print('there is no data in outer')
+                    current_y=0
+                index_histo.append(dict(
+                    x=i_hist,
+                    y=current_y))
 
-
-        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min)
+        print('current data to histogram:' + str(index_histo))
+        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo)
 
     def get_labels_for_chart(self):
         print("getting labels for chart in ant rot")
@@ -186,7 +223,7 @@ class MeasureServiceDuodem(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
-
+        print('final displaying:'+str(self.session.data['chart_index_histo'][0]))
         return dict(
             **kwargs,
             data=self.session.data['chart'],
@@ -194,6 +231,7 @@ class MeasureServiceDuodem(MeasureService):
             data_limit_min=self.session.data['chart_limit_min'],
             data_itu_avg=self.session.data['chart_itu_avg'],
             data_fast_avg=self.session.data['chart_fast_avg'],
+            data_index_histo=self.session.data['chart_index_histo'][0],
             labels=self.get_labels_for_chart()
         )
 

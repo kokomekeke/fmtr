@@ -39,6 +39,16 @@ class BaseMeasureResult{
       }];
     }
 
+    setAsHistogram(options) {
+      options.scales.xAxes = [{
+        type: "linear",
+        ticks: {
+          autoSkip: true,
+          maxTicksLimit: 20
+        }
+      }];
+    }
+
     changeChart(data){
 //        try {
             let result = data.result;
@@ -369,12 +379,29 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
 Object.assign(GpsRequestMeasureResult.prototype, general_chartable);
 Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 
-class DuodemMeasureResult extends GpsRequestMeasureResult {
+class DuodemMeasureResult extends BaseMeasureResult {
+    //TODO perform histogram
+    //TODO calculate histogram elements, performed in python
 
+    postProcessData(ts, data) {
+        console.log('postProcessData'+(data.data_index_histo));
+        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
+        //this.chart.data.datasets[0].data =data.data_index_histo;
+         this.chart.data.datasets[0].data= [{'x': 1, 'y': 17}, {'x': 2, 'y': 10}, {'x': 3, 'y': 13}, {'x': 4, 'y': 15}, {'x': 5, 'y': 9}, {'x': 6, 'y': 8}, {'x': 7, 'y': 5}, {'x': 8, 'y': 15}, {'x': 9, 'y': 13}];
+        //this.chart.data.datasets[0].data = data.data;
+
+
+        this.chart.data.datasets[0].label = 'Előfordulás';
+        //this.chart.data.datasets[1].data = data.data_h;
+        //this.chart.data.datasets[1].label = 'E';
+        //this.chart.data.datasets[0].type='line';
+        //this.setAsHistogram(this.chart.options);
+        //this.setXAxisAsTime(this.chart.options);
+    }
 }
 
 Object.assign(DuodemMeasureResult.prototype, general_chartable);
-Object.assign(DuodemMeasureResult.prototype, duodem_initiable);
+Object.assign(DuodemMeasureResult.prototype, duodem_histogram);
 
 class SatTandbergMeasureResult extends GpsRequestMeasureResult {
 

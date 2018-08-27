@@ -1300,6 +1300,74 @@ const duodem_initiable = {
     }
 };
 
+const duodem_histogram = {
+    initChart() {
+        console.debug('duodem_initiable init chart');
+
+        let ctx = this.getCanvasContext(this.element);
+
+
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel;
+            }
+        };
+
+
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    //let: label = data.datasets[tooltipItem.datasetIndex].label;
+
+                    label: function (tooltipItem, data) {
+                        current_line_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
+                        max_curve_num=3; //each measure define the max markerable
+                        interpolation_choose=0;
+                        return tooltipItem.yLabel + ' '+data.datasets[tooltipItem.datasetIndex].label;
+                    }
+
+        };
+
+        //this.default_options.type='bar';
+        this.default_options.data.datasets[0].type='line';
+        this.default_options.options.scales.xAxes = [{
+            type: 'linear',
+            ticks:{
+                min: 1,
+                max: 9
+            },
+            scaleLabel: {
+                display: true,
+                labelString: 'Index'
+            }
+        }];
+        this.default_options.options.scales.yAxes = [{
+            type: 'linear',
+            ticks:{
+                min: 0,
+                max: 20
+            },
+            scaleLabel: {
+                display: true,
+                labelString: 'Count'
+            }
+        }];
+
+
+        //this.default_options.data.datasets[0].type='line';
+        //this.default_options.options.scales.xAxes.type ="linear";
+        //this.default_options.options.scales.xAxes.ticks.min = 0;
+        //this.default_options.options.scales.xAxes.ticks.max=10;
+
+
+        //delete this.default_options.options.type;
+        this.default_options.type='bar';
+
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
 
 const esmb_fft_initiable = {
     initChart() {
