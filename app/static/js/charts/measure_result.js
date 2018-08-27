@@ -46,13 +46,23 @@ class BaseMeasureResult{
 
       options.scales= {
           xAxes: [{
+                        id: "x_upper",
                         barPercentage: 1,
                         categoryPercentage: 0.9,
                         display: true,
                         ticks: {
                             min: 0
                         }
-                    }],
+                        },{
+                        id: "x_lower",
+                                    barPercentage: 1,
+                                    categoryPercentage: 0.9,
+                                    display: true,
+                                    ticks: {
+                                        min: 0
+                                    }
+                        }
+                    ],
           yAxes: [{
                         display: true
                     }]
