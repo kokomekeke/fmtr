@@ -1339,7 +1339,7 @@ const duodem_histogram = {
             },
             scaleLabel: {
                 display: true,
-                labelString: 'Index'
+                labelString: 'Löket [kHz]'
             }
         }];
         this.default_options.options.scales.yAxes = [{
@@ -1350,7 +1350,7 @@ const duodem_histogram = {
             },
             scaleLabel: {
                 display: true,
-                labelString: 'Count'
+                labelString: 'Előfordulás [db]'
             }
         }];
 
