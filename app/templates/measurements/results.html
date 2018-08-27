@@ -5,7 +5,7 @@
 
 {% block body %}
 <h2 class="title">Mérés Eredmény
-    <small>Név: {{ measure.name }} Típus: {{ measure.equipment.name }}</small>
+    <small> Név: {{ measure.name }} Típus: {{ measure.equipment.name }}</small>
 </h2>
 
 <div class="well well-sm text-right">
@@ -178,7 +178,7 @@
                 {% include 'measurements/'+measure.equipment.slug+'/config_form_together.html' ignore missing %}
                 {% endwith %}
                 {% else %}
-                {% with shift_number=shift_number, measure_config=measure_config %}
+                {% with shift_number=shift_number, measure_config=measure_run.mapped_parameters %}
                 {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore missing %}
                 {% endwith %}
                 {% endif %}
