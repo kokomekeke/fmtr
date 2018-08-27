@@ -88,7 +88,8 @@ class MeasureServiceDuodem(MeasureService):
     def create_histogram(self, data_selector, data):
         # TODO histogram part index
         histo = []  # reset the old histogram
-        index_max=10 #TODO later calculate automatically
+        index_max=30 #TODO later calculate automatically
+        index_start=0
         x_resolution=1
         try:
             #reset session data
@@ -96,7 +97,7 @@ class MeasureServiceDuodem(MeasureService):
             self.session.data[data_selector] = []
         except KeyError:
             old_histo = []
-        for i_hist in range(1, index_max, x_resolution):
+        for i_hist in range(index_start, index_max, x_resolution):
             if (float(data) <= float(i_hist) and float(i_hist - x_resolution) < float(data)):
                 try:
                     current_y = float(float(old_histo[0][i_hist - 1]['y']) + 1)
@@ -159,12 +160,14 @@ class MeasureServiceDuodem(MeasureService):
 
 
         index_histo=self.create_histogram('chart_index_histo', data)
+        index_values=[float(d['x']) for d in index_histo]
         fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg)
-        itu_avg_histo=self.create_histogram('chart_fast_avg_histo', data_itu_avg)
+        mpx_values = [float(d['x']) for d in fast_avg_histo] #TODO for upper axis
+        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_itu_avg)
 
 
         print('current data to histogram:' + str(index_histo))
-        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo, chart_fast_avg_histo=fast_avg_histo, chart_itu_avg_histo=itu_avg_histo)
+        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo, chart_fast_avg_histo=fast_avg_histo, chart_itu_avg_histo=itu_avg_histo, index_category=index_values, mpx_category=mpx_values)
 
     def get_labels_for_chart(self):
         print("getting labels for chart in ant rot")
@@ -241,6 +244,7 @@ class MeasureServiceDuodem(MeasureService):
             data_index_histo=kwargs['chart_index_histo'],
             data_fast_avg_histo=kwargs['chart_fast_avg_histo'],
             data_itu_avg_histo=kwargs['chart_itu_avg_histo'],
+            data_index_category=kwargs['index_category'],
             labels=self.get_labels_for_chart()
         )
 

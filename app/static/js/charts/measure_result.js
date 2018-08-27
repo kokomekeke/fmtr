@@ -395,8 +395,10 @@ Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 
 class DuodemMeasureResult extends BaseMeasureResult {
     //TODO one chart enough
+    //TODO multiple X axis required!!!
     postProcessData(ts, data) {
-
+        var labeling=JSON.stringify((data.data_index_category));
+        console.log('data from json'+labeling);
 
         var distIndex = {
             label: 'Index',
@@ -416,12 +418,12 @@ class DuodemMeasureResult extends BaseMeasureResult {
             label: 'MPX ITU',
             backgroundColor: 'rgba(200, 0, 132, 0.6)',
             borderWidth: 0,
-              data: data.chart_fast_avg_histo
+              data: data.chart_itu_avg_histo
             };
 
 
         this.chart.data = {
-          labels: ['1', '2', '3', '4','5', '6','7','8','9'],
+          labels: data.data_index_category,
           datasets: [distIndex, distMpxFast, distMpxItu]
         };
         //this.chart.options=chartOptions;
