@@ -257,22 +257,6 @@
 
         );
 
-        $(function () {
-            new ScheduleHandler(
-                $('button[data-schedule-action]'), '#schedule-modal',
-                '#schedule-form',
-                function (button, modal, form) {
-                    return button.data('schedule-action');
-                }
-            ).on('ajax_success', function (data) {
-                let measureId = data.lastEventOrigin.closest('.measure-record')
-                    .data('measure-id');
-                measureList.updateScheduleList(measureId);
-            });
-
-
-        })
-
 
         // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda
             {% if opened_measure_id %}
