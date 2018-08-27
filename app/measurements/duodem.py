@@ -159,9 +159,12 @@ class MeasureServiceDuodem(MeasureService):
 
 
         index_histo=self.create_histogram('chart_index_histo', data)
+        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg)
+        itu_avg_histo=self.create_histogram('chart_fast_avg_histo', data_itu_avg)
+
 
         print('current data to histogram:' + str(index_histo))
-        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo)
+        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo, chart_fast_avg_histo=fast_avg_histo, chart_itu_avg_histo=itu_avg_histo)
 
     def get_labels_for_chart(self):
         print("getting labels for chart in ant rot")
@@ -236,6 +239,8 @@ class MeasureServiceDuodem(MeasureService):
             data_itu_avg=self.session.data['chart_itu_avg'],
             data_fast_avg=self.session.data['chart_fast_avg'],
             data_index_histo=kwargs['chart_index_histo'],
+            data_fast_avg_histo=kwargs['chart_fast_avg_histo'],
+            data_itu_avg_histo=kwargs['chart_itu_avg_histo'],
             labels=self.get_labels_for_chart()
         )
 

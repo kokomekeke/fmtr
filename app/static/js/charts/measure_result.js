@@ -386,6 +386,7 @@ class DuodemMeasureResult extends BaseMeasureResult {
     postProcessData(ts, data) {
         console.log('display histo data'+JSON.stringify(data.data_index_histo));
         this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
+        //this.chart.data.datasets[0].data =data.chart_fast_avg_histo;
         this.chart.data.datasets[0].data =data.chart_index_histo;
 
         //this.chart.data.datasets[0].data = data.data;
