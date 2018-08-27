@@ -382,17 +382,19 @@ Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 class DuodemMeasureResult extends BaseMeasureResult {
     //TODO perform histogram
     //TODO calculate histogram elements, performed in python
-
+    //TODO displaying another chart the time domain results
+    //TODO in sum we need 4 chart
     postProcessData(ts, data) {
         console.log('display histo data'+JSON.stringify(data.data_index_histo));
         this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
         //this.chart.data.datasets[0].data =data.chart_fast_avg_histo;
-        this.chart.data.datasets[0].data =data.chart_index_histo;
+        //this.chart.data.datasets[0].data =data.chart_index_histo;
+        //this.chart.data.labels =['1', '2', '3', '4','5', '6','7','8','9'];
 
         //this.chart.data.datasets[0].data = data.data;
 
 
-        this.chart.data.datasets[0].label = 'Előfordulás';
+        //this.chart.data.datasets[0].label = 'Előfordulás';
         //this.chart.data.datasets[1].data = data.data_h;
         //this.chart.data.datasets[1].label = 'E';
         //this.chart.data.datasets[0].type='line';

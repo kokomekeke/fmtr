@@ -1322,15 +1322,16 @@ const duodem_histogram = {
 
                     label: function (tooltipItem, data) {
                         current_line_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
-                        max_curve_num=3; //each measure define the max markerable
+                        max_curve_num=1; //each measure define the max markerable
                         interpolation_choose=0;
                         return tooltipItem.yLabel + ' '+data.datasets[tooltipItem.datasetIndex].label;
                     }
 
         };
 
-        //this.default_options.type='bar';
+
         this.default_options.data.datasets[0].type='line';
+
         this.default_options.options.scales.xAxes = [{
             type: 'linear',
             ticks:{
@@ -1342,17 +1343,19 @@ const duodem_histogram = {
                 labelString: 'Löket [kHz]'
             }
         }];
+
         this.default_options.options.scales.yAxes = [{
             type: 'linear',
             ticks:{
                 min: 0,
-                max: 20
+                max: 2
             },
             scaleLabel: {
                 display: true,
                 labelString: 'Előfordulás [db]'
             }
         }];
+
 
 
         //this.default_options.data.datasets[0].type='line';
@@ -1362,7 +1365,19 @@ const duodem_histogram = {
 
 
         //delete this.default_options.options.type;
-        this.default_options.type='bar';
+
+        this.default_options={
+            type: 'bar',
+              data: {
+                datasets: [{
+                      label: 'Index eloszlás',
+                    //data: [10, 20, 30, 40, 50, 60, 70 ,80, 90]
+                    data: [{'x': '1', 'y': '50.0'}, {'x': '2', 'y': '5.0'}, {'x': '3', 'y': '1.0'}, {'x': '4', 'y': '0.0'}, {'x': '5', 'y': '8.0'}, {'x': '6', 'y': '0.0'}, {'x': '7', 'y': '0.0'}, {'x': '8', 'y': '4.0'}, {'x': '9', 'y': '0.0'}]
+                    }],
+                labels: ['1', '2', '3', '4','5', '6','7','8','9']
+              }
+        };
+
 
         this.chart = this.createChart(ctx, this.default_options);
     }
