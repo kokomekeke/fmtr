@@ -141,22 +141,22 @@ class MeasureServiceDuodem(MeasureService):
         for i_hist in range(1, index_max, x_resolution):
             if (float(data) <= float(i_hist) and float(i_hist-x_resolution)<float(data)):
                 try:
-                    current_y=old_index_histo[0][i_hist-1]['y'] + 1
+                    current_y=float(old_index_histo[0][i_hist-1]['y'] + 1)
                 except:
                     print('there is no data in inner')
-                    current_y=1
+                    current_y=float(1)
                 index_histo.append(dict(
-                    x=i_hist,
-                    y=current_y))
+                    x=str(i_hist),
+                    y=str(current_y)))
             else:
                 try:
-                    current_y=old_index_histo[0][i_hist-1]['y'] + 0
+                    current_y=float(old_index_histo[0][i_hist-1]['y'])
                 except:
                     print('there is no data in outer')
-                    current_y=0
+                    current_y=float(0)
                 index_histo.append(dict(
-                    x=i_hist,
-                    y=current_y))
+                    x=str(i_hist),
+                    y=str(current_y)))
 
         print('current data to histogram:' + str(index_histo))
         return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo)
@@ -224,6 +224,8 @@ class MeasureServiceDuodem(MeasureService):
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
         print('final displaying:'+str(self.session.data['chart_index_histo'][0]))
+        print('final displaying data:'+str(self.session.data['chart']))
+
         return dict(
             **kwargs,
             data=self.session.data['chart'],
