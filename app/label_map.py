@@ -26,6 +26,7 @@ labels = {
         'antenna': 'Antenna típus',
         'tracemode_f': 'Kijelző mód',
         'ref_level_f': 'Referencia szint',
+        'ref_level_normalized':'Referencia szint',
         'avg_time_f': 'Átlagolási idő',
         'avg_stat': 'AVG stat',
         'avg_mode_f': 'Átlagolási mód',
@@ -37,6 +38,7 @@ labels = {
         'inp_att_f': 'Bemeneti csillapító',
         'min_limit_f':'Alsó tolerancia',
         'max_limit_f':'Felső tolerancia',
+        'ant_k_fact':'Antenna faktor'
     },
     'field_strength_ek': {
         'interval': 'Mérés hossza',

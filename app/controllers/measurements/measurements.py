@@ -3,6 +3,10 @@ import os
 import traceback
 from datetime import datetime
 from datetime import timedelta
+from flask import Flask
+app_flask = Flask(__name__)
+Flask(__name__, template_folder="templates")
+from app.models import Antenna
 
 import jsonpickle
 from flask import Blueprint, after_this_request, make_response
@@ -1056,3 +1060,12 @@ def initialize_running_data(measure_service):
         for eq_name in measure_service.related_equipments.keys():
             initial_data[eq_name] = related_equipment_services[eq_name].config
     return initial_data
+
+#this method required only the Narda measure
+@blueprint.route('/get_k_factor', methods=['POST'])
+def get_narda_k_factor():
+
+    antenna_id =  request.form['antenna']
+    k_fact = db_session.query(Antenna).get(antenna_id).k_factor
+    return json.dumps({'k_factor':k_fact})
+
