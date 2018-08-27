@@ -84,6 +84,37 @@ class MeasureServiceDuodem(MeasureService):
         super().config_equipment(self.equipment_params)
 
     #only need in duodem!!!
+    #TODO 3x
+    def create_histogram(self, data_selector, data):
+        # TODO histogram part index
+        histo = []  # reset the old histogram
+        index_max=10 #TODO later calculate automatically
+        x_resolution=1
+        try:
+            #reset session data
+            old_histo = self.session.data[data_selector]
+            self.session.data[data_selector] = []
+        except KeyError:
+            old_histo = []
+        for i_hist in range(1, index_max, x_resolution):
+            if (float(data) <= float(i_hist) and float(i_hist - x_resolution) < float(data)):
+                try:
+                    current_y = float(float(old_histo[0][i_hist - 1]['y']) + 1)
+                except:
+                    current_y = float(1)
+                histo.append(dict(
+                    x=str(i_hist),
+                    y=str(current_y)))
+            else:
+                try:
+                    current_y = float(old_histo[0][i_hist - 1]['y'])
+
+                except:
+                    current_y = float(0)
+                histo.append(dict(
+                    x=str(i_hist),
+                    y=str(current_y)))
+        return histo
 
 
     def optimize_data_for_chart(self, **kwargs):
@@ -100,17 +131,6 @@ class MeasureServiceDuodem(MeasureService):
         index_max = 10
         mpx_itu_avg_max = 10
         mpx_fast_avg_max = 10
-        index_histo=[] #reset the old histogram
-        try:
-            old_index_histo=self.session.data['chart_index_histo']
-            self.session.data['chart_index_histo'] = []
-
-        except KeyError:
-            old_index_histo=[]
-        try:
-            print('old index histo:'+str(self.session.data['chart_index_histo']))
-        except:
-            print('bad token')
 
         chart=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
@@ -136,27 +156,9 @@ class MeasureServiceDuodem(MeasureService):
         else:
             chart_itu_avg = dict(
             )
-        #TODO histogram part
-        print('current old hist:'+str(old_index_histo))
-        for i_hist in range(1, index_max, x_resolution):
-            if (float(data) <= float(i_hist) and float(i_hist-x_resolution)<float(data)):
-                try:
-                    current_y=float(old_index_histo[0][i_hist-1]['y'] + 1)
-                except:
-                    print('there is no data in inner')
-                    current_y=float(1)
-                index_histo.append(dict(
-                    x=str(i_hist),
-                    y=str(current_y)))
-            else:
-                try:
-                    current_y=float(old_index_histo[0][i_hist-1]['y'])
-                except:
-                    print('there is no data in outer')
-                    current_y=float(0)
-                index_histo.append(dict(
-                    x=str(i_hist),
-                    y=str(current_y)))
+
+
+        index_histo=self.create_histogram('chart_index_histo', data)
 
         print('current data to histogram:' + str(index_histo))
         return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo)
@@ -223,8 +225,8 @@ class MeasureServiceDuodem(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
-        print('final displaying:'+str(self.session.data['chart_index_histo'][0]))
-        print('final displaying data:'+str(self.session.data['chart']))
+
+        print('final displaying histo:' + str(kwargs['chart_index_histo']))
 
         return dict(
             **kwargs,
@@ -233,7 +235,7 @@ class MeasureServiceDuodem(MeasureService):
             data_limit_min=self.session.data['chart_limit_min'],
             data_itu_avg=self.session.data['chart_itu_avg'],
             data_fast_avg=self.session.data['chart_fast_avg'],
-            data_index_histo=self.session.data['chart_index_histo'][0],
+            data_index_histo=kwargs['chart_index_histo'],
             labels=self.get_labels_for_chart()
         )
 

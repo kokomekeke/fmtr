@@ -384,10 +384,9 @@ class DuodemMeasureResult extends BaseMeasureResult {
     //TODO calculate histogram elements, performed in python
 
     postProcessData(ts, data) {
-        console.log('display histo data'+JSON.stringify(data.chart_index_histo));
+        console.log('display histo data'+JSON.stringify(data.data_index_histo));
         this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
         this.chart.data.datasets[0].data =data.chart_index_histo;
-        //this.chart.data.datasets[0].data=[{'x': '1', 'y': '0.0'}, {'x': '2', 'y': '0.0'}, {'x': '3', 'y': '0.0'}, {'x': '4', 'y': '0.0'}, {'x': '5', 'y': '0.0'}, {'x': '6', 'y': '1.0'}, {'x': '7', 'y': '0.0'}, {'x': '8', 'y': '0.0'}, {'x': '9', 'y': '1.0'}];
 
         //this.chart.data.datasets[0].data = data.data;
 
