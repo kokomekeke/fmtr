@@ -85,12 +85,16 @@ class MeasureServiceDuodem(MeasureService):
 
     #only need in duodem!!!
     #TODO 3x
-    def create_histogram(self, data_selector, data):
+    def create_histogram(self, data_selector, data, lowest_data, highest_data):
         # TODO histogram part index
         histo = []  # reset the old histogram
-        index_max=30 #TODO later calculate automatically
-        index_start=0
+        #TODO resolution should be obtained from
+
         x_resolution=1
+        print('current data for histogram:'+str(data_selector)+',lowest'+str(lowest_data)+',highest:'+str(highest_data))
+        index_max = int(round(highest_data,0)+1)
+        #index_start = int(round(lowest_data,0))
+        index_start=0
         try:
             #reset session data
             old_histo = self.session.data[data_selector]
@@ -98,23 +102,26 @@ class MeasureServiceDuodem(MeasureService):
         except KeyError:
             old_histo = []
         for i_hist in range(index_start, index_max, x_resolution):
-            if (float(data) <= float(i_hist) and float(i_hist - x_resolution) < float(data)):
+            if (float(data) >= float(i_hist) and float(i_hist + x_resolution) > float(data)):
                 try:
-                    current_y = float(float(old_histo[0][i_hist - 1]['y']) + 1)
+                    current_y = float(float(old_histo[0][i_hist]['y']) + 1)
                 except:
                     current_y = float(1)
                 histo.append(dict(
                     x=str(i_hist),
                     y=str(current_y)))
             else:
+
                 try:
-                    current_y = float(old_histo[0][i_hist - 1]['y'])
+                    current_y = float(old_histo[0][i_hist]['y'])
 
                 except:
                     current_y = float(0)
                 histo.append(dict(
                     x=str(i_hist),
                     y=str(current_y)))
+
+        print('current hist, for selected:'+str(data_selector)+',data:'+str(histo))
         return histo
 
 
@@ -158,12 +165,29 @@ class MeasureServiceDuodem(MeasureService):
             chart_itu_avg = dict(
             )
 
-
-        index_histo=self.create_histogram('chart_index_histo', data)
+        if (self.session.data['chart'])==[]:
+            self.index_maximum=chart['y']
+            self.index_minimum=chart['y']
+        print('current chart index max and min:' + str(self.index_maximum)+':'+str(self.index_minimum))
+        if self.index_maximum<=chart['y']:
+            self.index_maximum=chart['y']
+        if self.index_minimum>=chart['y']:
+            self.index_minimum=chart['y']
+        index_histo=self.create_histogram('chart_index_histo', data, self.index_minimum, self.index_maximum)
         index_values=[float(d['x']) for d in index_histo]
-        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg)
+        if (self.session.data['chart'])==[]:
+            self.fast_avg_maximum=chart_fast_avg['y']
+            self.fast_avg_minimum=chart_fast_avg['y']
+        if self.fast_avg_maximum<=chart_fast_avg['y']:
+            self.fast_avg_maximum=chart_fast_avg['y']
+        if self.fast_avg_minimum>=chart_fast_avg['y']:
+            self.fast_avg_minimum=chart_fast_avg['y']
+        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg, self.fast_avg_minimum, self.fast_avg_maximum)
         mpx_values = [float(d['x']) for d in fast_avg_histo] #TODO for upper axis
-        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_itu_avg)
+        #TODO the numbers of elemets of mpx_values and index_values should be equal!
+
+
+        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_itu_avg, self.fast_avg_minimum, self.fast_avg_maximum)
 
 
         print('current data to histogram:' + str(index_histo))
@@ -245,6 +269,7 @@ class MeasureServiceDuodem(MeasureService):
             data_fast_avg_histo=kwargs['chart_fast_avg_histo'],
             data_itu_avg_histo=kwargs['chart_itu_avg_histo'],
             data_index_category=kwargs['index_category'],
+            data_mpx_category=kwargs['mpx_category'],
             labels=self.get_labels_for_chart()
         )
 

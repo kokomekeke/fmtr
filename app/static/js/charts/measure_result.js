@@ -42,28 +42,58 @@ class BaseMeasureResult{
       }];
     }
 
-    setAsHistogram(options) {
+    setAsHistogram(chart,data_to_display, bottom_label_values, top_label_values) {
+      chart.data = {
+          labels: [],//data.data_index_category,
+          datasets: data_to_display
+        };
 
-      options.scales= {
-          xAxes: [{
-                        id: "x_upper",
-                        barPercentage: 1,
-                        categoryPercentage: 0.9,
-                        display: true,
-                        ticks: {
-                            min: 0
-                        }
-                        },{
+      chart.options.scales= {
+          xAxes: [
+              {
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Löket [kHz]'
+                          },
+                        labels: bottom_label_values,
                         id: "x_lower",
-                                    barPercentage: 1,
-                                    categoryPercentage: 0.9,
-                                    display: true,
-                                    ticks: {
-                                        min: 0
+                        position: 'bottom',
+                            barPercentage: 1,
+                            categoryPercentage: 1,
+                            display: true,
+                            ticks: {
+                                        //maxTicksLimit: 10,
+                                          //suggestedMax: 100,
+                                          beginAtZero: true,
+                                            //labelOffset: -45
                                     }
+                        },
+              {
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'MPX teljesítmény [dBr]'
+                          },
+                        labels: top_label_values, //TODO adding 1 extra value!!!
+                        id: "x_upper",
+                        position: 'top',
+                        barPercentage: 1,
+                        categoryPercentage: 1,
+                        display: true,
+                          gridLines: {
+                            display:false
+                        },
+                        ticks: {
+                                maxTicksLimit: 10,
+                              //suggestedMax: 100,
+                              beginAtZero: true
+                        }
                         }
                     ],
           yAxes: [{
+                    scaleLabel: {
+                            display: true,
+                            labelString: 'Előfordulás [db]'
+                          },
                         display: true
                     }]
                 }
@@ -410,6 +440,7 @@ class DuodemMeasureResult extends BaseMeasureResult {
         var labeling=JSON.stringify((data.data_index_category));
         console.log('data from json'+labeling);
 
+
         var distIndex = {
             label: 'Index',
             backgroundColor: 'rgba(99, 132, 0, 0.6)',
@@ -432,13 +463,9 @@ class DuodemMeasureResult extends BaseMeasureResult {
             };
 
 
-        this.chart.data = {
-          labels: data.data_index_category,
-          datasets: [distIndex, distMpxFast, distMpxItu]
-        };
         //this.chart.options=chartOptions;
 
-        this.setAsHistogram(this.chart.options);
+        this.setAsHistogram(this.chart,[distIndex, distMpxFast, distMpxItu], data.data_index_category, data.data_mpx_category);
         //this.setXAxisAsTime(this.chart.options);
     }
 }
