@@ -101,6 +101,7 @@ class MeasureServiceDuodem(MeasureService):
             self.session.data[data_selector] = []
         except KeyError:
             old_histo = []
+        print('current old histo:'+str(old_histo))
         for i_hist in range(index_start, index_max, x_resolution):
             if (float(data) >= float(i_hist) and float(i_hist + x_resolution) > float(data)):
                 try:
@@ -110,18 +111,21 @@ class MeasureServiceDuodem(MeasureService):
                 histo.append(dict(
                     x=str(i_hist),
                     y=str(current_y)))
+            elif (float(i_hist) < lowest_data):
+                histo.append(dict(x=i_hist))
             else:
 
                 try:
                     current_y = float(old_histo[0][i_hist]['y'])
+                    print('exception not occured y set to:'+str(current_y))
 
                 except:
+                    print('exception occured y in index:'+str(i_hist))
                     current_y = float(0)
                 histo.append(dict(
                     x=str(i_hist),
                     y=str(current_y)))
 
-        print('current hist, for selected:'+str(data_selector)+',data:'+str(histo))
         return histo
 
 
@@ -168,13 +172,25 @@ class MeasureServiceDuodem(MeasureService):
         if (self.session.data['chart'])==[]:
             self.index_maximum=chart['y']
             self.index_minimum=chart['y']
-        print('current chart index max and min:' + str(self.index_maximum)+':'+str(self.index_minimum))
         if self.index_maximum<=chart['y']:
             self.index_maximum=chart['y']
         if self.index_minimum>=chart['y']:
             self.index_minimum=chart['y']
-        index_histo=self.create_histogram('chart_index_histo', data, self.index_minimum, self.index_maximum)
-        index_values=[float(d['x']) for d in index_histo]
+        index_histo=self.create_histogram('store_index_histo', data, self.index_minimum, self.index_maximum)
+        #index_values=[float(d['x']) for d in index_histo]
+        index_values = []
+        index_histo_to_chart = []
+        print('RAW index data:'+str(index_histo))
+        for d in index_histo:
+            try:
+                curr_values = [float(d['y'])]
+                index_values = index_values + [float(d['x'])]
+                index_histo_to_chart = index_histo_to_chart + [d]
+            except KeyError:
+                index_values = index_values  # nothing happen
+        print('current index to chart axis' + str(index_values))
+        print('current index values to HISTO' + str(index_histo))
+
         if (self.session.data['chart'])==[]:
             self.fast_avg_maximum=chart_fast_avg['y']
             self.fast_avg_minimum=chart_fast_avg['y']
@@ -182,16 +198,30 @@ class MeasureServiceDuodem(MeasureService):
             self.fast_avg_maximum=chart_fast_avg['y']
         if self.fast_avg_minimum>=chart_fast_avg['y']:
             self.fast_avg_minimum=chart_fast_avg['y']
-        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg, self.fast_avg_minimum, self.fast_avg_maximum)
-        mpx_values = [float(d['x']) for d in fast_avg_histo] #TODO for upper axis
-        #TODO the numbers of elemets of mpx_values and index_values should be equal!
+        fast_avg_histo=self.create_histogram('store_fast_avg_histo', data_fast_avg, self.fast_avg_minimum, self.fast_avg_maximum)
+        #mpx_values = [float(d['x']) for d in fast_avg_histo] #TODO for upper axis
+        mpx_values = []
+        fast_avg_histo_to_chart = []
+        for d in fast_avg_histo:
+            try:
+                curr_values = [float(d['y'])]
+                mpx_values = mpx_values + [float(d['x'])]
+                fast_avg_histo_to_chart = fast_avg_histo_to_chart + [d]
+            except KeyError:
+                mpx_values = mpx_values
 
-
-        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_itu_avg, self.fast_avg_minimum, self.fast_avg_maximum)
+        itu_avg_histo=self.create_histogram('store_itu_avg_histo', data_itu_avg, self.fast_avg_minimum, self.fast_avg_maximum)
+        itu_avg_histo_to_chart = []
+        for d in itu_avg_histo:
+            try:
+                curr_values = [float(d['y'])]
+                itu_avg_histo_to_chart = itu_avg_histo_to_chart + [d]
+            except KeyError:
+                curr_values=1
 
 
         print('current data to histogram:' + str(index_histo))
-        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo, chart_fast_avg_histo=fast_avg_histo, chart_itu_avg_histo=itu_avg_histo, index_category=index_values, mpx_category=mpx_values)
+        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo_to_chart, chart_fast_avg_histo=fast_avg_histo_to_chart, chart_itu_avg_histo=itu_avg_histo_to_chart,store_index_histo=index_histo, store_fast_avg_histo=fast_avg_histo, store_itu_avg_histo=itu_avg_histo, index_category=index_values, mpx_category=mpx_values)
 
     def get_labels_for_chart(self):
         print("getting labels for chart in ant rot")
