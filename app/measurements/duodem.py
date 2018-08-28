@@ -199,7 +199,8 @@ class MeasureServiceDuodem(MeasureService):
         if self.fast_avg_minimum>=chart_fast_avg['y']:
             self.fast_avg_minimum=chart_fast_avg['y']
         fast_avg_histo=self.create_histogram('store_fast_avg_histo', data_fast_avg, self.fast_avg_minimum, self.fast_avg_maximum)
-        #mpx_values = [float(d['x']) for d in fast_avg_histo] #TODO for upper axis
+        #mpx_values = [float(d['x']) for d in fast_avg_histo]
+        # TODO implement resolution of mpx adaptively as the same length, excite max index of for loop
         mpx_values = []
         fast_avg_histo_to_chart = []
         for d in fast_avg_histo:
@@ -209,7 +210,6 @@ class MeasureServiceDuodem(MeasureService):
                 fast_avg_histo_to_chart = fast_avg_histo_to_chart + [d]
             except KeyError:
                 mpx_values = mpx_values
-
         itu_avg_histo=self.create_histogram('store_itu_avg_histo', data_itu_avg, self.fast_avg_minimum, self.fast_avg_maximum)
         itu_avg_histo_to_chart = []
         for d in itu_avg_histo:
