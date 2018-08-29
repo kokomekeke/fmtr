@@ -51,6 +51,8 @@ class BaseMeasureResult{
       chart.options.scales= {
           xAxes: [
               {
+                        //stacked:'false',
+                        labelAutoFit: true,
                         scaleLabel: {
                             display: true,
                             labelString: 'Löket [kHz]'
@@ -61,14 +63,19 @@ class BaseMeasureResult{
                             barPercentage: 1,
                             categoryPercentage: 1,
                             display: true,
+
                             ticks: {
                                         //maxTicksLimit: 10,
                                           //suggestedMax: 100,
                                           beginAtZero: true,
-                                            //labelOffset: -45
+                                           //labelOffset: -45
+
                                     }
                         },
               {
+                        //stacked:'true',
+                        offset: 0.333,
+                        labelAutoFit: true,
                         scaleLabel: {
                             display: true,
                             labelString: 'MPX teljesítmény [dBr]'
@@ -91,6 +98,7 @@ class BaseMeasureResult{
                         }
                     ],
           yAxes: [ {
+                        //stacked:'true',
                         scaleLabel: {
                             display: true,
                             labelString: 'MPX előfordulás'
@@ -100,6 +108,7 @@ class BaseMeasureResult{
                         position: 'right'
                         },
               {
+                        //stacked:'true',
                         scaleLabel: {
                             display: true,
                             labelString: 'Löket előfordulás'

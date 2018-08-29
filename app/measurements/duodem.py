@@ -171,9 +171,9 @@ class MeasureServiceDuodem(MeasureService):
 
         index_histo=self.create_histogram('chart_index_histo', data, 40, 100)
         index_values=[float(d['x']) for d in index_histo]
-        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg, -10, 10)
+        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg, -8, 8)
         mpx_values = [float(d['x']) for d in fast_avg_histo]
-        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, -10, 10)
+        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, -8, 8)
 
         return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo, chart_fast_avg_histo=fast_avg_histo, chart_itu_avg_histo=itu_avg_histo, index_category=index_values, mpx_category=mpx_values)
 
