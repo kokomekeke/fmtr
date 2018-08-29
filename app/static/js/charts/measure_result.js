@@ -85,7 +85,8 @@ class BaseMeasureResult{
                         ticks: {
                                 maxTicksLimit: 10,
                               //suggestedMax: 100,
-                              beginAtZero: true
+                              beginAtZero: true,
+                            //labelOffset: 15
                         }
                         }
                     ],
@@ -443,21 +444,24 @@ class DuodemMeasureResult extends BaseMeasureResult {
 
         var distIndex = {
             label: 'Index',
-            backgroundColor: 'rgba(99, 132, 0, 0.6)',
+            xAxisID: 'x_lower',
+            backgroundColor: 'rgba(99, 132, 0, 0.8)',
             borderWidth: 0,
               data: data.chart_index_histo
             };
 
         var distMpxFast = {
             label: 'MPX FAST',
-            backgroundColor: 'rgba(0, 99, 132, 0.6)',
+            xAxisID: 'x_upper',
+            backgroundColor: 'rgba(0, 99, 132, 0.4)',
             borderWidth: 0,
               data: data.chart_fast_avg_histo
             };
 
         var distMpxItu = {
             label: 'MPX ITU',
-            backgroundColor: 'rgba(200, 0, 132, 0.6)',
+            xAxisID: 'x_upper',
+            backgroundColor: 'rgba(200, 0, 132, 0.4)',
             borderWidth: 0,
               data: data.chart_itu_avg_histo
             };

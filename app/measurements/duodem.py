@@ -85,13 +85,12 @@ class MeasureServiceDuodem(MeasureService):
 
     #only need in duodem!!!
     #TODO 3x
-    def create_histogram(self, data_selector, data, lowest_data, highest_data):
+    def create_histogram(self, data_selector, data, lowest_data, highest_data, x_resolution):
         # TODO histogram part index
         histo = []  # reset the old histogram
         #TODO resolution should be obtained from
 
-        x_resolution=1
-        print('current data for histogram:'+str(data_selector)+',lowest'+str(lowest_data)+',highest:'+str(highest_data))
+        print('current data for histogram:'+str(data_selector)+',lowest'+str(lowest_data)+',highest:'+str(highest_data), x_resolution)
         index_max = int(round(highest_data,0)+1)
         #index_start = int(round(lowest_data,0))
         index_start=0
@@ -102,7 +101,9 @@ class MeasureServiceDuodem(MeasureService):
         except KeyError:
             old_histo = []
         print('RAW current old histo:'+str(data_selector)+str(old_histo))
-        for i_hist in range(index_start, index_max, x_resolution):
+        i_hist=index_start
+        while(i_hist<index_max):
+        #for i_hist in range(index_start, index_max, x_resolution):
             if (float(data) >= float(i_hist) and float(i_hist + x_resolution) > float(data)):
                 try:
                     current_y = float(float(old_histo[0][i_hist]['y']) + 1)
@@ -129,6 +130,7 @@ class MeasureServiceDuodem(MeasureService):
                 histo.append(dict(
                     x=str(i_hist),
                     y=str(current_y)))
+            i_hist=i_hist+x_resolution
         print('RESULT current histo:'+str(data_selector)+str(histo))
 
 
@@ -182,17 +184,20 @@ class MeasureServiceDuodem(MeasureService):
             self.index_maximum=chart['y']
         if self.index_minimum>=chart['y']:
             self.index_minimum=chart['y']
-        index_histo=self.create_histogram('store_index_histo', data, self.index_minimum, self.index_maximum)
+        index_histo=self.create_histogram('store_index_histo', data, self.index_minimum, self.index_maximum, 1)
         #index_values=[float(d['x']) for d in index_histo]
         index_values = []
         index_histo_to_chart = []
+        master_counter=0
         for d in index_histo:
             try:
                 curr_values = [float(d['y'])]
                 index_values = index_values + [float(d['x'])]
                 index_histo_to_chart = index_histo_to_chart + [d]
+                master_counter = master_counter + 1
             except KeyError:
                 index_values = index_values  # nothing happen
+
 
 
         if (self.session.data['chart'])==[]:
@@ -202,7 +207,11 @@ class MeasureServiceDuodem(MeasureService):
             self.fast_avg_maximum=chart_fast_avg['y']
         if self.fast_avg_minimum>=chart_fast_avg['y']:
             self.fast_avg_minimum=chart_fast_avg['y']
-        fast_avg_histo=self.create_histogram('store_fast_avg_histo', data_fast_avg, self.fast_avg_minimum, self.fast_avg_maximum)
+
+        fast_avg_resolution=((self.fast_avg_maximum+1)-self.fast_avg_minimum)/master_counter
+        print('counter res' + str(fast_avg_resolution))
+
+        fast_avg_histo=self.create_histogram('store_fast_avg_histo', data_fast_avg, self.fast_avg_minimum, self.fast_avg_maximum, 1)
         #mpx_values = [float(d['x']) for d in fast_avg_histo]
         # TODO implement resolution of mpx adaptively as the same length, excite max index of for loop
         mpx_values = []
@@ -214,7 +223,8 @@ class MeasureServiceDuodem(MeasureService):
                 fast_avg_histo_to_chart = fast_avg_histo_to_chart + [d]
             except KeyError:
                 mpx_values = mpx_values
-        itu_avg_histo=self.create_histogram('store_itu_avg_histo', data_fast_avg, self.fast_avg_minimum, self.fast_avg_maximum)
+        #TODO itu_avg_resolution=((self.fast_avg_maximum+1)-self.fast_avg_minimum)/master_counter
+        itu_avg_histo=self.create_histogram('store_itu_avg_histo', data_fast_avg, self.fast_avg_minimum, self.fast_avg_maximum, 1)
         itu_avg_histo_to_chart = []
         for d in itu_avg_histo:
             try:
