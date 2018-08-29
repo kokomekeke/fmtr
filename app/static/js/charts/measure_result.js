@@ -90,13 +90,24 @@ class BaseMeasureResult{
                         }
                         }
                     ],
-          yAxes: [{
-                    scaleLabel: {
+          yAxes: [ {
+                        scaleLabel: {
                             display: true,
-                            labelString: 'Előfordulás [db]'
+                            labelString: 'MPX előfordulás'
                           },
-                        display: true
-                    }]
+                        //labels: 'Löket [kHz]',
+                        id: "y_right",
+                        position: 'right'
+                        },
+              {
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Löket előfordulás'
+                          },
+                        //labels: 'Löket [kHz]',
+                        id: "y_left",
+                        position: 'left'
+                        }]
                 }
 
 
@@ -445,6 +456,7 @@ class DuodemMeasureResult extends BaseMeasureResult {
         var distIndex = {
             label: 'Index',
             xAxisID: 'x_lower',
+            yAxisID: 'y_left',
             backgroundColor: 'rgba(99, 132, 0, 0.8)',
             borderWidth: 0,
               data: data.chart_index_histo
@@ -453,6 +465,7 @@ class DuodemMeasureResult extends BaseMeasureResult {
         var distMpxFast = {
             label: 'MPX FAST',
             xAxisID: 'x_upper',
+            yAxisID: 'y_right',
             backgroundColor: 'rgba(0, 99, 132, 0.4)',
             borderWidth: 0,
               data: data.chart_fast_avg_histo
@@ -461,6 +474,7 @@ class DuodemMeasureResult extends BaseMeasureResult {
         var distMpxItu = {
             label: 'MPX ITU',
             xAxisID: 'x_upper',
+            yAxisID: 'y_right',
             backgroundColor: 'rgba(200, 0, 132, 0.4)',
             borderWidth: 0,
               data: data.chart_itu_avg_histo
