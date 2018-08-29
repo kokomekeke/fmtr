@@ -258,7 +258,7 @@ class Scheduler:
             current_job_start = rt.replace(tzinfo=pytz.UTC)
             current_job_end = current_job_start + timedelta(seconds=self.measure_time)
 
-            equipment_schedules = Schedule.query.join(Schedule.job) \
+            equipment_schedules = db_session.query(Schedule).join(Schedule.job) \
                 .filter((Schedule.end_date >= current_job_start) | (Schedule.end_date == None)) \
                 .filter(Schedule.start_date <= current_job_end) \
                 .filter(Schedule.equipment_id == self.measure.equipment.id)
