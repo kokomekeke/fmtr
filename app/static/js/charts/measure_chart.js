@@ -30,6 +30,7 @@ const general_chartable = {
                 enabled: true,
                 mode: 'nearest',
                 callbacks: {
+
                     title: function (tooltipItems, data) {
                         return tooltipItems[0].xLabel.toFixed(3) + ' Hz';
                     },
@@ -113,6 +114,7 @@ const general_chartable = {
             title: null,
             label: null,
 
+
             box: {
               selected: false,
               x: 0,
@@ -174,6 +176,16 @@ const general_chartable = {
 
             if (instance.marker.dragAndDrop.lastSelectedBoxIndex == null) {
               if (instance.marker.points[modyfied_index] == null) {
+                  //TODO put set button int
+                  $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 50%; left: 50%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:300px; color: white;}</style>").appendTo("head");
+
+                function alertMX(t){
+                $( "body" ).append( $( "<div id='boxMX'><p class='msgMX'></p><p>CLOSE</p></div>" ) );
+                $('.msgMX').text(t); var popMargTop = ($('#boxMX').height() + 24) / 2, popMargLeft = ($('#boxMX').width() + 24) / 2;
+                $('#boxMX').css({ 'margin-top' : -popMargTop,'margin-left' : -popMargLeft}).fadeIn(200);
+                $("#boxMX").click(function() { $(this).remove(),console.log('CLOSE confirm'); ; });  };
+                alertMX('Hello!');
+
                               console.log('SET marker');
                   var marker_set_confirm=window.confirm("Markert fölveszi?");
                 // set marker point
@@ -183,6 +195,7 @@ const general_chartable = {
               } else {
                 // clear marker point
                   console.log('DELETE marker');
+                  //TODO put cancel button into box
                   var marker_delete_confirm=window.confirm("Markert törli?");
                   if (marker_delete_confirm==true) {
                       delete instance.marker.points[modyfied_index];
@@ -490,9 +503,12 @@ const general_chartable = {
               }
 
               // set data
-              instance.marker.data = {
-                index: tooltipItems[0].index,
+                console.log('drawing marker box///////////////'+text);
 
+              instance.marker.data = {
+
+                index: tooltipItems[0].index,
+                //TODO putting here the set and cancel button
                 text: text,
                 title: title,
                 label: label,
@@ -752,6 +768,7 @@ const sat_tandberg_initiable = {
 
 
         this.default_options.options.tooltips.callbacks={
+
                     title: function (tooltipItems, data) {
                         return (tooltipItems[0].xLabel);
                     },
@@ -842,6 +859,9 @@ const narda_initiable = {
         interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
+            button: function (tooltipItems, data){
+                        return (tooltipItems[0].xLabel);
+                    },
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
