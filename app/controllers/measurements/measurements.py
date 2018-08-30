@@ -1,8 +1,12 @@
 import json
 import os
+import threading
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from datetime import timedelta
+
+import eventlet
 from flask import Flask
 
 app_flask = Flask(__name__)
@@ -221,18 +225,35 @@ def main_delete_measurement(equipment_slug, measure_id):
         ))
         begin_ts = datetime.now()
 
-        # results = db_session.query(MeasureResult).filter(MeasureRun.measure_id == measure_id)
-        # current_kernel.app.logger.info('delete %s measure-results' % results.count())
-        # results.delete(synchronize_session=False)
+        def delete_results(run_id):
+            """
+            Worker task function to delete measure-run with meaure-results
+            :param run_id: Measure-run id
+            :return:
+            """
+            try:
+                results = db_session.query(MeasureResult).filter(MeasureResult.measure_run_id == run_id)
 
+                current_kernel.app.logger.info('delete measure-run[%s][%s] results (%s pcs)' % (measure_id, run_id, results.count()))
+                results.delete()
+
+                run = db_session.query(MeasureRun).filter(MeasureRun.id == run_id)
+                run.delete()
+
+                db_session.commit()
+
+                db_session.close_session(thread_id=threading.get_ident())
+            except BaseException as e:
+                app.kernel().app.logger.error(str(e))
+                traceback.print_exc()
         runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
+        pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
         for run in runs:
-            current_kernel.app.logger.info('delete measure-run[%s][%s] results (%s pcs)' % (measure_id, run.id, 0))
-            run.results.delete()
-        current_kernel.app.logger.info('delete %s measure-runs' % runs.count())
-        runs.delete()
+            pool.spawn(delete_results, (run.id))
 
-        db_session.commit()
+        current_kernel.app.logger.info('delete %s measure-runs' % runs.count())
+
+        pool.waitall()
 
         measure = MeasureFactory.delete(measure_id)
         end_ts = datetime.now()
@@ -376,6 +397,13 @@ def main_apply_measurement_changes():
                         run.measure_id = measure.id
                         run.parameters = measure.config
                         db_session.add(run)
+                        for j in range(0, 100):
+                            result = MeasureResult()
+                            result.measure_run_id = run.id
+                            result.results = "{}"
+                            result.chart_data = '{}'
+                            result.created_at = datetime.now()
+                            db_session.add(result)
 
                     db_session.commit()
                     app.kernel().app.logger.info('--------, gnerate runs finished')
