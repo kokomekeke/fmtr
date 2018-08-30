@@ -231,21 +231,24 @@ def main_delete_measurement(equipment_slug, measure_id):
             :param run_id: Measure-run id
             :return:
             """
-            try:
-                results = db_session.query(MeasureResult).filter(MeasureResult.measure_run_id == run_id)
+            with app.kernel().app.app_context():
+                try:
+                    results = db_session.query(MeasureResult).filter(MeasureResult.measure_run_id == run_id)
 
-                current_kernel.app.logger.info('delete measure-run[%s][%s] results (%s pcs)' % (measure_id, run_id, results.count()))
-                results.delete()
+                    current_kernel.app.logger.info(
+                        'delete measure-run[%s][%s] results (%s pcs)' % (measure_id, run_id, results.count()))
+                    results.delete()
 
-                run = db_session.query(MeasureRun).filter(MeasureRun.id == run_id)
-                run.delete()
+                    run = db_session.query(MeasureRun).filter(MeasureRun.id == run_id)
+                    run.delete()
 
-                db_session.commit()
+                    db_session.commit()
 
-                db_session.close_session(thread_id=threading.get_ident())
-            except BaseException as e:
-                app.kernel().app.logger.error(str(e))
-                traceback.print_exc()
+                    db_session.close_session(thread_id=threading.get_ident())
+                except BaseException as e:
+                    app.kernel().app.logger.error(str(e))
+                    traceback.print_exc()
+
         runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
         pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
         for run in runs:
