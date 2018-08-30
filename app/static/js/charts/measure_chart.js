@@ -170,19 +170,23 @@ const general_chartable = {
             //TODO trying to useing the modified index
           onMouseDownHandler: function(event) {
             var modyfied_index=(instance.marker.data.index*max_curve_num)+current_line_index;
-            console.log('Data actaul index///////////////////////////////////////////');
-                console.log(modyfied_index);
-            console.log('Data index from derect');
-                console.log(instance.marker.data.index);
 
 
             if (instance.marker.dragAndDrop.lastSelectedBoxIndex == null) {
               if (instance.marker.points[modyfied_index] == null) {
+                              console.log('SET marker');
+                  var marker_set_confirm=window.confirm("Markert fölveszi?");
                 // set marker point
-                instance.marker.points[modyfied_index] = instance.marker.data;
+                  if (marker_set_confirm==true) {
+                      instance.marker.points[modyfied_index] = instance.marker.data;
+                  }
               } else {
                 // clear marker point
-                delete instance.marker.points[modyfied_index];
+                  console.log('DELETE marker');
+                  var marker_delete_confirm=window.confirm("Markert törli?");
+                  if (marker_delete_confirm==true) {
+                      delete instance.marker.points[modyfied_index];
+                  }
               }
             } else {
               // start "drag and drop"
@@ -315,14 +319,6 @@ const general_chartable = {
             // add tooltips after title handler
             instance.options.tooltips.callbacks.afterTitle = function(tooltipItems, data) {
               var text = $("#marker #text").val();
-
-
-              console.log('TT');
-              console.log(tooltipItems);
-              console.log('DATA_tool_tip');
-              console.log(data);
-              console.log('DATA moving index');
-              console.log(current_line_index);
 
 
               var title = instance.options.tooltips.callbacks.title(tooltipItems, data);
@@ -525,12 +521,7 @@ const general_chartable = {
                         var ctx = instance.chart.ctx;
                         var position = element.tooltipPosition();
                         var point = instance.marker.points[(index * (max_curve_num)) + current_line_index];
-                        console.log('Data index');
-                        console.log((index * (max_curve_num)) + render_index);
-                        console.log('Time index');
-                        console.log(index);
-                        console.log('Line index');
-                        console.log(render_index);
+
                         var x = 0;
                         var y = 0;
                         var lineX = 0;
@@ -541,17 +532,14 @@ const general_chartable = {
                         ctx.save();
 
                         // draw marker box
-                        console.log('Drawing marker box/////////////////');
                         //TODO the box display should be another function due to simultaneous displaying
                         x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
                         y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
                         if ((point.selected == true) || (point.box.selected == true)) {
-                            console.log('Something selected/////////////////');
-                            console.log(current_line_index);
+
                             ctx.globalAlpha = 0.7;
                         } else {
-                            console.log('Not selected/////////////////');
-                            console.log(current_line_index);
+
                             ctx.globalAlpha = 0.5;
                         }
                         ctx.beginPath();
@@ -614,12 +602,6 @@ const general_chartable = {
                         var ctx = instance.chart.ctx;
                         var position = element.tooltipPosition();
                         var point = instance.marker.points[(index * (max_curve_num)) + render_index];
-                        console.log('Data index');
-                        console.log((index * (max_curve_num)) + render_index);
-                        console.log('Time index');
-                        console.log(index);
-                        console.log('Line index');
-                        console.log(render_index);
                         var x = 0;
                         var y = 0;
                         var lineX = 0;
@@ -630,17 +612,14 @@ const general_chartable = {
                         ctx.save();
 
                         // draw marker box
-                        console.log('Drawing marker box/////////////////');
                         //TODO the box display should be another function due to simultaneous displaying
                         x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
                         y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
                         if ((point.selected == true) || (point.box.selected == true)) {
-                            console.log('Something selected/////////////////');
-                            console.log(render_index);
+
                             ctx.globalAlpha = 0.7;
                         } else {
-                            console.log('Not selected/////////////////');
-                            console.log(render_index);
+
                             ctx.globalAlpha = 0.5;
                         }
                         ctx.beginPath();
