@@ -6,7 +6,7 @@ from datetime import timedelta
 from flask import Flask
 app_flask = Flask(__name__)
 Flask(__name__, template_folder="templates")
-from app.models import Antenna
+from app.models import Antenna, ScheduledJob
 
 import jsonpickle
 from flask import Blueprint, after_this_request, make_response
@@ -207,6 +207,11 @@ def result_paginator(equipment_slug, measure_id):
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
 def main_delete_measurement(equipment_slug, measure_id):
     try:
+        # Futo jobok torlese a scheduler queue-kbol.
+        jobs = db_session.query(Schedule).join(Schedule.job).filter(Schedule.measure_id == measure_id).all()
+        [Scheduler().dequeue_job(job.job_id) for job in jobs]
+
+        # A meres definicio torlese
         current_kernel.app.logger.warning("Measure %s-%s delete ..." % (
             equipment_slug,
             measure_id,
@@ -219,6 +224,8 @@ def main_delete_measurement(equipment_slug, measure_id):
             measure.name,
             (end_ts - begin_ts).total_seconds()
         ))
+
+
 
     except BaseException as e:
         traceback.print_exc()
