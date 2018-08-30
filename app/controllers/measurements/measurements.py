@@ -552,8 +552,8 @@ def markers(result_id):
     methods=['GET'])
 def results(equipment_slug, run_id, from_str, to_str, page):
     print("in results with ", equipment_slug)
-    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
-    measure_run = MeasureRun.query.get(run_id)
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+    measure_run = db_session.query(MeasureRun).get(run_id)
     # Get the measurement service intance from kernel
     measure_service = app.kernel().service(equipment_slug)  # type: Measure
 
