@@ -369,15 +369,24 @@ class MeasureRun(db.Model, ModelJsonable):
 
     @property
     def parameters(self):
-        return jsonpickle.decode(self.serialized_parameters)
+        if (self.serialized_parameters is None or self.serialized_parameters == ""):
+            return self.measure.configuration
+        else:
+            return jsonpickle.decode(self.serialized_parameters)
 
     @parameters.setter
     def parameters(self, value):
-        self.serialized_parameters = jsonpickle.encode(value)
+        if (value is None):
+            self.serialized_parameters = None
+        else:
+            self.serialized_parameters = jsonpickle.encode(value)
 
     @property
     def mapped_parameters(self):
-        return LabelMap.get_label_value_map(self.measure.equipment.slug, self.parameters)
+        if (self.serialized_parameters is None):
+            return self.measure
+        else:
+            return LabelMap.get_label_value_map(self.measure.equipment.slug, self.parameters)
 
     @property
     def results_query(self):

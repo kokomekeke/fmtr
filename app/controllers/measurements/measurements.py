@@ -224,14 +224,14 @@ def main_delete_measurement(equipment_slug, measure_id):
             measure.name,
             (end_ts - begin_ts).total_seconds()
         ))
-
+        return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
 
 
     except BaseException as e:
         traceback.print_exc()
         app.kernel().app.logger.error(str(e))
-    finally:
-        return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
+        raise e
+
 
 @blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
 def main_create_measurement(equipment_slug):

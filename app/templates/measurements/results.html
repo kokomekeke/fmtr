@@ -178,7 +178,7 @@
                 {% include 'measurements/'+measure.equipment.slug+'/config_form_together.html' ignore missing %}
                 {% endwith %}
                 {% else %}
-                {% with shift_number=shift_number, measure_config=measure_run.mapped_parameters %}
+                {% with shift_number=shift_number, measure_config=measure_run.mapped_parameters  %}
                 {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore missing %}
                 {% endwith %}
                 {% endif %}
