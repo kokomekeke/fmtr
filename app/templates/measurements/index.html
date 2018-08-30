@@ -252,24 +252,10 @@
 
         let measureList = new MeasurementList(
             '.measure-record',
-            '{{ url_for('measurements.measurements.measurement_schedules', measure_id='__id__') }}'
+            '{{ url_for('measurements.measurements.measurement_schedules', measure_id='__id__') }}',
+            '{{ url_for('schedule.edit', schedule_id='__id__') }}',
+
         );
-
-        $(function () {
-            new ScheduleHandler(
-                $('button[data-schedule-action]'), '#schedule-modal',
-                '#schedule-form',
-                function (button, modal, form) {
-                    return button.data('schedule-action');
-                }
-            ).on('ajax_success', function (data) {
-                let measureId = data.lastEventOrigin.closest('.measure-record')
-                    .data('measure-id');
-                measureList.updateScheduleList(measureId);
-            });
-
-
-        })
 
 
         // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda

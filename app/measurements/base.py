@@ -715,7 +715,7 @@ class MeasureService(LoggableMixin):
         run = MeasureRun()
         run.start_at = datetime.now()
         run.measure_id = self.measure.id
-
+        run.parameters = self.equipment_params
         db_session.add(run)
         db_session.commit()
 

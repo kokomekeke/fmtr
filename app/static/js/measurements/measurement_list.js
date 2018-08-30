@@ -1,7 +1,8 @@
 class MeasurementList{
 
-    constructor(measure_record_selector, schedules_endpoint_pattern){
+    constructor(measure_record_selector, schedules_endpoint_pattern, schedule_edit_endpoint_pattern){
         this.schedules_endpoint_pattern = schedules_endpoint_pattern;
+        this.schedule_edit_endpoint_pattern = schedule_edit_endpoint_pattern;
         this.measureRecordElements = $(measure_record_selector);
 
         this.init();
@@ -23,7 +24,19 @@ class MeasurementList{
         return this.measureRecordElements.filter('#measure-' + measure_id)
     }
 
+    getEndpoint(measure_id) {
+        let endpoint = this.schedules_endpoint_pattern.replace('__id__', measure_id);
+        return endpoint;
+    }
+
+    getScheduleEditEndpoint(schedule_id) {
+        let endpoint = this.schedule_edit_endpoint_pattern.replace('__id__', schedule_id);
+        return endpoint;
+    }
+
     addScheduleRecord(parent, data){
+        let self = this;
+        let data_id
         // TODO: triger_metadata dupla stringelés kiszedése backenden
         data.trigger_metadata_parsed = JSON.parse(data.trigger_metadata)
         let values = {
@@ -34,8 +47,10 @@ class MeasurementList{
             'type': (data.type === 'date'? 'Exact date' : (data.type === 'infinite' ? 'Végtelen': 'Periodical')),
             'type_meta': data.type === 'date' ? '' : data.trigger_metadata_parsed.period_value+' '+data.trigger_metadata_parsed.period_unit,
             'run_type': capitalize(data.run_type),
-            'status': (data.status ? 'Enabled' : 'Disabled' ),
+            'status': (data.status ? 'Enabled' : 'Disabled' )
         };
+        let endpoint = this.getScheduleEditEndpoint(data.id);
+
         
         let table_row_template = `<tr>
                                     <td>${values.start_date}</td>
@@ -49,11 +64,14 @@ class MeasurementList{
                                     <td>${values.status}</td>
                                     <td class="text-center">
                                         <div class="btn-group-vertical" role="group">
-                                            <a href="/schedule/${values.id}" class="btn btn-default btn-xs">Részletek</a>
+                                            <button id="modify_schedule_${values.id}" type="button" data-schedule-action="${endpoint}" schedule="${values.id}" class="schedule btn btn-primary btn-xs">Módosítás</button>
                                             <form action="/schedule/${values.id}" class="inline-form delete" method="POST" onsubmit="return confirm('Biztosan szeretné törölni?')">
                                                 <input type="hidden" name="_method" value="DELETE" />
                                                 <button type="submit" class="btn btn-danger btn-xs">Törlés</button>
                                             </form>
+                                            <script>
+
+                                            </script>
                                         </div>
                                     </td>
                                 </tr>`;
@@ -61,6 +79,22 @@ class MeasurementList{
 
         let record = $(table_row_template);
         parent.append(record);
+        let button = $('button[data-schedule-action]');
+        let scheduleHandler = new ScheduleHandler(
+            button,
+            '#schedule-modal',
+            '#schedule-form',
+            button.data('schedule-action'));
+        scheduleHandler.on('ajax_success', function (data) {
+                console.log('scheduleajax success', data.response);
+                self.updateScheduleList(data.response.measure_id);
+        });
+
+        let modifyButton = document.getElementById('modify_schedule_' + values.id);
+        modifyButton.onclick = function()  {
+            console.log('Modify schedule', values);
+            scheduleHandler.setModel(values);
+        };
 
         if(data.deleteable){
             record.find('form.delete').removeClass('hidden');
@@ -83,7 +117,7 @@ class MeasurementList{
     updateScheduleList(measure_id){
         let schedulesTable = this.getMeasureRecordElement(measure_id).find('.schedules table tbody');
 
-        let endpoint = this.schedules_endpoint_pattern.replace('__id__', measure_id);
+        let endpoint = this.getEndpoint(measure_id);
         $.get(endpoint, [], (response) => {
             schedulesTable.empty();
 

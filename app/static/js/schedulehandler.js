@@ -46,6 +46,38 @@ class ScheduleHandler {
         }
     }
 
+    // TODO: ilyet sose csinalunk, de sajnos az az informacio elveszett hogy mi a tipus kodja
+    setModel(model){
+        let t = this.resolveScheduleType(model.type);
+        this.form.find('#sched_type')[0].options.selectedIndex = t;
+        if (t === 0) {
+            this.form.find('#sched_date_run_date')[0].value = model.start_date;
+        } else if (t === 1) {
+            this.form.find('#sched_interval_start_date')[0].value = model.start_date;
+            this.form.find('#sched_interval_end_date')[0].value = model.end_date;
+            this.form.find('#sched_interval_period_value')[0].value = model.period_value;
+            this.form.find('#sched_interval_period_unit')[0].value = model.period_unit;
+        } else {
+            this.form.find('#sched_infinite_start_date')[0].value = model.start_date;
+            this.form.find('#sched_interval_period_value')[0].value = model.period_value;
+            this.form.find('#sched_interval_period_unit')[0].value = model.period_unit;
+        }
+
+
+
+
+        console.log('shedule-handler set model', model);
+    }
+    resolveScheduleType(value) {
+        let scheduleTypeOptionsList = ['date', 'interval', 'infinite'];
+        let result = '';
+        if (value === 'Exact date') result = 'date';
+        else if (value === 'Végtelen') result = 'infinite';
+        else result = 'interval';
+        return scheduleTypeOptionsList.indexOf(result);
+    }
+
+
     getFormData() {
         return this.form.serializeJSON();
     }
