@@ -383,8 +383,8 @@ class MeasureRun(db.Model, ModelJsonable):
 
     @property
     def mapped_parameters(self):
-        if (self.serialized_parameters is None):
-            return self.measure
+        if (self.serialized_parameters is None or self.serialized_parameters == ""):
+            return self.measure.get_label_value_map()
         else:
             return LabelMap.get_label_value_map(self.measure.equipment.slug, self.parameters)
 
