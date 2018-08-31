@@ -24,12 +24,16 @@ class AjaxReloader {
     }
 
     doRequest () {
+        let beginTimestamp = new Date();
         const t = this;
         const req = new XMLHttpRequest();
         req.open('GET', this.updateEndPoint, true);
         req.onload = function () {
             if ( this.status === 200 ){
                 t.el.updateTarget.innerHTML = this.response;
+                let end_timestamp = new Date();
+                let duration = (endTimestamp.getTime() - beginTimestamp.getTime()) / 1000;
+                console.log('ajax-reloader request took', duration, 's');
             } else if ( this.status === 500 ){
                 t.el.updateTarget.innerHTML = this.error_500_template;
             }
