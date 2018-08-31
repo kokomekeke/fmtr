@@ -202,24 +202,27 @@ const general_chartable = {
                 $("#deny").css('color','red');
                 $("#deny").css({ width: '80px', height: '20'});
                 $("#accept").click(function() {
+                    instance.marker.points[modyfied_index] = instance.marker.data;
+                    instance.chart.render(instance.chart);
                     $(this).remove();
-                    instance.marker.points[modyfied_index] = instance.marker.data;});
+                    });
                 $("#deny").click(function() { $(this).remove()});
                 $("#boxMX").click(function() { $("#boxMX").remove(),console.log('CLOSE confirm'); ; });
                 //$("boxMX").click(function() { $(this).remove(),console.log('CLOSE confirm'); ; });
                 };
 
                 console.log('MARKER position:'+JSON.stringify(instance.marker.data.box));
-                alertMarker('Marker kell?', 1, ((instance.marker.data.box.x)*0.8)+5, instance.marker.data.box.y);
-
-
-                  /*            console.log('SET marker');
+                alertMarker('Marker kell?', 1, ((instance.marker.data.box.x)*0.8)+5, instance.marker.data.box.y+20);
+                  /*
                   var marker_set_confirm=window.confirm("Markert fölveszi?");
                 // set marker point
                   if (marker_set_confirm==true) {
                       instance.marker.points[modyfied_index] = instance.marker.data;
                   }
                   */
+
+                console.log('SET marker marker setting contignue, wo validate');
+
               } else {
                   function alertMarker_delete(t,method_type, position_x, position_y){
                 $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 10%; left: 10%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
@@ -239,21 +242,23 @@ const general_chartable = {
                 $("#deny").css('color','red');
                 $("#deny").css({ width: '80px', height: '20'});
                 $("#accept").click(function() {
+                    delete instance.marker.points[modyfied_index];
+                    instance.chart.render(instance.chart);
                     $(this).remove();
-                    delete instance.marker.points[modyfied_index];});
+                    });
                 $("#deny").click(function() { $(this).remove()});
                 $("#boxMX").click(function() { $(this).remove(),console.log('CLOSE confirm'); ; });
                 };
                 // clear marker point
                   console.log('DELETE marker');
 
-                  alertMarker_delete('Markert törli?', 1, ((instance.marker.data.box.x)*0.8)+5, instance.marker.data.box.y);
+                  alertMarker_delete('Markert törli?', 1, ((instance.marker.data.box.x)*0.8)+5, instance.marker.data.box.y+20);
 
               }
             } else {
               // start "drag and drop"
               instance.marker.dragAndDrop.active = true;
-
+                console.log("RUN into drag and drop");
               // set "drag and drop" start position
               instance.marker.dragAndDrop.startPosition.x = event.layerX;
               instance.marker.dragAndDrop.startPosition.y = event.layerY;
@@ -279,6 +284,7 @@ const general_chartable = {
               }
 
             // render markers
+              console.log('RENDER BOX');
             instance.chart.render(instance.chart);
 
           }, // onMouseDownHandler
@@ -552,7 +558,7 @@ const general_chartable = {
               }
 
               // set data
-                console.log('drawing marker box///////////////'+text);
+                //console.log('drawing marker box///////////////'+text);
 
               instance.marker.data = {
 
@@ -595,6 +601,7 @@ const general_chartable = {
                         var marker_y = element.tooltipPosition().y;
 
                         ctx.save();
+
 
                         // draw marker box
                         //TODO the box display should be another function due to simultaneous displaying
