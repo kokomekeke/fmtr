@@ -242,3 +242,61 @@ class ArrayAlert(Alert):
         self.status = alert_status
 
         return alert_status
+
+class HPArrayAlert(Alert):
+
+    def __init__(
+            self,
+            name: str,
+            suffix: str = None,
+            min_limit: float = None,
+            max_limit: float = None,
+            min_param: str = None,
+            max_param: str = None
+    ):
+        super().__init__(
+            name=name,
+            min_limit=min_limit,
+            max_limit=max_limit,
+            min_param=min_param,
+            max_param=max_param,
+        )
+        self.suffix = suffix
+
+    def resolve(self, data, tokens=None):
+
+        try:
+            if tokens is None:
+                return data[self.name]
+            else:
+                if len(tokens) == 0:
+                    return data
+                else:
+                    if isinstance(data, list):
+                        return self.resolve(data=data[int(tokens[0])], tokens=tokens[1:])
+                    else:
+                        return self.resolve(data=data[tokens[0]], tokens=tokens[1:])
+        except BaseException as e:
+            traceback.print_exc()
+            raise KeyError('Alert fails, because measurement context not contains "%s" key (available: "%s")' % (
+                '.'.join(tokens), list(data.keys()) if isinstance(data, dict) else ''))
+
+    def tolerance_decision(self, parameters, data) -> str:
+        value_array = self.resolve(data=data, tokens=self.name.split('.'))
+        resolved_array = [self.resolve(value, tokens=self.suffix) if self.suffix is not None else value for value in value_array]
+        max_value = max(resolved_array)
+        min_value = min(resolved_array)
+        if (self.has_max_limit(parameters=parameters) and max_value > self.max_limit_value(parameters=parameters)):
+            alert_status = self.TOLERANCE_DECISION_TYPE_OVER
+            self.value = max_value
+        elif (self.has_min_limit(parameters=parameters) and min_value < self.min_limit_value(parameters=parameters)):
+            alert_status = self.TOLERANCE_DECISION_TYPE_UNDER
+            self.value = max_value
+        else:
+            alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
+
+        self.logger.warning("%s actual alert" % (alert_status))
+
+        self.status = alert_status
+
+        return alert_status
