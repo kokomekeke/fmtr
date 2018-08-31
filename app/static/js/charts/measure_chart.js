@@ -210,7 +210,7 @@ const general_chartable = {
                 };
 
                 console.log('MARKER position:'+JSON.stringify(instance.marker.data.box));
-                alertMarker('Marker kell?', 1, instance.marker.data.box.x, instance.marker.data.box.y);
+                alertMarker('Marker kell?', 1, ((instance.marker.data.box.x)*0.8)+5, instance.marker.data.box.y);
 
 
                   /*            console.log('SET marker');
@@ -247,7 +247,7 @@ const general_chartable = {
                 // clear marker point
                   console.log('DELETE marker');
 
-                  alertMarker_delete('Markert törli?', 1, instance.marker.data.box.x, instance.marker.data.box.y);
+                  alertMarker_delete('Markert törli?', 1, ((instance.marker.data.box.x)*0.8)+5, instance.marker.data.box.y);
 
               }
             } else {
