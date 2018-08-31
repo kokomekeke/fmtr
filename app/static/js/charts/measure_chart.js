@@ -3,6 +3,7 @@ var max_curve_num=3;
 var interpolation_choose=0;
 
 
+
 const general_chartable = {
     default_options: {
         type: 'line',
@@ -175,25 +176,47 @@ const general_chartable = {
 
 
             if (instance.marker.dragAndDrop.lastSelectedBoxIndex == null) {
+
               if (instance.marker.points[modyfied_index] == null) {
                   //TODO put set button int
 
-                function alertMarker(t,method_type, position_x, position_y){
-                console.log('MARKER X position:'+JSON.stringify(position_x));
+                function alertMarker(t,method_type, position_x, position_y)
+                {
 
-                //var position_x='50';
-                //var position_y='50';
+                //for position request tooltip
+                //position_x=instance.marker.pointer.x;
+                //position_y=instance.marker.pointer.y;
+                //var position = element.tooltipPosition();
+
+               //console.log('MARKER X and Y pos BOX confirm:'+JSON.stringify(position_x)+','+JSON.stringify(position_y));
+                //var position_tooltip=instance.options.tooltips.callbacks.label(tooltipItems[0], data)
+
+
+                //console.log('ALERT box tooltip global pos:'+JSON.stringify(global_label_pos));
+                //console.log('ALERT box tooltip:'+JSON.stringify(instance.marker.data.box.x));
+                //console.log('ALERT box pointer:'+JSON.stringify(instance.marker.pointer));
+                console.log('MARKER X position:'+JSON.stringify(instance.marker.convertPercentToX(instance.marker.data.box.x)));
+                console.log('MARKER Y position:'+JSON.stringify(instance.marker.convertPercentToY(instance.marker.data.box.y)));
+
+                //console.log('MARKER Y position:'+JSON.stringify(position_y));
+
+
+                position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
+                position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
+                    //position_x=instance.marker.data.box.x*0.9;
+                    //position_y=instance.marker.data.box.y*0.8;
                  $("#boxMX").remove();
-                $("<style type='text/css'>#boxMX{display:none; background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 1%;left: 1% ;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
-                $("<style type='button/css'>#accept{display:none; color: red;}</style>");
+                $("<style type='text/css'>#boxMX{display:none; background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 10%;left: 10% ;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
+                //$("<style type='button/css'>#accept{display:none; color: red;}</style>");
 
                 $( "body" ).append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
                 $('.msgMX').text(t); var popMargTop = ($('#boxMX').height() + 24) / 2, popMargLeft = ($('#boxMX').width() + 24) / 2;
                 $('#boxMX').css({ 'margin-top' : -popMargTop,'margin-left' : -popMargLeft}).fadeIn(200);
+                //TODO positioning as box on chart
                 $("#boxMX").css({
                     display:true,
-                    top: position_y+"%",
-                    left: position_x+"%",
+                    top: position_y+"px",
+                    left: position_x+"px"
                 });
                 $( "#boxMX" ).append( $( "<button id='accept' class='msgMX' >Igen</button>" ) );
                 $("#accept").css('color','green');
@@ -212,7 +235,7 @@ const general_chartable = {
                 };
 
                 console.log('MARKER position:'+JSON.stringify(instance.marker.data.box));
-                alertMarker('Marker kell?', 1, ((instance.marker.data.box.x)*0.8)+5, instance.marker.data.box.y+20);
+                alertMarker('Marker kell?', 1, ((instance.marker.data.box.x)), instance.marker.data.box.y);
                   /*
                   var marker_set_confirm=window.confirm("Markert fölveszi?");
                 // set marker point
@@ -225,15 +248,21 @@ const general_chartable = {
 
               } else {
                   function alertMarker_delete(t,method_type, position_x, position_y){
+
+                  position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
+                position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
+                      //position_x=instance.marker.data.box.x+5;
+                    //position_y=instance.marker.data.box.y+10;
                 $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 10%; left: 10%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
 
                 $( "body" ).append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
                 $('.msgMX').text(t); var popMargTop = ($('#boxMX').height() + 24) / 2, popMargLeft = ($('#boxMX').width() + 24) / 2;
                 $('#boxMX').css({ 'margin-top' : -popMargTop,'margin-left' : -popMargLeft}).fadeIn(200);
+                //TODO positioning as box on chart
                 $("#boxMX").css({
                     display:true,
-                    top: position_y+"%",
-                    left: position_x+"%",
+                    top: position_y+"px",
+                    left: position_x+"px"
                 });
                 $( "#boxMX" ).append( $( "<button id='accept' class='msgMX'>Igen</button>" ) );
                 $("#accept").css('color','green');
@@ -252,14 +281,14 @@ const general_chartable = {
                 // clear marker point
                   console.log('DELETE marker');
 
-                  alertMarker_delete('Markert törli?', 1, ((instance.marker.data.box.x)*0.8)+5, instance.marker.data.box.y+20);
+                  alertMarker_delete('Markert törli?', 1, ((instance.marker.data.box.x)), instance.marker.data.box.y);
 
               }
             } else {
               // start "drag and drop"
               instance.marker.dragAndDrop.active = true;
-                console.log("RUN into drag and drop");
               // set "drag and drop" start position
+
               instance.marker.dragAndDrop.startPosition.x = event.layerX;
               instance.marker.dragAndDrop.startPosition.y = event.layerY;
             }
@@ -293,6 +322,7 @@ const general_chartable = {
           // mouse up event handler TODO modify probably not need for TIME domain measures
 
           onMouseUpHandler: function(event) {
+
             if (instance.marker.dragAndDrop.lastSelectedBoxIndex != null) {
               var point = instance.marker.points[instance.marker.dragAndDrop.lastSelectedBoxIndex];
 
@@ -558,7 +588,7 @@ const general_chartable = {
               }
 
               // set data
-                //console.log('drawing marker box///////////////'+text);
+               // console.log('drawing marker box///////////////'+JSON.stringify(tooltipItems[0]));
 
               instance.marker.data = {
 
@@ -591,6 +621,8 @@ const general_chartable = {
                     if (instance.marker.points[(index * (max_curve_num)) + current_line_index] != null) {
                         var ctx = instance.chart.ctx;
                         var position = element.tooltipPosition();
+
+
                         var point = instance.marker.points[(index * (max_curve_num)) + current_line_index];
 
                         var x = 0;
@@ -598,6 +630,7 @@ const general_chartable = {
                         var lineX = 0;
                         var lineY = 0;
                         var marker_x = instance.marker.convertPercentToX(position.xLabel);
+
                         var marker_y = element.tooltipPosition().y;
 
                         ctx.save();
@@ -607,6 +640,9 @@ const general_chartable = {
                         //TODO the box display should be another function due to simultaneous displaying
                         x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
                         y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
+
+                        console.log('MARKER X and Y pos:'+JSON.stringify(x)+','+JSON.stringify(y));
+                        console.log('MARKER CURRENT POS:'+JSON.stringify(position));
                         if ((point.selected == true) || (point.box.selected == true)) {
 
                             ctx.globalAlpha = 0.7;
@@ -619,6 +655,8 @@ const general_chartable = {
                         ctx.fillStyle = "#000000";
                         ctx.strokeStyle = "#000000";
                         ctx.moveTo(position.x, marker_y);
+
+                        console.log('POSITION of LINE:'+JSON.stringify(position.x)+','+JSON.stringify(marker_y)+','+JSON.stringify(position.y));
 
                         var halfWidth = point.box.width / 2;
                         var halfHeight = point.box.height / 2;
@@ -680,6 +718,7 @@ const general_chartable = {
                         var lineY = 0;
                         var marker_x = instance.marker.convertPercentToX(position.xLabel);
                         var marker_y = element.tooltipPosition().y;
+
 
                         ctx.save();
 
