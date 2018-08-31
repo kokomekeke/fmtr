@@ -177,29 +177,78 @@ const general_chartable = {
             if (instance.marker.dragAndDrop.lastSelectedBoxIndex == null) {
               if (instance.marker.points[modyfied_index] == null) {
                   //TODO put set button int
-                  $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 50%; left: 50%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:300px; color: white;}</style>").appendTo("head");
 
-                function alertMX(t){
-                $( "body" ).append( $( "<div id='boxMX'><p class='msgMX'></p><p>CLOSE</p></div>" ) );
+                function alertMarker(t,method_type, position_x, position_y){
+                console.log('MARKER X position:'+JSON.stringify(position_x));
+
+                //var position_x='50';
+                //var position_y='50';
+                 $("#boxMX").remove();
+                $("<style type='text/css'>#boxMX{display:none; background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 1%;left: 1% ;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
+                $("<style type='button/css'>#accept{display:none; color: red;}</style>");
+
+                $( "body" ).append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
                 $('.msgMX').text(t); var popMargTop = ($('#boxMX').height() + 24) / 2, popMargLeft = ($('#boxMX').width() + 24) / 2;
                 $('#boxMX').css({ 'margin-top' : -popMargTop,'margin-left' : -popMargLeft}).fadeIn(200);
-                $("#boxMX").click(function() { $(this).remove(),console.log('CLOSE confirm'); ; });  };
-                alertMX('Hello!');
+                $("#boxMX").css({
+                    display:true,
+                    top: position_y+"%",
+                    left: position_x+"%",
+                });
+                $( "#boxMX" ).append( $( "<button id='accept' class='msgMX' >Igen</button>" ) );
+                $("#accept").css('color','green');
+                $("#accept").css({ width: '80px', height: '20'});
+                $( "#boxMX" ).append( $( "<button id='deny' class='msgMX'>Mégse</button>" ) );
+                $("#deny").css('color','red');
+                $("#deny").css({ width: '80px', height: '20'});
+                $("#accept").click(function() {
+                    $(this).remove();
+                    instance.marker.points[modyfied_index] = instance.marker.data;});
+                $("#deny").click(function() { $(this).remove()});
+                $("#boxMX").click(function() { $("#boxMX").remove(),console.log('CLOSE confirm'); ; });
+                //$("boxMX").click(function() { $(this).remove(),console.log('CLOSE confirm'); ; });
+                };
 
-                              console.log('SET marker');
+                console.log('MARKER position:'+JSON.stringify(instance.marker.data.box));
+                alertMarker('Marker kell?', 1, instance.marker.data.box.x, instance.marker.data.box.y);
+
+
+                  /*            console.log('SET marker');
                   var marker_set_confirm=window.confirm("Markert fölveszi?");
                 // set marker point
                   if (marker_set_confirm==true) {
                       instance.marker.points[modyfied_index] = instance.marker.data;
                   }
+                  */
               } else {
+                  function alertMarker_delete(t,method_type, position_x, position_y){
+                $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 10%; left: 10%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
+
+                $( "body" ).append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
+                $('.msgMX').text(t); var popMargTop = ($('#boxMX').height() + 24) / 2, popMargLeft = ($('#boxMX').width() + 24) / 2;
+                $('#boxMX').css({ 'margin-top' : -popMargTop,'margin-left' : -popMargLeft}).fadeIn(200);
+                $("#boxMX").css({
+                    display:true,
+                    top: position_y+"%",
+                    left: position_x+"%",
+                });
+                $( "#boxMX" ).append( $( "<button id='accept' class='msgMX'>Igen</button>" ) );
+                $("#accept").css('color','green');
+                $("#accept").css({ width: '80px', height: '20'});
+                $( "#boxMX" ).append( $( "<button id='deny' class='msgMX'>Mégse</button>" ) );
+                $("#deny").css('color','red');
+                $("#deny").css({ width: '80px', height: '20'});
+                $("#accept").click(function() {
+                    $(this).remove();
+                    delete instance.marker.points[modyfied_index];});
+                $("#deny").click(function() { $(this).remove()});
+                $("#boxMX").click(function() { $(this).remove(),console.log('CLOSE confirm'); ; });
+                };
                 // clear marker point
                   console.log('DELETE marker');
-                  //TODO put cancel button into box
-                  var marker_delete_confirm=window.confirm("Markert törli?");
-                  if (marker_delete_confirm==true) {
-                      delete instance.marker.points[modyfied_index];
-                  }
+
+                  alertMarker_delete('Markert törli?', 1, instance.marker.data.box.x, instance.marker.data.box.y);
+
               }
             } else {
               // start "drag and drop"
