@@ -204,7 +204,7 @@ const general_chartable = {
                 //position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
                 //position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
                  position_x=((instance.marker.data.box.x)*0.65)+15;
-                    position_y=(instance.marker.data.box.y)*1.35;
+                    position_y=((instance.marker.data.box.y)*0.8)+30;
                  $("#boxMX").remove();
                 $("<style type='text/css'>#boxMX{display:none; background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 10%;left: 10% ;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
                 //$("<style type='button/css'>#accept{display:none; color: red;}</style>");
@@ -252,7 +252,7 @@ const general_chartable = {
                   //position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
                 //position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
                       position_x=((instance.marker.data.box.x)*0.65)+15;
-                    position_y=(instance.marker.data.box.y)*1.35;
+                    position_y=((instance.marker.data.box.y)*0.8)+30;
                 $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
 
                 $( "body" ).append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
