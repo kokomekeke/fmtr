@@ -152,29 +152,17 @@ class EquipmentFftFrequencyCorr(Equipment):
                 print('error a rendszerben')
             time.sleep(1)
 
-        print('measures level ek' + str(self.compensation_level))
         measurement = str(self.compensation_level).strip('\nLP')
-        print('ez a dgc szintje' + measurement)
 
         # measurement=10
-        self.instance.write('A00R2')  # set to DGC
+        self.ek_instance.write('A00R2')  # set to DGC
 
-        if int(measurement) < 20:
-            self.ek_instance.write('A00D' + str(99))
-        if int(measurement) < 40 and int(measurement) >= 20:
-            self.ek_instance.write('A00D' + str(80))
-        if int(measurement) < 60 and int(measurement) >= 40:
-            self.ek_instance.write('A00D' + str(60))
-        if int(measurement) < 80 and int(measurement) >= 60:
-            self.ek_instance.write('A00D' + str(40))
-        if int(measurement) >= 80:
-            self.ek_instance.write('A00D00')
+        self.ek_instance.write('A00D100')
 
-            # END of EK 895 config ######################################################################################
+        # END of EK 895 config ######################################################################################
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
 
-        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
@@ -191,8 +179,17 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         self.write_instance('SENSA0')
         time.sleep(0.5)
-        self.write_instance('SENSADV-10')
+        self.instance.write('SENSADV-10')
+        '''
+        if float(measurement) >= 60:
+            self.instance.write('SENSADV-20')  # manual sens level
+        elif float(measurement) >= 40:
+            self.instance.write('SENSADV-40')  # manual sens level
+        else:
+            self.instance.write('SENSADV-60')  # manual sens level
         time.sleep(0.5)
+        
+        '''
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.write_instance('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
@@ -320,26 +317,29 @@ class EquipmentFftFrequencyCorr(Equipment):
         spectrum = trac[1].strip('\r\n')
         # print('s1', spectrum)
         spectrum = spectrum.split(",")
-
-        if len(spectrum) != self.no_val:
-            self.init_results(len(spectrum))
-
-        self.count += 1
-        if parameters['avg_mode_f'] == 'LINEAR':
-            self.average_linear(spectrum)
+        if float(spectrum[1]) < -800:
+            # TODO goto config, begin process again
+            self.config(parameters=parameters)
         else:
-            self.average_maxhold(spectrum)
+            if len(spectrum) != self.no_val:
+                self.init_results(len(spectrum))
 
-        # obw számítás, polinomiálás
-        self.calculate_obw()
-        self.calculate_highest_level()
+            self.count += 1
+            if parameters['avg_mode_f'] == 'LINEAR':
+                self.average_linear(spectrum)
+            else:
+                self.average_maxhold(spectrum)
 
-        interpolated_freq = self.calculate_highest_level()
+            # obw számítás, polinomiálás
+            self.calculate_obw()
+            self.calculate_highest_level()
 
-        self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
+            interpolated_freq = self.calculate_highest_level()
 
-        yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs,
-                   obw_data=self.obw_data, highest=self.highest)
+            self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
+
+            yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs,
+                       obw_data=self.obw_data, highest=self.highest)
 
     def calc_frequency_error(self, spectrum, interpolated):
         self.max_value = -200

@@ -192,6 +192,8 @@ class MeasureServiceNarda(MeasureService):
 
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in kwargs['chart']]
+        print('current values:'+str(values))
+
         return dict(
             **kwargs,
             min = min(values),

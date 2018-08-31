@@ -27,8 +27,8 @@ SLUG_TO_QUEID_RESOLVER = {
     'miki_selector': 1,
     'adam_relay': 1,
     'antenna_rotator': 1,
-    'sat_tandberg': 2,
     'urh_band_measure_hp': 1,
+    'sat_tandberg': 2,
 
 }
 
@@ -258,7 +258,7 @@ class Scheduler:
             current_job_start = rt.replace(tzinfo=pytz.UTC)
             current_job_end = current_job_start + timedelta(seconds=self.measure_time)
 
-            equipment_schedules = Schedule.query.join(Schedule.job) \
+            equipment_schedules = db_session.query(Schedule).join(Schedule.job) \
                 .filter((Schedule.end_date >= current_job_start) | (Schedule.end_date == None)) \
                 .filter(Schedule.start_date <= current_job_end) \
                 .filter(Schedule.equipment_id == self.measure.equipment.id)

@@ -1,4 +1,8 @@
-
+var global_k_factor;
+var global_ref_level_normalized;
+var global_ref_level_f;
+var ref_level_default;
+var global_inp_att_f;
 
 class MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
@@ -196,6 +200,7 @@ class MeasureHandler {
         $('#sweep_time span').html(sweep_time+' ms');
     }
 
+
     showIndicators(indicators){
         console.debug('MeasureHandler[' + this.name + ']','show indicators', indicators);
         $.each(indicators, function(index, indicator) {
@@ -269,14 +274,67 @@ class MeasureHandler {
         this.updateData(data);
     }
 
-    initAndSetDataset(index, data, label, title, color) {
+    getMaxOfJson(jsonalreadyparsed, property) {
+    var max = null;
+    for (var i=0 ; i<jsonalreadyparsed.length ; i++) {
+
+            if(max == null){
+
+                max = jsonalreadyparsed[i][property];
+
+            } else {
+
+            if (parseFloat(jsonalreadyparsed[i][property]) > max){
+
+                max = jsonalreadyparsed[i][property];
+
+            }
+
+        }
+
+    }
+    return max;
+    }
+
+    getMinOfJson(jsonalreadyparsed, property) {
+    var min = null;
+    for (var i=0 ; i<jsonalreadyparsed.length ; i++) {
+
+            if(min == null){
+
+                min = jsonalreadyparsed[i][property];
+
+            } else {
+
+            if (parseFloat(jsonalreadyparsed[i][property]) < min){
+
+                min = jsonalreadyparsed[i][property];
+
+            }
+
+        }
+
+    }
+    return min;
+    }
+
+    initAndSetDataset(index, data, label, title, color, yaxis) {
         if (data) {
             let dataset = JSON.parse(JSON.stringify(this.dataset_limit_prototype));
+            if (yaxis!=undefined){
+                            //this.chart.data.datasets[index].yAxisID=yaxis;
+                            //this.default_options.data.datasets[index].yAxisID='left_axis';
+                            dataset.yAxisID=yaxis; //by default we set alert only the major excited signa
+            }
             dataset.data = data;
             dataset.label=label;
             dataset.title = title;
             dataset.borderColor = color;
             this.chart.data.datasets[index] = dataset;
+            console.log('limit set end:');
+
+
+
 //            if (this.chart.data.datasets[index]) {
 //                this.chart.data.datasets.push(dataset);
 //            } else {
@@ -387,6 +445,89 @@ class MeasureHandler {
 
     }
 }
+
+    //TODO avoid the usage of the jquery variables, use local variables
+    //this function sens the antenna selection
+function refreshAntennaFactor( antenna){
+        var response_obj;
+        //$('#antenna').bind('keyup mouseup change', function(){
+        //var selected_status = $('#antenna').val();
+        //var status_text = (selected_status);
+
+        $.ajax({
+                url: '/get_k_factor',
+                data: $('#antenna'),
+                type: 'POST',
+                success: function(response) {
+                    response_obj = $.parseJSON(response);
+                    console.log(response_obj);
+                    global_k_factor=Number(response_obj.k_factor);
+                    global_ref_level_normalized=global_k_factor+107; //set to 0DBM the ref level by default
+                    ref_level_default=global_ref_level_normalized;
+                    global_ref_level_f=global_ref_level_normalized-global_k_factor-107;
+                    console.log('antenna changing'+global_ref_level_f);
+                    document.getElementById("ant_k_fact").value = global_k_factor;
+                    document.getElementById("ref_level_f").value = global_ref_level_f;
+                    document.getElementById("ref_level_normalized").value = global_ref_level_normalized;
+                },
+                error: function(error) {
+                    console.log('gaz van');
+                }
+            });
+        //TODO put values into html gui, initialize
+    }
+
+    //TODO avoid the usage of the jquery variables, use local variables
+    //TODO this function sens the scrolling
+function refreshNormalizedReference(){
+        console.log('mouse changing'+global_ref_level_normalized);
+        //$('#ref_level_normalized').on('input change', function()
+        //$('#ref_level_normalized').on('mousewheel', function(event){ #scrolling
+    if(global_ref_level_normalized==undefined){ //when we not yet choose any antenna before scrolling
+        global_ref_level_normalized=document.getElementById("ref_level_normalized").value;
+        ref_level_default=document.getElementById("ref_level_normalized").value;
+
+        global_k_factor=document.getElementById("ant_k_fact").value;
+    }
+
+        var maximum=parseFloat(Number(global_k_factor)+127);
+        var minimum=parseFloat(Number(global_k_factor)+77);
+        event.preventDefault();
+        event.stopPropagation();
+
+               console.log('ez erkezik be a js szamlaloba'+ ref_level_default);
+               var delta = event.deltaY;
+               console.log('ez erkezik be a js delta val: '+ Number(delta));
+               var element = Number(global_ref_level_normalized);
+
+               // Set rules here
+               if ((delta) < 0) {
+                   ref_level_default=Number(ref_level_default)+1;
+                   global_ref_level_normalized=Number(ref_level_default);
+
+               }else {
+                   ref_level_default=Number(ref_level_default)-1;
+                   global_ref_level_normalized=Number(ref_level_default);
+               }
+               if (ref_level_default > maximum) {
+                   ref_level_default=maximum;
+                   global_ref_level_normalized=Number(maximum);
+               } else if (ref_level_default < minimum) {
+                   ref_level_default=minimum;
+                   global_ref_level_normalized=Number(minimum);
+                }
+        //TODO final calculation
+        global_ref_level_f=Number(global_ref_level_normalized)-Number(global_k_factor)-107;
+        global_inp_att_f=Number(global_ref_level_f)+30;
+        console.log('ez megy ki a js szamlalobol'+ Number(global_ref_level_normalized));
+        //TODO put values into html gui
+        document.getElementById("ref_level_f").value = global_ref_level_f;
+        document.getElementById("ref_level_normalized").value = global_ref_level_normalized;
+        document.getElementById("inp_att_f").value = global_inp_att_f;
+
+    }
+
+
 
 Object.assign(MeasureHandler.prototype, general_chartable);
 Object.assign(MeasureHandler.prototype, base_initiable);

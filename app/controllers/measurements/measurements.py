@@ -3,6 +3,10 @@ import os
 import traceback
 from datetime import datetime
 from datetime import timedelta
+from flask import Flask
+app_flask = Flask(__name__)
+Flask(__name__, template_folder="templates")
+from app.models import Antenna, ScheduledJob
 
 import jsonpickle
 from flask import Blueprint, after_this_request, make_response
@@ -202,8 +206,31 @@ def result_paginator(equipment_slug, measure_id):
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
 def main_delete_measurement(equipment_slug, measure_id):
-    measure = MeasureFactory.delete(measure_id)
-    return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
+    try:
+        # Futo jobok torlese a scheduler queue-kbol.
+        jobs = db_session.query(Schedule).join(Schedule.job).filter(Schedule.measure_id == measure_id).all()
+        [Scheduler().dequeue_job(job.job_id) for job in jobs]
+
+        # A meres definicio torlese
+        current_kernel.app.logger.warning("Measure %s-%s delete ..." % (
+            equipment_slug,
+            measure_id,
+        ))
+        begin_ts = datetime.now()
+        measure = MeasureFactory.delete(measure_id)
+        end_ts = datetime.now()
+        current_kernel.app.logger.warning("Measure id=%s, name=%s deleted (took %s seconds)." % (
+            measure.id,
+            measure.name,
+            (end_ts - begin_ts).total_seconds()
+        ))
+        return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
+
+
+    except BaseException as e:
+        traceback.print_exc()
+        app.kernel().app.logger.error(str(e))
+        raise e
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
@@ -606,12 +633,20 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 @blueprint.route("/measurements/<string:equipment_slug>/result/<int:run_id>/delete", methods=['DELETE'])
 def delete_run(equipment_slug, run_id):
     try:
+        current_kernel.app.logger.warning("Measure-run %s-%s delete ..." % (
+            equipment_slug,
+            run_id,
+        ))
+        begin_ts = datetime.now()
         run = db_session.query(MeasureRun).get(run_id)
         db_session.delete(run)
         db_session.commit()
-        current_kernel.app.logger.warning("Measure-run id=%s, start=%s deleted." % (
+
+        end_ts = datetime.now()
+        current_kernel.app.logger.warning("Measure-run id=%s, start=%s deleted (took %s seconds)." % (
             run.id,
-            run.start_at
+            run.start_at,
+            (end_ts - begin_ts).total_seconds()
         ))
         # return jsonify(dict(message='Mérési futás %s-%s sikeresen törölve.' % (
         #     run.start_at,
@@ -1037,3 +1072,12 @@ def initialize_running_data(measure_service):
         for eq_name in measure_service.related_equipments.keys():
             initial_data[eq_name] = related_equipment_services[eq_name].config
     return initial_data
+
+#this method required only the Narda measure
+@blueprint.route('/get_k_factor', methods=['POST'])
+def get_narda_k_factor():
+
+    antenna_id =  request.form['antenna']
+    k_fact = db_session.query(Antenna).get(antenna_id).k_factor
+    return json.dumps({'k_factor':k_fact})
+

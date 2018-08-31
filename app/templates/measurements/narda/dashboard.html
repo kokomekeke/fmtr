@@ -1,11 +1,26 @@
+
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.antenna.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            {{ form.antenna(class='form-control input-sm', readonly='readonly') }}
+            {{ form.antenna(class='form-control input-sm', onMouseUp="refreshAntennaFactor(this.value)") }}
+
         </div>
     </div>
 </div>
+
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.ant_k_fact.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+            {{ form.ant_k_fact(class='form-control input-sm', readonly='readonly') }}
+            <span class="input-group-addon">dB/m</span>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.start_f.label(class="col-sm-4 text-right meas-label") }}
@@ -86,66 +101,45 @@
 
 
 
-<div class="form-group col-sm-12">
+<div class="form-group col-sm-12 hide">
     <div class="row">
         {{ form.ref_level_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-            {{ form.ref_level_f(class='form-control input-sm') }}
+            {{ form.ref_level_f(class='form-control input-sm', class='form-control', type='number',step=1, min=-30, max=20, onKeyUp="if(this.value>20){this.value='20';}else if(this.value<-30){this.value='-30';}") }}
+            <span class="input-group-addon">dBm</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--TODO make a list to 1 incrementing, probléma a default value val van-->
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.ref_level_normalized.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type="number",step="any", readonly='readonly', onMouseWheel="refreshNormalizedReference()")}}
+
             <span class="input-group-addon">dBuV/m</span>
             </div>
         </div>
     </div>
 </div>
 
+
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.inp_att_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-            {{ form.inp_att_f(class='form-control input-sm') }}
+            {{ form.inp_att_f(class='form-control input-sm', readonly='readonly') }}
             <span class="input-group-addon">dB</span>
             </div>
         </div>
     </div>
 </div>
 
-
-
-
-
-<div class="form-group col-sm-12">
-    <div class="row">
-        <!-- FIXME: Miért nem labelmapból vesszük?-->
-        <label class="col-sm-4 text-right meas-label">Referencia szint</label>
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                <input class='form-control input-sm',
-                       id='ref_level_f',
-                       readonly='readonly'
-                       >
-                </input>
-                <span class="input-group-addon">dBuV/m</span>
-            </div>
-        </div>
-    </div>
-</div>
-<div class="form-group col-sm-12">
-    <div class="row">
-        <!-- FIXME: Miért nem labelmapból vesszük?-->
-        <label class="col-sm-4 text-right meas-label">Bemeneti csillapító</label>
-        <div class="col-sm-8 meas-input">
-            <div class="input-group input-group-sm">
-                <input class='form-control input-sm',
-                       id='attenuator',
-                       readonly='readonly'
-                       >
-                </input>
-                <span class="input-group-addon">dB</span>
-            </div>
-        </div>
-    </div>
-</div>
 <div class="form-group col-sm-12">
     <div class="row">
         {{ form.interval.label(class="col-sm-4 text-right meas-label") }}
@@ -197,3 +191,5 @@
 {% with form=form, alert_unit='dBuV/m' %}
 {% include 'measurements/alert_level.html' %}
 {% endwith %}
+
+

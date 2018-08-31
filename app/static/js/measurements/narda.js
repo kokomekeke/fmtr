@@ -15,8 +15,10 @@ class NardaMeasureHandler extends MeasureHandler {
         t.showCalculations(d.additional_calculation);
         t.chart_data = d;
         t.chart.data.datasets[0].data = d.data;
-        this.chart.options.scales.yAxes[0].ticks.min = data.min;
-        this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        console.log('current min:'+Number(data.min));
+
+        //this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        //this.chart.options.scales.yAxes[0].ticks.max = data.max;
         this.chart.data.datasets[0].data = data.data;
 
         // Riasztasi tolerancia also es felso hatara

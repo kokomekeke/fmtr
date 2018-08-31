@@ -113,12 +113,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
             chart_limit_min=dict(
                 x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_min
-            ),
-            # TODO: #887, ez mi akar lenni?
-            # alert_to_log=dict(
-            #     x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-            #     y=self.alert_status
-            # ),
+            )
         )
 
     def get_labels_for_chart(self):
@@ -175,13 +170,12 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
+        print('act data to chart esmb:' + str(self.session.data['chart_limit_max']))
         return dict(
             **kwargs,
             data=self.session.data['chart'],
             data_limit_max=self.session.data['chart_limit_max'],
             data_limit_min=self.session.data['chart_limit_min'],
-            # TODO: #887, ez mi akar lenni?
-            # alert=self.session.data['alert_to_log'],
             labels=self.get_labels_for_chart(),
             begin_time=self.begin_time
         )

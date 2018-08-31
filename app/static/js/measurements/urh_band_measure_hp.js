@@ -16,7 +16,9 @@ class UrhBandMeasureHpMeasureHandler extends MeasureHandler {
         t.chart_data = d;
 
         this.chart.data.datasets[0].data = d.data;
-       this.chart.data.datasets[1].data = [
+        this.chart.data.datasets[1].data = d.obw_curve;
+        /*
+        this.chart.data.datasets[1].data = [
                     {
                         x: parseFloat(d.obw_data.left_freq),
                         y: 0
@@ -34,18 +36,8 @@ class UrhBandMeasureHpMeasureHandler extends MeasureHandler {
                         y: 0
                     }
                 ];
-       /*
-       this.chart.data.datasets[2].data = [
-            {
-                x: d.left_freq,
-               y: d.data_limit_min
-           },
-           {
-                x: d.right_freq,
-                y: d.data_limit_min
-            }
-       ];
-       */
+                */
+
 
 //
        /*
@@ -59,6 +51,11 @@ class UrhBandMeasureHpMeasureHandler extends MeasureHandler {
 
         this.chart.options.scales.yAxes[0].ticks.min = data.min;
         this.chart.options.scales.yAxes[0].ticks.max = data.max;
+        this.initAndSetDataset(2, data.data_limit_max, this.unit, 'MAX limit', 'red');
+        this.initAndSetDataset(3, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
+
+
+        $('#parameters tbody').html(data.config);
     }
 
 //

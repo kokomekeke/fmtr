@@ -36,6 +36,11 @@ class DuodemMeasureHandler extends MeasureHandler {
         let t = this;
         t.chart_data = data;
             //t.chart.data.datasets[0].data = d.data;
+        var max_value = this.getMaxOfJson(data.data, "y");
+        var min_value = this.getMinOfJson(data.data, "y");
+
+        //t.chart.options.scales.yAxes[0].ticks.min = min_value;
+        //t.chart.options.scales.yAxes[0].ticks.max = max_value;
 
 
 
@@ -43,44 +48,28 @@ class DuodemMeasureHandler extends MeasureHandler {
                 //let chart_min = t.chart.scales['y-axis-0'].min;
                 //let chart_max = t.chart.scales['y-axis-0'].max;
                 //t.chart.data.datasets[1].data =[{'x': '2018-01-29 10:29:21', 'y': '18.526400000000002'}, {'x': '2018-01-29 10:29:22', 'y': '18.526400000000002'}];
-
-                //t.chart.data.datasets[2].data = [{'x': '2018-01-29 10:29:21', 'y': '47.2284'}, {'x': '2018-01-29 10:29:22', 'y': '47.2284'}];
         t.chart.data.datasets[0].data =data.data; //last max index in kHz
         t.chart.data.datasets[1].data =data.data_fast_avg; //fast_avg in dBr
         t.chart.data.datasets[2].data =data.data_itu_avg; //avg_index in dBr
+        //TODO take care data_itu_avg occuring only after 60 sec!!!!!!!!!4
+        //var arr = $.parseJSON(data);
+
+        this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red', "left_axis");
+        this.initAndSetDataset(4, data.data_limit_min, this.unit, 'MIN limit', 'yellow', "left_axis");
+        //TODO suit to current data
+        console.log('y axis set begin:'+Number(max_value));
+
+         //this.chart.options.scales.yAxes[0].ticks.min = data.min;
+        //this.chart.options.scaleOverride = 'true';
+        //t.chart.options.scales.yAxes[0].ticks.min = min_value;
+        //this.chart.options.scales.yAxes[0].ticks.max = Number(max_value);
 
 
-//            }
 
-//            //t.calibrateChart(d);
-//            t.chart.update();
+        $('#parameters tbody').html(data.config);
+
+
     }
-
-//    calibrateChart(data) {
-//        console.debug('MeasureHandler[' + this.name + ']','calibrate data', data);
-//        if (typeof data.labels !== 'undefined') {
-//            this.setLabels(data.labels);
-//        }
-//        if (typeof data.min !== 'undefined') {
-//            this.chart.options.scales.yAxes[0].ticks.min = data.min;
-//        }
-//        if (typeof data.max !== 'undefined') {
-//            this.chart.options.scales.yAxes[0].ticks.max = data.max;
-//        }
-//
-//        this.chart.update();
-//    }
-
-//    updateData(data) {
-//        console.debug('MeasureHandler[' + this.name + ']', 'update', data)
-//        if (typeof data.config !== 'undefined') {
-//            $('tbody#parameters').html(data.config);
-//        }
-//
-//        if (typeof data.sweep_time !== 'undefined' && document.getElementById("sweep_time") !== null) {
-//            document.getElementById("sweep_time").value = data.sweep_time;
-//        }
-//    }
 
 }
 

@@ -227,13 +227,13 @@ class ArrayAlert(Alert):
         value_array = self.resolve(data=data, tokens=self.name.split('.'))
         resolved_array = [self.resolve(value, tokens=self.suffix) if self.suffix is not None else value for value in value_array]
         max_value = max(resolved_array)
-        min_value = min(resolved_array)
+        #min_value = min(resolved_array) #nem kel....
         if (self.has_max_limit(parameters=parameters) and max_value > self.max_limit_value(parameters=parameters)):
             alert_status = self.TOLERANCE_DECISION_TYPE_OVER
             self.value = max_value
-        elif (self.has_min_limit(parameters=parameters) and min_value < self.min_limit_value(parameters=parameters)):
+        elif (self.has_min_limit(parameters=parameters) and max_value < self.min_limit_value(parameters=parameters)):
             alert_status = self.TOLERANCE_DECISION_TYPE_UNDER
-            self.value = min_value
+            self.value = max_value
         else:
             alert_status = self.TOLERANCE_DECISION_TYPE_NORMAL
 

@@ -36,8 +36,8 @@ class FftFrequencyCorrMeasureHandler extends MeasureHandler {
         this.chart.data.datasets[0].data = data.data;
 
         // Riasztasi tolerancia also es felso hatara
-        this.initAndSetDataset(1, data.data_limit_max, this.unit, 'MAX limit', 'yellow');
-        this.initAndSetDataset(2, data.data_limit_min, this.unit, 'MIN limit', 'red');
+        this.initAndSetDataset(1, data.data_limit_max, this.unit, 'MAX limit', 'red');
+        this.initAndSetDataset(2, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
     }
 
 }
