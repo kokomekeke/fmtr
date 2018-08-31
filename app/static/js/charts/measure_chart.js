@@ -180,7 +180,7 @@ const general_chartable = {
               if (instance.marker.points[modyfied_index] == null) {
                   //TODO put set button int
 
-                function alertMarker(t,method_type, position_x, position_y)
+                function alertMarker(t)
                 {
 
                 //for position request tooltip
@@ -201,10 +201,10 @@ const general_chartable = {
                 //console.log('MARKER Y position:'+JSON.stringify(position_y));
 
 
-                position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
-                position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
-                    //position_x=instance.marker.data.box.x*0.9;
-                    //position_y=instance.marker.data.box.y*0.8;
+                //position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
+                //position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
+                 position_x=((instance.marker.data.box.x)*0.65)+15;
+                    position_y=(instance.marker.data.box.y)*1.35;
                  $("#boxMX").remove();
                 $("<style type='text/css'>#boxMX{display:none; background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 10%;left: 10% ;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
                 //$("<style type='button/css'>#accept{display:none; color: red;}</style>");
@@ -215,8 +215,8 @@ const general_chartable = {
                 //TODO positioning as box on chart
                 $("#boxMX").css({
                     display:true,
-                    top: position_y+"px",
-                    left: position_x+"px"
+                    top: position_y+"%",
+                    left: position_x+"%"
                 });
                 $( "#boxMX" ).append( $( "<button id='accept' class='msgMX' >Igen</button>" ) );
                 $("#accept").css('color','green');
@@ -235,7 +235,7 @@ const general_chartable = {
                 };
 
                 console.log('MARKER position:'+JSON.stringify(instance.marker.data.box));
-                alertMarker('Marker kell?', 1, ((instance.marker.data.box.x)), instance.marker.data.box.y);
+                alertMarker('Marker kell?');
                   /*
                   var marker_set_confirm=window.confirm("Markert fölveszi?");
                 // set marker point
@@ -247,13 +247,13 @@ const general_chartable = {
                 console.log('SET marker marker setting contignue, wo validate');
 
               } else {
-                  function alertMarker_delete(t,method_type, position_x, position_y){
+                  function alertMarker_delete(t){
 
-                  position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
-                position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
-                      //position_x=instance.marker.data.box.x+5;
-                    //position_y=instance.marker.data.box.y+10;
-                $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 10%; left: 10%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
+                  //position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
+                //position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
+                      position_x=((instance.marker.data.box.x)*0.65)+15;
+                    position_y=(instance.marker.data.box.y)*1.35;
+                $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
 
                 $( "body" ).append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
                 $('.msgMX').text(t); var popMargTop = ($('#boxMX').height() + 24) / 2, popMargLeft = ($('#boxMX').width() + 24) / 2;
@@ -261,8 +261,8 @@ const general_chartable = {
                 //TODO positioning as box on chart
                 $("#boxMX").css({
                     display:true,
-                    top: position_y+"px",
-                    left: position_x+"px"
+                    top: position_y+"%",
+                    left: position_x+"%"
                 });
                 $( "#boxMX" ).append( $( "<button id='accept' class='msgMX'>Igen</button>" ) );
                 $("#accept").css('color','green');
@@ -281,7 +281,7 @@ const general_chartable = {
                 // clear marker point
                   console.log('DELETE marker');
 
-                  alertMarker_delete('Markert törli?', 1, ((instance.marker.data.box.x)), instance.marker.data.box.y);
+                  alertMarker_delete('Markert törli?');
 
               }
             } else {
@@ -588,7 +588,7 @@ const general_chartable = {
               }
 
               // set data
-               // console.log('drawing marker box///////////////'+JSON.stringify(tooltipItems[0]));
+               console.log('drawing marker box///////////////'+JSON.stringify(tooltipItems[0]));
 
               instance.marker.data = {
 
