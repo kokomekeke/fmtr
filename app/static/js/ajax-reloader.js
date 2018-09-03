@@ -31,7 +31,7 @@ class AjaxReloader {
         req.onload = function () {
             if ( this.status === 200 ){
                 t.el.updateTarget.innerHTML = this.response;
-                let end_timestamp = new Date();
+                let endTimestamp = new Date();
                 let duration = (endTimestamp.getTime() - beginTimestamp.getTime()) / 1000;
                 console.log('ajax-reloader request took', duration, 's');
             } else if ( this.status === 500 ){

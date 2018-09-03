@@ -48,7 +48,8 @@ class ExportWidget {
         
         this.initStream();
 
-        document.addEventListener("DOMContentLoaded", function() { 
+        document.addEventListener("DOMContentLoaded", function() {
+            console.debug('handle "DOMContentLoaded" event');
             t.restoreCheckBoxStates();
             t.handleFilter(); /* Automatikus -1 nap ablakos szures kerese betoltes utan */
             /* Attach event handler to concat checkbox to limit user input */
