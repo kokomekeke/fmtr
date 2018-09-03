@@ -43,7 +43,7 @@ from app.scheduler import SLUG_TO_QUEID_RESOLVER
 
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
-PER_PAGE = 20
+PER_PAGE = 10
 
 blueprint = Blueprint(
     'measurements.measurements',
@@ -572,6 +572,9 @@ def markers(result_id):
     methods=['GET'])
 def results(equipment_slug, run_id, from_str, to_str, page):
     print("in results with ", equipment_slug)
+
+    begin_timestamp = datetime.now()
+
     equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
     # Get the measurement service intance from kernel
@@ -632,7 +635,10 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         if 'adam_id' in conf:
             measure_run.measure.adam_measure = Measure.query.get(conf['adam_id'])
 
-    return render_template(
+    end_timestamp = datetime.now()
+
+
+    response = render_template(
         'measurements/results.html',
         measure_run=measure_run,
         measure=measure_run.measure,
@@ -649,6 +655,9 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 
     )
 
+    current_kernel.app.logger.info('results request took %s s' % (end_timestamp - begin_timestamp).total_seconds())
+
+    return response
 
 @blueprint.route("/measurements/<string:equipment_slug>/result/<int:run_id>/delete", methods=['DELETE'])
 def delete_run(equipment_slug, run_id):
