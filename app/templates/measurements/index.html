@@ -140,10 +140,15 @@
                     <div id="measure-data-{{ measure.id }}" class="collapse">
                         <hr>
                         <ul class="nav nav-tabs nav-justified" role="tablist">
-                            <li class="active"><a href="#parameters-{{ measure.id }}" data-toggle="tab">Paraméterek</a>
+                            <li class="active">
+                                <a href="#parameters-{{ measure.id }}" data-toggle="tab">Paraméterek</a>
                             </li>
-                            <li><a href="#results-{{ measure.id }}" data-toggle="tab">Eredmények</a></li>
-                            <li><a href="#scheduling-{{ measure.id }}" data-toggle="tab">Ütemezés</a></li>
+                            <li>
+                                <a href="#results-{{ measure.id }}" data-toggle="tab">Eredmények</a>
+                            </li>
+                            <li>
+                                <a href="#scheduling-{{ measure.id }}" data-toggle="tab">Ütemezés</a>
+                            </li>
                         </ul>
 
                         <div class="tab-content">
@@ -240,6 +245,8 @@
 
 {% block scripts %}
 <script type="text/javascript">
+        console.debug('loaded from index template script', new Date());
+
         let queue = new QueueWidget('{{ que_id }}',
                                     '{{ equipment.slug }}',
                                     '#live-queue',
@@ -261,6 +268,7 @@
         // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda
             {% if opened_measure_id %}
                 if ($(document).ready) {
+                    console.debug('document-read event on index page', e);
                     $('#trigger_meas_pane-{{ opened_measure_id }}').click();
                     $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').tab('show');
                     $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').get(0).scrollIntoView();
