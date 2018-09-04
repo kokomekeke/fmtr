@@ -129,7 +129,6 @@ def api_measure_index(equipment_slug):
             rm.log()
     return jsonify(measures)
 
-
 @blueprint.route("/api/measure/configuration/<int:measure_id>/")
 def api_measure_configuration(measure_id):
     with RuntimeMeasure() as rm:
@@ -146,6 +145,23 @@ def api_measure_configuration(measure_id):
             rm.log()
     return jsonify(measure.mapped_configuration)
 
+@blueprint.route("/api/measure/runs/<int:measure_id>/")
+def api_run_index(measure_id):
+    with RuntimeMeasure() as rm:
+        try:
+
+            app.kernel().app.logger.info('api-request run-index for "%s" ...' % measure_id)
+            measure_query = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id).order_by(asc(MeasureRun.start_at))
+            runs = [m.to_json() for m in measure_query.all()]
+            app.kernel().app.logger.info('api-request measure-index of "%s" fetched %s runs' % (measure_id, len(runs)))
+
+        except BaseException as e:
+            return jsonify(dict(
+                message=str(e)
+            ))
+        finally:
+            rm.log()
+    return jsonify(runs)
 
 @blueprint.route("/measurements/<string:equipment_slug>/",
                  defaults={'page': 1, 'from_str': None, 'to_str': None, 'opened_measure_id': None,
@@ -645,14 +661,12 @@ def markers(result_id):
 
 
 @blueprint.route(
-    "/measurements/<string:equipment_slug>/results/<int:run_id>",
-    defaults={'from_str': None, 'to_str': None, 'page': 1}, methods=['GET'])
-@blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>",
     defaults={'page': 1}, methods=['GET'])
 @blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>/page/<int:page>",
     methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>", defaults={'from_str': None, 'to_str': None, 'page': 1}, methods=['GET'])
 def results(equipment_slug, run_id, from_str, to_str, page):
     print("in results with ", equipment_slug)
 

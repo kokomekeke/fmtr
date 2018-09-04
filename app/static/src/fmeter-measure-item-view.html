@@ -19,9 +19,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../bower_components/paper-item/paper-icon-item.html">
 <link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
+<link rel="import" href="../bower_components/moment-js/moment-js.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-icons.html">
 <link rel="import" href="fmeter-measure-configuration-view.html">
+<link rel="import" href="fmeter-measure-result-index-view.html">
 
 <dom-module id="fmeter-measure-item-view">
     <template>
@@ -36,6 +38,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             font-size: 12px;
             -webkit-font-smoothing: antialiased;
           }
+
 
 
 
@@ -99,9 +102,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </paper-item-body>
 
             <a class="btn btn-default btn-xs"
-               href="{{ url_for('measurements.measurements.main_modify_measurement',
-                                           equipment_slug =  measure.equipment.slug,
-                                           measure_id=measure.id) }}">
+               href="[[measurementEditorEndpoint]][[measure.id]]">
                 <paper-button raised>
                     <iron-icon icon="fmeter-icons:settings" aria-hidden="true"></iron-icon>
                     <label>Szerkesztés</label>
@@ -118,14 +119,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete"></paper-icon-button>
 
-            <a class="btn btn-danger btn-xs"
-               data-href="{{ url_for('measurements.measurements.main_delete_measurement',
-                                                                  equipment_slug =  measure.equipment.slug,
-                                                                  measure_id=measure.id) }}"
-               data-toggle="modal"
-               data-target="#confirm-delete">
-                <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
-            </a>
+
         </paper-icon-item>
 
 
@@ -142,6 +136,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             measure-id="[[measure.id]]"
                             measure-configuration-endpoint="[[measureConfigurationEndpoint]]">
                     </fmeter-measure-configuration-view>
+
+                    <fmeter-measure-result-index-view
+                            measure-id="[[measure.id]]"
+                            measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
+                            measure-run-index-endpoint="[[measureRunIndexEndpoint]]">
+                    </fmeter-measure-result-index-view>
 
                     <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
                         <table class="table table-striped table-hover table-condensed table-bordered">
@@ -165,9 +165,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                     </div>
 
-                    <div class="tab-pane results" id="results-{{ measure.id }}">
-                        {# RESULTS PANE IS - "Lazy loaded" with AjaxReloader #}
-                    </div>
+
+                    <!--<div class="tab-pane results" id="results-{{ measure.id }}">-->
+                    <!--{# RESULTS PANE IS - "Lazy loaded" with AjaxReloader #}-->
+                    <!--</div>-->
 
                 </iron-pages>
 
@@ -182,6 +183,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                             to_time: "{{ to_time }}"
                                         });
                                         resultPaneUpdater_{{ measure.id }}.init();
+
 
 
 
@@ -231,6 +233,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 notify: true
             },
             measureDeleteEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureRunIndexEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureRunDetailEndpoint: {
+                type: String,
+                notify: true
+            },
+            measurementEditorEndpoint: {
                 type: String,
                 notify: true
             },
@@ -297,6 +311,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     }
 
     window.customElements.define(FmeterMeasureItemView.is, FmeterMeasureItemView);
+
 
 
 

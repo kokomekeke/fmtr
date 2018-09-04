@@ -73,11 +73,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <tr id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}">
                         <td>
                             <fmeter-measure-item-view
+                                    measurement-editor-endpoint="[[measurementEditorEndpoint]]"
+                                    measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
+                                    measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
                                     measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
                                     measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
                                     measure-delete-endpoint="[[measureDeleteEndpoint]]"
                                     measure="[[measure]]">
-
                             </fmeter-measure-item-view>
 
                         </td>
@@ -132,6 +134,36 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 notify: true
             },
 
+            fakeMeasureResultIndexEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureRunIndexEndpoint: {
+                type: String,
+                notify: true
+            },
+
+            fakeMeasureRunDetailEndpoint: {
+                type: String,
+                notify: true
+            },
+
+            measureRunDetailEndpoint: {
+                type: String,
+                notify: true
+            },
+
+            fakeMeasurementEditorEndpoint: {
+                type: String,
+                notify: true
+            },
+
+
+            measurementEditorEndpoint: {
+                type: String,
+                notify: true
+            },
+
             totalCount: {
                 type: String,
                 notify: true
@@ -144,6 +176,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             'observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint)',
             'observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint)',
             'observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint)',
+            'observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint)',
+            'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
+            'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
         ];
       }
 
@@ -167,6 +202,25 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         this.set('measureDeleteEndpoint', measureDeleteEndpoint);
         console.log('fake urp processed:', fakeMeasureDeleteEndpoint, '->', measureDeleteEndpoint);
       }
+      observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint) {
+        let measureResultIndexEndpoint = fakeMeasureResultIndexEndpoint.replace('0/', '');
+        this.set('measureRunIndexEndpoint', measureResultIndexEndpoint);
+        console.log('fake urp processed:', fakeMeasureResultIndexEndpoint, '->', measureResultIndexEndpoint);
+      }
+      observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint) {
+        let measureRunDetailEndpoint = fakeMeasureRunDetailEndpoint.replace('0', '');
+        this.set('measureRunDetailEndpoint', measureRunDetailEndpoint);
+        console.log('fake urp processed:', fakeMeasureRunDetailEndpoint, '->', measureRunDetailEndpoint);
+      }
+
+
+      observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint) {
+        let measurementEditorEndpoint = fakeMeasurementEditorEndpoint.replace('0', '');
+        this.set('measurementEditorEndpoint', measurementEditorEndpoint);
+        console.log('fake urp processed:', fakeMeasurementEditorEndpoint, '->', measurementEditorEndpoint);
+      }
+
+
 
       onMeasureRefresh(event) {
         this.$.measurementIndexAjax.generateRequest();

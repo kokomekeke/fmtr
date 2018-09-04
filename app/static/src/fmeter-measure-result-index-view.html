@@ -1,0 +1,82 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/iron-list/iron-list.html">
+<link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../bower_components/paper-item/paper-item.html">
+<link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
+<link rel="import" href="../bower_components/moment-js/moment-js.html">
+<link rel="import" href="fmeter-shared-styles.html">
+
+<dom-module id="fmeter-measure-result-index-view">
+    <template>
+        <style include="fmeter-shared-styles">
+      :host {
+        display: block;
+      }
+
+
+
+        </style>
+
+        <iron-ajax id="runIndexAjax" url="[[measureRunIndexEndpoint]][[measureId]]" last-response="{{runs}}"
+                   loading="{{loading}}"
+                   auto>
+        </iron-ajax>
+
+        <paper-spinner active="[[loading]]"></paper-spinner>
+
+        <iron-list items="[[runs]]" as="run">
+            <template>
+                <paper-item>
+                    <paper-item-body class="flex" two-line>
+                        <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss" format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                        <label>ID ([[run.id]])</label>
+                    </paper-item-body>
+                    <a href="[[measureRunDetailEndpoint]][[run.id]]/2018-09-04_11:42:54/2018-09-04_11:42:54/" tabindex="-1">
+                        <paper-button raised>
+                            Részletek
+                        </paper-button>
+                    </a>
+                </paper-item>
+            </template>
+        </iron-list>
+    </template>
+
+    <script>
+    class FmeterMeasureResultIndexView extends Polymer.Element {
+      static get is() { return 'fmeter-measure-result-index-view'; }
+      static get properties() {
+
+       return {
+            measureRunIndexEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureRunDetailEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureId: {
+                type: String,
+                notify: true
+            },
+       };
+      }
+    }
+
+    window.customElements.define(FmeterMeasureResultIndexView.is, FmeterMeasureResultIndexView);
+
+
+
+    </script>
+</dom-module>

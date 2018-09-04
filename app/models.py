@@ -406,6 +406,10 @@ class MeasureRun(db.Model, ModelJsonable):
     def last_result(self):
         return self.results_query.order_by(desc(MeasureResult.created_at)).first()
 
+    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+        result = super().to_json(additional_attributes, blacklisted_attributes)
+        result['start_at'] = self.start_at.isoformat()
+        return result
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'

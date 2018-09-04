@@ -34,6 +34,8 @@
     "paper-checkbox": "PolymerElements/paper-checkbox#^2.0.4",
     "paper-badge": "^2.1.0",
     "paper-dialog": "^2.1.1",
-    "paper-spinner": "^2.1.0"
+    "paper-spinner": "^2.1.0",
+    "iron-list": "PolymerElements/iron-list#^2.0.19",
+    "moment-js": "git://github.com/lordoftheflies/moment-js#^0.7.2"
   }
 }
