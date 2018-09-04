@@ -9,16 +9,19 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 -->
 
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/iron-collapse/iron-collapse.html">
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
+<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../bower_components/paper-item/paper-icon-item.html">
 <link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-icons.html">
+<link rel="import" href="fmeter-measure-configuration-view.html">
 
 <dom-module id="fmeter-measure-item-view">
     <template>
@@ -33,8 +36,45 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             font-size: 12px;
             -webkit-font-smoothing: antialiased;
           }
+
+
+
+
+
         </style>
-        <paper-icon-item>
+
+        <iron-ajax
+                id="measureRunImmediatelyAjax"
+                method="POST"
+                handle-as="json"
+                content-type="application/json"
+                url="/measurements/[[measure.id]]/schedule_now">
+            <!--url="[[measureRunImmediatelyEndpoint]][[measure.id]]/">-->
+        </iron-ajax>
+        <iron-ajax
+                id="measureDeleteAjax"
+                method="GET"
+                handle-as="json"
+                content-type="application/json"
+                url="[[measureDeleteEndpoint]][[measure.id]]">
+        </iron-ajax>
+
+        <paper-dialog id="deleteConfirmModal" modal>
+            <h2>Törlés megerősítése</h2>
+            <div>
+                <p>Biztosan törölni szeretné a "
+                    <bold>[[measure.name]]</bold>
+                    " mérést, azonosító ([[measure.id]])?
+                </p>
+            </div>
+
+            <div class="buttons">
+                <paper-button raised dialog-dismiss autofocus>Nem</paper-button>
+                <paper-button raised dialog-confirm on-tap="onDelete">Igen</paper-button>
+            </div>
+        </paper-dialog>
+
+        <paper-icon-item id="item">
             <div slot="item-icon" class="layout horizontal center">
                 <paper-checkbox checked></paper-checkbox>
                 <paper-icon-button on-tap="onToggle" icon="fmeter-icons:add-circle-outline"></paper-icon-button>
@@ -53,8 +93,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <!--hidden="[[!measure.no_runs]]">-->
             </div>
 
-            <paper-item-body two-lines class="flex layout horizontal">
-                <label class="flex">{{ measure.name }}</label>
+            <paper-item-body two-lines class="flex">
+                <label class="">{{ measure.name }}</label>
                 <span class="label label-info">ID: {{ measure.id }}</span>
             </paper-item-body>
 
@@ -62,19 +102,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                href="{{ url_for('measurements.measurements.main_modify_measurement',
                                            equipment_slug =  measure.equipment.slug,
                                            measure_id=measure.id) }}">
-                <paper-button>
+                <paper-button raised>
                     <iron-icon icon="fmeter-icons:settings" aria-hidden="true"></iron-icon>
                     <label>Szerkesztés</label>
                 </paper-button>
             </a>
-            <paper-button on-tap="onRun">
+            <paper-button raised on-tap="onRun">
                 <iron-icon icon="fmeter-icons:settings" aria-hidden="true"></iron-icon>
                 <label>Indítás most</label>
             </paper-button>
-            <paper-button on-tap="onSchedule">
+            <paper-button raised on-tap="onSchedule">
                 <iron-icon icon="fmeter-icons:schedule" aria-hidden="true"></iron-icon>
                 <label>Ütemezés</label>
             </paper-button>
+
+            <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete"></paper-icon-button>
 
             <a class="btn btn-danger btn-xs"
                data-href="{{ url_for('measurements.measurements.main_delete_measurement',
@@ -96,38 +138,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <paper-tab>Ütemezés</paper-tab>
                 </paper-tabs>
                 <iron-pages selected="[[selectedTab]]">
-                    <div class="tab-pane active panel panel-default parameters"
-                         id="parameters-{{ measure.id }}">
-                        <table class="table table-striped">
-                            <tbody>
-                            {% if (equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure
-                            or
-                            equipment.slug == 'esmb_fft_frequency_corr' and measure.esmb_measure) %}
-                            {% with shift_number=shift_number, fft_measure=measure,
-                            esmb_measure=measure.esmb_measure %}
-                            {% include 'measurements/'+equipment.slug+'/config_form_together.html'
-                            ignore
-                            missing %}
-                            {% endwith %}
-                            {% elif equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
-                            {% with shift_number=shift_number, fft_measure=measure,
-                            ek_measure=measure.ek_measure %}
-                            {% include 'measurements/'+equipment.slug+'/config_form_together.html'
-                            ignore
-                            missing %}
-                            {% endwith %}
-                            {% else %}
-                            {% with shift_number=shift_number,
-                            measure_config=label_map.get_label_value_map(equipment.slug,
-                            measure.config|from_json) %}
-                            {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html'
-                            ignore
-                            missing %}
-                            {% endwith %}
-                            {% endif %}
-                            </tbody>
-                        </table>
-                    </div>
+                    <fmeter-measure-configuration-view
+                            measure-id="[[measure.id]]"
+                            measure-configuration-endpoint="[[measureConfigurationEndpoint]]">
+                    </fmeter-measure-configuration-view>
 
                     <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
                         <table class="table table-striped table-hover table-condensed table-bordered">
@@ -192,6 +206,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
 
+
+
+
+
+
                 </script>
             </div>
         </iron-collapse>
@@ -203,6 +222,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
       static get properties() {
           return {
+            measureConfigurationEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureRunImmediatelyEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureDeleteEndpoint: {
+                type: String,
+                notify: true
+            },
             selectedTab: {
                 type: Number,
                 notify: true,
@@ -215,32 +246,62 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
           };
       }
 
+      connectedCallback(event) {
+        super.connectedCallback();
+        //this.$.item.addEventListener('focused-changed', e => { this.onToggle(e) });
+      }
+
       onToggle(event) {
         this.$.contentCollapse.toggle();
       }
 
       onRun(event) {
-        /*
-
-        <!--<button type="button" class="btn btn-default btn-xs"-->
-            <!--onclick="-->
-            <!--$.ajax({-->
-            <!--type: 'POST',-->
-            <!--url: '{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=measure.id) }}'-->
-            <!--});-->
-            <!--">-->
-            <!--<span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>-->
-            <!--Indítás most-->
-            <!--</button>-->
-        */
+        let request = this.$.measureRunImmediatelyAjax.generateRequest();
+        request.completes.then(function(req) {
+            // succesful request, argument is iron-request element
+            let response = req.response;
+            console.debug('measure started', response);
+          }, function(rejected) {
+            // failed request, argument is an object
+            let req = rejected.request;
+            let error = rejected.error;
+            console.warn('measure start failed', error);
+          }
+        );
       }
 
       onSchedule(event) {
 
       }
+
+      onConfirmDelete(event) {
+        this.$.deleteConfirmModal.open();
+      }
+
+      onDelete(event) {
+        let request = this.$.measureDeleteAjax.generateRequest();
+        let self = this;
+        request.completes.then(function(req) {
+            // succesful request, argument is iron-request element
+            let response = req.response;
+            console.debug('measure deleted', response);
+            self.dispatchEvent(new CustomEvent('measure-refresh', { composed: true, bubbles: true }));
+          }, function(rejected) {
+            // failed request, argument is an object
+            let req = rejected.request;
+            let error = rejected.error;
+            console.warn('measure delete failed', error);
+          }
+        );
+      }
     }
 
     window.customElements.define(FmeterMeasureItemView.is, FmeterMeasureItemView);
+
+
+
+
+
 
 
 

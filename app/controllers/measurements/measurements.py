@@ -63,7 +63,88 @@ delete_fail_message = 'A mérés törlése sikertelen!'
 measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
 export_date_error_message = 'A szűrés záró dátuma nem lehet nagyobb mint a kezdő.'
 
+
+class RuntimeMeasure:
+
+    def __init__(self, pattern='Operation took %s seconds'):
+        self.pattern = pattern
+        self.begin_timestamp = None
+        self.end_timestamp = None
+
+    def __enter__(self):
+        self.begin_timestamp = datetime.now()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.end_timestamp = datetime.now()
+        return self
+
+    def __str__(self):
+        return self.pattern % (self.end_timestamp - self.begin_timestamp).total_seconds()
+
+    def log(self, *args, **kwargs):
+        app.kernel().app.logger.info(str(self))
+
+
 current_kernel = app.kernel()
+
+
+@blueprint.route("/<string:equipment_slug>/api/equipment/")
+def api_equipment_detail(equipment_slug):
+    with RuntimeMeasure() as rm:
+        try:
+
+            app.kernel().app.logger.info('api-request equipment-detail for "%s" ...' % equipment_slug)
+            equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+            app.kernel().app.logger.info(
+                'api-request equipment-detail of "%s" fetched "%s" equipment' % (equipment_slug))
+
+        except BaseException as e:
+            return jsonify(dict(
+                message=str(e)
+            ))
+        finally:
+            rm.log()
+    return jsonify(equipment)
+
+
+@blueprint.route("/api/<string:equipment_slug>/measures/")
+def api_measure_index(equipment_slug):
+    with RuntimeMeasure() as rm:
+        try:
+
+            app.kernel().app.logger.info('api-request measure-index for "%s" ...' % equipment_slug)
+            equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+            measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
+                Equipment.id == equipment.id).order_by(asc(Measure.name))
+            measures = list(measure_query.all())
+            app.kernel().app.logger.info(
+                'api-request measure-index of "%s" fetched %s measures' % (equipment_slug, len(measures)))
+
+        except BaseException as e:
+            return jsonify(dict(
+                message=str(e)
+            ))
+        finally:
+            rm.log()
+    return jsonify(measures)
+
+
+@blueprint.route("/api/measure/configuration/<int:measure_id>/")
+def api_measure_configuration(measure_id):
+    with RuntimeMeasure() as rm:
+        try:
+            app.kernel().app.logger.info('api-request measure-detail for "%s" ...' % measure_id)
+            measure = db_session.query(Measure).filter(Measure.id == measure_id).one()
+            app.kernel().app.logger.info('api-request measure-detail of "%s" fetched "%s" measure' % (measure_id))
+
+        except BaseException as e:
+            return jsonify(dict(
+                message=str(e)
+            ))
+        finally:
+            rm.log()
+    return jsonify(measure.mapped_configuration)
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/",
@@ -152,8 +233,8 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         equipment=equipment,
         equipment_slug=equipment_slug,
         que_id=SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
-        measures=measures,
-        all_meas=all_meas,
+        # measures=measures,
+        # all_meas=all_meas,
         export_form=export_form,
         page=page,
         opened_measure_id=opened_measure_id,
@@ -162,8 +243,8 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         ssr_export_alert=ssr_export_alert,
         handler_name=measure_service.client_handler_name,
         sched_form=SchedulerForm(),
-        events=db_session.query(EventLog).filter(EventLog.equipment_id == equipment.id).order_by(
-            desc(EventLog.timestamp)).all(),
+        # events=db_session.query(EventLog).filter(EventLog.equipment_id == equipment.id).order_by(
+        #     desc(EventLog.timestamp)).all(),
         shift_number=measure_service.SHIFT_NUMBER,
         total_count=total_count,
         pagination=pagination)
@@ -225,18 +306,20 @@ def result_paginator(equipment_slug, measure_id):
                            num_of_meas_runs=total_count)
 
 
-@blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
+@blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['DELETE','GET'])
 def main_delete_measurement(equipment_slug, measure_id):
     try:
+        current_kernel.app.logger.warning("Measure %s-%s delete ..." % (
+            equipment_slug,
+            measure_id,
+        ))
+
         # Futo jobok torlese a scheduler queue-kbol.
         jobs = db_session.query(Schedule).join(Schedule.job).filter(Schedule.measure_id == measure_id).all()
         [Scheduler().dequeue_job(job.job_id) for job in jobs]
 
         # A meres definicio torlese
-        current_kernel.app.logger.warning("Measure %s-%s delete ..." % (
-            equipment_slug,
-            measure_id,
-        ))
+
         begin_ts = datetime.now()
         measure = MeasureFactory.delete(measure_id)
         end_ts = datetime.now()
@@ -637,7 +720,6 @@ def results(equipment_slug, run_id, from_str, to_str, page):
 
     end_timestamp = datetime.now()
 
-
     response = render_template(
         'measurements/results.html',
         measure_run=measure_run,
@@ -658,6 +740,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     current_kernel.app.logger.info('results request took %s s' % (end_timestamp - begin_timestamp).total_seconds())
 
     return response
+
 
 @blueprint.route("/measurements/<string:equipment_slug>/result/<int:run_id>/delete", methods=['DELETE'])
 def delete_run(equipment_slug, run_id):

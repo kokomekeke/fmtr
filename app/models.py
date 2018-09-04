@@ -284,6 +284,14 @@ class Measure(db.Model, ModelJsonable):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
 
     @property
+    def mapped_configuration(self):
+        c = dict(**self.configuration)
+        if 'antenna' in c.keys():
+            c['antenna'] = db_session.query(Antenna).get(c['antenna']).name
+
+        return LabelMap.get_label_value_map(self.equipment.slug, c)
+
+    @property
     def k_factor(self):
         if 'antenna' in self.configuration.keys():
             return db_session.query(Antenna).get(self.configuration['antenna']).k_factor

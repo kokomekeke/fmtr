@@ -10,6 +10,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-measure-item-view.html">
 
@@ -26,13 +27,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
 
+
+
         </style>
         <iron-ajax url="[[equipmentDetailEndpoint]]" last-response="{{equipment}}" auto></iron-ajax>
-        <iron-ajax url="[[measurementIndexEndpoint]]" last-response="{{measures}}" auto></iron-ajax>
+        <iron-ajax id="measurementIndexAjax" url="[[measurementIndexEndpoint]]" last-response="{{measures}}"
+                   loading="{{loading}}"
+                   auto>
+
+        </iron-ajax>
+
+        <paper-spinner active="[[loading]]"></paper-spinner>
 
         <slot></slot>
 
-        <div class="col-sm-7">
+        <div class="col-sm-7" hidden="[[!measures.length]]">
             <table class="table table-bordered">
                 <thead>
                 <tr>
@@ -63,7 +72,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                     <tr id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}">
                         <td>
-                            <fmeter-measure-item-view measure="[[measure]]"></fmeter-measure-item-view>
+                            <fmeter-measure-item-view
+                                    measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
+                                    measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
+                                    measure-delete-endpoint="[[measureDeleteEndpoint]]"
+                                    measure="[[measure]]">
+
+                            </fmeter-measure-item-view>
 
                         </td>
                     </tr>
@@ -90,15 +105,77 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 type: String,
                 notify: true
             },
+            fakeMeasureConfigurationEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureConfigurationEndpoint: {
+                type: String,
+                notify: true
+            },
+
+            fakeMeasureRunImmediatelyEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureRunImmediatelyEndpoint: {
+                type: String,
+                notify: true
+            },
+
+            fakeMeasureDeleteEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureDeleteEndpoint: {
+                type: String,
+                notify: true
+            },
+
             totalCount: {
                 type: String,
                 notify: true
             }
         };
       }
+
+      static get observers() {
+        return [
+            'observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint)',
+            'observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint)',
+            'observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint)',
+        ];
+      }
+
+      connectedCallback() {
+        super.connectedCallback();
+        this.addEventListener('measure-refresh', this.onMeasureRefresh);
+      }
+
+      observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint) {
+        let measureConfigurationEndpoint = fakeMeasureConfigurationEndpoint.replace('0/', '');
+        this.set('measureConfigurationEndpoint', measureConfigurationEndpoint);
+        console.log('fake urp processed:', fakeMeasureConfigurationEndpoint, '->', measureConfigurationEndpoint);
+      }
+      observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint) {
+        let measureRunImmediatelyEndpoint = fakeMeasureRunImmediatelyEndpoint.replace('0/', '');
+        this.set('measureRunImmediatelyEndpoint', measureRunImmediatelyEndpoint);
+        console.log('fake urp processed:', fakeMeasureRunImmediatelyEndpoint, '->', measureRunImmediatelyEndpoint);
+      }
+      observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint) {
+        let measureDeleteEndpoint = fakeMeasureDeleteEndpoint.replace('0', '');
+        this.set('measureDeleteEndpoint', measureDeleteEndpoint);
+        console.log('fake urp processed:', fakeMeasureDeleteEndpoint, '->', measureDeleteEndpoint);
+      }
+
+      onMeasureRefresh(event) {
+        this.$.measurementIndexAjax.generateRequest();
+      }
     }
 
     window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+
+
 
 
 
