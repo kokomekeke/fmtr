@@ -1,0 +1,108 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="fmeter-shared-styles.html">
+<link rel="import" href="fmeter-measure-item-view.html">
+
+<dom-module id="fmeter-measure-index-view">
+    <template>
+        <style include="fmeter-shared-styles">
+      :host {
+        display: block;
+
+        padding: 10px;
+      }
+
+
+
+
+
+        </style>
+        <iron-ajax url="[[equipmentDetailEndpoint]]" last-response="{{equipment}}" auto></iron-ajax>
+        <iron-ajax url="[[measurementIndexEndpoint]]" last-response="{{measures}}" auto></iron-ajax>
+
+        <slot></slot>
+
+        <div class="col-sm-7">
+            <table class="table table-bordered">
+                <thead>
+                <tr>
+                    <th>
+                        <div>
+                            <div class="lead">Mérések <span class="badge pull-right">{{ total_count }} db</span></div>
+                        </div>
+                        <hr>
+                        <slot name="well"></slot>
+
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>
+                        <div class="row-fluid">
+                            <div class="col-xs-1" style="border-right: 1px solid #DDDDDD;">
+                                <input type="checkbox" onclick="exp_widget.setAllCheckbox(this)">
+                            </div>
+                            <div class="col-xs-11">
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <template is="dom-repeat" items="[[measures]]" as="measure">
+
+
+                    <tr id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}">
+                        <td>
+                            <fmeter-measure-item-view measure="[[measure]]"></fmeter-measure-item-view>
+
+                        </td>
+                    </tr>
+                </template>
+                </tbody>
+            </table>
+            {% if pagination.pages > 1 %}
+            <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
+            {% endif %}
+        </div>
+    </template>
+
+    <script>
+    class FmeterMeasureIndexView extends Polymer.Element {
+      static get is() { return 'fmeter-measure-index-view'; }
+
+      static get properties() {
+        return {
+            measurementIndexEndpoint: {
+                type: String,
+                notify: true
+            },
+            equipmentDetailEndpoint: {
+                type: String,
+                notify: true
+            },
+            totalCount: {
+                type: String,
+                notify: true
+            }
+        };
+      }
+    }
+
+    window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+
+
+
+
+
+    </script>
+</dom-module>
