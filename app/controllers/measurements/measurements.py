@@ -108,16 +108,22 @@ def api_equipment_detail(equipment_slug):
     return jsonify(equipment)
 
 
-@blueprint.route("/api/<string:equipment_slug>/measures/")
-def api_measure_index(equipment_slug):
+@blueprint.route("/api/<string:equipment_slug>/measures/",
+                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
     with RuntimeMeasure() as rm:
         try:
+            from_time = __str2time(from_str)
+            to_time = __str2time(to_str)
+
+            offset = (page - 1) * per_page
 
             app.kernel().app.logger.info('api-request measure-index for "%s" ...' % equipment_slug)
             equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
             measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
-                Equipment.id == equipment.id).order_by(asc(Measure.name))
-            measures = list(measure_query.all())
+                Equipment.id == equipment.id,
+            ).order_by(asc(Measure.name))
+            measures = list(measure_query.all())[offset:offset + per_page]
             app.kernel().app.logger.info(
                 'api-request measure-index of "%s" fetched %s measures' % (equipment_slug, len(measures)))
 
@@ -128,6 +134,7 @@ def api_measure_index(equipment_slug):
         finally:
             rm.log()
     return jsonify(measures)
+
 
 @blueprint.route("/api/measure/configuration/<int:measure_id>/")
 def api_measure_configuration(measure_id):
@@ -145,14 +152,23 @@ def api_measure_configuration(measure_id):
             rm.log()
     return jsonify(measure.mapped_configuration)
 
-@blueprint.route("/api/measure/runs/<int:measure_id>/")
-def api_run_index(measure_id):
+
+@blueprint.route("/api/measure/runs/<int:measure_id>/", defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+def api_run_index(measure_id, page, per_page, from_str, to_str):
     with RuntimeMeasure() as rm:
         try:
+            from_time = __str2time(from_str)
+            to_time = __str2time(to_str)
+
+            offset = (page - 1) * per_page
 
             app.kernel().app.logger.info('api-request run-index for "%s" ...' % measure_id)
-            run_query = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id).order_by(asc(MeasureRun.start_at))
-            runs = [m.to_json() for m in run_query.all()]
+            run_query = db_session.query(MeasureRun).filter(
+                MeasureRun.measure_id == measure_id,
+                MeasureRun.start_at > from_time,
+                MeasureRun.start_at < to_time,
+            ).order_by(asc(MeasureRun.start_at))
+            runs = [m.to_json() for m in run_query.all()][offset:offset + per_page]
             app.kernel().app.logger.info('api-request run-index of "%s" fetched %s runs' % (measure_id, len(runs)))
 
         except BaseException as e:
@@ -163,15 +179,24 @@ def api_run_index(measure_id):
             rm.log()
     return jsonify(runs)
 
-@blueprint.route("/api/measure/schedules/<int:measure_id>/")
-def api_schedule_index(measure_id):
+
+@blueprint.route("/api/measure/schedules/<int:measure_id>/",
+                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+def api_schedule_index(measure_id, page, per_page, from_str, to_str):
     schedules = []
     with RuntimeMeasure() as rm:
         try:
+            from_time = __str2time(from_str)
+            to_time = __str2time(to_str)
+
+            offset = (page - 1) * per_page
+            
             app.kernel().app.logger.info('api-request schedule-index for "%s" ...' % measure_id)
-            schedule_query = db_session.query(Schedule).filter(Schedule.measure_id == measure_id).order_by(asc(Schedule.created_at))
-            schedules = [m.to_json() for m in schedule_query.all()]
-            app.kernel().app.logger.info('api-request schedule-index of "%s" fetched %s schedules' % (measure_id, len(schedules)))
+            schedule_query = db_session.query(Schedule).filter(Schedule.measure_id == measure_id).order_by(
+                asc(Schedule.created_at))
+            schedules = [m.to_json() for m in schedule_query.all()][offset:offset + per_page]
+            app.kernel().app.logger.info(
+                'api-request schedule-index of "%s" fetched %s schedules' % (measure_id, len(schedules)))
 
         except BaseException as e:
             return jsonify(dict(
@@ -180,6 +205,7 @@ def api_schedule_index(measure_id):
         finally:
             rm.log()
     return jsonify(schedules)
+
 
 @blueprint.route("/measurements/<string:equipment_slug>/",
                  defaults={'page': 1, 'from_str': None, 'to_str': None, 'opened_measure_id': None,
@@ -340,7 +366,7 @@ def result_paginator(equipment_slug, measure_id):
                            num_of_meas_runs=total_count)
 
 
-@blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['DELETE','GET'])
+@blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['DELETE', 'GET'])
 def main_delete_measurement(equipment_slug, measure_id):
     try:
         current_kernel.app.logger.warning("Measure %s-%s delete ..." % (
@@ -684,7 +710,8 @@ def markers(result_id):
 @blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>/page/<int:page>",
     methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>", defaults={'from_str': None, 'to_str': None, 'page': 1}, methods=['GET'])
+@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>",
+                 defaults={'from_str': None, 'to_str': None, 'page': 1}, methods=['GET'])
 def results(equipment_slug, run_id, from_str, to_str, page):
     print("in results with ", equipment_slug)
 
