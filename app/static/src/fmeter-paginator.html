@@ -26,15 +26,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <template id="listRepeater" is="dom-repeat" items="[[items]]">
             <paper-button raised="[[!isCurrent(index, page)]]" disabled="[[isCurrent(index, page)]]" on-tap="onChange">[[item]]</paper-button>
-            <!--{% if page %}-->
-                  <!--{% if page != pagination.page %}-->
-                    <!--<a href="{{ url_for(endpoint, page=page) }}">{{ page }}</a>-->
-                  <!--{% else %}-->
-                    <!--<strong>{{ page }}</strong>-->
-                  <!--{% endif %}-->
-                <!--{% else %}-->
-                  <!--<span class=ellipsis>…</span>-->
-                <!--{% endif %}-->
         </template>
     </template>
 
@@ -92,7 +83,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             rightCurrent: {
                 type: Number,
                 notify: true,
-                value: () => 2
+                value: () => 5
             },
             rightEdge: {
                 type: Number,
