@@ -111,23 +111,39 @@ def api_equipment_detail(equipment_slug):
 @blueprint.route("/api/<string:equipment_slug>/measures/",
                  defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
 def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
+    page = int(request.args.get('page') or page)
+    per_page = int(request.args.get('per_page') or per_page)
+    from_str = request.args.get('from_str')
+    to_str = request.args.get('to_str')
+
+    measures = []
     with RuntimeMeasure() as rm:
         try:
             from_time = __str2time(from_str)
             to_time = __str2time(to_str)
 
-            offset = (page - 1) * per_page
+            app.kernel().app.logger.info('api-request measure-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
+                equipment_slug,
+                from_time,
+                to_time,
+                per_page,
+                page
+            ))
 
-            app.kernel().app.logger.info('api-request measure-index for "%s" ...' % equipment_slug)
             equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+
             measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
                 Equipment.id == equipment.id,
             ).order_by(asc(Measure.name))
-            measures = list(measure_query.all())[offset:offset + per_page]
+
+            pagination = Pagination(total_count=measure_query.count(), page=page, per_page=per_page)
+            measures = measure_query.paginate(pagination.page, pagination.per_page, False).items
+
             app.kernel().app.logger.info(
                 'api-request measure-index of "%s" fetched %s measures' % (equipment_slug, len(measures)))
 
         except BaseException as e:
+            traceback.print_exc()
             return jsonify(dict(
                 message=str(e)
             ))
@@ -155,6 +171,7 @@ def api_measure_configuration(measure_id):
 
 @blueprint.route("/api/measure/runs/<int:measure_id>/", defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
 def api_run_index(measure_id, page, per_page, from_str, to_str):
+    runs = []
     with RuntimeMeasure() as rm:
         try:
             from_time = __str2time(from_str)
@@ -162,16 +179,25 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
 
             offset = (page - 1) * per_page
 
-            app.kernel().app.logger.info('api-request run-index for "%s" ...' % measure_id)
+            app.kernel().app.logger.info('api-request run-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
+                measure_id,
+                from_time,
+                to_time,
+                per_page,
+                page
+            ))
+
             run_query = db_session.query(MeasureRun).filter(
                 MeasureRun.measure_id == measure_id,
-                MeasureRun.start_at > from_time,
-                MeasureRun.start_at < to_time,
+                MeasureRun.start_at >= from_time,
+                MeasureRun.start_at <= to_time,
             ).order_by(asc(MeasureRun.start_at))
             runs = [m.to_json() for m in run_query.all()][offset:offset + per_page]
-            app.kernel().app.logger.info('api-request run-index of "%s" fetched %s runs' % (measure_id, len(runs)))
+            app.kernel().app.logger.info(
+                'api-request run-index of "%s" fetched %s/%s runs' % (measure_id, len(runs), run_query.count()))
 
         except BaseException as e:
+            traceback.print_exc()
             return jsonify(dict(
                 message=str(e)
             ))
@@ -180,8 +206,12 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
     return jsonify(runs)
 
 
-@blueprint.route("/api/measure/schedules/<int:measure_id>/",
-                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+@blueprint.route("/api/measure/schedules/<int:measure_id>/", defaults=dict(
+    page=1,
+    per_page=10,
+    from_str=None,
+    to_str=None
+))
 def api_schedule_index(measure_id, page, per_page, from_str, to_str):
     schedules = []
     with RuntimeMeasure() as rm:
@@ -189,14 +219,20 @@ def api_schedule_index(measure_id, page, per_page, from_str, to_str):
             from_time = __str2time(from_str)
             to_time = __str2time(to_str)
 
-            offset = (page - 1) * per_page
-            
             app.kernel().app.logger.info('api-request schedule-index for "%s" ...' % measure_id)
-            schedule_query = db_session.query(Schedule).filter(Schedule.measure_id == measure_id).order_by(
-                asc(Schedule.created_at))
-            schedules = [m.to_json() for m in schedule_query.all()][offset:offset + per_page]
-            app.kernel().app.logger.info(
-                'api-request schedule-index of "%s" fetched %s schedules' % (measure_id, len(schedules)))
+
+            schedule_query = db_session.query(Schedule).filter(
+                Schedule.measure_id == measure_id,
+            ).order_by(asc(Schedule.created_at))
+            total_count = schedule_query.count()
+
+            pagination = Pagination(total_count, page, per_page=per_page)
+
+            schedules = [m.to_json() for m in schedule_query.paginate(pagination.page, pagination.per_page, False)]
+            app.kernel().app.logger.info('api-request schedule-index of "%s" fetched %s schedules' % (
+                measure_id,
+                len(schedules)
+            ))
 
         except BaseException as e:
             return jsonify(dict(
@@ -204,7 +240,10 @@ def api_schedule_index(measure_id, page, per_page, from_str, to_str):
             ))
         finally:
             rm.log()
-    return jsonify(schedules)
+    return jsonify(dict(
+        items=schedules,
+        pagination=pagination.to_dict()
+    ))
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/",
@@ -293,7 +332,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         equipment=equipment,
         equipment_slug=equipment_slug,
         que_id=SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
-        # measures=measures,
+        measures=measures,
         # all_meas=all_meas,
         export_form=export_form,
         page=page,

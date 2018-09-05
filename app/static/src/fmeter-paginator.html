@@ -14,18 +14,27 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <dom-module id="fmeter-paginator">
     <template>
-        <style include="shared-styles">
+        <style include="fmeter-shared-styles">
       :host {
         display: block;
       }
 
 
+
+
         </style>
 
-        <template is="dom-repeat" items="[[items]]">
-            <a>
-                <paper-button raised>[[item]]</paper-button>
-            </a>
+        <template id="listRepeater" is="dom-repeat" items="[[items]]">
+            <paper-button raised="[[!isCurrent(index, page)]]" disabled="[[isCurrent(index, page)]]" on-tap="onChange">[[item]]</paper-button>
+            <!--{% if page %}-->
+                  <!--{% if page != pagination.page %}-->
+                    <!--<a href="{{ url_for(endpoint, page=page) }}">{{ page }}</a>-->
+                  <!--{% else %}-->
+                    <!--<strong>{{ page }}</strong>-->
+                  <!--{% endif %}-->
+                <!--{% else %}-->
+                  <!--<span class=ellipsis>…</span>-->
+                <!--{% endif %}-->
         </template>
     </template>
 
@@ -34,48 +43,120 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       static get is() { return 'fmeter-paginator'; }
       static get properties() {
         return {
-            count: {
+            page: {
                 type: Number,
                 notify: true,
             },
-            selected: {
+
+            perPage: {
                 type: Number,
                 notify: true,
-                value: () => 0
+                value: () => 20,
             },
-            limit: {
+            totalCount: {
                 type: Number,
                 notify: true,
-                value: () => 3
             },
-            items: {
-                type: Array,
+
+            pages: {
+                type: Number,
                 notify: true,
-                value: () => []
+                value: () => 1
             },
+
+            hasPrev: {
+                type: Boolean,
+                notify: true,
+            },
+
+            hasNext: {
+                type: Boolean,
+                notify: true,
+            },
+
+            invalid: {
+                type: Boolean,
+                notify: true,
+            },
+
+            leftEdge: {
+                type: Number,
+                notify: true,
+                value: () => 2
+            },
+            leftCurrent: {
+                type: Number,
+                notify: true,
+                value: () => 2
+            },
+            rightCurrent: {
+                type: Number,
+                notify: true,
+                value: () => 2
+            },
+            rightEdge: {
+                type: Number,
+                notify: true,
+                value: () => 2
+            }
         };
       }
 
       static get observers() {
         return [
-            'observeParameters(count, selected, limit)'
+            'observeParameters(totalCount, page, perPage)'
         ];
       }
 
-      observeParameters(count, selected, limit) {
-        let items = [];
-        items.push(1);
-
-        items.push(selected - 0);
-        items.push(selected + 1);
-        items.push(selected + 2);
-
-        items.push(count);
-        this.set('items', items);
+      isCurrent(index, page) {
+        return index + 1 === page;
       }
+
+      observeParameters(totalCount, page, perPage) {
+        if (totalCount && page && perPage) {
+            let items = [];
+
+            let pages = parseInt(Math.ceil(totalCount / parseFloat(perPage)));
+
+            let valid = page <= pages;
+            if (!valid) {
+               page = 1
+            }
+
+            let last = 0;
+            for (var num = 1; num < pages + 1; num++) {
+                if ((num <= this.leftEdge) ||
+                    (num > this.page - this.leftCurrent - 1 && num < this.page + this.rightCurrent) ||
+                    (num > this.pages - this.rightEdge)) {
+                    if (last + 1 !== num) {
+                        items.push(null);
+                    } else {
+                        last = num;
+                        items.push(num);
+                    }
+                }
+            }
+
+            this.set('invalid', !valid);
+            this.set('items', items);
+            this.set('pages', pages);
+            this.set('hasPrev', page > 0);
+            this.set('hasNext', page < pages);
+
+            this.$.listRepeater.render();
+        }
+      }
+
+        onChange(event) {
+            this.set('page', event.model.item);
+
+            console.log(this.id, 'pagination changed to', this.page);
+        }
     }
 
     window.customElements.define(FmeterPaginatorView.is, FmeterPaginatorView);
+
+
 
 
     </script>

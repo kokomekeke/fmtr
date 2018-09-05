@@ -20,41 +20,39 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <dom-module id="fmeter-measure-index-view">
     <template>
         <style include="fmeter-shared-styles">
-      :host {
-        display: block;
-
-        padding: 10px;
-      }
-
-
-
-
-
-
-
-
-
-
-
+          :host {
+            display: block;
+          }
 
 
         </style>
-        <iron-ajax url="[[equipmentDetailEndpoint]]" last-response="{{equipment}}" auto></iron-ajax>
-        <iron-ajax id="measurementIndexAjax" url="[[measurementIndexEndpoint]]" last-response="{{measures}}"
-                   loading="{{loading}}"
-                   auto>
-
+        <iron-ajax
+                url="[[equipmentDetailEndpoint]]"
+                last-response="{{equipment}}"
+                auto>
+        </iron-ajax>
+        <iron-ajax
+                id="measurementIndexAjax"
+                url="[[measurementIndexEndpoint]]"
+                params="[[measureIndexParams]]"
+                last-response="{{measures}}"
+                loading="{{loading}}"
+                auto>
         </iron-ajax>
 
-        <paper-spinner active="[[loading]]"></paper-spinner>
+        <div hidden="[[!loading]]" class="layout horizontal center">
+            <paper-spinner active="[[loading]]"></paper-spinner>
+            <label>Mérések betöltése ...</label>
+        </div>
 
-        <slot></slot>
-
+        <div>
+            <slot name="content"></slot>
+        </div>
         <!--<paper-dialog id="scheduleConfirmModal" modal>-->
         <!--<slot name="schedule"></slot>-->
         <!--</paper-dialog>-->
 
-        <div class="col-sm-7" hidden="[[!measures.length]]">
+        <div hidden="[[!measures.length]]">
             <div>
                 <div>
                     <div class="lead">Mérések <span class="badge pull-right">{{ total_count }} db</span></div>
@@ -73,7 +71,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <!--<template>-->
             <template is="dom-repeat" items="[[measures]]" as="measure">
                 <fmeter-measure-item-view
-                        id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}"
+                        id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
                         measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
                         measurement-editor-endpoint="[[measurementEditorEndpoint]]"
                         measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
@@ -86,8 +84,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </template>
             <!--</template>-->
             <!--</iron-list>-->
-
-            <fmeter-paginator count="100"></fmeter-paginator>
+            <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}"></fmeter-paginator>
         </div>
     </template>
 
@@ -174,7 +171,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             },
 
             totalCount: {
-                type: String,
+                type: Number,
+                notify: true
+            },
+            page: {
+                type: Number,
+                notify: true,
+                value: () => 1,
+            },
+
+            measureIndexParams: {
+                type: Object,
                 notify: true
             }
         };
@@ -189,7 +196,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
             'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
             'observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint)',
+            'observePageChange(page)'
         ];
+      }
+
+      constructor() {
+        super();
+        console.log(FmeterMeasureIndexView.is, 'created');
+      }
+
+      ready() {
+        super.ready();
+        console.log(FmeterMeasureIndexView.is, 'ready');
       }
 
       connectedCallback() {
@@ -243,9 +261,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
       onMeasureRefresh(event) {
         this.$.measurementIndexAjax.generateRequest();
       }
+
+      observePageChange(page) {
+        this.set('measureIndexParams', {
+            page: page
+        });
+      }
     }
 
     window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+
+
+
 
 
 
