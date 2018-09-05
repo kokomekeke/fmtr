@@ -16,6 +16,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="../bower_components/moment-js/moment-js.html">
 <link rel="import" href="fmeter-shared-styles.html">
+<link rel="import" href="fmeter-paginator.html">
 
 <dom-module id="fmeter-measure-result-index-view">
     <template>
@@ -30,7 +31,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <iron-ajax id="runIndexAjax" url="[[measureRunIndexEndpoint]][[measureId]]" last-response="{{runs}}"
                    loading="{{loading}}"
-                   auto>
+                   auto="[[opened]]">
         </iron-ajax>
 
         <paper-spinner active="[[loading]]"></paper-spinner>
@@ -42,7 +43,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss" format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                         <label>ID ([[run.id]])</label>
                     </paper-item-body>
-                    <a href="[[measureRunDetailEndpoint]][[run.id]]/2018-09-04_11:42:54/2018-09-04_11:42:54/" tabindex="-1">
+                    <a href="[[measureRunDetailEndpoint]][[run.id]]" tabindex="-1">
                         <paper-button raised>
                             Részletek
                         </paper-button>
@@ -50,6 +51,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 </paper-item>
             </template>
         </iron-list>
+
+        <fmeter-paginator count="100"></fmeter-paginator>
     </template>
 
     <script>
@@ -69,6 +72,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             measureId: {
                 type: String,
                 notify: true
+            },
+            opened: {
+                type: Boolean,
+                notify: true,
+                value: () => false
             },
        };
       }

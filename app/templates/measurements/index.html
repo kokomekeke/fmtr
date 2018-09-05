@@ -38,6 +38,8 @@
 
 <div class="row">
     <fmeter-measure-index-view
+            fake-measure-schedule-index-endpoint="{{ url_for('measurements.measurements.api_schedule_index', measure_id=0) }}"
+            fake-measure-schedule-delete-endpoint="{{ url_for('measurements.measurements.main_modify_measurement', equipment_slug =  equipment.slug, measure_id=0) }}"
             fake-measurement-editor-endpoint="{{ url_for('measurements.measurements.main_modify_measurement', equipment_slug =  equipment.slug, measure_id=0) }}"
             fake-measure-run-detail-endpoint="{{ url_for('measurements.measurements.results', equipment_slug=equipment.slug, from_str=None, page=1, run_id=0, to_str=None) }}"
             fake-measure-result-index-endpoint="{{ url_for('measurements.measurements.api_run_index', measure_id=0) }}"

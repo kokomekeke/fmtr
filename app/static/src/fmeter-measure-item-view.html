@@ -12,6 +12,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/iron-collapse/iron-collapse.html">
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
+<link rel="import" href="../bower_components/iron-list/iron-list.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
@@ -38,6 +39,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             font-size: 12px;
             -webkit-font-smoothing: antialiased;
           }
+
+
 
 
 
@@ -76,6 +79,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <paper-button raised dialog-confirm on-tap="onDelete">Igen</paper-button>
             </div>
         </paper-dialog>
+
 
         <paper-icon-item id="item">
             <div slot="item-icon" class="layout horizontal center">
@@ -123,7 +127,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </paper-icon-item>
 
 
-        <iron-collapse id="contentCollapse" class="collapse">
+        <iron-collapse id="contentCollapse" class="collapse" opened="{{opened}}">
             <div id="measure-data-{{ measure.id }}" class="collapse">
                 <hr>
                 <paper-tabs selected="{{selectedTab}}" class="nav nav-tabs nav-justified" role="tablist">
@@ -138,82 +142,52 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     </fmeter-measure-configuration-view>
 
                     <fmeter-measure-result-index-view
+                            opened="[[opened]]"
                             measure-id="[[measure.id]]"
                             measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
                             measure-run-index-endpoint="[[measureRunIndexEndpoint]]">
                     </fmeter-measure-result-index-view>
 
+
                     <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
-                        <table class="table table-striped table-hover table-condensed table-bordered">
-                            <thead>
-                            <tr>
-                                <th>{{ sched_form.run_date.label }}</th>
-                                <th>{{ sched_form.end_date.label }}</th>
-                                <th>Következő futás</th>
-                                <th>{{ sched_form.type.label }}</th>
-                                <th>Futás típusa</th>
-                                <th>Aktuális státusz</th>
-                                <th class="text-right">Műveletek</th>
-                            </tr>
-                            </thead>
+                        <div>
+                            <th>{{ sched_form.run_date.label }}</th>
+                            <th>{{ sched_form.end_date.label }}</th>
+                            <th>Következő futás</th>
+                            <th>{{ sched_form.type.label }}</th>
+                            <th>Futás típusa</th>
+                            <th>Aktuális státusz</th>
+                            <th class="text-right">Műveletek</th>
+                        </div>
 
-                            <tbody>
-                            {# SCHEDULES TBODY IS - "Lazy loaded" and Updated every 10 seconds #}
-                            </tbody>
+                        <iron-list items="[[schedules]]" as="schedule">
+                            <template>
+                                <paper-item>
+                                    <paper-item-body three-lines>
+                                        <!--Következő futás		Futás típusa	Aktuális státusz	Műveletek-->
+                                        <label>[[schedule.id]]</label>
+                                        <label>[[schedule.run_type]]</label>
+                                        <moment-js date="[[schedule.start_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
+                                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                                        <moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
+                                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                                        <moment-js date="[[schedule.next_run_time]]" date-format="YYYY-MM-DDTHH:mm:ss"
+                                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
 
-                        </table>
-
+                                    </paper-item-body>
+                                    <paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
+                                    <paper-icon-button icon="fmeter-icons:delete"></paper-icon-button>
+                                </paper-item>
+                            </template>
+                        </iron-list>
+                        <iron-ajax id="scheduleIndexAjax" url="[[measureScheduleIndexEndpoint]][[measure.id]]/"
+                                   last-response="{{schedules}}"
+                                   auto>
+                        </iron-ajax>
                     </div>
-
-
-                    <!--<div class="tab-pane results" id="results-{{ measure.id }}">-->
-                    <!--{# RESULTS PANE IS - "Lazy loaded" with AjaxReloader #}-->
-                    <!--</div>-->
 
                 </iron-pages>
 
-                <script>
-                                        const resultPaneUpdater_{{ measure.id }} = new AsyncPaginator({
-                                            measureId: {{ measure.id }},
-                                            elementIdToUpdate: 'results-{{ measure.id }}',
-                                            updateEndPoint: '{{ url_for("measurements.measurements.result_paginator",
-                                                                            measure_id=measure.id,
-                                                                            equipment_slug=equipment_slug ) }}',
-                                            from_time: "{{ from_time }}",
-                                            to_time: "{{ to_time }}"
-                                        });
-                                        resultPaneUpdater_{{ measure.id }}.init();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                </script>
             </div>
         </iron-collapse>
     </template>
@@ -292,6 +266,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         this.$.deleteConfirmModal.open();
       }
 
+      /*
+       const resultPaneUpdater_{{ measure.id }} = new AsyncPaginator({
+                                            measureId: {{ measure.id }},
+                                            elementIdToUpdate: 'results-{{ measure.id }}',
+                                            updateEndPoint: '{{ url_for("measurements.measurements.result_paginator",
+                                                                            measure_id=measure.id,
+                                                                            equipment_slug=equipment_slug ) }}',
+                                            from_time: "{{ from_time }}",
+                                            to_time: "{{ to_time }}"
+                                        });
+                                        resultPaneUpdater_{{ measure.id }}.init();
+
+      */
+
       onDelete(event) {
         let request = this.$.measureDeleteAjax.generateRequest();
         let self = this;
@@ -311,6 +299,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     }
 
     window.customElements.define(FmeterMeasureItemView.is, FmeterMeasureItemView);
+
+
 
 
 

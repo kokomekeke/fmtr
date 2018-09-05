@@ -10,9 +10,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/iron-list/iron-list.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-measure-item-view.html">
+<link rel="import" href="fmeter-paginator.html">
+
 
 <dom-module id="fmeter-measure-index-view">
     <template>
@@ -22,6 +25,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         padding: 10px;
       }
+
+
+
+
+
+
 
 
 
@@ -41,55 +50,44 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <slot></slot>
 
+        <!--<paper-dialog id="scheduleConfirmModal" modal>-->
+        <!--<slot name="schedule"></slot>-->
+        <!--</paper-dialog>-->
+
         <div class="col-sm-7" hidden="[[!measures.length]]">
-            <table class="table table-bordered">
-                <thead>
-                <tr>
-                    <th>
-                        <div>
-                            <div class="lead">Mérések <span class="badge pull-right">{{ total_count }} db</span></div>
-                        </div>
-                        <hr>
-                        <slot name="well"></slot>
+            <div>
+                <div>
+                    <div class="lead">Mérések <span class="badge pull-right">{{ total_count }} db</span></div>
+                </div>
+                <hr>
+                <slot name="well"></slot>
+            </div>
+            <div>
+                <div class="col-xs-1" style="border-right: 1px solid #DDDDDD;">
+                    <input type="checkbox" onclick="exp_widget.setAllCheckbox(this)">
+                </div>
+            </div>
 
-                    </th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td>
-                        <div class="row-fluid">
-                            <div class="col-xs-1" style="border-right: 1px solid #DDDDDD;">
-                                <input type="checkbox" onclick="exp_widget.setAllCheckbox(this)">
-                            </div>
-                            <div class="col-xs-11">
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-                <template is="dom-repeat" items="[[measures]]" as="measure">
+            <!--<iron-list items="[[measures]]" as="measure">-->
 
+            <!--<template>-->
+            <template is="dom-repeat" items="[[measures]]" as="measure">
+                <fmeter-measure-item-view
+                        id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}"
+                        measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
+                        measurement-editor-endpoint="[[measurementEditorEndpoint]]"
+                        measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
+                        measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
+                        measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
+                        measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
+                        measure-delete-endpoint="[[measureDeleteEndpoint]]"
+                        measure="[[measure]]">
+                </fmeter-measure-item-view>
+            </template>
+            <!--</template>-->
+            <!--</iron-list>-->
 
-                    <tr id="measure-{{ measure.id }}" class="measure-record" data-measure-id="{{ measure.id }}">
-                        <td>
-                            <fmeter-measure-item-view
-                                    measurement-editor-endpoint="[[measurementEditorEndpoint]]"
-                                    measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
-                                    measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
-                                    measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
-                                    measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
-                                    measure-delete-endpoint="[[measureDeleteEndpoint]]"
-                                    measure="[[measure]]">
-                            </fmeter-measure-item-view>
-
-                        </td>
-                    </tr>
-                </template>
-                </tbody>
-            </table>
-            {% if pagination.pages > 1 %}
-            <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
-            {% endif %}
+            <fmeter-paginator count="100"></fmeter-paginator>
         </div>
     </template>
 
@@ -164,6 +162,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 notify: true
             },
 
+            fakeMeasureScheduleIndexEndpoint: {
+                type: String,
+                notify: true
+            },
+
+
+            measureScheduleIndexEndpoint: {
+                type: String,
+                notify: true
+            },
+
             totalCount: {
                 type: String,
                 notify: true
@@ -179,6 +188,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             'observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint)',
             'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
             'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
+            'observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint)',
         ];
       }
 
@@ -222,12 +232,26 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
 
+      observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint) {
+        let measureScheduleIndexEndpoint = fakeMeasureScheduleIndexEndpoint.replace('0/', '');
+        this.set('measureScheduleIndexEndpoint', measureScheduleIndexEndpoint);
+        console.log('fake urp processed:', fakeMeasureScheduleIndexEndpoint, '->', measureScheduleIndexEndpoint);
+      }
+
+
+
       onMeasureRefresh(event) {
         this.$.measurementIndexAjax.generateRequest();
       }
     }
 
     window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+
+
+
+
+
+
 
 
 

@@ -562,10 +562,11 @@ class Schedule(db.Model, ModelJsonable):
         result = super().to_json()
 
         result['next_run_time'] = datetime.datetime.fromtimestamp(
-            self.job.next_run_time) if self.job and self.job.next_run_time else None
+            self.job.next_run_time).isoformat() if self.job and self.job.next_run_time.isoformat() else None
         result['statusable'] = result['next_run_time'] is not None
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
-
+        result['start_date'] = self.start_date.isoformat()
+        result['end_date'] = self.end_date.isoformat()
         return result
 
     def filtered_schedules_table_data(self, from_time=None, to_time=None):
@@ -587,6 +588,8 @@ class Schedule(db.Model, ModelJsonable):
                 .filter(ScheduledJob.next_run_time > from_time.timestamp(),
                         ScheduledJob.next_run_time < to_time.timestamp())
         return q.all()
+
+
 
 
 class ScheduleMeasure(db.Model, ModelJsonable):
