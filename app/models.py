@@ -357,6 +357,7 @@ class MeasureRun(db.Model, ModelJsonable):
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure')
     results = relationship('MeasureResult', backref='measure', lazy='dynamic', cascade="all,delete-orphan")
+    serialized_parameters = db.Column(db.TEXT(convert_unicode=True))
 
     @property
     def ended_at(self):
@@ -365,6 +366,27 @@ class MeasureRun(db.Model, ModelJsonable):
     @property
     def equipment_slug(self):
         return db_session.query(Equipment).get(self.measure.equipment_id).slug
+
+    @property
+    def parameters(self):
+        if (self.serialized_parameters is None or self.serialized_parameters == ""):
+            return self.measure.configuration
+        else:
+            return jsonpickle.decode(self.serialized_parameters)
+
+    @parameters.setter
+    def parameters(self, value):
+        if (value is None):
+            self.serialized_parameters = None
+        else:
+            self.serialized_parameters = jsonpickle.encode(value)
+
+    @property
+    def mapped_parameters(self):
+        if (self.serialized_parameters is None or self.serialized_parameters == ""):
+            return self.measure.get_label_value_map()
+        else:
+            return LabelMap.get_label_value_map(self.measure.equipment.slug, self.parameters)
 
     @property
     def results_query(self):

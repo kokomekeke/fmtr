@@ -249,14 +249,14 @@ class NardaForm(BaseMeasureForm):
     ref_level_f= FloatField(
         labels.get_label('ref_level_f'),
         validators=[
-            DataRequired('Referencia szint szükséges!'),
+            # DataRequired('Referencia szint szükséges!'),
         ],
         default='0')
 
     ref_level_normalized = FloatField(
         labels.get_label('ref_level_normalized'),
         validators=[
-            DataRequired('Referencia szint szükséges!'),
+            # DataRequired('Referencia szint szükséges!'),
         ],
         default=(k_fact+107))
 
@@ -265,8 +265,8 @@ class NardaForm(BaseMeasureForm):
     inp_att_f = IntegerField(
         labels.get_label('inp_att_f'),
         validators=[
-            DataRequired('Input attenuator is required.'),
-            NumberRange(min=0, max=50)
+            # DataRequired('Input attenuator is required.'),
+            NumberRange(min=0, max=50, message='Bemeneti csillapító értéke 0 és 50 között kell legyen.')
         ],
         default='0')
 
@@ -274,7 +274,7 @@ class NardaForm(BaseMeasureForm):
     ant_k_fact = FloatField(
         labels.get_label('ant_k_fact'),
         validators=[
-            DataRequired('Input attenuator is required.'),
-            NumberRange(min=0, max=100)
+            # DataRequired('Antenna k-factor szükséges.'),
+            NumberRange(min=0, max=100, message='Antenna k-faktor értéke 0 és 100 között kell legyen.')
         ],
         default=k_fact)
