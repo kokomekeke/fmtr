@@ -41,7 +41,10 @@ class DashWidget {
             version: document.getElementById('version'),
             ethGpibStatus: {
                 1: document.getElementById('eth_gpib_status_1'),
-                2: document.getElementById('eth_gpib_status_2')
+                2: document.getElementById('eth_gpib_status_2'),
+                3: document.getElementById('storage_status'),
+                4: document.getElementById('narda_status'),
+                5: document.getElementById('esmb_status')
             }
         }
     }
@@ -64,8 +67,12 @@ class DashWidget {
     }
 
     setGPIBStatuses(data){
-        this.elements.ethGpibStatus[1].innerHTML = this._renderGPIBStatusTemplate(1, data.eth_gpib_status_1);
-        this.elements.ethGpibStatus[2].innerHTML = this._renderGPIBStatusTemplate(2, data.eth_gpib_status_2);
+        this.elements.ethGpibStatus[1].innerHTML = this._renderGPIBStatusTemplate(1,'GPIB1', data.eth_gpib_status_1);
+        this.elements.ethGpibStatus[2].innerHTML = this._renderGPIBStatusTemplate(2,'GPIB2', data.eth_gpib_status_2);
+        this.elements.ethGpibStatus[3].innerHTML = this._renderGPIBStatusTemplate(3, 'STORAGE',data.storage_status);
+        this.elements.ethGpibStatus[4].innerHTML = this._renderGPIBStatusTemplate(4, 'NARDA', data.narda_status);
+        this.elements.ethGpibStatus[5].innerHTML = this._renderGPIBStatusTemplate(5, 'ESMB', data.esmb_status);
+
     }
 
     setEqTable(data){
@@ -97,7 +104,7 @@ class DashWidget {
         document.getElementById(`state_indicator_${i.slug}`).className = icon;
     }
 
-    _renderGPIBStatusTemplate(id, stateCode){
+    _renderGPIBStatusTemplate(id,service_name,  stateCode){
         let lookup = {
             0: {
                 text: 'nem elérhető',
@@ -117,7 +124,7 @@ class DashWidget {
         }
         let current = lookup[stateCode];
         return `<label>
-                    ETH GPIB [${id}]: <span class="glyphicon glyphicon-${current.icon} ${current.color}">
+                    STATUS [${id}][${service_name}]: <span class="glyphicon glyphicon-${current.icon} ${current.color} ${current.service}">
                                             ${current.text}
                                     </span>
                 </label>`;
