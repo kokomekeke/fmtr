@@ -7,6 +7,7 @@ from app.label_map import TypeLabelMap
 from app.models import EventLog, db_session
 
 
+
 class LoggableMixin(object):
     loggers = []
 

@@ -29,8 +29,7 @@ from flask_script import Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
-#from app.models import Equipment, db_session
-#from app.scheduler import SLUG_TO_QUEID_RESOLVER
+
 
 
 from app.exceptions import ApplicationException
@@ -45,6 +44,7 @@ class Kernel(Command):
     environment = None
     workstation = None
     visa_backend = None
+    max_que_id=None
 
     def __init__(self, app, kernel_registry):
 
@@ -266,6 +266,7 @@ class Kernel(Command):
         """
         try:
             self.environment = kwargs['environment']
+            self.max_que_id = kwargs['max_que_id']
             self.app.logger.info('Environment set to %s' % self.environment)
             current_configuration_name = 'config.%sConfig' % self.environment.title()
             self.app.config.from_object(current_configuration_name)
@@ -423,6 +424,22 @@ class Server(Kernel, Command):
                    'staging',
                    'deployment',
                    'production'
+               ],
+               help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
+        Option('--que', '-q',
+               dest='max_que_id',
+               required=True,
+               choices=[
+                   '1',
+                   '2',
+                   '3',
+                   '4',
+                   '5',
+                   '6',
+                   '7',
+                   '8',
+                   '9',
+                   '10'
                ],
                help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
         Option('--workstation', '-w',
@@ -583,9 +600,9 @@ class Server(Kernel, Command):
             
             self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
             '''
+            print('initialize the quques in kernel:'+str(self.max_que_id))
 
-            self.max_que_id=6
-            for que_id in range(1, self.max_que_id, 1): #here we set the number of the queues
+            for que_id in range(1, int(self.max_que_id), 1): #here we set the number of the queues
 
             #for measurement in self.app.config['MEASUREMENTS']:
                 '''                
