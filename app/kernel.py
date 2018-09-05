@@ -29,6 +29,9 @@ from flask_script import Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
+#from app.models import Equipment, db_session
+#from app.scheduler import SLUG_TO_QUEID_RESOLVER
+
 
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
@@ -571,8 +574,18 @@ class Server(Kernel, Command):
 
             from app.queuehandler import QueueHandler
 
+            '''
+            self.max_que_id=self.app.config['MEASUREMENTS']
+            print('current config:'+str(self.app.config))
+            equipments = db_session.query(Equipment).filter_by(
+                workstation_id=self.current_workstation.id
+            ).order_by((Equipment.name)).all()
+            
+            self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
+            '''
 
-            for que_id in range(1, 6, 1): #here we set the number of the queues
+            self.max_que_id=6
+            for que_id in range(1, self.max_que_id, 1): #here we set the number of the queues
 
             #for measurement in self.app.config['MEASUREMENTS']:
                 '''                
