@@ -348,10 +348,10 @@ class Kernel(Command):
 
             if self.app.config['RESOURCE_MANAGER'] == 'eth_gpib':
                 rm.gpib_virtual_pipe(
-                    ip_address=self.app.config['ETH_GPIB2_HOST'],
-                    port=self.app.config['ETH_GPIB2_PORT'],
-                    ip_address_1=self.app.config['ETH_GPIB1_HOST'],
-                    port1=self.app.config['ETH_GPIB1_PORT']
+                    first_card_addr=self.app.config['ETH_GPIB2_HOST'],
+                    first_card_port=self.app.config['ETH_GPIB2_PORT'],
+                    second_card_addr=self.app.config['ETH_GPIB1_HOST'],
+                    second_card_port=self.app.config['ETH_GPIB1_PORT']
                 )
                 logging.warning('ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
                 logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))

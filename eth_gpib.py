@@ -45,8 +45,8 @@ class ResourceManager(Thread):
         list_res = rm.list_resources()
         return list_res
 
-    def gpib_virtual_pipe(self, firs_card_addr, first_card_port, second_card_addr, second_card_port):
-        ResourceManager.first_card_addr=firs_card_addr
+    def gpib_virtual_pipe(self, first_card_addr, first_card_port, second_card_addr, second_card_port):
+        ResourceManager.first_card_addr=first_card_addr
         ResourceManager.first_card_port=first_card_port
         ResourceManager.second_card_addr=second_card_addr
         ResourceManager.second_card_port=second_card_port
