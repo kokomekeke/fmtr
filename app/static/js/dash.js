@@ -107,7 +107,7 @@ class DashWidget {
     _renderGPIBStatusTemplate(id,service_name,  stateCode){
         let lookup = {
             0: {
-                text: 'nem elérhető',
+                text: '   nem',
                 icon: 'transfer',
                 color: 'text-danger'
             },
