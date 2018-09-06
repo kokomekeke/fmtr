@@ -235,6 +235,7 @@ def main_delete_measurement(equipment_slug, measure_id):
 
 @blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
 def main_create_measurement(equipment_slug):
+    print('begin to make form with inst:'+str(equipment_slug))
     current_kernel.app.logger.info("Measurement '%s' create GET ..." % equipment_slug)
     measure_service = current_kernel.service(equipment_slug)  # type: Measure
     form_factory = current_kernel.service(equipment_slug + '_form_factory')
@@ -304,6 +305,7 @@ def kill_measurement_job(job_id):
 
 @blueprint.route("/measurement/apply", methods=['POST'])
 def main_apply_measurement_changes():
+    print('apply measurement in controlller')
     """
     Create new measurement at POST, get new view for GET
     :param equipment_slug:
@@ -498,6 +500,7 @@ def main_schedule_measurement(equipment_slug):
 
 @blueprint.route("/measurement/<string:equipment_slug>/validate", methods=['POST'])
 def main_validate_measurement(equipment_slug):
+    print('validate meas:'+str(equipment_slug))
     application = app.kernel()  # type: Kernel
     # Get the measurement service intance from kernel
     measure_service = application.service(equipment_slug)  # type: Measure

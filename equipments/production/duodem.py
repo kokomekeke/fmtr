@@ -601,8 +601,10 @@ class peak_index_distribution(object):
             status_bits = ''
             while (1):
                 try:
-                    act_char = bytes([distr_deframed[i]])
-
+                    try:
+                        act_char = bytes([distr_deframed[i]])
+                    except:
+                        act_char=255
                     if i == 5:
                         par_index = (act_char)
                     if i >= 6 and i <= 9:
