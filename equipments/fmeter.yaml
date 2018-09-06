@@ -669,6 +669,16 @@ devices:
 
         setter:
          q: ":DISPlay:WINDow:TRACe:Y:RLEVel {:}"
+         
+      average:
+
+        setter:
+         q: ":SENS:AVER:COUN {:}"
+
+      average_switch:
+
+        setter:
+         q: ":SENS:AVER:STAT {:}"
 
       preset:
 

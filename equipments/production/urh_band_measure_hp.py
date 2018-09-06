@@ -22,6 +22,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         rot_req = (parameters['rot_req_f'])
+        self.average_number = (parameters['avg_number_f'])
         self.k_fact = float(parameters['k_factor'])
 
         resolution = float(parameters['rbw_f'])
@@ -96,7 +97,12 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         self.write_instance('MODE ' + str(mode))
 
+        #self.average_number=50
+        self.average=':SENS:AVER:COUN '+str(self.average_number)
+        self.write_instance(str(self.average)) #TODO set avg
+        self.write_instance(':SENS:AVER:STAT OFF')
         self.write_instance(':INIT:CONT ON')  # TODO we need restart the scanning
+
 
         buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
@@ -138,8 +144,15 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
+            self.write_instance(':SENS:AVER:STAT OFF')
+            self.write_instance(str(self.average))  # TODO set avg
+            self.write_instance(':SENS:AVER:STAT ON')
 
             st_num = float(self.instance.query(':SWE:TIME?'))
+            avg_delay=(float(self.average_number)*float(st_num))+1
+            time.sleep(avg_delay)
+
+            print('hp occ current sleep:'+str(avg_delay))
 
             sweep_time = float(('%f' % st_num))
             print('st' + str(sweep_time))
