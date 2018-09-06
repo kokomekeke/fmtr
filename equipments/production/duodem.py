@@ -105,7 +105,7 @@ class EquipmentDuodem(Equipment):
 
         duod=EquipmentDuodem()
         spect = Spectrum_evaluate()  # it neccessary to call directly the service need to be operate separately
-        temp = temperature_evaluate()
+        #temp = temperature_evaluate()
         distr = peak_index_distribution()
         ch1_st = ch1_status()
         ch2_st = ch2_status()
@@ -119,7 +119,7 @@ class EquipmentDuodem(Equipment):
 
         # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
         my_duodem.on("speakEvent", spect.speak)  # not need to wait for interrupt
-        my_duodem.on("speakEvent", temp.calc_temp)  # register the rds callback
+        #my_duodem.on("speakEvent", temp.calc_temp)  # register the rds callback
         my_duodem.on("speakEvent", distr.calc_distr)  # register the rds callback
 
         # TODO this two function need to be registered, these functions write -listen functions
@@ -165,7 +165,7 @@ class EquipmentDuodem(Equipment):
 
             spectr_deframed=duodem_phy.duodem.deframing(1, spectr_data)
 
-            print('distribution deframed:' + str(spectr_deframed))
+            print('distribution deframed in temp:' + str(spectr_deframed))
             i = 0
 
             status_bits = ''
@@ -492,10 +492,7 @@ class Spectrum_evaluate(object):
         print(my_duodem.m)
         print(my_duodem.pole)
         data=my_duodem.m
-        if data[7] == 97:
-            print('good data to spectrum')
-        else:
-            print('spect not can be evaluate')
+
 
 
 
@@ -594,7 +591,7 @@ class peak_index_distribution(object):
 
             distr_deframed = duodem_phy.duodem.deframing(1, distr_data)
 
-            print('distribution deframed:' + str(distr_deframed))
+            print('distribution deframed in distribution calc:' + str(distr_deframed))
             i = 0
             flag = 0
             temp_data = ''
@@ -658,8 +655,10 @@ class ch1_status(object):
             status_bits = ''
             while (1):
                 try:
-                    act_char = bytes([ch1_deframed[i]])
-
+                    try:
+                        act_char = bytes([ch1_deframed[i]])
+                    except:
+                        act_char=255
                     if i == 5:
                         stats = (act_char)
                     if i >= 9 and i <= 12:
@@ -738,6 +737,7 @@ class ch2_status(object):
             i = 0
             # sort data by indicies
             status_bits = ''
+            #ch1_deframed!='wrong data'
             while (1):
                 try:
                     act_char = bytes([ch1_deframed[i]])
