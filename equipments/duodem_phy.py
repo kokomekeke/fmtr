@@ -136,8 +136,10 @@ class duodem(EventSystem):
             data_decode = 0xfd + mutable_bytes[1]
             del mutable_bytes[0] #delete the begin char
             del mutable_bytes[0] #delete the sqc char
-            byte_decoded = bytearray.fromhex('{:0002x}'.format((data_decode)))
-
+            try:
+                byte_decoded = bytearray.fromhex('{:0002x}'.format((data_decode)))
+            except:
+                byte_decoded=255
 
             mutable_bytes = byte_decoded + mutable_bytes
         else:
