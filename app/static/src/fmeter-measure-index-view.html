@@ -52,7 +52,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
 
-
         </style>
         <iron-ajax
                 url="[[equipmentDetailEndpoint]]"
@@ -220,13 +219,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true,
                         value: () => 1,
                     },
+                    measurePerPage: {
+                        type: Number,
+                        notify: true,
+                        value: 10,
+                    },
 
-                    measureIndexParams:
-                        {
-                            type: Object,
-                            notify:
-                                true
-                        }
+                    measureIndexParams: {
+                        type: Object,
+                        notify: true
+                    }
                 };
             }
 
@@ -309,9 +311,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             observePageChange(page) {
                 this.set('measureIndexParams', {
-                    page: page
+                    page: page,
+                    per_page: this.get('measurePerPage')
                 });
             }
+
         }
 
         window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);

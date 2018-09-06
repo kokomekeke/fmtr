@@ -30,15 +30,19 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         </style>
 
-        <iron-ajax id="runIndexAjax" url="[[measureRunIndexEndpoint]][[measure.id]]" last-response="{{runs}}"
-                   loading="{{loading}}"
-                   auto="[[opened]]">
+        <iron-ajax
+                id="runIndexAjax"
+                url="[[measureRunIndexEndpoint]][[measure.id]]"
+                last-response="{{runs}}"
+                params="[[runIndexParams]]"
+                loading="{{loading}}"
+                auto="[[opened]]">
         </iron-ajax>
 
         <paper-spinner active="[[loading]]"></paper-spinner>
 
         <div class="layout horizontal center">
-            <fmeter-paginator id="paginator" total-count="[[measure.run_count]]" page="{{page}}" per-page="5"></fmeter-paginator>
+            <fmeter-paginator id="paginator" total-count="[[measure.run_count]]" page="{{page}}" per-page="{{perPage}}"></fmeter-paginator>
             <div class="flex"></div>
             <span class="badge">[[measure.run_count]] db eredmény</span>
         </div>
@@ -95,7 +99,29 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true,
                         value: 1
                     },
+                    perPage: {
+                        type: Number,
+                        notify: true,
+                        value: 10
+                    },
+                    runIndexParams: {
+                        type: Object,
+                        notify: true
+                    },
                 };
+            }
+
+            static get observers() {
+                return [
+                    'observePageChange(page)'
+                ];
+            }
+
+            observePageChange(page) {
+                this.set('runIndexParams', {
+                    page: page,
+                    per_page: this.get('perPage')
+                });
             }
         }
 

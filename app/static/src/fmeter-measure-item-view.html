@@ -144,7 +144,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                     <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
-                        <fmeter-paginator id="schedulePaginator" total-count="[[measure.schedule_count]]" page="{{schedulePage}}" per-page="5"></fmeter-paginator>
+                        <fmeter-paginator id="schedulePaginator" total-count="[[measure.schedule_count]]" page="{{schedulePage}}" per-page="[[schedulePerPage]]"></fmeter-paginator>
 
                         <table class="table table-striped">
                             <tr>
@@ -191,9 +191,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             </template>
                         </table>
                         <!--</iron-list>-->
-                        <iron-ajax id="scheduleIndexAjax" url="[[measureScheduleIndexEndpoint]][[measure.id]]/"
-                                   last-response="{{schedules}}"
-                                   auto>
+                        <iron-ajax
+                                id="scheduleIndexAjax"
+                                url="[[measureScheduleIndexEndpoint]][[measure.id]]/"
+                                last-response="{{schedules}}"
+                                params="[[scheduleIndexParams]]"
+                                auto>
                         </iron-ajax>
                     </div>
 
@@ -247,9 +250,25 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     schedulePage: {
                         type: Number,
                         notify: true,
-                        value: 1
+                        value: () => 1
+                    },
+                    schedulePerPage: {
+                        type: Number,
+                        notify: true,
+                        value: () => 10
+                    },
+                    scheduleIndexParams: {
+                        type: Object,
+                        notify: true,
                     }
                 };
+            }
+
+
+            static get observers() {
+                return [
+                    'observeSchedulePageChange(schedulePage)'
+                ];
             }
 
             connectedCallback(event) {
@@ -259,6 +278,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             onToggle(event) {
                 this.$.contentCollapse.toggle();
+            }
+
+
+            observeSchedulePageChange(schedulePage) {
+                this.set('scheduleIndexParams', {
+                    page: schedulePage,
+                    per_page: this.get('schedulePerPage')
+                });
             }
 
             onRun(event) {
