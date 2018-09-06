@@ -428,7 +428,7 @@ class Server(Kernel, Command):
                help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
         Option('--que', '-q',
                dest='max_que_id',
-               required=True,
+               default='5',
                choices=[
                    '1',
                    '2',
@@ -602,7 +602,7 @@ class Server(Kernel, Command):
             '''
             print('initialize the quques in kernel:'+str(self.max_que_id))
 
-            for que_id in range(1, int(self.max_que_id+1), 1): #here we set the number of the queues
+            for que_id in range(1, int(self.max_que_id)+1, 1): #here we set the number of the queues
 
             #for measurement in self.app.config['MEASUREMENTS']:
                 '''                
