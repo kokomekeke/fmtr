@@ -10,6 +10,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../bower_components/paper-button/paper-button.html">
 <link rel="import" href="fmeter-shared-styles.html">
 
 <dom-module id="fmeter-paginator">
@@ -17,18 +18,36 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <style include="fmeter-shared-styles">
             :host {
                 display: block;
-                }
+            }
 
             :host div {
                 @apply --layout-horizontal;
+                @apply --layout-center;
+            }
+
+            .flip {
+                -moz-transform: scaleX(-1);
+                -o-transform: scaleX(-1);
+                -webkit-transform: scaleX(-1);
+                transform: scaleX(-1);
+                -ms-filter: "FlipH";
+            }
+
+            paper-button {
+                min-width: auto;
+                background-color: white;
+                color: black;
             }
         </style>
         <div>
-
+            <paper-icon-button icon="fmeter-icons:fast-rewind" on-tap="onPaginateFirst"></paper-icon-button>
+            <paper-icon-button icon="fmeter-icons:play-arrow" class="flip" on-tap="onPaginatePrevious"></paper-icon-button>
+            <template id="listRepeater" is="dom-repeat" items="[[items]]">
+                <paper-button raised="[[!isCurrent(index, page)]]" disabled="[[isCurrent(index, page)]]" on-tap="onChange">[[item]]</paper-button>
+            </template>
+            <paper-icon-button icon="fmeter-icons:play-arrow" on-tap="onPaginateNext"></paper-icon-button>
+            <paper-icon-button icon="fmeter-icons:fast-forward" on-tap="onPaginateLast"></paper-icon-button>
         </div>
-        <template id="listRepeater" is="dom-repeat" items="[[items]]">
-            <paper-button raised="[[!isCurrent(index, page)]]" disabled="[[isCurrent(index, page)]]" on-tap="onChange">[[item]]</paper-button>
-        </template>
     </template>
 
     <script>
@@ -145,7 +164,26 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             onChange(event) {
                 this.set('page', event.model.item);
+                console.log(this.id, 'pagination changed to', this.page);
+            }
 
+            onPaginateFirst(event) {
+                this.set('page', 1);
+                console.log(this.id, 'pagination changed to', this.page);
+            }
+
+            onPaginatePrevious(event) {
+                this.set('page', this.get('page') - 1);
+                console.log(this.id, 'pagination changed to', this.page);
+            }
+
+            onPaginateNext(event) {
+                this.set('page', this.get('page') + 1);
+                console.log(this.id, 'pagination changed to', this.page);
+            }
+
+            onPaginateLast(event) {
+                this.set('page', this.get('pages'));
                 console.log(this.id, 'pagination changed to', this.page);
             }
         }
