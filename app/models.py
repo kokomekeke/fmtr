@@ -339,6 +339,11 @@ class Measure(db.Model, ModelJsonable):
     @property
     def run_count(self):
         return db_session.query(MeasureRun).filter_by(measure_id=self.id).count()
+
+    @property
+    def schedule_count(self):
+        return db_session.query(Schedule).filter_by(measure_id=self.id).count()
+
     @property
     def last_run(self):
         q = db_session.query(MeasureRun).filter(*[

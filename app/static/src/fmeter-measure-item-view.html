@@ -144,15 +144,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                     <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
+                        <fmeter-paginator id="schedulePaginator" total-count="[[measure.schedule_count]]" page="{{schedulePage}}" per-page="5"></fmeter-paginator>
+
                         <table class="table table-striped">
                             <tr>
                                 <th>Indítva</th>
                                 <th>Befejezve</th>
                                 <th>Következő futás</th>
                                 <th>Ütemezés típusa</th>
-                                <th>Futás típusa</th>
-                                <th>Aktuális státusz</th>
-                                <th class="text-right">Műveletek</th>
+                                <!--<th>Futás típusa</th>-->
+                                <!--<th>Aktuális státusz</th>-->
+                                <th class="text-right" colspan="3">Műveletek</th>
                             </tr>
 
                             <!--<iron-list items="[[schedules]]" as="schedule">-->
@@ -173,11 +175,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                     <td>
                                         <label>[[schedule.run_type]]</label>
                                     </td>
-                                    <td></td>
-                                    <td></td>
-                                    <td>
+                                    <!--<td></td>-->
+                                    <!--<td></td>-->
+                                    <td class="layout center">
                                         <span class="label label-info">[[schedule.id]]</span>
+                                    </td>
+                                    <td class="layout center">
                                         <paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
+                                    </td>
+                                    <td class="layout center">
                                         <paper-icon-button icon="fmeter-icons:delete"></paper-icon-button>
                                     </td>
                                 </tr>
@@ -237,6 +243,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     measure: {
                         type: Object,
                         notify: true,
+                    },
+                    schedulePage: {
+                        type: Number,
+                        notify: true,
+                        value: 1
                     }
                 };
             }
