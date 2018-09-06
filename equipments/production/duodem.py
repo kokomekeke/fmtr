@@ -523,8 +523,11 @@ class temperature_evaluate(object):
             temp_data=''
             while (1):
                 try:
-                    act_char = bytes([spectr_deframed[i]])
-                    act_char=int(act_char[0])
+                    try:
+                        act_char = bytes([spectr_deframed[i]])
+                        act_char=int(act_char[0])
+                    except:
+                        act_char=255
 
                     if i >= 5 and i <= 181:
                         if i == 5:
