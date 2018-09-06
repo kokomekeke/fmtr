@@ -286,8 +286,8 @@ class Measure(db.Model, ModelJsonable):
     @property
     def mapped_configuration(self):
         c = dict(**self.configuration)
-        if 'antenna' in c.keys():
-            c['antenna'] = db_session.query(Antenna).get(c['antenna']).name
+        # if 'antenna' in c.keys():
+        #     c['antenna'] = db_session.query(Antenna).get(c['antenna']).name
 
         return LabelMap.get_label_value_map(self.equipment.slug, c)
 

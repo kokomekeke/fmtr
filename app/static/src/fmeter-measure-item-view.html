@@ -32,6 +32,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             :host {
                 display: block;
             }
+
+            td, th {
+                width: 50%;
+            }
         </style>
 
         <iron-ajax
@@ -114,7 +118,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
         <iron-collapse id="contentCollapse" class="collapse" opened="{{opened}}">
-            <div id="measure-data-{{ measure.id }}" class="collapse">
+            <div id="measure-data-{{ measure.id }}" class="well well-smt">
                 <paper-tabs selected="{{selectedTab}}" class="nav nav-tabs nav-justified" role="tablist">
                     <paper-tab>Paraméterek</paper-tab>
                     <paper-tab>Eredmények</paper-tab>

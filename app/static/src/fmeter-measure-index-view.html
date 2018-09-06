@@ -29,10 +29,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             .list-header {
                 @apply --layout-horizontal;
                 @apply --layout-center;
+                margin-top: 16px;
+                margin-bottom: 16px;
             }
 
             paper-checkbox#selectAllCheckbox {
-                margin: 16px;
+                margin-left: 16px;
             }
 
             :host div.col-sm-5 {
@@ -83,7 +85,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <slot name="well"></slot>
             </div>
             <div class="layout horizontal center">
-                <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}"></paper-checkbox>
+                <div>
+                    <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése</paper-checkbox>
+                </div>
                 <div class="flex"></div>
                 <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}" class="layout self-end"></fmeter-paginator>
             </div>

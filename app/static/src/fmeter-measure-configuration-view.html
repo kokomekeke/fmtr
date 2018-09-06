@@ -26,15 +26,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         </style>
 
-        <iron-ajax url="[[measureConfigurationEndpoint]][[measureId]]/" last-response="{{items}}" auto></iron-ajax>
+        <iron-ajax id="configurationViewAjax" url="[[measureConfigurationEndpoint]][[measureId]]/" last-response="{{data}}" content-type="text/html" handle-as="document"></iron-ajax>
+        <div hidden="[[data]]">
+            <label>Nincsenek beállított paraméterek.</label>
+        </div>
 
-        <div class="table table-striped flex">
-            <template is="dom-repeat" items="[[fields]]">
-                <div class="layout horizontal">
-                    <div class="flex self-end">[[item.label]]</div>
-                    <div class="flex self-start">[[item.value]]</div>
-                </div>
-            </template>
+        <div id="content" class="layout vertical center">
+            <!--CONFIGURATION TEMPLATE CONTENT GOES HERE-->
         </div>
     </template>
 
@@ -52,9 +50,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 notify: true
             },
             items: {
-                type: Object,
+                type: String,
                 notify: true,
-                value: () => []
             },
             fields: {
                 type: Array,
@@ -69,13 +66,36 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         ];
       }
 
-      observeItems(items) {
+      connectedCallback() {
+          super.connectedCallback();
+          let self = this;
+          let request = this.$.configurationViewAjax.generateRequest();
 
-        var fields = Object.keys(items).map(function(key){
-            return items[key];
-        });
-        console.log('set items', fields);
-        this.set('fields', fields);
+          request.completes.then(function (req) {
+                  // succesful request, argument is iron-request element
+                  let response = req.response;
+                  self.$.content.appendChild(response.getElementById('configurationTable'));
+                  console.debug(FmeterMeasureConfigurationView.is, 'set confugration HTML', response);
+              }, function (rejected) {
+                  // failed request, argument is an object
+                  let req = rejected.request;
+                  let error = rejected.error;
+                  console.warn('measure start failed', error);
+              }
+          );
+      }
+
+      observeItems(items) {
+          if (items) {
+              this.innerHtml = items;
+
+          }
+        //
+        // var fields = Object.keys(items).map(function(key){
+        //     return items[key];
+        // });
+        // console.log('set items', fields);
+        // this.set('fields', fields);
       }
     }
 

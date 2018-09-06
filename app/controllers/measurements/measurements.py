@@ -3,7 +3,7 @@ import os
 import traceback
 from datetime import datetime
 from datetime import timedelta
-from flask import Flask
+from flask import Flask, render_template_string
 
 app_flask = Flask(__name__)
 Flask(__name__, template_folder="templates")
@@ -167,6 +167,38 @@ def api_measure_configuration(measure_id):
         finally:
             rm.log()
     return jsonify(measure.mapped_configuration)
+
+@blueprint.route("/view/measure/configuration/<int:measure_id>/")
+def view_measure_configuration(measure_id):
+    """
+    TODO: kivenni, csak amiatt van benne, mert csak templatekent taroljuk a mertekegysegeket
+    :param measure_id:
+    :return:
+    """
+    with RuntimeMeasure() as rm:
+        try:
+            app.kernel().app.logger.info('api-request measure-detail for "%s" ...' % measure_id)
+            measure = db_session.query(Measure).filter(Measure.id == measure_id).one()
+            app.kernel().app.logger.info('api-request measure-detail of "%s" fetched "%s" measure' % (measure_id))
+
+        except BaseException as e:
+            return jsonify(dict(
+                message=str(e)
+            ))
+        finally:
+            rm.log()
+    return render_template_string(
+        """
+        <table id="configurationTable" class="table table-striped flex" style="width: 100%;">
+            <tbody>
+                {% include 'measurements/' + equipment.slug + '/config_form_static.html' ignore missing %}
+            </tbody>
+        </table>
+        """,
+        equipment=measure.equipment,
+        measure_config=measure.mapped_configuration,
+        shift_number=99
+    )
 
 
 @blueprint.route("/api/measure/runs/<int:measure_id>/", defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
