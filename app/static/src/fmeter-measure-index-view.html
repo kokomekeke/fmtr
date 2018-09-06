@@ -20,13 +20,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <dom-module id="fmeter-measure-index-view">
     <template>
-        <style include="">
+        <style include="fmeter-shared-styles">
             :host {
                 display: block;
                 @apply --layout-horizontal;
             }
 
-            .list-header paper-checkbox {
+            .list-header {
+                @apply --layout-horizontal;
+                @apply --layout-center;
+            }
+
+            paper-checkbox#selectAllCheckbox {
                 margin: 16px;
             }
 
@@ -40,15 +45,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin: 16px;
             }
 
-            fmeter-paginator {
-                @apply --layout-horizontal;
-                @apply --layout-center-justified;
-                margin: 16px;
-            }
-
             div[hidden] {
                 display: none;
             }
+
 
 
         </style>
@@ -82,8 +82,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <hr>
                 <slot name="well"></slot>
             </div>
-            <div class="list-header">
-                <paper-checkbox checked="{{selectAllMeasure}}"></paper-checkbox>
+            <div class="layout horizontal center">
+                <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}"></paper-checkbox>
+                <div class="flex"></div>
+                <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}" class="layout self-end"></fmeter-paginator>
             </div>
 
             <div class="layout-load" hidden="[[!loading]]">
@@ -111,7 +113,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 </template>
 
-                <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}"></fmeter-paginator>
 
             </div>
             <!--</template>-->
@@ -308,6 +309,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+
 
     </script>
 </dom-module>
