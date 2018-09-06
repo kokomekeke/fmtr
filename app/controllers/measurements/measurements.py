@@ -149,7 +149,7 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
             ))
         finally:
             rm.log()
-    return jsonify([m.to_json(additional_attributes=['configuration'], blacklisted_attributes=['config']) for m in measures])
+    return jsonify([m.to_json(additional_attributes=['configuration', 'run_count'], blacklisted_attributes=['config']) for m in measures])
 
 
 @blueprint.route("/api/measure/configuration/<int:measure_id>/")

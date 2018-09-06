@@ -337,6 +337,9 @@ class Measure(db.Model, ModelJsonable):
         return q.order_by(asc(MeasureRun.start_at)).first()
 
     @property
+    def run_count(self):
+        return db_session.query(MeasureRun).filter_by(measure_id=self.id).count()
+    @property
     def last_run(self):
         q = db_session.query(MeasureRun).filter(*[
             MeasureRun.measure_id == self.id,
@@ -354,7 +357,7 @@ class Measure(db.Model, ModelJsonable):
     @property
     def no_runs(self):
 
-        return db_session.query(MeasureRun).filter_by(measure_id=self.id).count() == 0
+        return self.run_count == 0
 
 
 class MeasureRun(db.Model, ModelJsonable):

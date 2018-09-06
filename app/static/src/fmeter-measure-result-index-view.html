@@ -23,20 +23,25 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <dom-module id="fmeter-measure-result-index-view">
     <template>
         <style include="fmeter-shared-styles">
-      :host {
-        display: block;
-      }
-
+            :host {
+                display: block;
+            }
 
 
         </style>
 
-        <iron-ajax id="runIndexAjax" url="[[measureRunIndexEndpoint]][[measureId]]" last-response="{{runs}}"
+        <iron-ajax id="runIndexAjax" url="[[measureRunIndexEndpoint]][[measure.id]]" last-response="{{runs}}"
                    loading="{{loading}}"
                    auto="[[opened]]">
         </iron-ajax>
 
         <paper-spinner active="[[loading]]"></paper-spinner>
+
+        <div class="layout horizontal center">
+            <fmeter-paginator id="paginator" total-count="[[measure.run_count]]" page="{{page}}" per-page="5"></fmeter-paginator>
+            <div class="flex"></div>
+            <span class="badge">[[measure.run_count]] db eredmény</span>
+        </div>
 
         <iron-list items="[[runs]]" as="run">
             <template>
@@ -55,38 +60,45 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </template>
         </iron-list>
 
-        <!--<fmeter-paginator count="100"></fmeter-paginator>-->
+
     </template>
 
     <script>
-    class FmeterMeasureResultIndexView extends Polymer.Element {
-      static get is() { return 'fmeter-measure-result-index-view'; }
-      static get properties() {
+        class FmeterMeasureResultIndexView extends Polymer.Element {
+            static get is() {
+                return 'fmeter-measure-result-index-view';
+            }
 
-       return {
-            measureRunIndexEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureRunDetailEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureId: {
-                type: String,
-                notify: true
-            },
-            opened: {
-                type: Boolean,
-                notify: true,
-                value: () => false
-            },
-       };
-      }
-    }
+            static get properties() {
 
-    window.customElements.define(FmeterMeasureResultIndexView.is, FmeterMeasureResultIndexView);
+                return {
+                    measureRunIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measure: {
+                        type: Object,
+                        notify: true
+                    },
+                    opened: {
+                        type: Boolean,
+                        notify: true,
+                        value: () => false
+                    },
+                    page: {
+                        type: Number,
+                        notify: true,
+                        value: 1
+                    },
+                };
+            }
+        }
 
+        window.customElements.define(FmeterMeasureResultIndexView.is, FmeterMeasureResultIndexView);
 
 
     </script>
