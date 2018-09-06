@@ -140,7 +140,7 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
             measures = measure_query.paginate(pagination.page, pagination.per_page, False).items
 
             app.kernel().app.logger.info(
-                'api-request measure-index of "%s" fetched %s measures' % (equipment_slug, len(measures)))
+                'api-request measure-index of "%s" fetched %s/%s measures' % (equipment_slug, len(measures), measure_query.count()))
 
         except BaseException as e:
             traceback.print_exc()
@@ -254,25 +254,38 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
     to_str=None
 ))
 def api_schedule_index(measure_id, page, per_page, from_str, to_str):
+    page = int(request.args.get('page') or page)
+    per_page = int(request.args.get('per_page') or per_page)
+    from_str = request.args.get('from_str')
+    to_str = request.args.get('to_str')
+
     schedules = []
     with RuntimeMeasure() as rm:
         try:
             from_time = __str2time(from_str)
             to_time = __str2time(to_str)
 
-            app.kernel().app.logger.info('api-request schedule-index for "%s" ...' % measure_id)
+            app.kernel().app.logger.info(
+                'api-request schedule-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
+                    measure_id,
+                    from_time,
+                    to_time,
+                    per_page,
+                    page
+                ))
+
 
             schedule_query = db_session.query(Schedule).filter(
                 Schedule.measure_id == measure_id,
             ).order_by(asc(Schedule.created_at))
-            total_count = schedule_query.count()
 
-            pagination = Pagination(total_count, page, per_page=per_page)
+            pagination = Pagination(total_count=schedule_query.count(), page=page, per_page=per_page)
+            schedules = schedule_query.paginate(pagination.page, pagination.per_page, False).items
 
-            schedules = [m.to_json() for m in schedule_query.paginate(pagination.page, pagination.per_page, False)]
-            app.kernel().app.logger.info('api-request schedule-index of "%s" fetched %s schedules' % (
+            app.kernel().app.logger.info('api-request schedule-index of "%s" fetched %s/%s schedules' % (
                 measure_id,
-                len(schedules)
+                len(schedules),
+                schedule_query.count()
             ))
 
         except BaseException as e:
@@ -281,10 +294,7 @@ def api_schedule_index(measure_id, page, per_page, from_str, to_str):
             ))
         finally:
             rm.log()
-    return jsonify(dict(
-        items=schedules,
-        pagination=pagination.to_dict()
-    ))
+    return jsonify([m.to_json() for m in schedules])
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/",

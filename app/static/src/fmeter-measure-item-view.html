@@ -144,36 +144,47 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                     <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
-                        <div>
-                            <th>{{ sched_form.run_date.label }}</th>
-                            <th>{{ sched_form.end_date.label }}</th>
-                            <th>Következő futás</th>
-                            <th>{{ sched_form.type.label }}</th>
-                            <th>Futás típusa</th>
-                            <th>Aktuális státusz</th>
-                            <th class="text-right">Műveletek</th>
-                        </div>
+                        <table class="table table-striped">
+                            <tr>
+                                <th>Indítva</th>
+                                <th>Befejezve</th>
+                                <th>Következő futás</th>
+                                <th>Ütemezés típusa</th>
+                                <th>Futás típusa</th>
+                                <th>Aktuális státusz</th>
+                                <th class="text-right">Műveletek</th>
+                            </tr>
 
-                        <iron-list items="[[schedules]]" as="schedule">
-                            <template>
-                                <paper-item>
-                                    <paper-item-body three-lines>
-                                        <!--Következő futás		Futás típusa	Aktuális státusz	Műveletek-->
-                                        <label>[[schedule.id]]</label>
-                                        <label>[[schedule.run_type]]</label>
+                            <!--<iron-list items="[[schedules]]" as="schedule">-->
+                            <template is="dom-repeat" items="[[schedules]]" as="schedule">
+                                <tr>
+                                    <td>
                                         <moment-js date="[[schedule.start_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                                    </td>
+                                    <td>
                                         <moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                                    </td>
+                                    <td>
                                         <moment-js date="[[schedule.next_run_time]]" date-format="YYYY-MM-DDTHH:mm:ss"
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
-
-                                    </paper-item-body>
-                                    <paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
-                                    <paper-icon-button icon="fmeter-icons:delete"></paper-icon-button>
-                                </paper-item>
+                                    </td>
+                                    <td>
+                                        <label>[[schedule.run_type]]</label>
+                                    </td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>
+                                        <span class="label label-info">[[schedule.id]]</span>
+                                        <paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
+                                        <paper-icon-button icon="fmeter-icons:delete"></paper-icon-button>
+                                    </td>
+                                </tr>
+                                </tr>
                             </template>
-                        </iron-list>
+                        </table>
+                        <!--</iron-list>-->
                         <iron-ajax id="scheduleIndexAjax" url="[[measureScheduleIndexEndpoint]][[measure.id]]/"
                                    last-response="{{schedules}}"
                                    auto>

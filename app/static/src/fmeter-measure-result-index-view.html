@@ -43,22 +43,23 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <span class="badge">[[measure.run_count]] db eredmény</span>
         </div>
 
-        <iron-list items="[[runs]]" as="run">
-            <template>
-                <paper-item>
-                    <paper-item-body class="flex" two-line>
-                        <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss" format="YYYY/MM/DD, HH:mm:ss"></moment-js>
-                        <label>ID ([[run.id]])</label>
-                    </paper-item-body>
-                    <a href="[[measureRunDetailEndpoint]][[run.id]]" tabindex="-1">
-                        <paper-button raised>
-                            Részletek
-                        </paper-button>
-                    </a>
-                    <paper-icon-button class="small" icon="fmeter-icons:delete"></paper-icon-button>
-                </paper-item>
-            </template>
-        </iron-list>
+        <!--<iron-list items="[[runs]]" as="run">-->
+        <template is="dom-repeat" items="[[runs]]" as="run">
+            <paper-item>
+                <paper-item-body class="flex" two-line>
+                    <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss" format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                </paper-item-body>
+                <span class="label label-info">ID ([[run.id]])</span>
+                <a href="[[measureRunDetailEndpoint]][[run.id]]" tabindex="-1">
+                    <paper-button raised class="small">
+                        Részletek
+                    </paper-button>
+                </a>
+                <paper-icon-button icon="fmeter-icons:delete"></paper-icon-button>
+            </paper-item>
+
+        </template>
+        <!--</iron-list>-->
 
 
     </template>

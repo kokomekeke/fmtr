@@ -106,6 +106,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <template is="dom-repeat" items="[[measures]]" as="measure">
                     <fmeter-measure-item-view
                             id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
+                            class="card"
                             measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
                             measurement-editor-endpoint="[[measurementEditorEndpoint]]"
                             measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
