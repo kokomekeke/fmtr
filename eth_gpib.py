@@ -9,65 +9,52 @@ import visa
 import app
 from visa import constants as constants_visa
 
-
-
-
 lock1 = threading.Lock()
 lock2 = threading.Lock()
 
 
-#TODO get the status with ICMP
-def test_resource_manager_1():
-    global ip_addr_1 # Ez igy...
+#TODO get the status with ICMP, for all host
+def test_resource_manager(current_ip_addr):
     if app.kernel().app.config['RESOURCE_MANAGER'] == 'eth_gpib':
-        return app.kernel().service('rm').test(ip_addr_1)
-    else:
-        return 3 # == 'VISA'
-
-def test_resource_manager_2():
-    global ip_addr # Ez igy ....
-    if app.kernel().app.config['RESOURCE_MANAGER'] == 'eth_gpib':
-        return app.kernel().service('rm').test(ip_addr)
+        return app.kernel().service('rm').test(current_ip_addr)
     else:
         return 3 # == 'VISA'
 
 
 class ResourceManager(Thread):
+    backend_for_phy = backend=''
+    first_card_addr=''
+    first_card_port=''
+    second_card_addr=''
+    second_card_port=''
     def __init__(self, backend):
-        global be
-        be = backend
+        self.backend=ResourceManager.backend_for_phy=backend
         Thread.__init__(self)
         print('eth gpib card')
 
-        # global ip_add
-        # ip_addr=ip_add
-        rm = visa.ResourceManager(be)
+        global backend_for_later
+        rm = visa.ResourceManager(self.backend)
 
         print('============================================================')
         print('ITT PÉDÁNYOSODIK AZ ETH_GPIB')
         print('============================================================')
 
     def list_resources(self):
-        rm = visa.ResourceManager(be)
+        rm = visa.ResourceManager(self.backend)
 
         list_res = rm.list_resources()
         return list_res
 
-    def gpib_virtual_pipe(self, ip_address, port, ip_address_1, port1):
-        global ip_addr
-        ip_addr = ip_address
-        global ip_addr_1
-        ip_addr_1 = ip_address_1
-
-        global prt
-        prt = port
-        global prt1
-        prt1 = port1
+    def gpib_virtual_pipe(self, first_card_addr, first_card_port, second_card_addr, second_card_port):
+        ResourceManager.first_card_addr=first_card_addr
+        ResourceManager.first_card_port=first_card_port
+        ResourceManager.second_card_addr=second_card_addr
+        ResourceManager.second_card_port=second_card_port
 
         print('============================================================')
         print('ITT ÁLLÍTJUK BE AZ ETH_GPIB ADATAIT')
-        print('GPIB0: %s:%s' % (ip_addr, port))
-        print('GPIB1: %s:%s' % (ip_addr_1, port1))
+        print('GPIB0: %s:%s' % (ResourceManager.first_card_addr, ResourceManager.first_card_port))
+        print('GPIB1: %s:%s' % (ResourceManager.second_card_addr, ResourceManager.second_card_port))
         print('============================================================')
 
     @staticmethod
@@ -93,7 +80,7 @@ class ResourceManager(Thread):
             self.stop_bits = 1
 
             Thread.__init__(self)
-            rm = visa.ResourceManager(be)
+            rm = visa.ResourceManager(ResourceManager.backend_for_phy)
             # print(gpib_dec)
             global gpib_d
             gpib_first = addr.split('::')
@@ -104,7 +91,7 @@ class ResourceManager(Thread):
                 print('2 board init')
 
                 lock2.acquire()
-                self.card = rm.open_resource('TCPIP::' + ip_addr + '::' + prt + '::SOCKET', write_termination='\n',
+                self.card = rm.open_resource('TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET', write_termination='\n',
                                              read_termination='\n')
 
                 self.card.timeout = 30000
@@ -134,7 +121,7 @@ class ResourceManager(Thread):
 
                 lock1.acquire()
 
-                self.card = rm.open_resource('TCPIP::' + str(ip_addr_1) + '::' + prt + '::SOCKET',
+                self.card = rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET',
                                              write_termination='\n',
                                              read_termination='\n')
 
@@ -142,7 +129,7 @@ class ResourceManager(Thread):
                 addr = addr.split('::')
                 addr = addr[1]
 
-                print('1 board addr:' + str(addr) + str(ip_addr_1))
+                print('1 board addr:' + str(addr) + str(ResourceManager.second_card_addr))
 
                 self.card.write('++mode 1')
                 self.card.write('++eot_enable 1')

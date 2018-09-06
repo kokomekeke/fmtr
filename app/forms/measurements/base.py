@@ -1,5 +1,5 @@
 import app
-from app.forms.validators import GreaterThan
+from app.forms.validators import GreaterThan, SmallerThan
 from app.forms.widgets import FieldTextWidget, CheckBoxWidget
 
 print('IMPORT APP.FORMS.MEASUREMENTS.BASE')
@@ -16,6 +16,11 @@ def validate_max_limit_f(form, field):
     other = form['min_limit_f']
     if field.data is not None and other.data is not None:
         GreaterThan('min_limit_f', message='Felső tolerancia nagyobb kell legyen, mint az alsó.')(form, field)
+
+def validate_min_limit_f(form, field):
+    other = form['max_limit_f']
+    if field.data is not None and other.data is not None:
+        SmallerThan('max_limit_f', message='Felső tolerancia nagyobb kell legyen, mint az alsó.')(form, field)
 
 class BaseMeasureForm(FlaskForm):
     keyword_attributes = [
