@@ -582,8 +582,12 @@ class peak_index_distribution(object):
     def calc_distr(self):
         data = (my_duodem.m)
         print(data[0])
+        try:
+            data_val=data[7]
+        except:
+            data_val=255
 
-        if data[7] == 96:
+        if data_val == 96:
 
             print("valid data to calculate distribution params")
 
@@ -649,7 +653,7 @@ class ch1_status(object):
 
             ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
 
-            print('sch1 deframed:' + str(ch1_deframed))
+            print('sch1 deframed in ch1 stat:' + str(ch1_deframed))
             i = 0
 
             status_bits = ''
@@ -733,7 +737,7 @@ class ch2_status(object):
 
             ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
 
-            print('sch1 deframed:' + str(ch1_deframed))
+            print('sch1 deframed in ch2 stat:' + str(ch1_deframed))
             i = 0
             # sort data by indicies
             status_bits = ''
