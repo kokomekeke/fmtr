@@ -38,15 +38,45 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 background-color: white;
                 color: black;
             }
+
+            /*paper-icon-button[hidden] {*/
+            /*display: none;*/
+            /*}*/
         </style>
         <div>
-            <paper-icon-button icon="fmeter-icons:fast-rewind" on-tap="onPaginateFirst"></paper-icon-button>
-            <paper-icon-button icon="fmeter-icons:play-arrow" class="flip" on-tap="onPaginatePrevious"></paper-icon-button>
+            <paper-icon-button
+                    title="Navigálás az első oldalra"
+                    icon="fmeter-icons:fast-rewind"
+                    on-tap="onPaginateFirst"
+                    hidden="[[!hasPrev]]">
+            </paper-icon-button>
+            <paper-icon-button
+                    title="Navigálás az előző oldalra"
+                    icon="fmeter-icons:play-arrow"
+                    class="flip"
+                    on-tap="onPaginatePrevious"
+                    hidden="[[!hasPrev]]">
+            </paper-icon-button>
             <template id="listRepeater" is="dom-repeat" items="[[items]]">
-                <paper-button raised="[[!isCurrent(index, page)]]" disabled="[[isCurrent(index, page)]]" on-tap="onChange">[[item]]</paper-button>
+                <paper-button
+                        title="Navigálás a [[item]]. oldalra"
+                        raised="[[!isCurrent(index, page)]]"
+                        disabled="[[isCurrent(index, page)]]"
+                        on-tap="onChange">[[item]]
+                </paper-button>
             </template>
-            <paper-icon-button icon="fmeter-icons:play-arrow" on-tap="onPaginateNext"></paper-icon-button>
-            <paper-icon-button icon="fmeter-icons:fast-forward" on-tap="onPaginateLast"></paper-icon-button>
+            <paper-icon-button
+                    title="Navigálás az következő oldalra"
+                    icon="fmeter-icons:play-arrow"
+                    on-tap="onPaginateNext"
+                    hidden="[[!hasNext]]">
+            </paper-icon-button>
+            <paper-icon-button
+                    title="Navigálás az utolsó oldalra"
+                    icon="fmeter-icons:fast-forward"
+                    on-tap="onPaginateLast"
+                    hidden="[[!hasNext]]">
+            </paper-icon-button>
         </div>
     </template>
 
@@ -155,7 +185,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     this.set('invalid', !valid);
                     this.set('items', items);
                     this.set('pages', pages);
-                    this.set('hasPrev', page > 0);
+                    this.set('hasPrev', page > 1);
                     this.set('hasNext', page < pages);
 
                     this.$.listRepeater.render();
