@@ -78,8 +78,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <div hidden="[[!measures.length]]" class="layout vertical col-sm-7">
             <div class="layout justified self-end">
-                <div>
-                    <div class="lead">Mérések <span class="badge pull-right">{{ totalCount }} db</span></div>
+                <div class="layout horizontal center">
+                    <h3 class="flex">Mérések</h3>
+                    <span class="badge">{{ totalCount }} db mérés</span>
                 </div>
                 <hr>
                 <slot name="well"></slot>
