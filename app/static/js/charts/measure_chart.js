@@ -834,13 +834,6 @@ const sat_tandberg_initiable = {
 
 
         this.default_options.options.scales.yAxes = [{
-            id: "right_axis",
-            scaleLabel: {
-                display: true,
-                labelString: 'CN,CN-margin, BER [dB]'
-            },
-            position: 'right'
-        }, {
             id: "left_axis",
             scaleLabel: {
                 display: true,
@@ -848,6 +841,13 @@ const sat_tandberg_initiable = {
             },
             position: 'left'
 
+        },{
+            id: "right_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'CN,CN-margin, BER [dB]'
+            },
+            position: 'right'
         }];
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
