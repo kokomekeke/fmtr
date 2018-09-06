@@ -1300,6 +1300,43 @@ const duodem_initiable = {
     }
 };
 
+const duodem_histogram = {
+    initChart() {
+        console.debug('duodem_initiable init chart');
+
+        let ctx = this.getCanvasContext(this.element);
+        //TODO disable all tooltip
+
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel;
+            }
+        };
+
+
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    //let: label = data.datasets[tooltipItem.datasetIndex].label;
+
+                    label: function (tooltipItem, data) {
+                        current_line_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
+                        max_curve_num=3; //each measure define the max markerable
+                        interpolation_choose=0;
+                        return tooltipItem.yLabel + ' '+data.datasets[tooltipItem.datasetIndex].label;
+                    }
+
+        };
+
+
+        this.default_options.type='bar';
+
+        //delete this.default_options.options.type;
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
 
 const esmb_fft_initiable = {
     initChart() {

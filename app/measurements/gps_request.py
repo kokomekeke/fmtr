@@ -169,6 +169,8 @@ class MeasureServiceGPSRequest(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
+        print('final displaying:' + str(self.session.data['chart_e'][0]))
+        print('final displaying data:' + str(self.session.data['chart_n']))
         return dict(
             **kwargs,
             data=self.session.data['chart_e'],

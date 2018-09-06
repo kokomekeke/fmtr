@@ -36,8 +36,8 @@ class DuodemMeasureHandler extends MeasureHandler {
         let t = this;
         t.chart_data = data;
             //t.chart.data.datasets[0].data = d.data;
-        var max_value = this.getMaxOfJson(data.data, "y");
-        var min_value = this.getMinOfJson(data.data, "y");
+        //var max_value = this.getMaxOfJson(data.data, "y");
+        //var min_value = this.getMinOfJson(data.data, "y");
 
         //t.chart.options.scales.yAxes[0].ticks.min = min_value;
         //t.chart.options.scales.yAxes[0].ticks.max = max_value;
@@ -57,7 +57,6 @@ class DuodemMeasureHandler extends MeasureHandler {
         this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red', "left_axis");
         this.initAndSetDataset(4, data.data_limit_min, this.unit, 'MIN limit', 'yellow', "left_axis");
         //TODO suit to current data
-        console.log('y axis set begin:'+Number(max_value));
 
          //this.chart.options.scales.yAxes[0].ticks.min = data.min;
         //this.chart.options.scaleOverride = 'true';
