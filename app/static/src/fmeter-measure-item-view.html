@@ -29,23 +29,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <dom-module id="fmeter-measure-item-view">
     <template>
         <style include="fmeter-shared-styles">
-          :host {
-            display: block;
-          }
+            :host {
+                display: block;
+            }
 
-          paper-button {
-            font-family: 'Roboto', 'Noto', sans-serif;
-            font-weight: normal;
-            font-size: 12px;
-            -webkit-font-smoothing: antialiased;
-          }
-
-
-
-
-
-
-
+            :host paper-icon-item {
+                border: 1px solid #e3e3e3;
+            }
 
         </style>
 
@@ -66,7 +56,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </iron-ajax>
 
         <paper-dialog id="deleteConfirmModal" modal>
-            <h2>Törlés megerősítése</h2>
+            <h2>Mérés törlés megerősítése</h2>
             <div>
                 <p>Biztosan törölni szeretné a "
                     <bold>[[measure.name]]</bold>
@@ -101,25 +91,26 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </div>
 
             <paper-item-body two-lines class="flex">
-                <label class="">{{ measure.name }}</label>
-                <span class="label label-info">ID: {{ measure.id }}</span>
+                <label>{{ measure.name }}</label>
             </paper-item-body>
+
+            <span class="label label-info">ID: {{ measure.id }}</span>
 
             <a class="btn btn-default btn-xs"
                href="[[measurementEditorEndpoint]][[measure.id]]">
-                <paper-button raised>
+                <paper-button raised class="small">
                     <iron-icon icon="fmeter-icons:settings" aria-hidden="true"></iron-icon>
                     <label>Szerkesztés</label>
                 </paper-button>
             </a>
-            <paper-button raised on-tap="onRun">
+            <paper-button raised class="small" on-tap="onRun">
                 <iron-icon icon="fmeter-icons:settings" aria-hidden="true"></iron-icon>
                 <label>Indítás most</label>
             </paper-button>
-            <paper-button raised on-tap="onSchedule">
-                <iron-icon icon="fmeter-icons:schedule" aria-hidden="true"></iron-icon>
-                <label>Ütemezés</label>
-            </paper-button>
+            <!--<paper-button raised class="small" on-tap="onSchedule">-->
+            <!--<iron-icon icon="fmeter-icons:schedule" aria-hidden="true"></iron-icon>-->
+            <!--<label>Ütemezés</label>-->
+            <!--</paper-button>-->
 
             <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete"></paper-icon-button>
 
@@ -193,139 +184,114 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     </template>
 
     <script>
-    class FmeterMeasureItemView extends Polymer.Element {
-      static get is() { return 'fmeter-measure-item-view'; }
-
-      static get properties() {
-          return {
-            measureConfigurationEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureRunImmediatelyEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureDeleteEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureRunIndexEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureRunDetailEndpoint: {
-                type: String,
-                notify: true
-            },
-            measurementEditorEndpoint: {
-                type: String,
-                notify: true
-            },
-            selectedTab: {
-                type: Number,
-                notify: true,
-                value: () => 0
-            },
-            measure: {
-                type: Object,
-                notify: true,
+        class FmeterMeasureItemView extends Polymer.Element {
+            static get is() {
+                return 'fmeter-measure-item-view';
             }
-          };
-      }
 
-      connectedCallback(event) {
-        super.connectedCallback();
-        //this.$.item.addEventListener('focused-changed', e => { this.onToggle(e) });
-      }
+            static get properties() {
+                return {
+                    measureConfigurationEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunImmediatelyEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measurementEditorEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    selectedTab: {
+                        type: Number,
+                        notify: true,
+                        value: () => 0
+                    },
+                    measure: {
+                        type: Object,
+                        notify: true,
+                    }
+                };
+            }
 
-      onToggle(event) {
-        this.$.contentCollapse.toggle();
-      }
+            connectedCallback(event) {
+                super.connectedCallback();
+                //this.$.item.addEventListener('focused-changed', e => { this.onToggle(e) });
+            }
 
-      onRun(event) {
-        let request = this.$.measureRunImmediatelyAjax.generateRequest();
-        request.completes.then(function(req) {
-            // succesful request, argument is iron-request element
-            let response = req.response;
-            console.debug('measure started', response);
-          }, function(rejected) {
-            // failed request, argument is an object
-            let req = rejected.request;
-            let error = rejected.error;
-            console.warn('measure start failed', error);
-          }
-        );
-      }
+            onToggle(event) {
+                this.$.contentCollapse.toggle();
+            }
 
-      onSchedule(event) {
+            onRun(event) {
+                let request = this.$.measureRunImmediatelyAjax.generateRequest();
+                request.completes.then(function (req) {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug('measure started', response);
+                    }, function (rejected) {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn('measure start failed', error);
+                    }
+                );
+            }
 
-      }
+            onSchedule(event) {
 
-      onConfirmDelete(event) {
-        this.$.deleteConfirmModal.open();
-      }
+            }
 
-      /*
-       const resultPaneUpdater_{{ measure.id }} = new AsyncPaginator({
-                                            measureId: {{ measure.id }},
-                                            elementIdToUpdate: 'results-{{ measure.id }}',
-                                            updateEndPoint: '{{ url_for("measurements.measurements.result_paginator",
-                                                                            measure_id=measure.id,
-                                                                            equipment_slug=equipment_slug ) }}',
-                                            from_time: "{{ from_time }}",
-                                            to_time: "{{ to_time }}"
-                                        });
-                                        resultPaneUpdater_{{ measure.id }}.init();
+            onConfirmDelete(event) {
+                this.$.deleteConfirmModal.open();
+            }
 
-      */
+            /*
+             const resultPaneUpdater_{{ measure.id }} = new AsyncPaginator({
+                                                  measureId: {{ measure.id }},
+                                                  elementIdToUpdate: 'results-{{ measure.id }}',
+                                                  updateEndPoint: '{{ url_for("measurements.measurements.result_paginator",
+                                                                                  measure_id=measure.id,
+                                                                                  equipment_slug=equipment_slug ) }}',
+                                                  from_time: "{{ from_time }}",
+                                                  to_time: "{{ to_time }}"
+                                              });
+                                              resultPaneUpdater_{{ measure.id }}.init();
 
-      onDelete(event) {
-        let request = this.$.measureDeleteAjax.generateRequest();
-        let self = this;
-        request.completes.then(function(req) {
-            // succesful request, argument is iron-request element
-            let response = req.response;
-            console.debug('measure deleted', response);
-            self.dispatchEvent(new CustomEvent('measure-refresh', { composed: true, bubbles: true }));
-          }, function(rejected) {
-            // failed request, argument is an object
-            let req = rejected.request;
-            let error = rejected.error;
-            console.warn('measure delete failed', error);
-          }
-        );
-      }
-    }
+            */
 
-    window.customElements.define(FmeterMeasureItemView.is, FmeterMeasureItemView);
+            onDelete(event) {
+                let request = this.$.measureDeleteAjax.generateRequest();
+                let self = this;
+                request.completes.then(function (req) {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug('measure deleted', response);
+                        self.dispatchEvent(new CustomEvent('measure-refresh', {composed: true, bubbles: true}));
+                    }, function (rejected) {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn('measure delete failed', error);
+                    }
+                );
+            }
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        window.customElements.define(FmeterMeasureItemView.is, FmeterMeasureItemView);
 
 
     </script>

@@ -17,7 +17,57 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <style include="iron-flex iron-flex-reverse iron-flex-alignment">
 
+            paper-button {
+                color: #fff;
+                background-color: #337ab7;
+                border-color: #2e6da4;
 
+                display: inline-block;
+                padding: 6px 12px;
+                margin-bottom: 0;
+                font-size: 14px;
+                font-weight: normal;
+                line-height: 1.42857143;
+                text-align: center;
+                white-space: nowrap;
+                vertical-align: middle;
+
+                touch-action: manipulation;
+                cursor: pointer;
+
+                user-select: none;
+                background-image: none;
+                border: 1px solid transparent;
+                border-radius: 4px;
+                /*font-family: 'Roboto', 'Noto', sans-serif;*/
+                /*font-weight: normal;*/
+                /*font-size: 12px;*/
+                /*-webkit-font-smoothing: antialiased;*/
+            }
+
+            paper-button.small {
+                padding: 3px 6px;
+                font-size: 12px;
+            }
+
+            paper-button.small iron-icon {
+                width: 12px;
+                height: 12px;
+            }
+
+            span.label.label-info {
+                background-color: #5bc0de;
+                display: inline;
+                padding: .2em .6em .3em;
+                font-size: 75%;
+                font-weight: bold;
+                line-height: 1;
+                color: #fff;
+                text-align: center;
+                white-space: nowrap;
+                vertical-align: baseline;
+                border-radius: .25em;
+            }
 
 
             .gly-spin {
@@ -318,12 +368,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             .statetable_col:hover {
                 background-color: #F5F5F5;
-            }
-
-            paper-button {
-                color: white;
-                background-color: blue;
-                text-decoration: none;
             }
 
 
