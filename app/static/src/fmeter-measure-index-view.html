@@ -21,10 +21,35 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <dom-module id="fmeter-measure-index-view">
     <template>
         <style include="">
-          :host {
-            display: block;
-            @apply: --layout-horizontal;
-          }
+            :host {
+                display: block;
+                @apply --layout-horizontal;
+            }
+
+            .list-header paper-checkbox {
+                margin-left: 16px;
+                margin-right: 16px;
+            }
+
+            :host div.col-sm-5 {
+                margin: 10px;
+            }
+
+            div.layout-load {
+                @apply --layout-vertical;
+                @apply --layout-center;
+                margin: 16px;
+            }
+
+            fmeter-paginator {
+                @apply --layout-horizontal;
+                @apply --layout-center-justified;
+                margin: 16px;
+            }
+
+            div[hidden] {
+                display: none;
+            }
 
 
         </style>
@@ -42,12 +67,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 auto>
         </iron-ajax>
 
-        <div hidden="[[!loading]]" class="layout horizontal center">
-            <paper-spinner active="[[loading]]"></paper-spinner>
-            <label>Mérések betöltése ...</label>
-        </div>
 
-        <div>
+        <div class="col-sm-5">
             <slot name="content"></slot>
         </div>
         <!--<paper-dialog id="scheduleConfirmModal" modal>-->
@@ -55,238 +76,239 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <!--</paper-dialog>-->
 
         <div hidden="[[!measures.length]]" class="layout vertical col-sm-7">
-            <div>
+            <div class="layout justified self-end">
                 <div>
                     <div class="lead">Mérések <span class="badge pull-right">{{ totalCount }} db</span></div>
                 </div>
                 <hr>
                 <slot name="well"></slot>
             </div>
-            <div>
-                <div class="col-xs-1" style="border-right: 1px solid #DDDDDD;">
-                    <input type="checkbox" onclick="exp_widget.setAllCheckbox(this)">
-                </div>
+            <div class="list-header">
+                <paper-checkbox checked="{{selectAllMeasure}}"></paper-checkbox>
             </div>
 
-            <!--<iron-list items="[[measures]]" as="measure">-->
+            <div class="layout-load" hidden="[[!loading]]">
+                <!--<div>-->
+                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+                <label hidden="[[!loading]]">Mérések betöltése ...</label>
+                <!--</div>-->
+            </div>
+            <div hidden="[[loading]]">
+                <!--<iron-list items="[[measures]]" as="measure">-->
 
-            <!--<template>-->
-            <template is="dom-repeat" items="[[measures]]" as="measure">
-                <fmeter-measure-item-view
-                        id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
-                        measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
-                        measurement-editor-endpoint="[[measurementEditorEndpoint]]"
-                        measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
-                        measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
-                        measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
-                        measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
-                        measure-delete-endpoint="[[measureDeleteEndpoint]]"
-                        measure="[[measure]]">
-                </fmeter-measure-item-view>
-            </template>
+                <!--<template>-->
+                <template is="dom-repeat" items="[[measures]]" as="measure">
+                    <fmeter-measure-item-view
+                            id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
+                            measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
+                            measurement-editor-endpoint="[[measurementEditorEndpoint]]"
+                            measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
+                            measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
+                            measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
+                            measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
+                            measure-delete-endpoint="[[measureDeleteEndpoint]]"
+                            measure="[[measure]]">
+                    </fmeter-measure-item-view>
+
+                </template>
+
+                <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}"></fmeter-paginator>
+
+            </div>
             <!--</template>-->
             <!--</iron-list>-->
-            <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}"></fmeter-paginator>
+
         </div>
     </template>
 
     <script>
-    class FmeterMeasureIndexView extends Polymer.Element {
-      static get is() { return 'fmeter-measure-index-view'; }
-
-      static get properties() {
-        return {
-            measurementIndexEndpoint: {
-                type: String,
-                notify: true
-            },
-            equipmentDetailEndpoint: {
-                type: String,
-                notify: true
-            },
-            fakeMeasureConfigurationEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureConfigurationEndpoint: {
-                type: String,
-                notify: true
-            },
-
-            fakeMeasureRunImmediatelyEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureRunImmediatelyEndpoint: {
-                type: String,
-                notify: true
-            },
-
-            fakeMeasureDeleteEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureDeleteEndpoint: {
-                type: String,
-                notify: true
-            },
-
-            fakeMeasureResultIndexEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureRunIndexEndpoint: {
-                type: String,
-                notify: true
-            },
-
-            fakeMeasureRunDetailEndpoint: {
-                type: String,
-                notify: true
-            },
-
-            measureRunDetailEndpoint: {
-                type: String,
-                notify: true
-            },
-
-            fakeMeasurementEditorEndpoint: {
-                type: String,
-                notify: true
-            },
-
-
-            measurementEditorEndpoint: {
-                type: String,
-                notify: true
-            },
-
-            fakeMeasureScheduleIndexEndpoint: {
-                type: String,
-                notify: true
-            },
-
-
-            measureScheduleIndexEndpoint: {
-                type: String,
-                notify: true
-            },
-
-            totalCount: {
-                type: Number,
-                notify: true
-            },
-            page: {
-                type: Number,
-                notify: true,
-                value: () => 1,
-            },
-
-            measureIndexParams: {
-                type: Object,
-                notify: true
+        class FmeterMeasureIndexView extends Polymer.Element {
+            static get is() {
+                return 'fmeter-measure-index-view';
             }
-        };
-      }
 
-      static get observers() {
-        return [
-            'observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint)',
-            'observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint)',
-            'observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint)',
-            'observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint)',
-            'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
-            'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
-            'observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint)',
-            'observePageChange(page)'
-        ];
-      }
+            static get properties() {
+                return {
+                    measurementIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    equipmentDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    fakeMeasureConfigurationEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureConfigurationEndpoint: {
+                        type: String,
+                        notify: true
+                    },
 
-      constructor() {
-        super();
-        console.log(FmeterMeasureIndexView.is, 'created');
-      }
+                    fakeMeasureRunImmediatelyEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunImmediatelyEndpoint: {
+                        type: String,
+                        notify: true
+                    },
 
-      ready() {
-        super.ready();
-        console.log(FmeterMeasureIndexView.is, 'ready');
-      }
+                    fakeMeasureDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
 
-      connectedCallback() {
-        super.connectedCallback();
-        this.addEventListener('measure-refresh', this.onMeasureRefresh);
-      }
+                    fakeMeasureResultIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
 
-      observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint) {
-        let measureConfigurationEndpoint = fakeMeasureConfigurationEndpoint.replace('0/', '');
-        this.set('measureConfigurationEndpoint', measureConfigurationEndpoint);
-        console.log('fake urp processed:', fakeMeasureConfigurationEndpoint, '->', measureConfigurationEndpoint);
-      }
-      observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint) {
-        let measureRunImmediatelyEndpoint = fakeMeasureRunImmediatelyEndpoint.replace('0/', '');
-        this.set('measureRunImmediatelyEndpoint', measureRunImmediatelyEndpoint);
-        console.log('fake urp processed:', fakeMeasureRunImmediatelyEndpoint, '->', measureRunImmediatelyEndpoint);
-      }
-      observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint) {
-        let measureDeleteEndpoint = fakeMeasureDeleteEndpoint.replace('0', '');
-        this.set('measureDeleteEndpoint', measureDeleteEndpoint);
-        console.log('fake urp processed:', fakeMeasureDeleteEndpoint, '->', measureDeleteEndpoint);
-      }
-      observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint) {
-        let measureResultIndexEndpoint = fakeMeasureResultIndexEndpoint.replace('0/', '');
-        this.set('measureRunIndexEndpoint', measureResultIndexEndpoint);
-        console.log('fake urp processed:', fakeMeasureResultIndexEndpoint, '->', measureResultIndexEndpoint);
-      }
-      observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint) {
-        let measureRunDetailEndpoint = fakeMeasureRunDetailEndpoint.replace('0', '');
-        this.set('measureRunDetailEndpoint', measureRunDetailEndpoint);
-        console.log('fake urp processed:', fakeMeasureRunDetailEndpoint, '->', measureRunDetailEndpoint);
-      }
+                    fakeMeasureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
 
+                    measureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
 
-      observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint) {
-        let measurementEditorEndpoint = fakeMeasurementEditorEndpoint.replace('0', '');
-        this.set('measurementEditorEndpoint', measurementEditorEndpoint);
-        console.log('fake urp processed:', fakeMeasurementEditorEndpoint, '->', measurementEditorEndpoint);
-      }
+                    fakeMeasurementEditorEndpoint: {
+                        type: String,
+                        notify: true
+                    },
 
 
+                    measurementEditorEndpoint: {
+                        type: String,
+                        notify: true
+                    },
 
-      observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint) {
-        let measureScheduleIndexEndpoint = fakeMeasureScheduleIndexEndpoint.replace('0/', '');
-        this.set('measureScheduleIndexEndpoint', measureScheduleIndexEndpoint);
-        console.log('fake urp processed:', fakeMeasureScheduleIndexEndpoint, '->', measureScheduleIndexEndpoint);
-      }
-
-
-
-      onMeasureRefresh(event) {
-        this.$.measurementIndexAjax.generateRequest();
-      }
-
-      observePageChange(page) {
-        this.set('measureIndexParams', {
-            page: page
-        });
-      }
-    }
-
-    window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+                    fakeMeasureScheduleIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
 
 
+                    measureScheduleIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    totalCount: {
+                        type: Number,
+                        notify: true
+                    },
+                    page: {
+                        type: Number,
+                        notify: true,
+                        value: () => 1,
+                    },
+
+                    measureIndexParams:
+                        {
+                            type: Object,
+                            notify:
+                                true
+                        }
+                };
+            }
+
+            static get observers() {
+                return [
+                    'observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint)',
+                    'observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint)',
+                    'observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint)',
+                    'observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint)',
+                    'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
+                    'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
+                    'observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint)',
+                    'observePageChange(page)'
+                ];
+            }
+
+            constructor() {
+                super();
+                console.log(FmeterMeasureIndexView.is, 'created');
+            }
+
+            ready() {
+                super.ready();
+                console.log(FmeterMeasureIndexView.is, 'ready');
+            }
+
+            connectedCallback() {
+                super.connectedCallback();
+                this.addEventListener('measure-refresh', this.onMeasureRefresh);
+            }
+
+            observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint) {
+                let measureConfigurationEndpoint = fakeMeasureConfigurationEndpoint.replace('0/', '');
+                this.set('measureConfigurationEndpoint', measureConfigurationEndpoint);
+                console.log('fake urp processed:', fakeMeasureConfigurationEndpoint, '->', measureConfigurationEndpoint);
+            }
+
+            observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint) {
+                let measureRunImmediatelyEndpoint = fakeMeasureRunImmediatelyEndpoint.replace('0/', '');
+                this.set('measureRunImmediatelyEndpoint', measureRunImmediatelyEndpoint);
+                console.log('fake urp processed:', fakeMeasureRunImmediatelyEndpoint, '->', measureRunImmediatelyEndpoint);
+            }
+
+            observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint) {
+                let measureDeleteEndpoint = fakeMeasureDeleteEndpoint.replace('0', '');
+                this.set('measureDeleteEndpoint', measureDeleteEndpoint);
+                console.log('fake urp processed:', fakeMeasureDeleteEndpoint, '->', measureDeleteEndpoint);
+            }
+
+            observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint) {
+                let measureResultIndexEndpoint = fakeMeasureResultIndexEndpoint.replace('0/', '');
+                this.set('measureRunIndexEndpoint', measureResultIndexEndpoint);
+                console.log('fake urp processed:', fakeMeasureResultIndexEndpoint, '->', measureResultIndexEndpoint);
+            }
+
+            observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint) {
+                let measureRunDetailEndpoint = fakeMeasureRunDetailEndpoint.replace('0', '');
+                this.set('measureRunDetailEndpoint', measureRunDetailEndpoint);
+                console.log('fake urp processed:', fakeMeasureRunDetailEndpoint, '->', measureRunDetailEndpoint);
+            }
 
 
+            observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint) {
+                let measurementEditorEndpoint = fakeMeasurementEditorEndpoint.replace('0', '');
+                this.set('measurementEditorEndpoint', measurementEditorEndpoint);
+                console.log('fake urp processed:', fakeMeasurementEditorEndpoint, '->', measurementEditorEndpoint);
+            }
 
 
+            observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint) {
+                let measureScheduleIndexEndpoint = fakeMeasureScheduleIndexEndpoint.replace('0/', '');
+                this.set('measureScheduleIndexEndpoint', measureScheduleIndexEndpoint);
+                console.log('fake urp processed:', fakeMeasureScheduleIndexEndpoint, '->', measureScheduleIndexEndpoint);
+            }
 
 
+            onMeasureRefresh(event) {
+                this.$.measurementIndexAjax.generateRequest();
+            }
 
+            observePageChange(page) {
+                this.set('measureIndexParams', {
+                    page: page
+                });
+            }
+        }
 
-
-
-
-
-
+        window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
 
     </script>
 </dom-module>
