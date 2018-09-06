@@ -9,7 +9,7 @@ from sqlalchemy import asc, desc
 from app.models import Equipment, EventLog
 import app.forms.login_form
 from app.models import User, db_session, Equipment, Role
-from eth_gpib import test_resource_manager_1, test_resource_manager_2
+from eth_gpib import test_resource_manager
 
 print('IMPORT APP.CONTROLLERS.HOME')
 
@@ -129,8 +129,11 @@ def get_is_working():
     sys_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     dict_to_send = dict(
-        eth_gpib_status_1=test_resource_manager_1(),
-        eth_gpib_status_2=test_resource_manager_2(),
+        eth_gpib_status_1=test_resource_manager('10.0.1.5'),
+        eth_gpib_status_2=test_resource_manager('10.0.1.8'),
+        storage_status=test_resource_manager('10.0.2.3'),
+        narda_status=test_resource_manager('10.0.1.7'),
+        esmb_status=test_resource_manager('10.0.1.6'),
         measure_dict=measure_dict,
         sys_time=sys_time
     )
