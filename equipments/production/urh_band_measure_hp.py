@@ -96,6 +96,9 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         self.write_instance('MODE ' + str(mode))
 
+        average=':SENS:AVER:COUN 50'
+        self.write_instance(str(average)) #TODO set avg
+        self.write_instance(':SENS:AVER:STAT ON')
         self.write_instance(':INIT:CONT ON')  # TODO we need restart the scanning
 
         buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
