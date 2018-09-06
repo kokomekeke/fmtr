@@ -11,6 +11,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/iron-list/iron-list.html">
+<link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-measure-item-view.html">
@@ -19,9 +20,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <dom-module id="fmeter-measure-index-view">
     <template>
-        <style include="fmeter-shared-styles">
+        <style include="">
           :host {
             display: block;
+            @apply: --layout-horizontal;
           }
 
 
@@ -52,10 +54,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <!--<slot name="schedule"></slot>-->
         <!--</paper-dialog>-->
 
-        <div hidden="[[!measures.length]]">
+        <div hidden="[[!measures.length]]" class="layout vertical col-sm-7">
             <div>
                 <div>
-                    <div class="lead">Mérések <span class="badge pull-right">{{ total_count }} db</span></div>
+                    <div class="lead">Mérések <span class="badge pull-right">{{ totalCount }} db</span></div>
                 </div>
                 <hr>
                 <slot name="well"></slot>
