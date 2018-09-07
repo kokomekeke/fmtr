@@ -48,6 +48,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
 
+
         </style>
         <iron-ajax
                 url="[[equipmentDetailEndpoint]]"
@@ -90,42 +91,47 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             <div class="layout horizontal center" hidden="[[loading]]">
                 <div>
-                    <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése</paper-checkbox>
+                    <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
+                    </paper-checkbox>
                 </div>
                 <div class="flex"></div>
-                <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}" class="layout self-end"></fmeter-paginator>
+                <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}"
+                                  class="layout self-end"></fmeter-paginator>
             </div>
 
 
             <div hidden="[[loading]]">
-                <!--<iron-list items="[[measures]]" as="measure">-->
-
+            <!--<iron-list items="[[measures]]" as="measure">-->
                 <!--<template>-->
-                <template is="dom-repeat" items="[[measures]]" as="measure">
-                    <fmeter-measure-item-view
-                            id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
-                            class="card"
-                            measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
-                            measurement-editor-endpoint="[[measurementEditorEndpoint]]"
-                            measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
-                            measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
-                            measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
-                            measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
-                            measure-delete-endpoint="[[measureDeleteEndpoint]]"
-                            measure="[[measure]]">
-                    </fmeter-measure-item-view>
+                    <template is="dom-repeat" items="[[measures]]" as="measure">
+                        <fmeter-measure-item-view
+                                id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
+                                class="card"
+                                measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
+                                measurement-editor-endpoint="[[measurementEditorEndpoint]]"
+                                measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
+                                measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
+                                measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
+                                measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
+                                measure-delete-endpoint="[[measureDeleteEndpoint]]"
+                                measure="[[measure]]">
+                        </fmeter-measure-item-view>
 
-                </template>
+                    </template>
 
 
-            </div>
-            <!--</template>-->
-            <!--</iron-list>-->
 
+                <!--</template>-->
+                <!--</iron-list>-->
+</div>
         </div>
     </template>
 
     <script>
+        // Gesture events like tap and track generated from touch will not be
+        // preventable, allowing for better scrolling performance.
+        Polymer.setPassiveTouchGestures(true);
+
         class FmeterMeasureIndexView extends Polymer.Element {
             static get is() {
                 return 'fmeter-measure-index-view';
@@ -256,7 +262,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             connectedCallback() {
                 super.connectedCallback();
-                this.addEventListener('measure-refresh', this.onMeasureRefresh);
+                this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
             }
 
             observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint) {
@@ -318,6 +324,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+
 
 
     </script>
