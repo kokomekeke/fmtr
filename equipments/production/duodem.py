@@ -630,7 +630,7 @@ class peak_index_distribution(object):
                     break
 
                 i = i + 1
-            if err_stat==True:
+            if err_stat==False:
                 result = str(par_index) + 'None,' + str(index_occurance_number) + 'None'
             else:
                 result='None'
