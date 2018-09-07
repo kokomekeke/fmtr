@@ -133,9 +133,9 @@ class duodem(EventSystem):
         # decode message
         try:
             data_phy=mutable_bytes[0]
-        except:
+        except IndexError:
             data_phy =255
-            mutable_bytes[0]=255
+
 
         if data_phy == 253:
             data_decode = 0xfd + mutable_bytes[1]
@@ -150,7 +150,7 @@ class duodem(EventSystem):
 
             mutable_bytes = byte_decoded + mutable_bytes
         else:
-            data_decode = mutable_bytes[0]
+            mutable_bytes=bytearray(b'\xff')
 
         #crc check part
         data=bytearray(b'\x00')+mutable_bytes

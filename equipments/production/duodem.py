@@ -233,7 +233,12 @@ class EquipmentDuodem(Equipment):
 
         status = duodem_phy.duodem.deframing(1, data)
 
-        if data[7] == 37 and status!='wrong data':
+        try:
+            data_phy=data[7]
+        except IndexError:
+            data_phy=255
+
+        if data_phy == 37 and status!='wrong data':
 
             print("valid data to calculate ch2 params")
 
