@@ -37,6 +37,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 width: 50%;
             }
 
+            paper-icon-item {
+                padding: 0px;
+            }
+
             paper-item-body {
                 margin-left: 16px;
                 margin-right: 16px;
@@ -100,8 +104,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             <span class="label label-info">ID: {{ measure.id }}</span>
 
-            <a class="btn btn-default btn-xs"
-               href="[[measurementEditorEndpoint]][[measure.id]]">
+            <a href="[[measurementEditorEndpoint]][[measure.id]]">
                 <paper-button raised class="small">
                     <iron-icon icon="fmeter-icons:settings" aria-hidden="true"></iron-icon>
                     <label>Szerkesztés</label>
@@ -116,7 +119,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <!--<label>Ütemezés</label>-->
             <!--</paper-button>-->
 
-            <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete"></paper-icon-button>
+            <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete" class="btn-danger"></paper-icon-button>
 
 
         </paper-icon-item>
@@ -129,6 +132,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <paper-tab>Eredmények</paper-tab>
                     <paper-tab>Ütemezés</paper-tab>
                 </paper-tabs>
+                <hr />
                 <iron-pages selected="[[selectedTab]]">
                     <fmeter-measure-configuration-view
                             measure-id="[[measure.id]]"
@@ -184,7 +188,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                         <paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
                                     </td>
                                     <td class="layout center">
-                                        <paper-icon-button icon="fmeter-icons:delete"></paper-icon-button>
+                                        <paper-icon-button icon="fmeter-icons:delete" class="btn-danger"></paper-icon-button>
                                     </td>
                                 </tr>
                                 </tr>

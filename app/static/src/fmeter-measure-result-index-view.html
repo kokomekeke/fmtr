@@ -39,32 +39,37 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 auto="[[opened]]">
         </iron-ajax>
 
-        <paper-spinner active="[[loading]]"></paper-spinner>
+        <div class="layout-load" hidden="[[!loading]]">
+            <!--<div>-->
+            <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+            <label hidden="[[!loading]]">Futások betöltése ...</label>
+            <!--</div>-->
+        </div>
 
-        <div class="layout horizontal center">
+        <div class="layout horizontal center" hidden="[[loading]]">
             <fmeter-paginator id="paginator" total-count="[[measure.run_count]]" page="{{page}}" per-page="{{perPage}}"></fmeter-paginator>
             <div class="flex"></div>
             <span class="badge">[[measure.run_count]] db eredmény</span>
         </div>
+        <div hidden="[[loading]]">
+            <!--<iron-list items="[[runs]]" as="run">-->
+            <template is="dom-repeat" items="[[runs]]" as="run">
+                <paper-item>
+                    <paper-item-body class="flex" two-line>
+                        <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss" format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                    </paper-item-body>
+                    <span class="label label-info">ID ([[run.id]])</span>
+                    <a href="[[measureRunDetailEndpoint]][[run.id]]" tabindex="-1">
+                        <paper-button raised class="small">
+                            Részletek
+                        </paper-button>
+                    </a>
+                    <paper-icon-button icon="fmeter-icons:delete"></paper-icon-button>
+                </paper-item>
 
-        <!--<iron-list items="[[runs]]" as="run">-->
-        <template is="dom-repeat" items="[[runs]]" as="run">
-            <paper-item>
-                <paper-item-body class="flex" two-line>
-                    <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss" format="YYYY/MM/DD, HH:mm:ss"></moment-js>
-                </paper-item-body>
-                <span class="label label-info">ID ([[run.id]])</span>
-                <a href="[[measureRunDetailEndpoint]][[run.id]]" tabindex="-1">
-                    <paper-button raised class="small">
-                        Részletek
-                    </paper-button>
-                </a>
-                <paper-icon-button icon="fmeter-icons:delete"></paper-icon-button>
-            </paper-item>
-
-        </template>
-        <!--</iron-list>-->
-
+            </template>
+            <!--</iron-list>-->
+        </div>
 
     </template>
 

@@ -41,11 +41,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin: 10px;
             }
 
-            div.layout-load {
-                @apply --layout-vertical;
-                @apply --layout-center;
-                margin: 16px;
-            }
+
 
             div[hidden] {
                 display: none;
@@ -84,13 +80,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <hr>
                 <slot name="well"></slot>
             </div>
-            <div class="layout horizontal center">
-                <div>
-                    <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése</paper-checkbox>
-                </div>
-                <div class="flex"></div>
-                <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}" class="layout self-end"></fmeter-paginator>
-            </div>
 
             <div class="layout-load" hidden="[[!loading]]">
                 <!--<div>-->
@@ -98,6 +87,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <label hidden="[[!loading]]">Mérések betöltése ...</label>
                 <!--</div>-->
             </div>
+
+            <div class="layout horizontal center" hidden="[[loading]]">
+                <div>
+                    <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése</paper-checkbox>
+                </div>
+                <div class="flex"></div>
+                <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}" class="layout self-end"></fmeter-paginator>
+            </div>
+
+
             <div hidden="[[loading]]">
                 <!--<iron-list items="[[measures]]" as="measure">-->
 
