@@ -81,7 +81,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <paper-icon-item id="item">
             <div slot="item-icon" class="layout horizontal center">
-                <paper-checkbox checked></paper-checkbox>
+                <paper-checkbox checked="[[checked]]" on-tap="onSelectChange"></paper-checkbox>
                 <paper-icon-button on-tap="onToggle" icon="[[currentIcon]]"></paper-icon-button>
 
 
@@ -273,6 +273,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     opened: {
                         type: Boolean,
                         notify: true
+                    },
+                    checked: {
+                        type: Boolean,
+                        notify: true
+                    },
+
+                    selectedMeasures: {
+                        type: Array,
+                        notify: true
                     }
                 };
             }
@@ -282,6 +291,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 return [
                     'observeSchedulePageChange(schedulePage)',
                     'observeOpened(opened)',
+                    'observeChecked(selectedMeasures)',
                 ];
             }
 
@@ -290,8 +300,25 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 //this.$.item.addEventListener('focused-changed', e => { this.onToggle(e) });
             }
 
+
+
             onToggle(event) {
                 this.$.contentCollapse.toggle();
+            }
+
+            observeChecked(selectedMeasures) {
+                let checked = this.get('selectedMeasures').indexOf(this.get('measure.id') !== -1);
+                this.set('checked', checked);
+            }
+
+            onSelectChange(event) {
+                let index = this.get('selectedMeasures').indexOf(this.get('measure.id'));
+                if (index === -1) {
+                    this.push('selectedMeasures', this.get('measure.id'));
+                } else {
+                    this.splice('selectedMeasures', index, 1);
+                }
+                console.debug('selecte measures changed:', this.get('selectedMeasures'));
             }
 
             observeOpened(opened) {

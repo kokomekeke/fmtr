@@ -77,9 +77,12 @@ class ExportWidget {
         formData['generate_images'] = this.elements.generate_images_chechkbox.checked;
         formData['concat_measures'] = this.elements.concat_measures_chechkbox.checked;
         formData['filter_to_filename'] = this.elements.filter_to_filename_checkbox.checked;
-        formData['checkbox_states'] = JSON.parse(localStorage.getItem(this.local_storage_addr));
+//        formData['checkbox_states'] = JSON.parse(localStorage.getItem(this.local_storage_addr));
+        formData['checkbox_states'] = document.getElementById('measureIndexView').selectedMeasures;
 
         formData = JSON.stringify(formData);
+
+        console.debug('export form data to submit', formData);
 
         const export_req = new XMLHttpRequest();
 

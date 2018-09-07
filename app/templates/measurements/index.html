@@ -40,7 +40,7 @@
 
 
     <fmeter-measure-index-view
-
+            id="measureIndexView"
             fake-measure-schedule-index-endpoint="{{ url_for('measurements.measurements.api_schedule_index', measure_id=0) }}"
             fake-measure-schedule-delete-endpoint="{{ url_for('measurements.measurements.main_modify_measurement', equipment_slug =  equipment.slug, measure_id=0) }}"
             fake-measurement-editor-endpoint="{{ url_for('measurements.measurements.main_modify_measurement', equipment_slug =  equipment.slug, measure_id=0) }}"
