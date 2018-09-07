@@ -663,10 +663,13 @@ class ch1_status(object):
 
             status_bits = ''
             while (1):
+
                 try:
                     try:
+                        error_stat = False
                         act_char = bytes([ch1_deframed[i]])
                     except:
+                        error_stat=True
                         break
                     if i == 5:
                         stats = (act_char)
@@ -687,27 +690,32 @@ class ch1_status(object):
 
 
                 except IndexError:
+                    error_stat=True
                     break
 
                 i = i + 1
 
             # calculation of the input level and amplifier
 
-            print('inp val in hex:' + str(inputval))
-            print('ampl in hex:' + str(amplifier))
+            if error_stat==False:
 
-            # amplifier=np.float32((amplifier))
+                print('inp val in hex:' + str(inputval))
+                print('ampl in hex:' + str(amplifier))
 
-            inputval = struct.unpack('>f', inputval)  # decode the ieee 754 32 bit floating number
+                # amplifier=np.float32((amplifier))
 
-            amplifier = struct.unpack('>f', amplifier)  # decode the ieee 754 32 bit floating number
-            print('direct result:' + str(amplifier))
-            print('direct res inp val:' + str(inputval))
+                inputval = struct.unpack('>f', inputval)  # decode the ieee 754 32 bit floating number
 
-            print('ch1 status:' + str(stats))
-            print('ch1 status indicator bits:' + str(status_bits))
+                amplifier = struct.unpack('>f', amplifier)  # decode the ieee 754 32 bit floating number
+                print('direct result:' + str(amplifier))
+                print('direct res inp val:' + str(inputval))
 
-            result = str(inputval) + 'dBuV,' + str(amplifier) + 'dB'
+                print('ch1 status:' + str(stats))
+                print('ch1 status indicator bits:' + str(status_bits))
+
+                result = str(inputval) + 'dBuV,' + str(amplifier) + 'dB'
+            else:
+                result='None'
         else:
 
             result = 'None'
