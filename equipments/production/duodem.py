@@ -610,8 +610,10 @@ class peak_index_distribution(object):
                     #TODO if distr_deframed=='wrong data':
                     #TODO break or restart
                     try:
+                        err_stat=False
                         act_char = bytes([distr_deframed[i]])
                     except:
+                        err_stat=True
                         break
                     if i == 5:
                         par_index = (act_char)
@@ -628,8 +630,10 @@ class peak_index_distribution(object):
                     break
 
                 i = i + 1
-
-            result = str(par_index) + 'None,' + str(index_occurance_number) + 'None'
+            if err_stat==True:
+                result = str(par_index) + 'None,' + str(index_occurance_number) + 'None'
+            else:
+                result='None'
         else:
 
             result = 'None'
