@@ -605,7 +605,7 @@ class peak_index_distribution(object):
                     try:
                         act_char = bytes([distr_deframed[i]])
                     except:
-                        act_char=255
+                        break
                     if i == 5:
                         par_index = (act_char)
                     if i >= 6 and i <= 9:
