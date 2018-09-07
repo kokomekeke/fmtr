@@ -602,6 +602,8 @@ class peak_index_distribution(object):
             status_bits = ''
             while (1):
                 try:
+                    #TODO if distr_deframed=='wrong data':
+                    #TODO break or restart
                     try:
                         act_char = bytes([distr_deframed[i]])
                     except:
@@ -644,8 +646,11 @@ class ch1_status(object):
 
         data = (my_duodem.m)
         print(data[0])
-
-        if data[7] == 38:
+        try:
+            data_phy=data[7]
+        except:
+            data_phy=255
+        if data_phy == 38:
 
             print("valid data to calculate ch1 params")
 
@@ -662,7 +667,7 @@ class ch1_status(object):
                     try:
                         act_char = bytes([ch1_deframed[i]])
                     except:
-                        act_char=255
+                        break
                     if i == 5:
                         stats = (act_char)
                     if i >= 9 and i <= 12:

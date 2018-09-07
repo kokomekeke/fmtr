@@ -131,8 +131,13 @@ class duodem(EventSystem):
 
         del mutable_bytes[i_m - 1:i_m + 2]  # del mutable_bytes[10:11] #remove crc and xff
         # decode message
+        try:
+            data_phy=mutable_bytes[0]
+        except:
+            data_phy =255
+            mutable_bytes[0]=255
 
-        if mutable_bytes[0] == 253:
+        if data_phy == 253:
             data_decode = 0xfd + mutable_bytes[1]
             del mutable_bytes[0] #delete the begin char
             del mutable_bytes[0] #delete the sqc char
