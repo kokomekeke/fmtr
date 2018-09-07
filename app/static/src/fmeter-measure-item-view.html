@@ -82,7 +82,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <paper-icon-item id="item">
             <div slot="item-icon" class="layout horizontal center">
                 <paper-checkbox checked></paper-checkbox>
-                <paper-icon-button on-tap="onToggle" icon="fmeter-icons:add-circle"></paper-icon-button>
+                <paper-icon-button on-tap="onToggle" icon="[[currentIcon]]"></paper-icon-button>
 
 
                 <!--<input type="checkbox"-->
@@ -264,6 +264,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     scheduleIndexParams: {
                         type: Object,
                         notify: true,
+                    },
+                    currentIcon: {
+                        type: String,
+                        notify: true,
+                        value: () => 'fmeter-icons:add-circle'
+                    },
+                    opened: {
+                        type: Boolean,
+                        notify: true
                     }
                 };
             }
@@ -271,7 +280,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             static get observers() {
                 return [
-                    'observeSchedulePageChange(schedulePage)'
+                    'observeSchedulePageChange(schedulePage)',
+                    'observeOpened(opened)',
                 ];
             }
 
@@ -284,6 +294,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 this.$.contentCollapse.toggle();
             }
 
+            observeOpened(opened) {
+                this.set('currentIcon', opened ? 'fmeter-icons:add-circle-outline' : 'fmeter-icons:add-circle');
+            }
 
             observeSchedulePageChange(schedulePage) {
                 this.set('scheduleIndexParams', {
