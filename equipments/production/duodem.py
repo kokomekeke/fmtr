@@ -114,6 +114,8 @@ class EquipmentDuodem(Equipment):
 
         #duodem_functions.if2_restart(1)
         #time.sleep(2)
+        duodem_functions.hw_reset(port)
+        time.sleep(10)
         duodem_functions.cont_if2_measure(port)
 
 
