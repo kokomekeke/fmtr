@@ -14,6 +14,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="../bower_components/app-storage/app-localstorage/app-localstorage-document.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-measure-item-view.html">
 
@@ -53,6 +54,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
         </style>
+
+        <app-localstorage-document key="[[equipment.slug]]-checkbox_states" data="{{selectedMeasures}}">
+        </app-localstorage-document>
+
         <iron-ajax
                 url="[[equipmentDetailEndpoint]]"
                 last-response="{{equipment}}"

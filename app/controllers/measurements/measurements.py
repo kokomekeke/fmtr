@@ -983,10 +983,7 @@ def export_batch(equipment_slug):
 
         equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 
-        measure_seq = []
-        for k in request_json['checkbox_states'].keys():
-            if request_json['checkbox_states'].get(k) == True:
-                measure_seq.append(k)
+        measure_seq = request_json['checkbox_states']
 
         current_kernel.socketio.emit("export_state", dict(
             text_log='%d darab mérés kijelölve exportra' % len(measure_seq),

@@ -37,6 +37,7 @@
     "paper-spinner": "^2.1.0",
     "iron-list": "PolymerElements/iron-list#^2.0.19",
     "moment-js": "git://github.com/lordoftheflies/moment-js#^0.7.2",
-    "plutonium-pagination": "lordoftheflies/plutonium-pagination#0.0.4"
+    "plutonium-pagination": "lordoftheflies/plutonium-pagination#0.0.4",
+    "app-storage": "PolymerElements/app-storage#^2.1.2"
   }
 }
