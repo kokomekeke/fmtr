@@ -277,6 +277,7 @@ def api_schedule_index(measure_id, page, per_page, from_str, to_str):
 
             schedule_query = db_session.query(Schedule).filter(
                 Schedule.measure_id == measure_id,
+                Schedule.run_type != Schedule.RUN_TYPE_IMMEDIATE,
             ).order_by(asc(Schedule.created_at))
 
             pagination = Pagination(total_count=schedule_query.count(), page=page, per_page=per_page)
