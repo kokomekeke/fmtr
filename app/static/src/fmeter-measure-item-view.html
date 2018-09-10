@@ -47,6 +47,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin-right: 16px;
             }
 
+
+
         </style>
 
         <iron-ajax
@@ -288,7 +290,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     },
                     checked: {
                         type: Boolean,
-                        notify: true
+                        notify: true,
+                        value: () => false
                     },
 
                     selectedMeasures: {
@@ -319,18 +322,23 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             observeChecked(selectedMeasures) {
-                let checked = this.get('selectedMeasures').indexOf(this.get('measure.id') !== -1);
-                this.set('checked', checked);
+                let contains = this.get('selectedMeasures').indexOf(this.get('measure.id')) !== -1;
+                this.set('checked', contains);
+                console.debug(this.id, contains ? 'select measure': 'unselect measure', this.get('measure.name'));
             }
 
             onSelectChange(event) {
                 let index = this.get('selectedMeasures').indexOf(this.get('measure.id'));
-                if (index === -1) {
+                let checked = index === -1;
+                if (checked) {
                     this.push('selectedMeasures', this.get('measure.id'));
                 } else {
                     this.splice('selectedMeasures', index, 1);
                 }
-                console.debug('selecte measures changed:', this.get('selectedMeasures'));
+
+                this.set('checked', checked);
+
+                console.debug('selected measures changed:', this.get('selectedMeasures'));
             }
 
             observeOpened(opened) {
@@ -400,6 +408,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterMeasureItemView.is, FmeterMeasureItemView);
+
+
 
 
 

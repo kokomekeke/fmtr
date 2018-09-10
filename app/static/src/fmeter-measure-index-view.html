@@ -51,6 +51,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
 
+
         </style>
         <iron-ajax
                 url="[[equipmentDetailEndpoint]]"
@@ -97,12 +98,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     </paper-checkbox>
                 </div>
                 <div class="flex"></div>
-                <plutonium-pagination id="measurePaginator"
-                                      total="[[totalCount]]"
-                                      page="{{page}}"
-                                      limit="[[measurePerPage]]"
-                                      size="2"
-                                      class="layout self-end">
+                <plutonium-pagination
+                        id="measurePaginator"
+                        total="[[totalCount]]"
+                        page="{{page}}"
+                        limit="[[measurePerPage]]"
+                        size="2"
+                        class="layout self-end">
                 </plutonium-pagination>
             </div>
 
@@ -343,15 +345,25 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             observeSelectAllMeasure(selectAllMeasure) {
                 if (selectAllMeasure) {
-                    this.get('measures').forEach(item => this.push('selectedMeasures', item.id), this);
+                    let selectedMeasures = [];
+                    this.get('measures').forEach((item, index, array) => {
+                        let checked = this.get('selectedMeasures').indexOf(item.id) !== -1;
+                        if (!checked) {
+                            selectedMeasures.push(item.id);
+                        }
+                    }, this);
+                    this.set('selectedMeasures', selectedMeasures);
                 } else {
                     this.set('selectedMeasures', []);
                 }
+
+                console.debug('selected measures changed:', this.get('selectedMeasures'));
             }
 
         }
 
         window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+
 
 
 
