@@ -21,6 +21,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-item/paper-icon-item.html">
 <link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="../bower_components/moment-js/moment-js.html">
+<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-icons.html">
 <link rel="import" href="fmeter-measure-configuration-view.html">
@@ -45,6 +46,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin-left: 16px;
                 margin-right: 16px;
             }
+
         </style>
 
         <iron-ajax
@@ -119,7 +121,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <!--<label>Ütemezés</label>-->
             <!--</paper-button>-->
 
-            <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete" class="btn-danger"></paper-icon-button>
+            <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete"
+                               class="btn-danger"></paper-icon-button>
 
 
         </paper-icon-item>
@@ -132,7 +135,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <paper-tab>Eredmények</paper-tab>
                     <paper-tab>Ütemezés</paper-tab>
                 </paper-tabs>
-                <hr />
+                <hr/>
                 <iron-pages selected="[[selectedTab]]">
                     <fmeter-measure-configuration-view
                             measure-id="[[measure.id]]"
@@ -148,7 +151,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                     <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
-                        <fmeter-paginator id="schedulePaginator" total-count="[[measure.schedule_count]]" page="{{schedulePage}}" per-page="[[schedulePerPage]]"></fmeter-paginator>
+                        <plutonium-pagination
+                                id="schedulePaginator"
+                                total="[[measure.schedule_count]]"
+                                page="{{schedulePage}}"
+                                limit="[[schedulePerPage]]"
+                                size="2"
+                                class="layout self-end">
+                        </plutonium-pagination>
+
 
                         <table class="table table-striped">
                             <tr>
@@ -188,7 +199,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                         <paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
                                     </td>
                                     <td class="layout center">
-                                        <paper-icon-button icon="fmeter-icons:delete" class="btn-danger"></paper-icon-button>
+                                        <paper-icon-button icon="fmeter-icons:delete"
+                                                           class="btn-danger"></paper-icon-button>
                                     </td>
                                 </tr>
                                 </tr>
@@ -388,6 +400,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterMeasureItemView.is, FmeterMeasureItemView);
+
 
 
     </script>

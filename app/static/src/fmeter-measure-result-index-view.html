@@ -16,8 +16,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="../bower_components/moment-js/moment-js.html">
+<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
 <link rel="import" href="fmeter-shared-styles.html">
-<link rel="import" href="fmeter-paginator.html">
 <link rel="import" href="fmeter-icons.html">
 
 <dom-module id="fmeter-measure-result-index-view">
@@ -26,6 +26,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             :host {
                 display: block;
             }
+
 
 
         </style>
@@ -47,7 +48,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </div>
 
         <div class="layout horizontal center" hidden="[[loading]]">
-            <fmeter-paginator id="paginator" total-count="[[measure.run_count]]" page="{{page}}" per-page="{{perPage}}"></fmeter-paginator>
+            <plutonium-pagination
+                    id="paginator"
+                    total="[[measure.run_count]]"
+                    page="{{page}}"
+                    limit="[[perPage]]"
+                    size="2"
+                    class="layout self-end">
+            </plutonium-pagination>
             <div class="flex"></div>
             <span class="badge">[[measure.run_count]] db eredmény</span>
         </div>
@@ -56,7 +64,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <template is="dom-repeat" items="[[runs]]" as="run">
                 <paper-item>
                     <paper-item-body class="flex" two-line>
-                        <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss" format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                        <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss"
+                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                     </paper-item-body>
                     <span class="label label-info">ID ([[run.id]])</span>
                     <a href="[[measureRunDetailEndpoint]][[run.id]]" tabindex="-1">
@@ -131,6 +140,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterMeasureResultIndexView.is, FmeterMeasureResultIndexView);
+
 
 
     </script>

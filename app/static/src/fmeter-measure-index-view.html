@@ -13,9 +13,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/iron-list/iron-list.html">
 <link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
+<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-measure-item-view.html">
-<link rel="import" href="fmeter-paginator.html">
 
 
 <dom-module id="fmeter-measure-index-view">
@@ -46,6 +46,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             div[hidden] {
                 display: none;
             }
+
+
 
 
 
@@ -95,35 +97,40 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     </paper-checkbox>
                 </div>
                 <div class="flex"></div>
-                <fmeter-paginator id="measurePaginator" total-count="[[totalCount]]" page="{{page}}"
-                                  class="layout self-end"></fmeter-paginator>
+                <plutonium-pagination id="measurePaginator"
+                                      total="[[totalCount]]"
+                                      page="{{page}}"
+                                      limit="[[measurePerPage]]"
+                                      size="2"
+                                      class="layout self-end">
+                </plutonium-pagination>
             </div>
 
 
             <div hidden="[[loading]]">
-            <!--<iron-list items="[[measures]]" as="measure">-->
+                <!--<iron-list items="[[measures]]" as="measure">-->
                 <!--<template>-->
-                    <template is="dom-repeat" items="[[measures]]" as="measure">
-                        <fmeter-measure-item-view
-                                id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
-                                class="card"
-                                measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
-                                measurement-editor-endpoint="[[measurementEditorEndpoint]]"
-                                measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
-                                measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
-                                measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
-                                measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
-                                measure-delete-endpoint="[[measureDeleteEndpoint]]"
-                                measure="[[measure]]">
-                        </fmeter-measure-item-view>
+                <template is="dom-repeat" items="[[measures]]" as="measure">
+                    <fmeter-measure-item-view
+                            id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
+                            class="card"
+                            selected-measures="{{selectedMeasures}}"
+                            measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
+                            measurement-editor-endpoint="[[measurementEditorEndpoint]]"
+                            measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
+                            measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
+                            measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
+                            measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
+                            measure-delete-endpoint="[[measureDeleteEndpoint]]"
+                            measure="[[measure]]">
+                    </fmeter-measure-item-view>
 
-                    </template>
-
+                </template>
 
 
                 <!--</template>-->
                 <!--</iron-list>-->
-</div>
+            </div>
         </div>
     </template>
 
@@ -233,6 +240,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     measureIndexParams: {
                         type: Object,
                         notify: true
+                    },
+
+                    selectedMeasures: {
+                        type: Array,
+                        notify: true,
+                        value: () => []
+                    },
+
+                    selectAllMeasure: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
                     }
                 };
             }
@@ -246,7 +265,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
                     'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
                     'observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint)',
-                    'observePageChange(page)'
+                    'observePageChange(page)',
+                    'observeSelectAllMeasure(selectAllMeasure)',
                 ];
             }
 
@@ -321,9 +341,19 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 });
             }
 
+            observeSelectAllMeasure(selectAllMeasure) {
+                if (selectAllMeasure) {
+                    this.get('measures').forEach(item => this.push('selectedMeasures', item.id), this);
+                } else {
+                    this.set('selectedMeasures', []);
+                }
+            }
+
         }
 
         window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+
+
 
 
 
