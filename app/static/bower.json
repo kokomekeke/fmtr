@@ -39,5 +39,9 @@
     "moment-js": "git://github.com/lordoftheflies/moment-js#^0.7.2",
     "plutonium-pagination": "lordoftheflies/plutonium-pagination#0.0.4",
     "app-storage": "PolymerElements/app-storage#^2.1.2"
+  },
+  "resolutions": {
+    "polymer": "^2.0.0",
+    "webcomponentsjs": "^1.0.0"
   }
 }
