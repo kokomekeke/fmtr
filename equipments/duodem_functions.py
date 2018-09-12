@@ -228,8 +228,9 @@ def rds_stop(port):
 
 def hw_reset(port):
     duodem_serial = duodem_phy.duodem()
-    version_framed = duodem_serial.framing( 'C0')
-    duodem_serial.send_message(version_framed, port)
+    if2_cmd_framed = duodem_serial.framing('C0')  # req
+    duodem_serial = duodem_phy.duodem()
+    duodem_serial.send_message(if2_cmd_framed, port)
 
     return 0
 

@@ -131,9 +131,18 @@ class duodem(EventSystem):
 
         del mutable_bytes[i_m - 1:i_m + 2]  # del mutable_bytes[10:11] #remove crc and xff
         # decode message
+        try:
+            data_phy=mutable_bytes[0]
+        except IndexError:
+            data_phy =255
 
-        if mutable_bytes[0] == 253:
-            data_decode = 0xfd + mutable_bytes[1]
+
+        if data_phy == 253:
+            print('get into proceessing')
+            try:
+                data_decode = 0xfd + mutable_bytes[1]
+            except IndexError:
+                data_decode=0xff
             del mutable_bytes[0] #delete the begin char
             del mutable_bytes[0] #delete the sqc char
             try:
@@ -145,7 +154,7 @@ class duodem(EventSystem):
 
             mutable_bytes = byte_decoded + mutable_bytes
         else:
-            data_decode = mutable_bytes[0]
+            mutable_bytes=bytearray(b'\xff')
 
         #crc check part
         data=bytearray(b'\x00')+mutable_bytes
@@ -168,6 +177,10 @@ class duodem(EventSystem):
 
         crc = bytearray.fromhex('{:0004x}'.format(((msb << 8) + lsb)))
         print("attachable crc:" + str(crc))
+        print("comingfrom crc:"+str(crc_get))
+
+
+
 
         if crc!=crc_get:
             mutable_bytes='wrong data'

@@ -235,6 +235,7 @@ def main_delete_measurement(equipment_slug, measure_id):
 
 @blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
 def main_create_measurement(equipment_slug):
+    print('begin to make form with inst:'+str(equipment_slug))
     current_kernel.app.logger.info("Measurement '%s' create GET ..." % equipment_slug)
     measure_service = current_kernel.service(equipment_slug)  # type: Measure
     form_factory = current_kernel.service(equipment_slug + '_form_factory')
@@ -404,7 +405,6 @@ def main_apply_measurement_changes():
                 try:
                     current_kernel.app.logger.info(
                         "Try schedule '%s' measurement immediately ..." % equipment_slug)
-                    print("scheduling immediately:" + str(measure))
                     measure_service.schedule_immediately(measure)
                     # else:
                     return jsonify({'status': 1, 'message': scheduled_success_message})
@@ -557,7 +557,6 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     # Get the measurement service intance from kernel
     measure_service = app.kernel().service(equipment_slug)  # type: Measure
 
-    print('available to get the id')
     exporter = SingleMeasurementExporter(
         measure_run=measure_run,
         equipment=equipment,
