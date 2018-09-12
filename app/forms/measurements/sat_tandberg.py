@@ -7,6 +7,7 @@ from app.forms.validators import *
 from wtforms.validators import  Optional
 
 from app.forms.measurements.base import validate_max_limit_f
+from app.forms.measurements.base import validate_min_limit_f
 import app
 from app.label_map import TypeLabelMap
 from app.measurements.sat_tandberg import MeasureServiceSATTandberg
@@ -101,6 +102,7 @@ class SATTandbergForm(BaseMeasureForm):
         labels.get_label('min_limit_f'),
         validators=[
             Optional(strip_whitespace=True),
+            validate_min_limit_f,
         ],
         default=40)
 
