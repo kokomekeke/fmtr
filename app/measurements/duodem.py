@@ -83,7 +83,13 @@ class MeasureServiceDuodem(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
-
+    @property
+    def presentation(self):
+        return super().presentation + [
+            dict(id='chart1', result_name='DuodemHistogramGraph', key='data'),
+            dict(id='chart2', result_name='DuodemHistogramGraph', key='data'),
+            dict(id='chart3', result_name='DuodemHistogramGraph', key='data'),
+        ]
 
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in ant rot")

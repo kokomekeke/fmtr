@@ -24,7 +24,10 @@
             <div class="col-sm-9">
                 <div class="panel panel-default">
                     <div class="panel-body">
-                        <canvas id="chart" width="500" height="300"></canvas>
+                        {% for c in presentation_charts %}
+                            <canvas id="{{c.id}}" width="500" height="300"></canvas>
+                        {% endfor %}
+
                     </div>
                     <table id="results" class="table table-striped table-bordered" style="display:none;">
                         <thead>
@@ -192,12 +195,15 @@
 
 {% block scripts %}
 <script type="text/javascript">
-        measure_result = new {{ result_name }}();
+        {% for c in presentation_charts %}
+
+        measure_result = new {{ c.result_name }}();
         measure_result.equipment_type = '{{ measure.equipment.name }}'
         measure_result.name = '{{ measure.name }}'
-        measure_result.init('chart');
+        measure_result.init('{{ c.id }}');
         console.info('{{ measure.name }} result-handler {{result_name}} initialized.');
 
+        {% endfor %}
 /////////////////////////////////////////////////////////////////////////////
 function CDateTimeFilter(element) {
   console.debug("initialize CDateTimeFilter to element", element);

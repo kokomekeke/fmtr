@@ -4,6 +4,7 @@ import traceback
 from datetime import datetime
 from datetime import timedelta
 from flask import Flask
+
 app_flask = Flask(__name__)
 Flask(__name__, template_folder="templates")
 from app.models import Antenna, ScheduledJob
@@ -152,7 +153,8 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         ssr_export_alert=ssr_export_alert,
         handler_name=measure_service.client_handler_name,
         sched_form=SchedulerForm(),
-        events=db_session.query(EventLog).filter(EventLog.equipment_id==equipment.id).order_by(desc(EventLog.timestamp)).all(),
+        events=db_session.query(EventLog).filter(EventLog.equipment_id == equipment.id).order_by(
+            desc(EventLog.timestamp)).all(),
         shift_number=measure_service.SHIFT_NUMBER,
         total_count=total_count,
         pagination=pagination)
@@ -161,24 +163,25 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
 @blueprint.route("/measurement/<string:equipment_slug>/event_log", methods=['GET'])
 def event_log(equipment_slug):
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
-    return db_session.query(EventLog).filter(EventLog.equipment_id==equipment.id).order_by(desc(EventLog.timestamp)).all()
+    return db_session.query(EventLog).filter(EventLog.equipment_id == equipment.id).order_by(
+        desc(EventLog.timestamp)).all()
+
 
 @blueprint.route("/measurement/resultpage/<string:equipment_slug>/<int:measure_id>/",
-                methods = ['GET'])
+                 methods=['GET'])
 def result_paginator(equipment_slug, measure_id):
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 
     active_result_page = int(request.args.get('active_result_page', 1))
-    
+
     from_time = __str2time(request.args.get('from_str', None))
     to_time = __str2time(request.args.get('to_str', None))
 
     # TODO: modelhez
-    measure_query = db_session.query(Measure) \
-        .filter_by(major=True) \
-        .join(Equipment).filter(Equipment.id == equipment.id) \
-        .filter(Measure.id == measure_id) \
-
+    measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
+        Equipment.id == equipment.id,
+        Measure.id == measure_id
+    )
     measure = measure_query.first()
 
     """ Paginatorok a eredmenyekhez """
@@ -197,11 +200,11 @@ def result_paginator(equipment_slug, measure_id):
     paginator = Pagination(total_count, active_result_page, PER_PAGE)
 
     return render_template('partials/measurements/index/ajax_templates/result_page.html',
-                            measure=measure,
-                            equipment=equipment,
-                            paginated_runs=paginated_runs,
-                            paginator=paginator,
-                            num_of_meas_runs=total_count)
+                           measure=measure,
+                           equipment=equipment,
+                           paginated_runs=paginated_runs,
+                           paginator=paginator,
+                           num_of_meas_runs=total_count)
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['GET'])
@@ -456,9 +459,7 @@ def main_schedule_measurement(equipment_slug):
                 'DISABLE_MEASURE'] == True:
                 raise DisableFunctionException()
 
-
             measure = db_session.query(Measure).get(request.form['measure_id'])
-
 
             sched_form = SchedulerForm()
             if not sched_form.validate():
@@ -533,7 +534,8 @@ def markers(result_id):
             return jsonify({"errors": {'global': 'A felhasználói felület csak olvasható módban fut.'}}), 403
         else:
             measure_result.markers = request.json
-            app.kernel().app.logger.warning('Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
+            app.kernel().app.logger.warning(
+                'Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
             db_session.add(measure_result)
             db_session.commit()
             return jsonify(measure_result.markers)
@@ -612,6 +614,8 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         if 'adam_id' in conf:
             measure_run.measure.adam_measure = Measure.query.get(conf['adam_id'])
 
+    presentation_charts = measure_service.presentation
+
     return render_template(
         'measurements/results.html',
         measure_run=measure_run,
@@ -625,8 +629,8 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         shift_number=measure_service.SHIFT_NUMBER,
         origin=url_for('measurements.measurements.index', equipment_slug=equipment_slug),
         from_time=from_time,
-        to_time=to_time
-
+        to_time=to_time,
+        presentation_charts=presentation_charts
     )
 
 
@@ -655,6 +659,7 @@ def delete_run(equipment_slug, run_id):
         return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
     except BaseException as e:
         return jsonify(dict(errors={'global': e.args[0]})), 500
+
 
 UI_TIME_FORMAT = '%Y-%m-%d %H:%M:%S'
 
@@ -818,6 +823,7 @@ def schedule_measurement(measurement_id):
 
     return jsonify({'status': 1, 'message': 'Measurement have been successfully scheduled.'})
 
+
 # TODO: ezt a részt újraírni+ kideírteni hogy a kliens oldalon hogyan fut le az egész,megkeresni a pontos kódot,bemásolni/post request írása kliens oldalon
 @blueprint.route("/measurements/<int:measurement_id>/schedule_now", methods=['POST'])
 @app.all_schedule_permission.require()
@@ -847,7 +853,7 @@ def schedule_measurement_now(measurement_id):
 @app.all_schedule_permission.require()
 def measurement_schedules(measure_id):
     schedules = db_session.query(Schedule).filter(Schedule.measure_id == measure_id).all()
-    return jsonify({'schedules': schedules}) 
+    return jsonify({'schedules': schedules})
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_conf", methods=['GET'])
@@ -1073,11 +1079,10 @@ def initialize_running_data(measure_service):
             initial_data[eq_name] = related_equipment_services[eq_name].config
     return initial_data
 
-#this method required only the Narda measure
+
+# this method required only the Narda measure
 @blueprint.route('/get_k_factor', methods=['POST'])
 def get_narda_k_factor():
-
-    antenna_id =  request.form['antenna']
+    antenna_id = request.form['antenna']
     k_fact = db_session.query(Antenna).get(antenna_id).k_factor
-    return json.dumps({'k_factor':k_fact})
-
+    return json.dumps({'k_factor': k_fact})

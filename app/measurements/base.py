@@ -341,6 +341,12 @@ class MeasureService(LoggableMixin):
                                                               self.get_additional_calculation(results))
         return [{**{'name': k}, **v} for k, v in additional_calculation.items()]
 
+    @property
+    def presentation(self):
+        return [
+            dict(id='chart', result_name=self.client_result_name)
+        ]
+
     def set_measure(self, measure: MeasureModel):
         self.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
         self.measure = measure
@@ -1263,7 +1269,8 @@ class MeasureService(LoggableMixin):
 
         ax.plot(x_values, y_values)
 
-    def process_alerts(self, context, alerts, data_attribute='data', equipment: EquipmentModel = None, measure=None, run=None, result=None):
+    def process_alerts(self, context, alerts, data_attribute='data', equipment: EquipmentModel = None, measure=None,
+                       run=None, result=None):
         """
         Riasztasok ervenyessegenek eldontese
         :param context: Aktualis meresi kontextus
@@ -1309,7 +1316,7 @@ class MeasureService(LoggableMixin):
                 # Minimum vonal
                 minimum = alert.min_limit
                 if alert.has_min_limit(parameters=self.config):
-                    #TODO gáz van, valamikor none -al tér vissza
+                    # TODO gáz van, valamikor none -al tér vissza
                     if float(minimum) < float(context['min']):
                         context['min'] = minimum
                     context['data_limit_min'] = [
