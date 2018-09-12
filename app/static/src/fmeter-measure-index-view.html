@@ -1,0 +1,378 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/iron-list/iron-list.html">
+<link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
+<link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
+<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="../bower_components/app-storage/app-localstorage/app-localstorage-document.html">
+<link rel="import" href="fmeter-shared-styles.html">
+<link rel="import" href="fmeter-measure-item-view.html">
+
+
+<dom-module id="fmeter-measure-index-view">
+    <template>
+        <style include="fmeter-shared-styles">
+            :host {
+                display: block;
+                @apply --layout-horizontal;
+            }
+
+            .list-header {
+                @apply --layout-horizontal;
+                @apply --layout-center;
+                margin-top: 16px;
+                margin-bottom: 16px;
+            }
+
+            paper-checkbox#selectAllCheckbox {
+                margin-left: 16px;
+            }
+
+            :host div.col-sm-5 {
+                margin: 10px;
+            }
+
+
+
+            div[hidden] {
+                display: none;
+            }
+
+
+
+
+
+
+        </style>
+
+        <app-localstorage-document key="[[equipment.slug]]-checkbox_states" data="{{selectedMeasures}}">
+        </app-localstorage-document>
+
+        <iron-ajax
+                url="[[equipmentDetailEndpoint]]"
+                last-response="{{equipment}}"
+                auto>
+        </iron-ajax>
+        <iron-ajax
+                id="measurementIndexAjax"
+                url="[[measurementIndexEndpoint]]"
+                params="[[measureIndexParams]]"
+                last-response="{{measures}}"
+                loading="{{loading}}"
+                auto>
+        </iron-ajax>
+
+
+        <div class="col-sm-5">
+            <slot name="content"></slot>
+        </div>
+        <!--<paper-dialog id="scheduleConfirmModal" modal>-->
+        <!--<slot name="schedule"></slot>-->
+        <!--</paper-dialog>-->
+
+        <div hidden="[[!measures.length]]" class="layout vertical col-sm-7">
+            <div class="layout justified self-end">
+                <div class="layout horizontal center">
+                    <h3 class="flex">Mérések</h3>
+                    <span class="badge">{{ totalCount }} db mérés</span>
+                </div>
+                <hr>
+                <slot name="well"></slot>
+            </div>
+
+            <div class="layout-load" hidden="[[!loading]]">
+                <!--<div>-->
+                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+                <label hidden="[[!loading]]">Mérések betöltése ...</label>
+                <!--</div>-->
+            </div>
+
+            <div class="layout horizontal center" hidden="[[loading]]">
+                <div>
+                    <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
+                    </paper-checkbox>
+                </div>
+                <div class="flex"></div>
+                <plutonium-pagination
+                        id="measurePaginator"
+                        total="[[totalCount]]"
+                        page="{{page}}"
+                        limit="[[measurePerPage]]"
+                        size="2"
+                        class="layout self-end">
+                </plutonium-pagination>
+            </div>
+
+
+            <div hidden="[[loading]]">
+                <!--<iron-list items="[[measures]]" as="measure">-->
+                <!--<template>-->
+                <template is="dom-repeat" items="[[measures]]" as="measure">
+                    <fmeter-measure-item-view
+                            id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
+                            class="card"
+                            selected-measures="{{selectedMeasures}}"
+                            measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
+                            measurement-editor-endpoint="[[measurementEditorEndpoint]]"
+                            measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
+                            measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
+                            measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
+                            measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
+                            measure-delete-endpoint="[[measureDeleteEndpoint]]"
+                            measure="[[measure]]">
+                    </fmeter-measure-item-view>
+
+                </template>
+
+
+                <!--</template>-->
+                <!--</iron-list>-->
+            </div>
+        </div>
+    </template>
+
+    <script>
+        // Gesture events like tap and track generated from touch will not be
+        // preventable, allowing for better scrolling performance.
+        Polymer.setPassiveTouchGestures(true);
+
+        class FmeterMeasureIndexView extends Polymer.Element {
+            static get is() {
+                return 'fmeter-measure-index-view';
+            }
+
+            static get properties() {
+                return {
+                    measurementIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    equipmentDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    fakeMeasureConfigurationEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureConfigurationEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasureRunImmediatelyEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunImmediatelyEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasureDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasureResultIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    measureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasurementEditorEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    measurementEditorEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasureScheduleIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    measureScheduleIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    totalCount: {
+                        type: Number,
+                        notify: true
+                    },
+                    page: {
+                        type: Number,
+                        notify: true,
+                        value: () => 1,
+                    },
+                    measurePerPage: {
+                        type: Number,
+                        notify: true,
+                        value: 10,
+                    },
+
+                    measureIndexParams: {
+                        type: Object,
+                        notify: true
+                    },
+
+                    selectedMeasures: {
+                        type: Array,
+                        notify: true,
+                        value: () => []
+                    },
+
+                    selectAllMeasure: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    }
+                };
+            }
+
+            static get observers() {
+                return [
+                    'observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint)',
+                    'observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint)',
+                    'observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint)',
+                    'observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint)',
+                    'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
+                    'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
+                    'observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint)',
+                    'observePageChange(page)',
+                    'observeSelectAllMeasure(selectAllMeasure)',
+                ];
+            }
+
+            constructor() {
+                super();
+                console.log(FmeterMeasureIndexView.is, 'created');
+            }
+
+            ready() {
+                super.ready();
+                console.log(FmeterMeasureIndexView.is, 'ready');
+            }
+
+            connectedCallback() {
+                super.connectedCallback();
+                this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
+            }
+
+            observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint) {
+                let measureConfigurationEndpoint = fakeMeasureConfigurationEndpoint.replace('0/', '');
+                this.set('measureConfigurationEndpoint', measureConfigurationEndpoint);
+                console.log('fake urp processed:', fakeMeasureConfigurationEndpoint, '->', measureConfigurationEndpoint);
+            }
+
+            observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint) {
+                let measureRunImmediatelyEndpoint = fakeMeasureRunImmediatelyEndpoint.replace('0/', '');
+                this.set('measureRunImmediatelyEndpoint', measureRunImmediatelyEndpoint);
+                console.log('fake urp processed:', fakeMeasureRunImmediatelyEndpoint, '->', measureRunImmediatelyEndpoint);
+            }
+
+            observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint) {
+                let measureDeleteEndpoint = fakeMeasureDeleteEndpoint.replace('0', '');
+                this.set('measureDeleteEndpoint', measureDeleteEndpoint);
+                console.log('fake urp processed:', fakeMeasureDeleteEndpoint, '->', measureDeleteEndpoint);
+            }
+
+            observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint) {
+                let measureResultIndexEndpoint = fakeMeasureResultIndexEndpoint.replace('0/', '');
+                this.set('measureRunIndexEndpoint', measureResultIndexEndpoint);
+                console.log('fake urp processed:', fakeMeasureResultIndexEndpoint, '->', measureResultIndexEndpoint);
+            }
+
+            observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint) {
+                let measureRunDetailEndpoint = fakeMeasureRunDetailEndpoint.replace('0', '');
+                this.set('measureRunDetailEndpoint', measureRunDetailEndpoint);
+                console.log('fake urp processed:', fakeMeasureRunDetailEndpoint, '->', measureRunDetailEndpoint);
+            }
+
+
+            observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint) {
+                let measurementEditorEndpoint = fakeMeasurementEditorEndpoint.replace('0', '');
+                this.set('measurementEditorEndpoint', measurementEditorEndpoint);
+                console.log('fake urp processed:', fakeMeasurementEditorEndpoint, '->', measurementEditorEndpoint);
+            }
+
+
+            observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint) {
+                let measureScheduleIndexEndpoint = fakeMeasureScheduleIndexEndpoint.replace('0/', '');
+                this.set('measureScheduleIndexEndpoint', measureScheduleIndexEndpoint);
+                console.log('fake urp processed:', fakeMeasureScheduleIndexEndpoint, '->', measureScheduleIndexEndpoint);
+            }
+
+
+            onMeasureRefresh(event) {
+                this.$.measurementIndexAjax.generateRequest();
+            }
+
+            observePageChange(page) {
+                this.set('measureIndexParams', {
+                    page: page,
+                    per_page: this.get('measurePerPage')
+                });
+            }
+
+            observeSelectAllMeasure(selectAllMeasure) {
+                if (selectAllMeasure) {
+                    let selectedMeasures = [];
+                    this.get('measures').forEach((item, index, array) => {
+                        let checked = this.get('selectedMeasures').indexOf(item.id) !== -1;
+                        if (!checked) {
+                            selectedMeasures.push(item.id);
+                        }
+                    }, this);
+                    this.set('selectedMeasures', selectedMeasures);
+                } else {
+                    this.set('selectedMeasures', []);
+                }
+
+                console.debug('selected measures changed:', this.get('selectedMeasures'));
+            }
+
+        }
+
+        window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+
+
+
+
+
+
+    </script>
+</dom-module>

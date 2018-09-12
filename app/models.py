@@ -284,6 +284,14 @@ class Measure(db.Model, ModelJsonable):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
 
     @property
+    def mapped_configuration(self):
+        c = dict(**self.configuration)
+        # if 'antenna' in c.keys():
+        #     c['antenna'] = db_session.query(Antenna).get(c['antenna']).name
+
+        return LabelMap.get_label_value_map(self.equipment.slug, c)
+
+    @property
     def k_factor(self):
         if 'antenna' in self.configuration.keys():
             return db_session.query(Antenna).get(self.configuration['antenna']).k_factor
@@ -329,6 +337,17 @@ class Measure(db.Model, ModelJsonable):
         return q.order_by(asc(MeasureRun.start_at)).first()
 
     @property
+    def run_count(self):
+        return db_session.query(MeasureRun).filter_by(measure_id=self.id).count()
+
+    @property
+    def schedule_count(self):
+        return db_session.query(Schedule).filter(
+            Schedule.id==self.id,
+            Schedule.run_type == Schedule.RUN_TYPE_IMMEDIATE
+        ).count()
+
+    @property
     def last_run(self):
         q = db_session.query(MeasureRun).filter(*[
             MeasureRun.measure_id == self.id,
@@ -346,7 +365,7 @@ class Measure(db.Model, ModelJsonable):
     @property
     def no_runs(self):
 
-        return db_session.query(MeasureRun).filter_by(measure_id=self.id).count() == 0
+        return self.run_count == 0
 
 
 class MeasureRun(db.Model, ModelJsonable):
@@ -398,6 +417,10 @@ class MeasureRun(db.Model, ModelJsonable):
     def last_result(self):
         return self.results_query.order_by(desc(MeasureResult.created_at)).first()
 
+    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+        result = super().to_json(additional_attributes, blacklisted_attributes)
+        result['start_at'] = self.start_at.isoformat()
+        return result
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
@@ -549,11 +572,11 @@ class Schedule(db.Model, ModelJsonable):
     def to_json(self):
         result = super().to_json()
 
-        result['next_run_time'] = datetime.datetime.fromtimestamp(
-            self.job.next_run_time) if self.job and self.job.next_run_time else None
+        result['next_run_time'] = datetime.datetime.fromtimestamp(self.job.next_run_time).isoformat() if self.job and self.job.next_run_time else None
         result['statusable'] = result['next_run_time'] is not None
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
-
+        result['start_date'] = self.start_date.isoformat()
+        result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
         return result
 
     def filtered_schedules_table_data(self, from_time=None, to_time=None):
@@ -575,6 +598,8 @@ class Schedule(db.Model, ModelJsonable):
                 .filter(ScheduledJob.next_run_time > from_time.timestamp(),
                         ScheduledJob.next_run_time < to_time.timestamp())
         return q.all()
+
+
 
 
 class ScheduleMeasure(db.Model, ModelJsonable):

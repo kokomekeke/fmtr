@@ -1,0 +1,110 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="fmeter-shared-styles.html">
+
+<dom-module id="fmeter-measure-configuration-view">
+    <template>
+        <style include="fmeter-shared-styles">
+          :host {
+            display: block;
+            @apply --layout-vertical;
+          }
+
+
+
+
+
+        </style>
+
+        <iron-ajax id="configurationViewAjax" url="[[measureConfigurationEndpoint]][[measureId]]/" last-response="{{data}}" content-type="text/html" handle-as="document"></iron-ajax>
+        <div hidden="[[data]]">
+            <label>Nincsenek beállított paraméterek.</label>
+        </div>
+
+        <div id="content" class="layout vertical center">
+            <!--CONFIGURATION TEMPLATE CONTENT GOES HERE-->
+        </div>
+    </template>
+
+    <script>
+    class FmeterMeasureConfigurationView extends Polymer.Element {
+      static get is() { return 'fmeter-measure-configuration-view'; }
+      static get properties() {
+        return {
+            measureConfigurationEndpoint: {
+                type: String,
+                notify: true
+            },
+            measureId: {
+                type: String,
+                notify: true
+            },
+            items: {
+                type: String,
+                notify: true,
+            },
+            fields: {
+                type: Array,
+                notify: true,
+            }
+        };
+      }
+
+      static get observers() {
+        return [
+            'observeItems(items)'
+        ];
+      }
+
+      connectedCallback() {
+          super.connectedCallback();
+          let self = this;
+          let request = this.$.configurationViewAjax.generateRequest();
+
+          request.completes.then(function (req) {
+                  // succesful request, argument is iron-request element
+                  let response = req.response;
+                  self.$.content.appendChild(response.getElementById('configurationTable'));
+                  console.debug(FmeterMeasureConfigurationView.is, 'set confugration HTML', response);
+              }, function (rejected) {
+                  // failed request, argument is an object
+                  let req = rejected.request;
+                  let error = rejected.error;
+                  console.warn('measure start failed', error);
+              }
+          );
+      }
+
+      observeItems(items) {
+          if (items) {
+              this.innerHtml = items;
+
+          }
+        //
+        // var fields = Object.keys(items).map(function(key){
+        //     return items[key];
+        // });
+        // console.log('set items', fields);
+        // this.set('fields', fields);
+      }
+    }
+
+    window.customElements.define(FmeterMeasureConfigurationView.is, FmeterMeasureConfigurationView);
+
+
+
+
+
+
+    </script>
+</dom-module>

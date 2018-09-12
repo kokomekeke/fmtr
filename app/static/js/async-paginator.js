@@ -25,6 +25,7 @@ class AsyncPaginator {
 
         /* Listen for FILTER BUTTON event */
         window.addEventListener("filtered", function (e) {
+            console.debug('handle "filtered" event', e);
             self.from_time = e.detail.from;
             self.to_time = e.detail.to;
             self.setData();
