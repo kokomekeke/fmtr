@@ -305,7 +305,6 @@ def kill_measurement_job(job_id):
 
 @blueprint.route("/measurement/apply", methods=['POST'])
 def main_apply_measurement_changes():
-    print('apply measurement in controlller')
     """
     Create new measurement at POST, get new view for GET
     :param equipment_slug:
@@ -406,7 +405,6 @@ def main_apply_measurement_changes():
                 try:
                     current_kernel.app.logger.info(
                         "Try schedule '%s' measurement immediately ..." % equipment_slug)
-                    print("scheduling immediately:" + str(measure))
                     measure_service.schedule_immediately(measure)
                     # else:
                     return jsonify({'status': 1, 'message': scheduled_success_message})
@@ -500,7 +498,6 @@ def main_schedule_measurement(equipment_slug):
 
 @blueprint.route("/measurement/<string:equipment_slug>/validate", methods=['POST'])
 def main_validate_measurement(equipment_slug):
-    print('validate meas:'+str(equipment_slug))
     application = app.kernel()  # type: Kernel
     # Get the measurement service intance from kernel
     measure_service = application.service(equipment_slug)  # type: Measure
@@ -560,7 +557,6 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     # Get the measurement service intance from kernel
     measure_service = app.kernel().service(equipment_slug)  # type: Measure
 
-    print('available to get the id')
     exporter = SingleMeasurementExporter(
         measure_run=measure_run,
         equipment=equipment,
