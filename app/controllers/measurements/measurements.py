@@ -1,9 +1,15 @@
 import json
 import os
+import threading
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from datetime import timedelta
 from flask import Flask, render_template_string
+
+
+import eventlet
+from flask import Flask
 
 app_flask = Flask(__name__)
 Flask(__name__, template_folder="templates")
@@ -466,21 +472,63 @@ def main_delete_measurement(equipment_slug, measure_id):
         ))
 
         # Futo jobok torlese a scheduler queue-kbol.
-        jobs = db_session.query(Schedule).join(Schedule.job).filter(Schedule.measure_id == measure_id).all()
-        [Scheduler().dequeue_job(job.job_id) for job in jobs]
+        # jobs = db_session.query(Schedule).join(Schedule.job).filter(Schedule.measure_id == measure_id).all()
+        # [Scheduler().dequeue_job(job.job_id) for job in jobs]
 
         # A meres definicio torlese
 
-        begin_ts = datetime.now()
-        measure = MeasureFactory.delete(measure_id)
-        end_ts = datetime.now()
-        current_kernel.app.logger.warning("Measure id=%s, name=%s deleted (took %s seconds)." % (
-            measure.id,
-            measure.name,
-            (end_ts - begin_ts).total_seconds()
-        ))
-        return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
 
+
+        def delete_results(run_id):
+            """
+            Worker task function to delete measure-run with meaure-results
+            :param run_id: Measure-run id
+            :return:
+            """
+            with app.kernel().app.app_context():
+                try:
+                    results = db_session.query(MeasureResult).filter(MeasureResult.measure_run_id == run_id)
+
+                    current_kernel.app.logger.info(
+                        'delete measure-run[%s][%s] results (%s pcs)' % (measure_id, run_id, results.count()))
+                    results.delete()
+
+                    run = db_session.query(MeasureRun).filter(MeasureRun.id == run_id)
+                    run.delete()
+
+                    db_session.commit()
+
+                    db_session.close_session(thread_id=threading.get_ident())
+                except BaseException as e:
+                    app.kernel().app.logger.error(str(e))
+                    traceback.print_exc()
+
+        def delete_measurement():
+            begin_ts = datetime.now()
+
+            runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
+            pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
+            for run in runs:
+                pool.spawn(delete_results, (run.id))
+
+            current_kernel.app.logger.info('delete %s measure-runs' % runs.count())
+
+            pool.waitall()
+
+            measure = MeasureFactory.delete(measure_id)
+            end_ts = datetime.now()
+            current_kernel.app.logger.warning("Measure id=%s, name=%s deleted (took %s seconds)." % (
+                measure.id,
+                measure.name,
+                (end_ts - begin_ts).total_seconds()
+            ))
+
+        threading.Thread(target=delete_measurement).start()
+        # return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
+        # return redirect(url_for('measurements.measurements.api_measure_index', equipment_slug=equipment_slug))
+        return jsonify(dict(
+            measure_id = measure_id
+        ))
 
     except BaseException as e:
         traceback.print_exc()
@@ -607,6 +655,24 @@ def main_apply_measurement_changes():
                         measure_service.equipment_db.id,
                         form.data[measure_service.time_key] + 9  # TODO: recheck, ez mi?
                     )
+
+                    app.kernel().app.logger.info('--------, gnerate runs')
+                    for i in range(0, 10000):
+                        run = MeasureRun()
+                        run.start_at = datetime.now()
+                        run.measure_id = measure.id
+                        run.parameters = measure.config
+                        db_session.add(run)
+                        for j in range(0, 100):
+                            result = MeasureResult()
+                            result.measure_run_id = run.id
+                            result.results = "{}"
+                            result.chart_data = '{}'
+                            result.created_at = datetime.now()
+                            db_session.add(result)
+
+                    db_session.commit()
+                    app.kernel().app.logger.info('--------, gnerate runs finished')
 
                     current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
                     return jsonify({
@@ -805,11 +871,9 @@ def markers(result_id):
                  defaults={'from_str': None, 'to_str': None, 'page': 1}, methods=['GET'])
 def results(equipment_slug, run_id, from_str, to_str, page):
     print("in results with ", equipment_slug)
-
     begin_timestamp = datetime.now()
-
-    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
-    measure_run = MeasureRun.query.get(run_id)
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+    measure_run = db_session.query(MeasureRun).get(run_id)
     # Get the measurement service intance from kernel
     measure_service = app.kernel().service(equipment_slug)  # type: Measure
 

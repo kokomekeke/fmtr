@@ -87,6 +87,9 @@ class Config(object):
     # Flag a ui ki/bekapcsolasara
     DISABLE_UI_EDIT = False
 
+    # A torleshez hasznalt worker szalak szama
+    DELETE_WORKERS = 40
+
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
