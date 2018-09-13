@@ -39,12 +39,13 @@ class DashWidget {
             eqTable: document.getElementById('eq_state_table'),
             date: document.getElementById('date'),
             version: document.getElementById('version'),
+            //TODO use adaptive
             ethGpibStatus: {
-                1: document.getElementById('eth_gpib_status_1'),
-                2: document.getElementById('eth_gpib_status_2'),
-                3: document.getElementById('storage_status'),
-                4: document.getElementById('narda_status'),
-                5: document.getElementById('esmb_status')
+                1: document.getElementById('status_1'),
+                2: document.getElementById('status_2'),
+                3: document.getElementById('status_3'),
+                4: document.getElementById('status_4'),
+                5: document.getElementById('status_5')
             }
         }
     }

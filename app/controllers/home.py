@@ -11,6 +11,7 @@ import app.forms.login_form
 from app.models import User, db_session, Equipment, Role
 from eth_gpib import test_resource_manager
 
+
 print('IMPORT APP.CONTROLLERS.HOME')
 
 blueprint = Blueprint(
@@ -127,7 +128,38 @@ def get_is_working():
 
     # Getting servertime for frontend indicator
     sys_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    #TODO get automatically the all network status
 
+    statuses=[]
+    for i in range(1, 10,1):
+        ip_addr=db_session.query(Equipment).get(i).ip_addr
+
+        try:
+            eth_last=ip_addr[4]
+
+            #locals()['dict{}'.format(i)] = {}
+            #statuses.append(dict=test_resource_manager(ip_addr))
+            statuses.append(dict(status=test_resource_manager(ip_addr)))
+
+            #statuses.append(dict(['dictt{}'.format(i)] = {}))
+            #statuses.append(dict(status_=test_resource_manager(ip_addr)))
+
+        except:
+            print('not ip instr')
+
+    apple = 1
+    banana = 'f'
+    carrot = 3
+    fruitdict = {}
+    statuses=[]
+    for i in ('apple', 'banana', 'carrot'):
+
+        fruitdict[i] = (locals()[i])
+        statuses=fruitdict[i]
+
+    print('current:'+str(fruitdict))
+    return jsonify(statuses)
+    '''
     dict_to_send = dict(
         eth_gpib_status_1=test_resource_manager('10.0.1.5'),
         eth_gpib_status_2=test_resource_manager('10.0.1.8'),
@@ -138,7 +170,7 @@ def get_is_working():
         sys_time=sys_time
     )
     return jsonify(dict_to_send)
-
+    '''
 
 @blueprint.route("/login", methods=["GET", "POST"])
 def login():
