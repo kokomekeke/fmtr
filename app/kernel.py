@@ -600,9 +600,14 @@ class Server(Kernel, Command):
             
             self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
             '''
+            que_id_start = 1
+            if self.environment=="urh":
+                self.max_que_id=self.max_que_id+20
+                que_id_start=que_id_start+20
+
             print('initialize the quques in kernel:'+str(self.max_que_id))
 
-            for que_id in range(1, int(self.max_que_id)+1, 1): #here we set the number of the queues
+            for que_id in range(que_id_start, int(self.max_que_id)+1, 1): #here we set the number of the queues
 
             #for measurement in self.app.config['MEASUREMENTS']:
                 '''                
