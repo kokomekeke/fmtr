@@ -43,9 +43,7 @@ class DashWidget {
             ethGpibStatus: {
                 1: document.getElementById('status_1'),
                 2: document.getElementById('status_2'),
-                3: document.getElementById('status_3'),
-                4: document.getElementById('status_4'),
-                5: document.getElementById('status_5')
+                3: document.getElementById('status_3')
             }
         }
     }
@@ -68,11 +66,10 @@ class DashWidget {
     }
 
     setGPIBStatuses(data){
-        this.elements.ethGpibStatus[1].innerHTML = this._renderGPIBStatusTemplate(1,'GPIB1', data.eth_gpib_status_1);
-        this.elements.ethGpibStatus[2].innerHTML = this._renderGPIBStatusTemplate(2,'GPIB2', data.eth_gpib_status_2);
-        this.elements.ethGpibStatus[3].innerHTML = this._renderGPIBStatusTemplate(3, 'STORAGE',data.storage_status);
-        this.elements.ethGpibStatus[4].innerHTML = this._renderGPIBStatusTemplate(4, 'NARDA', data.narda_status);
-        this.elements.ethGpibStatus[5].innerHTML = this._renderGPIBStatusTemplate(5, 'ESMB', data.esmb_status);
+        this.elements.ethGpibStatus[1].innerHTML = this._renderGPIBStatusTemplate(1,'GPIB1', data.status_1);
+        this.elements.ethGpibStatus[2].innerHTML = this._renderGPIBStatusTemplate(2,'GPIB2', data.status_2);
+        this.elements.ethGpibStatus[3].innerHTML = this._renderGPIBStatusTemplate(3, 'STORAGE',data.status_3);
+
 
     }
 

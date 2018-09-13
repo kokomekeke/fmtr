@@ -130,7 +130,8 @@ def get_is_working():
     sys_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     #TODO get automatically the all network status
 
-    statuses=[]
+    statuses={}
+    #statuses = {} #append to this field
     i=1
     inst_id=1
 
@@ -158,9 +159,9 @@ def get_is_working():
             currentdict = {}
             actul_name = 'status_' + str(i)  # TODO name generation
 
-            currentdict[actul_name] = ip_addr  # TODO return the addr state
+            value=currentdict[actul_name] = test_resource_manager(str(ip_addr))  # TODO return the addr state
 
-            statuses.append(dict(currentdict))
+            statuses[actul_name]=value
             i=i+1
 
 
@@ -170,14 +171,15 @@ def get_is_working():
         inst_id = inst_id + 1
 
     print('statuses:'+str(statuses))
+    print('meas dict:'+str(measure_dict))
+    #TODO residual addition concatenate to data
+
     return jsonify(statuses)
     '''
     dict_to_send = dict(
-        eth_gpib_status_1=test_resource_manager('10.0.1.5'),
-        eth_gpib_status_2=test_resource_manager('10.0.1.8'),
-        storage_status=test_resource_manager('10.0.2.3'),
-        narda_status=test_resource_manager('10.0.1.7'),
-        esmb_status=test_resource_manager('10.0.1.6'),
+        status_1=test_resource_manager('10.0.1.5'),
+        status_2=test_resource_manager('10.0.1.8'),
+        status_3=test_resource_manager('10.0.2.3'),
         measure_dict=measure_dict,
         sys_time=sys_time
     )
