@@ -21,14 +21,14 @@ SLUG_TO_QUEID_RESOLVER = {
     'esmb_fft_frequency_corr': 3,
     'fft_frequency_corr': 4,
     'gps_request': 5,
-    'duodem': 1,
-    'urh_demodulation':1,
-    'esmb_urh': 1,
-    'miki_selector': 1,
-    'adam_relay': 1,
-    'antenna_rotator': 1,
-    'urh_band_measure_hp': 1,
-    'sat_tandberg': 2,
+    'duodem': 21,
+    'urh_demodulation':21,
+    'esmb_urh': 21,
+    'miki_selector': 21,
+    'adam_relay': 21,
+    'antenna_rotator': 21,
+    'urh_band_measure_hp': 21,
+    'sat_tandberg': 22,
 
 }
 
@@ -360,21 +360,21 @@ class Scheduler:
             self.que_id = 5
 
         if eq_name == 'duodem':
-            self.que_id = 1
+            self.que_id = 21
         if eq_name == 'urh_demodulation':
-            self.que_id = 1
+            self.que_id = 21
         if eq_name == 'esmb_urh':
-            self.que_id = 1
+            self.que_id = 21
         if eq_name == 'miki_selector':
-            self.que_id = 1
+            self.que_id = 21
         if eq_name == 'adam_relay':
-            self.que_id = 1
+            self.que_id = 21
         if eq_name == 'antenna_rotator':
-            self.que_id = 1
+            self.que_id = 21
         if eq_name == 'urh_band_measure_hp':
-            self.que_id = 1
+            self.que_id = 21
         if eq_name == 'sat_tanberg':
-            self.que_id = 2
+            self.que_id = 22
 
         que_id = self.que_id
         app.kernel().app.logger.info('Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))
