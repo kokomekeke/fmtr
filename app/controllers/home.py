@@ -131,33 +131,45 @@ def get_is_working():
     #TODO get automatically the all network status
 
     statuses=[]
-    for i in range(1, 10,1):
-        ip_addr=db_session.query(Equipment).get(i).ip_addr
+    i=1
+    inst_id=1
+    while(1):
 
         try:
-            eth_last=ip_addr[4]
+            ip_addr = db_session.query(Equipment).get(inst_id).ip_addr
+            ws_id = db_session.query(Equipment).get(inst_id).workstation_id
 
-            #locals()['dict{}'.format(i)] = {}
-            #statuses.append(dict=test_resource_manager(ip_addr))
-            statuses.append(dict(status=test_resource_manager(ip_addr)))
 
-            #statuses.append(dict(['dictt{}'.format(i)] = {}))
-            #statuses.append(dict(status_=test_resource_manager(ip_addr)))
+            #TODO filter the instruments by ws
+            ws_id=app.kernel().workstation.id
+            print('current ws'+str(ws_id))
+            equipment = db_session.query(Equipment).filter(Equipment.workstation_id == ws_id).first()
+
+            print('current inst list:'+str((equipment.id)))
+
+            print('current inst ws:'+str(jsonify(equipment.id)))
+        except AttributeError:
+            print('no more available instrument ids')
+            break
+
+
+        try:
+            eth_last = ip_addr[4]
+            currentdict = {}
+            actul_name = 'stat' + str(i)  # TODO name generation
+
+            currentdict[actul_name] = ip_addr  # TODO return the addr state
+
+            statuses.append(dict(currentdict))
+            i=i+1
+
 
         except:
             print('not ip instr')
 
-    apple = 1
-    banana = 'f'
-    carrot = 3
-    fruitdict = {}
-    statuses=[]
-    for i in ('apple', 'banana', 'carrot'):
+        inst_id = inst_id + 1
 
-        fruitdict[i] = (locals()[i])
-        statuses=fruitdict[i]
-
-    print('current:'+str(fruitdict))
+    print('statuses:'+str(statuses))
     return jsonify(statuses)
     '''
     dict_to_send = dict(
