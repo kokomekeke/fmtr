@@ -155,17 +155,20 @@ class MeasureServiceDuodem(MeasureService):
         x = datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
         y = data_limit_min)
 
-        chart_fast_avg=dict(
-                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
-                y=self.do_calculation(data_fast_avg, 0, 0)
-        )
+
         if act_time>=start_time+60:
             chart_itu_avg=dict(
                     x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                     y=self.do_calculation(data_itu_avg, 0, 0)
             )
+            chart_fast_avg = dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(data_fast_avg, 0, 0)
+            )
         else:
             chart_itu_avg = dict(
+            )
+            chart_fast_avg = dict(
             )
 
 
