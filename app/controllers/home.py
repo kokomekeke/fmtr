@@ -133,22 +133,22 @@ def get_is_working():
     statuses=[]
     i=1
     inst_id=1
+
+    ws_id = app.kernel().workstation.id
+    equipments = db_session.query(Equipment).filter(Equipment.workstation_id == ws_id).all()
+
     while(1):
 
         try:
             ip_addr = db_session.query(Equipment).get(inst_id).ip_addr
-            ws_id = db_session.query(Equipment).get(inst_id).workstation_id
 
+            print('current inst ws:'+str((equipments[inst_id-1].id)))
+            print('current inst ws:'+str((equipments[inst_id-1].slug)))
+            #inst_id=str((equipments[inst_id - 1].id))
+            ip_addr=str(equipments[inst_id-1].ip_addr)
+            print('curr ip:'+str(ip_addr))
 
-            #TODO filter the instruments by ws
-            ws_id=app.kernel().workstation.id
-            print('current ws'+str(ws_id))
-            equipment = db_session.query(Equipment).filter(Equipment.workstation_id == ws_id).first()
-
-            print('current inst list:'+str((equipment.id)))
-
-            print('current inst ws:'+str(jsonify(equipment.id)))
-        except AttributeError:
+        except IndexError:
             print('no more available instrument ids')
             break
 
@@ -156,7 +156,7 @@ def get_is_working():
         try:
             eth_last = ip_addr[4]
             currentdict = {}
-            actul_name = 'stat' + str(i)  # TODO name generation
+            actul_name = 'status_' + str(i)  # TODO name generation
 
             currentdict[actul_name] = ip_addr  # TODO return the addr state
 
@@ -181,6 +181,7 @@ def get_is_working():
         measure_dict=measure_dict,
         sys_time=sys_time
     )
+    print('to send:'+str((dict_to_send)))
     return jsonify(dict_to_send)
     '''
 
