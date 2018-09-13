@@ -395,7 +395,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         // succesful request, argument is iron-request element
                         let response = req.response;
                         console.debug('measure deleted', response);
-                        self.dispatchEvent(new CustomEvent('measure-refresh', {composed: true, bubbles: true}));
+                        self.updateStyles({
+                          'display': 'none',
+                        });
+                        // self.dispatchEvent(new CustomEvent('measure-refresh', {composed: true, bubbles: true}));
                     }, function (rejected) {
                         // failed request, argument is an object
                         let req = rejected.request;

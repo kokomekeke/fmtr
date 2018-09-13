@@ -477,7 +477,7 @@ def main_delete_measurement(equipment_slug, measure_id):
 
         # A meres definicio torlese
 
-        begin_ts = datetime.now()
+
 
         def delete_results(run_id):
             """
@@ -503,24 +503,32 @@ def main_delete_measurement(equipment_slug, measure_id):
                     app.kernel().app.logger.error(str(e))
                     traceback.print_exc()
 
-        runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
-        pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
-        for run in runs:
-            pool.spawn(delete_results, (run.id))
+        def delete_measurement():
+            begin_ts = datetime.now()
 
-        current_kernel.app.logger.info('delete %s measure-runs' % runs.count())
+            runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
+            pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
+            for run in runs:
+                pool.spawn(delete_results, (run.id))
 
-        pool.waitall()
+            current_kernel.app.logger.info('delete %s measure-runs' % runs.count())
 
-        measure = MeasureFactory.delete(measure_id)
-        end_ts = datetime.now()
-        current_kernel.app.logger.warning("Measure id=%s, name=%s deleted (took %s seconds)." % (
-            measure.id,
-            measure.name,
-            (end_ts - begin_ts).total_seconds()
+            pool.waitall()
+
+            measure = MeasureFactory.delete(measure_id)
+            end_ts = datetime.now()
+            current_kernel.app.logger.warning("Measure id=%s, name=%s deleted (took %s seconds)." % (
+                measure.id,
+                measure.name,
+                (end_ts - begin_ts).total_seconds()
+            ))
+
+        threading.Thread(target=delete_measurement).start()
+        # return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
+        # return redirect(url_for('measurements.measurements.api_measure_index', equipment_slug=equipment_slug))
+        return jsonify(dict(
+            measure_id = measure_id
         ))
-        return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
-
 
     except BaseException as e:
         traceback.print_exc()
