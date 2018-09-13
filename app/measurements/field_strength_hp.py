@@ -3,7 +3,7 @@ from statistics import median
 
 from sqlalchemy import desc
 
-from app.common import ArrayAlert
+from app.common import HPArrayAlert
 from app.label_map import TypeLabelMap
 from app.measurements.base import *
 from app.models import Antenna
@@ -70,7 +70,7 @@ class MeasureServiceFieldStrengthHP(MeasureService):
     }
 
     alerts = [
-        ArrayAlert(
+        HPArrayAlert(
             name='chart',
             suffix='y',
             min_param='min_limit_f',

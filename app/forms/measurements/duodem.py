@@ -5,6 +5,7 @@ from wtforms.validators import DataRequired
 from wtforms.validators import  Optional
 
 from app.forms.measurements.base import validate_max_limit_f
+from app.forms.measurements.base import validate_min_limit_f
 
 import app
 from app.forms.measurements.base import BaseMeasureForm
@@ -248,6 +249,7 @@ class DuodemForm(BaseMeasureForm):
         labels.get_label('min_limit_f'),
         validators=[
             Optional(strip_whitespace=True),
+            validate_min_limit_f,
         ],
         default=40)
 

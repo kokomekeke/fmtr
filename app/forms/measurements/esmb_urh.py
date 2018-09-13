@@ -10,6 +10,7 @@ from app.forms import antennas
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
 from app.forms.measurements.base import validate_max_limit_f
+from app.forms.measurements.base import validate_min_limit_f
 
 from app.label_map import TypeLabelMap
 from app.measurements.esmb_urh import MeasureServiceEsmbURH
@@ -208,6 +209,7 @@ class EsmbURHForm(BaseMeasureForm):
         labels.get_label('min_limit_f'),
         validators=[
             Optional(strip_whitespace=True),
+            validate_min_limit_f,
         ],
         default=40)
 

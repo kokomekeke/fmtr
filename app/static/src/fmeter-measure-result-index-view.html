@@ -1,0 +1,147 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/iron-list/iron-list.html">
+<link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../bower_components/paper-item/paper-item.html">
+<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
+<link rel="import" href="../bower_components/moment-js/moment-js.html">
+<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="fmeter-shared-styles.html">
+<link rel="import" href="fmeter-icons.html">
+
+<dom-module id="fmeter-measure-result-index-view">
+    <template>
+        <style include="fmeter-shared-styles">
+            :host {
+                display: block;
+            }
+
+
+
+        </style>
+
+        <iron-ajax
+                id="runIndexAjax"
+                url="[[measureRunIndexEndpoint]][[measure.id]]"
+                last-response="{{runs}}"
+                params="[[runIndexParams]]"
+                loading="{{loading}}"
+                auto="[[opened]]">
+        </iron-ajax>
+
+        <div class="layout-load" hidden="[[!loading]]">
+            <!--<div>-->
+            <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+            <label hidden="[[!loading]]">Futások betöltése ...</label>
+            <!--</div>-->
+        </div>
+
+        <div class="layout horizontal center" hidden="[[loading]]">
+            <plutonium-pagination
+                    id="paginator"
+                    total="[[measure.run_count]]"
+                    page="{{page}}"
+                    limit="[[perPage]]"
+                    size="2"
+                    class="layout self-end">
+            </plutonium-pagination>
+            <div class="flex"></div>
+            <span class="badge">[[measure.run_count]] db eredmény</span>
+        </div>
+        <div hidden="[[loading]]">
+            <!--<iron-list items="[[runs]]" as="run">-->
+            <template is="dom-repeat" items="[[runs]]" as="run">
+                <paper-item>
+                    <paper-item-body class="flex" two-line>
+                        <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss"
+                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                    </paper-item-body>
+                    <span class="label label-info">ID ([[run.id]])</span>
+                    <a href="[[measureRunDetailEndpoint]][[run.id]]" tabindex="-1">
+                        <paper-button raised class="small">
+                            Részletek
+                        </paper-button>
+                    </a>
+                    <paper-icon-button icon="fmeter-icons:delete" class="btn-danger"></paper-icon-button>
+                </paper-item>
+
+            </template>
+            <!--</iron-list>-->
+        </div>
+
+    </template>
+
+    <script>
+        class FmeterMeasureResultIndexView extends Polymer.Element {
+            static get is() {
+                return 'fmeter-measure-result-index-view';
+            }
+
+            static get properties() {
+
+                return {
+                    measureRunIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measure: {
+                        type: Object,
+                        notify: true
+                    },
+                    opened: {
+                        type: Boolean,
+                        notify: true,
+                        value: () => false
+                    },
+                    page: {
+                        type: Number,
+                        notify: true,
+                        value: 1
+                    },
+                    perPage: {
+                        type: Number,
+                        notify: true,
+                        value: 10
+                    },
+                    runIndexParams: {
+                        type: Object,
+                        notify: true
+                    },
+                };
+            }
+
+            static get observers() {
+                return [
+                    'observePageChange(page)'
+                ];
+            }
+
+            observePageChange(page) {
+                this.set('runIndexParams', {
+                    page: page,
+                    per_page: this.get('perPage')
+                });
+            }
+        }
+
+        window.customElements.define(FmeterMeasureResultIndexView.is, FmeterMeasureResultIndexView);
+
+
+
+    </script>
+</dom-module>

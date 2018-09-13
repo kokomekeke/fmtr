@@ -26,7 +26,7 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class URHBandMeasureHPFormFactory():
     def create_form(self, data=None):
-        print("creating urh hp form")
+        print("creating urh hp form for hp")
         return URHBandMeasureHPForm(data=data)
 #
 #
@@ -72,6 +72,11 @@ class URHBandMeasureHPForm(BaseMeasureForm):
         DataRequired('Number of values is required'),
         NumberRange(min=401, max=401, message='Number of values must be between 401 and 401'),
     ], default=401)
+
+    avg_number_f = IntegerField(labels.get_label('avg_number_f'), validators=[
+        DataRequired('Number of values is required'),
+        NumberRange(min=1, max=4000, message='Number of values must be between 1 and 4000'),
+    ], default=1)
 
     interval = IntegerField(
         label=labels.get_label('interval'),

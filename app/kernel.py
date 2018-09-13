@@ -30,6 +30,8 @@ from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
 
+
+
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 
@@ -42,6 +44,7 @@ class Kernel(Command):
     environment = None
     workstation = None
     visa_backend = None
+    max_que_id=None
 
     def __init__(self, app, kernel_registry):
 
@@ -263,6 +266,7 @@ class Kernel(Command):
         """
         try:
             self.environment = kwargs['environment']
+            self.max_que_id = kwargs['max_que_id']
             self.app.logger.info('Environment set to %s' % self.environment)
             current_configuration_name = 'config.%sConfig' % self.environment.title()
             self.app.config.from_object(current_configuration_name)
@@ -348,10 +352,10 @@ class Kernel(Command):
 
             if self.app.config['RESOURCE_MANAGER'] == 'eth_gpib':
                 rm.gpib_virtual_pipe(
-                    ip_address=self.app.config['ETH_GPIB2_HOST'],
-                    port=self.app.config['ETH_GPIB2_PORT'],
-                    ip_address_1=self.app.config['ETH_GPIB1_HOST'],
-                    port1=self.app.config['ETH_GPIB1_PORT']
+                    first_card_addr=self.app.config['ETH_GPIB2_HOST'],
+                    first_card_port=self.app.config['ETH_GPIB2_PORT'],
+                    second_card_addr=self.app.config['ETH_GPIB1_HOST'],
+                    second_card_port=self.app.config['ETH_GPIB1_PORT']
                 )
                 logging.warning('ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
                 logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
@@ -420,6 +424,22 @@ class Server(Kernel, Command):
                    'staging',
                    'deployment',
                    'production'
+               ],
+               help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
+        Option('--que', '-q',
+               dest='max_que_id',
+               default='5',
+               choices=[
+                   '1',
+                   '2',
+                   '3',
+                   '4',
+                   '5',
+                   '6',
+                   '7',
+                   '8',
+                   '9',
+                   '10'
                ],
                help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
         Option('--workstation', '-w',
@@ -571,8 +591,24 @@ class Server(Kernel, Command):
 
             from app.queuehandler import QueueHandler
 
+            '''
+            self.max_que_id=self.app.config['MEASUREMENTS']
+            print('current config:'+str(self.app.config))
+            equipments = db_session.query(Equipment).filter_by(
+                workstation_id=self.current_workstation.id
+            ).order_by((Equipment.name)).all()
+            
+            self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
+            '''
+            que_id_start = 1
+            if str(self.workstation.id)=='2':
+                print('go into ws')
+                self.max_que_id=int(self.max_que_id)+20
+                que_id_start=int(que_id_start)+20
 
-            for que_id in range(1, 6, 1): #here we set the number of the queues
+            print('initialize the quques in kernel:'+str(self.max_que_id))
+
+            for que_id in range(que_id_start, int(self.max_que_id)+1, 1): #here we set the number of the queues
 
             #for measurement in self.app.config['MEASUREMENTS']:
                 '''                

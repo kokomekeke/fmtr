@@ -113,7 +113,7 @@ class StagingConfig(Config):
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
     # SQLALCHEMY_MAX_OVERFLOW = 100
-    DEBUG = False
+    LOGGING_LEVEL = logging.DEBUG
     RESOURCE_MANAGER = 'visa'
     VISA_BACKEND = '%s@sim' % os.path.join('equipments', 'fmeter.yaml')
     SHOW_ALL_MEASUREMENT = True
@@ -123,7 +123,7 @@ class StagingConfig(Config):
     ALERTS = False
 
     # Debug mod
-    DEBUG = False
+    DEBUG = True
 
 
 class DeploymentConfig(Config):

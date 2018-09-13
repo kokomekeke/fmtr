@@ -9,7 +9,7 @@ import numpy as np
 import binascii
 import struct
 import datetime
-from events import Events
+
 import threading
 from threading import Thread, Event
 import math
@@ -105,7 +105,7 @@ class EquipmentDuodem(Equipment):
 
         duod=EquipmentDuodem()
         spect = Spectrum_evaluate()  # it neccessary to call directly the service need to be operate separately
-        temp = temperature_evaluate()
+        #temp = temperature_evaluate()
         distr = peak_index_distribution()
         ch1_st = ch1_status()
         ch2_st = ch2_status()
@@ -114,12 +114,14 @@ class EquipmentDuodem(Equipment):
 
         #duodem_functions.if2_restart(1)
         #time.sleep(2)
+        duodem_functions.hw_reset(port)
+        time.sleep(10)
         duodem_functions.cont_if2_measure(port)
 
 
         # TODO these functions are query functions, we do not registered it, because we need to read the response immediately
         my_duodem.on("speakEvent", spect.speak)  # not need to wait for interrupt
-        my_duodem.on("speakEvent", temp.calc_temp)  # register the rds callback
+        #my_duodem.on("speakEvent", temp.calc_temp)  # register the rds callback
         my_duodem.on("speakEvent", distr.calc_distr)  # register the rds callback
 
         # TODO this two function need to be registered, these functions write -listen functions
@@ -165,7 +167,7 @@ class EquipmentDuodem(Equipment):
 
             spectr_deframed=duodem_phy.duodem.deframing(1, spectr_data)
 
-            print('distribution deframed:' + str(spectr_deframed))
+            print('distribution deframed in temp:' + str(spectr_deframed))
             i = 0
 
             status_bits = ''
@@ -233,7 +235,12 @@ class EquipmentDuodem(Equipment):
 
         status = duodem_phy.duodem.deframing(1, data)
 
-        if data[7] == 37 and status!='wrong data':
+        try:
+            data_phy=data[7]
+        except IndexError:
+            data_phy=255
+
+        if data_phy == 37 and status!='wrong data':
 
             print("valid data to calculate ch2 params")
 
@@ -492,10 +499,7 @@ class Spectrum_evaluate(object):
         print(my_duodem.m)
         print(my_duodem.pole)
         data=my_duodem.m
-        if data[7] == 97:
-            print('good data to spectrum')
-        else:
-            print('spect not can be evaluate')
+
 
 
 
@@ -523,8 +527,11 @@ class temperature_evaluate(object):
             temp_data=''
             while (1):
                 try:
-                    act_char = bytes([spectr_deframed[i]])
-                    act_char=int(act_char[0])
+                    try:
+                        act_char = bytes([spectr_deframed[i]])
+                        act_char=int(act_char[0])
+                    except:
+                        act_char=255
 
                     if i >= 5 and i <= 181:
                         if i == 5:
@@ -582,8 +589,12 @@ class peak_index_distribution(object):
     def calc_distr(self):
         data = (my_duodem.m)
         print(data[0])
+        try:
+            data_val=data[7]
+        except:
+            data_val=255
 
-        if data[7] == 96:
+        if data_val == 96:
 
             print("valid data to calculate distribution params")
 
@@ -591,15 +602,21 @@ class peak_index_distribution(object):
 
             distr_deframed = duodem_phy.duodem.deframing(1, distr_data)
 
-            print('distribution deframed:' + str(distr_deframed))
+            print('distribution deframed in distribution calc:' + str(distr_deframed))
             i = 0
             flag = 0
             temp_data = ''
             status_bits = ''
             while (1):
                 try:
-                    act_char = bytes([distr_deframed[i]])
-
+                    #TODO if distr_deframed=='wrong data':
+                    #TODO break or restart
+                    try:
+                        err_stat=False
+                        act_char = bytes([distr_deframed[i]])
+                    except:
+                        err_stat=True
+                        break
                     if i == 5:
                         par_index = (act_char)
                     if i >= 6 and i <= 9:
@@ -615,8 +632,10 @@ class peak_index_distribution(object):
                     break
 
                 i = i + 1
-
-            result = str(par_index) + 'None,' + str(index_occurance_number) + 'None'
+            if err_stat==False:
+                result = str(par_index) + 'None,' + str(index_occurance_number) + 'None'
+            else:
+                result='None'
         else:
 
             result = 'None'
@@ -638,8 +657,11 @@ class ch1_status(object):
 
         data = (my_duodem.m)
         print(data[0])
-
-        if data[7] == 38:
+        try:
+            data_phy=data[7]
+        except:
+            data_phy=255
+        if data_phy == 38:
 
             print("valid data to calculate ch1 params")
 
@@ -647,14 +669,19 @@ class ch1_status(object):
 
             ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
 
-            print('sch1 deframed:' + str(ch1_deframed))
+            print('sch1 deframed in ch1 stat:' + str(ch1_deframed))
             i = 0
 
             status_bits = ''
             while (1):
-                try:
-                    act_char = bytes([ch1_deframed[i]])
 
+                try:
+                    try:
+                        error_stat = False
+                        act_char = bytes([ch1_deframed[i]])
+                    except:
+                        error_stat=True
+                        break
                     if i == 5:
                         stats = (act_char)
                     if i >= 9 and i <= 12:
@@ -674,27 +701,32 @@ class ch1_status(object):
 
 
                 except IndexError:
+                    error_stat=True
                     break
 
                 i = i + 1
 
             # calculation of the input level and amplifier
 
-            print('inp val in hex:' + str(inputval))
-            print('ampl in hex:' + str(amplifier))
+            if error_stat==False:
 
-            # amplifier=np.float32((amplifier))
+                print('inp val in hex:' + str(inputval))
+                print('ampl in hex:' + str(amplifier))
 
-            inputval = struct.unpack('>f', inputval)  # decode the ieee 754 32 bit floating number
+                # amplifier=np.float32((amplifier))
 
-            amplifier = struct.unpack('>f', amplifier)  # decode the ieee 754 32 bit floating number
-            print('direct result:' + str(amplifier))
-            print('direct res inp val:' + str(inputval))
+                inputval = struct.unpack('>f', inputval)  # decode the ieee 754 32 bit floating number
 
-            print('ch1 status:' + str(stats))
-            print('ch1 status indicator bits:' + str(status_bits))
+                amplifier = struct.unpack('>f', amplifier)  # decode the ieee 754 32 bit floating number
+                print('direct result:' + str(amplifier))
+                print('direct res inp val:' + str(inputval))
 
-            result = str(inputval) + 'dBuV,' + str(amplifier) + 'dB'
+                print('ch1 status:' + str(stats))
+                print('ch1 status indicator bits:' + str(status_bits))
+
+                result = str(inputval) + 'dBuV,' + str(amplifier) + 'dB'
+            else:
+                result='None'
         else:
 
             result = 'None'
@@ -729,10 +761,11 @@ class ch2_status(object):
 
             ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
 
-            print('sch1 deframed:' + str(ch1_deframed))
+            print('sch1 deframed in ch2 stat:' + str(ch1_deframed))
             i = 0
             # sort data by indicies
             status_bits = ''
+            #ch1_deframed!='wrong data'
             while (1):
                 try:
                     act_char = bytes([ch1_deframed[i]])

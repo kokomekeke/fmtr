@@ -1,0 +1,416 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/iron-collapse/iron-collapse.html">
+<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
+<link rel="import" href="../bower_components/iron-list/iron-list.html">
+<link rel="import" href="../bower_components/iron-pages/iron-pages.html">
+<link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
+<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
+<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../bower_components/paper-item/paper-icon-item.html">
+<link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
+<link rel="import" href="../bower_components/moment-js/moment-js.html">
+<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="fmeter-shared-styles.html">
+<link rel="import" href="fmeter-icons.html">
+<link rel="import" href="fmeter-measure-configuration-view.html">
+<link rel="import" href="fmeter-measure-result-index-view.html">
+
+<dom-module id="fmeter-measure-item-view">
+    <template>
+        <style include="fmeter-shared-styles">
+            :host {
+                display: block;
+            }
+
+            td, th {
+                width: 50%;
+            }
+
+            paper-icon-item {
+                padding: 0px;
+            }
+
+            paper-item-body {
+                margin-left: 16px;
+                margin-right: 16px;
+            }
+
+
+
+        </style>
+
+        <iron-ajax
+                id="measureRunImmediatelyAjax"
+                method="POST"
+                handle-as="json"
+                content-type="application/json"
+                url="/measurements/[[measure.id]]/schedule_now">
+            <!--url="[[measureRunImmediatelyEndpoint]][[measure.id]]/">-->
+        </iron-ajax>
+        <iron-ajax
+                id="measureDeleteAjax"
+                method="GET"
+                handle-as="json"
+                content-type="application/json"
+                url="[[measureDeleteEndpoint]][[measure.id]]">
+        </iron-ajax>
+
+        <paper-dialog id="deleteConfirmModal" modal>
+            <h2>Mérés törlés megerősítése</h2>
+            <div>
+                <p>Biztosan törölni szeretné a "
+                    <bold>[[measure.name]]</bold>
+                    " mérést, azonosító ([[measure.id]])?
+                </p>
+            </div>
+
+            <div class="buttons">
+                <paper-button raised dialog-dismiss autofocus>Nem</paper-button>
+                <paper-button raised dialog-confirm on-tap="onDelete">Igen</paper-button>
+            </div>
+        </paper-dialog>
+
+
+        <paper-icon-item id="item">
+            <div slot="item-icon" class="layout horizontal center">
+                <paper-checkbox checked="[[checked]]" on-tap="onSelectChange"></paper-checkbox>
+                <paper-icon-button on-tap="onToggle" icon="[[currentIcon]]"></paper-icon-button>
+
+
+                <!--<input type="checkbox"-->
+                <!--class="export-check-box"-->
+                <!---->
+                <!--disabled-->
+                <!--onclick="exp_widget.setCheckBoxState(this)"-->
+                <!--hidden="[[!measure.no_runs]]">-->
+                <!--<input type="checkbox"-->
+                <!--class="export-check-box"-->
+                <!--value="{{ measure.id }}"-->
+                <!--onclick="exp_widget.setCheckBoxState(this)"-->
+                <!--hidden="[[!measure.no_runs]]">-->
+            </div>
+
+            <paper-item-body two-lines class="flex">
+                <label>{{ measure.name }}</label>
+            </paper-item-body>
+
+            <span class="label label-info">ID: {{ measure.id }}</span>
+
+            <a href="[[measurementEditorEndpoint]][[measure.id]]">
+                <paper-button raised class="small">
+                    <iron-icon icon="fmeter-icons:settings" aria-hidden="true"></iron-icon>
+                    <label>Szerkesztés</label>
+                </paper-button>
+            </a>
+            <paper-button raised class="small" on-tap="onRun">
+                <iron-icon icon="fmeter-icons:play-arrow" aria-hidden="true"></iron-icon>
+                <label>Indítás most</label>
+            </paper-button>
+            <!--<paper-button raised class="small" on-tap="onSchedule">-->
+            <!--<iron-icon icon="fmeter-icons:schedule" aria-hidden="true"></iron-icon>-->
+            <!--<label>Ütemezés</label>-->
+            <!--</paper-button>-->
+
+            <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete"
+                               class="btn-danger"></paper-icon-button>
+
+
+        </paper-icon-item>
+
+
+        <iron-collapse id="contentCollapse" class="collapse" opened="{{opened}}">
+            <div id="measure-data-{{ measure.id }}" class="well well-smt">
+                <paper-tabs selected="{{selectedTab}}" class="nav nav-tabs nav-justified" role="tablist">
+                    <paper-tab>Paraméterek</paper-tab>
+                    <paper-tab>Eredmények</paper-tab>
+                    <paper-tab>Ütemezés</paper-tab>
+                </paper-tabs>
+                <hr/>
+                <iron-pages selected="[[selectedTab]]">
+                    <fmeter-measure-configuration-view
+                            measure-id="[[measure.id]]"
+                            measure-configuration-endpoint="[[measureConfigurationEndpoint]]">
+                    </fmeter-measure-configuration-view>
+
+                    <fmeter-measure-result-index-view
+                            opened="[[opened]]"
+                            measure="[[measure]]"
+                            measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
+                            measure-run-index-endpoint="[[measureRunIndexEndpoint]]">
+                    </fmeter-measure-result-index-view>
+
+
+                    <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
+                        <plutonium-pagination
+                                id="schedulePaginator"
+                                total="[[measure.schedule_count]]"
+                                page="{{schedulePage}}"
+                                limit="[[schedulePerPage]]"
+                                size="2"
+                                class="layout self-end">
+                        </plutonium-pagination>
+
+
+                        <table class="table table-striped">
+                            <tr>
+                                <th>Indítva</th>
+                                <th>Befejezve</th>
+                                <th>Következő futás</th>
+                                <th>Ütemezés típusa</th>
+                                <!--<th>Futás típusa</th>-->
+                                <!--<th>Aktuális státusz</th>-->
+                                <th class="text-right" colspan="3">Műveletek</th>
+                            </tr>
+
+                            <!--<iron-list items="[[schedules]]" as="schedule">-->
+                            <template is="dom-repeat" items="[[schedules]]" as="schedule">
+                                <tr>
+                                    <td>
+                                        <moment-js date="[[schedule.start_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
+                                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                                    </td>
+                                    <td>
+                                        <moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
+                                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                                    </td>
+                                    <td>
+                                        <moment-js date="[[schedule.next_run_time]]" date-format="YYYY-MM-DDTHH:mm:ss"
+                                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                                    </td>
+                                    <td>
+                                        <label>[[schedule.run_type]]</label>
+                                    </td>
+                                    <!--<td></td>-->
+                                    <!--<td></td>-->
+                                    <td class="layout center">
+                                        <span class="label label-info">[[schedule.id]]</span>
+                                    </td>
+                                    <td class="layout center">
+                                        <paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
+                                    </td>
+                                    <td class="layout center">
+                                        <paper-icon-button icon="fmeter-icons:delete"
+                                                           class="btn-danger"></paper-icon-button>
+                                    </td>
+                                </tr>
+                                </tr>
+                            </template>
+                        </table>
+                        <!--</iron-list>-->
+                        <iron-ajax
+                                id="scheduleIndexAjax"
+                                url="[[measureScheduleIndexEndpoint]][[measure.id]]/"
+                                last-response="{{schedules}}"
+                                params="[[scheduleIndexParams]]"
+                                auto>
+                        </iron-ajax>
+                    </div>
+
+                </iron-pages>
+
+            </div>
+        </iron-collapse>
+    </template>
+
+    <script>
+        class FmeterMeasureItemView extends Polymer.Element {
+            static get is() {
+                return 'fmeter-measure-item-view';
+            }
+
+            static get properties() {
+                return {
+                    measureConfigurationEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunImmediatelyEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measurementEditorEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    selectedTab: {
+                        type: Number,
+                        notify: true,
+                        value: () => 0
+                    },
+                    measure: {
+                        type: Object,
+                        notify: true,
+                    },
+                    schedulePage: {
+                        type: Number,
+                        notify: true,
+                        value: () => 1
+                    },
+                    schedulePerPage: {
+                        type: Number,
+                        notify: true,
+                        value: () => 10
+                    },
+                    scheduleIndexParams: {
+                        type: Object,
+                        notify: true,
+                    },
+                    currentIcon: {
+                        type: String,
+                        notify: true,
+                        value: () => 'fmeter-icons:add-circle'
+                    },
+                    opened: {
+                        type: Boolean,
+                        notify: true
+                    },
+                    checked: {
+                        type: Boolean,
+                        notify: true,
+                        value: () => false
+                    },
+
+                    selectedMeasures: {
+                        type: Array,
+                        notify: true
+                    }
+                };
+            }
+
+
+            static get observers() {
+                return [
+                    'observeSchedulePageChange(schedulePage)',
+                    'observeOpened(opened)',
+                ];
+            }
+
+            connectedCallback(event) {
+                super.connectedCallback();
+                //this.$.item.addEventListener('focused-changed', e => { this.onToggle(e) });
+            }
+
+
+
+            onToggle(event) {
+                this.$.contentCollapse.toggle();
+            }
+
+            observeChecked(selectedMeasures) {
+                let contains = this.get('selectedMeasures') && this.get('selectedMeasures').indexOf(this.get('measure.id')) !== -1;
+                this.set('checked', contains);
+                console.debug(this.id, contains ? 'select measure': 'unselect measure', this.get('measure.name'));
+            }
+
+            onSelectChange(event) {
+                let index = this.get('selectedMeasures').indexOf(this.get('measure.id'));
+                let checked = index === -1;
+                if (checked) {
+                    this.push('selectedMeasures', this.get('measure.id'));
+                } else {
+                    this.splice('selectedMeasures', index, 1);
+                }
+
+                this.set('checked', checked);
+
+                console.debug('selected measures changed:', this.get('selectedMeasures'));
+            }
+
+            observeOpened(opened) {
+                this.set('currentIcon', opened ? 'fmeter-icons:add-circle-outline' : 'fmeter-icons:add-circle');
+            }
+
+            observeSchedulePageChange(schedulePage) {
+                this.set('scheduleIndexParams', {
+                    page: schedulePage,
+                    per_page: this.get('schedulePerPage')
+                });
+            }
+
+            onRun(event) {
+                let request = this.$.measureRunImmediatelyAjax.generateRequest();
+                request.completes.then(function (req) {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug('measure started', response);
+                    }, function (rejected) {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn('measure start failed', error);
+                    }
+                );
+            }
+
+            onSchedule(event) {
+
+            }
+
+            onConfirmDelete(event) {
+                this.$.deleteConfirmModal.open();
+            }
+
+            /*
+             const resultPaneUpdater_{{ measure.id }} = new AsyncPaginator({
+                                                  measureId: {{ measure.id }},
+                                                  elementIdToUpdate: 'results-{{ measure.id }}',
+                                                  updateEndPoint: '{{ url_for("measurements.measurements.result_paginator",
+                                                                                  measure_id=measure.id,
+                                                                                  equipment_slug=equipment_slug ) }}',
+                                                  from_time: "{{ from_time }}",
+                                                  to_time: "{{ to_time }}"
+                                              });
+                                              resultPaneUpdater_{{ measure.id }}.init();
+
+            */
+
+            onDelete(event) {
+                let request = this.$.measureDeleteAjax.generateRequest();
+                let self = this;
+                request.completes.then(function (req) {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug('measure deleted', response);
+                        self.dispatchEvent(new CustomEvent('measure-refresh', {composed: true, bubbles: true}));
+                    }, function (rejected) {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn('measure delete failed', error);
+                    }
+                );
+            }
+        }
+
+        window.customElements.define(FmeterMeasureItemView.is, FmeterMeasureItemView);
+
+
+
+
+
+    </script>
+</dom-module>

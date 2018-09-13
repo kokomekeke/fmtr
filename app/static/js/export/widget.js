@@ -48,7 +48,8 @@ class ExportWidget {
         
         this.initStream();
 
-        document.addEventListener("DOMContentLoaded", function() { 
+        document.addEventListener("DOMContentLoaded", function() {
+            console.debug('handle "DOMContentLoaded" event');
             t.restoreCheckBoxStates();
             t.handleFilter(); /* Automatikus -1 nap ablakos szures kerese betoltes utan */
             /* Attach event handler to concat checkbox to limit user input */
@@ -77,8 +78,11 @@ class ExportWidget {
         formData['concat_measures'] = this.elements.concat_measures_chechkbox.checked;
         formData['filter_to_filename'] = this.elements.filter_to_filename_checkbox.checked;
         formData['checkbox_states'] = JSON.parse(localStorage.getItem(this.local_storage_addr));
+//        formData['checkbox_states'] = document.getElementById('measureIndexView').selectedMeasures;
 
         formData = JSON.stringify(formData);
+
+        console.debug('export form data to submit', formData);
 
         const export_req = new XMLHttpRequest();
 
