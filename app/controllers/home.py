@@ -162,14 +162,15 @@ def get_is_working():
             currentdict = {}
             slug_dict = {}
             name_dict = {}
+            addr_dict={}
             actul_name = 'status'  # TODO name generation
 
             value=currentdict[actul_name] = test_resource_manager(str(ip_addr))  # TODO return the addr state
             value_slug=slug_dict['eq_slug'] = eq_slug  # TODO return the addr state
-            value_slug = slug_dict['eq_slug'] = eq_slug  # TODO return the addr state
             value_slug = name_dict['eq_name'] = eq_name  # TODO return the addr state
+            addr_dict['ip_addr'] = ip_addr
 
-            dict_sum=[currentdict,slug_dict, name_dict]
+            dict_sum=[currentdict,slug_dict, name_dict, addr_dict]
             statuses.append(dict_sum)
 
             #statuses[actul_name]=value
@@ -180,6 +181,36 @@ def get_is_working():
             print('not ip instr')
 
         inst_id = inst_id + 1
+
+    #additional system ip-s
+    if(ws_id==1): #case of khrh
+        #add gpib-eth 1 and 2
+        gpib_ip_addr=[[{'eq_slug': 'eth_gpib1'}, {'eq_name': 'ETH-GPIB-1'}, {'ip_addr': '10.0.1.5'}], [{'eq_slug': 'eth_gpib2'}, {'eq_name': 'ETH-GPIB-2'}, {'ip_addr': '10.0.1.8'}], [{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': '10.0.2.3'}]]
+    else:
+        gpib_ip_addr = [[{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': '10.0.2.3'}]]
+    i_gpib=0
+    while(1):
+            currentdict = {}
+            slug_dict = {}
+            name_dict = {}
+            addr_dict = {}
+            #print('current gpib:'+str(gpib_ip_addr[i_gpib][2]['ip_addr']))
+
+            try:
+                currentdict['status'] = test_resource_manager(str(gpib_ip_addr[i_gpib][2]['ip_addr']))  # TODO return the addr state
+
+            except IndexError:
+                break
+
+            slug_dict['eq_slug'] = str(gpib_ip_addr[i_gpib][0]['eq_slug'])  # TODO return the addr state
+            name_dict['eq_name'] = str(gpib_ip_addr[i_gpib][1]['eq_name'])  # TODO return the addr state
+            addr_dict['ip_addr'] = gpib_ip_addr[i_gpib][2]['ip_addr']
+
+            dict_sum = [currentdict, slug_dict, name_dict, addr_dict]
+
+            statuses.append(dict_sum)
+            i_gpib=i_gpib+1
+
 
     print('statuses:'+str(statuses))
     print('meas dict:'+str(measure_dict))

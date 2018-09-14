@@ -39,12 +39,24 @@ class DashWidget {
             eqTable: document.getElementById('eq_state_table'),
             date: document.getElementById('date'),
             version: document.getElementById('version'),
-            //TODO use adaptive automacally generate
+            //TODO use adaptive, automacally generate
+
+
             ethGpibStatus: {
-                0: document.getElementById('status'),
-                //2: document.getElementById('status'),
-                //3: document.getElementById('status')
+                0: document.getElementById('status_1'),
+                1: document.getElementById('status_2'),
+                2: document.getElementById('status_3'),
+                3: document.getElementById('status_4'),
+                4: document.getElementById('status_5'),
+                5: document.getElementById('status_6'),
+                6: document.getElementById('status_7'),
+                7: document.getElementById('status_8'),
+                8: document.getElementById('status_9'),
+                9: document.getElementById('status_10'),
+                10: document.getElementById('status_11'),
+                11: document.getElementById('status_12')
             }
+
         }
     }
     
@@ -67,10 +79,13 @@ class DashWidget {
 
     setGPIBStatuses(data){
         var i=0;
-        console.log('data:'+JSON.stringify(data[0][i]['status']));
-        this.elements.ethGpibStatus[i].innerHTML = this._renderGPIBStatusTemplate(i,data[0][i]['eq_slug'], data[0][i]['status']);
-        this.elements.ethGpibStatus[i].innerHTML = this._renderGPIBStatusTemplate(i,data[0][i]['eq_slug'], data[0][i]['status']);
-        this.elements.ethGpibStatus[i].innerHTML = this._renderGPIBStatusTemplate(i,data[0][i]['eq_slug'], data[0][i]['status']);
+        console.log('data:'+JSON.stringify(data[i][0]['status']));
+        while(data[i][0]['eq_name']=!undefined) {
+            console.log('current data element:'+JSON.stringify(data[i][1]['eq_slug']));
+            this.elements.ethGpibStatus[i].innerHTML = this._renderGPIBStatusTemplate(i, data[i][1]['eq_slug'], data[i][0]['status']);
+
+            i++;
+        }
     }
 
     setEqTable(data){
