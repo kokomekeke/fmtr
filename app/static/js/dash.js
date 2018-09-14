@@ -39,23 +39,12 @@ class DashWidget {
             eqTable: document.getElementById('eq_state_table'),
             date: document.getElementById('date'),
             version: document.getElementById('version'),
-            //TODO use adaptive, automacally generate
+            //TODO use adaptive, automacally generate whole js into 'statuses' variable
 
 
             ethGpibStatus: {
-                0: document.getElementById('status_1'),
-                1: document.getElementById('status_2'),
-                2: document.getElementById('status_3'),
-                3: document.getElementById('status_4'),
-                4: document.getElementById('status_5'),
-                5: document.getElementById('status_6'),
-                6: document.getElementById('status_7'),
-                7: document.getElementById('status_8'),
-                8: document.getElementById('status_9'),
-                9: document.getElementById('status_10'),
-                10: document.getElementById('status_11'),
-                11: document.getElementById('status_12')
-            }
+                0: document.getElementById('statuses')
+                }
 
         }
     }
@@ -74,18 +63,33 @@ class DashWidget {
     }
 
     setClock(data){
-        this.elements.date.innerHTML = `<strong>Rendszeridő:</strong> ${data.sys_time}`;
+        this.elements.date.innerHTML = `<strong>Rendszeridő:</strong> ${data['sys_statuses'][0][2]['value']}`;
     }
 
     setGPIBStatuses(data){
         var i=0;
-        console.log('data:'+JSON.stringify(data[i][0]['status']));
-        while(data[i][0]['eq_name']=!undefined) {
-            console.log('current data element:'+JSON.stringify(data[i][1]['eq_slug']));
-            this.elements.ethGpibStatus[i].innerHTML = this._renderGPIBStatusTemplate(i, data[i][1]['eq_slug'], data[i][0]['status']);
+        var current_template;
+        var current_length=data['inst_statuses'].length;
 
-            i++;
+        console.log('data index:'+JSON.stringify(data['inst_statuses']));
+
+        while(i<Number(current_length)) {
+            console.log('data index:'+Number(i));
+
+            console.log('data element:'+JSON.stringify(data['inst_statuses'][Number(2)][0]['status']));
+            if(i==Number(0)){
+                current_template = (this._renderGPIBStatusTemplate(i, data['inst_statuses'][i][1]['eq_slug'], data['inst_statuses'][i][0]['status']));
+
+            }
+            else {
+                current_template = current_template + (this._renderGPIBStatusTemplate(i, data['inst_statuses'][i][1]['eq_slug'], data['inst_statuses'][i][0]['status']));
+            }
+            i=Number(i)+Number(1);
+
         }
+        this.elements.ethGpibStatus[0].innerHTML=(current_template); //TODO whole status json
+
+
     }
 
     setEqTable(data){

@@ -211,23 +211,25 @@ def get_is_working():
             statuses.append(dict_sum)
             i_gpib=i_gpib+1
 
+    additional_sys = []  # append to this field
+    slug_dict = {}
+    name_dict = {}
+    value_dict={}
+    slug_dict['slug'] = 'sys_time'
+    name_dict['label_name'] = 'RENDSZER IDŐ'
+    value_dict['value'] = sys_time
+ 
+    dict_sum = [slug_dict, name_dict, value_dict]
 
-    print('statuses:'+str(statuses))
-    print('meas dict:'+str(measure_dict))
+    additional_sys.append(dict_sum)
+
+    statuses={'inst_statuses':statuses,'sys_statuses':additional_sys}
+
+   
     #TODO residual addition concatenate to data
     #return the considered json format
     return jsonify(statuses)
-    '''
-    dict_to_send = dict(
-        status_1=test_resource_manager('10.0.1.5'),
-        status_2=test_resource_manager('10.0.1.8'),
-        status_3=test_resource_manager('10.0.2.3'),
-        measure_dict=measure_dict,
-        sys_time=sys_time
-    )
-    print('to send:'+str((dict_to_send)))
-    return jsonify(dict_to_send)
-    '''
+
 
 @blueprint.route("/login", methods=["GET", "POST"])
 def login():
