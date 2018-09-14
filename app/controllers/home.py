@@ -130,8 +130,8 @@ def get_is_working():
     sys_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     #TODO get automatically the all network status
 
-    statuses={}
-    #statuses = {} #append to this field
+    #statuses={}
+    statuses = [] #append to this field
     i=1
     inst_id=1
 
@@ -147,6 +147,9 @@ def get_is_working():
             print('current inst ws:'+str((equipments[inst_id-1].slug)))
             #inst_id=str((equipments[inst_id - 1].id))
             ip_addr=str(equipments[inst_id-1].ip_addr)
+            eq_slug=str(equipments[inst_id-1].slug)
+            eq_name = str(equipments[inst_id - 1].name)
+
             print('curr ip:'+str(ip_addr))
 
         except IndexError:
@@ -157,11 +160,19 @@ def get_is_working():
         try:
             eth_last = ip_addr[4]
             currentdict = {}
-            actul_name = 'status_' + str(i)  # TODO name generation
+            slug_dict = {}
+            name_dict = {}
+            actul_name = 'status'  # TODO name generation
 
             value=currentdict[actul_name] = test_resource_manager(str(ip_addr))  # TODO return the addr state
+            value_slug=slug_dict['eq_slug'] = eq_slug  # TODO return the addr state
+            value_slug = slug_dict['eq_slug'] = eq_slug  # TODO return the addr state
+            value_slug = name_dict['eq_name'] = eq_name  # TODO return the addr state
 
-            statuses[actul_name]=value
+            dict_sum=[currentdict,slug_dict, name_dict]
+            statuses.append(dict_sum)
+
+            #statuses[actul_name]=value
             i=i+1
 
 
@@ -173,7 +184,7 @@ def get_is_working():
     print('statuses:'+str(statuses))
     print('meas dict:'+str(measure_dict))
     #TODO residual addition concatenate to data
-
+    #return the considered json format
     return jsonify(statuses)
     '''
     dict_to_send = dict(

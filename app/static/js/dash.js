@@ -39,11 +39,11 @@ class DashWidget {
             eqTable: document.getElementById('eq_state_table'),
             date: document.getElementById('date'),
             version: document.getElementById('version'),
-            //TODO use adaptive
+            //TODO use adaptive automacally generate
             ethGpibStatus: {
-                1: document.getElementById('status_1'),
-                2: document.getElementById('status_2'),
-                3: document.getElementById('status_3')
+                0: document.getElementById('status'),
+                //2: document.getElementById('status'),
+                //3: document.getElementById('status')
             }
         }
     }
@@ -66,11 +66,11 @@ class DashWidget {
     }
 
     setGPIBStatuses(data){
-        this.elements.ethGpibStatus[1].innerHTML = this._renderGPIBStatusTemplate(1,'GPIB1', data.status_1);
-        this.elements.ethGpibStatus[2].innerHTML = this._renderGPIBStatusTemplate(2,'GPIB2', data.status_2);
-        this.elements.ethGpibStatus[3].innerHTML = this._renderGPIBStatusTemplate(3, 'STORAGE',data.status_3);
-
-
+        var i=0;
+        console.log('data:'+JSON.stringify(data[0][i]['status']));
+        this.elements.ethGpibStatus[i].innerHTML = this._renderGPIBStatusTemplate(i,data[0][i]['eq_slug'], data[0][i]['status']);
+        this.elements.ethGpibStatus[i].innerHTML = this._renderGPIBStatusTemplate(i,data[0][i]['eq_slug'], data[0][i]['status']);
+        this.elements.ethGpibStatus[i].innerHTML = this._renderGPIBStatusTemplate(i,data[0][i]['eq_slug'], data[0][i]['status']);
     }
 
     setEqTable(data){
