@@ -71,12 +71,9 @@ class DashWidget {
         var current_template;
         var current_length=data['inst_statuses'].length;
 
-        console.log('data index:'+JSON.stringify(data['inst_statuses']));
 
         while(i<Number(current_length)) {
-            console.log('data index:'+Number(i));
 
-            console.log('data element:'+JSON.stringify(data['inst_statuses'][Number(2)][0]['status']));
             if(i==Number(0)){
                 current_template = (this._renderGPIBStatusTemplate(i, data['inst_statuses'][i][1]['eq_slug'], data['inst_statuses'][i][0]['status']));
 

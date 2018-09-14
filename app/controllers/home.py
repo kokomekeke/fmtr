@@ -7,6 +7,7 @@ from flask_principal import Identity, identity_changed
 from sqlalchemy import asc, desc
 
 from app.models import Equipment, EventLog
+import config
 import app.forms.login_form
 from app.models import User, db_session, Equipment, Role
 from eth_gpib import test_resource_manager
@@ -185,7 +186,7 @@ def get_is_working():
     #additional system ip-s
     if(ws_id==1): #case of khrh
         #add gpib-eth 1 and 2
-        gpib_ip_addr=[[{'eq_slug': 'eth_gpib1'}, {'eq_name': 'ETH-GPIB-1'}, {'ip_addr': '10.0.1.5'}], [{'eq_slug': 'eth_gpib2'}, {'eq_name': 'ETH-GPIB-2'}, {'ip_addr': '10.0.1.8'}], [{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': '10.0.2.3'}]]
+        gpib_ip_addr=[[{'eq_slug': 'eth_gpib1'}, {'eq_name': 'ETH-GPIB-1'}, {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}], [{'eq_slug': 'eth_gpib2'}, {'eq_name': 'ETH-GPIB-2'}, {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}], [{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': str(config.Config.STORAGE_HOST)}]]
     else:
         gpib_ip_addr = [[{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': '10.0.2.3'}]]
     i_gpib=0
@@ -225,7 +226,7 @@ def get_is_working():
 
     statuses={'inst_statuses':statuses,'sys_statuses':additional_sys}
 
-   
+
     #TODO residual addition concatenate to data
     #return the considered json format
     return jsonify(statuses)
