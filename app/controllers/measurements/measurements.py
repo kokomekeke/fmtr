@@ -97,6 +97,11 @@ current_kernel = app.kernel()
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):
+    """
+    JSON endpoint to get equipment model.
+    :param equipment_slug:
+    :return:
+    """
     with RuntimeMeasure() as rm:
         try:
 
