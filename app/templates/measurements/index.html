@@ -51,6 +51,7 @@
             fake-measure-configuration-endpoint="{{ url_for(endpoint='measurements.measurements.view_measure_configuration', measure_id=0) }}"
             measurement-index-endpoint="{{ url_for('measurements.measurements.api_measure_index', equipment_slug=equipment.slug) }}"
             equipment-detail-endpoint="{{ url_for('measurements.measurements.api_equipment_detail', equipment_slug=equipment.slug) }}"
+            batch-export-endpoint="{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug) }}"
             total-count="{{ total_count }}">
         <div slot="content">
             <div class="panel panel-default">

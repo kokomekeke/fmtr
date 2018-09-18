@@ -93,6 +93,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 loading="{{loading}}"
                 auto>
         </iron-ajax>
+        <iron-ajax
+                id="batchExportAjax"
+                url="[[batchExportEndpoint]]"
+                method="POST"
+                content-type="application/json"
+                handle-as="blob"
+                body="[[exportModel]]">
+        </iron-ajax>
 
 
         <div class="flex" style="margin: 16px;">
@@ -129,9 +137,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             <paper-button on-tap="onExport">Exportálás</paper-button>
                         </div>
                         <div class="layout vertical">
-                            <paper-checkbox>képek generálása</paper-checkbox>
-                            <paper-checkbox>összefűzés</paper-checkbox>
-                            <paper-checkbox checked="true">intervallum hozzáadás fájlnévhez</paper-checkbox>
+                            <paper-checkbox checked="{{generateImages}}">képek generálása</paper-checkbox>
+                            <paper-checkbox checked="{{concatMeasures}}">összefűzés</paper-checkbox>
+                            <paper-checkbox checked="{{filterToFilename}}">intervallum hozzáadás fájlnévhez</paper-checkbox>
                         </div>
                     </div>
                 </div>
@@ -205,6 +213,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true
                     },
                     equipmentDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    batchExportEndpoint: {
                         type: String,
                         notify: true
                     },
@@ -306,7 +318,22 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: Boolean,
                         notify: true,
                         value: false
-                    }
+                    },
+                    generateImages: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    },
+                    concatMeasures: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    },
+                    filterToFilename: {
+                        type: Boolean,
+                        notify: true,
+                        value: true
+                    },
                 };
             }
 
@@ -420,6 +447,41 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             onExport(event) {
 
+                let self = this;
+
+                let model = {
+                    from_str: this.get('beginTimestamp'),
+                    to_str: this.get('endTimestamp'),
+                    generate_images: this.get('generateImages'),
+                    concat_measures: this.get('concatMeasures'),
+                    filter_to_filename: this.get('filterToFilename'),
+                    checkbox_states: this.get('selectedMeasures'),
+                };
+
+                this.set('exportModel', model);
+
+                let request = this.$.batchExportAjax.generateRequest();
+
+                request.completes.then(function (req) {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug(FmeterMeasureIndexView.is, 'started export', response);
+
+
+                        var a = document.createElement('a');
+                        var url = window.URL.createObjectURL(response);
+                        a.href = url;
+                        a.download = request.xhr.getResponseHeader('content-disposition').split(';')[1].split('=')[1];
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+
+                    }, function (rejected) {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn(FmeterMeasureIndexView.is, 'export start failed', error);
+                    }
+                );
             }
         }
 

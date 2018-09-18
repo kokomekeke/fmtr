@@ -1056,8 +1056,13 @@ def export_batch(equipment_slug):
         batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
         request_json = request.get_json(silent=True)
 
-        from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
-        to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
+        print('sssssssssssssssssssssssssssss')
+        print(json.dumps(request_json))
+
+        # from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
+        # to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
+        from_time = __str2time(request_json['from_str'], '%Y-%m-%d %H:%M:%S')
+        to_time = __str2time(request_json['to_str'], '%Y-%m-%d %H:%M:%S')
 
         equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 

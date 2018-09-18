@@ -337,7 +337,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             observeChecked(selectedMeasures) {
-                let contains = this.get('selectedMeasures') && this.get('selectedMeasures').indexOf(this.get('measure.id')) !== -1;
+
+                let contains = this.get('selectedMeasures') && Array.isArray(this.get('selectedMeasures')) && this.get('selectedMeasures').indexOf(this.get('measure.id')) !== -1;
                 this.set('checked', contains);
                 console.debug(this.id, contains ? 'select measure': 'unselect measure', this.get('measure.name'));
             }
