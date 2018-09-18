@@ -67,6 +67,7 @@ save_fail_message = 'A mérés bementeinek mentése sikertelen!'
 delete_fail_message = 'A mérés törlése sikertelen!'
 measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
 export_date_error_message = 'A szűrés záró dátuma nem lehet nagyobb mint a kezdő.'
+socket = app.kernel().socketio
 
 
 class RuntimeMeasure:
@@ -154,7 +155,7 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
 
             app.kernel().app.logger.info(
                 'api-request measure-index of "%s" fetched %s/%s measures' % (
-                equipment_slug, len(measures), measure_query.count()))
+                    equipment_slug, len(measures), measure_query.count()))
 
         except BaseException as e:
             traceback.print_exc()
@@ -488,47 +489,92 @@ def main_delete_measurement(equipment_slug, measure_id):
             measure_id,
         ))
 
+        measure = db_session.query(Measure).get(measure_id)
+        equipment_name = measure.equipment.name
+        measure_name = measure.name
+
+
+
         # Futo jobok torlese a scheduler queue-kbol.
         # jobs = db_session.query(Schedule).join(Schedule.job).filter(Schedule.measure_id == measure_id).all()
         # [Scheduler().dequeue_job(job.job_id) for job in jobs]
 
         # A meres definicio torlese
 
-        def delete_results(run_id):
+        def delete_results(run_id, run_count = 0, currently_deleted_count = 0):
             """
             Worker task function to delete measure-run with meaure-results
             :param run_id: Measure-run id
             :return:
             """
             with app.kernel().app.app_context():
+
                 try:
                     results = db_session.query(MeasureResult).filter(MeasureResult.measure_run_id == run_id)
 
-                    current_kernel.app.logger.info(
-                        'delete measure-run[%s][%s] results (%s pcs)' % (measure_id, run_id, results.count()))
+                    current_kernel.app.logger.info('delete measure-run[%s][%s] results (%s pcs)' % (
+                        measure_id,
+                        run_id,
+                        results.count()
+                    ))
                     results.delete()
 
                     run = db_session.query(MeasureRun).filter(MeasureRun.id == run_id)
+                    start_at = run.first().start_at
                     run.delete()
 
                     db_session.commit()
 
                     db_session.close_session(thread_id=threading.get_ident())
+
+                    deleted = 1 + currently_deleted_count
+
+                    socket.emit("measure_delete_state", dict(
+                        measure_id=measure_id,
+                        message='%s törlése ...' % (
+                            datetime.strftime(start_at, '%Y-%m-%d %H:%M:%S'),
+                        ),
+                        deleted=deleted,
+                        runs=run_count,
+                        uncompleted=True
+                    ))
+
                 except BaseException as e:
                     app.kernel().app.logger.error(str(e))
                     traceback.print_exc()
+                    deleted = currently_deleted_count
+
 
         def delete_measurement():
             begin_ts = datetime.now()
 
             runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
-            pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
-            for run in runs:
-                pool.spawn(delete_results, (run.id))
+            number_of_runs = runs.count()
 
-            current_kernel.app.logger.info('delete %s measure-runs' % runs.count())
+            socket.emit("measure_delete_state", dict(
+                measure_id=measure_id,
+                message='Mérés törlése ...',
+                deleted=0,
+                runs=number_of_runs,
+                uncompleted=True
+            ))
+
+            pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
+            i = 0
+            for run in runs:
+                pool.spawn(delete_results, run.id, number_of_runs, i)
+                i += 1
+
+            current_kernel.app.logger.info('delete %s measure-runs' % number_of_runs)
 
             pool.waitall()
+            socket.emit("measure_delete_state", dict(
+                measure_id=measure_id,
+                message='"Mérés törölve',
+                deleted=number_of_runs,
+                runs=number_of_runs,
+                uncompleted=False
+            ))
 
             measure = MeasureFactory.delete(measure_id)
             end_ts = datetime.now()
@@ -670,24 +716,6 @@ def main_apply_measurement_changes():
                         measure_service.equipment_db.id,
                         form.data[measure_service.time_key] + 9  # TODO: recheck, ez mi?
                     )
-
-                    app.kernel().app.logger.info('--------, gnerate runs')
-                    for i in range(0, 10000):
-                        run = MeasureRun()
-                        run.start_at = datetime.now()
-                        run.measure_id = measure.id
-                        run.parameters = measure.config
-                        db_session.add(run)
-                        for j in range(0, 100):
-                            result = MeasureResult()
-                            result.measure_run_id = run.id
-                            result.results = "{}"
-                            result.chart_data = '{}'
-                            result.created_at = datetime.now()
-                            db_session.add(result)
-
-                    db_session.commit()
-                    app.kernel().app.logger.info('--------, gnerate runs finished')
 
                     current_kernel.app.logger.warning("Measurement '%s' saved successfully." % equipment_slug)
                     return jsonify({

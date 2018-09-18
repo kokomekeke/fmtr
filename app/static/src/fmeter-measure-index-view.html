@@ -134,13 +134,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                     id="beginTimestampInput"
                                     label="Ettől"
                                     type="text"
-                                    value="{{beginTimestamp}}">
+                                    value="{{beginTimestamp}}"
+                                    required>
                             </paper-input>
                             <paper-input
                                     id="endTimestampInput"
                                     label="Eddig"
                                     type="text"
-                                    value="{{endTimestamp}}">
+                                    value="{{endTimestamp}}"
+                                    required>
                             </paper-input>
                         </div>
                         <div>
@@ -421,6 +423,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         self.set('numberOfExports', data.num_of_runs);
                     }
                 });
+
             }
 
             observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint) {
