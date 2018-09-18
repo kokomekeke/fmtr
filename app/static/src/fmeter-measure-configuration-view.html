@@ -15,18 +15,22 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <dom-module id="fmeter-measure-configuration-view">
     <template>
         <style include="fmeter-shared-styles">
-          :host {
-            display: block;
-            @apply --layout-vertical;
-          }
-
-
-
+            :host {
+                display: block;
+                @apply --layout-vertical;
+            }
 
 
         </style>
 
-        <iron-ajax id="configurationViewAjax" url="[[measureConfigurationEndpoint]][[measureId]]/" last-response="{{data}}" content-type="text/html" handle-as="document"></iron-ajax>
+        <iron-ajax
+                id="configurationViewAjax"
+                url="[[measureConfigurationEndpoint]][[measureId]]/"
+                last-response="{{data}}"
+                content-type="text/html"
+                handle-as="document"
+                auto="[[opened]]">
+        </iron-ajax>
         <div hidden="[[data]]">
             <label>Nincsenek beállított paraméterek.</label>
         </div>
@@ -37,73 +41,81 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     </template>
 
     <script>
-    class FmeterMeasureConfigurationView extends Polymer.Element {
-      static get is() { return 'fmeter-measure-configuration-view'; }
-      static get properties() {
-        return {
-            measureConfigurationEndpoint: {
-                type: String,
-                notify: true
-            },
-            measureId: {
-                type: String,
-                notify: true
-            },
-            items: {
-                type: String,
-                notify: true,
-            },
-            fields: {
-                type: Array,
-                notify: true,
+        class FmeterMeasureConfigurationView extends Polymer.Element {
+            static get is() {
+                return 'fmeter-measure-configuration-view';
             }
-        };
-      }
 
-      static get observers() {
-        return [
-            'observeItems(items)'
-        ];
-      }
+            static get properties() {
+                return {
+                    measureConfigurationEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureId: {
+                        type: String,
+                        notify: true
+                    },
+                    items: {
+                        type: String,
+                        notify: true,
+                    },
+                    fields: {
+                        type: Array,
+                        notify: true,
+                    },
+                    opened: {
+                        type: Boolean,
+                        notify: true,
+                        reflectToAttribute: true
+                        // value: () => false
+                    },
+                };
+            }
 
-      connectedCallback() {
-          super.connectedCallback();
-          let self = this;
-          let request = this.$.configurationViewAjax.generateRequest();
+            static get observers() {
+                return [
+                    'observeItems(items)',
+                    'observeOpened(opened)',
+                ];
+            }
 
-          request.completes.then(function (req) {
-                  // succesful request, argument is iron-request element
-                  let response = req.response;
-                  self.$.content.appendChild(response.getElementById('configurationTable'));
-                  console.debug(FmeterMeasureConfigurationView.is, 'set confugration HTML', response);
-              }, function (rejected) {
-                  // failed request, argument is an object
-                  let req = rejected.request;
-                  let error = rejected.error;
-                  console.warn('measure start failed', error);
-              }
-          );
-      }
+            observeOpened(opened) {
+                if (opened) {
+                    let self = this;
+                    let request = this.$.configurationViewAjax.generateRequest();
 
-      observeItems(items) {
-          if (items) {
-              this.innerHtml = items;
+                    request.completes.then(function (req) {
+                            // succesful request, argument is iron-request element
+                            let response = req.response;
+                            self.$.content.appendChild(response.getElementById('configurationTable'));
+                            console.debug(FmeterMeasureConfigurationView.is, 'set confugration HTML', response);
+                        }, function (rejected) {
+                            // failed request, argument is an object
+                            let req = rejected.request;
+                            let error = rejected.error;
+                            console.warn('measure start failed', error);
+                        }
+                    );
 
-          }
-        //
-        // var fields = Object.keys(items).map(function(key){
-        //     return items[key];
-        // });
-        // console.log('set items', fields);
-        // this.set('fields', fields);
-      }
-    }
+                }
+            }
 
-    window.customElements.define(FmeterMeasureConfigurationView.is, FmeterMeasureConfigurationView);
+            observeItems(items) {
+                if (items) {
+                    this.innerHtml = items;
 
+                }
+                //
+                // var fields = Object.keys(items).map(function(key){
+                //     return items[key];
+                // });
+                // console.log('set items', fields);
+                // this.set('fields', fields);
+            }
+        }
 
-
-
+        window.customElements.define(FmeterMeasureConfigurationView.is, FmeterMeasureConfigurationView);
 
 
     </script>

@@ -124,7 +124,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <!--</paper-button>-->
 
             <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete"
-                               class="btn-danger"></paper-icon-button>
+                               class="btn-danger">
+            </paper-icon-button>
 
 
         </paper-icon-item>
@@ -140,11 +141,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <hr/>
                 <iron-pages selected="[[selectedTab]]">
                     <fmeter-measure-configuration-view
+                            opened="[[opened]]"
                             measure-id="[[measure.id]]"
                             measure-configuration-endpoint="[[measureConfigurationEndpoint]]">
                     </fmeter-measure-configuration-view>
 
                     <fmeter-measure-result-index-view
+                            begin-timestamp="[[beginTimestamp]]"
+                            end-timestamp="[[endTimestamp]]"
                             opened="[[opened]]"
                             measure="[[measure]]"
                             measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
@@ -214,7 +218,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                 url="[[measureScheduleIndexEndpoint]][[measure.id]]/"
                                 last-response="{{schedules}}"
                                 params="[[scheduleIndexParams]]"
-                                auto>
+                                auto="[[opened]]">
                         </iron-ajax>
                     </div>
 
@@ -286,7 +290,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     },
                     opened: {
                         type: Boolean,
-                        notify: true
+                        notify: true,
+                        reflectToAttribute: true,
+                        value: () => false
                     },
                     checked: {
                         type: Boolean,
@@ -297,7 +303,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     selectedMeasures: {
                         type: Array,
                         notify: true
-                    }
+                    },
+
+                    beginTimestamp: {
+                        type: String,
+                        notify: true
+                    },
+                    endTimestamp: {
+                        type: String,
+                        notify: true
+                    },
                 };
             }
 
