@@ -998,7 +998,7 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     return response
 
 
-@blueprint.route("/measurements/<string:equipment_slug>/result/<int:run_id>/delete", methods=['DELETE'])
+@blueprint.route("/measurements/<string:equipment_slug>/result/delete/<int:run_id>", methods=['DELETE'])
 def delete_run(equipment_slug, run_id):
     try:
         current_kernel.app.logger.warning("Measure-run %s-%s delete ..." % (
@@ -1007,6 +1007,10 @@ def delete_run(equipment_slug, run_id):
         ))
         begin_ts = datetime.now()
         run = db_session.query(MeasureRun).get(run_id)
+
+        run_measure_name = run.measure.name
+        run_start_at = run.start_at
+
         db_session.delete(run)
         db_session.commit()
 
@@ -1016,11 +1020,11 @@ def delete_run(equipment_slug, run_id):
             run.start_at,
             (end_ts - begin_ts).total_seconds()
         ))
-        # return jsonify(dict(message='Mérési futás %s-%s sikeresen törölve.' % (
-        #     run.start_at,
-        #     run.measure.name
-        # )))
-        return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
+        return jsonify(dict(message='Mérési futás %s-%s sikeresen törölve.' % (
+            datetime.strftime(run_start_at, UI_TIME_FORMAT),
+            run_measure_name
+        )))
+        # return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
     except BaseException as e:
         return jsonify(dict(errors={'global': e.args[0]})), 500
 

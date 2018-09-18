@@ -200,6 +200,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <fmeter-measure-item-view
                             id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
                             class="card"
+                            measure-run-delete-endpoint="[[measureRunDeleteEndpoint]]"
                             begin-timestamp="[[beginTimestamp]]"
                             end-timestamp="[[endTimestamp]]"
                             selected-measures="{{selectedMeasures}}"
@@ -303,6 +304,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true
                     },
 
+                    fakeMeasureRunDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    measureRunDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
                     fakeMeasureScheduleIndexEndpoint: {
                         type: String,
                         notify: true
@@ -388,6 +399,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
                     'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
                     'observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint)',
+                    'observeFakeMeasureRunDeleteEndpoint(fakeMeasureRunDeleteEndpoint)',
                     'observePageChange(page)',
                     'observeSelectAllMeasure(selectAllMeasure)',
                 ];
@@ -468,6 +480,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 let measureScheduleIndexEndpoint = fakeMeasureScheduleIndexEndpoint.replace('0/', '');
                 this.set('measureScheduleIndexEndpoint', measureScheduleIndexEndpoint);
                 console.log('fake urp processed:', fakeMeasureScheduleIndexEndpoint, '->', measureScheduleIndexEndpoint);
+            }
+
+            observeFakeMeasureRunDeleteEndpoint(fakeMeasureRunDeleteEndpoint) {
+                let measureRunDeleteEndpoint = fakeMeasureRunDeleteEndpoint.replace('0', '');
+                this.set('measureRunDeleteEndpoint', measureRunDeleteEndpoint);
+                console.log('fake urp processed:', fakeMeasureRunDeleteEndpoint, '->', measureRunDeleteEndpoint);
             }
 
 

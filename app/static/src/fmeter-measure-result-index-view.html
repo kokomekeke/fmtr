@@ -12,6 +12,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/iron-list/iron-list.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
 <link rel="import" href="../bower_components/paper-item/paper-item.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
@@ -40,6 +41,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 auto="[[opened]]">
         </iron-ajax>
 
+
         <div class="layout-load" hidden="[[!loading]]">
             <!--<div>-->
             <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
@@ -61,8 +63,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </div>
         <div hidden="[[loading]]">
             <!--<iron-list items="[[runs]]" as="run">-->
-            <template is="dom-repeat" items="[[runs]]" as="run">
-                <paper-item>
+            <template id="runRepeater" is="dom-repeat" items="[[runs]]" as="run">
+                <paper-item id="container">
                     <paper-item-body class="flex" two-line>
                         <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss"
                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
@@ -73,7 +75,31 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             Részletek
                         </paper-button>
                     </a>
-                    <paper-icon-button icon="fmeter-icons:delete" class="btn-danger "></paper-icon-button>
+                    <paper-icon-button icon="fmeter-icons:delete" class="btn-danger" on-tap="onOpenDeleteRunConfirm"></paper-icon-button>
+
+                    <paper-dialog id="deleteRunConfirmModal" modal>
+                        <h2>Eredmény törlés megerősítése</h2>
+                        <div>
+                            <p>Biztosan törölni szeretné a "
+                                <bold>[[measure.name]]</bold>
+                                <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss"
+                                           format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+                                " mérési eredményt, azonosító ([[run.id]])?
+                            </p>
+                        </div>
+
+                        <div class="buttons">
+                            <paper-button raised dialog-dismiss autofocus>Nem</paper-button>
+                            <paper-button raised dialog-confirm on-tap="onConfirmDeleteRun">Igen</paper-button>
+                        </div>
+                    </paper-dialog>
+
+                    <iron-ajax
+                            id="deleteRunAjax"
+                            method="DELETE"
+                            url="[[measureRunDeleteEndpoint]][[run.id]]"
+                            loading="{{runDeleteLoading}}">
+                    </iron-ajax>
                 </paper-item>
 
             </template>
@@ -98,6 +124,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true
                     },
                     measureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunDeleteEndpoint: {
                         type: String,
                         notify: true
                     },
@@ -155,6 +185,47 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             observeTimeserie(beginTimestamp, endTimestamp) {
                 this.set('runIndexParams.from_str', beginTimestamp);
                 this.set('runIndexParams.to_str', endTimestamp);
+            }
+
+
+
+            onOpenDeleteRunConfirm(event) {
+                event.model.root.$.deleteRunConfirmModal.open();
+            }
+            onConfirmDeleteRun(event) {
+                let request = event.model.root.$.deleteRunAjax.generateRequest();
+                let run = this.get('runs').indexOf(event.model.run);
+                let self = this;
+                let container = event.model.root.$.container;
+                container.updateStyles({
+                    'background-color': '#f5f5f5',
+                    'border': 'red solid 1px',
+                });
+
+                request.completes.then(function (req) {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug('run deleted', response);
+
+                        container.updateStyles({
+                            'background-color': 'transparent',
+                            'border': 'none',
+                        });
+
+                        self.$.runIndexAjax.generateRequest();
+
+
+
+                        self.$.runRepeater.render();
+                        // self.splice('runs', run, 1);
+                        // self.dispatchEvent(new CustomEvent('measure-refresh', {composed: true, bubbles: true}));
+                    }, function (rejected) {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn('run delete failed', error);
+                    }
+                );
             }
         }
 

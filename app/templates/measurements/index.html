@@ -48,6 +48,7 @@
             fake-measure-result-index-endpoint="{{ url_for('measurements.measurements.api_run_index', measure_id=0) }}"
             fake-measure-delete-endpoint="{{ url_for('measurements.measurements.main_delete_measurement', equipment_slug=equipment.slug, measure_id=0) }}"
             fake-measure-run-immediately-endpoint="{{ url_for('measurements.measurements.schedule_measurement_now', measurement_id=0) }}"
+            fake-measure-run-delete-endpoint="{{ url_for('measurements.measurements.delete_run', equipment_slug =  equipment.slug, run_id=0) }}"
             fake-measure-configuration-endpoint="{{ url_for(endpoint='measurements.measurements.view_measure_configuration', measure_id=0) }}"
             measurement-index-endpoint="{{ url_for('measurements.measurements.api_measure_index', equipment_slug=equipment.slug) }}"
             equipment-detail-endpoint="{{ url_for('measurements.measurements.api_equipment_detail', equipment_slug=equipment.slug) }}"
