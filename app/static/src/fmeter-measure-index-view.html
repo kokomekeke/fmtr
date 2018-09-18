@@ -204,6 +204,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             begin-timestamp="[[beginTimestamp]]"
                             end-timestamp="[[endTimestamp]]"
                             selected-measures="{{selectedMeasures}}"
+                            measure-schedule-delete-endpoint="[[measureScheduleDeleteEndpoint]]"
                             measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
                             measurement-editor-endpoint="[[measurementEditorEndpoint]]"
                             measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
@@ -325,6 +326,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true
                     },
 
+
+                    fakeMeasureScheduleDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    measureScheduleDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
                     totalCount: {
                         type: Number,
                         notify: true
@@ -399,6 +412,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
                     'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
                     'observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint)',
+                    'observeFakeMeasureScheduleDeleteEndpoint(fakeMeasureScheduleDeleteEndpoint)',
                     'observeFakeMeasureRunDeleteEndpoint(fakeMeasureRunDeleteEndpoint)',
                     'observePageChange(page)',
                     'observeSelectAllMeasure(selectAllMeasure)',
@@ -486,6 +500,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 let measureRunDeleteEndpoint = fakeMeasureRunDeleteEndpoint.replace('0', '');
                 this.set('measureRunDeleteEndpoint', measureRunDeleteEndpoint);
                 console.log('fake urp processed:', fakeMeasureRunDeleteEndpoint, '->', measureRunDeleteEndpoint);
+            }
+            observeFakeMeasureScheduleDeleteEndpoint(fakeMeasureScheduleDeleteEndpoint) {
+                let measureScheduleDeleteEndpoint = fakeMeasureScheduleDeleteEndpoint.replace('0', '');
+                this.set('measureScheduleDeleteEndpoint', measureScheduleDeleteEndpoint);
+                console.log('fake urp processed:', fakeMeasureScheduleDeleteEndpoint, '->', measureScheduleDeleteEndpoint);
             }
 
 

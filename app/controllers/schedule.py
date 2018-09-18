@@ -158,9 +158,12 @@ def delete(id):
     # FIXME: ez itt nagyon fura... usernek azt mondjuk minden ok, egyebkent meg JobLookUp error.
     except JobLookupError as e:
         app.kernel().app.logger.warning('Job[%s] lookup failed on delete of schedule[%s]' % (job_id, schedule.id))
-    flash('Schedule was deleted successfully', 'success')
+    # flash('Schedule was deleted successfully', 'success')
 
-    return redirect(redirect_url())
+    # return redirect(redirect_url())
+    return jsonify(dict(message='Mérési ütemezés %s sikeresen törölve.' % (
+        id
+    )))
 
 
 @blueprint.route("/schedule/<schedule_id>", methods=['POST'])

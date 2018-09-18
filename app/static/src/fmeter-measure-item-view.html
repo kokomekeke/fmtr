@@ -190,7 +190,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                             <!--<iron-list items="[[schedules]]" as="schedule">-->
                             <template is="dom-repeat" items="[[schedules]]" as="schedule">
-                                <tr>
+                                <tr id="container">
                                     <td>
                                         <moment-js date="[[schedule.start_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
@@ -216,7 +216,28 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                     </td>
                                     <td class="layout center">
                                         <paper-icon-button icon="fmeter-icons:delete"
-                                                           class="btn-danger"></paper-icon-button>
+                                                           class="btn-danger"
+                                                           on-tap="onOpenScheduleDelete"
+                                        ></paper-icon-button>
+                                        <paper-dialog id="deleteScheduleConfirmModal" modal>
+                                            <h2>Mérési ütemezés törlésének megerősítése</h2>
+                                            <div>
+                                                <p>Biztosan törölni szeretné a mérési ütemezést, azonosító ([[schedule.id]])?</p>
+                                            </div>
+
+                                            <div class="buttons">
+                                                <paper-button raised dialog-dismiss autofocus>Nem</paper-button>
+                                                <paper-button raised dialog-confirm on-tap="onConfirmScheduleDelete">Igen</paper-button>
+                                            </div>
+                                        </paper-dialog>
+
+
+                                        <iron-ajax
+                                                id="deleteScheduleAjax"
+                                                method="DELETE"
+                                                url="[[measureScheduleDeleteEndpoint]][[schedule.id]]"
+                                                loading="{{scheduleDeleteLoading}}">
+                                        </iron-ajax>
                                     </td>
                                 </tr>
                                 </tr>
@@ -275,6 +296,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: String,
                         notify: true
                     },
+
+                    measureScheduleDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
                     selectedTab: {
                         type: Number,
                         notify: true,
@@ -431,6 +458,35 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             onSchedule(event) {
 
+            }
+
+            onOpenScheduleDelete(event) {
+                event.model.root.$.deleteScheduleConfirmModal.open();
+            }
+
+            onConfirmScheduleDelete(event) {
+                let request = event.model.root.$.deleteScheduleAjax.generateRequest();
+                let self = this;
+                let container = event.model.root.$.container;
+                container.setAttribute('style', 'background-color: #f5f5f5; border: red solid 1px;');
+                request.completes.then(function (req) {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug('schedule deleted', response);
+
+
+                        container.setAttribute('style', 'background-color: transparent; border: none;');
+
+
+                        self.$.scheduleIndexAjax.generateRequest();
+
+                    }, function (rejected) {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn('schedule delete failed', error);
+                    }
+                );
             }
 
             onConfirmDelete(event) {
