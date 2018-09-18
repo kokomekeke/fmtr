@@ -166,6 +166,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <fmeter-measure-item-view
                             id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
                             class="card"
+                            begin-timestamp="[[beginTimestamp]]"
+                            end-timestamp="[[endTimestamp]]"
                             selected-measures="{{selectedMeasures}}"
                             measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
                             measurement-editor-endpoint="[[measurementEditorEndpoint]]"

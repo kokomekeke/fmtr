@@ -73,7 +73,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             Részletek
                         </paper-button>
                     </a>
-                    <paper-icon-button icon="fmeter-icons:delete" class="btn-danger"></paper-icon-button>
+                    <paper-icon-button icon="fmeter-icons:delete" class="btn-danger "></paper-icon-button>
                 </paper-item>
 
             </template>
@@ -106,7 +106,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     opened: {
                         type: Boolean,
                         notify: true,
-                        value: () => false
+                        reflectToAttribute: true,
+                        // value: () => false
                     },
                     page: {
                         type: Number,
@@ -122,12 +123,23 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: Object,
                         notify: true
                     },
+
+
+                    beginTimestamp: {
+                        type: String,
+                        notify: true
+                    },
+                    endTimestamp: {
+                        type: String,
+                        notify: true
+                    },
                 };
             }
 
             static get observers() {
                 return [
-                    'observePageChange(page)'
+                    'observePageChange(page)',
+                    'observeTimeserie(beginTimestamp, endTimestamp)',
                 ];
             }
 
@@ -136,6 +148,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     page: page,
                     per_page: this.get('perPage')
                 });
+            }
+
+            observeTimeserie(beginTimestamp, endTimestamp) {
+                this.set('runIndexParams.from_str', beginTimestamp);
+                this.set('runIndexParams.to_str', endTimestamp);
             }
         }
 

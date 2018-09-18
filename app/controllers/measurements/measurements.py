@@ -7,7 +7,6 @@ from datetime import datetime
 from datetime import timedelta
 from flask import Flask, render_template_string
 
-
 import eventlet
 from flask import Flask
 
@@ -130,16 +129,19 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
     measures = []
     with RuntimeMeasure() as rm:
         try:
-            from_time = __str2time(from_str)
-            to_time = __str2time(to_str)
+            from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
+            to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
+            # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
+            # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
 
-            app.kernel().app.logger.info('api-request measure-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
-                equipment_slug,
-                from_time,
-                to_time,
-                per_page,
-                page
-            ))
+            app.kernel().app.logger.info(
+                'api-request measure-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
+                    equipment_slug,
+                    from_time,
+                    to_time,
+                    per_page,
+                    page
+                ))
 
             equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
 
@@ -151,7 +153,8 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
             measures = measure_query.paginate(pagination.page, pagination.per_page, False).items
 
             app.kernel().app.logger.info(
-                'api-request measure-index of "%s" fetched %s/%s measures' % (equipment_slug, len(measures), measure_query.count()))
+                'api-request measure-index of "%s" fetched %s/%s measures' % (
+                equipment_slug, len(measures), measure_query.count()))
 
         except BaseException as e:
             traceback.print_exc()
@@ -160,7 +163,8 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
             ))
         finally:
             rm.log()
-    return jsonify([m.to_json(additional_attributes=['configuration', 'run_count', 'schedule_count'], blacklisted_attributes=['config']) for m in measures])
+    return jsonify([m.to_json(additional_attributes=['configuration', 'run_count', 'schedule_count'],
+                              blacklisted_attributes=['config']) for m in measures])
 
 
 @blueprint.route("/api/measure/configuration/<int:measure_id>/")
@@ -178,6 +182,7 @@ def api_measure_configuration(measure_id):
         finally:
             rm.log()
     return jsonify(measure.mapped_configuration)
+
 
 @blueprint.route("/view/measure/configuration/<int:measure_id>/")
 def view_measure_configuration(measure_id):
@@ -222,16 +227,19 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
     runs = []
     with RuntimeMeasure() as rm:
         try:
-            from_time = __str2time(from_str)
-            to_time = __str2time(to_str)
+            from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
+            to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
+            # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
+            # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
 
-            app.kernel().app.logger.info('api-request run-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
-                measure_id,
-                from_time,
-                to_time,
-                per_page,
-                page
-            ))
+            app.kernel().app.logger.info(
+                'api-request run-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
+                    measure_id,
+                    from_time,
+                    to_time,
+                    per_page,
+                    page
+                ))
 
             filters = [
                 MeasureRun.measure_id == measure_id
@@ -246,7 +254,8 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
             pagination = Pagination(total_count=run_query.count(), page=page, per_page=per_page)
             runs = run_query.paginate(pagination.page, pagination.per_page, False).items
 
-            app.kernel().app.logger.info('api-request run-index of "%s" fetched %s/%s runs' % (measure_id, len(runs), run_query.count()))
+            app.kernel().app.logger.info(
+                'api-request run-index of "%s" fetched %s/%s runs' % (measure_id, len(runs), run_query.count()))
 
         except BaseException as e:
             traceback.print_exc()
@@ -255,7 +264,9 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
             ))
         finally:
             rm.log()
-    return jsonify([r.to_json(additional_attributes=['parameters'], blacklisted_attributes=['serialized_parameters']) for r in runs])
+    return jsonify(
+        [r.to_json(additional_attributes=['parameters'], blacklisted_attributes=['serialized_parameters']) for r in
+         runs])
 
 
 @blueprint.route("/api/measure/schedules/<int:measure_id>/", defaults=dict(
@@ -273,8 +284,10 @@ def api_schedule_index(measure_id, page, per_page, from_str, to_str):
     schedules = []
     with RuntimeMeasure() as rm:
         try:
-            from_time = __str2time(from_str)
-            to_time = __str2time(to_str)
+            from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
+            to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
+            # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
+            # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
 
             app.kernel().app.logger.info(
                 'api-request schedule-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
@@ -284,7 +297,6 @@ def api_schedule_index(measure_id, page, per_page, from_str, to_str):
                     per_page,
                     page
                 ))
-
 
             schedule_query = db_session.query(Schedule).filter(
                 Schedule.measure_id == measure_id,
@@ -482,8 +494,6 @@ def main_delete_measurement(equipment_slug, measure_id):
 
         # A meres definicio torlese
 
-
-
         def delete_results(run_id):
             """
             Worker task function to delete measure-run with meaure-results
@@ -532,7 +542,7 @@ def main_delete_measurement(equipment_slug, measure_id):
         # return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
         # return redirect(url_for('measurements.measurements.api_measure_index', equipment_slug=equipment_slug))
         return jsonify(dict(
-            measure_id = measure_id
+            measure_id=measure_id
         ))
 
     except BaseException as e:
@@ -543,7 +553,7 @@ def main_delete_measurement(equipment_slug, measure_id):
 
 @blueprint.route("/measurement/<string:equipment_slug>/create", methods=['GET'])
 def main_create_measurement(equipment_slug):
-    print('begin to make form with inst:'+str(equipment_slug))
+    print('begin to make form with inst:' + str(equipment_slug))
     current_kernel.app.logger.info("Measurement '%s' create GET ..." % equipment_slug)
     measure_service = current_kernel.service(equipment_slug)  # type: Measure
     form_factory = current_kernel.service(equipment_slug + '_form_factory')
