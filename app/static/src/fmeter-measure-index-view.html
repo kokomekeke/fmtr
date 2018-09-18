@@ -13,8 +13,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/iron-list/iron-list.html">
 <link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
+<link rel="import" href="../bower_components/paper-progress/paper-progress.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="../bower_components/plutonium-socket/plutonium-socket.html">
 <link rel="import" href="../bower_components/app-storage/app-localstorage/app-localstorage-document.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-measure-item-view.html">
@@ -49,16 +51,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin: 10px;
             }
 
-
-
             div[hidden] {
                 display: none;
             }
 
-
             div.header-control {
                 display: block;
                 @apply --layout-horizontal;
+
+            }
+
+            div.panel {
                 padding: 19px;
                 margin-bottom: 20px;
                 background-color: #f5f5f5;
@@ -72,9 +75,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin: 8px;
             }
 
-
-
-
+            paper-progress {
+                width: 100%;
+            }
         </style>
 
         <app-localstorage-document key="[[equipment.slug]]-checkbox_states" data="{{selectedMeasures}}">
@@ -99,8 +102,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 method="POST"
                 content-type="application/json"
                 handle-as="blob"
+                loading="{{exporting}}"
                 body="[[exportModel]]">
         </iron-ajax>
+
+        <!--<plutonium-socket-->
+        <!--host="localhost"-->
+        <!--port="5000"-->
+        <!--path="/export_state"-->
+        <!--last-response="{{exportState}}">-->
+
+        <!--</plutonium-socket>-->
 
 
         <div class="flex" style="margin: 16px;">
@@ -115,32 +127,44 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <span class="badge">{{ totalCount }} db mérés</span>
                 </div>
                 <hr>
+                <div class="layout vertical panel">
+                    <div class="header-control">
+                        <div class="flex" style="position: relative;">
+                            <paper-input
+                                    id="beginTimestampInput"
+                                    label="Ettől"
+                                    type="text"
+                                    value="{{beginTimestamp}}">
+                            </paper-input>
+                            <paper-input
+                                    id="endTimestampInput"
+                                    label="Eddig"
+                                    type="text"
+                                    value="{{endTimestamp}}">
+                            </paper-input>
+                        </div>
+                        <div>
+                            <div class="layout horizontal">
+                                <paper-button on-tap="onFilter">Szűrés</paper-button>
+                                <paper-button on-tap="onExport">Exportálás</paper-button>
+                            </div>
+                            <div class="layout vertical">
+                                <paper-checkbox checked="{{generateImages}}">képek generálása</paper-checkbox>
+                                <paper-checkbox checked="{{concatMeasures}}">összefűzés</paper-checkbox>
+                                <paper-checkbox checked="{{filterToFilename}}">intervallum hozzáadás fájlnévhez</paper-checkbox>
+                            </div>
 
-                <div class="header-control">
-                    <div class="flex" style="position: relative;">
-                        <paper-input
-                                id="beginTimestampInput"
-                                label="Ettől"
-                                type="text"
-                                value="{{beginTimestamp}}">
-                        </paper-input>
-                        <paper-input
-                                id="endTimestampInput"
-                                label="Eddig"
-                                type="text"
-                                value="{{endTimestamp}}">
-                        </paper-input>
+
+                        </div>
                     </div>
-                    <div>
-                        <div class="layout horizontal">
-                            <paper-button on-tap="onFilter">Szűrés</paper-button>
-                            <paper-button on-tap="onExport">Exportálás</paper-button>
-                        </div>
-                        <div class="layout vertical">
-                            <paper-checkbox checked="{{generateImages}}">képek generálása</paper-checkbox>
-                            <paper-checkbox checked="{{concatMeasures}}">összefűzés</paper-checkbox>
-                            <paper-checkbox checked="{{filterToFilename}}">intervallum hozzáadás fájlnévhez</paper-checkbox>
-                        </div>
+                    <div hidden$="[[!exporting]]">
+                        <label>[[exportStateText]]</label>
+                        <paper-progress
+                                value$="[[finishedExportCount]]"
+                                min="0"
+                                step="1"
+                                max$="[[numberOfExports]]">
+                        </paper-progress>
                     </div>
                 </div>
             </div>
@@ -297,6 +321,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true,
                         value: () => 1,
                     },
+                    finishedExportCount: {
+                        type: Number,
+                        notify: true,
+                        value: () => 0,
+                    },
+                    numberOfExports: {
+                        type: Number,
+                        notify: true,
+                        value: () => 1,
+                    },
                     measurePerPage: {
                         type: Number,
                         notify: true,
@@ -334,6 +368,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true,
                         value: true
                     },
+
+                    exporting: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    },
                 };
             }
 
@@ -356,14 +396,30 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 super.connectedCallback();
                 this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
                 $(this.$.beginTimestampInput.$.nativeInput).datetimepicker({
-                   format: 'YYYY-MM-DD HH:mm:ss',
+                    format: 'YYYY-MM-DD HH:mm:ss',
                     sideBySide: true,
                     locale: 'hu'
                 });
                 $(this.$.endTimestampInput.$.nativeInput).datetimepicker({
-                   format: 'YYYY-MM-DD HH:mm:ss',
+                    format: 'YYYY-MM-DD HH:mm:ss',
                     sideBySide: true,
                     locale: 'hu'
+                });
+
+                let self = this;
+                socket.on('export_state', function (data) {
+                    console.debug('on export-state', data);
+                    if (data.finished) {
+                        self.set('finishedExportCount', self.get('finishedExportCount') + 1);
+                    }
+                    if (data.text_log) {
+                        self.set('exportStateText', data.text_log);
+                    }
+
+                    if (data.num_of_runs !== undefined) {
+                        self.set('finishedExportCount', 0);
+                        self.set('numberOfExports', data.num_of_runs);
+                    }
                 });
             }
 
@@ -486,17 +542,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
-
-
-
-
-
-
-
-
-
-
-
 
 
     </script>
