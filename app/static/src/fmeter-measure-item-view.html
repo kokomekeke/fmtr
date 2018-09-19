@@ -85,8 +85,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <paper-icon-item id="item">
             <div slot="item-icon" class="layout horizontal center">
-                <paper-checkbox checked="[[checked]]" on-tap="onSelectChange"></paper-checkbox>
-                <paper-icon-button on-tap="onToggle" icon="[[currentIcon]]"></paper-icon-button>
+                <paper-checkbox checked="[[checked]]" on-tap="onSelectChange" disabled="[[disabled]]"></paper-checkbox>
+                <paper-icon-button on-tap="onToggle" icon="[[currentIcon]]" disabled="[[disabled]]"></paper-icon-button>
 
 
                 <!--<input type="checkbox"-->
@@ -104,17 +104,26 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             <paper-item-body two-lines class="flex">
                 <label>{{ measure.name }}</label>
+                <div class="delete-status" hidden$="[[!deleteStatus]]">
+                    <label>[[deleteStatus.message]]</label>
+                    <paper-progress
+                            value="[[deleteStatus.deleted]]"
+                            min="0"
+                            step="1"
+                            max="[[deleteStatus.runs]]">
+                    </paper-progress>
+                </div>
             </paper-item-body>
 
-            <span class="label label-info">ID: {{ measure.id }}</span>
+            <span class="label label-info">[[measure.id]]</span>
 
-            <a href="[[measurementEditorEndpoint]][[measure.id]]">
-                <paper-button raised class="small">
+            <a href="[[measurementEditorEndpoint]][[measure.id]]" disabled="[[disabled]]">
+                <paper-button raised class="small" disabled="[[disabled]]">
                     <iron-icon icon="fmeter-icons:settings" aria-hidden="true"></iron-icon>
                     <label>Szerkesztés</label>
                 </paper-button>
             </a>
-            <paper-button raised class="small" on-tap="onRun">
+            <paper-button raised class="small" on-tap="onRun" disabled="[[disabled]]">
                 <iron-icon icon="fmeter-icons:play-arrow" aria-hidden="true"></iron-icon>
                 <label>Indítás most</label>
             </paper-button>
@@ -123,8 +132,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <!--<label>Ütemezés</label>-->
             <!--</paper-button>-->
 
-            <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete"
-                               class="btn-danger"></paper-icon-button>
+            <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete"  disabled="[[disabled]]"
+                               class="btn-danger">
+            </paper-icon-button>
 
 
         </paper-icon-item>
@@ -140,13 +150,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <hr/>
                 <iron-pages selected="[[selectedTab]]">
                     <fmeter-measure-configuration-view
+                            opened="[[opened]]"
                             measure-id="[[measure.id]]"
                             measure-configuration-endpoint="[[measureConfigurationEndpoint]]">
                     </fmeter-measure-configuration-view>
 
                     <fmeter-measure-result-index-view
+                            begin-timestamp="[[beginTimestamp]]"
+                            end-timestamp="[[endTimestamp]]"
                             opened="[[opened]]"
                             measure="[[measure]]"
+                            measure-run-delete-endpoint="[[measureRunDeleteEndpoint]]"
                             measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
                             measure-run-index-endpoint="[[measureRunIndexEndpoint]]">
                     </fmeter-measure-result-index-view>
@@ -176,7 +190,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                             <!--<iron-list items="[[schedules]]" as="schedule">-->
                             <template is="dom-repeat" items="[[schedules]]" as="schedule">
-                                <tr>
+                                <tr id="container">
                                     <td>
                                         <moment-js date="[[schedule.start_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
@@ -202,7 +216,28 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                     </td>
                                     <td class="layout center">
                                         <paper-icon-button icon="fmeter-icons:delete"
-                                                           class="btn-danger"></paper-icon-button>
+                                                           class="btn-danger"
+                                                           on-tap="onOpenScheduleDelete"
+                                        ></paper-icon-button>
+                                        <paper-dialog id="deleteScheduleConfirmModal" modal>
+                                            <h2>Mérési ütemezés törlésének megerősítése</h2>
+                                            <div>
+                                                <p>Biztosan törölni szeretné a mérési ütemezést, azonosító ([[schedule.id]])?</p>
+                                            </div>
+
+                                            <div class="buttons">
+                                                <paper-button raised dialog-dismiss autofocus>Nem</paper-button>
+                                                <paper-button raised dialog-confirm on-tap="onConfirmScheduleDelete">Igen</paper-button>
+                                            </div>
+                                        </paper-dialog>
+
+
+                                        <iron-ajax
+                                                id="deleteScheduleAjax"
+                                                method="DELETE"
+                                                url="[[measureScheduleDeleteEndpoint]][[schedule.id]]"
+                                                loading="{{scheduleDeleteLoading}}">
+                                        </iron-ajax>
                                     </td>
                                 </tr>
                                 </tr>
@@ -214,7 +249,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                 url="[[measureScheduleIndexEndpoint]][[measure.id]]/"
                                 last-response="{{schedules}}"
                                 params="[[scheduleIndexParams]]"
-                                auto>
+                                auto="[[opened]]">
                         </iron-ajax>
                     </div>
 
@@ -256,6 +291,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: String,
                         notify: true
                     },
+
+                    measureRunDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    measureScheduleDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
                     selectedTab: {
                         type: Number,
                         notify: true,
@@ -286,9 +332,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     },
                     opened: {
                         type: Boolean,
-                        notify: true
+                        notify: true,
+                        reflectToAttribute: true,
+                        value: () => false
                     },
                     checked: {
+                        type: Boolean,
+                        notify: true,
+                        value: () => false
+                    },
+                    disabled: {
                         type: Boolean,
                         notify: true,
                         value: () => false
@@ -297,7 +350,22 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     selectedMeasures: {
                         type: Array,
                         notify: true
-                    }
+                    },
+
+                    beginTimestamp: {
+                        type: String,
+                        notify: true
+                    },
+                    endTimestamp: {
+                        type: String,
+                        notify: true
+                    },
+
+                    deleteStatus: {
+                        type: Object,
+                        notify: true,
+                        value: () => null
+                    },
                 };
             }
 
@@ -306,14 +374,35 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 return [
                     'observeSchedulePageChange(schedulePage)',
                     'observeOpened(opened)',
+                    'observeChecked(selectedMeasures)',
                 ];
             }
 
             connectedCallback(event) {
                 super.connectedCallback();
+                let self = this;
+                socket.on('measure_delete_state', function (data) {
+                    if (data.measure_id === self.get('measure.id')) {
+                        console.debug('on measure-delete-state', data);
+
+
+                        if (data.uncompleted === false) {
+                            self.updateStyles({
+                                'display': 'none',
+                            });
+                            self.set('deleteStatus', null);
+                        } else if (data.uncompleted === true) {
+                            self.set('disabled', true);
+                            self.updateStyles({
+                                'background-color': '#f5f5f5',
+                                'border-color': 'red',
+                            });
+                            self.set('deleteStatus', data);
+                        }
+                    }
+                });
                 //this.$.item.addEventListener('focused-changed', e => { this.onToggle(e) });
             }
-
 
 
             onToggle(event) {
@@ -321,9 +410,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             observeChecked(selectedMeasures) {
-                let contains = this.get('selectedMeasures') && this.get('selectedMeasures').indexOf(this.get('measure.id')) !== -1;
+
+                let contains = this.get('selectedMeasures') && Array.isArray(this.get('selectedMeasures')) && this.get('selectedMeasures').indexOf(this.get('measure.id')) !== -1;
                 this.set('checked', contains);
-                console.debug(this.id, contains ? 'select measure': 'unselect measure', this.get('measure.name'));
+                console.debug(this.id, contains ? 'select measure' : 'unselect measure', this.get('measure.name'));
             }
 
             onSelectChange(event) {
@@ -370,6 +460,35 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             }
 
+            onOpenScheduleDelete(event) {
+                event.model.root.$.deleteScheduleConfirmModal.open();
+            }
+
+            onConfirmScheduleDelete(event) {
+                let request = event.model.root.$.deleteScheduleAjax.generateRequest();
+                let self = this;
+                let container = event.model.root.$.container;
+                container.setAttribute('style', 'background-color: #f5f5f5; border: red solid 1px;');
+                request.completes.then(function (req) {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug('schedule deleted', response);
+
+
+                        container.setAttribute('style', 'background-color: transparent; border: none;');
+
+
+                        self.$.scheduleIndexAjax.generateRequest();
+
+                    }, function (rejected) {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn('schedule delete failed', error);
+                    }
+                );
+            }
+
             onConfirmDelete(event) {
                 this.$.deleteConfirmModal.open();
             }
@@ -395,9 +514,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         // succesful request, argument is iron-request element
                         let response = req.response;
                         console.debug('measure deleted', response);
-                        self.updateStyles({
-                          'background-color': 'grey',
-                        });
+                        // self.updateStyles({
+                        //     'background-color': 'grey',
+                        // });
                         // self.dispatchEvent(new CustomEvent('measure-refresh', {composed: true, bubbles: true}));
                     }, function (rejected) {
                         // failed request, argument is an object
@@ -410,9 +529,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterMeasureItemView.is, FmeterMeasureItemView);
-
-
-
 
 
     </script>

@@ -38,10 +38,14 @@
     "iron-list": "PolymerElements/iron-list#^2.0.19",
     "moment-js": "git://github.com/lordoftheflies/moment-js#^0.7.2",
     "plutonium-pagination": "lordoftheflies/plutonium-pagination#0.0.4",
-    "app-storage": "PolymerElements/app-storage#^2.1.2"
+    "app-storage": "PolymerElements/app-storage#^2.1.2",
+    "paper-input": "PolymerElements/paper-input#2.0.0",
+    "paper-progress": "PolymerElements/paper-progress#^2.0.0",
+    "plutonium-socket": "git://github.com/lordoftheflies/plutonium-socket#master"
   },
   "resolutions": {
     "polymer": "^2.0.0",
+    "paper-input": "2.0.0",
     "webcomponentsjs": "^1.0.0"
   }
 }

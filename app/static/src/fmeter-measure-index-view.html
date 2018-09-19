@@ -12,14 +12,23 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/iron-list/iron-list.html">
 <link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
+<link rel="import" href="../bower_components/paper-input/paper-input.html">
+<link rel="import" href="../bower_components/paper-progress/paper-progress.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="../bower_components/plutonium-socket/plutonium-socket.html">
 <link rel="import" href="../bower_components/app-storage/app-localstorage/app-localstorage-document.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-measure-item-view.html">
 
 
 <dom-module id="fmeter-measure-index-view">
+
+    <script type="text/javascript" src="../node_modules/jquery/dist/jquery.min.js"></script>
+    <script type="text/javascript" src="../js/bootstrap-datetimepicker.min.js"></script>
+
+    <link rel="stylesheet" href="../css/bootstrap-datetimepicker.min.css"/>
+
     <template>
         <style include="fmeter-shared-styles">
             :host {
@@ -42,17 +51,33 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin: 10px;
             }
 
-
-
             div[hidden] {
                 display: none;
             }
 
+            div.header-control {
+                display: block;
+                @apply --layout-horizontal;
 
+            }
 
+            div.panel {
+                padding: 19px;
+                margin-bottom: 20px;
+                background-color: #f5f5f5;
+                border: 1px solid #e3e3e3;
+                border-radius: 4px;
+                -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, .05);
+                box-shadow: inset 0 1px 1px rgba(0, 0, 0, .05);
+            }
 
+            div.header-control paper-checkbox {
+                margin: 8px;
+            }
 
-
+            paper-progress {
+                width: 100%;
+            }
         </style>
 
         <app-localstorage-document key="[[equipment.slug]]-checkbox_states" data="{{selectedMeasures}}">
@@ -71,30 +96,84 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 loading="{{loading}}"
                 auto>
         </iron-ajax>
+        <iron-ajax
+                id="batchExportAjax"
+                url="[[batchExportEndpoint]]"
+                method="POST"
+                content-type="application/json"
+                handle-as="blob"
+                loading="{{exporting}}"
+                body="[[exportModel]]">
+        </iron-ajax>
+
+        <!--<plutonium-socket-->
+        <!--host="localhost"-->
+        <!--port="5000"-->
+        <!--path="/export_state"-->
+        <!--last-response="{{exportState}}">-->
+
+        <!--</plutonium-socket>-->
 
 
-        <div class="col-sm-5">
+        <div class="flex" style="margin: 16px;">
             <slot name="content"></slot>
+
         </div>
-        <!--<paper-dialog id="scheduleConfirmModal" modal>-->
-        <!--<slot name="schedule"></slot>-->
-        <!--</paper-dialog>-->
 
         <div hidden="[[!measures.length]]" class="layout vertical col-sm-7">
-            <div class="layout justified self-end">
+            <div class="layout vertical">
                 <div class="layout horizontal center">
-                    <h3 class="flex">Mérések</h3>
+                    <h3 style="margin: 0px" class="flex">Mérések</h3>
                     <span class="badge">{{ totalCount }} db mérés</span>
                 </div>
                 <hr>
-                <slot name="well"></slot>
+                <div class="layout vertical panel">
+                    <div class="header-control">
+                        <div class="flex" style="position: relative;">
+                            <paper-input
+                                    id="beginTimestampInput"
+                                    label="Ettől"
+                                    type="text"
+                                    value="{{beginTimestamp}}"
+                                    required>
+                            </paper-input>
+                            <paper-input
+                                    id="endTimestampInput"
+                                    label="Eddig"
+                                    type="text"
+                                    value="{{endTimestamp}}"
+                                    required>
+                            </paper-input>
+                        </div>
+                        <div>
+                            <div class="layout horizontal">
+                                <paper-button on-tap="onFilter">Szűrés</paper-button>
+                                <paper-button on-tap="onExport">Exportálás</paper-button>
+                            </div>
+                            <div class="layout vertical">
+                                <paper-checkbox checked="{{generateImages}}">képek generálása</paper-checkbox>
+                                <paper-checkbox checked="{{concatMeasures}}">összefűzés</paper-checkbox>
+                                <paper-checkbox checked="{{filterToFilename}}">intervallum hozzáadás fájlnévhez</paper-checkbox>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div hidden$="[[!exporting]]">
+                        <label>[[exportStateText]]</label>
+                        <paper-progress
+                                value$="[[finishedExportCount]]"
+                                min="0"
+                                step="1"
+                                max$="[[numberOfExports]]">
+                        </paper-progress>
+                    </div>
+                </div>
             </div>
 
             <div class="layout-load" hidden="[[!loading]]">
-                <!--<div>-->
                 <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
                 <label hidden="[[!loading]]">Mérések betöltése ...</label>
-                <!--</div>-->
             </div>
 
             <div class="layout horizontal center" hidden="[[loading]]">
@@ -121,7 +200,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <fmeter-measure-item-view
                             id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
                             class="card"
+                            measure-run-delete-endpoint="[[measureRunDeleteEndpoint]]"
+                            begin-timestamp="[[beginTimestamp]]"
+                            end-timestamp="[[endTimestamp]]"
                             selected-measures="{{selectedMeasures}}"
+                            measure-schedule-delete-endpoint="[[measureScheduleDeleteEndpoint]]"
                             measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
                             measurement-editor-endpoint="[[measurementEditorEndpoint]]"
                             measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
@@ -158,6 +241,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true
                     },
                     equipmentDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    batchExportEndpoint: {
                         type: String,
                         notify: true
                     },
@@ -218,6 +305,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true
                     },
 
+                    fakeMeasureRunDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    measureRunDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
                     fakeMeasureScheduleIndexEndpoint: {
                         type: String,
                         notify: true
@@ -229,11 +326,33 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true
                     },
 
+
+                    fakeMeasureScheduleDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    measureScheduleDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
                     totalCount: {
                         type: Number,
                         notify: true
                     },
                     page: {
+                        type: Number,
+                        notify: true,
+                        value: () => 1,
+                    },
+                    finishedExportCount: {
+                        type: Number,
+                        notify: true,
+                        value: () => 0,
+                    },
+                    numberOfExports: {
                         type: Number,
                         notify: true,
                         value: () => 1,
@@ -259,7 +378,28 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: Boolean,
                         notify: true,
                         value: false
-                    }
+                    },
+                    generateImages: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    },
+                    concatMeasures: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    },
+                    filterToFilename: {
+                        type: Boolean,
+                        notify: true,
+                        value: true
+                    },
+
+                    exporting: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    },
                 };
             }
 
@@ -272,24 +412,44 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
                     'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
                     'observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint)',
+                    'observeFakeMeasureScheduleDeleteEndpoint(fakeMeasureScheduleDeleteEndpoint)',
+                    'observeFakeMeasureRunDeleteEndpoint(fakeMeasureRunDeleteEndpoint)',
                     'observePageChange(page)',
                     'observeSelectAllMeasure(selectAllMeasure)',
                 ];
             }
 
-            constructor() {
-                super();
-                console.log(FmeterMeasureIndexView.is, 'created');
-            }
-
-            ready() {
-                super.ready();
-                console.log(FmeterMeasureIndexView.is, 'ready');
-            }
 
             connectedCallback() {
                 super.connectedCallback();
                 this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
+                $(this.$.beginTimestampInput.$.nativeInput).datetimepicker({
+                    format: 'YYYY-MM-DD HH:mm:ss',
+                    sideBySide: true,
+                    locale: 'hu'
+                });
+                $(this.$.endTimestampInput.$.nativeInput).datetimepicker({
+                    format: 'YYYY-MM-DD HH:mm:ss',
+                    sideBySide: true,
+                    locale: 'hu'
+                });
+
+                let self = this;
+                socket.on('export_state', function (data) {
+                    console.debug('on export-state', data);
+                    if (data.finished) {
+                        self.set('finishedExportCount', self.get('finishedExportCount') + 1);
+                    }
+                    if (data.text_log) {
+                        self.set('exportStateText', data.text_log);
+                    }
+
+                    if (data.num_of_runs !== undefined) {
+                        self.set('finishedExportCount', 0);
+                        self.set('numberOfExports', data.num_of_runs);
+                    }
+                });
+
             }
 
             observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint) {
@@ -336,6 +496,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 console.log('fake urp processed:', fakeMeasureScheduleIndexEndpoint, '->', measureScheduleIndexEndpoint);
             }
 
+            observeFakeMeasureRunDeleteEndpoint(fakeMeasureRunDeleteEndpoint) {
+                let measureRunDeleteEndpoint = fakeMeasureRunDeleteEndpoint.replace('0', '');
+                this.set('measureRunDeleteEndpoint', measureRunDeleteEndpoint);
+                console.log('fake urp processed:', fakeMeasureRunDeleteEndpoint, '->', measureRunDeleteEndpoint);
+            }
+            observeFakeMeasureScheduleDeleteEndpoint(fakeMeasureScheduleDeleteEndpoint) {
+                let measureScheduleDeleteEndpoint = fakeMeasureScheduleDeleteEndpoint.replace('0', '');
+                this.set('measureScheduleDeleteEndpoint', measureScheduleDeleteEndpoint);
+                console.log('fake urp processed:', fakeMeasureScheduleDeleteEndpoint, '->', measureScheduleDeleteEndpoint);
+            }
+
 
             onMeasureRefresh(event) {
                 this.$.measurementIndexAjax.generateRequest();
@@ -344,7 +515,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             observePageChange(page) {
                 this.set('measureIndexParams', {
                     page: page,
-                    per_page: this.get('measurePerPage')
+                    per_page: this.get('measurePerPage'),
                 });
             }
 
@@ -365,13 +536,52 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 console.debug('selected measures changed:', this.get('selectedMeasures'));
             }
 
+            onFilter(event) {
+                this.set('measureIndexParams.from_str', this.get('beginTimestamp'));
+                this.set('measureIndexParams.to_str', this.get('endTimestamp'));
+            }
+
+            onExport(event) {
+
+                let self = this;
+
+                let model = {
+                    from_str: this.get('beginTimestamp'),
+                    to_str: this.get('endTimestamp'),
+                    generate_images: this.get('generateImages'),
+                    concat_measures: this.get('concatMeasures'),
+                    filter_to_filename: this.get('filterToFilename'),
+                    checkbox_states: this.get('selectedMeasures'),
+                };
+
+                this.set('exportModel', model);
+
+                let request = this.$.batchExportAjax.generateRequest();
+
+                request.completes.then(function (req) {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug(FmeterMeasureIndexView.is, 'started export', response);
+
+
+                        var a = document.createElement('a');
+                        var url = window.URL.createObjectURL(response);
+                        a.href = url;
+                        a.download = request.xhr.getResponseHeader('content-disposition').split(';')[1].split('=')[1];
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+
+                    }, function (rejected) {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn(FmeterMeasureIndexView.is, 'export start failed', error);
+                    }
+                );
+            }
         }
 
         window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
-
-
-
-
 
 
     </script>
