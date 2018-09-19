@@ -8,6 +8,7 @@ import threading
 import time
 
 import os
+import traceback
 from logging.handlers import RotatingFileHandler
 
 from app import DbHandler
@@ -600,12 +601,15 @@ class Server(Kernel, Command):
             self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
             '''
             que_id_start = 1
-            if str(self.workstation.id)=='2':
+            if str(self.workstation.slug)=='2':
                 print('go into ws')
                 self.max_que_id=int(self.max_que_id)+20
                 que_id_start=int(que_id_start)+20
-
+            else:
+                self.max_que_id = 20
             print('initialize the quques in kernel:'+str(self.max_que_id))
+
+
 
             for que_id in range(que_id_start, int(self.max_que_id)+1, 1): #here we set the number of the queues
 
@@ -666,6 +670,7 @@ class Server(Kernel, Command):
                 print('put into que handler:'+'id:'+str(que_id))
 
         except BaseException as ex:
+            traceback.print_exc()
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Measurement queues initialization failed')
 
