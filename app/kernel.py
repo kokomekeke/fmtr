@@ -264,7 +264,6 @@ class Kernel(Command):
         :param kwargs: Paraméter kulcs-érték párok
         :return:
         """
-        print('curr conf for setup:'+str(kwargs))
         try:
             self.environment = kwargs['environment']
             self.app.logger.info('Environment set to %s' % self.environment)
