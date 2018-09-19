@@ -26,16 +26,16 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 6. `npm install` - a frontend assetek telepítése
 7. `cd ../..` - vissza kell lépni a project gyökerébe
 8. `virtualenv venv` - létrehozza a python packegek telepítéséhez szükséges könyvtárat, amibe bemásolja a megfelelő python verziót is.
-9. /a a venv python 3 'virtualenv -p python3 venv'
-10. `source venv/bin/activate` - activálja a virtuális környezetet. Mindig aktívnak kell lennie fejlesztés és szoftver futtatás közben. Ez a parancs Windowson másképp néz ki. További információ: https://virtualenv.pypa.io/en/stable/userguide/
-11. /a nem felettlen kell a venv et hasznalni, ha minden fel van telepitve akkor valos kornyezetben is jol fut, en igy hasznalom - Bertalan
-12. `python -V` - kiírja a jelenlegi python verziót. Minimum 3.5-nek kell lennie.
-13. `pip -V` - kiírja a pip verzióját, illetve hogy melyik pythonnal fut. Minimum 3.5-nek kell lennie a python verziónak.
-14. `pip install -r requirements.txt` - python packagek telepítése
-15. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
-16. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
+   /a a venv python 3 'virtualenv -p python3 venv'
+9. `source venv/bin/activate` - activálja a virtuális környezetet. Mindig aktívnak kell lennie fejlesztés és szoftver futtatás közben. Ez a parancs Windowson másképp néz ki. További információ: https://virtualenv.pypa.io/en/stable/userguide/
+    /a nem felettlen kell a venv et hasznalni, ha minden fel van telepitve akkor valos kornyezetben is jol fut, en igy hasznalom - Bertalan
+10. `python -V` - kiírja a jelenlegi python verziót. Minimum 3.5-nek kell lennie.
+11. `pip -V` - kiírja a pip verzióját, illetve hogy melyik pythonnal fut. Minimum 3.5-nek kell lennie a python verziónak.
+12. `pip install -r requirements.txt` - python packagek telepítése
+13. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
+14. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
     Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
-17. /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
+    /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
 
 #PostgreSQL
 
