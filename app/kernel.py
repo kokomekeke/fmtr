@@ -264,9 +264,9 @@ class Kernel(Command):
         :param kwargs: Paraméter kulcs-érték párok
         :return:
         """
+        print('curr conf for setup:'+str(kwargs))
         try:
             self.environment = kwargs['environment']
-            self.max_que_id = kwargs['max_que_id']
             self.app.logger.info('Environment set to %s' % self.environment)
             current_configuration_name = 'config.%sConfig' % self.environment.title()
             self.app.config.from_object(current_configuration_name)
