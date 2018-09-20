@@ -7,6 +7,7 @@ from app.models import Schedule, Equipment
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
+from app.scheduler import SLUG_TO_QUEID_RESOLVER
 
 from app.alert import AlertPlayer
 
@@ -71,7 +72,8 @@ class QueueHandler(LoggableMixin):
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, que_id=None, eq_name=None):
         print('act added name:'+str(measure_name))
         self.measure_name=eq_name
-        self.que_id=que_id
+
+        self.que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
