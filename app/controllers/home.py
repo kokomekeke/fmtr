@@ -144,17 +144,13 @@ def get_is_working():
         try:
             ip_addr = db_session.query(Equipment).get(inst_id).ip_addr
 
-            print('current inst ws:'+str((equipments[inst_id-1].id)))
-            print('current inst ws:'+str((equipments[inst_id-1].slug)))
             #inst_id=str((equipments[inst_id - 1].id))
             ip_addr=str(equipments[inst_id-1].ip_addr)
             eq_slug=str(equipments[inst_id-1].slug)
             eq_name = str(equipments[inst_id - 1].name)
 
-            print('curr ip:'+str(ip_addr))
 
         except IndexError:
-            print('no more available instrument ids')
             break
 
 
@@ -179,7 +175,7 @@ def get_is_working():
 
 
         except:
-            print('not ip instr')
+            inst_id=inst_id
 
         inst_id = inst_id + 1
 
