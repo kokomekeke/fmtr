@@ -546,43 +546,49 @@ def main_delete_measurement(equipment_slug, measure_id):
 
 
         def delete_measurement():
-            begin_ts = datetime.now()
+            with app.kernel().app.app_context():
+                try:
+                    begin_ts = datetime.now()
 
-            runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
-            number_of_runs = runs.count()
+                    runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
+                    number_of_runs = runs.count()
 
-            socket.emit("measure_delete_state", dict(
-                measure_id=measure_id,
-                message='Mérés törlése ...',
-                deleted=0,
-                runs=number_of_runs,
-                uncompleted=True
-            ))
+                    socket.emit("measure_delete_state", dict(
+                        measure_id=measure_id,
+                        message='Mérés törlése ...',
+                        deleted=0,
+                        runs=number_of_runs,
+                        uncompleted=True
+                    ))
 
-            pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
-            i = 0
-            for run in runs:
-                pool.spawn(delete_results, run.id, number_of_runs, i)
-                i += 1
+                    pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
+                    i = 0
+                    for run in runs:
+                        pool.spawn(delete_results, run.id, number_of_runs, i)
+                        i += 1
 
-            current_kernel.app.logger.info('delete %s measure-runs' % number_of_runs)
+                    current_kernel.app.logger.info('delete %s measure-runs' % number_of_runs)
 
-            pool.waitall()
-            socket.emit("measure_delete_state", dict(
-                measure_id=measure_id,
-                message='"Mérés törölve',
-                deleted=number_of_runs,
-                runs=number_of_runs,
-                uncompleted=False
-            ))
+                    pool.waitall()
+                    socket.emit("measure_delete_state", dict(
+                        measure_id=measure_id,
+                        message='"Mérés törölve',
+                        deleted=number_of_runs,
+                        runs=number_of_runs,
+                        uncompleted=False
+                    ))
 
-            measure = MeasureFactory.delete(measure_id)
-            end_ts = datetime.now()
-            current_kernel.app.logger.warning("Measure id=%s, name=%s deleted (took %s seconds)." % (
-                measure.id,
-                measure.name,
-                (end_ts - begin_ts).total_seconds()
-            ))
+                    measure = MeasureFactory.delete(measure_id)
+                    end_ts = datetime.now()
+                    current_kernel.app.logger.warning("Measure id=%s, name=%s deleted (took %s seconds)." % (
+                        measure.id,
+                        measure.name,
+                        (end_ts - begin_ts).total_seconds()
+                    ))
+
+                except BaseException as e:
+                    app.kernel().app.logger.error(str(e))
+                    traceback.print_exc()
 
         threading.Thread(target=delete_measurement).start()
         # return redirect(url_for('measurements.measurements.index', equipment_slug=equipment_slug))
