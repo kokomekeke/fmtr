@@ -3,7 +3,6 @@ var max_curve_num=3;
 var interpolation_choose=0;
 
 
-
 const general_chartable = {
     default_options: {
         type: 'line',
@@ -203,16 +202,21 @@ const general_chartable = {
 
                 //position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
                 //position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
+                var ctx = instance.chart.ctx;
+                ctx.font="30px Arial";
+                ctx.font = "30px Arial";
+                ctx.fillText("Hello World",10,50);
+               ctx.restore();
                  position_x=((instance.marker.data.box.x)*0.65)+15;
                     position_y=((instance.marker.data.box.y)*0.8)+30;
                  $("#boxMX").remove();
-                $("<style type='text/css'>#boxMX{display:none; background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 10%;left: 10% ;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
+                $("<style type='text/css'>#boxMX{display:none; background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: fixed;top: 10%;left: 10% ;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo('body');
                 //$("<style type='button/css'>#accept{display:none; color: red;}</style>");
-
-                $( "body" ).append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
+                //$('body').highchartTable();
+                $( 'body' ).append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
                 $('.msgMX').text(t); var popMargTop = ($('#boxMX').height() + 24) / 2, popMargLeft = ($('#boxMX').width() + 24) / 2;
                 $('#boxMX').css({ 'margin-top' : -popMargTop,'margin-left' : -popMargLeft}).fadeIn(200);
-                //TODO positioning as box on chart
+                //TODO positioning as box on char
                 $("#boxMX").css({
                     display:true,
                     top: position_y+"%",
@@ -235,7 +239,7 @@ const general_chartable = {
                 };
 
                 console.log('MARKER position:'+JSON.stringify(instance.marker.data.box));
-                alertMarker('Marker kell?');
+                alertMarker('Marker érvényes?');
                   /*
                   var marker_set_confirm=window.confirm("Markert fölveszi?");
                 // set marker point
@@ -554,14 +558,18 @@ const general_chartable = {
 
 
               // measure width of marker box
+                //TODO make a function from box
+                //TODO the validation box should be extended with validation buttons
+                //TODO OR use css validation box append to js ctx
               var ctx = instance.chart.ctx;
               var width = 0;
               var value = 0;
 
               ctx.save();
 
-              ctx.font = "14px Arial";
 
+              ctx.font = "14px Arial";
+              //this put the marker box into the ui
               value = instance.chart.ctx.measureText(text).width;
               if (value > width) {
                 width = value;
