@@ -120,7 +120,7 @@ class FieldStrengthESMBForm(BaseMeasureForm):
         validators=[
             Optional(strip_whitespace=True),
         ],
-        default=40)
+        default=-20)
 
     max_limit_f = IntegerField(
         labels.get_label('max_limit_f'),
