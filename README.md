@@ -20,21 +20,22 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 
 1. `cd [a telepítés helye]` - abba a könyvtárba kell belépni ahová telepíteni szeretnénk a szoftvert. Amennyiben a könyvtár még nem létezik létre kell hozni, és utána kell belelépni.
 2. `git clone https://[user_neve]@bitbucket.org/fmeter/fmeter.git .` - a remote minden usernek más. A pontos url-t a project overview oldalán lehet megtalálni. Ha esetleg az url mellett található lenyíló SSH-ra van állítva akkor azt át kell állítani HTTPS-re, és az amellett megjelenő url-t kell használni a parancsban. A parancs futtatása után meg kell majd adni a user-hez tartozó felhasználó nevet. Továbbiakban git-es parancsok futtatása során többször is kérheti majd a jelszót.
-3. `git status` futtatásával meg kell győződni róla hogy az aktuális branch `origin/master`. Amennyiben ez nem így van, akkor futtatni kell a `git checkout master` parancsot.
-4. `cd app/static/`
-5. `npm install` - a frontend assetek telepítése
-6. `cd ../..` - vissza kell lépni a project gyökerébe
-7. `virtualenv venv` - létrehozza a python packegek telepítéséhez szükséges könyvtárat, amibe bemásolja a megfelelő python verziót is.
-7. /a a venv python 3 'virtualenv -p python3 venv'
-8. `source venv/bin/activate` - activálja a virtuális környezetet. Mindig aktívnak kell lennie fejlesztés és szoftver futtatás közben. Ez a parancs Windowson másképp néz ki. További információ: https://virtualenv.pypa.io/en/stable/userguide/
-8. /a nem felettlen kell a venv et hasznalni, ha minden fel van telepitve akkor valos kornyezetben is jol fut, en igy hasznalom - Bertalan
-9. `python -V` - kiírja a jelenlegi python verziót. Minimum 3.5-nek kell lennie.
-10. `pip -V` - kiírja a pip verzióját, illetve hogy melyik pythonnal fut. Minimum 3.5-nek kell lennie a python verziónak.
-11. `pip install -r requirements.txt` - python packagek telepítése
-12. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
-13. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
+3. `mkdir logs` - Log mappa létrehozása
+4. `git status` futtatásával meg kell győződni róla hogy az aktuális branch `origin/master`. Amennyiben ez nem így van, akkor futtatni kell a `git checkout master` parancsot.
+5. `cd app/static/`
+6. `npm install` - a frontend assetek telepítése
+7. `cd ../..` - vissza kell lépni a project gyökerébe
+8. `virtualenv venv` - létrehozza a python packegek telepítéséhez szükséges könyvtárat, amibe bemásolja a megfelelő python verziót is.
+   /a a venv python 3 'virtualenv -p python3 venv'
+9. `source venv/bin/activate` - activálja a virtuális környezetet. Mindig aktívnak kell lennie fejlesztés és szoftver futtatás közben. Ez a parancs Windowson másképp néz ki. További információ: https://virtualenv.pypa.io/en/stable/userguide/
+    /a nem felettlen kell a venv et hasznalni, ha minden fel van telepitve akkor valos kornyezetben is jol fut, en igy hasznalom - Bertalan
+10. `python -V` - kiírja a jelenlegi python verziót. Minimum 3.5-nek kell lennie.
+11. `pip -V` - kiírja a pip verzióját, illetve hogy melyik pythonnal fut. Minimum 3.5-nek kell lennie a python verziónak.
+12. `pip install -r requirements.txt` - python packagek telepítése
+13. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
+14. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
     Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
-13. /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
+    /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
 
 #PostgreSQL
 
