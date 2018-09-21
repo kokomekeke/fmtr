@@ -309,7 +309,7 @@ const general_chartable = {
                 var y_offs=Number(document.getElementById("form").offsetTop)+Number(col_height);
                 var x_offs=document.getElementById("form").offsetLeft;
 
-                
+
 
                 position_x=Number(position_x)+Number()
                 $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
@@ -337,8 +337,10 @@ const general_chartable = {
                     instance.chart.render(instance.chart);
                     $(this).remove();
                     });
-                $("#deny").click(function() { $(this).remove()});
-                $("body").click(function() { $("#boxMX").remove()});
+               $("#deny").click(function() { $(this).remove()});
+                $("#boxMX").click(function() { $("#boxMX").remove() });
+                $("#boxMX").click(function() { $(this).remove()});
+                //$("body").click(function() { $("#boxMX").remove()});
                 };
                 // clear marker point
                   //console.log('DELETE marker');
