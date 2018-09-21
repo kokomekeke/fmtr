@@ -209,13 +209,18 @@ const general_chartable = {
                 // position_x=((instance.marker.data.box.x));
                  //position_y=((instance.marker.data.box.y));
                 $('#boxMX').remove();
-                var canvas = document.getElementById('narda_chart');
-                var width = canvas.width;
-                var height = canvas.height;
+                //var canvas = document.getElementById('narda_chart');
+                //var width = canvas.width;
+                //var height = canvas.height;
                 var doc_width = document.body.clientWidth;
                 var doc_height = document.body.clientHeight;
-                var y_offs=document.getElementById("narda_chart").offsetTop;
-                var x_offs=document.getElementById("narda_chart").offsetLeft;
+                //var y_offs=document.getElementById("narda_chart").offsetTop;
+                //var x_offs=document.getElementById("narda_chart").offsetLeft;
+                var col_height= $(".col-sm-6").height();
+                var form_height=$(".form").height();
+
+                var y_offs=Number(document.getElementById("form").offsetTop)+Number(col_height);
+                var x_offs=document.getElementById("form").offsetLeft;
 
                 //console.log('////current WIDTHHHHHHHHHHHHHH'+Number(width));
                 //console.log('////current HEIGHT'+Number(height));
@@ -224,13 +229,13 @@ const general_chartable = {
                 //console.log('////current body X offs'+Number(x_offs));
                 //console.log('////current body Y offs'+Number(y_offs));
 
-                y_offs=instance.marker.convertPercentToY(y_offs);
-                x_offs=instance.marker.convertPercentToX(x_offs);
+                //y_offs=instance.marker.convertPercentToY(y_offs);
+                //x_offs=instance.marker.convertPercentToX(x_offs);
 
-                position_x=Number(position_x)+Number()
-                $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
+                position_x=Number(position_x)+Number();
+                $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("form");
                 //TODO request the chart position suit the pos y and x
-                $("body").append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
+                $("form").append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
                 $('.msgMX').text(t); var popMargTop = ($('#boxMX').height() + 24) / 2, popMargLeft = ($('#boxMX').width() + 24) / 2;
                 $('#boxMX').css({ 'margin-top' : -popMargTop,'margin-left' : -popMargLeft}).fadeIn(200);
                 //TODO positioning as box on chart
@@ -291,23 +296,20 @@ const general_chartable = {
                 // position_x=((instance.marker.data.box.x));
                  //position_y=((instance.marker.data.box.y));
                 $('#boxMX').remove();
-                var canvas = document.getElementById('narda_chart');
-                var width = canvas.width;
-                var height = canvas.height;
+                //var canvas = document.getElementById('narda_chart');
+                //var width = canvas.width;
+                //var height = canvas.height;
                 var doc_width = document.body.clientWidth;
                 var doc_height = document.body.clientHeight;
-                var y_offs=document.getElementById("narda_chart").offsetTop;
-                var x_offs=document.getElementById("narda_chart").offsetLeft;
+                //var y_offs=document.getElementById("narda_chart").offsetTop;
+                //var x_offs=document.getElementById("narda_chart").offsetLeft;
+                var col_height= $(".col-sm-6").height();
+                var form_height=$(".form").height();
 
-                //console.log('////current WIDTHHHHHHHHHHHHHH'+Number(width));
-                //console.log('////current HEIGHT'+Number(height));
-                //console.log('////current body WIDTHHHHHHHHHHHHHH'+Number(doc_width));
-                //console.log('////current body HEIGHT'+Number(doc_height));
-                //console.log('////current body X offs'+Number(x_offs));
-                //console.log('////current body Y offs'+Number(y_offs));
+                var y_offs=Number(document.getElementById("form").offsetTop)+Number(col_height);
+                var x_offs=document.getElementById("form").offsetLeft;
 
-                y_offs=instance.marker.convertPercentToY(y_offs);
-                x_offs=instance.marker.convertPercentToX(x_offs);
+                
 
                 position_x=Number(position_x)+Number()
                 $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
