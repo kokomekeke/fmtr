@@ -682,7 +682,7 @@ class EventLog(db.Model, ModelJsonable):
 
     @property
     def alert(self):
-        return jsonpickle.decode(self.serialized_alert)
+        return None if self.serialized_alert is None else jsonpickle.decode(self.serialized_alert)
 
     @alert.setter
     def alert(self, value):

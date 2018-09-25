@@ -86,6 +86,10 @@ class QueueHandler(LoggableMixin):
             })
             self.emit_queue_change(socketio=kernel.socketio)
 
+            if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
+                event = self.log_event('Mérés torlódás a "%s" mérésben' % eq_name)
+                self.logger.warn(event)
+
     def run_job(self, job):
         self.logger.info("running the job from the queu"+str(job))
         # ez azért kellett mert a thread miatt

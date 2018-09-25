@@ -90,6 +90,9 @@ class Config(object):
     # A torleshez hasznalt worker szalak szama
     DELETE_WORKERS = 10
 
+    # Meresi sor torlodast meghatarozo kuszobe
+    MEASURE_QUEUE_OVERFLOW = 20
+
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
