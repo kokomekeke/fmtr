@@ -12,6 +12,7 @@ import traceback
 from logging.handlers import RotatingFileHandler
 
 from app import DbHandler
+from app.common import LoggableMixin
 
 print('IMPORT APP.KERNEL')
 
@@ -37,7 +38,7 @@ from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 
 
-class Kernel(Command):
+class Kernel(Command, LoggableMixin):
     app = None
     kernel_registry = None
     services = {}
@@ -59,6 +60,9 @@ class Kernel(Command):
     def state(self):
         return 'running'
 
+    def create_logger(self, level=logging.DEBUG) -> logging.Logger:
+        return self.app.logger
+
     def run(self, **kwargs):
 
         self.initial_logging()
@@ -78,6 +82,8 @@ class Kernel(Command):
             # Állomásvezérlő beállítás
             self.app.logger.info('Initialize workstation')
             self.init_workstation(workstation=kwargs['workstation'])
+
+
 
         self.setup_application_logging()
 
@@ -500,6 +506,8 @@ class Server(Kernel, Command):
 
         super().run(**kwargs)
 
+        self.log_event(message='Application started')
+
         self.instantiate_resource_manager()
 
         # from app.extensions import login_manager
@@ -770,13 +778,15 @@ class Server(Kernel, Command):
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
     def shutdown(self):
-        self.app.logger.warning('Application shut down')
-        if self.app.config['DISABLE_SCHEDULER'] == False:
-            scheduler = self.service('scheduler')
-            scheduler.shutdown()
-
-        super().shutdown()
         try:
+            self.log_event(message='Application ended')
+            self.app.logger.warning('Application shut down')
+            if self.app.config['DISABLE_SCHEDULER'] == False:
+                scheduler = self.service('scheduler')
+                scheduler.shutdown()
+
+            super().shutdown()
+
             self.socketio.stop()
         except BaseException as e:
             self.app.logger.error(e)
