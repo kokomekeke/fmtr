@@ -211,7 +211,7 @@ class EsmbURHForm(BaseMeasureForm):
             Optional(strip_whitespace=True),
             validate_min_limit_f,
         ],
-        default=40)
+        default=-20)
 
     max_limit_f = IntegerField(
         labels.get_label('max_limit_f'),

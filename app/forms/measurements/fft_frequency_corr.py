@@ -170,7 +170,7 @@ class FftFrequencyCorrForm(BaseMeasureForm):
         validators=[
             Optional(strip_whitespace=True),
         ],
-        default=20)
+        default=-20)
 
     max_limit_f = IntegerField(
         labels.get_label('max_limit_f'),
