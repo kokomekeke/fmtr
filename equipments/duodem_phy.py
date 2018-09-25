@@ -174,7 +174,7 @@ class duodem(EventSystem):
 
         #print('crc come with message:'+str(crc_get))
 
-        #print('message after cancellation:' + str(bytes_to_crc_proc))
+        print('message after cancellation:' + str(bytes_to_crc_proc))
         # decode message
         #TODO not right fd replacement should be process after crc!!!!!!!!!!!!!!!!!
 
@@ -201,13 +201,18 @@ class duodem(EventSystem):
             print('exeption caucght in crc check, where crc message:' + str(crc_get) + 'and crc generated:' + str(
                 crc))
 
+            del bytes_to_crc_proc[0]
+
             if crc!=crc_get:
-                mutable_bytes='wrong data'
+                bytes_to_crc_proc='wrong data'
 
         except:
-            mutable_bytes='wrong data'
+            bytes_to_crc_proc='wrong data'
 
-        return mutable_bytes
+        print('returned array from phy:'+str(bytes_to_crc_proc))
+
+
+        return bytes_to_crc_proc
 
     def reading(self, start_char, end_char, port):
         #this function can be instances

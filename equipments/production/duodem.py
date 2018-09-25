@@ -64,8 +64,8 @@ class EquipmentDuodem(Equipment):
         esmb_module = esmb_urh.EquipmentEsmbURH()
         esmb_module.config(parameters)
 
-        #miki_module=miki_selector.EquipmentMikiSELECTOR()
-        #miki_module.config(parameters)
+        miki_module=miki_selector.EquipmentMikiSELECTOR()
+        miki_module.config(parameters)
 
 
         if rot_req==True:
@@ -113,8 +113,8 @@ class EquipmentDuodem(Equipment):
         operation_mode='ch2_data'
 
 
-        duodem_functions.hw_reset(port)
-        time.sleep(10)
+        #duodem_functions.hw_reset(port)
+        #time.sleep(10)
         #duodem_functions.if2_restart(port)
         #time.sleep(2)
         duodem_functions.cont_if2_measure(port)
@@ -253,7 +253,7 @@ class EquipmentDuodem(Equipment):
 
 
 
-            print('ch1 deframed:' + str(ch1_deframed))
+            print('ch1 deframed data:' + str(ch1_deframed))
             i = 0
             # sort data by indicies
             status_bits = ''
@@ -768,6 +768,7 @@ class ch2_status(object):
             # sort data by indicies
             status_bits = ''
             #ch1_deframed!='wrong data'
+
             while (1):
                 try:
                     act_char = bytes([ch1_deframed[i]])
