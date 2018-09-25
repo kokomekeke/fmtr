@@ -2,6 +2,16 @@ from equipments.equipment_base import *
 import time
 import socket
 
+class MockSocket:
+
+    def connect(self, *args):
+        pass
+
+    def send(self, *args):
+        pass
+
+    def recv(self, *args):
+        return ''
 
 @kernel.service_decorator('gps_request_eq')
 class EquipmentGPSRequest(Equipment):
@@ -39,7 +49,7 @@ class EquipmentGPSRequest(Equipment):
 
         inband_escape = bytes(inband_escape.encode())
 
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s = self.create_gps_serial_socket()
 
         s.connect((TCP_IP, TCP_PORT))
 
@@ -71,6 +81,12 @@ class EquipmentGPSRequest(Equipment):
 
         #print('gps conf succeded')
         #print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
+
+    def create_gps_serial_socket(self):
+        if app.kernel().app.config['SIMULATE_TIBBO']:
+            return socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        else:
+            return MockSocket()
 
     def measure(self, parameters):
         #print('gps during measure')

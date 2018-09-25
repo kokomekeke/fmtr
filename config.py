@@ -60,6 +60,7 @@ class Config(object):
 
     SHOW_ALL_MEASUREMENT = False
     SIMULATE_MODBUS = False
+    SIMULATE_TIBBO = False
 
     # Hangjelzések kiadása, ha igaz
     ALERTS = True
@@ -118,6 +119,7 @@ class StagingConfig(Config):
     VISA_BACKEND = '%s@sim' % os.path.join('equipments', 'fmeter.yaml')
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = True
+    SIMULATE_TIBBO = True
 
     # Hangjelzések kiadása, ha igaz
     ALERTS = False
