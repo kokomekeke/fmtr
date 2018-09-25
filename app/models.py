@@ -666,7 +666,7 @@ class EventLog(db.Model, ModelJsonable):
     __tablename__ = 'event_logs'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True)
-    serialized_alert = db.Column(db.TEXT(convert_unicode=True), default='{}')
+    serialized_alert = db.Column(db.TEXT(convert_unicode=True), default=None, nullable=True)
     message = db.Column(db.String(255), nullable=True)
     timestamp = db.Column(db.DateTime(timezone=False))
     approved = db.Column(db.Boolean(), default=False)
@@ -682,7 +682,7 @@ class EventLog(db.Model, ModelJsonable):
 
     @property
     def alert(self):
-        return jsonpickle.decode(self.serialized_alert)
+        return None if self.serialized_alert is None else jsonpickle.decode(self.serialized_alert)
 
     @alert.setter
     def alert(self, value):

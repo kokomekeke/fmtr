@@ -86,6 +86,10 @@ class QueueHandler(LoggableMixin):
             })
             self.emit_queue_change(socketio=kernel.socketio)
 
+            if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
+                event = self.log_event('Mérés torlódás a "%s" mérésben' % eq_name)
+                self.logger.warn(event)
+
     def run_job(self, job):
         self.logger.info("running the job from the queu"+str(job))
         # ez azért kellett mert a thread miatt
@@ -100,10 +104,10 @@ class QueueHandler(LoggableMixin):
 
             eq_id=((schedule_db.equipment_id))
             equipment_db = db_session.query(Equipment).get(int(eq_id))
-        eq_name=str(equipment_db.slug)
+            eq_name=str(equipment_db.slug)
 
-        self.measure = kernel.service(eq_name)
-        with app.flask_app.app_context():
+            self.measure = kernel.service(eq_name)
+
             self.running_job = job
             self.emit_queue_change(socketio=kernel.socketio)
             """ alert lejátszása a job indulásánál """
@@ -120,10 +124,14 @@ class QueueHandler(LoggableMixin):
                     raise e
                 else:
                     self.logger.error("an error occured %s" % e)
+
+                self.log_event(message='Mérési hiba: %s' % str(e))
             except BaseException as e:
                 self.logger.error(str(e))
                 traceback.print_exc()
                 self.measure.set_working(False)
+
+                self.log_event(message='Hiba mérés közben: %s' % str(e))
             finally:
                 self.running_job = None
                 self.emit_queue_change(socketio=kernel.socketio)
