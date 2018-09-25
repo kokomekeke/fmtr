@@ -186,6 +186,10 @@ class MeasureServiceGPSRequest(MeasureService):
             max=max(values),
         )
 
+    def after_measure(self, **kwargs):
+        event = self.log_event(message='GPS kérés hibája "%s"' % kwargs['locked'])
+        self.logger.warn(event)
+
     # def process(self, **kwargs):
     #     super().process(**kwargs)
     #     # Adatok mentése a sessionbe.

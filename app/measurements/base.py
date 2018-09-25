@@ -223,9 +223,6 @@ class MeasureService(LoggableMixin):
 
     DELTA_EPSILON = 0.001
 
-    # Datetime format for timestamps
-    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'
-
     # Data calculation precision
     DATA_PRECISION = 0
 
@@ -833,6 +830,8 @@ class MeasureService(LoggableMixin):
                     socket.emit('m_' + self.name, live_data)
                     # Státusz továbbítása
                     self.emit_queue_change(queue_handler=queue_handler)
+
+                    self.after_measure(**live_data)
                 except MeasureException as e:
                     socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
                 finally:
@@ -1328,3 +1327,6 @@ class MeasureService(LoggableMixin):
                 self.logger.error(alert_key_error)
                 self.logger.error(context.keys())
                 traceback.print_exc()
+
+    def after_measure(self, param):
+        pass
