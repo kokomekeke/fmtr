@@ -27,14 +27,6 @@ class MeasureServiceGPSRequest(MeasureService):
         'period'
     ]
 
-    alerts = [
-        Alert(
-            name='chart.y',
-            min_param='min_limit_f',
-            max_param='max_limit_f'
-        ),
-    ]
-
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
