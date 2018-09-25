@@ -120,10 +120,14 @@ class QueueHandler(LoggableMixin):
                     raise e
                 else:
                     self.logger.error("an error occured %s" % e)
+
+                self.log_event(message='Mérési hiba: %s' % str(e))
             except BaseException as e:
                 self.logger.error(str(e))
                 traceback.print_exc()
                 self.measure.set_working(False)
+
+                self.log_event(message='Hiba mérés közben: %s' % str(e))
             finally:
                 self.running_job = None
                 self.emit_queue_change(socketio=kernel.socketio)
