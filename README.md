@@ -32,8 +32,20 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 10. `python -V` - kiírja a jelenlegi python verziót. Minimum 3.5-nek kell lennie.
 11. `pip -V` - kiírja a pip verzióját, illetve hogy melyik pythonnal fut. Minimum 3.5-nek kell lennie a python verziónak.
 12. `pip install -r requirements.txt` - python packagek telepítése
-13. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
-14. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
+
+### Felhasználói felület
+
+13. Be kell lépni a statikus gyökérkönyvtárba: `cd app/static`, ha az forrrás gyökér mappájában vagyunk
+14. Ha még nem tettük meg, akkor telepíteni kell a *Bower* parancssori alkalmazást: `sudo npm install -g bower
+15. Ha már volt előző telepítés, amely megszakadt, akkor törölni kell a `bower_components` mappát
+16. Telepíteni kell a *Bower* csomagokat: `bower install`
+
+
+17. `python manage.py dbseed --env=[environment]` - lefuttatja az adatbázis migrálását. Létrehozza a schemákat. FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez a parancs kérdés nélkül törli őket, és egy teljesen új, üres adatbázist hoz létre. 
+
+### Szerver indítás
+
+18. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
     Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
     /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
 
