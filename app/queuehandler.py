@@ -100,10 +100,10 @@ class QueueHandler(LoggableMixin):
 
             eq_id=((schedule_db.equipment_id))
             equipment_db = db_session.query(Equipment).get(int(eq_id))
-        eq_name=str(equipment_db.slug)
+            eq_name=str(equipment_db.slug)
 
-        self.measure = kernel.service(eq_name)
-        with app.flask_app.app_context():
+            self.measure = kernel.service(eq_name)
+
             self.running_job = job
             self.emit_queue_change(socketio=kernel.socketio)
             """ alert lejátszása a job indulásánál """
