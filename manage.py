@@ -14,6 +14,16 @@ def signal_term_handler(signal, frame):
     sys.exit(0)
 
 
+def signal_term_handler(signal, frame):
+    print('got SIGTERM')
+    app.kernel().shutdown()
+    sys.exit(0)
+
+signal.signal(signal.SIGTERM, signal_term_handler)
+# TODO: rá kell nézni, miért nincs a SIKILL benne
+# signal.signal(signal.SIGKILL, signal_term_handler)
+signal.signal(signal.SIGINT, signal_term_handler)
+
 # coloredlogs.install(
 #     level=logging.DEBUG,
 #     fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s'
