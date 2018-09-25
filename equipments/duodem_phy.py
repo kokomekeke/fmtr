@@ -116,7 +116,7 @@ class duodem(EventSystem):
     def deframing(self, message):
         mutable_bytes = bytearray(message)
 
-        print('answer before decoding:' + str(mutable_bytes))
+        #print('answer before decoding:' + str(mutable_bytes))
         #we need determine the length of the message
         i_m=len(mutable_bytes)
 
@@ -126,65 +126,49 @@ class duodem(EventSystem):
         i_m = i_m - 4
 
         crc_get=mutable_bytes[i_m - 1:i_m + 1]
-        print('crc come with message:'+str(crc_get))
+        #print('crc come with message:'+str(crc_get))
 
 
         del mutable_bytes[i_m - 1:i_m + 2]  # del mutable_bytes[10:11] #remove crc and xff
         # decode message
         try:
             data_phy=mutable_bytes[0]
-        except IndexError:
-            data_phy =255
 
 
-        if data_phy == 253:
-            print('get into proceessing')
-            try:
+            if data_phy == 253:
+                #print('get into proceessing')
                 data_decode = 0xfd + mutable_bytes[1]
-            except IndexError:
-                data_decode=0xff
-            del mutable_bytes[0] #delete the begin char
-            del mutable_bytes[0] #delete the sqc char
-            try:
-                byte_decoded = bytearray.fromhex('{:0002x}'.format((data_decode)))
+                del mutable_bytes[0] #delete the begin char
+                del mutable_bytes[0] #delete the sqc char
 
-            except ValueError:
+                byte_decoded = bytearray.fromhex('{:0002x}'.format((data_decode)))
                 byte_decoded=bytearray(b'\xff')
 
 
-            mutable_bytes = byte_decoded + mutable_bytes
-        else:
-            mutable_bytes=bytearray(b'\xff')
+                mutable_bytes = byte_decoded + mutable_bytes
+            else:
+                mutable_bytes=bytearray(b'\xff')
 
-        #crc check part
-        data=bytearray(b'\x00')+mutable_bytes
+            #crc check part
+            data=bytearray(b'\x00')+mutable_bytes
 
-        #data=b'\x00\xff\x00\x13\x02\x08\x01'
+            crc = 65535
+            msb = crc >> 8
+            lsb = crc & 255
+            i = 0
+            while i < len(data):
+                x = (data[i]) ^ msb
+                x ^= (x >> 4)
+                msb = (lsb ^ (x >> 3) ^ (x << 4)) & 255
+                lsb = (x ^ (x << 5)) & 255
+                i = i + 1
 
-        #crc result \xd2\xe2
+            crc = bytearray.fromhex('{:0004x}'.format(((msb << 8) + lsb)))
 
-
-        crc = 65535
-        msb = crc >> 8
-        lsb = crc & 255
-        i = 0
-        while i < len(data):
-            x = (data[i]) ^ msb
-            x ^= (x >> 4)
-            msb = (lsb ^ (x >> 3) ^ (x << 4)) & 255
-            lsb = (x ^ (x << 5)) & 255
-            i = i + 1
-
-        crc = bytearray.fromhex('{:0004x}'.format(((msb << 8) + lsb)))
-        print("attachable crc:" + str(crc))
-        print("comingfrom crc:"+str(crc_get))
-
-
-
-
-        if crc!=crc_get:
+            if crc!=crc_get:
+                mutable_bytes='wrong data'
+        except:
             mutable_bytes='wrong data'
-
 
         return mutable_bytes
 
@@ -207,9 +191,8 @@ class duodem(EventSystem):
         self.ser.open()
         message=''
         s=b'\xff'
-        print('instance value:'+str(s))
+
         s = self.ser.read()
-        print('first read:'+str())
 
         #while(end_char!=s[0]):
         i=0
@@ -248,10 +231,7 @@ class duodem(EventSystem):
 
         final_message=data
         self.ser.write(final_message)
-        #ser.write(b'\xfe\x00\x00\x00\x00\x02\x0b\x04\x03\xd0\xff')
         print('write operand finished')
-
-
 
         return 0
 
@@ -281,37 +261,26 @@ class duodem(EventSystem):
 
             self.s = self.ser.read()
             #wating till a begin char not occur
+
             while self.s[0]!=254:
 
                 try:
                     self.s=self.ser.read()
-                    self.s[0] != 254
+                    #self.s[0] != 254
                 except IndexError:
                     self.ser.close()
                     break
 
-
-                print('prefix:'+str(self.s))
-
             trace=self.s
-            print('readed')
-            #waiting till and end char not occur, meanwhile we store the data to self.m variable
 
             while self.s[0]!=255:
                 self.s = self.ser.read()  # read 1 byte
                 message = self.s
-
-                #print('raded byte:'+str(message[0]))
-
-
                 trace=trace+self.s
-
-
                 self.pole=bool(1-self.pole)
                 i = i + cnt
                 #print('part val:'+str(self.s))
 
-            print('include all'+str(self.m))
             #here we need check the crc
 
             self.m = (trace) #put full message into self.m variable
@@ -322,7 +291,6 @@ class duodem(EventSystem):
             #print('phy read:'+str(self.m))
             i2=i2+1
 
-        print("serial state:"+str(self.serial_enable))
         self.ser.close()
 
 
