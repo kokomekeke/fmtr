@@ -10,8 +10,12 @@ class MockSocket:
     def send(self, *args):
         pass
 
+    def close(self, *args):
+        pass
+
     def recv(self, *args):
-        return ''
+        returned_data=('\x10\x14')
+        return returned_data.encode()
 
 @kernel.service_decorator('gps_request_eq')
 class EquipmentGPSRequest(Equipment):
@@ -36,6 +40,7 @@ class EquipmentGPSRequest(Equipment):
         BUFFER_SIZE = 1000
         TCP_PORT = 23  # config via telnet
 
+        print('configure TIBBO begin')
         string = 'PBR4/admin'  # fix the required baud rate
         termination_char = '\x0D'
         begin_char = '\x02'
@@ -70,6 +75,7 @@ class EquipmentGPSRequest(Equipment):
 
         stringdata = data.decode('utf-8')
         print("tibbo converter finished with:" + str(stringdata))
+        print('TIBBO finished')
 
         # time.sleep('2') #TODO miért nem lehet késleltetni
         #-----------------------------------------------------------------------
@@ -84,9 +90,10 @@ class EquipmentGPSRequest(Equipment):
 
     def create_gps_serial_socket(self):
         if app.kernel().app.config['SIMULATE_TIBBO']:
-            return socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        else:
             return MockSocket()
+        else:
+            return socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
 
     def measure(self, parameters):
         #print('gps during measure')
