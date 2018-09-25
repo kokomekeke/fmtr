@@ -546,6 +546,9 @@ class Server(Kernel, Command):
             sys.exit(0)
 
         signal.signal(signal.SIGINT, signal_handler)
+        signal.signal(signal.SIGTERM, signal_handler)
+        # TODO: rá kell nézni, miért nincs a SIKILL benne
+        # signal.signal(signal.SIGKILL, signal_term_handler)
 
         self.app.logger.info('Running sockets ...')
         self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])

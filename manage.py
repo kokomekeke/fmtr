@@ -1,13 +1,18 @@
-print('IMPORT MANAGE')
-
+import signal
+import sys
 import logging
 import os
-
 import flask_script
 from flask_migrate import MigrateCommand
 
 import app
 from app.exceptions import ApplicationException
+
+def signal_term_handler(signal, frame):
+    print('got SIGTERM')
+    app.kernel().shutdown()
+    sys.exit(0)
+
 
 # coloredlogs.install(
 #     level=logging.DEBUG,
@@ -19,6 +24,10 @@ manager.add_command("runserver", app.server)
 manager.add_command("shell", app.shell)
 manager.add_command("dbseed", app.dbseed)
 manager.add_command("db", MigrateCommand)
+
+
+
+
 
 if __name__ == "__main__":
     with open("process.pid", "w", encoding="utf-8") as id_container:
