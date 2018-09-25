@@ -179,7 +179,8 @@ class MeasureServiceGPSRequest(MeasureService):
         )
 
     def after_measure(self, **kwargs):
-        event = self.log_event(message='GPS kérés hibája "%s"' % kwargs['locked'])
+        locked = TypeLabelMap('gps_locked').get_label(kwargs['locked'])
+        event = self.log_event(message='GPS kérés hibája "%s"' % locked)
         self.logger.warn(event)
 
     # def process(self, **kwargs):
