@@ -16,7 +16,7 @@ class Fetch():
         self.command=command
         while (1):
             #time.sleep(0.6)
-            print('command:'+str(self.command))
+            #print('command:'+str(self.command))
             if command=='reading':
                 #print('duodem cont reading')
                 duodem.reading(1, 1, 1, port=1)
@@ -130,7 +130,7 @@ class duodem(EventSystem):
         #TODO decoded byte stuffung for all bytes
         # TODO replace fd 00--> fd ..
         i_stuf=0
-        print('data sent to crc generator:'+str(mutable_bytes))
+        #print('data sent to crc generator:'+str(mutable_bytes))
         #bytes_to_crc_proc=bytearray(b'\x00')
         while(i_stuf<len(mutable_bytes)):
             try:
@@ -142,7 +142,7 @@ class duodem(EventSystem):
                     try:
                         byte_decoded = bytearray.fromhex('{:0002x}'.format((data_decode)))
                     except:
-                        print('wrong hexa:'+str(data_decode))
+                        #print('wrong hexa:'+str(data_decode))
                         byte_decoded=bytearray.fromhex('{:0002x}'.format((255)))
 
                     #print('curr destuffed data:'+str(byte_decoded))
@@ -168,7 +168,7 @@ class duodem(EventSystem):
                     i_stuf+=1
 
             except IndexError:
-                print('bad value:'+str(data_decode))
+                #print('bad value:'+str(data_decode))
                 break
 
 
@@ -198,8 +198,7 @@ class duodem(EventSystem):
 
             crc = bytearray.fromhex('{:0004x}'.format(((msb << 8) + lsb)))
 
-            print('exeption caucght in crc check, where crc message:' + str(crc_get) + 'and crc generated:' + str(
-                crc))
+            #print('exeption caucght in crc check, where crc message:' + str(crc_get) + 'and crc generated:' + str( crc))
 
             del bytes_to_crc_proc[0]
 
@@ -209,7 +208,7 @@ class duodem(EventSystem):
         except:
             bytes_to_crc_proc='wrong data'
 
-        print('returned array from phy:'+str(bytes_to_crc_proc))
+        #print('returned array from phy:'+str(bytes_to_crc_proc))
 
 
         return bytes_to_crc_proc
