@@ -227,6 +227,7 @@ def rds_stop(port):
     return 0
 
 def hw_reset(port):
+    print('reset has send to duodem')
     duodem_serial = duodem_phy.duodem()
     if2_cmd_framed = duodem_serial.framing('C0')  # req
     duodem_serial = duodem_phy.duodem()
@@ -243,10 +244,14 @@ def rds_start(port):
     return 0
 
 def if2_restart(port):
-    duodem_serial = duodem_phy.duodem()
-    duodem_serial.send_message('24', port)
+        print('if2 restart has send to duodem')
+        duodem_serial = duodem_phy.duodem()
+        if2_cmd_framed = duodem_serial.framing('24')  # req
+        duodem_serial = duodem_phy.duodem()
+        duodem_serial.send_message(if2_cmd_framed, port)
 
-    return 0
+
+        return 0
 
 def if1_stop(port):
     duodem_serial = duodem_phy.duodem()

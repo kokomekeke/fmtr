@@ -54,7 +54,7 @@ class EquipmentDuodem(Equipment):
 
 
 
-        print('act config params:'+str(period)+str(ch1_mod)+','+str(wbfm_noise_dam)+','+str(nbfm_noise_dam)+','+str(nbfm_vol)+','+str(ch2_meas_mod)+',')
+        #print('act config params:'+str(period)+str(ch1_mod)+','+str(wbfm_noise_dam)+','+str(nbfm_noise_dam)+','+str(nbfm_vol)+','+str(ch2_meas_mod)+',')
         #we use here the configuration method, if it is write- listen type,
         # the query type required immediately read so not need to config that
         #here we can config the basic parameters which are above, and we can issue the services if that is neccessary
@@ -64,8 +64,8 @@ class EquipmentDuodem(Equipment):
         esmb_module = esmb_urh.EquipmentEsmbURH()
         esmb_module.config(parameters)
 
-        miki_module=miki_selector.EquipmentMikiSELECTOR()
-        miki_module.config(parameters)
+        #miki_module=miki_selector.EquipmentMikiSELECTOR()
+        #miki_module.config(parameters)
 
 
         if rot_req==True:
@@ -112,10 +112,11 @@ class EquipmentDuodem(Equipment):
         #operation_mode=parameters['operation_mode_f']
         operation_mode='ch2_data'
 
-        #duodem_functions.if2_restart(1)
-        #time.sleep(2)
+
         duodem_functions.hw_reset(port)
         time.sleep(10)
+        #duodem_functions.if2_restart(port)
+        #time.sleep(2)
         duodem_functions.cont_if2_measure(port)
 
 
@@ -137,20 +138,20 @@ class EquipmentDuodem(Equipment):
             #time.sleep(1) #instead of this we should apply a waiting time
             self.ready.wait()
             #time.sleep(0.2)
-            print('current duodem inputval:'+str(duod.inputval))
+            #print('current duodem inputval:'+str(duod.inputval))
 
             act_time = time.time()
             if duod.saying!=None:
                 yield dict(time=act_time, result=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg  , last_max_index=duod.last_max_index, pi_bytes=duod.pi_bytes, start_for_chart=start, act_for_chart=act_time )
             else:
-                print('wrong frame')
+                print('wrong frame from phy')
                 #yield dict(time=act_time, inputval=0, decoded_rds=0, decoded_ps=0, max_index=0, pilot_index=0, rds_index=0, mpx_fast_avg=0, mpx_itu_avg=0  , last_max_index=0, pi_bytes=0 )
 
 
             self.ready.clear()
             duodem_functions.cont_if2_measure(port)
 
-        print("time is over finished the process")
+        #print("time is over finished the process")
         my_duodem.serial_enable=False
         # TODO we should make only one instance
         # TODO if it close connection port!!!!!!!!!!!!!!!!!!!!!!!
@@ -160,14 +161,14 @@ class EquipmentDuodem(Equipment):
         # this service require to observe 0x04 char, if not we run this process but do nothing
         if data[7] == 4:
 
-            print("valid data to calculate spectrum params")
+            #print("valid data to calculate spectrum params")
 
             spectr_data = my_duodem.m
 
 
             spectr_deframed=duodem_phy.duodem.deframing(1, spectr_data)
 
-            print('distribution deframed in temp:' + str(spectr_deframed))
+            #print('distribution deframed in temp:' + str(spectr_deframed))
             i = 0
 
             status_bits = ''
@@ -194,26 +195,26 @@ class EquipmentDuodem(Equipment):
                 i = i + 1
 
             # temp calculation
-            print('row temp'+str(temp_data))
+            #print('row temp'+str(temp_data))
             spl_temp_data = temp_data.split(',')
             msb = spl_temp_data[0]
 
             lsb = spl_temp_data[1]
 
             temp_world = str(msb) + str(lsb)
-            print(msb)  # neglect the out of usage bits
-            print(lsb)  # neglecz the sign
+            #print(msb)  # neglect the out of usage bits
+            #print(lsb)  # neglecz the sign
 
             temp_final = ''
             i = 0
             while (i < 11):
                 temp_final = temp_final + temp_world[i]
                 i = i + 1
-            print("tamp red:" + str(temp_final))
+            #print("tamp red:" + str(temp_final))
 
             temp_final = (int(temp_final, 2)) * 0.125
 
-            print('temp final:' + str(temp_final))
+            #print('temp final:' + str(temp_final))
             result = temp_final
 
         else:
@@ -391,13 +392,14 @@ class EquipmentDuodem(Equipment):
 
             print('inp val in hex:' + str(inputval))
             print('ampl in hex:' + str(amplifier))
-            print('spect in hex:' + str(spectrum_part))
+            #print('spect in hex:' + str(spectrum_part))
 
             # amplifier=np.float32((amplifier))
 
             inputval =struct.unpack('>f', inputval)  # decode the ieee 754 32 bit floating number
             amplifier = struct.unpack('>f', amplifier)  # decode the ieee 754 32 bit floating number
             last_max_index = struct.unpack('>f', last_max_index)  # decode the ieee 754 32 bit floating number
+            print('last max index:'+str(last_max_index))
             max_index = struct.unpack('>f', max_index)  # decode the ieee 754 32 bit floating number
             mpx_fast_avg = struct.unpack('>f', mpx_fast_avg)  # decode the ieee 754 32 bit floating number
             mpx_itu_avg = struct.unpack('>f', mpx_itu_avg)  # decode the ieee 754 32 bit floating number
@@ -755,13 +757,13 @@ class ch2_status(object):
 
         if data[7] == 37:
 
-            print("valid data to calculate ch2 params")
+            #print("valid data to calculate ch2 params")
 
             ch1_data = my_duodem.m
 
             ch1_deframed = duodem_phy.duodem.deframing(1, ch1_data)
 
-            print('sch1 deframed in ch2 stat:' + str(ch1_deframed))
+            #print('sch1 deframed in ch2 stat:' + str(ch1_deframed))
             i = 0
             # sort data by indicies
             status_bits = ''
@@ -772,7 +774,7 @@ class ch2_status(object):
 
                     if i == 5:
                         stats = (act_char)
-                        print('status:' + str(act_char))
+                        #print('status:' + str(act_char))
                     if i == 8:
                         rds_length = (act_char)
                     if i >= 9 and i <= 12:
@@ -899,9 +901,9 @@ class ch2_status(object):
 
             # calculation of the input level and amplifier
 
-            print('inp val in hex:' + str(inputval))
-            print('ampl in hex:' + str(amplifier))
-            print('spect in hex:' + str(spectrum_part))
+            #print('inp val in hex:' + str(inputval))
+            #print('ampl in hex:' + str(amplifier))
+            #print('spect in hex:' + str(spectrum_part))
 
             # amplifier=np.float32((amplifier))
 
@@ -919,7 +921,7 @@ class ch2_status(object):
             no_indexs_over_limit = struct.unpack('>f',
                                                  no_indexs_over_limit)  # decode the ieee 754 32 bit floating number
 
-            print('window indices:'+str(window_index))
+            #print('window indices:'+str(window_index))
 
             result = 'Input level:' + str(inputval) + 'dBuV,' + 'Amplifier value:' + str(
                 amplifier) + 'dB,' + 'Last max index:' + str(last_max_index) + 'kHz,' + 'Max index:' + str(
@@ -945,7 +947,7 @@ class ch2_status(object):
 
         self.saying=spectrum
 
-        print('current result:' + str(self.saying))
+        #print('current result:' + str(self.saying))
 
         #yield dict(time=start_time, results=spectrum)
 

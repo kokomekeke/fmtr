@@ -11,23 +11,23 @@ class Fetch():
 
 
     def run(self, command):
-        print('try to running')
+        #print('try to running')
 
         self.command=command
         while (1):
             #time.sleep(0.6)
             print('command:'+str(self.command))
             if command=='reading':
-                print('duodem cont reading')
-                duodem.reading(1, 1, 1)
+                #print('duodem cont reading')
+                duodem.reading(1, 1, 1, port=1)
             else:
-                print('duodem harvest')
-                duodem.read_byte(1)
+                #print('duodem harvest')
+                duodem.read_byte(1, port=1)
 
 
 @kernel.service_decorator('duodem_phy')
 class duodem(EventSystem):
-    print('trying to init')
+    #print('trying to init')
     serial_enable=True
     '''
     ser = serial.Serial('/dev/ttyS7')
@@ -116,41 +116,74 @@ class duodem(EventSystem):
     def deframing(self, message):
         mutable_bytes = bytearray(message)
 
+        #print('full message:'+str(mutable_bytes))
         #print('answer before decoding:' + str(mutable_bytes))
         #we need determine the length of the message
-        i_m=len(mutable_bytes)
+
 
         del mutable_bytes[0]  # remove the 0xFE
-        del mutable_bytes[0]  # remove the SQC, here is not any addressing
+        #print('curr seq num:'+str(mutable_bytes[0]))
+        #del mutable_bytes[0]  # remove the SQC, here is not any addressing
+        i_m = len(mutable_bytes)
+        crc_get = mutable_bytes[i_m - 3:i_m - 1]
+        del mutable_bytes[i_m - 3:i_m+1]  # del mutable_bytes[10:11] #remove crc and xff
+        #TODO decoded byte stuffung for all bytes
+        # TODO replace fd 00--> fd ..
+        i_stuf=0
+        print('data sent to crc generator:'+str(mutable_bytes))
+        #bytes_to_crc_proc=bytearray(b'\x00')
+        while(i_stuf<len(mutable_bytes)):
+            try:
+                data_phy = mutable_bytes[i_stuf]
 
-        i_m = i_m - 4
+                if data_phy == 253: #repr as FD
+                    data_decode = 0xfd + mutable_bytes[i_stuf+1]
+                    #TODO non hexa data can be occur example in not proper data array
+                    try:
+                        byte_decoded = bytearray.fromhex('{:0002x}'.format((data_decode)))
+                    except:
+                        print('wrong hexa:'+str(data_decode))
+                        byte_decoded=bytearray.fromhex('{:0002x}'.format((255)))
 
-        crc_get=mutable_bytes[i_m - 1:i_m + 1]
+                    #print('curr destuffed data:'+str(byte_decoded))
+                    #bytes_to_crc_proc = bytes_to_crc_proc+byte_decoded
+
+                    if i_stuf==0:
+                        bytes_to_crc_proc=(byte_decoded)
+                    else:
+                        bytes_to_crc_proc=bytes_to_crc_proc+byte_decoded
+
+                    i_stuf+=2
+
+                else:
+                    byte_decoded = bytearray.fromhex('{:0002x}'.format((mutable_bytes[i_stuf])))
+                    #bytes_to_crc_proc =bytes_to_crc_proc+byte_decoded
+
+
+                    if i_stuf==0:
+                        bytes_to_crc_proc=byte_decoded
+                    else:
+                        bytes_to_crc_proc =bytes_to_crc_proc+byte_decoded
+
+                    i_stuf+=1
+
+            except IndexError:
+                print('bad value:'+str(data_decode))
+                break
+
+
         #print('crc come with message:'+str(crc_get))
 
-
-        del mutable_bytes[i_m - 1:i_m + 2]  # del mutable_bytes[10:11] #remove crc and xff
+        #print('message after cancellation:' + str(bytes_to_crc_proc))
         # decode message
+        #TODO not right fd replacement should be process after crc!!!!!!!!!!!!!!!!!
+
+
         try:
-            data_phy=mutable_bytes[0]
 
+            #data=bytearray(b'\x00')+mutable_bytes
+            data=bytes_to_crc_proc
 
-            if data_phy == 253:
-                #print('get into proceessing')
-                data_decode = 0xfd + mutable_bytes[1]
-                del mutable_bytes[0] #delete the begin char
-                del mutable_bytes[0] #delete the sqc char
-
-                byte_decoded = bytearray.fromhex('{:0002x}'.format((data_decode)))
-                byte_decoded=bytearray(b'\xff')
-
-
-                mutable_bytes = byte_decoded + mutable_bytes
-            else:
-                mutable_bytes=bytearray(b'\xff')
-
-            #crc check part
-            data=bytearray(b'\x00')+mutable_bytes
 
             crc = 65535
             msb = crc >> 8
@@ -165,8 +198,12 @@ class duodem(EventSystem):
 
             crc = bytearray.fromhex('{:0004x}'.format(((msb << 8) + lsb)))
 
+            print('exeption caucght in crc check, where crc message:' + str(crc_get) + 'and crc generated:' + str(
+                crc))
+
             if crc!=crc_get:
                 mutable_bytes='wrong data'
+
         except:
             mutable_bytes='wrong data'
 
@@ -203,11 +240,11 @@ class duodem(EventSystem):
             #time.sleep(0.1)
             if s[0]==37 or i>=57:
                 cnt=1
-                print('act readed:'+str(s))
+                #print('act readed:'+str(s))
 
             i=i+cnt
 
-        print('actual listened message:'+str(self.serial_enable))
+        #print('actual listened message:'+str(self.serial_enable))
 
         self.ser.close()
 
@@ -215,7 +252,7 @@ class duodem(EventSystem):
 
 
     def send_message(self, data, port):
-        print('data to write:'+str(data))
+        #print('data to write:'+str(data))
         self.port = port
         self.ser = serial.Serial(self.port)
 
@@ -231,7 +268,7 @@ class duodem(EventSystem):
 
         final_message=data
         self.ser.write(final_message)
-        print('write operand finished')
+        #print('write operand finished')
 
         return 0
 
@@ -249,7 +286,7 @@ class duodem(EventSystem):
         # self.ser.xonxoff=True
         self.ser.timeout = 200
         #every frame available after then end char self.m variable will be refreshed
-        print('try to read+port:'+str(self.ser))
+        #print('try to read+port:'+str(self.ser))
         i = 0
         cnt = 0
         self.pole=True
