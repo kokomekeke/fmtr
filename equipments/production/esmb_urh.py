@@ -6,6 +6,9 @@ from equipments.production import esmb_urh, antenna_rotator, miki_selector
 
 @kernel.service_decorator('esmb_urh_eq')
 class EquipmentEsmbURH(Equipment):
+    measurement=0
+    offset_freq=0
+    bandw=0
 
     def config(self, parameters):
         print('act emsb conf params'+str(parameters))
@@ -53,6 +56,29 @@ class EquipmentEsmbURH(Equipment):
 
         time.sleep(0.5)
 
+    def duod_meas(self, parameters):
+        ip_addr = str(parameters['ip_addr_esmb_f'])
+        port = str(parameters['port_esmb_f'])
+
+        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+                                                            write_termination='\n', read_termination='\n')
+        self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
+        self.write_instance("SENS:FUNC 'BAND'")
+
+
+        measurement_all = self.query_instance('SENS:DATA?')
+
+        splitted_measurement_data = measurement_all.split(',')
+
+
+        self.measurement = splitted_measurement_data[0]
+        self.offset_freq = float(splitted_measurement_data[1])
+        self.bandw = float(splitted_measurement_data[2])
+
+
+        #self.write_instance('INP:ATT:AUTO ON')
+
+
     def measure(self, parameters):
         '''
         self.check_parameters([
@@ -62,6 +88,7 @@ class EquipmentEsmbURH(Equipment):
             "period"
         ], parameters)
         '''
+
         ip_addr = str(parameters['ip_addr_esmb_f'])
         port =  str(parameters['port_esmb_f'])
         interval = int(parameters["interval"])
@@ -85,9 +112,9 @@ class EquipmentEsmbURH(Equipment):
 
             print("data result:" + str(measurement_all))
 
-            measurement = splitted_measurement_data[0]
-            offset_freq = float(splitted_measurement_data[1])
-            bandw = float(splitted_measurement_data[2])
+            self.measurement = splitted_measurement_data[0]
+            self.offset_freq = float(splitted_measurement_data[1])
+            self.bandw = float(splitted_measurement_data[2])
 
             # if float(measurement) >= 85:
             #   self.write_instance('INP:ATT:AUTO OFF')
@@ -95,7 +122,6 @@ class EquipmentEsmbURH(Equipment):
             # else:
             self.write_instance('INP:ATT:AUTO ON')
 
-            print('measured bandwidth:' + str(bandw))
 
             att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
             if att_stat == 1:
@@ -106,12 +132,11 @@ class EquipmentEsmbURH(Equipment):
 
             yield dict(
                 time=start_time,
-                result=measurement,
+                result=self.measurement,
                 amp_k_fact=amp_k_fact,
-                offset_freq=offset_freq,
-                bandw=bandw)
+                offset_freq=self.offset_freq,
+                bandw=self.bandw)
 
-            print("esmb urh measure results:" + str(measurement))
 
             end_time = time.time()
             sl = period - (end_time - start_time)

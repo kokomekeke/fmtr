@@ -197,7 +197,12 @@ class MeasureServiceDuodem(MeasureService):
         mpx_fast_avg = kwargs['mpx_fast_avg']
         mpx_itu_avg= kwargs['mpx_itu_avg']
         last_max_index = kwargs['last_max_index']
-        pi_bytes = kwargs['pi_bytes']
+        pi_bytes = str(kwargs['pi_bytes'])
+        esmb_level = kwargs['esmb_level']
+        esmb_freq = kwargs['esmb_freq']
+
+        print('//PI bytes:'+str(pi_bytes))
+        print('//ESMB freq:' + str(esmb_freq))
 
         calculation = dict(
             lev=level,
@@ -209,18 +214,26 @@ class MeasureServiceDuodem(MeasureService):
             mpx_fast_avg=mpx_fast_avg,
             pi_bytes=pi_bytes,
             last_max_index=last_max_index,
-            mpx_itu_avg=mpx_itu_avg
+            mpx_itu_avg=mpx_itu_avg,
+            esmb_level=esmb_level,
+            esmb_freq=esmb_freq
 
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('max_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('pilot_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('rds_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='Hz').append()
+            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+            .physical_value('esmb_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('esmb_level').set_value_from_owner().set_unit(unit='dBuV').append() \
+
+
+
+
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
