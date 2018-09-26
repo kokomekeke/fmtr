@@ -13,15 +13,14 @@ class BaseMeasureResult{
         this.changeCalculations(this.activeResult.additionalCalculation);
 
         this.updateMarkers();
-        console.log('initialization end')
+        console.log('initialization end');
 
     }
 
     initVariables(element) {
         this.element = element;
-        this.title_text =
-            'Név: ' + this.name + '  Tipus: ' + this.equipment_type;
-        console.log('naming end')
+        this.title_text = 'Név: ' + this.name + '  Tipus: ' + this.equipment_type;
+        console.log('naming end');
 
     }
 

@@ -1,6 +1,12 @@
 {% from '_helpers.html' import render_pagination with context %}
 {% extends "layout.html" %}
 
+
+
+{% block head_scripts %}
+<link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-detail-view.html') }}">
+{% endblock %}
+
 {% block title %} Mérés Eredmény {% endblock %}
 
 {% block body %}
@@ -23,6 +29,9 @@
         <div class="row">
             <div class="col-sm-9">
                 <div class="panel panel-default">
+                    <fmeter-measure-detail-view>
+wwwwww
+                    </fmeter-measure-detail-view>
                     <div class="panel-body">
                         <canvas id="chart" width="500" height="300"></canvas>
                     </div>
