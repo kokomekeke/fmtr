@@ -830,8 +830,8 @@ class MeasureService(LoggableMixin):
                     socket.emit('m_' + self.name, live_data)
                     # Státusz továbbítása
                     self.emit_queue_change(queue_handler=queue_handler)
-
-                    self.after_measure(**live_data)
+                    print('live datas:'+str(live_data))
+                    #self.after_measure(**live_data)
                 except MeasureException as e:
                     socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
                 finally:
