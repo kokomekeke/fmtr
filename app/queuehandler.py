@@ -7,6 +7,7 @@ from app.models import Schedule, Equipment
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
+from app.scheduler import SLUG_TO_QUEID_RESOLVER
 
 from app.alert import AlertPlayer
 
@@ -71,7 +72,8 @@ class QueueHandler(LoggableMixin):
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, que_id=None, eq_name=None):
         print('act added name:'+str(measure_name))
         self.measure_name=eq_name
-        self.que_id=que_id
+
+        self.que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
@@ -85,6 +87,10 @@ class QueueHandler(LoggableMixin):
                 'run_type': run_type
             })
             self.emit_queue_change(socketio=kernel.socketio)
+
+            if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
+                event = self.log_event('Mérés torlódás a "%s" mérésben' % eq_name)
+                self.logger.warn(event)
 
     def run_job(self, job):
         self.logger.info("running the job from the queu"+str(job))
@@ -100,10 +106,10 @@ class QueueHandler(LoggableMixin):
 
             eq_id=((schedule_db.equipment_id))
             equipment_db = db_session.query(Equipment).get(int(eq_id))
-        eq_name=str(equipment_db.slug)
+            eq_name=str(equipment_db.slug)
 
-        self.measure = kernel.service(eq_name)
-        with app.flask_app.app_context():
+            self.measure = kernel.service(eq_name)
+
             self.running_job = job
             self.emit_queue_change(socketio=kernel.socketio)
             """ alert lejátszása a job indulásánál """
@@ -120,10 +126,14 @@ class QueueHandler(LoggableMixin):
                     raise e
                 else:
                     self.logger.error("an error occured %s" % e)
+
+                self.log_event(message='Mérési hiba: %s' % str(e))
             except BaseException as e:
                 self.logger.error(str(e))
                 traceback.print_exc()
                 self.measure.set_working(False)
+
+                self.log_event(message='Hiba mérés közben: %s' % str(e))
             finally:
                 self.running_job = None
                 self.emit_queue_change(socketio=kernel.socketio)
@@ -151,6 +161,7 @@ class QueueHandler(LoggableMixin):
             self.emit_queue_change(socketio=kernel.socketio)
 
     def emit_queue_change(self, socketio):
+        self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure_name)
         socket = socketio
 
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (

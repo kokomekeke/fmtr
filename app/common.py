@@ -4,8 +4,6 @@ from datetime import datetime
 
 import app
 from app.label_map import TypeLabelMap
-from app.models import EventLog, db_session
-
 
 
 class LoggableMixin(object):
@@ -40,23 +38,33 @@ class LoggableMixin(object):
         fh.setFormatter(formatter)
         return fh
 
-    def log_event(self, message, alert: 'Alert', equipment_id=None, measure_id=None, run_id=None, result_id=None):
+    def log_event(self, message, alert: 'Alert' = None, equipment_id=None, measure_id=None, run_id=None, result_id=None):
+        from app.models import EventLog, db_session
         event_log = EventLog()
-        event_log.timestamp = datetime.now()
-        event_log.message = message
-        event_log.alert = alert.to_dict()
-        event_log.equipment_id = equipment_id
-        event_log.measure_id = measure_id
-        event_log.run_id = run_id
-        event_log.result_id = result_id
-
         try:
-            if alert.status is not Alert.TOLERANCE_DECISION_TYPE_NORMAL:
-                self.logger.warning(event_log)
-                socket = app.kernel().socketio
-                socket.emit(self.EVENT_LOG_SOCKET, event_log.to_json())
+
+            event_log.timestamp = datetime.now()
+            event_log.message = message
+
+            event_log.equipment_id = equipment_id
+            event_log.measure_id = measure_id
+            event_log.run_id = run_id
+            event_log.result_id = result_id
+
+            if alert is not None:
+                event_log.alert = alert.to_dict()
+
+                if alert.status is not Alert.TOLERANCE_DECISION_TYPE_NORMAL:
+                    self.logger.warning(event_log)
+                    socket = app.kernel().socketio
+                    socket.emit(self.EVENT_LOG_SOCKET, event_log.to_json())
+                    db_session.add(event_log)
+                    db_session.commit()
+
+            else:
                 db_session.add(event_log)
                 db_session.commit()
+
         except BaseException as e:
             self.logger.error(e)
             traceback.print_exc()
@@ -103,7 +111,6 @@ class Alert(LoggableMixin):
         self.status = self.TOLERANCE_DECISION_TYPE_NORMAL
         self.value = None
 
-
     @property
     def distinguised_name(self):
         return 'alert'
@@ -121,7 +128,7 @@ class Alert(LoggableMixin):
 
     def max_limit_value(self, parameters) -> float:
         maximum = self.max_limit if self.max_param is None else float(parameters[self.max_param])
-        self.max_limit= maximum
+        self.max_limit = maximum
         return maximum
 
     def has_max_limit(self, parameters):
@@ -156,7 +163,6 @@ class Alert(LoggableMixin):
     def tolerance_decision(self, parameters, data) -> str:
 
         value = self.resolve(data=data, tokens=self.name.split('.'))
-
 
         if (self.has_max_limit(parameters=parameters) and value > self.max_limit_value(parameters=parameters)):
             alert_status = self.TOLERANCE_DECISION_TYPE_OVER
@@ -226,9 +232,10 @@ class ArrayAlert(Alert):
 
     def tolerance_decision(self, parameters, data) -> str:
         value_array = self.resolve(data=data, tokens=self.name.split('.'))
-        resolved_array = [self.resolve(value, tokens=self.suffix) if self.suffix is not None else value for value in value_array]
+        resolved_array = [self.resolve(value, tokens=self.suffix) if self.suffix is not None else value for value in
+                          value_array]
         max_value = max(resolved_array)
-        #min_value = min(resolved_array) #nem kel....
+        # min_value = min(resolved_array) #nem kel....
         if (self.has_max_limit(parameters=parameters) and max_value > self.max_limit_value(parameters=parameters)):
             alert_status = self.TOLERANCE_DECISION_TYPE_OVER
             self.value = max_value
@@ -243,6 +250,7 @@ class ArrayAlert(Alert):
         self.status = alert_status
 
         return alert_status
+
 
 class HPArrayAlert(Alert):
 
@@ -284,7 +292,8 @@ class HPArrayAlert(Alert):
 
     def tolerance_decision(self, parameters, data) -> str:
         value_array = self.resolve(data=data, tokens=self.name.split('.'))
-        resolved_array = [self.resolve(value, tokens=self.suffix) if self.suffix is not None else value for value in value_array]
+        resolved_array = [self.resolve(value, tokens=self.suffix) if self.suffix is not None else value for value in
+                          value_array]
         max_value = max(resolved_array)
         min_value = min(resolved_array)
         if (self.has_max_limit(parameters=parameters) and max_value > self.max_limit_value(parameters=parameters)):

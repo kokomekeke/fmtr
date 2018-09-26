@@ -60,6 +60,7 @@ class Config(object):
 
     SHOW_ALL_MEASUREMENT = False
     SIMULATE_MODBUS = False
+    SIMULATE_TIBBO = False
 
     # Hangjelzések kiadása, ha igaz
     ALERTS = True
@@ -90,6 +91,9 @@ class Config(object):
     # A torleshez hasznalt worker szalak szama
     DELETE_WORKERS = 10
 
+    # Meresi sor torlodast meghatarozo kuszobe
+    MEASURE_QUEUE_OVERFLOW = 20
+
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
@@ -118,6 +122,7 @@ class StagingConfig(Config):
     VISA_BACKEND = '%s@sim' % os.path.join('equipments', 'fmeter.yaml')
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = True
+    SIMULATE_TIBBO = True
 
     # Hangjelzések kiadása, ha igaz
     ALERTS = False

@@ -12,6 +12,7 @@ import traceback
 from logging.handlers import RotatingFileHandler
 
 from app import DbHandler
+from app.common import LoggableMixin
 
 print('IMPORT APP.KERNEL')
 
@@ -37,7 +38,7 @@ from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 
 
-class Kernel(Command):
+class Kernel(Command, LoggableMixin):
     app = None
     kernel_registry = None
     services = {}
@@ -59,6 +60,9 @@ class Kernel(Command):
     def state(self):
         return 'running'
 
+    def create_logger(self, level=logging.DEBUG) -> logging.Logger:
+        return self.app.logger
+
     def run(self, **kwargs):
 
         self.initial_logging()
@@ -78,6 +82,8 @@ class Kernel(Command):
             # Állomásvezérlő beállítás
             self.app.logger.info('Initialize workstation')
             self.init_workstation(workstation=kwargs['workstation'])
+
+
 
         self.setup_application_logging()
 
@@ -500,6 +506,8 @@ class Server(Kernel, Command):
 
         super().run(**kwargs)
 
+        self.log_event(message='Application started')
+
         self.instantiate_resource_manager()
 
         # from app.extensions import login_manager
@@ -538,6 +546,9 @@ class Server(Kernel, Command):
             sys.exit(0)
 
         signal.signal(signal.SIGINT, signal_handler)
+        signal.signal(signal.SIGTERM, signal_handler)
+        # TODO: rá kell nézni, miért nincs a SIKILL benne
+        # signal.signal(signal.SIGKILL, signal_term_handler)
 
         self.app.logger.info('Running sockets ...')
         self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
@@ -603,60 +614,17 @@ class Server(Kernel, Command):
             que_id_start = 1
             if self.workstation.slug=='hun_tarnok_urh':
                 print('go into ws')
-                self.max_que_id=40
+                self.max_que_id=22
                 que_id_start=int(que_id_start)+20
             else:
-                self.max_que_id = 20
-            print('initialize the quques in kernel:'+str(self.max_que_id))
+                self.max_que_id = 6
+                print('initialize the quques in kernel:'+str(self.max_que_id))
 
 
 
             for que_id in range(que_id_start, int(self.max_que_id)+1, 1): #here we set the number of the queues
 
             #for measurement in self.app.config['MEASUREMENTS']:
-                '''                
-                self.app.logger.warning('Try to make connections for equipment "%s"' % measurement)
-
-                if measurement=='narda':
-                    que_id=1
-                if measurement=='occupancy_hp':
-                    que_id=2
-                if measurement=='field_strength_hp':
-                    que_id=3
-                if measurement=='field_strength_esmb':
-                    que_id=4
-                if measurement=='field_strength_ek':
-                    que_id=5
-                if measurement=='field_strength_esmb_fft':
-                    que_id=4
-                if measurement=='frequency_ek_fft':
-                    que_id=7
-                if measurement=='esmb_fft_frequency_corr':
-                    que_id=8
-                if measurement=='fft_frequency_corr':
-                    que_id=9
-
-                if measurement=='gps_request':
-                    que_id=10
-                if measurement=='antenna_rotator':
-                    que_id=11
-                if measurement=='miki_selector':
-                    que_id=12
-                if measurement=='adam_relay':
-                    que_id=13
-                if measurement=='esmb_urh':
-                    que_id=14
-                if measurement=='urh_band_measure_hp':
-                    que_id=15
-                if measurement=='urh_band_measure_hp_tandberg':
-                    que_id=16
-                if measurement=='urh_demodulation':
-                    que_id=17
-                if measurement=='sat_tandberg':
-                    que_id=18
-                if measurement=='duodem':
-                    que_id=19
-                '''
 
                 #TODO the que handler indentified by the IDs!!!
                 #TODO we check the begin of the que
@@ -767,13 +735,15 @@ class Server(Kernel, Command):
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
     def shutdown(self):
-        self.app.logger.warning('Application shut down')
-        if self.app.config['DISABLE_SCHEDULER'] == False:
-            scheduler = self.service('scheduler')
-            scheduler.shutdown()
-
-        super().shutdown()
         try:
+            self.log_event(message='Application ended')
+            self.app.logger.warning('Application shut down')
+            if self.app.config['DISABLE_SCHEDULER'] == False:
+                scheduler = self.service('scheduler')
+                scheduler.shutdown()
+
+            super().shutdown()
+
             self.socketio.stop()
         except BaseException as e:
             self.app.logger.error(e)

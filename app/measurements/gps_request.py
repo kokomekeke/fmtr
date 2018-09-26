@@ -27,14 +27,6 @@ class MeasureServiceGPSRequest(MeasureService):
         'period'
     ]
 
-    alerts = [
-        Alert(
-            name='chart.y',
-            min_param='min_limit_f',
-            max_param='max_limit_f'
-        ),
-    ]
-
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -185,6 +177,11 @@ class MeasureServiceGPSRequest(MeasureService):
             min=min(values),
             max=max(values),
         )
+
+    def after_measure(self, **kwargs):
+        locked = TypeLabelMap('gps_locked').get_label(kwargs['locked'])
+        event = self.log_event(message='GPS kérés hibája "%s"' % locked)
+        self.logger.warn(event)
 
     # def process(self, **kwargs):
     #     super().process(**kwargs)
