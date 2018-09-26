@@ -161,6 +161,7 @@ class QueueHandler(LoggableMixin):
             self.emit_queue_change(socketio=kernel.socketio)
 
     def emit_queue_change(self, socketio):
+        self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure_name)
         socket = socketio
 
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (

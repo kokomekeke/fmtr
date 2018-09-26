@@ -617,60 +617,17 @@ class Server(Kernel, Command):
             print(self.workstation.slug)
             if self.workstation.slug=='hun_tarnok_urh':
                 print('go into ws')
-                self.max_que_id=40
+                self.max_que_id=22
                 que_id_start=int(que_id_start)+20
             else:
-                self.max_que_id = 20
-            print('initialize the quques in kernel:'+str(self.max_que_id))
+                self.max_que_id = 6
+                print('initialize the quques in kernel:'+str(self.max_que_id))
 
 
 
             for que_id in range(que_id_start, int(self.max_que_id)+1, 1): #here we set the number of the queues
 
             #for measurement in self.app.config['MEASUREMENTS']:
-                '''                
-                self.app.logger.warning('Try to make connections for equipment "%s"' % measurement)
-
-                if measurement=='narda':
-                    que_id=1
-                if measurement=='occupancy_hp':
-                    que_id=2
-                if measurement=='field_strength_hp':
-                    que_id=3
-                if measurement=='field_strength_esmb':
-                    que_id=4
-                if measurement=='field_strength_ek':
-                    que_id=5
-                if measurement=='field_strength_esmb_fft':
-                    que_id=4
-                if measurement=='frequency_ek_fft':
-                    que_id=7
-                if measurement=='esmb_fft_frequency_corr':
-                    que_id=8
-                if measurement=='fft_frequency_corr':
-                    que_id=9
-
-                if measurement=='gps_request':
-                    que_id=10
-                if measurement=='antenna_rotator':
-                    que_id=11
-                if measurement=='miki_selector':
-                    que_id=12
-                if measurement=='adam_relay':
-                    que_id=13
-                if measurement=='esmb_urh':
-                    que_id=14
-                if measurement=='urh_band_measure_hp':
-                    que_id=15
-                if measurement=='urh_band_measure_hp_tandberg':
-                    que_id=16
-                if measurement=='urh_demodulation':
-                    que_id=17
-                if measurement=='sat_tandberg':
-                    que_id=18
-                if measurement=='duodem':
-                    que_id=19
-                '''
 
                 #TODO the que handler indentified by the IDs!!!
                 #TODO we check the begin of the que

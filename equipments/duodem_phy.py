@@ -4,9 +4,10 @@ import binascii
 import time
 from equipments.equipment_base import kernel
 from equipments.test_triggering import EventSystem
+from app.measurements.base import app
 
 
-
+current_kernel = app.kernel()
 class Fetch():
 
 
@@ -313,24 +314,27 @@ class duodem(EventSystem):
                     break
 
             trace=self.s
+            #except when none
+            try:
+                while self.s[0]!=255:
+                    self.s = self.ser.read()  # read 1 byte
+                    message = self.s
+                    trace=trace+self.s
+                    self.pole=bool(1-self.pole)
+                    i = i + cnt
+                    #print('part val:'+str(self.s))
 
-            while self.s[0]!=255:
-                self.s = self.ser.read()  # read 1 byte
-                message = self.s
-                trace=trace+self.s
-                self.pole=bool(1-self.pole)
-                i = i + cnt
-                #print('part val:'+str(self.s))
+                #here we need check the crc
 
-            #here we need check the crc
-
-            self.m = (trace) #put full message into self.m variable
-            #self.pole = bool(1 - self.pole) #the end of the prev process generates a negation of pole
-            self.pole=i2
-            #print(self.m)
-            self.trigger("speakEvent") #assert event after every data packets
-            #print('phy read:'+str(self.m))
-            i2=i2+1
+                self.m = (trace) #put full message into self.m variable
+                #self.pole = bool(1 - self.pole) #the end of the prev process generates a negation of pole
+                self.pole=i2
+                #print(self.m)
+                self.trigger("speakEvent") #assert event after every data packets
+                #print('phy read:'+str(self.m))
+                i2=i2+1
+            except:
+                current_kernel.app.logger.info("wrong event during reading")
 
         self.ser.close()
 

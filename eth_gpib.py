@@ -81,12 +81,18 @@ class ResourceManager(Thread):
 
             Thread.__init__(self)
             rm = visa.ResourceManager(ResourceManager.backend_for_phy)
+            #print('curr resouces:'+str(rm.list_resources()))
             # print(gpib_dec)
             global gpib_d
             gpib_first = addr.split('::')
             self.gpib_d = gpib_first[0]
+            searced_separators = self.gpib_d.find('/')
+            if searced_separators != -1:
+                addr_prefix = self.gpib_d.split('/')[0]
+            else:
+                addr_prefix = self.gpib_d
 
-            if (self.gpib_d == ('GPIB2')):
+            if (addr_prefix== ('GPIB2')):
                 # for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 print('2 board init')
 
@@ -115,7 +121,7 @@ class ResourceManager(Thread):
                 # print(buff)
                 lock2.release()
 
-            elif (self.gpib_d == ('GPIB1')):
+            elif (addr_prefix == ('GPIB1')):
                 # for FFT!!!!!!!
                 print('1 board init')
 
@@ -155,26 +161,39 @@ class ResourceManager(Thread):
 
                 lock1.release()
 
+            elif addr_prefix[0]=='G':
+                self.card = rm.open_resource(str(addr))
+
+                print('addr for gpib pci card:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str(
+                    ascii(read_termination)))
+
             else:
 
                 # TODO redirect to pyvisa, everything except eth_gpib
                 self.card = rm.open_resource(str(addr), write_termination=write_termination,
                                              read_termination=read_termination)
 
-                print('addr:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str(ascii(read_termination)))
+                print('addr for other card:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str(ascii(read_termination)))
 
                 # Does not bother if we employ for ip socket or simply gpib card
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
                 print('act data bits:' + str(self.data_bits))
-                # self.card.stop_bits=int(self.stop_bits)
-                # parity bit not need to directly match with the card!
-
                 self.card.timeout = 20000
+
 
         def write(self, string_wr):
 
-            if (self.gpib_d == ('GPIB2')):
+
+            searced_separators=self.gpib_d.find('/')
+            if searced_separators!=-1:
+                addr_prefix=self.gpib_d.split('/')[0]
+            else:
+                addr_prefix=self.gpib_d
+
+            print('found seps:'+str(searced_separators))
+            print('curr gpib addr:' + str(addr_prefix))
+            if (addr_prefix == ('GPIB2')):
                 # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock2.acquire()
 
@@ -190,7 +209,7 @@ class ResourceManager(Thread):
 
                 lock2.release()
 
-            elif (self.gpib_d == ('GPIB1')):
+            elif (addr_prefix == ('GPIB1')):
                 # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock1.acquire()
 
@@ -206,19 +225,26 @@ class ResourceManager(Thread):
                 lock1.release()
 
 
-            else:
+            elif addr_prefix=='ASRL':
                 # TODO redirect to pyvisa or define all constants
                 self.card.parity = self.parity
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
+                self.card.write(str(string_wr))
+            else:
                 self.card.write(str(string_wr))
 
             return 'succes'
 
         def query(self, string_qr):
             print('query' + str(datetime.datetime.now()) + ' ' + string_qr)
+            searced_separators = self.gpib_d.find('/')
+            if searced_separators != -1:
+                addr_prefix = self.gpib_d.split('/')[0]
+            else:
+                addr_prefix = self.gpib_d
 
-            if (self.gpib_d == ('GPIB2')):
+            if (addr_prefix == ('GPIB2')):
                 print('2 board query' + str(string_qr))
                 # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
@@ -264,7 +290,7 @@ class ResourceManager(Thread):
                 lock2.release()
 
 
-            elif (self.gpib_d == ('GPIB1')):
+            elif (addr_prefix == ('GPIB1')):
                 print('1 board query:' + str(string_qr))
                 # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -311,7 +337,7 @@ class ResourceManager(Thread):
                 print('query answer 1:' + str(self.read_str))
                 # print(str('qr result') + ',' + str(self.read_str)+','+str(string_qr))
 
-            else:
+            elif addr_prefix=='ASRL':
                 print('trying to read from simply socket:')
 
                 # TODO redirected to pyvisa
@@ -319,11 +345,18 @@ class ResourceManager(Thread):
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
                 self.read_str = str(self.card.query(str(string_qr)))
+            else:
+                self.read_str = str(self.card.query(str(string_qr)))
 
             return self.read_str
 
         def read(self):
-            if (self.gpib_d == ('GPIB2')):
+            searced_separators = self.gpib_d.find('/')
+            if searced_separators != -1:
+                addr_prefix = self.gpib_d.split('/')[0]
+            else:
+                addr_prefix = self.gpib_d
+            if (addr_prefix == ('GPIB2')):
                 # buff = self.card.query('++read eoi')
 
                 lock2.acquire()
@@ -335,7 +368,7 @@ class ResourceManager(Thread):
 
                 lock2.release()
 
-            elif (self.gpib_d == ('GPIB1')):
+            elif (addr_prefix == ('GPIB1')):
                 # buff = self.card.query('++read eoi')
 
                 lock1.acquire()
@@ -347,10 +380,12 @@ class ResourceManager(Thread):
 
                 lock1.release()
 
-            else:
+            elif (addr_prefix=='ASRL'):
                 self.card.parity = self.parity
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
+                self.read_str = self.card.read()
+            else:
                 self.read_str = self.card.read()
 
             return self.read_str
