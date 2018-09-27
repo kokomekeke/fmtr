@@ -737,17 +737,17 @@ class Marker {
                 y = this.instance.marker.convertPercentToY(point.box.y) + point.box.offsetY + 3;
                 ctx.fillStyle = "#ffffff";
                 if (point.text != null) {
-                    if (point.text.length != 0) {
+                    if (point.text.length !== 0) {
                         ctx.font = "14px Arial";
                         ctx.fillText(point.text, x, y);
                         y = y + 16;
                     }
                 }
                 ctx.font = "12px Arial";
-                ctx.fillText(self.assembleLabelForX(point), x, y);
+                ctx.fillText(this.assembleLabelForX(point), x, y);
                 y = y + 14;
 
-                ctx.fillText(self.assembleLabelForY(point), x, y);
+                ctx.fillText(this.assembleLabelForY(point), x, y);
                 y = y + 14;
 
                 ctx.restore();
@@ -974,7 +974,7 @@ const base_initiable = {
     initChart(element) {
         console.debug('base_initiable init chart');
         let ctx = general_chartable.getCanvasContext(element);
-        this.chart = general_chartable.createChart(ctx, general_chartable.default_options);
+        this.chart = general_chartable.createChart(ctx, general_chartable   .default_options);
         return chart;
     }
 

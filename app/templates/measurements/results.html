@@ -203,7 +203,7 @@
 <script type="text/javascript">
         {% for c in presentation_charts %}
 
-        measure_result = new {{ c.result_name }}();
+        measure_result = new {{ c.result_name }}('{{ c.key }}', '{{ c.title }}', '{{ c.color }}');
         measure_result.equipment_type = '{{ measure.equipment.name }}'
         measure_result.name = '{{ measure.name }}'
         measure_result.init('{{ c.id }}');

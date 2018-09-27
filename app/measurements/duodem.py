@@ -86,9 +86,9 @@ class MeasureServiceDuodem(MeasureService):
     @property
     def presentation(self):
         return [
-            dict(id='chart1', result_name=self.client_result_name, key='data'),
-            dict(id='chart2', result_name=self.client_result_name, key='data'),
-            dict(id='chart3', result_name=self.client_result_name, key='data'),
+            dict(id='chart1', result_name=self.client_result_name, key='chart_index_histo', title='Index', color='rgba(99, 132, 0, 0.8)'),
+            dict(id='chart2', result_name=self.client_result_name, key='chart_fast_avg_histo', title='MPX FAST', color='rgba(0, 99, 132, 0.4)'),
+            dict(id='chart3', result_name=self.client_result_name, key='chart_itu_avg_histo', title='MPX ITU', color='rgba(200, 0, 132, 0.4)'),
         ]
     #only need in duodem!!!
     #TODO 3x
