@@ -1439,7 +1439,7 @@ const gps_request_initiable = {
 const duodem_initiable = {
     initChart(element, options) {
         console.debug('duodem_initiable init chart');
-        super.initChart(element, options);
+        base_initiable.initChart(element, options);
 
 
         options.options.tooltips.callbacks = {
