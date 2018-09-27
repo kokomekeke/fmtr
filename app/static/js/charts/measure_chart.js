@@ -983,18 +983,20 @@ const general_chartable = {
 
     assembleLabelForX: function (point) {
         return point.title;
+    },
+
+    initChart(element, options) {
+        console.debug('base_initiable init chart');
+        let ctx = this.getCanvasContext(element);
+        this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 
 };
 
 
 const base_initiable = {
-    initChart(element, options) {
-        console.debug('base_initiable init chart');
-        let ctx = general_chartable.getCanvasContext(element);
-        this.chart = general_chartable.createChart(ctx, options);
-        return this.chart;
-    }
+
 
 
 };
@@ -1528,8 +1530,10 @@ const duodem_initiable = {
 
         delete options.options.type;
 
-        base_initiable.initChart(element, options);
+
         general_chartable.setXAxisAsTime(options.options);
+
+        return general_chartable.initChart(element, options);
     }
 };
 
