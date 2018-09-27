@@ -360,60 +360,6 @@ class GpsRequestMeasureResult extends BaseMeasureResult {
 Object.assign(GpsRequestMeasureResult.prototype, general_chartable);
 Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 
-class DuodemMeasureResult extends BaseMeasureResult {
-
-    constructor(dataKey, titleLabel, color) {
-        super();
-        this.key = dataKey;
-        this.titleLabel = titleLabel;
-        this.color = color;
-    }
-
-    //TODO one chart enough
-    //TODO multiple X axis required!!!
-    postProcessData(ts, data) {
-        // var labeling = JSON.stringify((data.data_index_category));
-//        console.log('data from json' + labeling);
-
-
-        // var distIndex = {
-        //     label: 'Index',
-        //     xAxisID: 'x_lower',
-        //     yAxisID: 'y_left',
-        //     backgroundColor: 'rgba(99, 132, 0, 0.8)',
-        //     borderWidth: 0,
-        //     data: data.chart_index_histo
-        // };
-        //
-        // var distMpxFast = {
-        //     label: 'MPX FAST',
-        //     xAxisID: 'x_upper',
-        //     yAxisID: 'y_right',
-        //     backgroundColor: 'rgba(0, 99, 132, 0.4)',
-        //     borderWidth: 0,
-        //     data: data.chart_fast_avg_histo
-        // };
-        //
-        // var distMpxItu = ;
-
-
-        //this.chart.options=chartOptions;
-
-        this.setAsHistogram(this.chart, {
-            label: this.titleLabel,
-            // xAxisID: 'x_upper',
-            // yAxisID: 'y_right',
-            backgroundColor: this.color,
-            borderWidth: 0,
-            data: data[this.key]
-        }, data.data_index_category, data.data_mpx_category);
-        //this.setXAxisAsTime(this.chart.options);
-    }
-}
-
-Object.assign(DuodemMeasureResult.prototype, general_chartable);
-Object.assign(DuodemMeasureResult.prototype, duodem_histogram);
-
 class SatTandbergMeasureResult extends GpsRequestMeasureResult {
 
 }

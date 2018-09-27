@@ -304,6 +304,7 @@ class Marker {
     // mouse move event handler TODO modify probably not need for TIME domain measures
 
     onMouseMoveHandler(event) {
+
         // set pointer position
         this.pointer = {
             x: this.convertXToPercent(event.layerX),
@@ -339,7 +340,7 @@ class Marker {
         }
 
         // render markers
-        this.instance.render();
+        this.instance.chart.render(this.instance.chart);
     }
 
     // initialize
@@ -370,19 +371,38 @@ class Marker {
         });
 
         // add mouse down event handler
-        this.instance.canvas.addEventListener("mousedown", this.instance.marker.onMouseDownHandler, false);
+        this.instance.canvas.addEventListener("mousedown", (e) => {
+            try {
+                instance.marker.onMouseDownHandler(e);
+            } catch (ex) {
+                console.warn(ex);
+            }
+        }, false);
         // add mouse up event handler
-        this.instance.canvas.addEventListener("mouseup", this.instance.marker.onMouseUpHandler, false);
+        this.instance.canvas.addEventListener("mouseup", (e) => {
+            try {
+                instance.marker.onMouseUpHandler(e);
+            } catch (ex) {
+                console.warn(ex);
+            }
+        }, false);
+
         // add mouse move event handler
-        this.instance.canvas.addEventListener("mousemove", this.instance.marker.onMouseMoveHandler, false);
+        this.instance.canvas.addEventListener("mousemove", (e) => {
+            try {
+                instance.marker.onMouseMoveHandler(e);
+            } catch (ex) {
+                console.warn(ex);
+            }
+        }, false);
 
         // add tooltips after title handler
         this.instance.options.tooltips.callbacks.afterTitle = function (tooltipItems, data) {
             var text = $("#marker #text").val();
 
 
-            var title = this.instance.options.tooltips.callbacks.title(tooltipItems, data);
-            var label = this.instance.options.tooltips.callbacks.label(tooltipItems[0], data);
+            var title = instance.options.tooltips.callbacks.title(tooltipItems, data);
+            var label = instance.options.tooltips.callbacks.label(tooltipItems[0], data);
             //TODO fft interpolation, más módszerrel kell eldönteni !!!, all line not only data
             if (interpolation_choose == 1) {
                 //TODO lookup fft interpolation and lookup table
@@ -455,7 +475,7 @@ class Marker {
                 };
                 //TODO perform fft interpolation, we have to calculate the "title" and "label"
 
-                title = this.instance.options.tooltips.callbacks.title(tooltipItems, data);
+                title = instance.options.tooltips.callbacks.title(tooltipItems, data);
                 label = tooltipItems[0].index;
                 label = data.datasets[0].data[tooltipItems[0].index - 1].x; //.labels[tooltipItems[0].index];
                 var i = 0;
@@ -520,7 +540,7 @@ class Marker {
             //TODO the validation box should be extended with validation buttons
             //TODO OR use css validation box append to js ctx
 
-            var ctx = this.instance.chart.ctx;
+            var ctx = instance.chart.ctx;
 
             var width = 0;
             var value = 0;
@@ -530,18 +550,18 @@ class Marker {
 
             ctx.font = "14px Arial";
             //this put the marker box into the ui
-            value = this.instance.chart.ctx.measureText(text).width;
+            value = instance.chart.ctx.measureText(text).width;
             if (value > width) {
                 width = value;
             }
 
             ctx.font = "12px Arial";
 
-            value = this.instance.chart.ctx.measureText(title).width;
+            value = instance.chart.ctx.measureText(title).width;
             if (value > width) {
                 width = value;
             }
-            value = this.instance.chart.ctx.measureText(label).width;
+            value = instance.chart.ctx.measureText(label).width;
             if (value > width) {
                 width = value;
             }
@@ -558,7 +578,7 @@ class Marker {
             // set data
             //console.log('drawing marker box///////////////'+JSON.stringify(tooltipItems[0]));
 
-            this.instance.marker.data = {
+            instance.marker.data = {
 
                 index: tooltipItems[0].index,
                 //TODO putting here the set and cancel button
@@ -567,8 +587,8 @@ class Marker {
                 label: label,
 
                 box: {
-                    x: this.instance.marker.convertXToPercent(tooltipItems[0].x + 10),
-                    y: this.instance.marker.convertYToPercent(tooltipItems[0].y - 10),
+                    x: instance.marker.convertXToPercent(tooltipItems[0].x + 10),
+                    y: instance.marker.convertYToPercent(tooltipItems[0].y - 10),
                     offsetX: 0,
                     offsetY: 0,
                     width: width,
