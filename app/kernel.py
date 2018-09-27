@@ -382,6 +382,8 @@ class Kernel(Command, LoggableMixin):
 
     def service(self, name):
         #TODO the "name" should be the actual queue like "queue_handler_2"
+        # TODO the "name" should be the actual queue like "queue_handler_2"
+
         try:
 
             if name not in self.service_instances:
