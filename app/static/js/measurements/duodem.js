@@ -1,11 +1,11 @@
 class DuodemMeasureHandler extends MeasureHandler {
-    constructor(name, element, form_element, results_element, socket, options) {
+    constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
         this.dataset_label = 'Szint [dBm]';
 
-        this.key = options.dataKey;
-        this.titleLabel = options.titleLabel;
-        this.color = options.color;
+        // this.key = options.dataKey;
+        // this.titleLabel = options.titleLabel;
+        // this.color = options.color;
     }
 
     postProcessData(data) {
