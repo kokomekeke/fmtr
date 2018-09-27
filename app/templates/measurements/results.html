@@ -5,6 +5,7 @@
 
 {% block head_scripts %}
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-detail-view.html') }}">
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + measure.equipment.slug + '.js') }}"></script>
 {% endblock %}
 
 {% block title %} Mérés Eredmény {% endblock %}
@@ -29,10 +30,12 @@
         <div class="row">
             <div class="col-sm-9">
                 <div class="panel panel-default">
-                    <fmeter-measure-detail-view class="panel-body">
-                        <canvas id="chart" width="500" height="300"></canvas>
-                    </fmeter-measure-detail-view>
-                    <div>
+                    <div class="panel-body">
+                        {% for c in presentation_charts %}
+                            <div>
+                                <canvas id="{{c.id}}" width="150" height="100"></canvas>
+                            </div>
+                        {% endfor %}
 
                     </div>
                     <table id="results" class="table table-striped table-bordered" style="display:none;">
@@ -201,12 +204,23 @@
 
 {% block scripts %}
 <script type="text/javascript">
-        measure_result = new {{ result_name }}();
-        measure_result.equipment_type = '{{ measure.equipment.name }}'
-        measure_result.name = '{{ measure.name }}'
-        measure_result.init('chart');
-        console.info('{{ measure.name }} result-handler {{result_name}} initialized.');
+        {% for c in presentation_charts %}
 
+
+            measure_result = new {{ c.result_name }}({
+                dataKey: '{{ c.data_key }}',
+                titleLabel: '{{ c.title }}',
+                color: '{{ c.color }}',
+                verticalTitle: '{{ c.vertical_title }}',
+                horizontalTitle: '{{ c.horizontal_title }}',
+                labelsKey: '{{ c.labels_key }}',
+            });
+            measure_result.equipment_type = '{{ measure.equipment.name }}'
+            measure_result.name = '{{ measure.name }}'
+            measure_result.init('{{ c.id }}');
+            console.info('{{ measure.name }} result-handler {{result_name}} initialized.');
+
+        {% endfor %}
 /////////////////////////////////////////////////////////////////////////////
 function CDateTimeFilter(element) {
   console.debug("initialize CDateTimeFilter to element", element);

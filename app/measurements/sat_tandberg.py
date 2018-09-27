@@ -21,6 +21,7 @@ class MeasureServiceSATTandberg(MeasureService):
     measure_results = []
 
 
+
     equipment_param_keys = [
 
         'interval',
@@ -61,6 +62,14 @@ class MeasureServiceSATTandberg(MeasureService):
         #TODO lock request before measure
 
         super().config_equipment(self.equipment_params)
+
+    @property
+    def presentation(self):
+        return super().presentation + [
+            dict(id='chart1', result_name='SatTandbergHistogramGraph', key='data'),
+            dict(id='chart2', result_name='SatTandbergHistogramGraph', key='data'),
+            dict(id='chart3', result_name=self.client_result_name, key='data'),
+        ]
 
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['result']
