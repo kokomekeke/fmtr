@@ -32,18 +32,27 @@ class DuodemMeasureResult extends BaseMeasureResult {
 
     constructor(options) {
         super();
-        this.key = options.dataKey;
+        this.dataKey = options.dataKey;
         this.titleLabel = options.titleLabel;
         this.color = options.color;
+        this.verticalTitle = options.verticalTitle;
+        this.verticalLabels = options.verticalLabels;
+        this.horizontalTitle = options.horizontalTitle;
+        this.horizontalLabels = options.horizontalLabels;
+        this.labelsKey = options.labelsKey;
+
     }
 
     postProcessData(ts, data) {
+
+
+
         this.setAsHistogram(this.chart, {
             label: this.titleLabel,
             backgroundColor: this.color,
             borderWidth: 0,
-            data: data[this.key]
-        }, data.data_index_category, data.data_mpx_category);
+            data: data[this.dataKey]
+        }, data[this.labelsKey]);
     }
 }
 

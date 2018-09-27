@@ -877,7 +877,7 @@ const general_chartable = {
         return instance;
     },
 
-    setAsHistogram(chart, data_to_display, bottom_label_values, top_label_values) {
+    setAsHistogram(chart, data_to_display, labels) {
         chart.data = {
             labels: [],//data.data_index_category,
             datasets: [data_to_display]
@@ -890,11 +890,11 @@ const general_chartable = {
                     labelAutoFit: true,
                     scaleLabel: {
                         display: true,
-                        labelString: 'Löket [kHz]'
+                        labelString: this.horizontalTitle
                     },
-                    labels: bottom_label_values,
-                    id: "x_lower",
-                    position: 'bottom',
+                    labels: labels,
+                    id: "x_top",
+                    position: 'top',
                     barPercentage: 1,
                     categoryPercentage: 1,
                     display: true,
@@ -906,53 +906,19 @@ const general_chartable = {
                         //labelOffset: -45
 
                     }
-                },
-                {
-                    //stacked:'true',
-                    offset: 0.333,
-                    labelAutoFit: true,
-                    scaleLabel: {
-                        display: true,
-                        labelString: 'MPX teljesítmény [dBr]'
-                    },
-                    labels: top_label_values, //TODO adding 1 extra value!!!
-                    id: "x_upper",
-                    position: 'top',
-                    barPercentage: 1,
-                    categoryPercentage: 1,
-                    display: true,
-                    gridLines: {
-                        display: false
-                    },
-                    ticks: {
-                        maxTicksLimit: 10,
-                        //suggestedMax: 100,
-                        beginAtZero: true,
-                        //labelOffset: 15
-                    }
                 }
             ],
             yAxes: [{
                 //stacked:'true',
                 scaleLabel: {
                     display: true,
-                    labelString: 'MPX előfordulás'
+                    labelString: this.verticalTitle
                 },
                 //labels: 'Löket [kHz]',
-                id: "y_right",
-                position: 'right'
-            },
-                {
-                    //stacked:'true',
-                    scaleLabel: {
-                        display: true,
-                        labelString: 'Löket előfordulás'
-                    },
-                    //labels: 'Löket [kHz]',
-                    id: "y_left",
-                    position: 'left'
-                }]
-        }
+                id: "y_left",
+                position: 'left'
+            }]
+        };
 
 
     },

@@ -208,9 +208,12 @@
 
 
             measure_result = new {{ c.result_name }}({
-                dataKey: '{{ c.key }}',
+                dataKey: '{{ c.data_key }}',
                 titleLabel: '{{ c.title }}',
                 color: '{{ c.color }}',
+                verticalTitle: '{{ c.vertical_title }}',
+                horizontalTitle: '{{ c.horizontal_title }}',
+                labelsKey: '{{ c.labels_key }}',
             });
             measure_result.equipment_type = '{{ measure.equipment.name }}'
             measure_result.name = '{{ measure.name }}'
