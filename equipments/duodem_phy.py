@@ -175,7 +175,7 @@ class duodem(EventSystem):
 
         #print('crc come with message:'+str(crc_get))
 
-        print('message after cancellation:' + str(bytes_to_crc_proc))
+        #print('message after cancellation:' + str(bytes_to_crc_proc))
         # decode message
         #TODO not right fd replacement should be process after crc!!!!!!!!!!!!!!!!!
 
@@ -299,9 +299,13 @@ class duodem(EventSystem):
         self.s = 50
         i2=1
         while(self.serial_enable==True):
-
-
-            self.s = self.ser.read()
+            try:
+                self.s = self.ser.read()
+            except:
+                self.ser.close()
+                #self.ser.open()
+                #self.s = self.ser.read()
+                break
             #wating till a begin char not occur
 
             while self.s[0]!=254:

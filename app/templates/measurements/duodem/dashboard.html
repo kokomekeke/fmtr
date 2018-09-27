@@ -211,7 +211,92 @@
 <div class="col-sm-12">
     <h5>Riasztási szintek</h5>
 </div>
-{% with form=form, alert_unit='dBuV/m' %}
-{% include 'measurements/alert_level.html' %}
-{% endwith %}
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.min_limit_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.min_limit_f(class='form-control input-sm', type='number', min=0, max=200) }}
+                <span class="input-group-addon">kHz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.max_limit_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.max_limit_f(class='form-control input-sm', type='number', min=0, max=200) }}
+                <span class="input-group-addon">kHz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.min_limit_level.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.min_limit_level(class='form-control input-sm', type='number', min=0, max=200) }}
+                <span class="input-group-addon">dBuV</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.max_limit_level.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.max_limit_level(class='form-control input-sm', type='number', min=0, max=200) }}
+                <span class="input-group-addon">dBuV</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.min_limit_itu_avg.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.min_limit_itu_avg(class='form-control input-sm', type='number', min=0, max=200) }}
+                <span class="input-group-addon">dBr</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.max_limit_itu_avg.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.max_limit_itu_avg(class='form-control input-sm', type='number', min=0, max=200) }}
+                <span class="input-group-addon">dBr</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.min_limit_freq_offs.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.min_limit_freq_offs(class='form-control input-sm', type='number', min=0, max=200) }}
+                <span class="input-group-addon">Hz</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.max_limit_freq_offs.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.max_limit_freq_offs(class='form-control input-sm', type='number', min=0, max=200) }}
+                <span class="input-group-addon">Hz</span>
+            </div>
+        </div>
+    </div>
+</div>
 

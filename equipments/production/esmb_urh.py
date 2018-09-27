@@ -9,6 +9,7 @@ class EquipmentEsmbURH(Equipment):
     measurement=0
     offset_freq=0
     bandw=0
+    att=0
 
     def config(self, parameters):
         print('act emsb conf params'+str(parameters))
@@ -24,7 +25,7 @@ class EquipmentEsmbURH(Equipment):
             "divider_f"
         ], parameters)
         '''
-        frequency = float(parameters['frequency_f'])
+        self.frequency=frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_esmb_f'])
         port = str(parameters['port_esmb_f'])
         meas_time = float(parameters['meas_time_f'])
@@ -74,6 +75,8 @@ class EquipmentEsmbURH(Equipment):
         self.measurement = splitted_measurement_data[0]
         self.offset_freq = float(splitted_measurement_data[1])
         self.bandw = float(splitted_measurement_data[2])
+        self.real_frequency=float(float(parameters['frequency_f']))+ float(self.offset_freq)
+        self.att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
 
 
         #self.write_instance('INP:ATT:AUTO ON')
