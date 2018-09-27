@@ -85,10 +85,10 @@ class MeasureServiceDuodem(MeasureService):
 
     @property
     def presentation(self):
-        return super().presentation + [
-            dict(id='chart1', result_name='DuodemHistogramGraph', key='data'),
-            dict(id='chart2', result_name='DuodemHistogramGraph', key='data'),
-            dict(id='chart3', result_name='DuodemHistogramGraph', key='data'),
+        return [
+            dict(id='chart1', result_name=self.client_result_name, key='data'),
+            dict(id='chart2', result_name=self.client_result_name, key='data'),
+            dict(id='chart3', result_name=self.client_result_name, key='data'),
         ]
     #only need in duodem!!!
     #TODO 3x

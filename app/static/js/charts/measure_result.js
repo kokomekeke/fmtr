@@ -25,9 +25,6 @@ class BaseMeasureResult {
     }
 
 
-
-
-
     changeChart(data) {
 //        try {
         let result = data.result;
@@ -113,19 +110,24 @@ class BaseMeasureResult {
     }
 
     updateMarkers() {
-        let instance = this.chart;
-        this.chart.measureResultId = this.activeResult.id;
-        $.ajax({
-            type: "GET",
-            url: '/markers/' + instance.measureResultId,
-            success: function (response) {
-                console.log('Markers fetched for measure-result:', instance.measureResultId, response);
-                instance.marker.points = response;
-                instance.render();
-            },
-            dataType: 'json',
-            contentType: 'application/json'
-        });
+//        let instance = this.chart;
+//        this.chart.measureResultId = this.activeResult.id;
+//        $.ajax({
+//            type: "GET",
+//            url: '/markers/' + instance.measureResultId,
+//            success: function (response) {
+//                try {
+//
+//                    console.log('Markers fetched for measure-result:', instance.measureResultId, response);
+//                    instance.marker.points = response;
+//                    instance.render();
+//                } catch (ex) {
+//                    console.error(ex);
+//                }
+//            },
+//            dataType: 'json',
+//            contentType: 'application/json'
+//        });
     }
 
     setActive(element) {
@@ -396,7 +398,9 @@ class DuodemMeasureResult extends BaseMeasureResult {
 
         //this.chart.options=chartOptions;
 
-        this.setAsHistogram(this.chart, [distIndex, distMpxFast, distMpxItu], data.data_index_category, data.data_mpx_category);
+        this.setAsHistogram(this.chart, distMpxItu, data.data_index_category, data.data_mpx_category);
+        this.setAsHistogram(this.chart, distMpxFast, data.data_index_category, data.data_mpx_category);
+        this.setAsHistogram(this.chart, distIndex, data.data_index_category, data.data_mpx_category);
         //this.setXAxisAsTime(this.chart.options);
     }
 }

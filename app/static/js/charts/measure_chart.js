@@ -80,7 +80,6 @@ const general_chartable = {
     },
 
     createChart(context, options) {
-        var instance = null;
         var self = this;
         options.plugins = options.plugins ? options.plugins : [];
 
@@ -94,7 +93,7 @@ const general_chartable = {
         });
 
         // create a new chart
-        instance = new Chart(context, options);
+        let instance = new Chart(context, options);
 
         // initialize marker
         instance.marker = {
@@ -255,7 +254,7 @@ const general_chartable = {
                             $("#deny").css({width: '80px', height: '20'});
                             $("#accept").click(function () {
                                 instance.marker.points[modyfied_index] = instance.marker.data;
-                                instance.chart.render(instance.chart);
+                                instance.chart.render();
                                 $(this).remove();
                             });
                             $("#deny").click(function () {
@@ -342,7 +341,7 @@ const general_chartable = {
                             $("#deny").css({width: '80px', height: '20'});
                             $("#accept").click(function () {
                                 delete instance.marker.points[modyfied_index];
-                                instance.chart.render(instance.chart);
+                                instance.chart.render();
                                 $(this).remove();
                             });
                             $("#deny").click(function () {
@@ -392,7 +391,7 @@ const general_chartable = {
 
                 // render markers
                 //console.log('RENDER BOX');
-                instance.chart.render(instance.chart);
+                instance.chart.render();
 
             }, // onMouseDownHandler
 
@@ -415,7 +414,7 @@ const general_chartable = {
                 }
 
                 // render markers
-                instance.chart.render(instance.chart);
+                instance.chart.render();
             }, // onMouseUpHandler
 
             // mouse move event handler TODO modify probably not need for TIME domain measures
@@ -456,7 +455,7 @@ const general_chartable = {
                 }
 
                 // render markers
-                instance.chart.render(instance.chart);
+                instance.chart.render();
             }, // onMouseMoveHandler
 
             // initialize
@@ -700,8 +699,8 @@ const general_chartable = {
             render: function () {
                 //var data_index=element.tooltipItems[0].datasetIndex;
                 var render_index;
-                for (render_index = 0; render_index < 1; render_index++) {
-                    instance.chart.getDatasetMeta(current_line_index).data.forEach(function (element, index) {
+//                for (render_index = 0; render_index < 1; render_index++) {
+                    instance.chart.getDatasetMeta(0).data.forEach(function (element, index) {
                         if (instance.marker.points[(index * (max_curve_num)) + current_line_index] != null) {
                             var ctx = instance.chart.ctx;
                             var position = element.tooltipPosition();
@@ -788,10 +787,10 @@ const general_chartable = {
                             ctx.restore();
                         }
                     });
-                }
+//                }
 
-                for (render_index = 0; render_index < max_curve_num; render_index++) {
-                    instance.chart.getDatasetMeta(render_index).data.forEach(function (element, index) {
+//                for (render_index = 0; render_index < max_curve_num; render_index++) {
+                    instance.chart.getDatasetMeta(0).data.forEach(function (element, index) {
                         if (instance.marker.points[(index * (max_curve_num)) + render_index] != null) {
                             var ctx = instance.chart.ctx;
                             var position = element.tooltipPosition();
@@ -869,7 +868,7 @@ const general_chartable = {
                             ctx.restore();
                         }
                     });
-                }
+//                }
 
             }, // render
 
@@ -878,13 +877,13 @@ const general_chartable = {
         // initialize marker extension
         instance.marker.initialize();
 
-        return (instance);
+        return instance;
     },
 
     setAsHistogram(chart, data_to_display, bottom_label_values, top_label_values) {
         chart.data = {
             labels: [],//data.data_index_category,
-            datasets: data_to_display
+            datasets: [data_to_display]
         };
 
         chart.options.scales = {
@@ -995,6 +994,7 @@ const base_initiable = {
         console.debug('base_initiable init chart');
         let ctx = this.getCanvasContext(element);
         this.chart = this.createChart(ctx, this.default_options);
+        return chart;
     }
     
     
@@ -1440,8 +1440,7 @@ const gps_request_initiable = {
 const duodem_initiable = {
     initChart(element) {
         console.debug('duodem_initiable init chart');
-
-        let ctx = this.getCanvasContext(element);
+        base_initiable.initChart(element);
 
 
         this.default_options.options.tooltips.callbacks = {
@@ -1544,7 +1543,7 @@ const duodem_initiable = {
         console.log('creat default chart');
 
         delete this.default_options.options.type;
-        this.chart = this.createChart(ctx, this.default_options);
+//        this.chart = this.createChart(ctx, this.default_options);
     }
 };
 
@@ -1582,6 +1581,8 @@ const duodem_histogram = {
 
         //delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
+        return this.chart;
+//        this.chart = this.createChart(ctx, this.default_options);
     }
 };
 
