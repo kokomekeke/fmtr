@@ -3,9 +3,9 @@ class BaseMeasureResult {
         this.activeResult = null;
     }
 
-    init(element) {
+    init(element, key) {
         this.initVariables(element);
-        this.initChart(this.element);
+        this.initChart(element, key);
         this.initEventListeners();
 
         this.updateActiveData();
@@ -45,8 +45,13 @@ class BaseMeasureResult {
 //
         this.postProcessData(data.time, result);
 
+        for(var propertyName in this.charts) {
+           // propertyName is what you want
+           // you can get the value like this: myObject[propertyName]
+            this.charts[propertyName].update();
+        }
 
-        this.chart.update();
+
 
         $('#parameters tbody').html(result.config);
         console.log('update end')
@@ -62,9 +67,14 @@ class BaseMeasureResult {
 
     postProcessData(ts, data) {
         console.debug('BaseMeasureResult.postProcessData', data);
-        this.chart.data.datasets[0].data = data.data;
-        this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
+        for(var propertyName in this.charts) {
+           // propertyName is what you want
+           // you can get the value like this: myObject[propertyName]
+            this.charts[propertyName].data.datasets[0].data = data[propertyName];
+            this.charts[propertyName].options.title.text = this.title_text + '  Idő: ' + ts;
+        }
     }
+
 
     changeCalculations(additional_calculation) {
         try {
@@ -396,7 +406,9 @@ class DuodemMeasureResult extends BaseMeasureResult {
 
         //this.chart.options=chartOptions;
 
-        this.setAsHistogram(this.chart, [distIndex, distMpxFast, distMpxItu], data.data_index_category, data.data_mpx_category);
+        this.setAsHistogram(this.getChart('chart_index_histo'), distIndex, data.data_index_category, data.data_mpx_category);
+        this.setAsHistogram(this.getChart('chart_fast_avg_histo'), distMpxFast, data.data_index_category, data.data_mpx_category)
+        this.setAsHistogram(this.getChart('chart_itu_avg_histo  '), distMpxItu, data.data_index_category, data.data_mpx_category)
         //this.setXAxisAsTime(this.chart.options);
     }
 }

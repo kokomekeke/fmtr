@@ -30,7 +30,9 @@
             <div class="col-sm-9">
                 <div class="panel panel-default">
                     <fmeter-measure-detail-view class="panel-body">
-                        <canvas id="chart" width="500" height="300"></canvas>
+                        <canvas id="chart1" width="500" height="300"></canvas>
+                        <canvas id="chart2" width="500" height="300"></canvas>
+                        <canvas id="chart3" width="500" height="300"></canvas>
                     </fmeter-measure-detail-view>
                     <div>
 
@@ -204,7 +206,9 @@
         measure_result = new {{ result_name }}();
         measure_result.equipment_type = '{{ measure.equipment.name }}'
         measure_result.name = '{{ measure.name }}'
-        measure_result.init('chart');
+        measure_result.init('chart1', 'chart_index_histo');
+        measure_result.init('chart2', 'chart_fast_avg_histo');
+        measure_result.init('chart3', 'chart_itu_avg_histo');
         console.info('{{ measure.name }} result-handler {{result_name}} initialized.');
 
 /////////////////////////////////////////////////////////////////////////////

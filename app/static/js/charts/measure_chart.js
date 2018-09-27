@@ -75,6 +75,8 @@ const general_chartable = {
         }
     },
 
+    charts: {},
+
     getCanvasContext(selector) {
         return document.getElementById(selector).getContext('2d');
     },
@@ -89,7 +91,12 @@ const general_chartable = {
             beforeDraw: function (chartInstance) {
                 var ctx = chartInstance.chart.ctx;
                 ctx.fillStyle = "white";
-                ctx.fillRect(0, 0, chartInstance.chart.width, chartInstance.chart.height);
+                ctx.fillRect(
+                    0,
+                    0,
+                    chartInstance.chart.width,
+                    chartInstance.chart.height
+                );
             }
         });
 
@@ -881,10 +888,29 @@ const general_chartable = {
         return (instance);
     },
 
-    setAsHistogram(chart, data_to_display, bottom_label_values, top_label_values) {
+
+
+    initChart(element, key) {
+
+
+        console.debug('base_initiable init chart');
+        let ctx = this.getCanvasContext(element);
+        if (!key) {
+            key = 'data';
+        }
+        this.charts[key] = this.createChart(ctx, this.default_options);
+    },
+
+    getChart(key) {
+        return this.charts[key];
+    },
+
+
+
+    setAsHistogram(chart, dataset, bottom_label_values, top_label_values) {
         chart.data = {
             labels: [],//data.data_index_category,
-            datasets: data_to_display
+            datasets: [dataset]
         };
 
         chart.options.scales = {
@@ -991,18 +1017,14 @@ const general_chartable = {
 
 
 const base_initiable = {
-    initChart(element) {
-        console.debug('base_initiable init chart');
-        let ctx = this.getCanvasContext(element);
-        this.chart = this.createChart(ctx, this.default_options);
-    }
+
     
     
 };
 
 
 const sat_tandberg_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('sat_tandberg_initiable init chart');
         let ctx = this.getCanvasContext(element);
 
@@ -1107,7 +1129,7 @@ const sat_tandberg_initiable = {
 
 
 const narda_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('narda_initiable init chart');
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
@@ -1126,7 +1148,7 @@ const narda_initiable = {
 };
 
 const occupancy_hp_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('occupancy_hp_initiable init chart');
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
@@ -1143,7 +1165,7 @@ const occupancy_hp_initiable = {
 };
 
 const urh_band_measure_hp_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('urh_band_measure_hp_initiable init chart');
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
@@ -1178,7 +1200,7 @@ const urh_band_measure_hp_initiable = {
 };
 
 const urh_band_measure_hp_tandberg_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('urh_band_measure_hp_tandberg_initiable init chart');
         let ctx = this.getCanvasContext(element);
         this.default_options.options.tooltips.callbacks = {
@@ -1193,7 +1215,7 @@ const urh_band_measure_hp_tandberg_initiable = {
 
 
 const field_strength_esmb_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('esmb_initiable init chart');
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
@@ -1250,7 +1272,7 @@ const field_strength_esmb_initiable = {
 };
 
 const urh_demodulation_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('urh_demodulation_initiable init chart');
         let ctx = this.getCanvasContext(element);
 
@@ -1265,7 +1287,7 @@ const urh_demodulation_initiable = {
 };
 
 const antenna_rotator_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('antenna_rotator_initiable init chart');
         let ctx = this.getCanvasContext(element);
         this.default_options.options.tooltips.callbacks = {
@@ -1280,7 +1302,7 @@ const antenna_rotator_initiable = {
 
 
 const adam_relay_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('adam_relay_initiable init chart');
         let ctx = this.getCanvasContext(element);
         this.default_options.options.tooltips.callbacks = {
@@ -1294,7 +1316,7 @@ const adam_relay_initiable = {
 };
 
 const miki_selector_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('miki_selector_initiable init chart');
         let ctx = this.getCanvasContext(element);
         this.default_options.options.tooltips.callbacks = {
@@ -1308,7 +1330,7 @@ const miki_selector_initiable = {
 };
 
 const esmb_urh_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('esmb_urh_initiable init chart');
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
@@ -1325,7 +1347,7 @@ const esmb_urh_initiable = {
 };
 
 const field_strength_ek_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('field_strength_ek_initiable init chart');
 
         current_line_index = 0; //only those measurement required this which has more than 1 data
@@ -1345,7 +1367,7 @@ const field_strength_ek_initiable = {
 
 
 const gps_request_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('gps_request_initiable init chart');
 
         let ctx = this.getCanvasContext(element);
@@ -1438,7 +1460,7 @@ const gps_request_initiable = {
 };
 
 const duodem_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('duodem_initiable init chart');
 
         let ctx = this.getCanvasContext(element);
@@ -1549,10 +1571,11 @@ const duodem_initiable = {
 };
 
 const duodem_histogram = {
-    initChart(element) {
+    initChart(element, key) {
+        general_chartable.initChart(element, key);
         console.debug('duodem_initiable init chart');
 
-        let ctx = this.getCanvasContext(element);
+
         //TODO disable all tooltip
 
         this.default_options.options.tooltips.callbacks = {
@@ -1581,13 +1604,13 @@ const duodem_histogram = {
         this.default_options.type = 'bar';
 
         //delete this.default_options.options.type;
-        this.chart = this.createChart(ctx, this.default_options);
+//        this.chart = this.createChart(ctx, this.default_options);
     }
 };
 
 
 const esmb_fft_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('esmb_fft_initiable init chart');
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
@@ -1620,7 +1643,7 @@ const esmb_fft_initiable = {
 };
 
 const esmb_fft_frequency_corr_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
@@ -1667,7 +1690,7 @@ const esmb_fft_frequency_corr_initiable = {
 };
 
 const fft_frequency_corr_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
@@ -1712,7 +1735,7 @@ const fft_frequency_corr_initiable = {
 };
 
 const frequency_ek_fft_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
@@ -1762,7 +1785,7 @@ const frequency_ek_fft_initiable = {
 };
 
 const field_strength_hp_initiable = {
-    initChart(element) {
+    initChart(element, key) {
         console.debug('field_strength_hp_initiable init chart');
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
