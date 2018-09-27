@@ -1,5 +1,4 @@
-var current_line_index = 0;
-var max_curve_num = 3;
+
 var interpolation_choose = 0;
 
 
@@ -414,7 +413,7 @@ const general_chartable = {
                 }
 
                 // render markers
-                instance.chart.render();
+                instance.render();
             }, // onMouseUpHandler
 
             // mouse move event handler TODO modify probably not need for TIME domain measures
@@ -426,7 +425,7 @@ const general_chartable = {
                     y: instance.marker.convertYToPercent(event.layerY),
                 };
 
-                if (instance.marker.dragAndDrop.active == true) {
+                if (instance.marker.dragAndDrop.active === true) {
                     var point = instance.marker.points[instance.marker.dragAndDrop.lastSelectedBoxIndex];
 
                     // perform "drag and drop"
@@ -436,26 +435,26 @@ const general_chartable = {
                     // update point and box selection
 
                     instance.marker.dragAndDrop.lastSelectedBoxIndex = null;
-                    instance.chart.getDatasetMeta(current_line_index).data.forEach(function (element, index) {
-                        if (instance.marker.points[(index * (max_curve_num + 1)) + current_line_index] != null) {
-                            var point = instance.marker.points[(index * (max_curve_num + 1)) + current_line_index];
+                    instance.getDatasetMeta(0).data.forEach(function (element, index) {
+                        if (instance.marker.points[index] != null) {
+                            var point = instance.marker.points[index];
 
                             // update point selection
-                            point.selected = (instance.marker.data.index == (index * (max_curve_num + 1)) + current_line_index);
+                            point.selected = (instance.marker.data.index === index);
 
                             // update box selection
                             point.box.selected = instance.marker.pointerIsInBox(point.box);
 
                             // set last selected box index
-                            if (point.box.selected == true) {
-                                instance.marker.dragAndDrop.lastSelectedBoxIndex = (index * (max_curve_num + 1)) + current_line_index;
+                            if (point.box.selected === true) {
+                                instance.marker.dragAndDrop.lastSelectedBoxIndex = index;
                             }
                         }
                     });
                 }
 
                 // render markers
-                instance.chart.render();
+                instance.render();
             }, // onMouseMoveHandler
 
             // initialize
@@ -700,13 +699,13 @@ const general_chartable = {
                 //var data_index=element.tooltipItems[0].datasetIndex;
                 var render_index;
 //                for (render_index = 0; render_index < 1; render_index++) {
-                    instance.chart.getDatasetMeta(0).data.forEach(function (element, index) {
-                        if (instance.marker.points[(index * (max_curve_num)) + current_line_index] != null) {
+                    instance.getDatasetMeta(0).data.forEach(function (element, index) {
+                        if (instance.marker.points[index] != null) {
                             var ctx = instance.chart.ctx;
                             var position = element.tooltipPosition();
 
 
-                            var point = instance.marker.points[(index * (max_curve_num)) + current_line_index];
+                            var point = instance.marker.points[index];
 
                             var x = 0;
                             var y = 0;
@@ -726,7 +725,7 @@ const general_chartable = {
 
                             //console.log('MARKER X and Y pos:'+JSON.stringify(x)+','+JSON.stringify(y));
                             //console.log('MARKER CURRENT POS:'+JSON.stringify(position));
-                            if ((point.selected == true) || (point.box.selected == true)) {
+                            if ((point.selected === true) || (point.box.selected === true)) {
 
                                 ctx.globalAlpha = 0.7;
                             } else {
@@ -771,7 +770,7 @@ const general_chartable = {
                             y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY + 3;
                             ctx.fillStyle = "#ffffff";
                             if (point.text != null) {
-                                if (point.text.length != 0) {
+                                if (point.text.length !== 0) {
                                     ctx.font = "14px Arial";
                                     ctx.fillText(point.text, x, y);
                                     y = y + 16;
@@ -790,11 +789,11 @@ const general_chartable = {
 //                }
 
 //                for (render_index = 0; render_index < max_curve_num; render_index++) {
-                    instance.chart.getDatasetMeta(0).data.forEach(function (element, index) {
-                        if (instance.marker.points[(index * (max_curve_num)) + render_index] != null) {
+                    instance.getDatasetMeta(0).data.forEach(function (element, index) {
+                        if (instance.marker.points[index] != null) {
                             var ctx = instance.chart.ctx;
                             var position = element.tooltipPosition();
-                            var point = instance.marker.points[(index * (max_curve_num)) + render_index];
+                            var point = instance.marker.points[index];
                             var x = 0;
                             var y = 0;
                             var lineX = 0;
@@ -809,7 +808,7 @@ const general_chartable = {
                             //TODO the box display should be another function due to simultaneous displaying
                             x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
                             y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
-                            if ((point.selected == true) || (point.box.selected == true)) {
+                            if ((point.selected === true) || (point.box.selected === true)) {
 
                                 ctx.globalAlpha = 0.7;
                             } else {
@@ -992,8 +991,8 @@ const general_chartable = {
 const base_initiable = {
     initChart(element) {
         console.debug('base_initiable init chart');
-        let ctx = this.getCanvasContext(element);
-        this.chart = this.createChart(ctx, this.default_options);
+        let ctx = general_chartable.getCanvasContext(element);
+        this.chart = general_chartable.createChart(ctx, general_chartable.default_options);
         return chart;
     }
     
@@ -1568,8 +1567,6 @@ const duodem_histogram = {
             //let: label = data.datasets[tooltipItem.datasetIndex].label;
 
             label: function (tooltipItem, data) {
-                current_line_index = tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
-                max_curve_num = 3; //each measure define the max markerable
                 interpolation_choose = 0;
                 return tooltipItem.yLabel + ' ' + data.datasets[tooltipItem.datasetIndex].label;
             }
