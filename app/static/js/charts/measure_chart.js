@@ -992,8 +992,8 @@ const base_initiable = {
     initChart(element, options) {
         console.debug('base_initiable init chart');
         let ctx = general_chartable.getCanvasContext(element);
-        this.chart = general_chartable.createChart(ctx, general_chartable.default_options);
-        return chart;
+        this.chart = general_chartable.createChart(ctx, options);
+        return this.chart;
     }
 
 
@@ -1439,7 +1439,7 @@ const gps_request_initiable = {
 const duodem_initiable = {
     initChart(element, options) {
         console.debug('duodem_initiable init chart');
-        base_initiable.initChart(element, options);
+
 
 
         options.options.tooltips.callbacks = {
@@ -1465,21 +1465,6 @@ const duodem_initiable = {
         };
 
 
-        /*
-        options.options.tooltips.callbacks={
-                    title: function (tooltipItems, data) {
-                        return (tooltipItems[0].xLabel);
-                    },
-                    label : function(tooltipItem, data) {
-                    let label = data.datasets[tooltipItem.datasetIndex].label;
-                    //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
-                    return [label + ':' + tooltipItem.yLabel];
-                    }
-
-        };
-        */
-
-
         options.options.scales.xAxes = [{
 
             scaleLabel: {
@@ -1487,7 +1472,7 @@ const duodem_initiable = {
                 labelString: 'Time'
             }
         }];
-        general_chartable.setXAxisAsTime(options.options);
+
 
         options.data.datasets[0].type = 'line';
         options.data.datasets[0].yAxisID = 'left_axis';
@@ -1542,7 +1527,9 @@ const duodem_initiable = {
         console.log('creat default chart');
 
         delete options.options.type;
-//        this.chart = this.createChart(ctx, options);
+
+        base_initiable.initChart(element, options);
+        general_chartable.setXAxisAsTime(options.options);
     }
 };
 
