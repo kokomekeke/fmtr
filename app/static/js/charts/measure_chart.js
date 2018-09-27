@@ -1,162 +1,5 @@
 var interpolation_choose = 0;
 
-function alertMarker(t) {
-
-    //for position request tooltip
-    //position_x=instance.marker.pointer.x;
-    //position_y=instance.marker.pointer.y;
-    //var position = element.tooltipPosition();
-
-    //console.log('MARKER X and Y pos BOX confirm:'+JSON.stringify(position_x)+','+JSON.stringify(position_y));
-    //var position_tooltip=instance.options.tooltips.callbacks.label(tooltipItems[0], data)
-
-
-    //console.log('ALERT box tooltip global pos:'+JSON.stringify(global_label_pos));
-    console.log('ALERT box tooltip Xval:' + JSON.stringify(instance.marker.data.box.x));
-    console.log('ALERT box tooltip Yval:' + JSON.stringify(instance.marker.data.box.y));
-
-    //console.log('ALERT box pointer:'+JSON.stringify(instance.marker.pointer));
-    console.log('MARKER X position in px:' + JSON.stringify(instance.marker.convertPercentToX(instance.marker.data.box.x)));
-    console.log('MARKER Y position: in px' + JSON.stringify(instance.marker.convertPercentToY(instance.marker.data.box.y)));
-
-    //console.log('MARKER Y position:'+JSON.stringify(position_y));
-
-
-    position_x = (instance.marker.convertPercentToX(instance.marker.data.box.x));
-    position_y = (instance.marker.convertPercentToY(instance.marker.data.box.y));
-
-
-    // position_x=((instance.marker.data.box.x));
-    //position_y=((instance.marker.data.box.y));
-    $('#boxMX').remove();
-    //var canvas = document.getElementById('narda_chart');
-    //var width = canvas.width;
-    //var height = canvas.height;
-    var doc_width = document.body.clientWidth;
-    var doc_height = document.body.clientHeight;
-    //var y_offs=document.getElementById("narda_chart").offsetTop;
-    //var x_offs=document.getElementById("narda_chart").offsetLeft;
-    var col_height = $(".col-sm-6").height();
-    var form_height = $(".form").height();
-
-    var y_offs = Number(document.getElementById("form").offsetTop) + Number(col_height);
-    var x_offs = document.getElementById("form").offsetLeft;
-
-    //console.log('////current WIDTHHHHHHHHHHHHHH'+Number(width));
-    //console.log('////current HEIGHT'+Number(height));
-    //console.log('////current body WIDTHHHHHHHHHHHHHH'+Number(doc_width));
-    //console.log('////current body HEIGHT'+Number(doc_height));
-    //console.log('////current body X offs'+Number(x_offs));
-    //console.log('////current body Y offs'+Number(y_offs));
-
-    //y_offs=instance.marker.convertPercentToY(y_offs);
-    //x_offs=instance.marker.convertPercentToX(x_offs);
-
-    position_x = Number(position_x) + Number();
-    $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("form");
-    //TODO request the chart position suit the pos y and x
-    $("form").append($("<div id='boxMX'><p class='msgMX'></p></div>"));
-    $('.msgMX').text(t);
-    var popMargTop = ($('#boxMX').height() + 24) / 2,
-        popMargLeft = ($('#boxMX').width() + 24) / 2;
-    $('#boxMX').css({'margin-top': -popMargTop, 'margin-left': -popMargLeft}).fadeIn(200);
-    //TODO positioning as box on chart
-    position_y = Number(position_y) + Number(y_offs);
-    position_x = Number(position_x) + Number(x_offs);
-    $("#boxMX").css({
-        display: true,
-        top: position_y + "px",
-        left: position_x + "px"
-    });
-    $("#boxMX").append($("<button id='accept' class='msgMX' >Igen</button>"));
-    $("#accept").css('color', 'green');
-    $("#accept").css({width: '80px', height: '20'});
-    $("#boxMX").append($("<button id='deny' class='msgMX'>Mégse</button>"));
-    $("#deny").css('color', 'red');
-    $("#deny").css({width: '80px', height: '20'});
-    $("#accept").click(function () {
-        instance.marker.points[modyfied_index] = instance.marker.data;
-        instance.chart.render();
-        $(this).remove();
-    });
-    $("#deny").click(function () {
-        $(this).remove()
-    });
-    $("#boxMX").click(function () {
-        $("#boxMX").remove()
-    });
-    $("#boxMX").click(function () {
-        $(this).remove()
-    });
-    //$("body").click(function() { $("#boxMX").remove()});
-}
-
-function alertMarker_delete(t) {
-
-    //position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
-    //position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
-    position_x = ((instance.marker.data.box.x) * 0.65) + 15;
-    position_y = ((instance.marker.data.box.y) * 0.8) + 30;
-    position_x = (instance.marker.convertPercentToX(instance.marker.data.box.x));
-    position_y = (instance.marker.convertPercentToY(instance.marker.data.box.y));
-
-
-    // position_x=((instance.marker.data.box.x));
-    //position_y=((instance.marker.data.box.y));
-    $('#boxMX').remove();
-    //var canvas = document.getElementById('narda_chart');
-    //var width = canvas.width;
-    //var height = canvas.height;
-    var doc_width = document.body.clientWidth;
-    var doc_height = document.body.clientHeight;
-    //var y_offs=document.getElementById("narda_chart").offsetTop;
-    //var x_offs=document.getElementById("narda_chart").offsetLeft;
-    var col_height = $(".col-sm-6").height();
-    var form_height = $(".form").height();
-
-    var y_offs = Number(document.getElementById("form").offsetTop) + Number(col_height);
-    var x_offs = document.getElementById("form").offsetLeft;
-
-
-    position_x = Number(position_x) + Number()
-    $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
-    //TODO request the chart position suit the pos y and x
-    $("body").append($("<div id='boxMX'><p class='msgMX'></p></div>"));
-    $('.msgMX').text(t);
-    var popMargTop = ($('#boxMX').height() + 24) / 2,
-        popMargLeft = ($('#boxMX').width() + 24) / 2;
-    $('#boxMX').css({'margin-top': -popMargTop, 'margin-left': -popMargLeft}).fadeIn(200);
-    //TODO positioning as box on chart
-    position_y = Number(position_y) + Number(y_offs);
-    position_x = Number(position_x) + Number(x_offs);
-    $("#boxMX").css({
-        display: true,
-        top: position_y + "px",
-        left: position_x + "px"
-    });
-
-    $("#boxMX").append($("<button id='accept' class='msgMX'>Igen</button>"));
-    $("#accept").css('color', 'green');
-    $("#accept").css({width: '80px', height: '20'});
-    $("#boxMX").append($("<button id='deny' class='msgMX'>Mégse</button>"));
-    $("#deny").css('color', 'red');
-    $("#deny").css({width: '80px', height: '20'});
-    $("#accept").click(function () {
-        delete instance.marker.points[modyfied_index];
-        instance.chart.render();
-        $(this).remove();
-    });
-    $("#deny").click(function () {
-        $(this).remove()
-    });
-    $("#boxMX").click(function () {
-        $("#boxMX").remove()
-    });
-    $("#boxMX").click(function () {
-        $(this).remove()
-    });
-    //$("body").click(function() { $("#boxMX").remove()});
-}
 
 class Marker {
     constructor(chartInstance) {
@@ -232,16 +75,16 @@ class Marker {
 
         if (this.dragAndDrop.lastSelectedBoxIndex == null) {
 
-            if (this.points[modyfied_index] == null) {
+            if (this.points[this.data.index] == null) {
                 //TODO put set button int
 
 
-                alertMarker('Markert érvényesíti?');
+                this.alertMarker('Markert érvényesíti?');
 
 
             } else {
 
-                alertMarker_delete('Markert törli?');
+                this.alertMarker_delete('Markert törli?');
 
             }
         } else {
@@ -342,6 +185,161 @@ class Marker {
         this.instance.render(this.instance);
     }
 
+
+    alertMarker(t) {
+
+        //for position request tooltip
+        //position_x=instance.marker.pointer.x;
+        //position_y=instance.marker.pointer.y;
+        //var position = element.tooltipPosition();
+
+        //console.log('MARKER X and Y pos BOX confirm:'+JSON.stringify(position_x)+','+JSON.stringify(position_y));
+        //var position_tooltip=instance.options.tooltips.callbacks.label(tooltipItems[0], data)
+
+
+        //console.log('ALERT box tooltip global pos:'+JSON.stringify(global_label_pos));
+        console.log('ALERT box tooltip Xval:' + JSON.stringify(this.data.box.x));
+        console.log('ALERT box tooltip Yval:' + JSON.stringify(this.data.box.y));
+
+        //console.log('ALERT box pointer:'+JSON.stringify(instance.marker.pointer));
+        console.log('MARKER X position in px:' + JSON.stringify(this.convertPercentToX(this.data.box.x)));
+        console.log('MARKER Y position: in px' + JSON.stringify(this.convertPercentToY(this.data.box.y)));
+
+        //console.log('MARKER Y position:'+JSON.stringify(position_y));
+
+
+        let position_x = (this.convertPercentToX(this.data.box.x));
+        let position_y = (this.convertPercentToY(this.data.box.y));
+
+
+        // position_x=((instance.marker.data.box.x));
+        //position_y=((instance.marker.data.box.y));
+        $('#boxMX').remove();
+        //var canvas = document.getElementById('narda_chart');
+        //var width = canvas.width;
+        //var height = canvas.height;
+        var doc_width = document.body.clientWidth;
+        var doc_height = document.body.clientHeight;
+        //var y_offs=document.getElementById("narda_chart").offsetTop;
+        //var x_offs=document.getElementById("narda_chart").offsetLeft;
+        var col_height = $(".col-sm-6").height();
+        var form_height = $(".form").height();
+
+        var y_offs = Number(document.getElementById("form").offsetTop) + Number(col_height);
+        var x_offs = document.getElementById("form").offsetLeft;
+
+        //console.log('////current WIDTHHHHHHHHHHHHHH'+Number(width));
+        //console.log('////current HEIGHT'+Number(height));
+        //console.log('////current body WIDTHHHHHHHHHHHHHH'+Number(doc_width));
+        //console.log('////current body HEIGHT'+Number(doc_height));
+        //console.log('////current body X offs'+Number(x_offs));
+        //console.log('////current body Y offs'+Number(y_offs));
+
+        //y_offs=instance.marker.convertPercentToY(y_offs);
+        //x_offs=instance.marker.convertPercentToX(x_offs);
+
+        position_x = Number(position_x) + Number();
+        $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("form");
+        //TODO request the chart position suit the pos y and x
+        $("form").append($("<div id='boxMX'><p class='msgMX'></p></div>"));
+        $('.msgMX').text(t);
+        var popMargTop = ($('#boxMX').height() + 24) / 2,
+            popMargLeft = ($('#boxMX').width() + 24) / 2;
+        $('#boxMX').css({'margin-top': -popMargTop, 'margin-left': -popMargLeft}).fadeIn(200);
+        //TODO positioning as box on chart
+        position_y = Number(position_y) + Number(y_offs);
+        position_x = Number(position_x) + Number(x_offs);
+        $("#boxMX").css({
+            display: true,
+            top: position_y + "px",
+            left: position_x + "px"
+        });
+        $("#boxMX").append($("<button id='accept' class='msgMX' >Igen</button>"));
+        $("#accept").css('color', 'green');
+        $("#accept").css({width: '80px', height: '20'});
+        $("#boxMX").append($("<button id='deny' class='msgMX'>Mégse</button>"));
+        $("#deny").css('color', 'red');
+        $("#deny").css({width: '80px', height: '20'});
+        $("#accept").click(function () {
+            instance.marker.points[modyfied_index] = instance.marker.data;
+            instance.chart.render();
+            $(this).remove();
+        });
+        $("#deny").click(function () {
+            $(this).remove()
+        });
+        $("#boxMX").click(function () {
+            $("#boxMX").remove()
+        });
+        $("#boxMX").click(function () {
+            $(this).remove()
+        });
+        //$("body").click(function() { $("#boxMX").remove()});
+    }
+
+    alertMarker_delete(t) {
+
+        let position_x = (this.convertPercentToX(this.data.box.x));
+        let position_y = (this.convertPercentToY(this.data.box.y));
+
+
+        // position_x=((instance.marker.data.box.x));
+        //position_y=((instance.marker.data.box.y));
+        $('#boxMX').remove();
+        //var canvas = document.getElementById('narda_chart');
+        //var width = canvas.width;
+        //var height = canvas.height;
+        var doc_width = document.body.clientWidth;
+        var doc_height = document.body.clientHeight;
+        //var y_offs=document.getElementById("narda_chart").offsetTop;
+        //var x_offs=document.getElementById("narda_chart").offsetLeft;
+        var col_height = $(".col-sm-6").height();
+        var form_height = $(".form").height();
+
+        var y_offs = Number(document.getElementById("form").offsetTop) + Number(col_height);
+        var x_offs = document.getElementById("form").offsetLeft;
+
+
+        position_x = Number(position_x) + Number()
+        $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
+        //TODO request the chart position suit the pos y and x
+        $("body").append($("<div id='boxMX'><p class='msgMX'></p></div>"));
+        $('.msgMX').text(t);
+        var popMargTop = ($('#boxMX').height() + 24) / 2,
+            popMargLeft = ($('#boxMX').width() + 24) / 2;
+        $('#boxMX').css({'margin-top': -popMargTop, 'margin-left': -popMargLeft}).fadeIn(200);
+        //TODO positioning as box on chart
+        position_y = Number(position_y) + Number(y_offs);
+        position_x = Number(position_x) + Number(x_offs);
+        $("#boxMX").css({
+            display: true,
+            top: position_y + "px",
+            left: position_x + "px"
+        });
+
+        $("#boxMX").append($("<button id='accept' class='msgMX'>Igen</button>"));
+        $("#accept").css('color', 'green');
+        $("#accept").css({width: '80px', height: '20'});
+        $("#boxMX").append($("<button id='deny' class='msgMX'>Mégse</button>"));
+        $("#deny").css('color', 'red');
+        $("#deny").css({width: '80px', height: '20'});
+        $("#accept").click(function () {
+            delete instance.marker.points[modyfied_index];
+            instance.chart.render();
+            $(this).remove();
+        });
+        $("#deny").click(function () {
+            $(this).remove()
+        });
+        $("#boxMX").click(function () {
+            $("#boxMX").remove()
+        });
+        $("#boxMX").click(function () {
+            $(this).remove()
+        });
+        //$("body").click(function() { $("#boxMX").remove()});
+    }
+
     // initialize
     initialize() {
         let instance = this.instance;
@@ -403,7 +401,7 @@ class Marker {
             var title = instance.options.tooltips.callbacks.title(tooltipItems, data);
             var label = instance.options.tooltips.callbacks.label(tooltipItems[0], data);
             //TODO fft interpolation, más módszerrel kell eldönteni !!!, all line not only data
-            if (interpolation_choose == 1) {
+            if (interpolation_choose === 1) {
                 //TODO lookup fft interpolation and lookup table
                 var frequency_lookup_fft = {
                     0: 0.50,
@@ -1007,25 +1005,6 @@ const sat_tandberg_initiable = {
         console.debug('sat_tandberg_initiable init chart');
         let ctx = this.getCanvasContext(element);
 
-        /*
-        options.options.tooltips.callbacks = {
-            label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' N koordináta';
-            }
-        };
-        */
-        /*
-        options.options.tooltips.callbacks={
-                    title: function (tooltipItems, data) {
-                        return (tooltipItems[0].xLabel);
-                    },
-                    label: function (tooltipItem, data) {
-                        return tooltipItem.yLabel + ' '+data.datasets[2].label +  ' koordináta';
-                    }
-
-        };
-        */
-
 
         options.options.tooltips.callbacks = {
 
@@ -1103,6 +1082,7 @@ const sat_tandberg_initiable = {
         }];
         delete options.options.type;
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1123,6 +1103,7 @@ const narda_initiable = {
             }
         };
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1140,6 +1121,7 @@ const occupancy_hp_initiable = {
             }
         };
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1175,6 +1157,7 @@ const urh_band_measure_hp_initiable = {
                 }]);
 //        general_chartable.setXAxisAsTime(options.options);
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1189,6 +1172,7 @@ const urh_band_measure_hp_tandberg_initiable = {
         };
         general_chartable.setXAxisAsTime(options.options);
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1247,6 +1231,7 @@ const field_strength_esmb_initiable = {
                 }]);
         delete options.options.type;
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1262,6 +1247,7 @@ const urh_demodulation_initiable = {
         };
         general_chartable.setXAxisAsTime(options.options);
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1276,6 +1262,7 @@ const antenna_rotator_initiable = {
         };
         general_chartable.setXAxisAsTime(options.options);
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1291,6 +1278,7 @@ const adam_relay_initiable = {
         };
         general_chartable.setXAxisAsTime(options.options);
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1305,6 +1293,7 @@ const miki_selector_initiable = {
         };
         general_chartable.setXAxisAsTime(options.options);
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1322,6 +1311,7 @@ const esmb_urh_initiable = {
         };
         general_chartable.setXAxisAsTime(options.options);
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1341,6 +1331,7 @@ const field_strength_ek_initiable = {
         };
         this.setXAxisAsTime(options.options);
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1350,25 +1341,6 @@ const gps_request_initiable = {
         console.debug('gps_request_initiable init chart');
 
         let ctx = this.getCanvasContext(element);
-
-        /*
-        options.options.tooltips.callbacks = {
-            label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' N koordináta';
-            }
-        };
-        */
-        /*
-        options.options.tooltips.callbacks={
-                    title: function (tooltipItems, data) {
-                        return (tooltipItems[0].xLabel);
-                    },
-                    label: function (tooltipItem, data) {
-                        return tooltipItem.yLabel + ' '+data.datasets[2].label +  ' koordináta';
-                    }
-
-        };
-        */
 
 
         options.options.tooltips.callbacks = {
@@ -1435,6 +1407,7 @@ const gps_request_initiable = {
                 }]);
         delete options.options.type;
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1570,7 +1543,6 @@ const duodem_histogram = {
         //delete options.options.type;
         this.chart = this.createChart(ctx, options);
         return this.chart;
-//        this.chart = this.createChart(ctx, options);
     }
 };
 
@@ -1604,6 +1576,7 @@ const esmb_fft_initiable = {
                 }]);
         delete options.options.type;
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 
 };
@@ -1652,6 +1625,7 @@ const esmb_fft_frequency_corr_initiable = {
         };
 
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1697,6 +1671,7 @@ const fft_frequency_corr_initiable = {
 
         delete options.options.type;
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1747,6 +1722,7 @@ const frequency_ek_fft_initiable = {
 
         delete options.options.type;
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };
 
@@ -1761,5 +1737,6 @@ const field_strength_hp_initiable = {
 
         general_chartable.setXAxisAsTime(options.options);
         this.chart = this.createChart(ctx, options);
+        return this.chart;
     }
 };

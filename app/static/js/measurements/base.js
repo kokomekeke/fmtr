@@ -112,7 +112,7 @@ class MeasureHandler {
         let errs = [];
         for (let field in errors) {
             $('#' + field).closest('.form-group').addClass('has-error');
-            if (typeof errors[field] == 'object') {
+            if (typeof errors[field] === 'object') {
                 errs.push(errors[field].join('<br>'));
             } else {
                 errs.push(errors[field]);
@@ -370,7 +370,7 @@ class MeasureHandler {
             dispatchEvent(measureFinishedEvent);
 
 
-        } else if (data.status == 'start') {
+        } else if (data.status === 'start') {
             this.calibrateChart(data);
             this.setStatus(true, data.measure_run_id);
 
@@ -386,7 +386,7 @@ class MeasureHandler {
                     dispatchEvent(event);
                 }
             }
-        } else if (data.status == 'alert_over') {
+        } else if (data.status === 'alert_over') {
             this.calibrateChart(data);
             this.setStatus(true, data.measure_run_id);
 
@@ -404,7 +404,7 @@ class MeasureHandler {
                 }
             }
 
-        } else if (data.status == 'alert_under') {
+        } else if (data.status === 'alert_under') {
             this.calibrateChart(data);
             this.setStatus(true, data.measure_run_id);
 
@@ -421,7 +421,7 @@ class MeasureHandler {
                     dispatchEvent(event);
                 }
             }
-        } else if (data.status == 'alert_normal') {
+        } else if (data.status === 'alert_normal') {
             this.calibrateChart(data);
             this.setStatus(true, data.measure_run_id);
 
@@ -439,7 +439,7 @@ class MeasureHandler {
                 }
             }
 
-        } else if (data.status == 'error') {
+        } else if (data.status === 'error') {
             this.handleErrors(data.errors);
         }
 
@@ -483,7 +483,7 @@ function refreshNormalizedReference() {
     console.log('mouse changing' + global_ref_level_normalized);
     //$('#ref_level_normalized').on('input change', function()
     //$('#ref_level_normalized').on('mousewheel', function(event){ #scrolling
-    if (global_ref_level_normalized == undefined) { //when we not yet choose any antenna before scrolling
+    if (global_ref_level_normalized === undefined) { //when we not yet choose any antenna before scrolling
         global_ref_level_normalized = document.getElementById("ref_level_normalized").value;
         ref_level_default = document.getElementById("ref_level_normalized").value;
 
