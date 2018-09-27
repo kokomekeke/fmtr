@@ -612,9 +612,6 @@ class Server(Kernel, Command):
             self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
             '''
             que_id_start = 1
-
-            print('wwwwwwwwwwwwww')
-            print(self.workstation.slug)
             if self.workstation.slug=='hun_tarnok_urh':
                 print('go into ws')
                 self.max_que_id=22
