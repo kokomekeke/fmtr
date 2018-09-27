@@ -5,7 +5,7 @@ class BaseMeasureResult {
 
     init(element) {
         this.initVariables(element);
-        this.initChart(this.element);
+        this.initChart(element, Object.assign({}, this.default_options));
         this.initEventListeners();
 
         this.updateActiveData();
@@ -70,7 +70,7 @@ class BaseMeasureResult {
             let calculations = null;
             let results_element = $('#results');
 
-            calculations = additional_calculation ? additional_calculation : {}
+            calculations = additional_calculation ? additional_calculation : {};
 
             if (calculations) {
                 let container = results_element.find('tbody');

@@ -34,7 +34,7 @@ class MeasureHandler {
 
     init() {
         console.log('MeasureHandler[' + this.name + ']', 'initialize ...');
-        this.initChart(this.element);
+        this.initChart(this.element, this.default_options);
         this.initForm();
         this.initStream();
         this.postProcessData(this.chart_data);

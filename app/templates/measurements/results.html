@@ -32,7 +32,9 @@
                 <div class="panel panel-default">
                     <div class="panel-body">
                         {% for c in presentation_charts %}
-                            <canvas id="{{c.id}}" width="150" height="100"></canvas>
+                            <div>
+                                <canvas id="{{c.id}}" width="150" height="100"></canvas>
+                            </div>
                         {% endfor %}
 
                     </div>

@@ -159,8 +159,8 @@ function alertMarker_delete(t) {
 }
 
 class Marker {
-    constructor(chartable) {
-        this.instance = chartable;
+    constructor(chartInstance) {
+        this.instance = chartInstance;
 
         this.pointer = {
             x: 0,
@@ -168,7 +168,7 @@ class Marker {
         };
 
         this.data = {
-            index: 0,
+            index: chartInstance.id,
 
             selected: false,
 
@@ -219,21 +219,20 @@ class Marker {
     }
 
     pointerIsInBox(box) {
-        var boxX = this.instance.marker.convertPercentToX(box.x);
-        var boxY = this.instance.marker.convertPercentToY(box.y);
-        var pointerX = this.instance.marker.convertPercentToX(this.instance.marker.pointer.x);
-        var pointerY = this.instance.marker.convertPercentToY(this.instance.marker.pointer.y);
+        var boxX = this.convertPercentToX(box.x);
+        var boxY = this.convertPercentToY(box.y);
+        var pointerX = this.convertPercentToX(this.pointer.x);
+        var pointerY = this.convertPercentToY(this.pointer.y);
 
         return ((pointerX > boxX) && (pointerX < (boxX + box.width)) && (pointerY > boxY) && (pointerY < (boxY + box.height)));
     }
 
     onMouseDownHandler(event) {
-        var modyfied_index = (this.instance.marker.data.index * max_curve_num) + current_line_index;
 
 
-        if (this.instance.marker.dragAndDrop.lastSelectedBoxIndex == null) {
+        if (this.dragAndDrop.lastSelectedBoxIndex == null) {
 
-            if (this.instance.marker.points[modyfied_index] == null) {
+            if (this.points[modyfied_index] == null) {
                 //TODO put set button int
 
 
@@ -247,11 +246,11 @@ class Marker {
             }
         } else {
             // start "drag and drop"
-            this.instance.marker.dragAndDrop.active = true;
+            this.dragAndDrop.active = true;
             // set "drag and drop" start position
 
-            this.instance.marker.dragAndDrop.startPosition.x = event.layerX;
-            this.instance.marker.dragAndDrop.startPosition.y = event.layerY;
+            this.dragAndDrop.startPosition.x = event.layerX;
+            this.dragAndDrop.startPosition.y = event.layerY;
         }
 
         //console.log('Add new marker', this.instance.marker.points);
@@ -259,7 +258,7 @@ class Marker {
             $.ajax({
                 type: "POST",
                 url: '/markers/' + this.instance.measureResultId,
-                data: JSON.stringify(this.instance.marker.points),
+                data: JSON.stringify(this.points),
                 success: function (response) {
                     //console.log('Markers saved for measure-result:', this.instance.measureResultId, response);
                 },
@@ -275,7 +274,7 @@ class Marker {
 
         // render markers
         //console.log('RENDER BOX');
-        this.instance.chart.render();
+        this.instance.render();
 
     }
 
@@ -284,17 +283,17 @@ class Marker {
 
     onMouseUpHandler(event) {
 
-        if (this.instance.marker.dragAndDrop.lastSelectedBoxIndex != null) {
-            var point = this.instance.marker.points[this.instance.marker.dragAndDrop.lastSelectedBoxIndex];
+        if (this.dragAndDrop.lastSelectedBoxIndex != null) {
+            var point = this.points[this.dragAndDrop.lastSelectedBoxIndex];
 
             // finalize "drag and drop"
-            point.box.x = this.instance.marker.convertXToPercent(this.instance.marker.convertPercentToX(point.box.x) + point.box.offsetX);
+            point.box.x = this.convertXToPercent(this.convertPercentToX(point.box.x) + point.box.offsetX);
             point.box.offsetX = 0;
-            point.box.y = this.instance.marker.convertYToPercent(this.instance.marker.convertPercentToY(point.box.y) + point.box.offsetY);
+            point.box.y = this.convertYToPercent(this.convertPercentToY(point.box.y) + point.box.offsetY);
             point.box.offsetY = 0;
 
             // stop "drag and drop"
-            this.instance.marker.dragAndDrop.active = false;
+            this.dragAndDrop.active = false;
         }
 
         // render markers
@@ -321,7 +320,7 @@ class Marker {
             // update point and box selection
 
             this.dragAndDrop.lastSelectedBoxIndex = null;
-            this.instance.getDatasetMeta(0).data.forEach(function (element, index) {
+            this.instance.data.datasets[0].data.forEach(function (element, index) {
                 if (this.points[index] != null) {
                     var point = this.points[index];
 
@@ -340,7 +339,7 @@ class Marker {
         }
 
         // render markers
-        this.instance.chart.render(this.instance.chart);
+        this.instance.render(this.instance);
     }
 
     // initialize
@@ -577,8 +576,7 @@ class Marker {
 
             // set data
             //console.log('drawing marker box///////////////'+JSON.stringify(tooltipItems[0]));
-
-            instance.marker.data = {
+            Object.assign(instance.marker.data, {
 
                 index: tooltipItems[0].index,
                 //TODO putting here the set and cancel button
@@ -594,7 +592,7 @@ class Marker {
                     width: width,
                     height: height
                 }
-            };
+            });
 
 
         };
@@ -870,10 +868,10 @@ const general_chartable = {
         });
 
         // create a new chart
-        let instance = new Chart(context, options);
+        var instance = new Chart(context, options);
 
         // initialize marker
-        instance.marker = new Marker(instance);
+            instance.marker = new Marker(instance);
 
         // initialize marker extension
         instance.marker.initialize();
@@ -991,10 +989,10 @@ const general_chartable = {
 
 
 const base_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('base_initiable init chart');
         let ctx = general_chartable.getCanvasContext(element);
-        this.chart = general_chartable.createChart(ctx, general_chartable   .default_options);
+        this.chart = general_chartable.createChart(ctx, general_chartable.default_options);
         return chart;
     }
 
@@ -1003,19 +1001,19 @@ const base_initiable = {
 
 
 const sat_tandberg_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('sat_tandberg_initiable init chart');
         let ctx = this.getCanvasContext(element);
 
         /*
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' N koordináta';
             }
         };
         */
         /*
-        this.default_options.options.tooltips.callbacks={
+        options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
                         return (tooltipItems[0].xLabel);
                     },
@@ -1027,7 +1025,7 @@ const sat_tandberg_initiable = {
         */
 
 
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
 
             title: function (tooltipItems, data) {
                 return (tooltipItems[0].xLabel);
@@ -1044,15 +1042,15 @@ const sat_tandberg_initiable = {
         };
 
 
-        this.default_options.data.datasets[0].type = 'line';
-        general_chartable.setXAxisAsTime(this.default_options.options);
+        options.data.datasets[0].type = 'line';
+        general_chartable.setXAxisAsTime(options.options);
 
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.data.datasets[0].yAxisID = 'left_axis';
+        options.data.datasets[0].type = 'line';
+        options.data.datasets[0].yAxisID = 'left_axis';
 
 
-        this.default_options.data.datasets =
-            this.default_options.data.datasets.concat(
+        options.data.datasets =
+            options.data.datasets.concat(
                 [
                     {
                         yAxisID: "right_axis",
@@ -1085,7 +1083,7 @@ const sat_tandberg_initiable = {
                 ]);
 
 
-        this.default_options.options.scales.yAxes = [{
+        options.options.scales.yAxes = [{
             id: "left_axis",
             scaleLabel: {
                 display: true,
@@ -1101,20 +1099,20 @@ const sat_tandberg_initiable = {
             },
             position: 'right'
         }];
-        delete this.default_options.options.type;
-        this.chart = this.createChart(ctx, this.default_options);
+        delete options.options.type;
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 
 const narda_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('narda_initiable init chart');
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 0;
         let ctx = this.getCanvasContext(element);
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             button: function (tooltipItems, data) {
                 return (tooltipItems[0].xLabel);
             },
@@ -1122,42 +1120,42 @@ const narda_initiable = {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.chart = this.createChart(ctx, this.default_options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const occupancy_hp_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('occupancy_hp_initiable init chart');
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 0;
         let ctx = this.getCanvasContext(element);
 
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.chart = this.createChart(ctx, this.default_options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const urh_band_measure_hp_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('urh_band_measure_hp_initiable init chart');
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 0;
         let ctx = this.getCanvasContext(element);
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.data.datasets =
-            this.default_options.data.datasets.concat(
+        options.data.datasets[0].type = 'line';
+        options.data.datasets =
+            options.data.datasets.concat(
                 [{
 
                     type: 'line',
@@ -1173,35 +1171,35 @@ const urh_band_measure_hp_initiable = {
                     borderColor: 'rgba(228, 122, 15, 0.9)',
                     data: []
                 }]);
-//        general_chartable.setXAxisAsTime(this.default_options.options);
-        this.chart = this.createChart(ctx, this.default_options);
+//        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const urh_band_measure_hp_tandberg_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('urh_band_measure_hp_tandberg_initiable init chart');
         let ctx = this.getCanvasContext(element);
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        general_chartable.setXAxisAsTime(this.default_options.options);
-        this.chart = this.createChart(ctx, this.default_options);
+        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 
 const field_strength_esmb_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('esmb_initiable init chart');
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 0;
 
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             title: function (tooltipItems, data) {
                 return (tooltipItems[0].xLabel);
             },
@@ -1213,19 +1211,19 @@ const field_strength_esmb_initiable = {
 
         };
 
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.data.datasets[0].label = 'Térerősség';
-        this.default_options.options.scales.xAxes = [{
+        options.data.datasets[0].type = 'line';
+        options.data.datasets[0].label = 'Térerősség';
+        options.options.scales.xAxes = [{
 
             scaleLabel: {
                 display: true,
                 labelString: 'Time'
             }
         }];
-        general_chartable.setXAxisAsTime(this.default_options.options);
+        general_chartable.setXAxisAsTime(options.options);
 
-        this.default_options.data.datasets =
-            this.default_options.data.datasets.concat(
+        options.data.datasets =
+            options.data.datasets.concat(
                 [{
 
                     type: 'line',
@@ -1245,88 +1243,88 @@ const field_strength_esmb_initiable = {
                     data: [],
                     xValueType: "dateTime"
                 }]);
-        delete this.default_options.options.type;
-        this.chart = this.createChart(ctx, this.default_options);
+        delete options.options.type;
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const urh_demodulation_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('urh_demodulation_initiable init chart');
         let ctx = this.getCanvasContext(element);
 
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        general_chartable.setXAxisAsTime(this.default_options.options);
-        this.chart = this.createChart(ctx, this.default_options);
+        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const antenna_rotator_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('antenna_rotator_initiable init chart');
         let ctx = this.getCanvasContext(element);
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        general_chartable.setXAxisAsTime(this.default_options.options);
-        this.chart = this.createChart(ctx, this.default_options);
+        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 
 const adam_relay_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('adam_relay_initiable init chart');
         let ctx = this.getCanvasContext(element);
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        general_chartable.setXAxisAsTime(this.default_options.options);
-        this.chart = this.createChart(ctx, this.default_options);
+        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const miki_selector_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('miki_selector_initiable init chart');
         let ctx = this.getCanvasContext(element);
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        general_chartable.setXAxisAsTime(this.default_options.options);
-        this.chart = this.createChart(ctx, this.default_options);
+        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const esmb_urh_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('esmb_urh_initiable init chart');
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 0;
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
-        general_chartable.setXAxisAsTime(this.default_options.options);
-        this.chart = this.createChart(ctx, this.default_options);
+        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const field_strength_ek_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('field_strength_ek_initiable init chart');
 
         current_line_index = 0; //only those measurement required this which has more than 1 data
@@ -1334,32 +1332,32 @@ const field_strength_ek_initiable = {
         interpolation_choose = 0;
         let ctx = this.getCanvasContext(element);
 
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV';
             }
         };
-        this.setXAxisAsTime(this.default_options.options);
-        this.chart = this.createChart(ctx, this.default_options);
+        this.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 
 const gps_request_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('gps_request_initiable init chart');
 
         let ctx = this.getCanvasContext(element);
 
         /*
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' N koordináta';
             }
         };
         */
         /*
-        this.default_options.options.tooltips.callbacks={
+        options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
                         return (tooltipItems[0].xLabel);
                     },
@@ -1371,7 +1369,7 @@ const gps_request_initiable = {
         */
 
 
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             title: function (tooltipItems, data) {
                 return (tooltipItems[0].xLabel);
             },
@@ -1384,25 +1382,25 @@ const gps_request_initiable = {
         };
 
 
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.options.scales.yAxes = [{
+        options.data.datasets[0].type = 'line';
+        options.options.scales.yAxes = [{
 
             scaleLabel: {
                 display: true,
                 labelString: 'Fok'
             }
         }];
-        this.default_options.options.scales.xAxes = [{
+        options.options.scales.xAxes = [{
 
             scaleLabel: {
                 display: true,
                 labelString: 'Time'
             }
         }];
-        general_chartable.setXAxisAsTime(this.default_options.options);
+        general_chartable.setXAxisAsTime(options.options);
 
-        this.default_options.data.datasets =
-            this.default_options.data.datasets.concat(
+        options.data.datasets =
+            options.data.datasets.concat(
                 [{
 
                     //type: 'line',
@@ -1433,25 +1431,25 @@ const gps_request_initiable = {
                     data: [],
                     xValueType: "dateTime"
                 }]);
-        delete this.default_options.options.type;
-        this.chart = this.createChart(ctx, this.default_options);
+        delete options.options.type;
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const duodem_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('duodem_initiable init chart');
-        base_initiable.initChart(element);
+        super.initChart(element, options);
 
 
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel;
             }
         };
 
 
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             title: function (tooltipItems, data) {
                 return (tooltipItems[0].xLabel);
             },
@@ -1468,7 +1466,7 @@ const duodem_initiable = {
 
 
         /*
-        this.default_options.options.tooltips.callbacks={
+        options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
                         return (tooltipItems[0].xLabel);
                     },
@@ -1482,21 +1480,21 @@ const duodem_initiable = {
         */
 
 
-        this.default_options.options.scales.xAxes = [{
+        options.options.scales.xAxes = [{
 
             scaleLabel: {
                 display: true,
                 labelString: 'Time'
             }
         }];
-        general_chartable.setXAxisAsTime(this.default_options.options);
+        general_chartable.setXAxisAsTime(options.options);
 
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.data.datasets[0].yAxisID = 'left_axis';
+        options.data.datasets[0].type = 'line';
+        options.data.datasets[0].yAxisID = 'left_axis';
 
 
-        this.default_options.data.datasets =
-            this.default_options.data.datasets.concat(
+        options.data.datasets =
+            options.data.datasets.concat(
                 [
                     {
                         yAxisID: "right_axis",
@@ -1520,7 +1518,7 @@ const duodem_initiable = {
                 ]);
 
 
-        this.default_options.options.scales.yAxes = [
+        options.options.scales.yAxes = [
 
             {
                 id: "left_axis",
@@ -1543,26 +1541,26 @@ const duodem_initiable = {
 
         console.log('creat default chart');
 
-        delete this.default_options.options.type;
-//        this.chart = this.createChart(ctx, this.default_options);
+        delete options.options.type;
+//        this.chart = this.createChart(ctx, options);
     }
 };
 
 const duodem_histogram = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('duodem_initiable init chart');
 
         let ctx = this.getCanvasContext(element);
         //TODO disable all tooltip
 
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel;
             }
         };
 
 
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             title: function (tooltipItems, data) {
                 return (tooltipItems[0].xLabel);
             },
@@ -1576,26 +1574,26 @@ const duodem_histogram = {
         };
 
 
-        this.default_options.type = 'bar';
+        options.type = 'bar';
 
-        //delete this.default_options.options.type;
-        this.chart = this.createChart(ctx, this.default_options);
+        //delete options.options.type;
+        this.chart = this.createChart(ctx, options);
         return this.chart;
-//        this.chart = this.createChart(ctx, this.default_options);
+//        this.chart = this.createChart(ctx, options);
     }
 };
 
 
 const esmb_fft_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('esmb_fft_initiable init chart');
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 1;
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.data.datasets =
-            this.default_options.data.datasets.concat(
+        options.data.datasets[0].type = 'line';
+        options.data.datasets =
+            options.data.datasets.concat(
                 [{
 
                     type: 'line',
@@ -1613,20 +1611,20 @@ const esmb_fft_initiable = {
                     radius: 0,
                     data: []
                 }]);
-        delete this.default_options.options.type;
-        this.chart = this.createChart(ctx, this.default_options);
+        delete options.options.type;
+        this.chart = this.createChart(ctx, options);
     }
 
 };
 
 const esmb_fft_frequency_corr_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 1;
-        this.default_options.data.datasets =
-            this.default_options.data.datasets.concat(
+        options.data.datasets =
+            options.data.datasets.concat(
                 [{
                     type: 'line',
                     label: 'OBW',
@@ -1656,26 +1654,26 @@ const esmb_fft_frequency_corr_initiable = {
                 }]);
 
         console.debug('esmb_fft_frequency_corr_initiable init chart');
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV';
             }
         };
 
-        this.chart = this.createChart(ctx, this.default_options);
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const fft_frequency_corr_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 1;
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.data.datasets[0].label = 'dBuV';
-        this.default_options.data.datasets =
-            this.default_options.data.datasets.concat(
+        options.data.datasets[0].type = 'line';
+        options.data.datasets[0].label = 'dBuV';
+        options.data.datasets =
+            options.data.datasets.concat(
                 [{
                     type: 'line',
                     label: 'OBW',
@@ -1706,21 +1704,21 @@ const fft_frequency_corr_initiable = {
 
         console.debug('fft_frequency_corr_initiable init chart');
 
-        delete this.default_options.options.type;
-        this.chart = this.createChart(ctx, this.default_options);
+        delete options.options.type;
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const frequency_ek_fft_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 1;
-        this.default_options.data.datasets[0].type = 'line';
-        this.default_options.data.datasets[0].label = 'dBuV';
-        this.default_options.data.datasets =
-            this.default_options.data.datasets.concat(
+        options.data.datasets[0].type = 'line';
+        options.data.datasets[0].label = 'dBuV';
+        options.data.datasets =
+            options.data.datasets.concat(
                 [{
                     type: 'line',
                     label: 'OBW',
@@ -1750,27 +1748,27 @@ const frequency_ek_fft_initiable = {
                 }]);
 
         console.debug('frequency_ek_fft_initiable init chart');
-        this.default_options.options.tooltips.callbacks = {
+        options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV';
             }
         };
 
-        delete this.default_options.options.type;
-        this.chart = this.createChart(ctx, this.default_options);
+        delete options.options.type;
+        this.chart = this.createChart(ctx, options);
     }
 };
 
 const field_strength_hp_initiable = {
-    initChart(element) {
+    initChart(element, options) {
         console.debug('field_strength_hp_initiable init chart');
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 0;
         let ctx = this.getCanvasContext(element);
-        delete this.default_options.options.tooltips.callbacks.title;
+        delete options.options.tooltips.callbacks.title;
 
-        general_chartable.setXAxisAsTime(this.default_options.options);
-        this.chart = this.createChart(ctx, this.default_options);
+        general_chartable.setXAxisAsTime(options.options);
+        this.chart = this.createChart(ctx, options);
     }
 };
