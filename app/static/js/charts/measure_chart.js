@@ -239,7 +239,7 @@ class Marker {
         //x_offs=instance.marker.convertPercentToX(x_offs);
 
         position_x = Number(position_x) + Number();
-        $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("form");
+        $("<style type='text/css'></style>").appendTo("form");
         //TODO request the chart position suit the pos y and x
         $("form").append($("<div id='boxMX'><p class='msgMX'></p></div>"));
         $('.msgMX').text(t);

@@ -1,0 +1,67 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="fmeter-shared-styles.html">
+
+<dom-module id="fmeter-marker-view">
+    <template>
+        <style include="fmeter-shared-styles">
+            :host {
+                display: block;
+                @apply --layout-vertical;
+            }
+
+            #boxMX {
+                display: none;
+                background: #333;
+                border: 2px solid #ddd;
+                float: left;
+                position: absolute;
+                top: 1%;
+                left: 1%;
+                z-index: 99999;
+                box-shadow: 0px 0px 20px #999;
+                -moz-box-shadow: 0px 0px 20px #999;
+                -webkit-box-shadow: 0px 0px 20px #999;
+                border-radius: 6px 6px 6px 6px;
+                -moz-border-radius: 6px;
+                -webkit-border-radius: 6px;
+                font: 13px Arial, Helvetica, sans-serif;
+                padding: 6px 6px 4px;
+                width: 100px;
+                color: white;
+            }
+
+
+        </style>
+    </template>
+
+    <script>
+        class FmeterMarkerView extends Polymer.Element {
+            static get is() {
+                return 'fmeter-marker-view';
+            }
+
+            static get properties() {
+                return {};
+            }
+
+            static get observers() {
+                return [];
+            }
+        }
+
+        window.customElements.define(FmeterMarkerView.is, FmeterMarkerView);
+
+
+    </script>
+</dom-module>
