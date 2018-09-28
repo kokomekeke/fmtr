@@ -9,7 +9,7 @@ class EquipmentEsmbURH(Equipment):
     measurement=0
     offset_freq=0
     bandw=0
-    att=0
+    att_stat=0
 
     def config(self, parameters):
         print('act emsb conf params'+str(parameters))
@@ -60,23 +60,50 @@ class EquipmentEsmbURH(Equipment):
     def duod_meas(self, parameters):
         ip_addr = str(parameters['ip_addr_esmb_f'])
         port = str(parameters['port_esmb_f'])
+        interval = int(parameters["interval"])
+        period = int(parameters["period"])
 
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
-                                                            write_termination='\n', read_termination='\n')
+        if self.instance is None:
+            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+                                                                write_termination='\n', read_termination='\n')
+
+            # choose the required measure mode
+
         self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
         self.write_instance("SENS:FUNC 'BAND'")
 
+        for x in range(0, int(interval / period)):
+            start_time = time.time()
 
-        measurement_all = self.query_instance('SENS:DATA?')
+            measurement_all = self.query_instance('SENS:DATA?')
 
-        splitted_measurement_data = measurement_all.split(',')
+            splitted_measurement_data = measurement_all.split(',')
+
+            #print("data result:" + str(measurement_all))
+
+            self.measurement = splitted_measurement_data[0]
+            self.offset_freq = float(splitted_measurement_data[1])
+            self.bandw = float(splitted_measurement_data[2])
+
+            # if float(measurement) >= 85:
+            #   self.write_instance('INP:ATT:AUTO OFF')
+            # else:
+            # else:
+            self.write_instance('INP:ATT:AUTO ON')
+
+            att = int(self.query_instance('INPut:ATTenuation:STATe?'))
+            if att == 1:
+                # TODO: akkor itt most ez is egy globális változóba íródjon?
+                self.att_stat = 30  # this variable is a global variable, we need to store it for the later reuse
+            else:
+                self.att_stat = 0
 
 
-        self.measurement = splitted_measurement_data[0]
-        self.offset_freq = float(splitted_measurement_data[1])
-        self.bandw = float(splitted_measurement_data[2])
-        self.real_frequency=float(float(parameters['frequency_f']))+ float(self.offset_freq)
-        self.att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
+            self.measurement = splitted_measurement_data[0]
+            self.offset_freq = float(splitted_measurement_data[1])
+            self.bandw = float(splitted_measurement_data[2])
+            self.real_frequency=float(float(parameters['frequency_f']))+ float(self.offset_freq)
+            #self.att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
 
 
         #self.write_instance('INP:ATT:AUTO ON')

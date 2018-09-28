@@ -9,6 +9,7 @@ import numpy as np
 import binascii
 import struct
 import datetime
+import threading
 
 import threading
 from threading import Thread, Event
@@ -119,8 +120,13 @@ class EquipmentDuodem(Equipment):
 
         #duodem_functions.hw_reset(port)
         #time.sleep(10)
+        #self.esmb_module.duod_meas(parameters).Popen
+        thread = threading.Thread(target=self.esmb_module.duod_meas, args=[parameters])
+        thread.start()
+        print('thread end prog cont running')
+        #subprocess.Popen(self.esmb_module.duod_meas(parameters), 1)
         duodem_functions.if2_restart(port)
-        time.sleep(2)
+        time.sleep(1)
         duodem_functions.cont_if2_measure(port)
 
 
@@ -143,7 +149,7 @@ class EquipmentDuodem(Equipment):
             self.ready.wait()
             #time.sleep(0.2)
             #print('current duodem inputval:'+str(duod.inputval))
-            self.esmb_module.duod_meas(parameters)
+
             esmb_val = self.esmb_module.measurement
             esmb_freq = self.esmb_module.offset_freq
             att_stat = self.esmb_module.att_stat
