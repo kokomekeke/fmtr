@@ -39,6 +39,7 @@ class NardaFormFactory():
 # TODO: the antenna name should be a uuid.
 
 class NardaForm(BaseMeasureForm):
+
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),
         validators=[
@@ -268,7 +269,7 @@ class NardaForm(BaseMeasureForm):
             # DataRequired('Input attenuator is required.'),
             NumberRange(min=0, max=50, message='Bemeneti csillapító értéke 0 és 50 között kell legyen.')
         ],
-        default='0')
+        default=30)
 
     #TODO set to default antenna in html
     ant_k_fact = FloatField(
