@@ -39,7 +39,7 @@ class NardaFormFactory():
 # TODO: the antenna name should be a uuid.
 
 class NardaForm(BaseMeasureForm):
-    att_offs=30
+
     antenna = QuerySelectField(
         label=labels.get_label('antenna'),
         validators=[
@@ -259,7 +259,7 @@ class NardaForm(BaseMeasureForm):
         validators=[
             # DataRequired('Referencia szint szükséges!'),
         ],
-        default=(k_fact+107-att_offs))
+        default=(k_fact+107))
 
 
     #TODO this should be performed in html, this directly come from ref_level
@@ -269,7 +269,7 @@ class NardaForm(BaseMeasureForm):
             # DataRequired('Input attenuator is required.'),
             NumberRange(min=0, max=50, message='Bemeneti csillapító értéke 0 és 50 között kell legyen.')
         ],
-        default=att_offs)
+        default=30)
 
     #TODO set to default antenna in html
     ant_k_fact = FloatField(
