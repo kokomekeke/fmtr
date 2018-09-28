@@ -54,6 +54,7 @@ class DuodemMeasureHandler extends MeasureHandler {
         //TODO take care data_itu_avg occuring only after 60 sec!!!!!!!!!4
         //var arr = $.parseJSON(data);
 
+        console.log('ALERT MAX in chart:'+JSON.stringify(data.data_limit_max));
         this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red', "left_axis");
         this.initAndSetDataset(4, data.data_limit_min, this.unit, 'MIN limit', 'yellow', "left_axis");
         //TODO suit to current data
