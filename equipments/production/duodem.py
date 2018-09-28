@@ -23,6 +23,44 @@ current_kernel = app.kernel()
 #TODO serial port start by program!!!!!
 my_duodem = app.kernel().service('duodem_phy')
 
+
+class Timeout():
+    """Timeout class using ALARM signal."""
+
+    class Timeout(Exception):
+        pass
+
+    def __init__(self, sec):
+        print('initialize tmo:'+str(sec))
+
+        self.sec = sec
+
+    def __enter__(self):
+        print('enter into proc')
+        time.sleep(self.sec)
+        return 0
+
+    def __exit__(self, *args):
+        print('exit from proc')
+        return args
+
+    def raise_timeout(self, *args):
+        raise Timeout.Timeout()
+
+class counter_2():
+    validation=False
+    def counter(self, sleep_time):
+        print('get into counter')
+        time.sleep(sleep_time)
+        print('finish counter')
+        if self.validation==True:
+            return 0
+        else:
+            raise Timeout.Timeout()
+
+
+
+
 @kernel.service_decorator('duodem_eq')
 class EquipmentDuodem(Equipment):
     saying='none'
@@ -38,6 +76,11 @@ class EquipmentDuodem(Equipment):
     ready = Event()
     last_max_index='none'
     pi_bytes='none'
+
+    def counter(self, sleep_time):
+        time.sleep(sleep_time)
+        print('get into counter')
+        raise Timeout.Timeout()
 
 
     def config(self, parameters):
@@ -95,6 +138,11 @@ class EquipmentDuodem(Equipment):
 
         print("emb_urh config finished")
 
+    def test_request(arg=None):
+        """Your http request."""
+        time.sleep(10)
+        return arg
+
     def measure(self, parameters):
         my_duodem = app.kernel().service('duodem_phy')
         #print('doudem during measure')
@@ -148,7 +196,35 @@ class EquipmentDuodem(Equipment):
         start = time.time()
         while datetime.datetime.now().timestamp() - start < int(parameters['interval']):
             #time.sleep(1) #instead of this we should apply a waiting time
-            self.ready.wait()
+            before_waiting=time.time()
+            try:
+                with Timeout(1):
+                    (self.ready.wait())
+                    #self.test_request()
+                with Timeout(1):
+                    self.test_request()
+
+            except Timeout.Timeout:
+                print("Timeout occur in duod")
+
+            '''
+            try:
+
+                #time.sleep(1)
+                #launch a counter
+
+                cnt=counter_2()
+                thread = threading.Thread(target=cnt.counter, args=[1])
+                thread.start()
+                #time.sleep(10)
+                self.ready.wait()
+                cnt.validation=True
+
+
+            except Counter.Timeout:
+                print('timeout has detected in duod')
+            '''
+            print('wait for data:'+str(time.time()-before_waiting))
             #time.sleep(0.2)
             #print('current duodem inputval:'+str(duod.inputval))
 
@@ -971,6 +1047,7 @@ class ch2_status(object):
         #print('current result:' + str(self.saying))
 
         #yield dict(time=start_time, results=spectrum)
+
 
 
 '''

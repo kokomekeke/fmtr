@@ -34,8 +34,8 @@ class EquipmentEsmbURH(Equipment):
         det = str(parameters['det_f'])
         rot_req = (parameters['rot_req_f'])
 
-        miki_module = miki_selector.EquipmentMikiSELECTOR()
-        miki_module.config(parameters)
+        #miki_module = miki_selector.EquipmentMikiSELECTOR()
+        #miki_module.config(parameters)
 
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
