@@ -301,6 +301,7 @@ class duodem(EventSystem):
         while(self.serial_enable==True):
             try:
                 self.s = self.ser.read()
+                validation=self.s[0]
             except:
                 self.ser.close()
                 #self.ser.open()
@@ -308,37 +309,54 @@ class duodem(EventSystem):
                 break
             #wating till a begin char not occur
 
-            while self.s[0]!=254:
+            while validation!=254:
 
                 try:
-                    self.s=self.ser.read()
+                    self.s=self.ser.read
+                    self.validation=self.s[0]
                     #self.s[0] != 254
-                except IndexError:
-                    self.ser.close()
+                except:
+                    #self.ser.close()
                     break
 
             trace=self.s
             #except when none
             try:
-                while self.s[0]!=255:
-                    self.s = self.ser.read()  # read 1 byte
-                    message = self.s
-                    trace=trace+self.s
+                validation=self.s[0]
+                message_type=True
+            except:
+                message_type=False
+            print('curr trac:'+str(trace))
+            while validation!=255:
+
+
+                    try:
+                        self.s = self.ser.read()  # read 1 byte
+
+                        message = self.s
+                        trace = trace + self.s
+                        message_type = True
+                        validation=self.s[0]
+                    except:
+                        message_type=False
+                        break
                     self.pole=bool(1-self.pole)
                     i = i + cnt
                     #print('part val:'+str(self.s))
 
                 #here we need check the crc
-
+            if message_type==True:
                 self.m = (trace) #put full message into self.m variable
-                #self.pole = bool(1 - self.pole) #the end of the prev process generates a negation of pole
+                    #self.pole = bool(1 - self.pole) #the end of the prev process generates a negation of pole
                 self.pole=i2
-                #print(self.m)
+                    #print(self.m)
                 self.trigger("speakEvent") #assert event after every data packets
-                #print('phy read:'+str(self.m))
-                i2=i2+1
-            except:
-                current_kernel.app.logger.info("wrong event during reading")
+                    #print('phy read:'+str(self.m))
+            i2=i2+1
+
+            #current_kernel.app.logger.info("wrong event during reading")
+                #TODO jump out from cycle
+
 
         self.ser.close()
 

@@ -72,11 +72,11 @@ class EquipmentDuodem(Equipment):
         #miki_module=miki_selector.EquipmentMikiSELECTOR()
         #miki_module.config(parameters)
 
-
+        '''
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
             rotator_module.config(parameters)
-        '''
+        
         #TODO handle configuration functions, neccessary for every scheduled measures
         duodem_functions.ch1_mod_sel(1, ch1_mod)
         duodem_functions.wbfm_noise_dam_set(1, wbfm_noise_dam)
@@ -93,7 +93,7 @@ class EquipmentDuodem(Equipment):
             duodem_functions.ch1_status(1) #this is the ch1 's status, cont if2 request
         '''
 
-        print("config finished")
+        print("emb_urh config finished")
 
     def measure(self, parameters):
         my_duodem = app.kernel().service('duodem_phy')
@@ -123,10 +123,12 @@ class EquipmentDuodem(Equipment):
         #self.esmb_module.duod_meas(parameters).Popen
         thread = threading.Thread(target=self.esmb_module.duod_meas, args=[parameters])
         thread.start()
+        #duodem_functions.hw_reset(port)
+        #time.sleep(10)
         print('thread end prog cont running')
         #subprocess.Popen(self.esmb_module.duod_meas(parameters), 1)
         duodem_functions.if2_restart(port)
-        time.sleep(1)
+        time.sleep(2)
         duodem_functions.cont_if2_measure(port)
 
 
