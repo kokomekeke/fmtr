@@ -31,9 +31,7 @@ class DbHandler:
 
         if thread_id not in self.dbs:
             db = app.kernel().service('db')
-            #print('trying to make connections')
             connection = db.engine.connect()
-            #TODO count the connections
             # options = dict(bind=connection, binds={})
             # session = db.create_scoped_session(options=options)
             # db.session = session
@@ -46,7 +44,6 @@ class DbHandler:
             #     self.dbs[thread_id] = SQLAlchemy(self.app)
             # # self.dbs[thread_id] = app.kernel().service('db')
             # self.sessions[thread_id] = self.make_new_session()
-            #print('finish connections')
 
         def handle(*args, **kwargs):
             func = getattr(self.sessions[thread_id], item)
