@@ -10,6 +10,7 @@ class EquipmentEsmbURH(Equipment):
     offset_freq=0
     bandw=0
     att_stat=0
+    real_frequency=0
 
     def config(self, parameters):
         print('act emsb conf params'+str(parameters))
@@ -34,8 +35,8 @@ class EquipmentEsmbURH(Equipment):
         det = str(parameters['det_f'])
         rot_req = (parameters['rot_req_f'])
 
-        #miki_module = miki_selector.EquipmentMikiSELECTOR()
-        #miki_module.config(parameters)
+        miki_module = miki_selector.EquipmentMikiSELECTOR()
+        miki_module.config(parameters)
 
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()

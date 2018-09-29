@@ -326,7 +326,7 @@ class duodem(EventSystem):
                 message_type=True
             except:
                 message_type=False
-            print('curr trac:'+str(trace))
+            #print('curr trac:'+str(trace))
             while validation!=255:
 
 
