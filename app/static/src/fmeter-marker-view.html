@@ -11,6 +11,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
+<link rel="import" href="../bower_components/paper-input/paper-input.html">
 <link rel="import" href="fmeter-shared-styles.html">
 
 <dom-module id="fmeter-marker-view">
@@ -50,20 +51,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 method="POST"
                 handle-as="json"
                 content-type="application/json"
-                url="[[measureDeleteEndpoint]][[measure.id]]">
+                url="/marker/[[instance.measureResultId]]"
+                body="{{points}}">
         </iron-ajax>
 
         <paper-dialog id="markerAddConfirmModal" modal>
             <h2>Marker hozzáadása</h2>
-            <div>
-                <div>
 
+            <div>
+                <p>Biztosan hozzá szeretné adni a markert?</p>
+                <div>
+                    <paper-input label="Cimke" value="[[data.label]]" type="text"></paper-input>
+                    <paper-input label="[[titleX]]" value="[[data.text]]" type="number"></paper-input>
+                    <paper-input label="[[titleY]]" value="[[data.title]]" type="number"></paper-input>
                 </div>
-                <p>Biztosan hozzá szeretné adni a "
-                    <bold>[[marker.title]]</bold>
-                    <bold>[[marker.label]]</bold>
-                    " markert?
-                </p>
             </div>
 
             <div class="buttons">
@@ -75,14 +76,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <paper-dialog id="markerDeleteConfirmModal" modal>
             <h2>Marker törlése</h2>
             <div>
-                <div>
+                <p>Biztosan törölni szeretné a markert?</p>
 
+                <div>
+                    <div>
+                        <label>[[titleX]]: [[data.text]]</label>
+                    </div>
+                    <div>
+                        <label>[[titleY]]: [[data.label]]</label>
+                    </div>
                 </div>
-                <p>Biztosan törölni szeretné a "
-                    <bold>[[marker.title]]</bold>
-                    <bold>[[marker.label]]</bold>
-                    " markert?
-                </p>
+
             </div>
 
             <div class="buttons">
@@ -125,7 +129,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true,
                         value: {
                             // index: chartInstance.id,
-
+                            index: null,
                             selected: false,
 
                             text: null,
@@ -151,24 +155,61 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             x: 0,
                             y: 0
                         }
+                    },
+                    titleX: {
+                        type: String,
+                        notify: true
+                    },
+                    titleY: {
+                        type: String,
+                        notify: true
                     }
                 };
             }
 
             static get observers() {
-                return [];
+                return [
+                    'observeInstance(instance.options.scales.xAxes.0.scaleLabel.labelString, instance.options.scales.yAxes.0.scaleLabel.labelString)',
+                    'observeSelected(data)'
+                ];
             }
 
-            ready() {
-                super.ready();
+            connectedCallback() {
+                super.connectedCallback();
+            }
+
+            observeInstance(xAxisTitle, yAxisTitle) {
+                this.titleX = xAxisTitle;
+                this.titleY = yAxisTitle;
+            }
+
+            observeSelected(data) {
+                console.debug(data);
             }
 
             onAddMarker() {
+                let index = this.data.index;
+                this.points[index] = this.instance.marker.data;
+                this.instance.render();
 
+                this._saveMarkers();
             }
 
             onRemoveMarker() {
-                // delete this.points[modyfied_index];
+                let index = this.data.index;
+                delete this.points[index];
+                this.instance.render();
+
+                this._saveMarkers();
+            }
+
+            _saveMarkers() {
+
+                let request = this.$.markerAjax.generateRequest();
+                request.completes.then(
+                    response => console.log('markers saved'),
+                    error => console.warn('marker saving failed')
+                );
             }
 
 
@@ -240,7 +281,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         dataType: 'json',
                         contentType: 'application/json'
                     });
-
 
                 }
 
