@@ -54,6 +54,10 @@ class EquipmentEsmbURH(Equipment):
         self.write_instance('DEM ' + dem)
         self.write_instance('*TRG')
         self.write_instance('INP:ATT:AUTO ON')
+
+
+        #print('esmb id:'+str(self.query_instance('*IDN?')))
+
         print('addressing end')
 
         time.sleep(0.5)
@@ -133,7 +137,9 @@ class EquipmentEsmbURH(Equipment):
 
         self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
         self.write_instance("SENS:FUNC 'BAND'")
+        #print('esmb id:'+str(self.instance.query('*IDN?')))
 
+        print('meas conf end esmb_urh')
         for x in range(0, int(interval / period)):
             start_time = time.time()
 

@@ -162,15 +162,14 @@ class ResourceManager(Thread):
                 lock1.release()
 
             elif addr_prefix[0]=='G':
-                self.card = rm.open_resource(str(addr), write_termination=write_termination)
+                self.card = rm.open_resource(str(addr), write_termination='\n')
 
                 #print('addr for gpib pci card:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str( ascii(read_termination)))
 
             else:
 
                 # TODO redirect to pyvisa, everything except eth_gpib
-                self.card = rm.open_resource(str(addr), write_termination=write_termination,
-                                             read_termination=read_termination)
+                self.card = rm.open_resource(str(addr), read_termination=read_termination, write_termination=write_termination)
 
                 #print('addr for other card:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str(ascii(read_termination)))
 
