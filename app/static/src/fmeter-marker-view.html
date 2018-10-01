@@ -266,23 +266,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     this.dragAndDrop.startPosition.y = event.layerY;
                 }
 
-                //console.log('Add new marker', this.instance.marker.points);
-                if (this.instance.measureResultId) {
-                    $.ajax({
-                        type: "POST",
-                        url: '/markers/' + this.instance.measureResultId,
-                        data: JSON.stringify(this.points),
-                        success: function (response) {
-                            //console.log('Markers saved for measure-result:', this.instance.measureResultId, response);
-                        },
-                        error: function (response) {
-                            //console.log('Error when saving markers', response)
-                        },
-                        dataType: 'json',
-                        contentType: 'application/json'
-                    });
-
-                }
+                
 
                 // render markers
                 //console.log('RENDER BOX');
