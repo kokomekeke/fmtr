@@ -70,4 +70,4 @@ matplotlib==2.2.2
 numpy==1.14.3
 tornado==5.0.2
 cycler==0.10.0
-
+pysnmp==4.4.6
