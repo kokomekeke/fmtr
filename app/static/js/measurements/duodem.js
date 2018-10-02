@@ -16,6 +16,7 @@ class DuodemMeasureHandler extends MeasureHandler {
         this.chart.data.datasets[1].data =data.data_fast_avg; //fast_avg in dBr
         this.chart.data.datasets[2].data =data.data_itu_avg; //avg_index in dBr
 
+        console.log('ALERT MAX in chart:'+JSON.stringify(data.data_limit_max));
         this.initAndSetDataset(3, data.data_limit_max, this.unit, 'MAX limit', 'red', "left_axis");
         this.initAndSetDataset(4, data.data_limit_min, this.unit, 'MIN limit', 'yellow', "left_axis");
 

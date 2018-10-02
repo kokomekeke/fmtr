@@ -245,13 +245,13 @@ class DuodemForm(BaseMeasureForm):
 
         default=False)
 
-    min_limit_f = IntegerField(
+    min_limit_f= IntegerField(
         labels.get_label('min_limit_f'),
         validators=[
             Optional(strip_whitespace=True),
             validate_min_limit_f,
         ],
-        default=-20)
+        default=0)
 
     max_limit_f = IntegerField(
         labels.get_label('max_limit_f'),
@@ -259,5 +259,53 @@ class DuodemForm(BaseMeasureForm):
             Optional(strip_whitespace=True),
             validate_max_limit_f,
         ],
+        default=160)
+
+    min_limit_level = IntegerField(
+        labels.get_label('min_limit_level'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_min_limit_f,
+        ],
+        default=-20)
+
+    max_limit_level = IntegerField(
+        labels.get_label('max_limit_level'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_max_limit_f,
+        ],
         default=140)
+
+    min_limit_itu_avg = IntegerField(
+        labels.get_label('min_limit_itu_avg'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_min_limit_f,
+        ],
+        default=-20)
+
+    max_limit_itu_avg = IntegerField(
+        labels.get_label('max_limit_itu_avg'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_max_limit_f,
+        ],
+        default=20)
+
+    min_limit_freq_offs = IntegerField(
+        labels.get_label('min_limit_freq_offs'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_min_limit_f,
+        ],
+        default=-1000)
+
+    max_limit_freq_offs= IntegerField(
+        labels.get_label('max_limit_freq_offs'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_max_limit_f,
+        ],
+        default=1000)
 

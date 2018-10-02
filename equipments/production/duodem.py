@@ -9,18 +9,64 @@ import numpy as np
 import binascii
 import struct
 import datetime
+import threading
 
 import threading
 from threading import Thread, Event
 import math
 from equipments.production import esmb_urh, antenna_rotator, miki_selector
 from equipments.equipment_base import *
+import sys
+import queue
 
 current_kernel = app.kernel()
 
 
 #TODO serial port start by program!!!!!
 my_duodem = app.kernel().service('duodem_phy')
+
+
+class Timeout():
+    """Timeout class using ALARM signal."""
+
+    class Timeout(Exception):
+        pass
+
+    def __init__(self, sec):
+        print('initialize tmo:'+str(sec))
+
+        self.sec = sec
+
+    def __enter__(self):
+        print('enter into proc')
+        time.sleep(self.sec)
+        return 0
+
+    def __exit__(self, *args):
+        print('exit from proc')
+        return args
+
+    def raise_timeout(self, *args):
+        raise Timeout.Timeout()
+
+
+
+
+
+
+class counter_2():
+    validation=False
+    def counter(self, sleep_time):
+        print('get into counter')
+        time.sleep(sleep_time)
+        print('finish counter')
+        if self.validation==True:
+            return 0
+        else:
+            raise Timeout.Timeout()
+
+
+
 
 @kernel.service_decorator('duodem_eq')
 class EquipmentDuodem(Equipment):
@@ -37,6 +83,34 @@ class EquipmentDuodem(Equipment):
     ready = Event()
     last_max_index='none'
     pi_bytes='none'
+
+    class ExcThread(threading.Thread):  # it should be the counter class
+        #print('get into counter')
+        validator = False
+        tmo_indicator = False
+
+        def __init__(self, bucket):
+            threading.Thread.__init__(self)
+            self.bucket = bucket
+
+        def run(self):
+            time.sleep(30)  # set tmo
+            try:
+                #print('exc occured here:' + str(self.validator))
+                if self.validator == True:
+                    #print('close cnt')
+                    self.tmo_indicator = False
+                    #print('tmo has set to:' + str(self.tmo_indicator))
+                    return 0
+                    # TODO close branch
+
+                else:
+                    self.tmo_indicator = True
+                    #print('tmo has set to:' + str(self.tmo_indicator))
+                    return 0
+                    # raise Exception('An error occured here.')
+            except Exception:
+                self.bucket.put(sys.exc_info())
 
 
     def config(self, parameters):
@@ -63,17 +137,19 @@ class EquipmentDuodem(Equipment):
         #esmb_module=esmb_urh.EquipmentEsmbURH.config
         #esmb_module(Eq, parameters)
 
-        esmb_module = esmb_urh.EquipmentEsmbURH()
-        esmb_module.config(parameters)
-
-        miki_module=miki_selector.EquipmentMikiSELECTOR()
-        miki_module.config(parameters)
+        self.esmb_module = esmb_urh.EquipmentEsmbURH()
+        self.esmb_module.config(parameters)
+        time.sleep(2)
 
 
+        #miki_module=miki_selector.EquipmentMikiSELECTOR()
+        #miki_module.config(parameters)
+
+        '''
         if rot_req==True:
             rotator_module = antenna_rotator.EquipmentAntennaROTATOR()
             rotator_module.config(parameters)
-        '''
+        
         #TODO handle configuration functions, neccessary for every scheduled measures
         duodem_functions.ch1_mod_sel(1, ch1_mod)
         duodem_functions.wbfm_noise_dam_set(1, wbfm_noise_dam)
@@ -90,11 +166,13 @@ class EquipmentDuodem(Equipment):
             duodem_functions.ch1_status(1) #this is the ch1 's status, cont if2 request
         '''
 
-        print("config finished")
+        print("emb_urh config finished")
+
 
     def measure(self, parameters):
         my_duodem = app.kernel().service('duodem_phy')
         #print('doudem during measure')
+
 
         my_duodem.serial_enable=True
         port = str(parameters['port_duodem_f'])
@@ -117,8 +195,15 @@ class EquipmentDuodem(Equipment):
 
         #duodem_functions.hw_reset(port)
         #time.sleep(10)
-        #duodem_functions.if2_restart(port)
-        #time.sleep(2)
+        #self.esmb_module.duod_meas(parameters).Popen
+        thread = threading.Thread(target=self.esmb_module.duod_meas, args=[parameters])
+        thread.start()
+        #duodem_functions.hw_reset(port)
+        #time.sleep(10)
+        print('thread end prog cont running')
+        #subprocess.Popen(self.esmb_module.duod_meas(parameters), 1)
+        duodem_functions.if2_restart(port)
+        time.sleep(2)
         duodem_functions.cont_if2_measure(port)
 
 
@@ -135,23 +220,71 @@ class EquipmentDuodem(Equipment):
         my_duodem.on("speakEvent", duod.calc_ch2_status)  # register the rds callback
         self.ready.clear()
 
+        bucket = queue.Queue()
+        thread_obj = self.ExcThread(bucket)
+        thread_obj.start()
         start = time.time()
         while datetime.datetime.now().timestamp() - start < int(parameters['interval']):
             #time.sleep(1) #instead of this we should apply a waiting time
-            self.ready.wait()
-            #time.sleep(0.2)
-            #print('current duodem inputval:'+str(duod.inputval))
+            before_waiting=time.time()
 
-            act_time = time.time()
-            if duod.saying!=None:
-                yield dict(time=act_time, result=duod.inputval, decoded_rds=duod.decoded_rds, decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index, rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg  , last_max_index=duod.last_max_index, pi_bytes=duod.pi_bytes, start_for_chart=start, act_for_chart=act_time )
+            try:
+                bucket = queue.Queue()
+                thread_obj = self.ExcThread(bucket)  # here calling the function
+                thread_obj.start()
+                exc = bucket.get(block=False)
+                #print('execution')
+            except queue.Empty:
+                #print('que is empty')
+                pass
             else:
-                #yield dict(time=act_time, inputval=0, decoded_rds=0, decoded_ps=0, max_index=0, pilot_index=0, rds_index=0, mpx_fast_avg=0, mpx_itu_avg=0  , last_max_index=0, pi_bytes=0 )
-                current_kernel.app.logger.info('narda setup spect: wrong frame from phy')
+                exc_type, exc_obj, exc_trace = exc
+                # deal with the exception
+                #print(exc_type, exc_obj)
+                #print(exc_trace)
 
-            self.ready.clear()
-            duodem_functions.cont_if2_measure(port)
+            if thread_obj.isAlive():
+                thread_obj.join(0.1)
+            else:
 
+                thread_obj.join(0.1)
+
+            #print('objet is alive:' + str(thread_obj.is_alive()))
+            if thread_obj.isAlive():
+                # here do the function
+                self.ready.wait()
+                #print('wait for data:' + str(time.time() - before_waiting))
+                # time.sleep(0.2)
+                # print('current duodem inputval:'+str(duod.inputval))
+
+                esmb_val = self.esmb_module.measurement
+                esmb_freq = self.esmb_module.offset_freq
+                att_stat = self.esmb_module.att_stat
+                real_frequency = self.esmb_module.real_frequency
+                offs_freq = self.esmb_module.offset_freq
+
+                act_time = time.time()
+                if duod.saying != None:
+                    yield dict(time=act_time, result=duod.inputval, decoded_rds=duod.decoded_rds,
+                               decoded_ps=duod.decoded_ps, max_index=duod.max_index, pilot_index=duod.pilot_index,
+                               rds_index=duod.rds_index, mpx_fast_avg=duod.mpx_fast_avg, mpx_itu_avg=duod.mpx_itu_avg,
+                               last_max_index=duod.last_max_index, pi_bytes=duod.pi_bytes, start_for_chart=start,
+                               act_for_chart=act_time, esmb_level=esmb_val, esmb_freq=esmb_freq, att_stat=att_stat,
+                               real_frequency=real_frequency, calc_over=duod.calculated_overflow, offs_freq=offs_freq)
+                else:
+                    # yield dict(time=act_time, inputval=0, decoded_rds=0, decoded_ps=0, max_index=0, pilot_index=0, rds_index=0, mpx_fast_avg=0, mpx_itu_avg=0  , last_max_index=0, pi_bytes=0 )
+                    current_kernel.app.logger.info('narda setup spect: wrong frame from phy')
+
+                self.ready.clear()
+                duodem_functions.cont_if2_measure(port)
+                thread_obj.validator = True
+                # TODO deactivate timer
+
+            if thread_obj.tmo_indicator == True:
+                break
+            else:
+                # print('break')
+                continue
         #print("time is over finished the process")
         my_duodem.serial_enable=False
         # TODO we should make only one instance
@@ -391,6 +524,7 @@ class EquipmentDuodem(Equipment):
 
             # amplifier=np.float32((amplifier))
 
+
             inputval =struct.unpack('>f', inputval)  # decode the ieee 754 32 bit floating number
             amplifier = struct.unpack('>f', amplifier)  # decode the ieee 754 32 bit floating number
             last_max_index = struct.unpack('>f', last_max_index)  # decode the ieee 754 32 bit floating number
@@ -405,7 +539,14 @@ class EquipmentDuodem(Equipment):
             index_over_rate = struct.unpack('>f', index_over_rate)  # decode the ieee 754 32 bit floating number
             no_indexs_over_limit = struct.unpack('>f',
                                                  no_indexs_over_limit)  # decode the ieee 754 32 bit floating number
+            print('required for over calc:' + str(index_over_rate) + 'no ver:' + str(no_indexs_over_limit))
 
+            if float(no_indexs_over_limit[0])>0:
+                calculated_overflow=float(no_indexs_over_limit[0])/(float(index_over_rate[0])*38400)*1000000
+            else:
+                calculated_overflow = 0
+
+            print('calculated overflow:'+str(calculated_overflow))
             #print('window indices:'+str(window_index))
 
             result = 'Input level:' + str(inputval) + 'dBuV,' + 'Amplifier value:' + str(
@@ -424,6 +565,7 @@ class EquipmentDuodem(Equipment):
             self.saying = result
             # select the required values
             self.inputval = (inputval[0])
+            self.calculated_overflow=calculated_overflow
 
             self.decoded_rds = decoded_rds
             self.decoded_ps = decoded_ps
@@ -946,6 +1088,7 @@ class ch2_status(object):
         #print('current result:' + str(self.saying))
 
         #yield dict(time=start_time, results=spectrum)
+
 
 
 '''
