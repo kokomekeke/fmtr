@@ -360,12 +360,6 @@ class GpsRequestMeasureResult extends BaseMeasureResult {
 Object.assign(GpsRequestMeasureResult.prototype, general_chartable);
 Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 
-class SatTandbergMeasureResult extends GpsRequestMeasureResult {
-
-}
-
-Object.assign(SatTandbergMeasureResult.prototype, general_chartable);
-Object.assign(SatTandbergMeasureResult.prototype, sat_tandberg_initiable);
 
 
 class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult {

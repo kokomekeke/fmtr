@@ -44,9 +44,6 @@ class DuodemMeasureResult extends BaseMeasureResult {
     }
 
     postProcessData(ts, data) {
-
-
-
         this.setAsHistogram(this.chart, {
             label: this.titleLabel,
             backgroundColor: this.color,
