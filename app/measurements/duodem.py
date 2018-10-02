@@ -39,6 +39,21 @@ class MeasureServiceDuodem(MeasureService):
             min_param='min_limit_f',
             max_param='max_limit_f'
         ),
+        Alert(
+            name='chart_level.y',
+            min_param='min_limit_level',
+            max_param='max_limit_level'
+        ),
+        Alert(
+            name='chart_freq_offs.y',
+            min_param='min_limit_freq_offs',
+            max_param='max_limit_freq_offs'
+        ),
+        Alert(
+            name='chart_itu_avg.y',
+            min_param='min_limit_itu_avg',
+            max_param='max_limit_itu_avg'
+        ),
     ]
 
 
@@ -137,6 +152,15 @@ class MeasureServiceDuodem(MeasureService):
         act_time=float(kwargs['act_for_chart'])
         data_limit_min = self.min_limit
         data_limit_max = self.max_limit
+
+        esmb_lev = float(kwargs['esmb_level'])
+        offs_freq = float(kwargs['offs_freq'])
+
+
+        print('current chart limit:'+str(data_limit_min)+'max,:'+str(data_limit_max))
+        print('calculated offs:'+str(offs_freq))
+
+
         x_resolution = 1
         # x axis max representation
         index_max = 10
@@ -149,11 +173,23 @@ class MeasureServiceDuodem(MeasureService):
         )
         chart_limit_max = dict(
         x = datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-        y = data_limit_max)
+        y = data_limit_max
+        )
 
         chart_limit_min = dict(
         x = datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-        y = data_limit_min)
+        y = data_limit_min
+        )
+
+        chart_level = dict(
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+            y=self.do_calculation(esmb_lev, 0, 0)
+        )
+
+        chart_freq_offs = dict(
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+            y=self.do_calculation(offs_freq, 0, 0)
+        )
 
 
         if act_time>=start_time+60:
@@ -178,7 +214,7 @@ class MeasureServiceDuodem(MeasureService):
         mpx_values = [float(d['x']) for d in fast_avg_histo]
         itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, -8, 8)
 
-        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo, chart_fast_avg_histo=fast_avg_histo, chart_itu_avg_histo=itu_avg_histo, index_category=index_values, mpx_category=mpx_values)
+        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo, chart_fast_avg_histo=fast_avg_histo, chart_itu_avg_histo=itu_avg_histo, index_category=index_values, mpx_category=mpx_values, chart_level=chart_level, chart_freq_offs=chart_freq_offs)
 
     def get_labels_for_chart(self):
         print("getting labels for chart in ant rot")
@@ -197,33 +233,53 @@ class MeasureServiceDuodem(MeasureService):
         mpx_fast_avg = kwargs['mpx_fast_avg']
         mpx_itu_avg= kwargs['mpx_itu_avg']
         last_max_index = kwargs['last_max_index']
-        pi_bytes = kwargs['pi_bytes']
+        pi_bytes = str(kwargs['pi_bytes'])
+        esmb_lev = float(kwargs['esmb_level'])
+        esmb_freq = float(kwargs['esmb_freq'])
+        ps_bytes = str(kwargs['decoded_ps'])
+        att_stat = str(kwargs['att_stat'])
+        real_frequency = float(kwargs['real_frequency'])
+        calc_over = float(kwargs['calc_over'])
+
+        level=level+float(att_stat)
+        #print('//PI bytes:'+str(pi_bytes))
+        #print('//ESMB freq:' + str(esmb_freq))
 
         calculation = dict(
             lev=level,
+            inputval=esmb_lev,
             decoded_rds=decoded_rds,
             decoded_ps=decoded_ps,
             max_index=max_index,
             pilot_index=pilot_index,
             rds_index=rds_index,
             mpx_fast_avg=mpx_fast_avg,
-            pi_bytes=pi_bytes,
+            ps_bytes=ps_bytes,
             last_max_index=last_max_index,
-            mpx_itu_avg=mpx_itu_avg
+            mpx_itu_avg=mpx_itu_avg,
+            esmb_freq=esmb_freq,
+            real_frequency=real_frequency,
+            calc_over=calc_over
 
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('max_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('pilot_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('rds_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='Hz').append()
-
+            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+            .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append()\
+            .physical_value('esmb_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('ps_bytes').set_value_from_owner().append() \
+            .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append()
         self.logger.warning('Output %s' % calculation_representation_builder)
 
+        #print('represented build:'+str(calculation_representation_builder.build()))
         return calculation_representation_builder.build()
 
     def get_indicators(self, **kwargs):

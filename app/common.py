@@ -154,7 +154,12 @@ class Alert(LoggableMixin):
                     if isinstance(data, list):
                         return self.resolve(data=data[int(tokens[0])], tokens=tokens[1:])
                     else:
-                        return self.resolve(data=data[tokens[0]], tokens=tokens[1:])
+                        try:
+                            current_val=self.resolve(data=data[tokens[0]], tokens=tokens[1:])
+                        except:
+                            current_val=0
+
+                        return current_val
         except BaseException as e:
             traceback.print_exc()
             raise KeyError('Alert fails, because measurement context not contains "%s" key (available: "%s")' % (

@@ -38,7 +38,7 @@ class EquipmentSATTandberg(Equipment):
                                "freq_search_range_f", "pol_select_f", "lnb_switch_f", "lnb_22khz_f",
                                "spectr_sense_f", "inp_roll_off_f", "inp_mod_type_f", "input_no_f"], parameters)
 
-        print('current input:'+str(input_no))
+        #print('current input:'+str(input_no))
         oid = {'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.'+str(input_no): symbol_rate,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.3.'+str(input_no): fec_rate,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.5.'+str(input_no): freq_set,
@@ -52,10 +52,10 @@ class EquipmentSATTandberg(Equipment):
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.16.'+str(input_no): inp_mod_type,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0': str(input_no+1)}
 
-        print(oid)
+        #print(oid)
 
         for f in oid:
-            print(f)
+            #print(f)
             g = setCmd(SnmpEngine(),
                        # UsmUserData('usr-md5-des', 'authkey1', 'privkey1'),
                        CommunityData('private', mpModel=0),
@@ -64,8 +64,8 @@ class EquipmentSATTandberg(Equipment):
                        UdpTransportTarget((str(ip_addr), int(port))),
                        ContextData(),
                        ObjectType(ObjectIdentity(f), Integer(oid[f])))
-            print(g)
-            print(next(g))
+            #print(g)
+            #print(next(g))
 
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
@@ -112,20 +112,20 @@ class EquipmentSATTandberg(Equipment):
                                UdpTransportTarget(('10.0.1.10', 161)),
                                ContextData(),
                                ObjectType(ObjectIdentity(f)))
-                    print(g)
+                    #print(g)
                     meas_result = (next(g))
-                    print('current full:'+str(meas_result))
+                    #print('current full:'+str(meas_result))
 
                     value = str(meas_result[3])
                     value_sp = value.split('payload')
                     value_data = (value_sp[2]).split('>')
                     value_data = value_data[0]
-                    print(value_data)
+                    #print(value_data)
                     forwarded_data = value_data.replace(']', ' ')
                     forwarded_data = forwarded_data.replace('[', ' ')
 
-                    print('act forward value:'+str(forwarded_data)+str(oid[f]))
-                    print('act forward value:' + str(forwarded_data))
+                    #print('act forward value:'+str(forwarded_data)+str(oid[f]))
+                    #print('act forward value:' + str(forwarded_data))
 
                     measurement=str(forwarded_data)
 
@@ -139,7 +139,7 @@ class EquipmentSATTandberg(Equipment):
                     datas[oid[f]]=float(forwarded_data)
 
 
-                print('dicted in tandberg:'+str((datas)))
+                #print('dicted in tandberg:'+str((datas)))
 
                 current_lock=datas['lock_state']
                 if int(current_lock)==2:
