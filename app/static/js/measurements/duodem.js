@@ -41,16 +41,19 @@ class DuodemMeasureResult extends BaseMeasureResult {
         this.horizontalTitle = options.horizontalTitle;
         this.horizontalLabels = options.horizontalLabels;
         this.labelsKey = options.labelsKey;
+        this.horizontalUnit = options.horizontalUnit;
 
     }
 
     postProcessData(ts, data) {
+        console.debug('DuodemMeasureResult.postProcessData', data);
         this.setAsHistogram(this.chart, {
             label: this.titleLabel,
             backgroundColor: this.color,
             borderWidth: 0,
             data: data[this.dataKey]
         }, data[this.labelsKey]);
+
     }
 }
 

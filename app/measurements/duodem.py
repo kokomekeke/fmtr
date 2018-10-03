@@ -103,8 +103,10 @@ class MeasureServiceDuodem(MeasureService):
                 labels_key='data_index_category',
                 title='Index',
                 color='rgba(99, 132, 0, 0.8)',
-                vertical_title = 'Löket előfordulás',
-                horizontal_title = 'Löket [kHz]',
+                vertical_title='Löket előfordulás',
+                vertical_unit='',
+                horizontal_title='Löket',
+                horizontal_unit='kHz',
             ),
             dict(
                 id='chart2',
@@ -114,16 +116,20 @@ class MeasureServiceDuodem(MeasureService):
                 title='MPX FAST',
                 color='rgba(0, 99, 132, 0.4)',
                 vertical_title='MPX előfordulás',
-                horizontal_title='MPX teljesítmény [dBr]',
+                vertical_unit='',
+                horizontal_title='MPX teljesítmény',
+                horizontal_unit='dBr',
             ),
             dict(id='chart3',
                  result_name=self.client_result_name,
                  data_key='chart_itu_avg_histo',
                  labels_key='data_mpx_category',
                  title='MPX ITU',
+                 vertical_unit='',
                  color='rgba(200, 0, 132, 0.4)',
                  vertical_title='MPX előfordulás',
-                 horizontal_title='MPX teljesítmény [dBr]',
+                 horizontal_title='MPX teljesítmény',
+                 horizontal_unit='dBr',
             ),
         ]
 
@@ -183,10 +189,8 @@ class MeasureServiceDuodem(MeasureService):
         esmb_lev = float(kwargs['esmb_level'])
         offs_freq = float(kwargs['offs_freq'])
 
-
-        print('current chart limit:'+str(data_limit_min)+'max,:'+str(data_limit_max))
-        print('calculated offs:'+str(offs_freq))
-
+        print('current chart limit:' + str(data_limit_min) + 'max,:' + str(data_limit_max))
+        print('calculated offs:' + str(offs_freq))
 
         x_resolution = 1
         # x axis max representation
@@ -199,13 +203,13 @@ class MeasureServiceDuodem(MeasureService):
             y=self.do_calculation(data, 0, 0)
         )
         chart_limit_max = dict(
-        x = datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-        y = data_limit_max
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=data_limit_max
         )
 
         chart_limit_min = dict(
-        x = datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
-        y = data_limit_min
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            y=data_limit_min
         )
 
         chart_level = dict(
@@ -218,11 +222,10 @@ class MeasureServiceDuodem(MeasureService):
             y=self.do_calculation(offs_freq, 0, 0)
         )
 
-
-        if act_time>=start_time+60:
-            chart_itu_avg=dict(
-                    x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
-                    y=self.do_calculation(data_itu_avg, 0, 0)
+        if act_time >= start_time + 60:
+            chart_itu_avg = dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(data_itu_avg, 0, 0)
             )
             chart_fast_avg = dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
@@ -240,7 +243,20 @@ class MeasureServiceDuodem(MeasureService):
         mpx_values = [float(d['x']) for d in fast_avg_histo]
         itu_avg_histo = self.create_histogram('chart_itu_avg_histo', data_fast_avg, -8, 8)
 
-        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo, chart_fast_avg_histo=fast_avg_histo, chart_itu_avg_histo=itu_avg_histo, index_category=index_values, mpx_category=mpx_values, chart_level=chart_level, chart_freq_offs=chart_freq_offs)
+        return dict(
+            chart=chart,
+            chart_fast_avg=chart_fast_avg,
+            chart_itu_avg=chart_itu_avg,
+            chart_limit_max=chart_limit_max,
+            chart_limit_min=chart_limit_min,
+            chart_index_histo=index_histo,
+            chart_fast_avg_histo=fast_avg_histo,
+            chart_itu_avg_histo=itu_avg_histo,
+            index_category=index_values,
+            mpx_category=mpx_values,
+            chart_level=chart_level,
+            chart_freq_offs=chart_freq_offs
+        )
 
     def get_labels_for_chart(self):
         print("getting labels for chart in ant rot")
@@ -267,9 +283,9 @@ class MeasureServiceDuodem(MeasureService):
         real_frequency = float(kwargs['real_frequency'])
         calc_over = float(kwargs['calc_over'])
 
-        level=level+float(att_stat)
-        #print('//PI bytes:'+str(pi_bytes))
-        #print('//ESMB freq:' + str(esmb_freq))
+        level = level + float(att_stat)
+        # print('//PI bytes:'+str(pi_bytes))
+        # print('//ESMB freq:' + str(esmb_freq))
 
         calculation = dict(
             lev=level,
@@ -297,7 +313,7 @@ class MeasureServiceDuodem(MeasureService):
             .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
             .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
             .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
-            .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append()\
+            .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('esmb_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('ps_bytes').set_value_from_owner().append() \
@@ -305,7 +321,7 @@ class MeasureServiceDuodem(MeasureService):
             .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append()
         self.logger.warning('Output %s' % calculation_representation_builder)
 
-        #print('represented build:'+str(calculation_representation_builder.build()))
+        # print('represented build:'+str(calculation_representation_builder.build()))
         return calculation_representation_builder.build()
 
     def get_indicators(self, **kwargs):

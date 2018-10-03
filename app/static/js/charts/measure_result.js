@@ -10,8 +10,6 @@ class BaseMeasureResult {
 
         this.updateActiveData();
         this.changeChart(this.activeResult);
-        this.changeCalculations(this.activeResult.additionalCalculation);
-
         this.updateMarkers();
         console.log('initialization end');
 
@@ -26,35 +24,54 @@ class BaseMeasureResult {
 
 
     changeChart(data) {
-//        try {
-        let result = data.result;
+        if (data) {
 
 
-//            if (typeof result.min !== 'undefined') {
-//                this.chart.options.scales.yAxes[0].ticks.min = result.min;
-//            }
-//            if (typeof result.max !== 'undefined') {
-//                this.chart.options.scales.yAxes[0].ticks.max = result.max;
-//            }
-//            if (typeof result.labels !== 'undefined') {
-//                this.chart.data.labels = result.labels;
-//            }
-//
-        this.postProcessData(data.time, result);
+
+            try {
+                let visualizationContainer = document.getElementById('visualizationContainer');
+                if (data.max && data.min) {
+                    console.debug('set window: |', data.min, '-', data.max, '|', '=', data.max - data.min);
+                    visualizationContainer.valueWindow = data.max - data.min;
+                } else {
+                    console.warn('horizontal scale is not defined');
+                }
+            }catch (error) {
+                console.warn(error);
+            }
+
+        try {
 
 
-        this.chart.update();
-
-        $('#parameters tbody').html(result.config);
-        console.log('update end')
+            this.changeCalculations(data.additionalCalculation);
 
 
-//            this.changeCalculations(data);
 
-//        } catch (err) {
-//            console.error(err);
-//        }
+    //            if (typeof result.min !== 'undefined') {
+    //                this.chart.options.scales.yAxes[0].ticks.min = result.min;
+    //            }
+    //            if (typeof result.max !== 'undefined') {
+    //                this.chart.options.scales.yAxes[0].ticks.max = result.max;
+    //            }
+    //            if (typeof result.labels !== 'undefined') {
+    //                this.chart.data.labels = result.labels;
+    //            }
+    //
+            this.postProcessData(data.time, data.result);
 
+
+            this.chart.update();
+
+            $('#parameters tbody').html(data.config);
+            console.log('update end')
+
+
+    //            this.changeCalculations(data);
+
+            } catch (err) {
+                console.warn(err);
+            }
+        }
     }
 
     postProcessData(ts, data) {
@@ -93,7 +110,7 @@ class BaseMeasureResult {
     updateActiveData() {
         let activeItem = $('.measure-result-chart .list-group-item.active .chart-data-loader');
 
-        if (activeItem) {
+        if (activeItem && activeItem.data()) {
             // FIXME: Valamiért szerver oldalrol mindig egy string jon JSON lista helyett, utána kell nézni.
             let magic = activeItem.data().additionalCalculation.replace(/\'/g, "\"");
             let calcs = JSON.parse(magic);

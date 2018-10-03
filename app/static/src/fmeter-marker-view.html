@@ -61,9 +61,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <div>
                 <p>Biztosan hozzá szeretné adni a markert?</p>
                 <div>
-                    <paper-input label="Cimke" value="[[data.label]]" type="text"></paper-input>
-                    <paper-input label="[[titleX]]" value="[[data.text]]" type="number"></paper-input>
-                    <paper-input label="[[titleY]]" value="[[data.title]]" type="number"></paper-input>
+                    <paper-input label="Cimke" value="[[selectedMarker.text]]" type="text"></paper-input>
+                    <paper-input label="[[titleX]]" value="[[selectedMarker.x]]" type="number"></paper-input>
+                    <paper-input label="[[titleY]]" value="[[selectedMarker.y]]" type="number"></paper-input>
                 </div>
             </div>
 
@@ -80,10 +80,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 <div>
                     <div>
-                        <label>[[titleX]]: [[data.text]]</label>
+                        <label>[[titleX]]: [[selectedMarker.text]]</label>
                     </div>
                     <div>
-                        <label>[[titleY]]: [[data.label]]</label>
+                        <label>[[titleY]]: [[selectedMarker.label]]</label>
                     </div>
                 </div>
 
@@ -339,158 +339,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
 
-            alertMarker(t) {
+            alertMarker(event) {
                 this.$.markerAddConfirmModal.open();
-                // //for position request tooltip
-                // //position_x=instance.marker.pointer.x;
-                // //position_y=instance.marker.pointer.y;
-                // //var position = element.tooltipPosition();
-                //
-                // //console.log('MARKER X and Y pos BOX confirm:'+JSON.stringify(position_x)+','+JSON.stringify(position_y));
-                // //var position_tooltip=instance.options.tooltips.callbacks.label(tooltipItems[0], data)
-                //
-                //
-                // //console.log('ALERT box tooltip global pos:'+JSON.stringify(global_label_pos));
-                // console.log('ALERT box tooltip Xval:' + JSON.stringify(this.data.box.x));
-                // console.log('ALERT box tooltip Yval:' + JSON.stringify(this.data.box.y));
-                //
-                // //console.log('ALERT box pointer:'+JSON.stringify(instance.marker.pointer));
-                // console.log('MARKER X position in px:' + JSON.stringify(this.convertPercentToX(this.data.box.x)));
-                // console.log('MARKER Y position: in px' + JSON.stringify(this.convertPercentToY(this.data.box.y)));
-                //
-                // //console.log('MARKER Y position:'+JSON.stringify(position_y));
-                //
-                //
-                // let position_x = (this.convertPercentToX(this.data.box.x));
-                // let position_y = (this.convertPercentToY(this.data.box.y));
-                //
-                //
-                // // position_x=((instance.marker.data.box.x));
-                // //position_y=((instance.marker.data.box.y));
-                // $('#boxMX').remove();
-                // //var canvas = document.getElementById('narda_chart');
-                // //var width = canvas.width;
-                // //var height = canvas.height;
-                // var doc_width = document.body.clientWidth;
-                // var doc_height = document.body.clientHeight;
-                // //var y_offs=document.getElementById("narda_chart").offsetTop;
-                // //var x_offs=document.getElementById("narda_chart").offsetLeft;
-                // var col_height = $(".col-sm-6").height();
-                // var form_height = $(".form").height();
-                //
-                // var y_offs = Number(document.getElementById("form").offsetTop) + Number(col_height);
-                // var x_offs = document.getElementById("form").offsetLeft;
-                //
-                // //console.log('////current WIDTHHHHHHHHHHHHHH'+Number(width));
-                // //console.log('////current HEIGHT'+Number(height));
-                // //console.log('////current body WIDTHHHHHHHHHHHHHH'+Number(doc_width));
-                // //console.log('////current body HEIGHT'+Number(doc_height));
-                // //console.log('////current body X offs'+Number(x_offs));
-                // //console.log('////current body Y offs'+Number(y_offs));
-                //
-                // //y_offs=instance.marker.convertPercentToY(y_offs);
-                // //x_offs=instance.marker.convertPercentToX(x_offs);
-                //
-                // position_x = Number(position_x) + Number();
-                // $("<style type='text/css'></style>").appendTo("form");
-                // //TODO request the chart position suit the pos y and x
-                // $("form").append($("<div id='boxMX'><p class='msgMX'></p></div>"));
-                // $('.msgMX').text(t);
-                // var popMargTop = ($('#boxMX').height() + 24) / 2,
-                //     popMargLeft = ($('#boxMX').width() + 24) / 2;
-                // $('#boxMX').css({'margin-top': -popMargTop, 'margin-left': -popMargLeft}).fadeIn(200);
-                // //TODO positioning as box on chart
-                // position_y = Number(position_y) + Number(y_offs);
-                // position_x = Number(position_x) + Number(x_offs);
-                // $("#boxMX").css({
-                //     display: true,
-                //     top: position_y + "px",
-                //     left: position_x + "px"
-                // });
-                // $("#boxMX").append($("<button id='accept' class='msgMX' >Igen</button>"));
-                // $("#accept").css('color', 'green');
-                // $("#accept").css({width: '80px', height: '20'});
-                // $("#boxMX").append($("<button id='deny' class='msgMX'>Mégse</button>"));
-                // $("#deny").css('color', 'red');
-                // $("#deny").css({width: '80px', height: '20'});
-                // $("#accept").click(function () {
-                //     this.points[modyfied_index] = instance.marker.data;
-                //     this.instance.chart.render();
-                //     $(this).remove();
-                // });
-                // $("#deny").click(function () {
-                //     $(this).remove()
-                // });
-                // $("#boxMX").click(function () {
-                //     $("#boxMX").remove()
-                // });
-                // $("#boxMX").click(function () {
-                //     $(this).remove()
-                // });
-                //$("body").click(function() { $("#boxMX").remove()});
             }
 
             alertMarker_delete(t) {
                 this.$.deleteMarkerConfirmModal.open();
-                // let position_x = (this.convertPercentToX(this.data.box.x));
-                // let position_y = (this.convertPercentToY(this.data.box.y));
-                //
-                //
-                // // position_x=((instance.marker.data.box.x));
-                // //position_y=((instance.marker.data.box.y));
-                // $('#boxMX').remove();
-                // //var canvas = document.getElementById('narda_chart');
-                // //var width = canvas.width;
-                // //var height = canvas.height;
-                // var doc_width = document.body.clientWidth;
-                // var doc_height = document.body.clientHeight;
-                // //var y_offs=document.getElementById("narda_chart").offsetTop;
-                // //var x_offs=document.getElementById("narda_chart").offsetLeft;
-                // var col_height = $(".col-sm-6").height();
-                // var form_height = $(".form").height();
-                //
-                // var y_offs = Number(document.getElementById("form").offsetTop) + Number(col_height);
-                // var x_offs = document.getElementById("form").offsetLeft;
-                //
-                //
-                // position_x = Number(position_x) + Number()
-                // $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
-                // //TODO request the chart position suit the pos y and x
-                // $("body").append($("<div id='boxMX'><p class='msgMX'></p></div>"));
-                // $('.msgMX').text(t);
-                // var popMargTop = ($('#boxMX').height() + 24) / 2,
-                //     popMargLeft = ($('#boxMX').width() + 24) / 2;
-                // $('#boxMX').css({'margin-top': -popMargTop, 'margin-left': -popMargLeft}).fadeIn(200);
-                // //TODO positioning as box on chart
-                // position_y = Number(position_y) + Number(y_offs);
-                // position_x = Number(position_x) + Number(x_offs);
-                // $("#boxMX").css({
-                //     display: true,
-                //     top: position_y + "px",
-                //     left: position_x + "px"
-                // });
-                //
-                // $("#boxMX").append($("<button id='accept' class='msgMX'>Igen</button>"));
-                // $("#accept").css('color', 'green');
-                // $("#accept").css({width: '80px', height: '20'});
-                // $("#boxMX").append($("<button id='deny' class='msgMX'>Mégse</button>"));
-                // $("#deny").css('color', 'red');
-                // $("#deny").css({width: '80px', height: '20'});
-                // $("#accept").click(function () {
-                //     delete instance.marker.points[modyfied_index];
-                //     instance.chart.render();
-                //     $(this).remove();
-                // });
-                // $("#deny").click(function () {
-                //     $(this).remove()
-                // });
-                // $("#boxMX").click(function () {
-                //     $("#boxMX").remove()
-                // });
-                // $("#boxMX").click(function () {
-                //     $(this).remove()
-                // });
-                // //$("body").click(function() { $("#boxMX").remove()});
             }
 
             // initialize
@@ -506,20 +360,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 });
 
                 // create marker toolbar
-                var toolbar = "<div class=\"panel-heading text-right\";>" +
-                    "<div id=\"marker\" style=\"display: inline; margin: 0px 10px 0px 0px;\">Marker szöveg<input id=\"text\" type=\"text\" style=\"width: 140px; margin-left: 10px;\" value></div>" +
-                    "<a href=\"#\" class=\"btn btn-primary btn-xs chart-exporter\" target=\"_blank\">Letöltés képként</a>" +
-                    "</div>";
-                $("#" + this.instance.canvas.id).parent().prepend(toolbar);
+                //var toolbar = "<div class=\"panel-heading text-right\";>" +
+                //    "<div id=\"marker\" style=\"display: inline; margin: 0px 10px 0px 0px;\">Marker szöveg<input id=\"text\" type=\"text\" style=\"width: 140px; margin-left: 10px;\" value></div>" +
+                //    "<a href=\"#\" class=\"btn btn-primary btn-xs chart-exporter\" target=\"_blank\">Letöltés képként</a>" +
+                //    "</div>";
+                //$("#" + this.instance.canvas.id).parent().prepend(toolbar);
 
                 // add "download as picture" button handler
-                $(".chart-exporter").click(function (event) {
-                    var image = this.instance.toBase64Image('image/jpeg', 1.0);
-                    $(this).attr({
-                        download: (this.activeResult != null) ? this.activeResult.title : 'download'
-                    });
-                    event.originalEvent.currentTarget.href = image;
-                });
+                //$(".chart-exporter").click(function (event) {
+                //    var image = this.instance.toBase64Image('image/jpeg', 1.0);
+                //    $(this).attr({
+                //        download: (this.activeResult != null) ? this.activeResult.title : 'download'
+                //    });
+                //    event.originalEvent.currentTarget.href = image;
+                //});
 
                 // add mouse down event handler
                 this.instance.canvas.addEventListener("mousedown", (e) => {
@@ -547,9 +401,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     }
                 }, false);
 
+
                 // add tooltips after title handler
                 this.instance.options.tooltips.callbacks.afterTitle = function (tooltipItems, data) {
-                    var text = $("#marker #text").val();
+                    var text = self.selectedMarker && self.selectedMarker.text || 'kacsa';
 
 
                     var title = instance.options.tooltips.callbacks.title(tooltipItems, data);

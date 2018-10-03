@@ -341,7 +341,16 @@ class MeasureService(LoggableMixin):
     @property
     def presentation(self):
         return [
-            dict(id='chart', result_name=self.client_result_name)
+            dict(
+                id='chart',
+                result_name=self.client_result_name,
+                data_key='data',
+                labels_key='labels',
+                horizontal_title=self.horizontal_title,
+                vertical_title=self.vertical_title,
+                horizontal_unit='s',
+                vertical_unit='s',
+            )
         ]
 
     def set_measure(self, measure: MeasureModel):
@@ -1193,7 +1202,14 @@ class MeasureService(LoggableMixin):
 
     @property
     def vertical_title(self):
+        return ''
 
+    @property
+    def horizontal_unit(self):
+        return ''
+
+    @property
+    def vertical_unit(self):
         return 'dBuV/m'
 
     def apply_horizontal_axis(self, figurine):
