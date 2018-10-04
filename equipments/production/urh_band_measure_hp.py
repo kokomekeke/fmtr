@@ -40,7 +40,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         adam_module=adam_relay.EquipmentAdamRELAY()
         adam_module.config(parameters)
 
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n',
+        self.instance = self.resource_manager.open_resource('GPIB3::' + gpib_addr + '::INSTR', write_termination='\n',
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
@@ -134,7 +134,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB3::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
         print('agilent almost ready')

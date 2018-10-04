@@ -11,6 +11,7 @@ from visa import constants as constants_visa
 
 lock1 = threading.Lock()
 lock2 = threading.Lock()
+lock3 = threading.Lock()
 
 
 #TODO get the status with ICMP, for all host
@@ -161,6 +162,40 @@ class ResourceManager(Thread):
 
                 lock1.release()
 
+            elif (addr_prefix == ('GPIB3')):
+                # for URH ws, prologix usb-gpib
+                #print('1 board init')
+                addr = addr.split('::')
+                addr = addr[1]
+
+                #print('GPIB3 open resource:'+str(addr))
+                lock3.acquire()
+
+                self.card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n',read_termination='\n')
+                self.card.timeout=20000
+
+                # TODO not need addr when you open the resource
+                self.addressing = '++addr ' + str(addr)
+                self.card.write(self.addressing)
+                #self.card.write('++addr 15')
+
+                self.card.write('++mode 1')
+
+                self.card.write('++eoi 1')
+
+                #print('cards eos:'+str(self.card.query('++eos')))
+                #print('cards eos en:' + str(self.card.query('++eot_enable')))
+
+                #self.card.write('++eos 2')
+
+                self.card.write('++eot_enable 0')
+
+
+
+                time.sleep(1)
+
+                lock3.release()
+
             elif addr_prefix[0]=='G':
                 self.card = rm.open_resource(str(addr), write_termination='\n')
 
@@ -197,9 +232,10 @@ class ResourceManager(Thread):
 
                 app.kernel().app.logger.warning("eth gpib for hp addr:" + str(self.addressing))
 
+
                 self.card.write(self.addressing)
 
-                self.card.write('++auto 0')
+                #self.card.write('++auto 0')
 
                 self.card.write(string_wr)
 
@@ -221,6 +257,20 @@ class ResourceManager(Thread):
                 # self.card.write('++auto 1')
 
                 lock1.release()
+
+            elif (addr_prefix == ('GPIB3')):
+                # for URH ws
+                lock3.acquire()
+
+                print('current addr:'+str(self.addressing))
+                #self.card.write(self.addressing)
+                app.kernel().app.logger.warning("eth gpib for urh:" + str(self.addressing))
+
+
+                self.card.write(string_wr)
+
+
+                lock3.release()
 
 
             elif addr_prefix=='ASRL':
@@ -287,6 +337,27 @@ class ResourceManager(Thread):
 
                 lock2.release()
 
+            elif (addr_prefix == ('GPIB3')):
+                #print('2 board query' + str(string_qr))
+                # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
+
+                lock3.acquire()
+                try:
+                    self.card.write(self.addressing)
+                    time.sleep(0.5)
+                    app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+
+                    self.card.write('++auto 0')
+                    self.card.write(string_qr)
+                    #self.card.write('++auto 1')
+                    self.read_str=self.card.query('++read eoi')
+
+
+                except visa.VisaIOError:
+                    self.read_str='eth_gpib_query_failed'
+                    app.kernel().app.logger.warning("eth gpib 2 read failed:")
+
+                lock3.release()
 
             elif (addr_prefix == ('GPIB1')):
                 #print('1 board query:' + str(string_qr))
@@ -378,6 +449,18 @@ class ResourceManager(Thread):
 
                 lock1.release()
 
+            elif (addr_prefix == ('GPIB3')):
+                # buff = self.card.query('++read eoi')
+
+                lock3.acquire()
+
+                self.card.write('++auto 0')
+
+                self.card.write('++auto 1')
+                self.read_str = self.card.read()
+
+                lock3.release()
+
             elif (addr_prefix=='ASRL'):
                 self.card.parity = self.parity
                 self.card.baud_rate = self.baud_rate
@@ -390,7 +473,7 @@ class ResourceManager(Thread):
 
         def srq_wait(self):
             # this function
-            print('first char of the addr srq:' + str(self.gpib_d[0]))
+            #print('first char of the addr srq:' + str(self.gpib_d[0]))
 
             if (self.gpib_d == ('GPIB2')):
                 print('2 board srq')
