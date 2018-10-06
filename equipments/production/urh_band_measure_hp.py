@@ -88,6 +88,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
         print('eredmeny' + str(buff))
+        print('data eredmeny:' + str(len(buff)))
 
         # TODO reference level set automatically so we need ommit this parameter
 
@@ -107,6 +108,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
         print('eredmeny' + str(buff))
+        print('data eredmeny:' + str(len(buff)))
 
         self.write_instance('INITiate:REST')
 
@@ -191,9 +193,10 @@ class EquipmentURHBandMeasureHP(Equipment):
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
-        print('data req obw:' + str(self.values))
+
         for i, v in enumerate(self.values):
-            level = v
+            
+            level = int(v)
             level_dbuv = level + 120
             level_dbm = level + 13
             obw[i] = level_dbm

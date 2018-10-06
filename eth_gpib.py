@@ -174,21 +174,39 @@ class ResourceManager(Thread):
                 self.card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n',read_termination='\n')
                 self.card.timeout=20000
 
+                #print('rst request')
+                #self.card.write('++rst')
+
+                self.card.write('++eos 2')
+                self.card.write('++eoi 1')
+                self.card.write('++read_tmo_ms 3000')
+                # self.card.write('++addr 18')
+                self.card.write('++eot_enable 0')
+                self.card.write('++mode 1')
+
+
+                #self.card.write('++eot_enable 1')
+                #self.card.write('++eot_char 10')
+
                 # TODO not need addr when you open the resource
                 self.addressing = '++addr ' + str(addr)
                 self.card.write(self.addressing)
                 #self.card.write('++addr 15')
 
-                self.card.write('++mode 1')
 
-                self.card.write('++eoi 1')
 
-                #print('cards eos:'+str(self.card.query('++eos')))
+                #set LF termination to data
+                self.card.write('++eot_enable 0')
+                #self.card.write('++eot_char 10')
+
+                #self.card.write('++eos 2') #append LF to each command
+
+
+                print('cards eos:'+str(self.card.query('++eos')))
                 #print('cards eos en:' + str(self.card.query('++eot_enable')))
 
                 #self.card.write('++eos 2')
 
-                self.card.write('++eot_enable 0')
 
 
 
@@ -262,14 +280,18 @@ class ResourceManager(Thread):
                 # for URH ws
                 lock3.acquire()
 
-                print('current addr:'+str(self.addressing))
+
+                #print('current addr:'+str(self.addressing))
+                #print('curr addr:'+str(self.query('++addr')))
+                self.card.write(self.addressing)
+                time.sleep(0.5)
                 #self.card.write(self.addressing)
                 app.kernel().app.logger.warning("eth gpib for urh:" + str(self.addressing))
 
 
                 self.card.write(string_wr)
 
-
+                time.sleep(0.5)
                 lock3.release()
 
 
@@ -343,19 +365,23 @@ class ResourceManager(Thread):
 
                 lock3.acquire()
                 try:
-                    self.card.write(self.addressing)
-                    time.sleep(0.5)
+                    #self.card.write(self.addressing)
+                    time.sleep(0.2)
                     app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
 
                     self.card.write('++auto 0')
                     self.card.write(string_qr)
-                    #self.card.write('++auto 1')
-                    self.read_str=self.card.query('++read eoi')
+
+                    self.card.write('++read 10')
+                    self.card.write('++auto 1')
+                    time.sleep(1)
+                    #self.card.write('++read eoi')
+                    self.read_str=self.card.read()
 
 
                 except visa.VisaIOError:
                     self.read_str='eth_gpib_query_failed'
-                    app.kernel().app.logger.warning("eth gpib 2 read failed:")
+                    app.kernel().app.logger.warning("eth gpib 3 read failed:")
 
                 lock3.release()
 
