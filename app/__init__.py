@@ -1,7 +1,6 @@
 import eventlet
 
-__version__ = '0.9.9'
-
+from app.version import __version__
 from collections import namedtuple
 from datetime import datetime
 from decimal import Decimal
@@ -145,3 +144,7 @@ def render_without_request(template_name, **template_vars):
 dbseed = DbSeeder(flask_app, kernel_registry)
 shell = FmeterShell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
 server = Server(flask_app, kernel_registry)
+
+__all__ = [
+    '__version__'
+]
