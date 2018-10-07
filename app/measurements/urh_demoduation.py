@@ -1,16 +1,4 @@
 from app.measurements.base import *
-import app
-import eventlet
-from statistics import median
-
-from app.models import Antenna
-from equipments.equipment_base import Equipment
-from app.utils import hertz as format_hertz
-from app import render_without_request
-import pprint
-import time
-import json
-from collections import OrderedDict
 
 
 @kernel.service_decorator('urh_demodulation')

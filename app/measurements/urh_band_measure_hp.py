@@ -1,15 +1,12 @@
-from sqlalchemy import desc
-
-from app.measurements.base import *
-import app
-import eventlet
 from math import ceil
 
-from app.models import Antenna
-from equipments.equipment_base import Equipment
-from app import render_without_request
-from app.models import Equipment as Equipment_db
+from sqlalchemy import desc
+
+import app
 from app.common import ArrayAlert
+from app.measurements.base import *
+from app.models import Antenna
+from app.models import Equipment as Equipment_db
 
 
 @kernel.service_decorator('urh_band_measure_hp')

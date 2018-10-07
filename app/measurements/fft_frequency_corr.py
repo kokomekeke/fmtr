@@ -1,13 +1,6 @@
-import json
-from collections import OrderedDict
-
-import eventlet
-
 from app.common import Alert
 from app.measurements.base import *
 from app.models import Antenna
-from app.utils import hertz as format_hertz
-from equipments.equipment_base import Equipment
 from app.models import Equipment as Equipment_db
 
 

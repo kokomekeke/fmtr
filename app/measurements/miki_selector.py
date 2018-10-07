@@ -1,10 +1,6 @@
-from app.measurements.base import *
-import app
-import eventlet
 import datetime
-from statistics import median
-from equipments.equipment_base import Equipment
-from app import render_without_request
+
+from app.measurements.base import *
 
 
 @kernel.service_decorator('miki_selector')

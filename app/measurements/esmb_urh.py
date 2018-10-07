@@ -1,16 +1,9 @@
+import datetime
+
 from app.common import Alert
 from app.measurements.base import *
-import app
-import eventlet
-import datetime
-from statistics import median
-from app.models import Equipment as Equipment_db
-
-
 from app.models import Antenna
-from equipments.equipment_base import Equipment
-from app import render_without_request
-import json
+from app.models import Equipment as Equipment_db
 
 
 @kernel.service_decorator('esmb_urh')
