@@ -136,7 +136,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         print('read3..: ', buff)
         print('---------------------')
         '''
-
+        self.instance.write('DEL0')  # set CRLF+EOI
+        time.sleep(2)
 
 
         # delay 5.5 sec
