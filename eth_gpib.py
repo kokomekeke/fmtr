@@ -170,7 +170,7 @@ class ResourceManager(Thread):
                 #print('GPIB3 open resource:'+str(addr))
                 lock3.acquire()
 
-                self.card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n',read_termination='\n')
+                self.card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
                 self.card.timeout=20000
 
                 #print('rst request')
@@ -180,12 +180,12 @@ class ResourceManager(Thread):
                 self.card.write('++eoi 1')
                 self.card.write('++read_tmo_ms 3000')
                 # self.card.write('++addr 18')
-                self.card.write('++eot_enable 0')
+                self.card.write('++eot_enable 1')
                 self.card.write('++mode 1')
 
 
                 #self.card.write('++eot_enable 1')
-                #self.card.write('++eot_char 10')
+                self.card.write('++eot_char 10')
 
                 # TODO not need addr when you open the resource
                 self.addressing = '++addr ' + str(addr)
@@ -371,7 +371,7 @@ class ResourceManager(Thread):
                     self.card.write('++auto 0')
                     self.card.write(string_qr)
 
-                    self.card.write('++read 10')
+                    #self.card.write('++read 10')
                     self.card.write('++auto 1')
                     time.sleep(1)
                     #self.card.write('++read eoi')
