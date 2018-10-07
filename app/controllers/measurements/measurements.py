@@ -2,23 +2,16 @@ import json
 import os
 import threading
 import traceback
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from datetime import timedelta
-from flask import Flask, render_template_string
 
 import eventlet
-from flask import Flask
-
-app_flask = Flask(__name__)
-Flask(__name__, template_folder="templates")
-from app.models import Antenna, ScheduledJob
-
 import jsonpickle
 from flask import Blueprint, after_this_request, make_response
 from flask import jsonify
 from flask import redirect
 from flask import render_template
+from flask import render_template_string
 from flask import request
 from flask import send_file
 from flask import url_for
@@ -33,18 +26,18 @@ from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
 from app.measurements.factory import MeasureFactory
-from app.models import Equipment, Workstation, EventLog
+from app.models import Antenna
+from app.models import Equipment, EventLog
 from app.models import Measure
 from app.models import MeasureResult
 from app.models import MeasureRun
 from app.models import Schedule
 from app.models import db_session
 from app.pagination import Pagination
-from app.scheduler import Scheduler
-from app.utils import _datetime
-from app.utils import __str2time
-
 from app.scheduler import SLUG_TO_QUEID_RESOLVER
+from app.scheduler import Scheduler
+from app.utils import __str2time
+from app.utils import _datetime
 
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
