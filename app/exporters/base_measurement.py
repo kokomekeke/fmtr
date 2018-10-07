@@ -1,22 +1,17 @@
-import concurrent
 import glob
 import io
+import multiprocessing
 import os.path
 import shutil
 import threading
-import traceback
-from collections import OrderedDict
-from concurrent.futures import ThreadPoolExecutor, ALL_COMPLETED, Future, ProcessPoolExecutor
-from datetime import datetime
 import time
+import traceback
+from datetime import datetime
 from mimetypes import MimeTypes
-from operator import itemgetter
 
 import eventlet
-import multiprocessing
-from eventlet.green.Queue import Queue, Empty
 from flask import send_file
-from sqlalchemy import asc, desc
+from sqlalchemy import asc
 
 import app
 from app.common import LoggableMixin
@@ -24,7 +19,6 @@ from app.exceptions import ExportException
 from app.measurements.base import MeasureService
 from app.models import MeasureResult, Workstation, Equipment, Antenna
 from app.models import MeasureRun, Measure, db_session
-from app.utils import fs_friendly_str
 
 kernel = app.kernel()
 socket = app.kernel().socketio
