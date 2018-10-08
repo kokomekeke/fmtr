@@ -917,8 +917,8 @@ def markers(result_id):
     "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>/page/<int:page>",
     methods=['GET'])
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>",
-                 defaults={'from_str': None, 'to_str': None, 'page': 1}, methods=['GET'])
-def results(equipment_slug, run_id, from_str, to_str, page):
+                 defaults={'from_str': None, 'to_str': None, 'page': 1, 'window': None}, methods=['GET'])
+def results(equipment_slug, run_id, from_str, to_str, page, window):
     print("in results with ", equipment_slug)
     begin_timestamp = datetime.now()
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
@@ -965,6 +965,8 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         measure_results = measure_query.all()
     else:
         measure_results = None
+
+    
 
     # FIXME: Ez megint itt mi? Miért nem a measureservice leszármazottban definiáljuk?
     if equipment_slug == 'field_strength_esmb_fft':
