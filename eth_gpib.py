@@ -371,9 +371,9 @@ class ResourceManager(Thread):
                     self.card.write('++auto 0')
                     self.card.write(string_qr)
 
-                    #self.card.write('++read 10')
-                    self.card.write('++auto 1')
-                    time.sleep(1)
+                    self.card.write('++read eoi')
+                    #self.card.write('++auto 1')
+                    #time.sleep(1)
                     #self.card.write('++read eoi')
                     self.read_str=self.card.read()
 
