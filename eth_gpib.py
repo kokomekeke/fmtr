@@ -94,7 +94,7 @@ class ResourceManager(Thread):
 
             if (addr_prefix== ('GPIB2')):
                 # for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                print('2 board init')
+                #print('2 board init')
 
                 lock2.acquire()
                 self.card = rm.open_resource('TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET', write_termination='\n',
@@ -123,7 +123,7 @@ class ResourceManager(Thread):
 
             elif (addr_prefix == ('GPIB1')):
                 # for FFT!!!!!!!
-                print('1 board init')
+                #print('1 board init')
 
                 lock1.acquire()
 
@@ -135,7 +135,7 @@ class ResourceManager(Thread):
                 addr = addr.split('::')
                 addr = addr[1]
 
-                print('1 board addr:' + str(addr) + str(ResourceManager.second_card_addr))
+                #print('1 board addr:' + str(addr) + str(ResourceManager.second_card_addr))
 
                 self.card.write('++mode 1')
                 self.card.write('++eot_enable 1')
@@ -157,28 +157,26 @@ class ResourceManager(Thread):
 
                 # print(buff)
 
-                print("end of 1 board init")
+                #print("end of 1 board init")
 
                 lock1.release()
 
             elif addr_prefix[0]=='G':
-                self.card = rm.open_resource(str(addr))
+                self.card = rm.open_resource(str(addr), write_termination='\n')
 
-                print('addr for gpib pci card:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str(
-                    ascii(read_termination)))
+                #print('addr for gpib pci card:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str( ascii(read_termination)))
 
             else:
 
                 # TODO redirect to pyvisa, everything except eth_gpib
-                self.card = rm.open_resource(str(addr), write_termination=write_termination,
-                                             read_termination=read_termination)
+                self.card = rm.open_resource(str(addr), read_termination=read_termination, write_termination=write_termination)
 
-                print('addr for other card:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str(ascii(read_termination)))
+                #print('addr for other card:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str(ascii(read_termination)))
 
                 # Does not bother if we employ for ip socket or simply gpib card
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
-                print('act data bits:' + str(self.data_bits))
+                #print('act data bits:' + str(self.data_bits))
                 self.card.timeout = 20000
 
 
@@ -191,8 +189,8 @@ class ResourceManager(Thread):
             else:
                 addr_prefix=self.gpib_d
 
-            print('found seps:'+str(searced_separators))
-            print('curr gpib addr:' + str(addr_prefix))
+            #print('found seps:'+str(searced_separators))
+            #print('curr gpib addr:' + str(addr_prefix))
             if (addr_prefix == ('GPIB2')):
                 # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock2.acquire()
@@ -237,7 +235,7 @@ class ResourceManager(Thread):
             return 'succes'
 
         def query(self, string_qr):
-            print('query' + str(datetime.datetime.now()) + ' ' + string_qr)
+            #print('query' + str(datetime.datetime.now()) + ' ' + string_qr)
             searced_separators = self.gpib_d.find('/')
             if searced_separators != -1:
                 addr_prefix = self.gpib_d.split('/')[0]
@@ -245,7 +243,7 @@ class ResourceManager(Thread):
                 addr_prefix = self.gpib_d
 
             if (addr_prefix == ('GPIB2')):
-                print('2 board query' + str(string_qr))
+                #print('2 board query' + str(string_qr))
                 # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
                 lock2.acquire()
@@ -291,7 +289,7 @@ class ResourceManager(Thread):
 
 
             elif (addr_prefix == ('GPIB1')):
-                print('1 board query:' + str(string_qr))
+                #print('1 board query:' + str(string_qr))
                 # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
 
                 lock1.acquire()
@@ -334,11 +332,11 @@ class ResourceManager(Thread):
 
                 lock1.release()
 
-                print('query answer 1:' + str(self.read_str))
+                #print('query answer 1:' + str(self.read_str))
                 # print(str('qr result') + ',' + str(self.read_str)+','+str(string_qr))
 
             elif addr_prefix=='ASRL':
-                print('trying to read from simply socket:')
+                #print('trying to read from simply socket:')
 
                 # TODO redirected to pyvisa
                 self.card.parity = self.parity

@@ -37,14 +37,17 @@ class EquipmentMikiSELECTOR(Equipment):
                                                             write_termination='\n')
         self.logger.debug('[%s] addressing %s' % (app.kernel().environment, str(ant_addr_first)))
 
+        print('miki addr:'+str(ip_addr))
         #delete all levels
-        self.write_instance('000')
-        time.sleep(0.2)
-        self.write_instance('200')
-        time.sleep(0.2)
-        self.write_instance('400')
 
-        time.sleep(1)
+        time.sleep(2)
+        self.write_instance('000')
+        time.sleep(2)
+        self.write_instance('200')
+        time.sleep(2)
+        self.write_instance('400')
+        time.sleep(2)
+        #self.write_instance('303')
 
         self.write_instance(str(ant_addr_first) + str(inst_addr_first))
         print('inst addr:' + str(ant_addr_first) + str(inst_addr_first))

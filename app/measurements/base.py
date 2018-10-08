@@ -341,7 +341,16 @@ class MeasureService(LoggableMixin):
     @property
     def presentation(self):
         return [
-            dict(id='chart', result_name=self.client_result_name)
+            dict(
+                id='chart',
+                result_name=self.client_result_name,
+                data_key='data',
+                labels_key='labels',
+                horizontal_title=self.horizontal_title,
+                vertical_title=self.vertical_title,
+                horizontal_unit='s',
+                vertical_unit='s',
+            )
         ]
 
     def set_measure(self, measure: MeasureModel):
@@ -1193,7 +1202,14 @@ class MeasureService(LoggableMixin):
 
     @property
     def vertical_title(self):
+        return ''
 
+    @property
+    def horizontal_unit(self):
+        return ''
+
+    @property
+    def vertical_unit(self):
         return 'dBuV/m'
 
     def apply_horizontal_axis(self, figurine):
@@ -1315,9 +1331,12 @@ class MeasureService(LoggableMixin):
                 # Minimum vonal
                 minimum = alert.min_limit
                 if alert.has_min_limit(parameters=self.config):
-                    # TODO gáz van, valamikor none -al tér vissza
-                    if float(minimum) < float(context['min']):
-                        context['min'] = minimum
+                    #TODO gáz van, valamikor none -al tér vissza
+                    try:
+                        if float(minimum) < float(context['min']):
+                            context['min'] = minimum
+                    except TypeError:
+                        context['min']=0
                     context['data_limit_min'] = [
                         dict(
                             x=context[data_attribute][0]['x'],
