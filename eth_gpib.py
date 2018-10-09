@@ -176,7 +176,7 @@ class ResourceManager(Thread):
                 #print('rst request')
                 #self.card.write('++rst')
 
-                self.card.write('++eos 2')
+                self.card.write('++eos 2') #LF
                 self.card.write('++eoi 1')
                 self.card.write('++read_tmo_ms 3000')
                 # self.card.write('++addr 18')
@@ -364,8 +364,8 @@ class ResourceManager(Thread):
 
                 lock3.acquire()
                 try:
-                    #self.card.write(self.addressing)
-                    time.sleep(0.2)
+                    self.card.write(self.addressing)
+                    time.sleep(0.5)
                     app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
 
                     self.card.write('++auto 0')

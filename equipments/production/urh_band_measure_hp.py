@@ -44,9 +44,9 @@ class EquipmentURHBandMeasureHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
-        print('query instance')
+        #print('query instance')
 
-        print('hp urh id' + str(self.query_instance('*IDN?')))
+        #print('hp urh id' + str(self.query_instance('*IDN?')))
 
         self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
 
@@ -72,8 +72,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         print('vbw set:' + str(vbw_rbw))
 
         self.write_instance('BAND:VID ' + str(vbw) + ' Hz')
-        print('res bw' + str(self.query_instance('BAND:RES?')))
-        print('vid bw' + str(self.query_instance('BAND:VID?')))
+        #print('res bw' + str(self.query_instance('BAND:RES?')))
+        #print('vid bw' + str(self.query_instance('BAND:VID?')))
 
         # TODO attenuator set to automatically so we need ommit this parameter
 
@@ -85,10 +85,10 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         time.sleep(0.5)  # kell?
 
-        buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
+        #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
-        print('eredmeny' + str(buff))
-        print('data eredmeny:' + str(len(buff)))
+        #print('eredmeny' + str(buff))
+        #print('data eredmeny:' + str(len(buff)))
 
         # TODO reference level set automatically so we need ommit this parameter
 
@@ -105,10 +105,10 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.write_instance(':INIT:CONT ON')  # TODO we need restart the scanning
 
 
-        buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
+        #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
-        print('eredmeny' + str(buff))
-        print('data eredmeny:' + str(len(buff)))
+        #print('eredmeny' + str(buff))
+        #print('data eredmeny:' + str(len(buff)))
 
         self.write_instance('INITiate:REST')
 
@@ -160,7 +160,7 @@ class EquipmentURHBandMeasureHP(Equipment):
             print('st' + str(sweep_time))
             sweep_time = str(sweep_time)
 
-            print('res bw' + str(self.query_instance('BAND:RES?')))
+            #print('res bw' + str(self.query_instance('BAND:RES?')))
 
             result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
 
