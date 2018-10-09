@@ -174,7 +174,10 @@ class ResourceManager(Thread):
                 self.card.timeout=20000
 
                 #print('rst request')
-                #self.card.write('++rst')
+                eos_char=str(self.card.query('++eos'))
+                if eos_char=='':
+                    self.card.write('++rst')
+                    time.sleep(5)
 
                 self.card.write('++eos 2') #LF
                 self.card.write('++eoi 1')
@@ -201,7 +204,6 @@ class ResourceManager(Thread):
                 #self.card.write('++eos 2') #append LF to each command
 
 
-                print('cards eos:'+str(self.card.query('++eos')))
                 #print('cards eos en:' + str(self.card.query('++eot_enable')))
 
                 #self.card.write('++eos 2')
@@ -370,10 +372,10 @@ class ResourceManager(Thread):
 
                     self.card.write('++auto 0')
                     self.card.write(string_qr)
-
-                    self.card.write('++read eoi')
+                    time.sleep(1)
+                    self.card.write('++read 10')
                     #self.card.write('++auto 1')
-                    #time.sleep(1)
+                    time.sleep(1)
                     #self.card.write('++read eoi')
                     self.read_str=self.card.read()
 
