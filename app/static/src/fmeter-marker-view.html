@@ -316,22 +316,24 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     // update point and box selection
 
                     this.dragAndDrop.lastSelectedBoxIndex = null;
-                    this.instance.data.datasets[0].data.forEach(function (element, index) {
-                        if (this.points[index] != null) {
-                            var point = this.points[index];
+                    if (this.instance.data.datasets[0].data) {
+                        this.instance.data.datasets[0].data.forEach(function (element, index) {
+                            if (this.points[index] != null) {
+                                var point = this.points[index];
 
-                            // update point selection
-                            point.selected = (this.data.index === index);
+                                // update point selection
+                                point.selected = (this.data.index === index);
 
-                            // update box selection
-                            point.box.selected = this.pointerIsInBox(point.box);
+                                // update box selection
+                                point.box.selected = this.pointerIsInBox(point.box);
 
-                            // set last selected box index
-                            if (point.box.selected === true) {
-                                this.dragAndDrop.lastSelectedBoxIndex = index;
+                                // set last selected box index
+                                if (point.box.selected === true) {
+                                    this.dragAndDrop.lastSelectedBoxIndex = index;
+                                }
                             }
-                        }
-                    }, this);
+                        }, this);
+                    }
                 }
 
                 // render markers
