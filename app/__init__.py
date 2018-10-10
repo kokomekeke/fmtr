@@ -1,7 +1,8 @@
+import logging
+
 import eventlet
 
-__version__ = '0.9.9'
-
+from app.version import __version__
 from collections import namedtuple
 from datetime import datetime
 from decimal import Decimal
@@ -18,17 +19,13 @@ from app.kernel import KernelRegistry
 from app.kernel import Server
 from app.kernel import FmeterShell
 
-""" Module that monkey-patches json module when it's imported so
-JSONEncoder.default() automatically checks for a special "to_json()"
-method and uses it to encode the object if found.
-"""
-
+logger = logging.getLogger(__name__)
 
 def kernel():
     return kernel_registry.get_current_kernel()
 
 
-global kernel_registry
+# global kernel_registry
 
 kernel_registry = KernelRegistry()
 
@@ -53,7 +50,8 @@ def _default(self, obj):
 
     try:
         return getattr(obj.__class__, "to_json", _default.default)(obj)
-    except Exception as e:
+    except AttributeError as e:
+        logger.warning('wrong default on %s: %s' % (self, e))
         return str(obj)
 
 
@@ -136,8 +134,16 @@ JSONEncoder2.default = _default  # replacement
 
 
 def render_without_request(template_name, **template_vars):
-    from app.models import Antenna, Equipment, Workstation, User, Measure, MeasureRun, MeasureResult, Schedule, \
-        ScheduleMeasure, ScheduledJob
+    from app.models import Antenna
+    from app.models import Equipment
+    from app.models import Workstation
+    from app.models import User
+    from app.models import Measure
+    from app.models import MeasureRun
+    from app.models import MeasureResult
+    from app.models import Schedule
+    from app.models import ScheduleMeasure
+    from app.models import ScheduledJob
     template = flask_app.jinja_env.get_template(template_name)
     return template.render(**template_vars)
 
@@ -145,3 +151,7 @@ def render_without_request(template_name, **template_vars):
 dbseed = DbSeeder(flask_app, kernel_registry)
 shell = FmeterShell(flask_app, kernel_registry, make_context=lambda: dict(flask_app=flask_app))
 server = Server(flask_app, kernel_registry)
+
+__all__ = [
+    '__version__'
+]

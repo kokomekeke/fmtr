@@ -1,11 +1,6 @@
 from app.measurements.base import *
-import app
-import eventlet
-from math import ceil
-
 from app.models import Antenna
 from equipments.equipment_base import Equipment
-from app import render_without_request
 
 
 @kernel.service_decorator('urh_band_measure_hp_tandberg')

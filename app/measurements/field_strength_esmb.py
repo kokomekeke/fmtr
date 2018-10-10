@@ -1,14 +1,11 @@
-from app.common import Alert
-from app.label_map import TypeLabelMap, labels
-from app.measurements.base import *
-import app
-import eventlet
 import datetime
 from statistics import median
 
-from app.models import Antenna
-from equipments.equipment_base import Equipment
 from app import render_without_request
+from app.common import Alert
+from app.label_map import TypeLabelMap
+from app.measurements.base import *
+from app.models import Antenna
 
 
 @kernel.service_decorator('field_strength_esmb')

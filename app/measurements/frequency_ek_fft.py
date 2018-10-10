@@ -1,16 +1,6 @@
 from app.common import Alert
-from app.label_map import LabelMap
 from app.measurements.base import *
-import app
-import eventlet
-from statistics import median
-
-from equipments.equipment_base import Equipment
 from app.models import Equipment as Equipment_db
-from app.utils import hertz as format_hertz
-from app import render_without_request
-import json
-from collections import OrderedDict
 
 
 @kernel.service_decorator('frequency_ek_fft')
