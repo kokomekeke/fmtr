@@ -33,7 +33,7 @@ class EquipmentMikiSELECTOR(Equipment):
         inst_addr_first = str(parameters['inst_addr_first_f'])
 
 
-        self.instance = self.resource_manager.open_resource('GPIB0::' + ip_addr + '::INSTR', read_termination='\n',
+        self.instance = self.resource_manager.open_resource('GPIB3::' + ip_addr + '::INSTR', read_termination='\n',
                                                             write_termination='\n')
         self.logger.debug('[%s] addressing %s' % (app.kernel().environment, str(ant_addr_first)))
 
@@ -71,7 +71,7 @@ class EquipmentMikiSELECTOR(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + ip_addr + '::INSTR')
+            self.instance = self.resource_manager.open_resource('GPIB3::' + ip_addr + '::INSTR')
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
