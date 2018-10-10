@@ -13,6 +13,8 @@ lock1 = threading.Lock()
 lock2 = threading.Lock()
 lock3 = threading.Lock()
 
+read_termination=None
+write_termination=None
 
 #TODO get the status with ICMP, for all host
 def test_resource_manager(current_ip_addr):
@@ -175,15 +177,19 @@ class ResourceManager(Thread):
 
                 #print('rst request')
                 eos_char=str(self.card.query('++eos'))
-                if eos_char=='':
-                    self.card.write('++rst')
-                    time.sleep(5)
+                print('eos char:'+str(eos_char))
 
-                self.card.write('++eos 2') #LF
+                if eos_char=='':
+                    #self.card.write('++rst')
+                    time.sleep(15)
+                    print('eos char after rst:' + str(eos_char))
+
+                #self.card.write('++eos 3')
+                self.card.write('++eos 2')  # LF
                 self.card.write('++eoi 1')
                 self.card.write('++read_tmo_ms 3000')
                 # self.card.write('++addr 18')
-                self.card.write('++eot_enable 1')
+                self.card.write('++eot_enable 0')
                 self.card.write('++mode 1')
 
 

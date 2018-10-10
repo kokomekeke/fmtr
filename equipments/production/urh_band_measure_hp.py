@@ -151,6 +151,8 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.write_instance(':SENS:AVER:STAT ON')
 
             st_num = float(self.instance.query(':SWE:TIME?'))
+            if st_num=='':
+                self.measure(parameters, adam_measure)
             avg_delay=(float(self.average_number)*float(st_num))+1
             time.sleep(avg_delay)
 
@@ -163,6 +165,10 @@ class EquipmentURHBandMeasureHP(Equipment):
             #print('res bw' + str(self.query_instance('BAND:RES?')))
 
             result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
+
+            if result=='':
+                #do the measure from the begin
+                self.measure(parameters, adam_measure)
 
             spect_array=self.parse_trace(result)
             print('data spect res enum:' + str(spect_array))
