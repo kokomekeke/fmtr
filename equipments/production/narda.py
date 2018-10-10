@@ -108,7 +108,7 @@ class EquipmentNarda(Equipment):
 
             results = self.query_instance(det)
             #print('narda_res' + str(results))
-            print(det)
+            # print(det)
             measurement = results.split("\r")
             #print(measurement[2])
 
