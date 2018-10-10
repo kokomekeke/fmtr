@@ -4,8 +4,7 @@
 
 {% block head_scripts %}
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-index-view.html') }}">
-<script type="text/javascript"
-        src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
 
 {% endblock %}
