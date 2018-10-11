@@ -138,7 +138,7 @@ class EquipmentFieldStrengthHP(Equipment):
             for i_err_handle in range(0, 401):  # TODO get the no of values from sw
                 try:
                     act_elem = float(trac_elem[i_err_handle])
-                    if i_err_handle == 1:
+                    if i_err_handle == 0:
                         trac = str(act_elem)
                     else:
                         trac = trac + ',' + str(act_elem)
