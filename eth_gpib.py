@@ -134,31 +134,24 @@ class ResourceManager(Thread):
                                              write_termination='\n',
                                              read_termination='\n')
 
-                self.card.write('++eos 0') #append crlf
-                self.card.write('++eoi 1')
-                self.card.write('++read_tmo_ms 3000')
-                # self.card.write('++addr 18')
-                self.card.write('++eot_enable 0')
-                self.card.write('++mode 1')
+                addr = addr.split('::')
+                addr = addr[1]
 
-                # self.card.write('++eot_enable 1')
-                # self.card.write('++eot_char 10')
+                self.card.write('++mode 1')
+                self.card.write('++eot_enable 1')
+                self.card.write('++eot_char 10')
+
+                self.card.write('++eos 3')
+                self.card.write('++eoi 1')
+
+                self.card.write('++read_tmo_ms 3000')
+
+                # self.card.write('++addr 8')
+                # self.card.write('++read 10')
 
                 # TODO not need addr when you open the resource
                 self.addressing = '++addr ' + str(addr)
                 self.card.write(self.addressing)
-                # self.card.write('++addr 15')
-
-                # set LF termination to data
-                self.card.write('++eot_enable 0')
-                # self.card.write('++eot_char 10')
-
-                # self.card.write('++eos 2') #append LF to each command
-
-                #print('cards eos:' + str(self.card.query('++eos')))
-                # print('cards eos en:' + str(self.card.query('++eot_enable')))
-
-                # self.card.write('++eos 2')
 
                 time.sleep(0.5)
                 lock1.release()
@@ -395,22 +388,24 @@ class ResourceManager(Thread):
             elif (addr_prefix == ('GPIB1')):
                 #print('1 board query:' + str(string_qr))
                 # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
-
                 lock1.acquire()
                 try:
                     # self.card.write('++mode 1')
+
+
+                    self.card.write(self.addressing)
+                    time.sleep(1)
+
                     self.card.write('++auto 0')
                     self.card.write(string_qr)
-
-                    self.card.write('++read \r\n') #does not matter if auto set to "1"
-                    self.card.write('++auto 1')
                     time.sleep(1)
-                    # self.card.write('++read eoi')
+                    self.card.write('++read eoi')
                     self.read_str = self.card.read()
+
+                    time.sleep(0.5)
                 except visa.VisaIOError:
                     self.read_str = 'eth_gpib_query_failed'
                     app.kernel().app.logger.warning("eth gpib 2 read failed:")
-
 
                 lock1.release()
 
