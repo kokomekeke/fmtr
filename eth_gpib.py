@@ -13,6 +13,8 @@ lock1 = threading.Lock()
 lock2 = threading.Lock()
 lock3 = threading.Lock()
 
+read_termination=None
+write_termination=None
 
 #TODO get the status with ICMP, for all host
 def test_resource_manager(current_ip_addr):
@@ -132,34 +134,26 @@ class ResourceManager(Thread):
                                              write_termination='\n',
                                              read_termination='\n')
 
-                self.card.timeout = 30000
                 addr = addr.split('::')
                 addr = addr[1]
-
-                #print('1 board addr:' + str(addr) + str(ResourceManager.second_card_addr))
 
                 self.card.write('++mode 1')
                 self.card.write('++eot_enable 1')
                 self.card.write('++eot_char 10')
 
-                self.card.write('++eos 1')
+                self.card.write('++eos 3')
                 self.card.write('++eoi 1')
 
                 self.card.write('++read_tmo_ms 3000')
 
                 # self.card.write('++addr 8')
-                self.card.write('++read 10')
+                # self.card.write('++read 10')
 
                 # TODO not need addr when you open the resource
                 self.addressing = '++addr ' + str(addr)
                 self.card.write(self.addressing)
 
-                # buff = self.card.query('++read eoi')
-
-                # print(buff)
-
-                #print("end of 1 board init")
-
+                time.sleep(0.5)
                 lock1.release()
 
             elif (addr_prefix == ('GPIB3')):
@@ -171,26 +165,33 @@ class ResourceManager(Thread):
                 #print('GPIB3 open resource:'+str(addr))
                 lock3.acquire()
 
-                self.card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n',read_termination='\n')
+                self.card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
                 self.card.timeout=20000
+
+                #print('rst request')
+                eos_char=str(self.card.query('++eos'))
+                print('eos char:'+str(eos_char))
+
+                if eos_char=='':
+                    #self.card.write('++rst')
+                    time.sleep(15)
+                    print('eos char after rst:' + str(eos_char))
+
+                #self.card.write('++eos 3')
+                self.card.write('++eos 2')  # LF
+                self.card.write('++eoi 1')
+                self.card.write('++read_tmo_ms 3000')
+                # self.card.write('++addr 18')
+                self.card.write('++eot_char 10')
+                self.card.write('++eot_enable 0')
+                self.card.write('++mode 1')
+
+
+                #self.card.write('++eot_enable 1')
 
                 # TODO not need addr when you open the resource
                 self.addressing = '++addr ' + str(addr)
                 self.card.write(self.addressing)
-                #self.card.write('++addr 15')
-
-                self.card.write('++mode 1')
-
-                self.card.write('++eoi 1')
-
-                #print('cards eos:'+str(self.card.query('++eos')))
-                #print('cards eos en:' + str(self.card.query('++eot_enable')))
-
-                #self.card.write('++eos 2')
-
-                self.card.write('++eot_enable 0')
-
-
 
                 time.sleep(1)
 
@@ -230,7 +231,7 @@ class ResourceManager(Thread):
                 # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock2.acquire()
 
-                app.kernel().app.logger.warning("eth gpib for hp addr:" + str(self.addressing))
+                #app.kernel().app.logger.warning("eth gpib for hp addr:" + str(self.addressing))
 
 
                 self.card.write(self.addressing)
@@ -250,7 +251,7 @@ class ResourceManager(Thread):
                 self.card.write(self.addressing)
                 time.sleep(0.5)
 
-                self.card.write('++auto 0')
+                #self.card.write('++auto 0')
 
                 self.card.write(string_wr)
 
@@ -262,14 +263,18 @@ class ResourceManager(Thread):
                 # for URH ws
                 lock3.acquire()
 
-                print('current addr:'+str(self.addressing))
+
+                #print('current addr:'+str(self.addressing))
+                #print('curr addr:'+str(self.query('++addr')))
+                self.card.write(self.addressing)
+                time.sleep(0.5)
                 #self.card.write(self.addressing)
                 app.kernel().app.logger.warning("eth gpib for urh:" + str(self.addressing))
 
 
                 self.card.write(string_wr)
 
-
+                time.sleep(0.5)
                 lock3.release()
 
 
@@ -323,14 +328,6 @@ class ResourceManager(Thread):
                     self.read_str = str(self.card.read())
 
                     time.sleep(0.5)
-
-                    self.card.write('++auto 0')
-                    self.card.write(string_qr)
-                    self.card.write('++read eoi')
-
-                    self.read_str = str(self.card.read())
-
-                    time.sleep(0.5)
                 except visa.VisaIOError:
                     self.read_str='eth_gpib_query_failed'
                     app.kernel().app.logger.warning("eth gpib 2 read failed:")
@@ -349,57 +346,41 @@ class ResourceManager(Thread):
 
                     self.card.write('++auto 0')
                     self.card.write(string_qr)
+                    time.sleep(1)
+                    self.card.write('++read 10')
                     #self.card.write('++auto 1')
-                    self.read_str=self.card.query('++read eoi')
+                    time.sleep(1)
+                    #self.card.write('++read eoi')
+                    self.read_str=self.card.read()
 
 
                 except visa.VisaIOError:
                     self.read_str='eth_gpib_query_failed'
-                    app.kernel().app.logger.warning("eth gpib 2 read failed:")
+                    app.kernel().app.logger.warning("eth gpib 3 read failed:")
 
                 lock3.release()
 
             elif (addr_prefix == ('GPIB1')):
                 #print('1 board query:' + str(string_qr))
                 # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
-
                 lock1.acquire()
                 try:
                     # self.card.write('++mode 1')
-                    self.card.write('++eot_enable 1')
-                    self.card.write('++eot_char 10')
 
-                    self.card.write('++eos 1')
-                    self.card.write('++eoi 1')
-                    self.card.write('++read_tmo_ms 3000')
-
-                    # self.card.write('++addr 8')
-                    self.card.write('++read 10')
-                    # a query itt van megcsinalva egy write/read kombinacioban de vszeg ezt sem lehet ilyen gyorsan kiadni a muszernek...
 
                     self.card.write(self.addressing)
                     time.sleep(1)
 
                     self.card.write('++auto 0')
-
-                    # self.read_str = self.card.query(string_qr)  # you can not interrupt this queu...
-                    buff = self.card.write(string_qr)
-                    print('query write return...:', buff)
+                    self.card.write(string_qr)
                     time.sleep(1)
-                    self.card.write('++read 10')
+                    self.card.write('++read eoi')
                     self.read_str = self.card.read()
-                    print('REQDT1...:', self.read_str)
-                    buff = self.card.write(string_qr)
 
-                    self.card.write('++read 10')
-                    time.sleep(1)
-                    self.read_str = str(self.card.read())
-                    print('REQDT2...:', self.read_str)
                     time.sleep(0.5)
                 except visa.VisaIOError:
                     self.read_str = 'eth_gpib_query_failed'
                     app.kernel().app.logger.warning("eth gpib 2 read failed:")
-
 
                 lock1.release()
 
