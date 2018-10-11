@@ -182,33 +182,16 @@ class ResourceManager(Thread):
                 self.card.write('++eoi 1')
                 self.card.write('++read_tmo_ms 3000')
                 # self.card.write('++addr 18')
+                self.card.write('++eot_char 10')
                 self.card.write('++eot_enable 0')
                 self.card.write('++mode 1')
 
 
                 #self.card.write('++eot_enable 1')
-                self.card.write('++eot_char 10')
 
                 # TODO not need addr when you open the resource
                 self.addressing = '++addr ' + str(addr)
                 self.card.write(self.addressing)
-                #self.card.write('++addr 15')
-
-
-
-                #set LF termination to data
-                self.card.write('++eot_enable 0')
-                #self.card.write('++eot_char 10')
-
-                #self.card.write('++eos 2') #append LF to each command
-
-
-                #print('cards eos en:' + str(self.card.query('++eot_enable')))
-
-                #self.card.write('++eos 2')
-
-
-
 
                 time.sleep(1)
 
@@ -248,7 +231,7 @@ class ResourceManager(Thread):
                 # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock2.acquire()
 
-                app.kernel().app.logger.warning("eth gpib for hp addr:" + str(self.addressing))
+                #app.kernel().app.logger.warning("eth gpib for hp addr:" + str(self.addressing))
 
 
                 self.card.write(self.addressing)
@@ -328,14 +311,6 @@ class ResourceManager(Thread):
                     self.card.write('++mode 1')
                     # self.card.write('++read eoi')
                     self.card.write(self.addressing)
-                    time.sleep(0.5)
-
-                    self.card.write('++auto 0')
-                    self.card.write(string_qr)
-                    self.card.write('++read eoi')
-
-                    self.read_str = str(self.card.read())
-
                     time.sleep(0.5)
 
                     self.card.write('++auto 0')
