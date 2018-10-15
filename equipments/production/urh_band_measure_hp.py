@@ -44,9 +44,9 @@ class EquipmentURHBandMeasureHP(Equipment):
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
-        print('query instance')
+        #print('query instance')
 
-        print('hp urh id' + str(self.query_instance('*IDN?')))
+        #print('hp urh id' + str(self.query_instance('*IDN?')))
 
         self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
 
@@ -72,8 +72,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         print('vbw set:' + str(vbw_rbw))
 
         self.write_instance('BAND:VID ' + str(vbw) + ' Hz')
-        print('res bw' + str(self.query_instance('BAND:RES?')))
-        print('vid bw' + str(self.query_instance('BAND:VID?')))
+        #print('res bw' + str(self.query_instance('BAND:RES?')))
+        #print('vid bw' + str(self.query_instance('BAND:VID?')))
 
         # TODO attenuator set to automatically so we need ommit this parameter
 
@@ -85,9 +85,10 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         time.sleep(0.5)  # kell?
 
-        buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
+        #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
-        print('eredmeny' + str(buff))
+        #print('eredmeny' + str(buff))
+        #print('data eredmeny:' + str(len(buff)))
 
         # TODO reference level set automatically so we need ommit this parameter
 
@@ -104,9 +105,10 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.write_instance(':INIT:CONT ON')  # TODO we need restart the scanning
 
 
-        buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
+        #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
-        print('eredmeny' + str(buff))
+        #print('eredmeny' + str(buff))
+        #print('data eredmeny:' + str(len(buff)))
 
         self.write_instance('INITiate:REST')
 
@@ -149,6 +151,8 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.write_instance(':SENS:AVER:STAT ON')
 
             st_num = float(self.instance.query(':SWE:TIME?'))
+            if st_num=='':
+                self.measure(parameters, adam_measure)
             avg_delay=(float(self.average_number)*float(st_num))+1
             time.sleep(avg_delay)
 
@@ -158,9 +162,13 @@ class EquipmentURHBandMeasureHP(Equipment):
             print('st' + str(sweep_time))
             sweep_time = str(sweep_time)
 
-            print('res bw' + str(self.query_instance('BAND:RES?')))
+            #print('res bw' + str(self.query_instance('BAND:RES?')))
 
             result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
+
+            if result=='':
+                #do the measure from the begin
+                self.measure(parameters, adam_measure)
 
             spect_array=self.parse_trace(result)
             print('data spect res enum:' + str(spect_array))
@@ -191,9 +199,10 @@ class EquipmentURHBandMeasureHP(Equipment):
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
-        print('data req obw:' + str(self.values))
+
         for i, v in enumerate(self.values):
-            level = v
+            
+            level = int(v)
             level_dbuv = level + 120
             level_dbm = level + 13
             obw[i] = level_dbm

@@ -132,7 +132,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('read3..: ', buff)
         print('---------------------')
         '''
-
+        self.instance.write('DEL2') #set EOI
+        time.sleep(4)
 
         # delay 5.5 sec
         # TODO calculation sensitivity level
