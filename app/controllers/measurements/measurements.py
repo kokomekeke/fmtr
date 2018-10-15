@@ -88,6 +88,11 @@ class RuntimeMeasure:
 current_kernel = app.kernel()
 
 
+@current_kernel.app.after_request
+def after_all_requests(response):
+    db_session.close_session(thread_id=threading.get_ident())
+    return response
+
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):
     """
@@ -486,15 +491,13 @@ def main_delete_measurement(equipment_slug, measure_id):
         equipment_name = measure.equipment.name
         measure_name = measure.name
 
-
-
         # Futo jobok torlese a scheduler queue-kbol.
         # jobs = db_session.query(Schedule).join(Schedule.job).filter(Schedule.measure_id == measure_id).all()
         # [Scheduler().dequeue_job(job.job_id) for job in jobs]
 
         # A meres definicio torlese
 
-        def delete_results(run_id, run_count = 0, currently_deleted_count = 0):
+        def delete_results(run_id, run_count=0, currently_deleted_count=0):
             """
             Worker task function to delete measure-run with meaure-results
             :param run_id: Measure-run id
@@ -536,7 +539,6 @@ def main_delete_measurement(equipment_slug, measure_id):
                     app.kernel().app.logger.error(str(e))
                     traceback.print_exc()
                     deleted = currently_deleted_count
-
 
         def delete_measurement():
             with app.kernel().app.app_context():
