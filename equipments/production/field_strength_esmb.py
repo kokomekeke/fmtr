@@ -81,7 +81,11 @@ class EquipmentFieldStrengthESMB(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            measurement = self.query_instance('SENS:DATA?')
+            try:
+                measurement = self.query_instance('SENS:DATA?')
+            except TimeoutError:
+                # TODO end from the function
+                return 0
 
             # if float(measurement) >= 85:
             #   self.write_instance('INP:ATT:AUTO OFF')

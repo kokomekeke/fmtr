@@ -150,6 +150,9 @@ class EquipmentFieldStrengthHP(Equipment):
                         trac = str(act_elem)
                     else:
                         trac = trac + ',' + str(act_elem)
+                except TimeoutError:
+                    # TODO end from the function
+                    return 0
 
             if first_run == True:
                 result = trac

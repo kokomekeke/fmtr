@@ -50,7 +50,11 @@ class EquipmentNarda(Equipment):
         spect_setup = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
             'ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
 
-        sp_resp=self.query_instance(spect_setup)
+        try:
+            sp_resp=self.query_instance(spect_setup)
+        except TimeoutError:
+            # TODO end from the function
+            return 0
         self.logger.info('narda setup spect:'+str(sp_resp))
 
 
@@ -106,7 +110,11 @@ class EquipmentNarda(Equipment):
             else:
                 det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
-            results = self.query_instance(det)
+            try:
+                results = self.query_instance(det)
+            except TimeoutError:
+                # TODO end from the function
+                return 0
             #print('narda_res' + str(results))
             print(det)
             measurement = results.split("\r")
@@ -121,7 +129,11 @@ class EquipmentNarda(Equipment):
                     else:
                         det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
-                    results = self.query_instance(det)
+                    try:
+                        results = self.query_instance(det)
+                    except TimeoutError:
+                        # TODO end from the function
+                        return 0
                     measurement = results.split("\r")
                     # print(measurement[1])
                     time.sleep(1)

@@ -177,7 +177,11 @@ class EquipmentOccupancyHP(Equipment):
 
             time.sleep(2*sweep_time)
 
-            trac = self.query_instance('TRA?')
+            try:
+                trac = self.query_instance('TRA?')
+            except TimeoutError:
+                # TODO end from the function
+                return 0
 
             trac_elem = trac.split(',')
             trac=""

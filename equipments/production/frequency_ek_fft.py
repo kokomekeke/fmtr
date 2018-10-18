@@ -328,7 +328,11 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
-        trac = self.instance.query('REQDT')
+        try:
+            trac = self.instance.query('REQDT')
+        except TimeoutError:
+            # TODO end from the function
+            return 0
         print('trace:'+str(trac))
 
         trac = trac.split(' ')

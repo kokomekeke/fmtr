@@ -290,6 +290,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                     trace='SPCADV -200.02E+00'
                 else:
                     trace = trace + ",-200.02E+00"
+        except TimeoutError:
+            # TODO end from the function
+            return 0
         print('trace.........:' + str(trace))
 
         trac = trace.split('SPCADV')[1]
