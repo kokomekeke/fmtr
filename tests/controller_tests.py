@@ -175,7 +175,7 @@ class ControllerTestCase(unittest.TestCase):
     def test_schedule_related_forms_simple(self):
         with self.kernel.app.app_context():
             measure_service = self.kernel.service(self.SIMPLE_MEASURE_SLUG)
-            measure_entity = Measure.query.get(self.simple_measurement_id)
+            measure_entity = db_session.query(Measure).get(self.simple_measurement_id)
             form = SchedulerForm(data=self.SIMPLE_SCHEDULER_FORM_DATA),
             forms = dict()
             schedule_related_forms(
@@ -195,7 +195,7 @@ class ControllerTestCase(unittest.TestCase):
         with self.kernel.app.app_context():
             with self.kernel.app.test_request_context(data=self.COMPOSITE_SCHEDULER_FORM_DATA):
                 measure_service = self.kernel.service(self.COMPOSITE_MEASURE_SLUG)
-                measure_entity = Measure.query.get(self.composite_measurement_id)
+                measure_entity = db_session.query(Measure).get(self.composite_measurement_id)
                 form = SchedulerForm(data=self.COMPOSITE_SCHEDULER_FORM_DATA),
                 forms = dict()
                 forms[self.HELPER_MEASURE_SLUG] = SchedulerForm(data=self.HELPER_SCHEDULER_FORM_DATA)

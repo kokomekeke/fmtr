@@ -39,7 +39,7 @@ def edit(measure_id):
         if measure_id is cur_measure_id:
             flash("Nem szerkeszthető olyan mérés ami fut")
             return redirect(redirect_url('measurements.' + MEASUREMENT_SLUG))
-    measure = Measure.query.get(measure_id)
+    measure = db_session.query(Measure).get(measure_id)
     measure_obj = MeasureFactory.create(measure.name, jsonpickle.decode(measure.config), measure.equipment_id,
                                         measure.run_time)
 
@@ -62,7 +62,7 @@ def store_edit(id):
     if not form.validate():
         return jsonify({"errors": form.errors})
     measure_service = app.kernel().service('narda')  # type: MeasureNarda
-    measure = Measure.query.get(id)
+    measure = db_session.query(Measure).get(id)
     if request.form['action'] == 'start2' or request.form['action'] == 'save2':
         measure = MeasureFactory.create_and_save(
             form.data['name'],

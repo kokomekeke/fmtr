@@ -965,15 +965,15 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     if equipment_slug == 'field_strength_esmb_fft':
         conf = jsonpickle.decode(measure_run.measure.config)
         if 'esmb_id' in conf:
-            measure_run.measure.esmb_measure = Measure.query.get(conf['esmb_id'])
+            measure_run.measure.esmb_measure = db_session.query(Measure).get(conf['esmb_id'])
     if equipment_slug == 'frequency_ek_fft':
         conf = jsonpickle.decode(measure_run.measure.config)
         if 'ek_id' in conf:
-            measure_run.measure.ek_measure = Measure.query.get(conf['ek_id'])
+            measure_run.measure.ek_measure = db_session.query(Measure).get(conf['ek_id'])
     if equipment_slug == 'urh_band_measure_hp':
         conf = jsonpickle.decode(measure_run.measure.config)
         if 'adam_id' in conf:
-            measure_run.measure.adam_measure = Measure.query.get(conf['adam_id'])
+            measure_run.measure.adam_measure = db_session.query(Measure).get(conf['adam_id'])
 
     end_timestamp = datetime.now()
 
@@ -1179,7 +1179,7 @@ def schedule_measurement(measurement_id):
     if not sched_form.validate():
         return jsonify({"errors": sched_form.errors})
 
-    measure = Measure.query.get(measurement_id)
+    measure = db_session.query(Measure).get(measurement_id)
     measure_config = jsonpickle.decode(measure.config)
 
     scheduler = Scheduler()
@@ -1200,7 +1200,7 @@ def schedule_measurement(measurement_id):
 @app.all_schedule_permission.require()
 def schedule_measurement_now(measurement_id):
     print("scheduling now", measurement_id)
-    measure = Measure.query.get(measurement_id)
+    measure = db_session.query(Measure).get(measurement_id)
     measure_config = jsonpickle.decode(measure.config)
 
     scheduler = Scheduler()
