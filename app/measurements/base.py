@@ -24,11 +24,9 @@ from app.models import MeasureRun
 from app.models import Schedule
 from app.models import Workstation
 from app.models import db_session
+from app.scheduler import SLUG_TO_QUEID_RESOLVER
 from app.scheduler import Scheduler
 from equipments.equipment_base import Equipment
-from app.scheduler import SLUG_TO_QUEID_RESOLVER
-import numpy as np
-import matplotlib.pyplot as plt
 
 kernel = app.kernel()
 

@@ -1,13 +1,8 @@
-from app.label_map import TypeLabelMap
-from app.common import Alert
-from app.measurements.base import *
-import app
-import eventlet
 import datetime
-from statistics import median
-from equipments.equipment_base import Equipment
+
 from app import render_without_request
-import jsonpickle
+from app.label_map import TypeLabelMap
+from app.measurements.base import *
 
 
 @kernel.service_decorator('gps_request')

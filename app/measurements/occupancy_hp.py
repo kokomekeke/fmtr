@@ -1,5 +1,3 @@
-from statistics import median
-
 from sqlalchemy import desc
 
 from app.common import ArrayAlert

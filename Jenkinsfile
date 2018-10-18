@@ -1,100 +1,170 @@
 pipeline {
     agent any
+
     environment {
-        PYTHON_EXECUTABLE = '/usr/bin/python3.4'
-        VIRTUAL_ENVIRONMENT_DIRECTORY = 'env'
-        ENVIRONMENT = 'staging'
-        WORKSTATION = 'tarnok'
-        VISA_BACKEND = 'default.yaml@sim'
-        DATABASE = 'fmeter_development'
-        EXTRA_INDEX_URL = 'https://pypi.cherubits.hu'
-        SUDO_PASSWORD = 'Armageddon0'
-        SLACK_BASE_URL = 'https://sagaxhq.slack.com/services/hooks/jenkins-ci/'
+        REPOSITORY_NAME = 'fmeter'
+        PYTHON_MODULE_NAME = 'fmeter'
+        PYTHON_PATH = '/usr/bin/python3.6'
+        VIRTUAL_ENVIRONMENT_NAME = 'env'
+        PYPI_EXTRA_INDEX_URL = 'https://pypi.cherubits.hu'
+        PYPI_REPOSITORY = 'local'
     }
+
     stages {
-        stage('Initialize') {
+        stage('SCM') {
             steps {
-                //slackSend color: 'good', message: "$JOB_NAME started new build $env.BUILD_NUMBER (<$BUILD_URL|Open>)", baseUrl: "$SLACK_BASE_URL", botUser: true, channel: 'jenkins', teamDomain: 'sagaxhq', tokenCredentialId: 'sagax-slack-integration-token'
-                git([url: 'git@bitbucket.org:lordoftheflies/fmeter_shame.git', branch: "$GIT_BRANCH", changelog: true, credentialsId: 'jenkins-private-key', poll: true])
+                slackSend channel: "#jenkins", message: "Build #${env.BUILD_NUMBER} Started - ${env.JOB_NAME} (<${env.BUILD_URL}|Open>)"
+                git(url: "git@github.com:lordoftheflies/${REPOSITORY_NAME}.git", branch: 'master', changelog: true, credentialsId: 'credentials-github-lordoftheflies-ssh', poll: true)
             }
         }
 
+        stage('Install virtual environment') {
+            steps {
+                sh '''if [ ! -d "${VIRTUAL_ENVIRONMENT_NAME}" ]; then
+                    virtualenv --no-site-packages -p ${PYTHON_PATH} ${VIRTUAL_ENVIRONMENT_NAME}
+                fi'''
+            }
+        }
+
+
+
         stage('Setup') {
-              steps {
-                echo 'Setup virtual environment'
-                sh '''if [ ! -d "$VIRTUAL_ENVIRONMENT_DIRECTORY" ]; then
-                        virtualenv --no-site-packages -p $PYTHON_EXECUTABLE $VIRTUAL_ENVIRONMENT_DIRECTORY
+            steps {
+                sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                    pip install -r requirements.txt --extra-index-url=${PYPI_EXTRA_INDEX_URL}
+                deactivate'''
+            }
+        }
+
+        stage('Cleanup') {
+            steps {
+                sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                    if [ -d "dist" ]; then
+                        rm -r dist
                     fi
-                '''
-              }
+                deactivate'''
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                    pytest --verbose --junit-xml test-reports/results.xml
+                deactivate'''
+            }
+            post {
+                always {
+                    // Archive unit tests for the future
+                    junit allowEmptyResults: true, testResults: 'test-reports/results.xml'
+                }
+            }
+        }
+
+        stage('Static code metrics') {
+            steps {
+                echo "Code Coverage"
+                sh  ''' . ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                        coverage run -m pytest
+                        python -m coverage xml -i -o ./test-reports/coverage.xml
+                    '''
+                echo "PEP8 style check"
+                sh  ''' . ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                        pylint --disable=C ${PYTHON_MODULE_NAME} || true
+                    '''
+            }
+
+            post{
+                always{
+                    step([$class: 'CoberturaPublisher',
+                                   autoUpdateHealth: false,
+                                   autoUpdateStability: false,
+                                   coberturaReportFile: 'test-reports/coverage.xml',
+                                   failNoReports: false,
+                                   failUnhealthy: false,
+                                   failUnstable: false,
+                                   maxNumberOfBuilds: 10,
+                                   onlyStable: false,
+                                   sourceEncoding: 'ASCII',
+                                   zoomCoverageChart: false])
+                }
+            }
+        }
+
+        stage('Update version') {
+            when {
+                expression {
+                    currentBuild.result == null || currentBuild.result == 'SUCCESS'
+                }
+            }
+            steps {
+                sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                    BUMPED_VERSION=$(cat ${PYTHON_MODULE_NAME}/version.py | grep "__version__ = " | sed 's/__version__ =//' | tr -d "'")
+                    echo "$BUMPED_VERSION"
+                    bumpversion --allow-dirty --message 'Jenkins Build {$BUILD_NUMBER} bump version of {$REPOSITORY_NAME}: {current_version} -> {new_version}' --commit --tag --tag-name 'v{new_version}' --current-version $BUMPED_VERSION patch ${PYTHON_MODULE_NAME}/version.py
+                deactivate'''
+
+                sh '''git push origin master'''
+            }
         }
 
         stage('Build') {
-            steps {
-                echo 'Install python requirements'
-                sh '''. ./env/bin/activate
-                    pip install -r requirements.txt --extra-index-url=$EXTRA_INDEX_URL
-                    deactivate
-                '''
-                echo 'Install node modules'
-                sh '''. ./env/bin/activate
-                    cd app/static
-                    npm install
-                    deactivate
-                '''
-                echo 'Setup database'
-                sh '''. ./env/bin/activate
-                    python fmeter/manage.py dbseed --env="$ENVIRONMENT"
-                    deactivate
-                '''
-            }
-        }
-        stage('Test') {
-            steps {
-                echo 'Testing ...'
-            }
-        }
-        stage('Deploy') {
             when {
-              expression {
-                currentBuild.result == null || currentBuild.result == 'SUCCESS'
-              }
+                expression {
+                    currentBuild.result == null || currentBuild.result == 'SUCCESS'
+                }
             }
             steps {
-                echo 'Install locally'
-                sh '''. ./env/bin/activate
-                    python setup.py sdist install
-                    deactivate
-                '''
-                echo 'Update version'
-                sh '''. ./env/bin/activate
-                    RC_VERSION=$(cat version.py | grep "__version__ = " | sed 's/__version__ =//' | tr -d "'")
-                    bumpversion --allow-dirty --message 'Jenkins Build {$BUILD_NUMBER} bump version: {current_version} -> {new_version}' --commit --current-version $RC_VERSION patch version.py
-                    deactivate
-                '''
-                sh '''git push origin ${GIT_BRANCH}
-                '''
-                echo 'Publish distribution'
-                sh '''. ./env/bin/activate
-                    python setup.py sdist upload -r local
-                    deactivate
-                '''
-                //slackSend color: 'good', message: "$JOB_NAME $env.BUILD_NUMBER published a new version (<$BUILD_URL|Open>)", baseUrl: "$SLACK_BASE_URL", botUser: true, channel: 'jenkins', teamDomain: 'sagaxhq', tokenCredentialId: 'sagax-slack-integration-token'
+                sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                    python setup.py sdist develop
+                deactivate'''
             }
         }
+
+        stage('Deploy staging') {
+            when {
+                expression {
+                    currentBuild.result == null || currentBuild.result == 'SUCCESS'
+                }
+            }
+            steps {
+                sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                    python setup.py sdist install
+                deactivate'''
+            }
+        }
+
         stage('Distribute') {
             when {
-              expression {
-                currentBuild.result == null || currentBuild.result == 'SUCCESS'
-              }
+                expression {
+                    currentBuild.result == null || currentBuild.result == 'SUCCESS'
+                }
             }
             steps {
-                echo 'Jenkins build ${env.BUILD_ID} distribution'
-                sh '''cd ./ansible
-                    ansible-playbook ./site.yml --extra-vars "ansible_become_pass=$SUDO_PASSWORD"
-                '''
-                //slackSend color: 'good', message: "$JOB_NAME $env.BUILD_NUMBER deployed (<$BUILD_URL|Open>)", baseUrl: "$SLACK_BASE_URL", botUser: true, channel: 'jenkins', teamDomain: 'sagaxhq', tokenCredentialId: 'sagax-slack-integration-token'
+                script {
+                    try {
+                        sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                            twine upload -r ${PYPI_REPOSITORY} dist/*
+                        deactivate'''
+                    } catch(error) {
+                        echo 'Deploy failed.'
+                        echo 'Exception in distribution: ${error}.'
+                        echo currentBuild.result
+                    }
+
+                    slackSend color: "warning", channel: "#jenkins", message: "Build #${env.BUILD_NUMBER} Deployment Completed - ${env.JOB_NAME} (<https://jenkins.cherubits.hu/blue/organizations/jenkins/${REPOSITORY_NAME}/detail/master/${env.BUILD_NUMBER}/pipeline|Open>, <https://pypi.cherubits.hu/packages/|Show>)"
+                }
             }
+        }
+
+    }
+
+    post {
+        success {
+            slackSend color: "good", channel: "#jenkins", message: "Build #${env.BUILD_NUMBER} Succeed - ${env.JOB_NAME} (<https://jenkins.cherubits.hu/blue/organizations/jenkins/${REPOSITORY_NAME}/detail/master/${env.BUILD_NUMBER}/pipeline|Open>)"
+        }
+
+        failure {
+            slackSend color: "danger", channel: "#jenkins", message: "Build #${env.BUILD_NUMBER} Failed - ${env.JOB_NAME} (<https://jenkins.cherubits.hu/blue/organizations/jenkins/${REPOSITORY_NAME}/detail/master/${env.BUILD_NUMBER}/pipeline|Open>)"
         }
     }
 }

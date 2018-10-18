@@ -1,7 +1,3 @@
-from statistics import median
-
-from sqlalchemy import desc
-
 from app.common import ArrayAlert
 from app.measurements.base import *
 from app.models import Antenna

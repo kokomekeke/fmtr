@@ -2,23 +2,16 @@ import json
 import os
 import threading
 import traceback
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from datetime import timedelta
-from flask import Flask, render_template_string
 
 import eventlet
-from flask import Flask
-
-app_flask = Flask(__name__)
-Flask(__name__, template_folder="templates")
-from app.models import Antenna, ScheduledJob
-
 import jsonpickle
 from flask import Blueprint, after_this_request, make_response
 from flask import jsonify
 from flask import redirect
 from flask import render_template
+from flask import render_template_string
 from flask import request
 from flask import send_file
 from flask import url_for
@@ -33,18 +26,18 @@ from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
 from app.measurements.factory import MeasureFactory
-from app.models import Equipment, Workstation, EventLog
+from app.models import Antenna
+from app.models import Equipment, EventLog
 from app.models import Measure
 from app.models import MeasureResult
 from app.models import MeasureRun
 from app.models import Schedule
 from app.models import db_session
 from app.pagination import Pagination
-from app.scheduler import Scheduler
-from app.utils import _datetime
-from app.utils import __str2time
-
 from app.scheduler import SLUG_TO_QUEID_RESOLVER
+from app.scheduler import Scheduler
+from app.utils import __str2time
+from app.utils import _datetime
 
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
@@ -94,6 +87,11 @@ class RuntimeMeasure:
 
 current_kernel = app.kernel()
 
+
+@current_kernel.app.after_request
+def after_all_requests(response):
+    db_session.close_session(thread_id=threading.get_ident())
+    return response
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):
@@ -493,15 +491,13 @@ def main_delete_measurement(equipment_slug, measure_id):
         equipment_name = measure.equipment.name
         measure_name = measure.name
 
-
-
         # Futo jobok torlese a scheduler queue-kbol.
         # jobs = db_session.query(Schedule).join(Schedule.job).filter(Schedule.measure_id == measure_id).all()
         # [Scheduler().dequeue_job(job.job_id) for job in jobs]
 
         # A meres definicio torlese
 
-        def delete_results(run_id, run_count = 0, currently_deleted_count = 0):
+        def delete_results(run_id, run_count=0, currently_deleted_count=0):
             """
             Worker task function to delete measure-run with meaure-results
             :param run_id: Measure-run id
@@ -543,7 +539,6 @@ def main_delete_measurement(equipment_slug, measure_id):
                     app.kernel().app.logger.error(str(e))
                     traceback.print_exc()
                     deleted = currently_deleted_count
-
 
         def delete_measurement():
             with app.kernel().app.app_context():

@@ -1,16 +1,8 @@
+
 from app.common import Alert
 from app.measurements.base import *
-import app
-import eventlet
-import datetime
-from statistics import median
-from app.models import Equipment as Equipment_db
-
-
 from app.models import Antenna
-from equipments.equipment_base import Equipment
-from app import render_without_request
-import json
+from app.models import Equipment as Equipment_db
 
 
 @kernel.service_decorator('esmb_urh')
@@ -102,15 +94,15 @@ class MeasureServiceEsmbURH(MeasureService):
         data_limit_max = self.max_limit
         return dict(
             chart=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=self.do_calculation(data, 0, 0)
             ),
             chart_limit_max=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_max
             ),
             chart_limit_min=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_min
             )
         )

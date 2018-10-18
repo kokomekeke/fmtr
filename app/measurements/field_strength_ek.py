@@ -1,16 +1,10 @@
+import datetime
 from statistics import median
 
-from flask import current_app
-
+from app import render_without_request
 from app.common import Alert
 from app.measurements.base import *
-import app
-import eventlet
-import datetime, time
-
 from app.models import Antenna
-from equipments.equipment_base import Equipment
-from app import render_without_request
 
 
 @kernel.service_decorator('field_strength_ek')

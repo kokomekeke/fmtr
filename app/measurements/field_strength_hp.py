@@ -1,8 +1,6 @@
 from datetime import timedelta
 from statistics import median
 
-from sqlalchemy import desc
-
 from app.common import HPArrayAlert
 from app.label_map import TypeLabelMap
 from app.measurements.base import *
