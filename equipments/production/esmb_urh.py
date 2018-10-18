@@ -80,7 +80,12 @@ class EquipmentEsmbURH(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            measurement_all = self.query_instance('SENS:DATA?')
+            try:
+                measurement_all = self.query_instance('SENS:DATA?')
+            except TimeoutError:
+                # TODO end from the function
+                print('TMO exception occured')
+                return 0
 
             splitted_measurement_data = measurement_all.split(',')
 
