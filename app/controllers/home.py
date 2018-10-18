@@ -7,9 +7,11 @@ from flask_principal import Identity, identity_changed
 from sqlalchemy import asc, desc
 
 from app.models import Equipment, EventLog
+import config
 import app.forms.login_form
 from app.models import User, db_session, Equipment, Role
 from eth_gpib import test_resource_manager
+
 
 print('IMPORT APP.CONTROLLERS.HOME')
 
@@ -127,17 +129,103 @@ def get_is_working():
 
     # Getting servertime for frontend indicator
     sys_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    #TODO get automatically the all network status
 
-    dict_to_send = dict(
-        eth_gpib_status_1=test_resource_manager('10.0.1.5'),
-        eth_gpib_status_2=test_resource_manager('10.0.1.8'),
-        storage_status=test_resource_manager('10.0.2.3'),
-        narda_status=test_resource_manager('10.0.1.7'),
-        esmb_status=test_resource_manager('10.0.1.6'),
-        measure_dict=measure_dict,
-        sys_time=sys_time
-    )
-    return jsonify(dict_to_send)
+    #statuses={}
+    statuses = [] #append to this field
+    i=1
+    inst_id=1
+
+    ws_id = app.kernel().workstation.id
+    equipments = db_session.query(Equipment).filter(Equipment.workstation_id == ws_id).all()
+
+    while(1):
+
+        try:
+            ip_addr = db_session.query(Equipment).get(inst_id).ip_addr
+
+            #inst_id=str((equipments[inst_id - 1].id))
+            ip_addr=str(equipments[inst_id-1].ip_addr)
+            eq_slug=str(equipments[inst_id-1].slug)
+            eq_name = str(equipments[inst_id - 1].name)
+
+
+        except IndexError:
+            break
+
+
+        try:
+            eth_last = ip_addr[4]
+            currentdict = {}
+            slug_dict = {}
+            name_dict = {}
+            addr_dict={}
+            actul_name = 'status'  # TODO name generation
+
+            value=currentdict[actul_name] = test_resource_manager(str(ip_addr))  # TODO return the addr state
+            value_slug=slug_dict['eq_slug'] = eq_slug  # TODO return the addr state
+            value_slug = name_dict['eq_name'] = eq_name  # TODO return the addr state
+            addr_dict['ip_addr'] = ip_addr
+
+            dict_sum=[currentdict,slug_dict, name_dict, addr_dict]
+            statuses.append(dict_sum)
+
+            #statuses[actul_name]=value
+            i=i+1
+
+
+        except:
+            inst_id=inst_id
+
+        inst_id = inst_id + 1
+
+    #additional system ip-s
+    if(ws_id==1): #case of khrh
+        #add gpib-eth 1 and 2
+        gpib_ip_addr=[[{'eq_slug': 'eth_gpib1'}, {'eq_name': 'ETH-GPIB-1'}, {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}], [{'eq_slug': 'eth_gpib2'}, {'eq_name': 'ETH-GPIB-2'}, {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}], [{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': str(config.Config.STORAGE_HOST)}]]
+    else:
+        gpib_ip_addr = [[{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': '10.0.2.3'}]]
+    i_gpib=0
+    while(1):
+            currentdict = {}
+            slug_dict = {}
+            name_dict = {}
+            addr_dict = {}
+            #print('current gpib:'+str(gpib_ip_addr[i_gpib][2]['ip_addr']))
+
+            try:
+                currentdict['status'] = test_resource_manager(str(gpib_ip_addr[i_gpib][2]['ip_addr']))  # TODO return the addr state
+
+            except IndexError:
+                break
+
+            slug_dict['eq_slug'] = str(gpib_ip_addr[i_gpib][0]['eq_slug'])  # TODO return the addr state
+            name_dict['eq_name'] = str(gpib_ip_addr[i_gpib][1]['eq_name'])  # TODO return the addr state
+            addr_dict['ip_addr'] = gpib_ip_addr[i_gpib][2]['ip_addr']
+
+            dict_sum = [currentdict, slug_dict, name_dict, addr_dict]
+
+            statuses.append(dict_sum)
+            i_gpib=i_gpib+1
+
+    additional_sys = []  # append to this field
+    slug_dict = {}
+    name_dict = {}
+    value_dict={}
+    slug_dict['slug'] = 'sys_time'
+    name_dict['label_name'] = 'RENDSZER IDŐ'
+    value_dict['value'] = sys_time
+ 
+    dict_sum = [slug_dict, name_dict, value_dict]
+
+    additional_sys.append(dict_sum)
+
+    statuses={'inst_statuses':statuses,'sys_statuses':additional_sys}
+
+
+    #TODO residual addition concatenate to data
+    #return the considered json format
+    return jsonify(statuses)
 
 
 @blueprint.route("/login", methods=["GET", "POST"])
