@@ -319,7 +319,11 @@ class EquipmentFftFrequencyCorr(Equipment):
         trac = trac.split(' ')
         # print('trac', trac)
 
-        spectrum = trac[1].strip('\r\n')
+        try:
+            spectrum = trac[1].strip('\r\n')
+        except IndexError:
+            self.logger.warning('occured caused by tmo in fft req data')
+            return 0
         # print('s1', spectrum)
         spectrum = spectrum.split(",")
         if float(spectrum[1]) < -800:
