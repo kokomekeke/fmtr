@@ -45,7 +45,7 @@ class MeasureServiceMikiSELECTOR(MeasureService):
         data = kwargs['result'].strip("\r\n\t")
 
         return dict(chart=dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
             y=self.do_calculation(data, 0, 0)
         ))
 
@@ -105,7 +105,7 @@ class MeasureServiceMikiSELECTOR(MeasureService):
     #     data = row['result'].strip("\r\n\t")
     #
     #     return dict(
-    #         x=datetime.datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+    #         x=datetime.fromtimestamp(float(row['time'])).strftime('%Y-%m-%d %H:%M:%S'),
     #         y=self.do_calculation(data,0,0)
     #     )
     #
