@@ -1,6 +1,3 @@
-import datetime
-
-import app
 from app.common import Alert
 from app.measurements.base import *
 
@@ -66,27 +63,27 @@ class MeasureServiceSATTandberg(MeasureService):
 
         return dict(
             chart=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data_level, 0, 0)
             ),
             chart_cn=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data_cn, 0, 0)
             ),
             chart_margin=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data_margin, 0, 0)
             ),
             chart_limit_max=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_max
             ),
             chart_limit_min = dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_min
             ),
             chart_ber=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(ber, 0, 0)
             )
 
