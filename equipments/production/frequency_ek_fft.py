@@ -4,6 +4,7 @@ from equipments.equipment_base import *
 from pyvisa import  constants
 import time
 import eth_gpib
+import visa
 
 
 @kernel.service_decorator('frequency_ek_fft_eq', slug='frequency_ek_fft')
@@ -328,8 +329,13 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
-        trac = self.instance.query('REQDT')
-        print('trace:'+str(trac))
+        try:
+            trac = self.instance.query('REQDT')
+        except visa.VisaIOError:
+            self.logger.warning('occured a tmo in fft req data')
+
+            return 0
+        #print('trace:'+str(trac))
 
         trac = trac.split(' ')
         # print('trac', trac)

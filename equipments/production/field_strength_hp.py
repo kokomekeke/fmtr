@@ -1,6 +1,6 @@
 from equipments.equipment_base import *
 import time
-
+import visa
 from datetime import timedelta
 import datetime
 
@@ -131,7 +131,12 @@ class EquipmentFieldStrengthHP(Equipment):
             sweep_t= float(('%f' % float(sweep_time)))
             time.sleep(2 * sweep_t)
 
-            trac=str(self.query_instance('TRA?'))
+            try:
+                trac=str(self.query_instance('TRA?'))
+            except visa.VisaIOError:
+                self.logger.warning('occured a tmo in hp fs req data')
+
+                return 0
 
             trac_elem = trac.split(',')
             trac = ""
