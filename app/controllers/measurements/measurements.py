@@ -1060,7 +1060,7 @@ def export(equipment_slug, run_id, to_zip=False):
         return response
 
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
-    measure_run = MeasureRun.query.get(run_id)
+    measure_run = db_session.query(MeasureRun).get(run_id)
     from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
     meas_export = SingleMeasurementExporter(
@@ -1229,21 +1229,21 @@ def measurement_schedules(measure_id):
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_conf", methods=['GET'])
 def get_conf(equipment_slug, run_id):
-    measure_run = MeasureRun.query.get(run_id)
+    measure_run = db_session.query(MeasureRun).get(run_id)
     json_conf = measure_run.measure.config
     return jsonify(json_conf)
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_keys", methods=['GET'])
 def get_keys(equipment_slug, run_id):
-    measure_run = MeasureRun.query.get(run_id)
+    measure_run = db_session.query(MeasureRun).get(run_id)
     measure_keys = db_session.query(MeasureResult).filter(MeasureResult.measure_run_id == measure_run.id).all()
     return jsonify(measure_keys)
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>/get_size", methods=['GET'])
 def get_size(equipment_slug, run_id):
-    measure_run = MeasureRun.query.get(run_id)
+    measure_run = db_session.query(MeasureRun).get(run_id)
     total_count = db_session.query(func.count(MeasureResult.id)).filter(
         MeasureResult.measure_run_id == measure_run.id).scalar()
     return jsonify(total_count)
