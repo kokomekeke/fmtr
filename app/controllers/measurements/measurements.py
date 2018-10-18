@@ -378,11 +378,11 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
             if equipment_slug == 'field_strength_esmb_fft':
                 conf = jsonpickle.decode(x.config)
                 if 'esmb_id' in conf:
-                    x.esmb_measure = Measure.query.get(conf['esmb_id'])
+                    x.esmb_measure =db_session.query(Measure).get(conf['esmb_id'])
             if equipment_slug == 'frequency_ek_fft':
                 conf = jsonpickle.decode(x.config)
                 if 'ek_id' in conf:
-                    x.ek_measure = Measure.query.get(conf['ek_id'])
+                    x.ek_measure =db_session.query(Measure).get(conf['ek_id'])
 
     measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
 
