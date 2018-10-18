@@ -100,15 +100,15 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         self.amp_k_fact = kwargs['amp_k_fact']
         return dict(
             chart=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
             ),
             chart_limit_max=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_max
             ),
             chart_limit_min=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=data_limit_min
             )
         )
@@ -119,7 +119,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         return []
 
     def run(self):
-        self.begin_time = datetime.datetime.now()
+        self.begin_time = datetime.now()
         return super().run()
 
     def get_additional_calculation(self, **kwargs):
