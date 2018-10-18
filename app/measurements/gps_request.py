@@ -87,7 +87,7 @@ class MeasureServiceGPSRequest(MeasureService):
         print('gps data' + str(data))
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
             y=float(data)
         )
 
@@ -99,7 +99,7 @@ class MeasureServiceGPSRequest(MeasureService):
         print('gps data' + str(data))
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
             y=float(data)
         )
 

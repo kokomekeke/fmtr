@@ -71,7 +71,7 @@ class MeasureServiceFieldStrengthEK(MeasureService):
 
         return dict(
             chart=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
                 y=self.do_calculation(data, self.equipment_params['k_factor'], self.SHIFT_NUMBER)
             )
         )
@@ -82,7 +82,7 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         return []
 
     def run(self):
-        self.begin_time = datetime.datetime.now()
+        self.begin_time = datetime.now()
         return super().run()
 
     def get_additional_calculation(self, **kwargs):
