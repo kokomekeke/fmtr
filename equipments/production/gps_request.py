@@ -1,6 +1,7 @@
 from equipments.equipment_base import *
 import time
 import socket
+import visa
 
 class MockSocket:
 
@@ -127,8 +128,9 @@ class EquipmentGPSRequest(Equipment):
 
             try:
                 gps_coordinates = self.query_instance('CCGPQ,RMC')
-            except TimeoutError:
-                # TODO end from the function
+            except visa.VisaIOError:
+                self.logger.warning('occured a tmo in gps req data')
+
                 return 0
             measure_splitted = gps_coordinates.split(',')
             # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)

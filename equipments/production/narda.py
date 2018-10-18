@@ -4,6 +4,7 @@ from equipments.equipment_base import *
 import time
 import calendar
 from app.exceptions import MeasureException
+import visa
 
 
 @kernel.service_decorator('narda_eq')
@@ -53,7 +54,7 @@ class EquipmentNarda(Equipment):
         try:
             sp_resp=self.query_instance(spect_setup)
         except TimeoutError:
-            # TODO end from the function
+            self.logger.warning('narda tmo occured in conf')
             return 0
         self.logger.info('narda setup spect:'+str(sp_resp))
 
@@ -112,9 +113,11 @@ class EquipmentNarda(Equipment):
 
             try:
                 results = self.query_instance(det)
-            except TimeoutError:
+            except visa.VisaIOError:
                 # TODO end from the function
+                self.logger.warning('narda tmo occured in request')
                 return 0
+
             #print('narda_res' + str(results))
             print(det)
             measurement = results.split("\r")
@@ -131,9 +134,11 @@ class EquipmentNarda(Equipment):
 
                     try:
                         results = self.query_instance(det)
-                    except TimeoutError:
+                    except visa.VisaIOError:
                         # TODO end from the function
+                        self.logger.warning('narda tmo occured in req')
                         return 0
+
                     measurement = results.split("\r")
                     # print(measurement[1])
                     time.sleep(1)

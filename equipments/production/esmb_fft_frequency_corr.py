@@ -306,13 +306,9 @@ class EquipmentFftFrequencyCorr(Equipment):
         try:
             trace = self.query_instance('REQDT')
         except visa.VisaIOError:
-            # crate 801 datapoint, stuffed with -200 dBV
-            trace = ""
-            for stuffer in range(1, 801):
-                if stuffer==1:
-                    trace='SPCADV -200.02E+00'
-                else:
-                    trace = trace + ",-200.02E+00"
+            self.logger.warning('occured a tmo in fft req data')
+
+            return 0
 
         # TODO exception handling to prevent not expected data
 

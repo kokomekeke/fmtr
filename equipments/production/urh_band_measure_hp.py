@@ -5,6 +5,7 @@ import jsonpickle
 import calendar
 from equipments.production import antenna_rotator, miki_selector, adam_relay
 from equipments.equipment_base import *
+import visa
 
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
@@ -164,7 +165,12 @@ class EquipmentURHBandMeasureHP(Equipment):
 
             #print('res bw' + str(self.query_instance('BAND:RES?')))
 
-            result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
+            try:
+                result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
+            except visa.VisaIOError:
+                self.logger.warning('occured a tmo in hp urh req data')
+
+                return 0
 
             if result=='':
                 #do the measure from the begin
