@@ -53,7 +53,7 @@ class EquipmentNarda(Equipment):
 
         try:
             sp_resp=self.query_instance(spect_setup)
-        except TimeoutError:
+        except visa.VisaIOError:
             self.logger.warning('narda tmo occured in conf')
             return 0
         self.logger.info('narda setup spect:'+str(sp_resp))
