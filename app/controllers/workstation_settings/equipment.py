@@ -20,11 +20,11 @@ blueprint = Blueprint(
 def index():
 
     if app.all_view_permission.can():
-        equipments = Equipment.query.filter_by(
+        equipments = db_session.query(Equipment).filter_by(
             workstation_id=app.kernel().workstation.id
         ).all()
     else:
-        equipments = Equipment.query.filter_by(
+        equipments = db_session.query(Equipment).filter_by(
             workstation_id=app.kernel().workstation.id
         ).join(Equipment.roles).join(Role.users).filter_by(
             id=current_user.id
@@ -67,14 +67,14 @@ def store():
 
 @blueprint.route("/workstation-settings/equipment/<int:id>", methods=['GET'])
 def show(id):
-    equipment = Equipment.query.get(id)
+    equipment = db_session.query(Equipment).get(id)
 
     return render_template('workstation_settings/equipment/view.html', equipment=equipment)
 
 
 @blueprint.route("/workstation-settings/equipment/<int:id>", methods=['DELETE'])
 def delete(id):
-    equipment = Equipment.query.get(id)
+    equipment = db_session.query(Equipment).get(id)
     db_session.delete(equipment)
     db_session.commit()
 
@@ -85,7 +85,7 @@ def delete(id):
 
 @blueprint.route("/workstation-settings/equipment/<int:id>/edit", methods=['GET'])
 def edit(id):
-    equipment = Equipment.query.get(id)
+    equipment = db_session.query(Equipment).get(id)
     form = EquipmentForm(obj=equipment)
 
     return render_template('workstation_settings/equipment/edit.html', equipment=equipment, form=form)
@@ -93,7 +93,7 @@ def edit(id):
 
 @blueprint.route("/workstation-settings/equipment/<int:id>", methods=['POST'])
 def update(id):
-    equipment = Equipment.query.get(id)
+    equipment = db_session.query(Equipment).get(id)
     form = EquipmentForm()
 
     if not form.validate():

@@ -10,7 +10,7 @@ from app.models import Equipment
 
 def equipments():
     print("returning equipment lis for antenna")
-    return Equipment.query.all()
+    return db_session.query(Equipment).all()
 # def name_validator(form, field):
 #         print("MÁR LÉTEZŐK", app.kernel().service("db").session.query(Antenna.name).all())
 #

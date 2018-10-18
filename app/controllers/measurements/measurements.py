@@ -1059,7 +1059,7 @@ def export(equipment_slug, run_id, to_zip=False):
         meas_export.clean_up()
         return response
 
-    equipment = Equipment.query.filter(Equipment.slug == equipment_slug).first()
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
     measure_run = MeasureRun.query.get(run_id)
     from_time = __str2time(request.form.get('start_date'), '%Y-%m-%d %H:%M:%S')
     to_time = __str2time(request.form.get('end_date'), '%Y-%m-%d %H:%M:%S')
