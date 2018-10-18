@@ -174,6 +174,7 @@ class EquipmentFieldStrengthEK(Equipment):
             _start2 = datetime.datetime.now()
             measurement = 'D'
             while measurement[0] == 'D':
+
                 measurement = self.query_instance('A00L?')
                 print('unstripped result:' + str(measurement))
                 print('query_instance', datetime.datetime.now() - _start2)

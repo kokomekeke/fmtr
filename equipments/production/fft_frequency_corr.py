@@ -2,6 +2,7 @@ import datetime
 from app.models import db_session, Antenna
 from equipments.production import field_strength_ek
 import time
+import visa
 from pyvisa import constants
 
 from equipments.equipment_base import *
@@ -308,7 +309,11 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
-        trac = self.query_instance('REQDT')
+        try:
+            trac = self.query_instance('REQDT')
+        except visa.VisaIOError:
+            self.logger.warning('occured a tmo in fft req data')
+            return 0
         print('trac:' + str(trac))
 
         trac = trac.split(' ')
