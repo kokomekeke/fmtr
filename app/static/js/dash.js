@@ -39,7 +39,9 @@ class DashWidget {
             eqTable: document.getElementById('eq_state_table'),
             date: document.getElementById('date'),
             version: document.getElementById('version'),
-            //TODO use adaptive, automacally generate whole js into 'statuses' variable
+            /* TODO: use adaptive, automacally generate whole js into 'statuses' variable
+             *  ?????????????? mit jelent ebben a context-ben a "adaptive"?
+             */
 
 
             ethGpibStatus: {
@@ -67,11 +69,11 @@ class DashWidget {
     }
 
     setGPIBStatuses(data){
-        var i=0;
-        var current_template;
-        var current_length=data['inst_statuses'].length;
+        let i=0;
+        let current_template;
+        const current_length=data['inst_statuses'].length;
 
-
+        /* FIXME: ez itt igazán érdkesen néz ki, de most nem nyulok hozza */
         while(i<Number(current_length)) {
 
             if(i==Number(0)){
@@ -84,7 +86,7 @@ class DashWidget {
             i=Number(i)+Number(1);
 
         }
-        this.elements.ethGpibStatus[0].innerHTML=(current_template); //TODO whole status json
+        this.elements.ethGpibStatus[0].innerHTML=(current_template); /* TODO: whole status json */
 
 
     }
@@ -137,11 +139,11 @@ class DashWidget {
             }
         }
         let current = lookup[stateCode];
-        return `<label>
+        return `<div class="row">
                     STATUS [${id}][${service_name}]: <span class="glyphicon glyphicon-${current.icon} ${current.color} ${current.service}">
                                             ${current.text}
                                     </span>
-                </label>`;
+                </div>`;
     }
 
     _fetch(endpoint, callback){
