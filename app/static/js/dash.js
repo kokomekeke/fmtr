@@ -54,7 +54,12 @@ class DashWidget {
     update() {
         this._fetch(this.endpoints.get_is_working, (data)=>{
             this.setClock(data);
-            this.setGPIBStatuses(data);
+
+            /* Do we have #statuses */
+            if (document.querySelector('#statuses') != null)
+            {
+                this.setGPIBStatuses(data);
+            }
 
             /* Do we have a eq table */
             if (this.elements.eqTable != null){
