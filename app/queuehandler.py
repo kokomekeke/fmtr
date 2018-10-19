@@ -9,7 +9,7 @@ from app.common import LoggableMixin
 from app.exceptions import MeasureException
 from app.scheduler import SLUG_TO_QUEID_RESOLVER
 
-from app.alert import AlertPlayer
+from app.alert import play_alert
 
 kernel = app.kernel()
 
@@ -112,9 +112,9 @@ class QueueHandler(LoggableMixin):
 
             self.running_job = job
             self.emit_queue_change(socketio=kernel.socketio)
-            """ alert lejátszása a job indulásánál """
-            alert = AlertPlayer()
-            alert("meas_started")
+
+            play_alert("measure-sound.wav")
+
             try:
                 schedule_db = db_session.query(Schedule).get(int(job['schedule_id']))
                 self.measure.set_measure(schedule_db.measure)
