@@ -39,13 +39,13 @@ class DashWidget {
             eqTable: document.getElementById('eq_state_table'),
             date: document.getElementById('date'),
             version: document.getElementById('version'),
+            //TODO use adaptive, automacally generate whole js into 'statuses' variable
+
+
             ethGpibStatus: {
-                1: document.getElementById('eth_gpib_status_1'),
-                2: document.getElementById('eth_gpib_status_2'),
-                3: document.getElementById('storage_status'),
-                4: document.getElementById('narda_status'),
-                5: document.getElementById('esmb_status')
-            }
+                0: document.getElementById('statuses')
+                }
+
         }
     }
     
@@ -63,15 +63,29 @@ class DashWidget {
     }
 
     setClock(data){
-        this.elements.date.innerHTML = `<strong>Rendszeridő:</strong> ${data.sys_time}`;
+        this.elements.date.innerHTML = `<strong>Rendszeridő:</strong> ${data['sys_statuses'][0][2]['value']}`;
     }
 
     setGPIBStatuses(data){
-        this.elements.ethGpibStatus[1].innerHTML = this._renderGPIBStatusTemplate(1,'GPIB1', data.eth_gpib_status_1);
-        this.elements.ethGpibStatus[2].innerHTML = this._renderGPIBStatusTemplate(2,'GPIB2', data.eth_gpib_status_2);
-        this.elements.ethGpibStatus[3].innerHTML = this._renderGPIBStatusTemplate(3, 'STORAGE',data.storage_status);
-        this.elements.ethGpibStatus[4].innerHTML = this._renderGPIBStatusTemplate(4, 'NARDA', data.narda_status);
-        this.elements.ethGpibStatus[5].innerHTML = this._renderGPIBStatusTemplate(5, 'ESMB', data.esmb_status);
+        var i=0;
+        var current_template;
+        var current_length=data['inst_statuses'].length;
+
+
+        while(i<Number(current_length)) {
+
+            if(i==Number(0)){
+                current_template = (this._renderGPIBStatusTemplate(i, data['inst_statuses'][i][1]['eq_slug'], data['inst_statuses'][i][0]['status']));
+
+            }
+            else {
+                current_template = current_template + (this._renderGPIBStatusTemplate(i, data['inst_statuses'][i][1]['eq_slug'], data['inst_statuses'][i][0]['status']));
+            }
+            i=Number(i)+Number(1);
+
+        }
+        this.elements.ethGpibStatus[0].innerHTML=(current_template); //TODO whole status json
+
 
     }
 

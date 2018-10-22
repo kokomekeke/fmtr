@@ -340,7 +340,11 @@ class EquipmentFrequencyEKFFT(Equipment):
         trac = trac.split(' ')
         # print('trac', trac)
 
-        spectrum = trac[1].strip('\r\n')
+        try:
+            spectrum = trac[1].strip('\r\n')
+        except IndexError:
+            self.logger.warning('occured caused by tmo in fft req data')
+            return 0
         spectrum = spectrum.split(",")
         # TODO if first element less than -800 jump back to config
         if float(spectrum[1]) < -800:
