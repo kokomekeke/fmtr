@@ -50,7 +50,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
         self.center_freq = float(parameters['frequency_f'])
-        print('center:' + str(self.center_freq))
         # self.center_freq=75000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
@@ -91,15 +90,15 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.esmb_instance.write('DET ' + esmb_det)
         self.esmb_instance.write('DEM ' + esmb_dem)
         self.esmb_instance.write('*TRG')
+        self.esmb_lev = self.esmb_instance.query('SENS:DATA?')
 
-        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(55.0, 'CONFIG')
+        self.delay_non_blocking(57.0, 'CONFIG')
 
         # delay 1.5sec
 
@@ -133,17 +132,23 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('read3..: ', buff)
         print('---------------------')
         '''
-
+        self.instance.write('DEL2') #set EOI
+        time.sleep(4)
 
         # delay 5.5 sec
-        self.instance.write('CHANNEL1')
+        # TODO calculation sensitivity level
+        self.instance.write('SENSA0')  # manual sens
+        # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
-        self.instance.write('SENSA0')  #manual sens
-        #self.instance.write('SENSA1')  #auto sensitivity
-        time.sleep(0.5)
-        self.instance.write('SENSADV-35')  #manual sens level
+        #self.instance.write('SENSADV-35') #in the case of fixed
+        if float(self.esmb_lev) >= 60:
+            self.instance.write('SENSADV-20')  # manual sens level
+        elif float(self.esmb_lev) >= 40:
+            self.instance.write('SENSADV-40')  # manual sens level
+        else:
+            self.instance.write('SENSADV-60')  # manual sens level
         #self.instance.write('AUTORNGA1')   #auto range up and down
-        time.sleep(0.5)
+        time.sleep(4)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
@@ -278,13 +283,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         try:
             trace = self.query_instance('REQDT')
         except visa.VisaIOError:
-            # crate 801 datapoint, stuffed with -200 dBV
-            trace = ""
-            for stuffer in range(1, 801):
-                if stuffer==1:
-                    trace='SPCADV -200.02E+00'
-                else:
-                    trace = trace + ",-200.02E+00"
+            self.logger.warning('occured a tmo in fft req data')
+
+            return 0
+
         print('trace.........:' + str(trace))
 
         trac = trace.split('SPCADV')[1]
@@ -310,40 +312,45 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
 
         spectrum_array = self.parse_trace(trac)
-        # spectrum = trac
-        # print('s1', spectrum)
-        # spectrum_array = spectrum.split(",")
-        print('spectrum_array: ', spectrum_array)
-
-        if len(spectrum_array) != self.no_val:
-            self.init_results(len(spectrum_array))
-
-        self.count += 1
-        if parameters['avg_mode_f'] == 'LINEAR':
-            self.average_linear(spectrum_array)
+        if float(min(spectrum_array)) < -800:
+            print('goto config')
+            # TODO goto config, begin process again
+            self.config(parameters=parameters)
         else:
-            self.average_maxhold(spectrum_array)
+            # spectrum = trac
+            # print('s1', spectrum)
+            # spectrum_array = spectrum.split(",")
+            print('spectrum_array: ', spectrum_array)
 
-        # obw számítás, polinomiálás
-        self.calculate_obw()
-        self.calculate_highest_level()
+            if len(spectrum_array) != self.no_val:
+                self.init_results(len(spectrum_array))
 
-        print('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
+            self.count += 1
+            if parameters['avg_mode_f'] == 'LINEAR':
+                self.average_linear(spectrum_array)
+            else:
+                self.average_maxhold(spectrum_array)
 
-        att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
-        if att_stat == 1:
-            self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
-        else:
-            self.amp_k_fact = 0
+            # obw számítás, polinomiálás
+            self.calculate_obw()
+            self.calculate_highest_level()
 
-        yield dict(
-            time=time.time(),
-            result=self.values,
-            freqs=self.freqs,
-            obw_data=self.obw_data,
-            highest=self.highest,
-            amp_k_fact=self.amp_k_fact,
-            delay_time=fft_delay)
+            print('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
+
+            att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
+            if att_stat == 1:
+                self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+            else:
+                self.amp_k_fact = 0
+
+            yield dict(
+                time=time.time(),
+                result=self.values,
+                freqs=self.freqs,
+                obw_data=self.obw_data,
+                highest=self.highest,
+                amp_k_fact=self.amp_k_fact,
+                delay_time=fft_delay)
 
     def parse_trace(self, trac):
         splitted_trac = trac.split(",")

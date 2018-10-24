@@ -3,6 +3,7 @@ import time
 import sys
 import jsonpickle
 import calendar
+import visa
 
 
 @kernel.service_decorator('occupancy_hp_eq')
@@ -177,7 +178,12 @@ class EquipmentOccupancyHP(Equipment):
 
             time.sleep(2*sweep_time)
 
-            trac = self.query_instance('TRA?')
+            try:
+                trac = self.query_instance('TRA?')
+            except visa.VisaIOError:
+                self.logger.warning('occured a tmo in hp occ req data')
+
+                return 0
 
             trac_elem = trac.split(',')
             trac=""

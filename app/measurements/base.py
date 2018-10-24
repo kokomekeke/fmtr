@@ -24,11 +24,9 @@ from app.models import MeasureRun
 from app.models import Schedule
 from app.models import Workstation
 from app.models import db_session
+from app.scheduler import SLUG_TO_QUEID_RESOLVER
 from app.scheduler import Scheduler
 from equipments.equipment_base import Equipment
-from app.scheduler import SLUG_TO_QUEID_RESOLVER
-import numpy as np
-import matplotlib.pyplot as plt
 
 kernel = app.kernel()
 
@@ -223,11 +221,11 @@ class MeasureService(LoggableMixin):
 
     DELTA_EPSILON = 0.001
 
-    # Datetime format for timestamps
-    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'
-
     # Data calculation precision
     DATA_PRECISION = 0
+
+    # Key of the context, which store the plotted data
+    DATA_ATTRIBUTE_IN_RESULT = 'data'
 
     # Dictionary to map environments to fmeter modules
     module_env_map = {
@@ -256,7 +254,7 @@ class MeasureService(LoggableMixin):
     SHIFT_NUMBER = 107.0
     data_target_len = 500
     is_working = False
-    inst_alert="Normal"
+    inst_alert = "Normal"
 
     # Kapcsolódó mérés nevek
     related_equipments = None
@@ -285,6 +283,14 @@ class MeasureService(LoggableMixin):
         'sweep_time': 11,
         'det_f': 12
     }
+
+    EXPORT_IMAGE_MARGIN_TOP = 100
+    EXPORT_IMAGE_MARGIN_LEFT = 100
+    EXPORT_IMAGE_MARGIN_RGHT = 100
+    EXPORT_IMAGE_MARGIN_BOTTOM = 100
+
+    # Ervenyben levo riasztasok
+    alerts = []
 
     def __init__(self, frontend_enabled=True, equipment_entity=None):
 
@@ -381,9 +387,8 @@ class MeasureService(LoggableMixin):
     def get_alert_level(self):
         return self.inst_alert
 
-
     def set_working(self, status):
-        print('act status:'+str(status))
+
         self.logger.warning("now setting work status of: %s to :%s", self.name, status)
         # print("set working start")
         self.is_working = self.equipment_db.is_working = status
@@ -392,7 +397,6 @@ class MeasureService(LoggableMixin):
         # print("set working 2")
         db_session.commit()
         # print("set working 3")
-
 
     def config_equipment(self, parameters):
         self.logger.warning("Configure equipment in measure %s: %s" % (self.name, parameters))
@@ -615,9 +619,6 @@ class MeasureService(LoggableMixin):
     def get_additional_calculation(self, **kwargs):
         return {}
 
-    def tolerance_decision(self, **kwargs):
-        return ''
-
     def get_indicators(self, **kwargs):
         return {}
 
@@ -678,6 +679,8 @@ class MeasureService(LoggableMixin):
         db_session.commit()
         # db_session.flush()
 
+        return mr
+
     def initialize_variables(self, **kwargs):
         self.logger.info(
             "Initializing global variables for %s: %s" % (self.name, json.dumps(kwargs, indent=4, sort_keys=True)))
@@ -707,7 +710,7 @@ class MeasureService(LoggableMixin):
         run = MeasureRun()
         run.start_at = datetime.now()
         run.measure_id = self.measure.id
-
+        run.parameters = self.equipment_params
         db_session.add(run)
         db_session.commit()
 
@@ -738,7 +741,6 @@ class MeasureService(LoggableMixin):
 
         # self.terminated = False;
 
-
         socket = app.kernel().socketio
 
         self.session = MeasurementSession()
@@ -755,7 +757,6 @@ class MeasureService(LoggableMixin):
 
             self.emit_data(**start_status_data)
 
-
             kernel.app.logger.info("Doing MeasureService in measurement %s" % self.name)
 
             if self.get_is_working():
@@ -763,7 +764,6 @@ class MeasureService(LoggableMixin):
             self.set_working(True)
 
             measure_dataset = self.run()
-
 
             if measure_dataset is None:
                 self.logger.error('Empty dataset')
@@ -776,7 +776,7 @@ class MeasureService(LoggableMixin):
                 try:
                     # Adatok grafikonhoz optimalizálása
                     optimized_chart_data = self.optimize_data_for_chart(**row)
-                    print('act opt chart data:'+str(optimized_chart_data))
+                    self.logger.debug('act opt chart data:' + str(optimized_chart_data))
 
                     self.process(**{
                         **row,
@@ -789,28 +789,7 @@ class MeasureService(LoggableMixin):
                         **optimized_chart_data,
                         # **self.session.data
                     })
-                    #tolerance decision
-                    self.inst_alert=self.tolerance_decision(**chart_data)
-                    if self.inst_alert=='Over':
-                        alert_status_data = self.map_start_status(
-                            status='alert_over',
-                            measure_run_id=self.measure_run_id
-                        )
-                        self.emit_data(**alert_status_data)
 
-                    elif self.inst_alert=='Under':
-                        alert_status_data = self.map_start_status(
-                            status='alert_under',
-                            measure_run_id=self.measure_run_id
-                        )
-                        self.emit_data(**alert_status_data)
-                    else:
-                        alert_status_data = self.map_start_status(
-                            status='alert_normal',
-                            measure_run_id=self.measure_run_id
-                        )
-                        self.emit_data(**alert_status_data)
-                    print('current alert:'+str(self.inst_alert))
                     # Egyéb számítások
 
                     calculation = self.get_additional_calculation(**chart_data)
@@ -820,8 +799,7 @@ class MeasureService(LoggableMixin):
                     readable_indicators = LabelMap.get_label_value_map('indicators', indicators)
                     # Élő adat előállítása
                     live_data = self.map_live_data(**dict(
-                        **row,
-                        **optimized_chart_data,
+                        **chart_data,
                         additional_calculation=readable_calculation,
                         indicators=readable_indicators,
                         measure_run_id=self.measure_run_id,
@@ -829,15 +807,29 @@ class MeasureService(LoggableMixin):
 
                     # Adatok mentése
 
-                    self.save_result(
+                    result = self.save_result(
                         data=row,
                         chart_data=chart_data,
                         additional_calculation=readable_calculation
                     )
+
+                    # Riasztasok - tolerancia dontes
+                    self.process_alerts(
+                        equipment=self.equipment_db,
+                        measure=self.measure,
+                        run=self.measure_run,
+                        result=result,
+                        context=live_data,
+                        alerts=self.alerts,
+                        data_attribute=self.DATA_ATTRIBUTE_IN_RESULT
+                    )
+
                     # Élő továbbítása a UI felé
                     socket.emit('m_' + self.name, live_data)
                     # Státusz továbbítása
                     self.emit_queue_change(queue_handler=queue_handler)
+                    print('live datas:'+str(live_data))
+                    #self.after_measure(**live_data)
                 except MeasureException as e:
                     socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
                 finally:
@@ -1005,7 +997,6 @@ class MeasureService(LoggableMixin):
 
             current_measure_configuration = measure.configuration
             current_measure_configuration['level_units'] = 'dBuV/m'
-
 
             input_data_map = LabelMap.get_label_value_map(current_labelmap_key, current_measure_configuration)
             summarized_input_data_map = input_data_map
@@ -1185,11 +1176,6 @@ class MeasureService(LoggableMixin):
     def generate_export_columns(self, measure, measure_run, workstation, items):
         return None
 
-    EXPORT_IMAGE_MARGIN_TOP = 100
-    EXPORT_IMAGE_MARGIN_LEFT = 100
-    EXPORT_IMAGE_MARGIN_RGHT = 100
-    EXPORT_IMAGE_MARGIN_BOTTOM = 100
-
     def graph_title(self, measure: MeasureModel, equipment: EquipmentModel, timestamp=""):
         return '%s: %s %s' % (equipment.name, measure.name, timestamp)
 
@@ -1273,3 +1259,75 @@ class MeasureService(LoggableMixin):
         y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
 
         ax.plot(x_values, y_values)
+
+    def process_alerts(self, context, alerts, data_attribute='data', equipment: EquipmentModel = None, measure=None, run=None, result=None):
+        """
+        Riasztasok ervenyessegenek eldontese
+        :param context: Aktualis meresi kontextus
+        :param alerts: Riasztasok listaja
+        :return:
+        """
+        for alert in alerts:
+            try:
+                alert_status = alert.tolerance_decision(
+                    parameters=self.config,
+                    data=context
+                )
+
+                self.log_event(
+                    message=str(alert),
+                    equipment_id=equipment.id if equipment is not None else None,
+                    measure_id=measure.id if measure is not None else None,
+                    run_id=run.id if run is not None else None,
+                    result_id=result.id if result is not None else None,
+                    alert=alert
+                )
+
+                # Aktualis szerviz allapot beallitasa
+                self.inst_alert = alert_status
+
+                # Maximum vonal
+                maximum = alert.max_limit
+                if alert.has_max_limit(parameters=self.config):
+                    if maximum > context['max']:
+                        context['max'] = maximum
+
+                    context['data_limit_max'] = [
+                        dict(
+                            x=context[data_attribute][0]['x'],
+                            y=maximum,
+                        ),
+                        dict(
+                            x=context[data_attribute][-1]['x'],
+                            y=maximum,
+                        )
+                    ]
+                    self.logger.info('Add maximum limit to chart, %s' % context['data_limit_max'])
+                # Minimum vonal
+                minimum = alert.min_limit
+                if alert.has_min_limit(parameters=self.config):
+                    #TODO gáz van, valamikor none -al tér vissza
+                    try:
+                        if float(minimum) < float(context['min']):
+                            context['min'] = minimum
+                    except TypeError:
+                        context['min']=0
+                    context['data_limit_min'] = [
+                        dict(
+                            x=context[data_attribute][0]['x'],
+                            y=minimum,
+                        ),
+                        dict(
+                            x=context[data_attribute][-1]['x'],
+                            y=minimum,
+                        )
+                    ]
+                    self.logger.info('Add minimum limit to chart, %s' % context['data_limit_min'])
+
+            except KeyError as alert_key_error:
+                self.logger.error(alert_key_error)
+                self.logger.error(context.keys())
+                traceback.print_exc()
+
+    def after_measure(self, param):
+        pass

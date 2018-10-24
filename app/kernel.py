@@ -8,9 +8,11 @@ import threading
 import time
 
 import os
+import traceback
 from logging.handlers import RotatingFileHandler
 
 from app import DbHandler
+from app.common import LoggableMixin
 
 print('IMPORT APP.KERNEL')
 
@@ -30,11 +32,13 @@ from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
 
+
+
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 
 
-class Kernel(Command):
+class Kernel(Command, LoggableMixin):
     app = None
     kernel_registry = None
     services = {}
@@ -42,6 +46,7 @@ class Kernel(Command):
     environment = None
     workstation = None
     visa_backend = None
+    max_que_id=None
 
     def __init__(self, app, kernel_registry):
 
@@ -54,6 +59,9 @@ class Kernel(Command):
     @property
     def state(self):
         return 'running'
+
+    def create_logger(self, level=logging.DEBUG) -> logging.Logger:
+        return self.app.logger
 
     def run(self, **kwargs):
 
@@ -74,6 +82,8 @@ class Kernel(Command):
             # Állomásvezérlő beállítás
             self.app.logger.info('Initialize workstation')
             self.init_workstation(workstation=kwargs['workstation'])
+
+
 
         self.setup_application_logging()
 
@@ -162,7 +172,7 @@ class Kernel(Command):
                 from app import EquipmentPermission
                 from app.models import User, EquipmentRoles, Role
                 from app.models import db_session
-                for right in db_session.query(EquipmentRoles).join(Role).join(Role.users).filter_by(id=current_user.id):
+                for right in db_session.query(Role).join('equipment_roles').join('users').filter(User.id == current_user.id):
                     identity.provides.add(app.EquipmentCreateNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentModifyNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentDeleteNeed(str(right.equipment_id)))
@@ -348,10 +358,10 @@ class Kernel(Command):
 
             if self.app.config['RESOURCE_MANAGER'] == 'eth_gpib':
                 rm.gpib_virtual_pipe(
-                    ip_address=self.app.config['ETH_GPIB2_HOST'],
-                    port=self.app.config['ETH_GPIB2_PORT'],
-                    ip_address_1=self.app.config['ETH_GPIB1_HOST'],
-                    port1=self.app.config['ETH_GPIB1_PORT']
+                    first_card_addr=self.app.config['ETH_GPIB2_HOST'],
+                    first_card_port=self.app.config['ETH_GPIB2_PORT'],
+                    second_card_addr=self.app.config['ETH_GPIB1_HOST'],
+                    second_card_port=self.app.config['ETH_GPIB1_PORT']
                 )
                 logging.warning('ETH-GPIB2: %s:%s' % (self.app.config['ETH_GPIB2_HOST'], self.app.config['ETH_GPIB2_PORT']))
                 logging.warning('ETH-GPIB1: %s:%s' % (self.app.config['ETH_GPIB1_HOST'], self.app.config['ETH_GPIB1_PORT']))
@@ -422,6 +432,22 @@ class Server(Kernel, Command):
                    'production'
                ],
                help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
+        Option('--que', '-q',
+               dest='max_que_id',
+               default='5',
+               choices=[
+                   '1',
+                   '2',
+                   '3',
+                   '4',
+                   '5',
+                   '6',
+                   '7',
+                   '8',
+                   '9',
+                   '10'
+               ],
+               help="Set the environment, could be 'development' or 'staging' or 'deployment' or 'production'"),
         Option('--workstation', '-w',
                dest='workstation',
                default='hun_tarnok_khrh',
@@ -480,6 +506,8 @@ class Server(Kernel, Command):
 
         super().run(**kwargs)
 
+        self.log_event(message='Application started')
+
         self.instantiate_resource_manager()
 
         # from app.extensions import login_manager
@@ -518,6 +546,9 @@ class Server(Kernel, Command):
             sys.exit(0)
 
         signal.signal(signal.SIGINT, signal_handler)
+        signal.signal(signal.SIGTERM, signal_handler)
+        # TODO: rá kell nézni, miért nincs a SIKILL benne
+        # signal.signal(signal.SIGKILL, signal_term_handler)
 
         self.app.logger.info('Running sockets ...')
         self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
@@ -571,53 +602,32 @@ class Server(Kernel, Command):
 
             from app.queuehandler import QueueHandler
 
+            '''
+            self.max_que_id=self.app.config['MEASUREMENTS']
+            print('current config:'+str(self.app.config))
+            equipments = db_session.query(Equipment).filter_by(
+                workstation_id=self.current_workstation.id
+            ).order_by((Equipment.name)).all()
+            
+            self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
+            '''
+            que_id_start = 1
 
-            for que_id in range(1, 6, 1): #here we set the number of the queues
+            print('wwwwwwwwwwwwww')
+            print(self.workstation.slug)
+            if self.workstation.slug=='hun_tarnok_urh':
+                print('go into ws')
+                self.max_que_id=22
+                que_id_start=int(que_id_start)+20
+            else:
+                self.max_que_id = 6
+                print('initialize the quques in kernel:'+str(self.max_que_id))
+
+
+
+            for que_id in range(que_id_start, int(self.max_que_id)+1, 1): #here we set the number of the queues
 
             #for measurement in self.app.config['MEASUREMENTS']:
-                '''                
-                self.app.logger.warning('Try to make connections for equipment "%s"' % measurement)
-
-                if measurement=='narda':
-                    que_id=1
-                if measurement=='occupancy_hp':
-                    que_id=2
-                if measurement=='field_strength_hp':
-                    que_id=3
-                if measurement=='field_strength_esmb':
-                    que_id=4
-                if measurement=='field_strength_ek':
-                    que_id=5
-                if measurement=='field_strength_esmb_fft':
-                    que_id=4
-                if measurement=='frequency_ek_fft':
-                    que_id=7
-                if measurement=='esmb_fft_frequency_corr':
-                    que_id=8
-                if measurement=='fft_frequency_corr':
-                    que_id=9
-
-                if measurement=='gps_request':
-                    que_id=10
-                if measurement=='antenna_rotator':
-                    que_id=11
-                if measurement=='miki_selector':
-                    que_id=12
-                if measurement=='adam_relay':
-                    que_id=13
-                if measurement=='esmb_urh':
-                    que_id=14
-                if measurement=='urh_band_measure_hp':
-                    que_id=15
-                if measurement=='urh_band_measure_hp_tandberg':
-                    que_id=16
-                if measurement=='urh_demodulation':
-                    que_id=17
-                if measurement=='sat_tandberg':
-                    que_id=18
-                if measurement=='duodem':
-                    que_id=19
-                '''
 
                 #TODO the que handler indentified by the IDs!!!
                 #TODO we check the begin of the que
@@ -631,6 +641,7 @@ class Server(Kernel, Command):
                 print('put into que handler:'+'id:'+str(que_id))
 
         except BaseException as ex:
+            traceback.print_exc()
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Measurement queues initialization failed')
 
@@ -727,13 +738,15 @@ class Server(Kernel, Command):
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
     def shutdown(self):
-        self.app.logger.warning('Application shut down')
-        if self.app.config['DISABLE_SCHEDULER'] == False:
-            scheduler = self.service('scheduler')
-            scheduler.shutdown()
-
-        super().shutdown()
         try:
+            self.log_event(message='Application ended')
+            self.app.logger.warning('Application shut down')
+            if self.app.config['DISABLE_SCHEDULER'] == False:
+                scheduler = self.service('scheduler')
+                scheduler.shutdown()
+
+            super().shutdown()
+
             self.socketio.stop()
         except BaseException as e:
             self.app.logger.error(e)

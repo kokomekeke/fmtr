@@ -1,5 +1,5 @@
 import time
-
+import visa
 import app
 from equipments.equipment_base import *
 
@@ -81,7 +81,12 @@ class EquipmentFieldStrengthESMB(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            measurement = self.query_instance('SENS:DATA?')
+            try:
+                measurement = self.query_instance('SENS:DATA?')
+            except visa.VisaIOError:
+                self.logger.warning('occured a tmo in esmb req data')
+
+                return 0
 
             # if float(measurement) >= 85:
             #   self.write_instance('INP:ATT:AUTO OFF')

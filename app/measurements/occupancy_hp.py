@@ -1,7 +1,6 @@
-from statistics import median
-
 from sqlalchemy import desc
 
+from app.common import ArrayAlert
 from app.label_map import TypeLabelMap
 from app.measurements.base import *
 from app.models import Antenna
@@ -64,6 +63,15 @@ class MeasureServiceOccupancyHP(MeasureService):
         'det_f': 12
     }
 
+    alerts = [
+        ArrayAlert(
+            name='data',
+            suffix='y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -98,6 +106,8 @@ class MeasureServiceOccupancyHP(MeasureService):
 
         print('hp params:'+str(self.equipment_params))
         '''
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
         if int(self.config['no_val_f']) < self.data_target_len * 2:
             self.config['data_chunks_len'] = 1
@@ -165,22 +175,21 @@ class MeasureServiceOccupancyHP(MeasureService):
 
         return calculation_representation_builder.build()
 
-
     def get_indicators(self, **kwargs):
         self.logger.warning("%s[%s] indicator calculation" % (self.name, self.measure.name))
-
+        print('current ref level:'+str(kwargs['reference']))
 
         calculation = dict(
             attenuator=kwargs['attenuator'],
-            reference=kwargs['reference'],
+            reference=float(kwargs['reference'])+float(self.equipment_params['k_factor']),
             sweep_time=kwargs['sweep_time'],
         )
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('attenuator').set_value_from_owner().append() \
             .physical_value('reference').set_value_from_owner().append() \
             .physical_value('sweep_time').set_value_from_owner().append() \
-
-        #self.logger.warning('Output %s' % calculation_representation_builder)
+ \
+            # self.logger.warning('Output %s' % calculation_representation_builder)
 
         return calculation_representation_builder.build()
 
@@ -212,10 +221,17 @@ class MeasureServiceOccupancyHP(MeasureService):
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in kwargs['chart']]
+        return dict(
+            **kwargs,
+            min = min(values),
+            max = max(values),
+        )
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
 
         # Start frequency conversion to kHz
         self._header_map_scale_divide(header_map, 'start_f', 1000)

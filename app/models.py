@@ -11,7 +11,7 @@ import jsonpickle
 from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
 from jsonpickle import decode
-from sqlalchemy.orm import relationship, scoped_session
+from sqlalchemy.orm import relationship, scoped_session, backref
 from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -284,6 +284,14 @@ class Measure(db.Model, ModelJsonable):
         return LabelMap.get_label_value_map(self.equipment.slug, jsonpickle.decode(self.config))
 
     @property
+    def mapped_configuration(self):
+        c = dict(**self.configuration)
+        # if 'antenna' in c.keys():
+        #     c['antenna'] = db_session.query(Antenna).get(c['antenna']).name
+
+        return LabelMap.get_label_value_map(self.equipment.slug, c)
+
+    @property
     def k_factor(self):
         if 'antenna' in self.configuration.keys():
             return db_session.query(Antenna).get(self.configuration['antenna']).k_factor
@@ -329,6 +337,17 @@ class Measure(db.Model, ModelJsonable):
         return q.order_by(asc(MeasureRun.start_at)).first()
 
     @property
+    def run_count(self):
+        return db_session.query(MeasureRun).filter_by(measure_id=self.id).count()
+
+    @property
+    def schedule_count(self):
+        return db_session.query(Schedule).filter(
+            Schedule.id==self.id,
+            Schedule.run_type == Schedule.RUN_TYPE_IMMEDIATE
+        ).count()
+
+    @property
     def last_run(self):
         q = db_session.query(MeasureRun).filter(*[
             MeasureRun.measure_id == self.id,
@@ -346,7 +365,7 @@ class Measure(db.Model, ModelJsonable):
     @property
     def no_runs(self):
 
-        return db_session.query(MeasureRun).filter_by(measure_id=self.id).count() == 0
+        return self.run_count == 0
 
 
 class MeasureRun(db.Model, ModelJsonable):
@@ -357,6 +376,7 @@ class MeasureRun(db.Model, ModelJsonable):
     measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
     measure = relationship('Measure')
     results = relationship('MeasureResult', backref='measure', lazy='dynamic', cascade="all,delete-orphan")
+    serialized_parameters = db.Column(db.TEXT(convert_unicode=True))
 
     @property
     def ended_at(self):
@@ -365,6 +385,27 @@ class MeasureRun(db.Model, ModelJsonable):
     @property
     def equipment_slug(self):
         return db_session.query(Equipment).get(self.measure.equipment_id).slug
+
+    @property
+    def parameters(self):
+        if (self.serialized_parameters is None or self.serialized_parameters == ""):
+            return self.measure.configuration
+        else:
+            return jsonpickle.decode(self.serialized_parameters)
+
+    @parameters.setter
+    def parameters(self, value):
+        if (value is None):
+            self.serialized_parameters = None
+        else:
+            self.serialized_parameters = jsonpickle.encode(value)
+
+    @property
+    def mapped_parameters(self):
+        if (self.serialized_parameters is None or self.serialized_parameters == ""):
+            return self.measure.get_label_value_map()
+        else:
+            return LabelMap.get_label_value_map(self.measure.equipment.slug, self.parameters)
 
     @property
     def results_query(self):
@@ -376,6 +417,10 @@ class MeasureRun(db.Model, ModelJsonable):
     def last_result(self):
         return self.results_query.order_by(desc(MeasureResult.created_at)).first()
 
+    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+        result = super().to_json(additional_attributes, blacklisted_attributes)
+        result['start_at'] = self.start_at.isoformat()
+        return result
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
@@ -527,11 +572,11 @@ class Schedule(db.Model, ModelJsonable):
     def to_json(self):
         result = super().to_json()
 
-        result['next_run_time'] = datetime.datetime.fromtimestamp(
-            self.job.next_run_time) if self.job and self.job.next_run_time else None
+        result['next_run_time'] = datetime.datetime.fromtimestamp(self.job.next_run_time).isoformat() if self.job and self.job.next_run_time else None
         result['statusable'] = result['next_run_time'] is not None
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
-
+        result['start_date'] = self.start_date.isoformat()
+        result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
         return result
 
     def filtered_schedules_table_data(self, from_time=None, to_time=None):
@@ -553,6 +598,8 @@ class Schedule(db.Model, ModelJsonable):
                 .filter(ScheduledJob.next_run_time > from_time.timestamp(),
                         ScheduledJob.next_run_time < to_time.timestamp())
         return q.all()
+
+
 
 
 class ScheduleMeasure(db.Model, ModelJsonable):
@@ -610,3 +657,48 @@ class UserRoles(db.Model, ModelJsonable):
     id = db.Column(db.Integer(), primary_key=True)
     user_id = db.Column(db.Integer(), db.ForeignKey('users.id', ondelete='CASCADE'))
     role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))
+
+
+class EventLog(db.Model, ModelJsonable):
+    """
+    Esemeny naplo entitas, tarolja az egyes riasztasokhoz tarsitott perzisztalt naploesemenyeket.
+    """
+    __tablename__ = 'event_logs'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    serialized_alert = db.Column(db.TEXT(convert_unicode=True), default=None, nullable=True)
+    message = db.Column(db.String(255), nullable=True)
+    timestamp = db.Column(db.DateTime(timezone=False))
+    approved = db.Column(db.Boolean(), default=False)
+
+    equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
+    equipment = relationship('Equipment', backref=backref("events", cascade="all,delete"))
+    measure_id = db.Column(db.Integer, db.ForeignKey('measures.id'))
+    measure = relationship('Measure', backref=backref("events", cascade="all,delete"))
+    run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
+    run = relationship('MeasureRun', backref=backref("events", cascade="all,delete"))
+    result_id = db.Column(db.Integer, db.ForeignKey('measure_results.id'))
+    result = relationship(MeasureResult, backref=backref("events", cascade="all,delete"))
+
+    @property
+    def alert(self):
+        return None if self.serialized_alert is None else jsonpickle.decode(self.serialized_alert)
+
+    @alert.setter
+    def alert(self, value):
+        self.serialized_alert = jsonpickle.encode(value)
+
+    def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
+        d = super().to_json(additional_attributes=additional_attributes, blacklisted_attributes=blacklisted_attributes)
+        d['alert'] = self.alert
+        return d
+
+    def __str__(self):
+        return 'EventLog: %s, alert=%s, equipment=%s, measure=%s, run=%s, result=%s' % (
+            self.message,
+            self.alert,
+            self.equipment_id,
+            self.measure_id,
+            self.run_id,
+            self.result_id
+        )

@@ -3,6 +3,7 @@ class FrequencyEkFftMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
         this.dataset_label = 'Térerősség [dBuV]';
+        this.unit = 'dBuV';
         this.default_options.options.scales.yAxes[0].scaleLabel =  { display: true, labelString: 'dBuV' };
     }
 
@@ -25,41 +26,17 @@ class FrequencyEkFftMeasureHandler extends MeasureHandler {
     postProcessData(data) {
         console.debug('FftFrequencyCorrMeasureHandler.postProcessData', data);
 
-        let t = this;
         let chart_min = data.min;
         let chart_max = data.max;
-        let d = data;
-        t.showCalculations(d.additional_calculation);
+        this.showCalculations(data.additional_calculation);
 
-        t.chart_data = d;
+        this.chart_data = data;
 
-        t.chart.data.datasets[0].data = d.data;
+        this.chart.data.datasets[0].data = data.data;
 
-//        t.chart.data.datasets[1].data = [
-//            {
-//                x: d.left_freq,
-//                y: chart_min
-//            },
-//            {
-//                x: d.left_freq,
-//                y: chart_max
-//            },
-//            {
-//                x: d.right_freq,
-//                y: chart_max
-//            },
-//            {
-//                x: d.right_freq,
-//                y: chart_min
-//            }
-//        ];
-//
-//        t.chart.data.datasets[2].data = [
-//            {
-//                x: d.seek_freq,
-//                y: d.seek_level
-//            }
-//        ];
+        // Riasztasi tolerancia also es felso hatara
+        this.initAndSetDataset(1, data.data_limit_max, this.unit, 'MAX limit', 'red');
+        this.initAndSetDataset(2, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
     }
 }
 

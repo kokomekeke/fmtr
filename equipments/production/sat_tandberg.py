@@ -13,6 +13,7 @@ SNMP_PORT = 161
 
 @kernel.service_decorator('sat_tandberg_eq')
 class EquipmentSATTandberg(Equipment):
+    lock_state = False
 
     def config(self, parameters):
         print('config init pars:'+str(parameters))
@@ -37,7 +38,7 @@ class EquipmentSATTandberg(Equipment):
                                "freq_search_range_f", "pol_select_f", "lnb_switch_f", "lnb_22khz_f",
                                "spectr_sense_f", "inp_roll_off_f", "inp_mod_type_f", "input_no_f"], parameters)
 
-
+        #print('current input:'+str(input_no))
         oid = {'1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.2.'+str(input_no): symbol_rate,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.3.'+str(input_no): fec_rate,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.5.'+str(input_no): freq_set,
@@ -49,12 +50,12 @@ class EquipmentSATTandberg(Equipment):
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.13.'+str(input_no): spectr_sense,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.15.'+str(input_no): inp_roll_off,
                '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.2.1.16.'+str(input_no): inp_mod_type,
-               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0': input_no}
+               '1.3.6.1.4.1.1773.1.3.200.4.3.3.2.1.0': str(input_no+1)}
 
-        print(oid)
+        #print(oid)
 
         for f in oid:
-            print(f)
+            #print(f)
             g = setCmd(SnmpEngine(),
                        # UsmUserData('usr-md5-des', 'authkey1', 'privkey1'),
                        CommunityData('private', mpModel=0),
@@ -63,13 +64,8 @@ class EquipmentSATTandberg(Equipment):
                        UdpTransportTarget((str(ip_addr), int(port))),
                        ContextData(),
                        ObjectType(ObjectIdentity(f), Integer(oid[f])))
-            print(g)
-            print(next(g))
-
-
-
-        print('config the eq')
-
+            #print(g)
+            #print(next(g))
 
     def measure(self, parameters):
         self.check_parameters(["ip_addr_f", "port_f", "interval", "period"], parameters)
@@ -79,66 +75,87 @@ class EquipmentSATTandberg(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
         port=161
+        # TODO request the current lock state
+        self.lock_state = True
 
+
+        #if the tandberg not locked the measure will not perform
 
         for x in range(0, int(interval / period)):
-            start_time = time.time()
+                start_time = time.time()
 
-            oid = {# BER request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0':'ber',
-                    # EBN margin request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0':'ebn_margin',
+                oid = {# BER request
+                        '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.1.0':'ber',
 
-                    # Special status for only S2 card
-                    # s2 signal level request
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.4.0':'signal_level',
-                    # Signal to noise ratio request (CNR)
-                    '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0':'cn_ratio'}
 
-            sum_result=""
-            i=0
-            datas = dict()
-            for f in oid:
-                g = getCmd(SnmpEngine(),
-                           # UsmUserData('usr-md5-des', 'authkey1', 'privkey1'),
-                           CommunityData('public', mpModel=0),
+                        # EBN margin request
+                        '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.2.0':'ebn_margin',
 
-                           # CommunityData('public'),
-                           UdpTransportTarget(('10.0.1.10', 161)),
-                           ContextData(),
-                           ObjectType(ObjectIdentity(f)))
-                print(g)
-                meas_result = (next(g))
-                print('current full:'+str(meas_result))
+                        # Special status for only S2 card
+                        # s2 signal level request
+                        '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.4.0':'signal_level',
+                        # Signal to noise ratio request (CNR)
+                        '1.3.6.1.4.1.1773.1.3.200.4.3.3.1.6.3.0':'cn_ratio',
+                        # get general current lock state
+                        '1.3.6.1.4.1.1773.1.3.200.4.1.1.0': 'lock_state',
+                }
 
-                value = str(meas_result[3])
-                value_sp = value.split('payload')
-                value_data = (value_sp[2]).split('>')
-                value_data = value_data[0]
-                print(value_data)
-                forwarded_data = value_data.replace(']', ' ')
-                forwarded_data = forwarded_data.replace('[', ' ')
+                sum_result=""
+                i=0
+                datas = dict()
+                for f in oid:
+                    g = getCmd(SnmpEngine(),
+                               # UsmUserData('usr-md5-des', 'authkey1', 'privkey1'),
+                               CommunityData('public', mpModel=0),
 
-                print('act forward value:'+str(forwarded_data)+str(oid[f]))
-                print('act forward value:' + str(forwarded_data))
+                               # CommunityData('public'),
+                               UdpTransportTarget(('10.0.1.10', 161)),
+                               ContextData(),
+                               ObjectType(ObjectIdentity(f)))
+                    #print(g)
+                    meas_result = (next(g))
+                    #print('current full:'+str(meas_result))
 
-                measurement=str(forwarded_data)
+                    value = str(meas_result[3])
+                    value_sp = value.split('payload')
+                    value_data = (value_sp[2]).split('>')
+                    value_data = value_data[0]
+                    #print(value_data)
+                    forwarded_data = value_data.replace(']', ' ')
+                    forwarded_data = forwarded_data.replace('[', ' ')
 
-                if i!=0:
-                    sum_result=sum_result+', '+str(oid[f])+'='+str(float(forwarded_data))
+                    #print('act forward value:'+str(forwarded_data)+str(oid[f]))
+                    #print('act forward value:' + str(forwarded_data))
+
+                    measurement=str(forwarded_data)
+
+                    if i!=0:
+                        sum_result=sum_result+', '+str(oid[f])+'='+str(float(forwarded_data))
+                    else:
+                        sum_result=str(oid[f])+'='+str(float(forwarded_data))
+
+                    i=i+1
+
+                    datas[oid[f]]=float(forwarded_data)
+
+
+                #print('dicted in tandberg:'+str((datas)))
+
+                current_lock=datas['lock_state']
+                if int(current_lock)==2:
+                    yield dict(time=start_time, result=datas)
                 else:
-                    sum_result=str(oid[f])+'='+str(float(forwarded_data))
+                    result = dict(signal_level=int(0),
+                                  cn_ratio=int(0),
+                                  ebn_margin=int(0),
+                                  ber=0,
+                                  lock_state=3)
+                    yield dict(time=start_time, result=result)
+                    break
 
-                i=i+1
+                end_time = time.time()
+                sl = period - (end_time - start_time)
+                if sl > 0:
+                    time.sleep(sl)
 
-                datas[oid[f]]=float(forwarded_data)
-
-            print('dicted:'+str((datas)))
-
-            yield dict(time=start_time, result=datas)
-
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)
 

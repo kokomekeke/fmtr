@@ -38,6 +38,7 @@ class Config(object):
     VISA_BACKEND = '@py'
     SOCKET_HOST = '0.0.0.0'
     LOGGING_LEVEL = logging.DEBUG
+    STORAGE_HOST='10.0.2.3'
     ETH_GPIB2_HOST = '10.0.1.5' #sarga eth-gpib interfesz, ezen van a HP a fahazban
     ETH_GPIB1_HOST = '10.0.1.8' #sarga eth-gpib interfesz, ezen van az FFT a fahazban
     ETH_GPIB2_PORT = '1234'
@@ -60,6 +61,7 @@ class Config(object):
 
     SHOW_ALL_MEASUREMENT = False
     SIMULATE_MODBUS = False
+    SIMULATE_TIBBO = False
 
     # Hangjelzések kiadása, ha igaz
     ALERTS = True
@@ -87,6 +89,12 @@ class Config(object):
     # Flag a ui ki/bekapcsolasara
     DISABLE_UI_EDIT = False
 
+    # A torleshez hasznalt worker szalak szama
+    DELETE_WORKERS = 10
+
+    # Meresi sor torlodast meghatarozo kuszobe
+    MEASURE_QUEUE_OVERFLOW = 20
+
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
@@ -110,17 +118,18 @@ class StagingConfig(Config):
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
     # SQLALCHEMY_MAX_OVERFLOW = 100
-    DEBUG = False
+    LOGGING_LEVEL = logging.DEBUG
     RESOURCE_MANAGER = 'visa'
     VISA_BACKEND = '%s@sim' % os.path.join('equipments', 'fmeter.yaml')
     SHOW_ALL_MEASUREMENT = True
     SIMULATE_MODBUS = True
+    SIMULATE_TIBBO = True
 
     # Hangjelzések kiadása, ha igaz
     ALERTS = False
 
     # Debug mod
-    DEBUG = False
+    DEBUG = True
 
 
 class DeploymentConfig(Config):

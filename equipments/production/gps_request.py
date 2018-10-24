@@ -1,7 +1,22 @@
 from equipments.equipment_base import *
 import time
 import socket
+import visa
 
+class MockSocket:
+
+    def connect(self, *args):
+        pass
+
+    def send(self, *args):
+        pass
+
+    def close(self, *args):
+        pass
+
+    def recv(self, *args):
+        returned_data=('\x10\x14')
+        return returned_data.encode()
 
 @kernel.service_decorator('gps_request_eq')
 class EquipmentGPSRequest(Equipment):
@@ -26,6 +41,7 @@ class EquipmentGPSRequest(Equipment):
         BUFFER_SIZE = 1000
         TCP_PORT = 23  # config via telnet
 
+        print('configure TIBBO begin')
         string = 'PBR4/admin'  # fix the required baud rate
         termination_char = '\x0D'
         begin_char = '\x02'
@@ -39,7 +55,7 @@ class EquipmentGPSRequest(Equipment):
 
         inband_escape = bytes(inband_escape.encode())
 
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s = self.create_gps_serial_socket()
 
         s.connect((TCP_IP, TCP_PORT))
 
@@ -60,8 +76,9 @@ class EquipmentGPSRequest(Equipment):
 
         stringdata = data.decode('utf-8')
         print("tibbo converter finished with:" + str(stringdata))
+        print('TIBBO finished')
 
-        # time.sleep('2') #TODO miért nem lehet késleltetni
+        time.sleep('5') #TODO miért nem lehet késleltetni
         #-----------------------------------------------------------------------
 
         #print("config gps")
@@ -71,6 +88,13 @@ class EquipmentGPSRequest(Equipment):
 
         #print('gps conf succeded')
         #print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
+
+    def create_gps_serial_socket(self):
+        if app.kernel().app.config['SIMULATE_TIBBO']:
+            return MockSocket()
+        else:
+            return socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
 
     def measure(self, parameters):
         #print('gps during measure')
@@ -102,7 +126,12 @@ class EquipmentGPSRequest(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            gps_coordinates = self.query_instance('CCGPQ,RMC')
+            try:
+                gps_coordinates = self.query_instance('CCGPQ,RMC')
+            except visa.VisaIOError:
+                self.logger.warning('occured a tmo in gps req data')
+
+                return 0
             measure_splitted = gps_coordinates.split(',')
             # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
             # ez a valasz mondat yaml ben:

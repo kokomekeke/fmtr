@@ -1,16 +1,6 @@
-from app.label_map import LabelMap
+from app.common import Alert
 from app.measurements.base import *
-import app
-import eventlet
-from statistics import median
-
-
-from equipments.equipment_base import Equipment
 from app.models import Equipment as Equipment_db
-from app.utils import hertz as format_hertz
-from app import render_without_request
-import json
-from collections import OrderedDict
 
 
 @kernel.service_decorator('frequency_ek_fft')
@@ -23,8 +13,6 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük el
     FREQ_FFT = 12000
     NO_VAL = 801
-
-
 
     equipment_param_keys = [
         'frequency_f',
@@ -80,6 +68,14 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     time_key = 'avg_no_f'
 
+    alerts = [
+        Alert(
+            name='highest.seek_level',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -89,7 +85,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     @property
     def vertical_title(self):
-        return 'dBuV/m'
+        return 'dBuV'
 
     def apply_horizontal_axis(self, figurine):
         figurine.autofmt_xdate()
@@ -115,8 +111,11 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.equipment_params['port_f'] = additional_eq_db.port
         print('act db:' + str(additional_eq_db))
 
-        self.equipment_params['ek895_fft_mixer'] = 0 #float(GlobalVar.get(key='ek895_fft_mixer').value)
-        self.equipment_params['ek895_fft_freq_error'] =0 # float(GlobalVar.get(key='ek895_fft_freq_error').value)
+        self.equipment_params['ek895_fft_mixer'] = 0  # float(GlobalVar.get(key='ek895_fft_mixer').value)
+        self.equipment_params['ek895_fft_freq_error'] = 0  # float(GlobalVar.get(key='ek895_fft_freq_error').value)
+
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
         super().config_equipment(self.equipment_params)
 
@@ -125,7 +124,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         data_len = len(data)
         self.calculate_chunk_len(data_len)
 
-        #obj = self.ek_conf
+        # obj = self.ek_conf
 
         norm_form = int((self.config['receiver_frequency_f']))
 
@@ -169,15 +168,12 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         base_kwargs = super().map_start_status(**kwargs)
 
         self.esmb_measure = app.kernel().service('field_strength_esmb')
-        self.result_max = self.SHIFT_NUMBER +0
-        self.edges = dict(max=self.result_max, min=0)
+        self.result_max = self.SHIFT_NUMBER + 0
+        self.edges = dict(max=self.result_max, min=(self.result_max - 140))
 
         return dict(
             result_max=self.result_max,
             edges=self.edges,
-            # TODO:???
-            max=self.edges['max'],
-            min=self.edges['min'],
             **base_kwargs
         )
 
@@ -200,15 +196,12 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         frequency_corrected_seek_freq = seek_freq + self.equipment_params['ek895_fft_freq_error']
 
         values = [float(d['y']) for d in kwargs['chart']]
-        min_value = min(values)
-        max_value = max(values)
+
 
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
-            max=max_value,
-            min=min_value,
             delay_time=self.equipment_params['delay_time'],
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=frequency_corrected_seek_freq,
@@ -220,7 +213,13 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in kwargs['chart']]
+        print('current values:' + str(values))
+        return dict(
+            **kwargs,
+            min=min(values),
+            max=max(values),
+        )
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
@@ -241,8 +240,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         return calculation_representation_builder.build()
 
-    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun, antenna: Antenna):
-        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure, antenna=antenna)
+    def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
+                               antenna: Antenna):
+        header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
+                                                    antenna=antenna)
 
         # header_map['antenna']['value'] = antenna.name
 
@@ -258,8 +259,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def map_markers(self, index, marker):
         return [
-            str(index), # Index
+            str(index),  # Index
             str(self._convert_data(self.strip_unit(marker['title']) / 1000)),  # Frekvencia
             str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
-            str(marker['text']), # Comment
+            str(marker['text']),  # Comment
         ]

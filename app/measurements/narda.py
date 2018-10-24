@@ -1,7 +1,4 @@
-from statistics import median
-
-from sqlalchemy import desc
-
+from app.common import ArrayAlert
 from app.measurements.base import *
 from app.models import Antenna
 
@@ -62,6 +59,15 @@ class MeasureServiceNarda(MeasureService):
         'det_f': 12
     }
 
+    alerts = [
+        ArrayAlert(
+            name='data',
+            suffix='y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
     def __init__(self, equipment_entity=None):
         super().__init__(frontend_enabled=False, equipment_entity=equipment_entity)
 
@@ -89,6 +95,8 @@ class MeasureServiceNarda(MeasureService):
         # self.equipment_params['start_time']=self.get_schedule()
         # self.equipment_params['schedule_type']=self.get_sch_type()
         # print('ez a tipus'+str(self.get_sch_type()))
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
         super().config_equipment(self.equipment_params)
 
@@ -120,7 +128,7 @@ class MeasureServiceNarda(MeasureService):
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
-        #self.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
+        # self.logger.debug("Output of equipment %s: %s" % (self.name, str(chart_data)))
         return dict(chart=chart_data)
 
     def get_additional_calculation(self, **kwargs):
@@ -176,8 +184,17 @@ class MeasureServiceNarda(MeasureService):
             labels=self.get_labels_for_chart()
         )
 
+
+
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in kwargs['chart']]
+        print('current values:'+str(values))
+
+        return dict(
+            **kwargs,
+            min = min(values),
+            max = max(values),
+        )
 
     def generate_export_header(self, workstation: Workstation, measure: MeasureModel, measure_run: MeasureRun,
                                antenna: Antenna):

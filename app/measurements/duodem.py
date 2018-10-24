@@ -1,3 +1,4 @@
+from app.common import Alert
 import datetime
 from app.measurements.base import *
 from app.models import Equipment as Equipment_db
@@ -32,6 +33,29 @@ class MeasureServiceDuodem(MeasureService):
 
     ]
 
+    alerts = [
+        Alert(
+            name='chart.y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+        Alert(
+            name='chart_level.y',
+            min_param='min_limit_level',
+            max_param='max_limit_level'
+        ),
+        Alert(
+            name='chart_freq_offs.y',
+            min_param='min_limit_freq_offs',
+            max_param='max_limit_freq_offs'
+        ),
+        Alert(
+            name='chart_itu_avg.y',
+            min_param='min_limit_itu_avg',
+            max_param='max_limit_itu_avg'
+        ),
+    ]
+
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
@@ -41,6 +65,8 @@ class MeasureServiceDuodem(MeasureService):
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['port_duodem_f'] = self.equipment_db.port
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
 
         #-----------------------ESMB urh-------------------------------------------#
@@ -72,27 +98,123 @@ class MeasureServiceDuodem(MeasureService):
 
         super().config_equipment(self.equipment_params)
 
+    #only need in duodem!!!
+    #TODO 3x
+    def create_histogram(self, data_selector, data, begin_data, end_data):
+        # TODO histogram part index
+        histo = []  # reset the old histogram
+        index_max = 100
+        x_resolution=(end_data-begin_data)/index_max
+        index_start=0
+        try:
+            #reset session data
+            old_histo = self.session.data[data_selector]
+            self.session.data[data_selector] = []
+        except KeyError:
+            old_histo = []
+        i_hist=index_start
+        current_data=begin_data
+        while(i_hist<index_max):
+        #for i_hist in range(index_start, index_max, x_resolution):
+            if (float(data) >= float(current_data) and float(current_data + x_resolution) > float(data)):
+                try:
+                    current_y = float(float(old_histo[0][i_hist]['y']) + 1)
+                except:
+                    current_y = float(1)
+                histo.append(dict(
+                    x=str(round(current_data, 2)),
+                    y=str(current_y)))
+            else:
+
+                try:
+                    current_y = float(old_histo[0][i_hist]['y'])
+                except:
+                    current_y = float(0)
+                histo.append(dict(
+                    x=str(round(current_data,2)),
+                    y=str(current_y)))
+
+            i_hist=i_hist+1
+            current_data=current_data+x_resolution
+        #print('DATA:'+str(data_selector)+str(data))
+        #print('RESULT current histo:'+str(data_selector)+str(histo))
+
+
+        return histo
+
 
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in ant rot")
         data = str(kwargs['last_max_index']) #.strip("\r\n\t")
         data_fast_avg = str(kwargs['mpx_fast_avg'])
         data_itu_avg = str(kwargs['mpx_itu_avg'])
+        start_time=float(kwargs['start_for_chart'])
+        act_time=float(kwargs['act_for_chart'])
+        data_limit_min = self.min_limit
+        data_limit_max = self.max_limit
 
-        return dict(
-            chart=dict(
+        esmb_lev = float(kwargs['esmb_level'])
+        offs_freq = float(kwargs['offs_freq'])
+
+
+        print('current chart limit:'+str(data_limit_min)+'max,:'+str(data_limit_max))
+        print('calculated offs:'+str(offs_freq))
+
+
+        x_resolution = 1
+        # x axis max representation
+        index_max = 10
+        mpx_itu_avg_max = 10
+        mpx_fast_avg_max = 10
+
+        chart=dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data, 0, 0)
-            ),
-            chart_fast_avg=dict(
+        )
+        chart_limit_max = dict(
+        x = datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+        y = data_limit_max
+        )
+
+        chart_limit_min = dict(
+        x = datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+        y = data_limit_min
+        )
+
+        chart_level = dict(
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+            y=self.do_calculation(esmb_lev, 0, 0)
+        )
+
+        chart_freq_offs = dict(
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+            y=self.do_calculation(offs_freq, 0, 0)
+        )
+
+
+        if act_time>=start_time+60:
+            chart_itu_avg=dict(
+                    x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                    y=self.do_calculation(data_itu_avg, 0, 0)
+            )
+            chart_fast_avg = dict(
                 x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data_fast_avg, 0, 0)
-            ),
-            chart_itu_avg=dict(
-                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
-                y=self.do_calculation(data_itu_avg, 0, 0)
             )
-        )
+        else:
+            chart_itu_avg = dict(
+            )
+            chart_fast_avg = dict(
+            )
+
+
+        index_histo=self.create_histogram('chart_index_histo', data, 40, 100)
+        index_values=[float(d['x']) for d in index_histo]
+        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg, -8, 8)
+        mpx_values = [float(d['x']) for d in fast_avg_histo]
+        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, -8, 8)
+
+        return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo, chart_fast_avg_histo=fast_avg_histo, chart_itu_avg_histo=itu_avg_histo, index_category=index_values, mpx_category=mpx_values, chart_level=chart_level, chart_freq_offs=chart_freq_offs)
 
     def get_labels_for_chart(self):
         print("getting labels for chart in ant rot")
@@ -111,33 +233,53 @@ class MeasureServiceDuodem(MeasureService):
         mpx_fast_avg = kwargs['mpx_fast_avg']
         mpx_itu_avg= kwargs['mpx_itu_avg']
         last_max_index = kwargs['last_max_index']
-        pi_bytes = kwargs['pi_bytes']
+        pi_bytes = str(kwargs['pi_bytes'])
+        esmb_lev = float(kwargs['esmb_level'])
+        esmb_freq = float(kwargs['esmb_freq'])
+        ps_bytes = str(kwargs['decoded_ps'])
+        att_stat = str(kwargs['att_stat'])
+        real_frequency = float(kwargs['real_frequency'])
+        calc_over = float(kwargs['calc_over'])
+
+        level=float(level)+float(att_stat)
+        #print('//PI bytes:'+str(pi_bytes))
+        #print('//ESMB freq:' + str(esmb_freq))
 
         calculation = dict(
             lev=level,
+            inputval=esmb_lev,
             decoded_rds=decoded_rds,
             decoded_ps=decoded_ps,
             max_index=max_index,
             pilot_index=pilot_index,
             rds_index=rds_index,
             mpx_fast_avg=mpx_fast_avg,
-            pi_bytes=pi_bytes,
+            ps_bytes=ps_bytes,
             last_max_index=last_max_index,
-            mpx_itu_avg=mpx_itu_avg
+            mpx_itu_avg=mpx_itu_avg,
+            esmb_freq=esmb_freq,
+            real_frequency=real_frequency,
+            calc_over=calc_over
 
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
-            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV/m').append() \
-            .physical_value('max_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('pilot_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('rds_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='Hz').append()
-
+            .physical_value('lev').set_value_from_owner().set_unit(unit='dBuV').append() \
+            .physical_value('max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('pilot_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('rds_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('mpx_fast_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+            .physical_value('last_max_index').set_value_from_owner().set_unit(unit='kHz').append() \
+            .physical_value('mpx_itu_avg').set_value_from_owner().set_unit(unit='dBr').append() \
+            .physical_value('inputval').set_value_from_owner().set_unit(unit='dBuV').append()\
+            .physical_value('esmb_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('ps_bytes').set_value_from_owner().append() \
+            .physical_value('real_frequency').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('calc_over').set_value_from_owner().set_unit(unit='E-6 Ratio').append()
         self.logger.warning('Output %s' % calculation_representation_builder)
 
+        #print('represented build:'+str(calculation_representation_builder.build()))
         return calculation_representation_builder.build()
 
     def get_indicators(self, **kwargs):
@@ -157,16 +299,30 @@ class MeasureServiceDuodem(MeasureService):
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
 
+        print('final displaying histo:' + str(kwargs['chart_index_histo']))
+
         return dict(
             **kwargs,
             data=self.session.data['chart'],
+            data_limit_max=self.session.data['chart_limit_max'],
+            data_limit_min=self.session.data['chart_limit_min'],
             data_itu_avg=self.session.data['chart_itu_avg'],
             data_fast_avg=self.session.data['chart_fast_avg'],
+            data_index_histo=kwargs['chart_index_histo'],
+            data_fast_avg_histo=kwargs['chart_fast_avg_histo'],
+            data_itu_avg_histo=kwargs['chart_itu_avg_histo'],
+            data_index_category=kwargs['index_category'],
+            data_mpx_category=kwargs['mpx_category'],
             labels=self.get_labels_for_chart()
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in self.session.data['chart']]
+        return dict(
+            **kwargs,
+            min=min(values),
+            max=max(values),
+        )
 
     def map_end_status(self, **kwargs):
         base_kwargs = super().map_end_status(**kwargs)

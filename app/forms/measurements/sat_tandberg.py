@@ -4,6 +4,10 @@ from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired
 from app.forms.measurements.base import BaseMeasureForm
 from app.forms.validators import *
+from wtforms.validators import  Optional
+
+from app.forms.measurements.base import validate_max_limit_f
+from app.forms.measurements.base import validate_min_limit_f
 import app
 from app.label_map import TypeLabelMap
 from app.measurements.sat_tandberg import MeasureServiceSATTandberg
@@ -84,8 +88,8 @@ class SATTandbergForm(BaseMeasureForm):
     input_no_f = SelectField(labels.get_label('input_no_f'),
                               validators=[DataRequired('Input number is required.')],
                               choices=[
-                                  ('2', '1'), ('3', '2'), ('4', '3'), ('5', '4')
-                              ], default='5')
+                                  ('1', '1'), ('2', '2'), ('3', '3'), ('4', '4')
+                              ], default='4')
 
     interval = IntegerField(labels.get_label('interval'), validators=[
         DataRequired('Measurement length is required.'),
@@ -93,6 +97,22 @@ class SATTandbergForm(BaseMeasureForm):
     ], default=10)
 
     period = IntegerField(labels.get_label('period'), validators=[DataRequired('Sampling period is required.')], default=1)
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_min_limit_f,
+        ],
+        default=-20)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=140)
 
 
 

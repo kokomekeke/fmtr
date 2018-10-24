@@ -3,9 +3,9 @@ from wtforms import IntegerField
 from wtforms import SelectField
 from wtforms import StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired
+from wtforms.validators import DataRequired, Optional
 from app.forms.extensions import IntegerFieldWithDefault
-from app.forms.measurements.base import BaseMeasureForm
+from app.forms.measurements.base import BaseMeasureForm, validate_max_limit_f
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
@@ -94,3 +94,18 @@ class FieldStrengthEKForm(BaseMeasureForm):
     meas_time_f = IntegerField(
         labels.get_label('meas_time_f'),
         validators=[DataRequired('Measurement time is required')], default=200)
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+        ],
+        default=-20)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=140)

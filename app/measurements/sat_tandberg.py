@@ -1,15 +1,5 @@
+from app.common import Alert
 from app.measurements.base import *
-import app
-import eventlet
-import datetime
-from statistics import median
-
-
-from app.models import Antenna
-from equipments.equipment_base import Equipment
-from app import render_without_request
-
-
 
 
 @kernel.service_decorator('sat_tandberg')
@@ -39,6 +29,13 @@ class MeasureServiceSATTandberg(MeasureService):
 
     ]
 
+    alerts = [
+        Alert(
+            name='chart.y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -48,7 +45,9 @@ class MeasureServiceSATTandberg(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
-
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
+        #TODO lock request before measure
 
         super().config_equipment(self.equipment_params)
 
@@ -58,20 +57,36 @@ class MeasureServiceSATTandberg(MeasureService):
         data_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100
         data_margin = int(data['ebn_margin']) / 100
+        ber=int(data['ber'])
+        data_limit_min = self.min_limit
+        data_limit_max = self.max_limit
 
         return dict(
-            chart_level=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+            chart=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data_level, 0, 0)
             ),
             chart_cn=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data_cn, 0, 0)
             ),
             chart_margin=dict(
-                x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
                 y=self.do_calculation(data_margin, 0, 0)
+            ),
+            chart_limit_max=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=data_limit_max
+            ),
+            chart_limit_min = dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=data_limit_min
+            ),
+            chart_ber=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S.%f')[:-3],
+                y=self.do_calculation(ber, 0, 0)
             )
+
         )
 
 
@@ -84,7 +99,12 @@ class MeasureServiceSATTandberg(MeasureService):
 
     def get_additional_calculation(self, **kwargs):
         data = kwargs['result']
-        print('tandberg data:' + str(data))
+        lock_state=str(data['lock_state'])
+
+        if float(lock_state)==2:
+            lock_state_bool=('Locked')
+        else:
+            lock_state_bool=('Unlocked')
         signal_level = int(data['signal_level'])
         data_cn = int(data['cn_ratio']) / 100
         data_margin = int(data['ebn_margin']) / 100
@@ -102,14 +122,14 @@ class MeasureServiceSATTandberg(MeasureService):
         calculation = {
 
             'signal_level': signal_level,
+            'lock_state':lock_state_bool,
 
         }
 
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('signal_level').set_value_from_owner().set_unit(unit='dBm').append() \
-
-
+            .physical_value('lock_state').set_value_from_owner().append() \
 
         app.kernel().app.logger.warning('Additional calculation %s' % calculation_representation_builder)
 
@@ -131,19 +151,24 @@ class MeasureServiceSATTandberg(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
-        print('act data to chart:'+str(kwargs['chart_level']))
-        print('act data to chart:' + str(kwargs['chart_cn']))
-        print('act data to chart:' + str(kwargs['chart_margin']))
         return dict(
             **kwargs,
-            data_level=self.session.data['chart_level'],
+            data=self.session.data['chart'],
             data_cn=self.session.data['chart_cn'],
             data_margin=self.session.data['chart_margin'],
+            data_ber=self.session.data['chart_ber'],
+            data_limit_max=self.session.data['chart_limit_max'],
+            data_limit_min=self.session.data['chart_limit_min'],
             labels=self.get_labels_for_chart()
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in self.session.data['chart']]
+        return dict(
+            **kwargs,
+            min=min(values),
+            max=max(values),
+        )
 
     def map_end_status(self, **kwargs):
         base_kwargs = super().map_end_status(**kwargs)

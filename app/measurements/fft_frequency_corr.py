@@ -1,12 +1,6 @@
-import json
-from collections import OrderedDict
-
-import eventlet
-
+from app.common import Alert
 from app.measurements.base import *
 from app.models import Antenna
-from app.utils import hertz as format_hertz
-from equipments.equipment_base import Equipment
 from app.models import Equipment as Equipment_db
 
 
@@ -77,6 +71,14 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         'gpib_addr_f': 28,
     }
 
+    alerts = [
+        Alert(
+            name='highest.seek_level',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
@@ -86,7 +88,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
     @property
     def vertical_title(self):
-        return 'dBuV/m'
+        return 'dBuV'
 
     def apply_horizontal_axis(self, figurine):
         pass
@@ -112,10 +114,12 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
         self.logger.info("full ek fft config:" + str(self.config))
 
-
-        self.equipment_params['k_factor'] = 0 #TODO ek does not contain any Antenna factor
+        self.equipment_params['k_factor'] = 0  # TODO ek does not contain any Antenna factor
 
         self.equipment_params['ek895_fft_mixer'] = GlobalVar.get(key='ek895_fft_mixer').value
+
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
         super().config_equipment(self.equipment_params)
 
@@ -134,8 +138,6 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         data_len = len(data)
         self.calculate_chunk_len(data_len)
 
-
-
         norm_form = int((self.config['receiver_frequency_f']))
 
         self.ek_freq = int(norm_form)
@@ -151,8 +153,6 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
-
-
                 current_x = (start + (step * index))
                 # Frekvencia korrekció a kimért változóból
 
@@ -202,9 +202,6 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         return dict(
             result_max=self.result_max,
             edges=self.edges,
-            # TODO:???
-            max=self.edges['max'],
-            min=self.edges['min'],
             **base_kwargs
         )
 
@@ -218,27 +215,27 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
         print('data to chart:' + str(kwargs))
-        values = [float(d['y']) for d in kwargs['chart']]
-        min_value = min(values)
-        max_value = max(values)
 
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
 
-            max=max_value,
-            min=min_value,
-
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in kwargs['chart']]
+        print('current values:' + str(values))
+        return dict(
+            **kwargs,
+            min=min(values),
+            max=max(values),
+        )
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-        print('calc data:'+str(kwargs))
+        print('calc data:' + str(kwargs))
         calculation = dict(
             # obw=kwargs['obw_data']['band'],
             # obw_left=kwargs['obw_data']['left_freq'],
@@ -365,8 +362,8 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
     def map_markers(self, index, marker):
         return [
-            str(index), # Index
+            str(index),  # Index
             str(self._convert_data(self.strip_unit(marker['title']) / 1000)),  # Frekvencia
             str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
-            str(marker['text']), # Comment
+            str(marker['text']),  # Comment
         ]

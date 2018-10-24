@@ -1,10 +1,10 @@
 from flask_wtf import FlaskForm
 from wtforms import IntegerField, SelectField, BooleanField, StringField, validators
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired, NumberRange
+from wtforms.validators import DataRequired, NumberRange, Optional
 
 from app.forms import antennas
-from app.forms.measurements.base import BaseMeasureForm
+from app.forms.measurements.base import BaseMeasureForm, validate_max_limit_f
 from app.forms.validators import *
 import app
 from app.label_map import TypeLabelMap
@@ -144,3 +144,19 @@ class FieldStrengthHPForm(BaseMeasureForm):
             NumberRange(min=1, message='Legalább 1 adatpont szükséges.'),
         ],
         default=401)
+
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+        ],
+        default=-20)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=140)

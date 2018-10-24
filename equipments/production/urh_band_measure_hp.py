@@ -5,9 +5,11 @@ import jsonpickle
 import calendar
 from equipments.production import antenna_rotator, miki_selector, adam_relay
 from equipments.equipment_base import *
+import visa
 
 @kernel.service_decorator('urh_band_measure_hp_eq')
 class EquipmentURHBandMeasureHP(Equipment):
+    obw_data = dict()
     def config(self, parameters):
 
         print('hp actual parameters:' + str(parameters))
@@ -21,6 +23,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
         rot_req = (parameters['rot_req_f'])
+        self.average_number = (parameters['avg_number_f'])
+        self.k_fact = float(parameters['k_factor'])
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
@@ -37,13 +41,13 @@ class EquipmentURHBandMeasureHP(Equipment):
         adam_module=adam_relay.EquipmentAdamRELAY()
         adam_module.config(parameters)
 
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR', write_termination='\n',
+        self.instance = self.resource_manager.open_resource('GPIB3::' + gpib_addr + '::INSTR', write_termination='\n',
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
-        print('query instance')
+        #print('query instance')
 
-        print('hp urh id' + str(self.query_instance('*IDN?')))
+        #print('hp urh id' + str(self.query_instance('*IDN?')))
 
         self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
 
@@ -69,8 +73,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         print('vbw set:' + str(vbw_rbw))
 
         self.write_instance('BAND:VID ' + str(vbw) + ' Hz')
-        print('res bw' + str(self.query_instance('BAND:RES?')))
-        print('vid bw' + str(self.query_instance('BAND:VID?')))
+        #print('res bw' + str(self.query_instance('BAND:RES?')))
+        #print('vid bw' + str(self.query_instance('BAND:VID?')))
 
         # TODO attenuator set to automatically so we need ommit this parameter
 
@@ -82,9 +86,10 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         time.sleep(0.5)  # kell?
 
-        buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
+        #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
-        print('eredmeny' + str(buff))
+        #print('eredmeny' + str(buff))
+        #print('data eredmeny:' + str(len(buff)))
 
         # TODO reference level set automatically so we need ommit this parameter
 
@@ -94,11 +99,17 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         self.write_instance('MODE ' + str(mode))
 
+        #self.average_number=50
+        self.average=':SENS:AVER:COUN '+str(self.average_number)
+        self.write_instance(str(self.average)) #TODO set avg
+        self.write_instance(':SENS:AVER:STAT OFF')
         self.write_instance(':INIT:CONT ON')  # TODO we need restart the scanning
 
-        buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
 
-        print('eredmeny' + str(buff))
+        #buff = (self.query_instance(':TRAC:DATA? TRACE1'))  # to get empty buffer in the eth-gpib controller
+
+        #print('eredmeny' + str(buff))
+        #print('data eredmeny:' + str(len(buff)))
 
         self.write_instance('INITiate:REST')
 
@@ -109,7 +120,15 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sch_typ = sch_typ
 
     def measure(self, parameters, adam_measure):
+        self.start_freq = float(parameters['start_f'])
+        self.stop_freq = float(parameters['stop_f'])
+        self.no_val = 401
+        self.freq_step = (self.stop_freq-self.start_freq) / (self.no_val)
+        self.values = [None] * self.no_val
+        self.freqs = [None] * self.no_val
+        self.sums = [0] * self.no_val
         self.adam_measure = adam_measure
+        self.obw = float(parameters['obw'])
 
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
         print('agilent inst is ready to measure'+str(adam_measure))
@@ -118,7 +137,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource('GPIB3::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
         print('agilent almost ready')
@@ -128,23 +147,117 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
+            self.write_instance(':SENS:AVER:STAT OFF')
+            self.write_instance(str(self.average))  # TODO set avg
+            self.write_instance(':SENS:AVER:STAT ON')
 
             st_num = float(self.instance.query(':SWE:TIME?'))
+            if st_num=='':
+                self.measure(parameters, adam_measure)
+            avg_delay=(float(self.average_number)*float(st_num))+1
+            time.sleep(avg_delay)
+
+            print('hp occ current sleep:'+str(avg_delay))
 
             sweep_time = float(('%f' % st_num))
             print('st' + str(sweep_time))
             sweep_time = str(sweep_time)
 
-            print('res bw' + str(self.query_instance('BAND:RES?')))
+            #print('res bw' + str(self.query_instance('BAND:RES?')))
 
-            result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
+            try:
+                result = self.instance.query(":TRAC:DATA? TRACE1")  # query the trace
+            except visa.VisaIOError:
+                self.logger.warning('occured a tmo in hp urh req data')
 
+                return 0
+
+            if result=='':
+                #do the measure from the begin
+                self.measure(parameters, adam_measure)
+
+            spect_array=self.parse_trace(result)
+            print('data spect res enum:' + str(spect_array))
+            for i, v in enumerate(spect_array):
+                v = float(v)
+                if self.values[i] is None:
+                    self.values[i] = v
+                else:
+                    self.values[i] = v
+            
+            self.calculate_obw()
+
+            print('data res enum:' + str(self.obw_data))
             yield dict(
                 time=start_time,
                 result=result.strip("\r\n\t").split(','),
+                obw_data=self.obw_data,
                 sweep_time=sweep_time)
 
             end_time = time.time()
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+    def calculate_obw(self):
+        obw = [None] * self.no_val
+        self.trac = [None] * self.no_val
+        act_freq = self.start_freq
+        # print(self.no_val)
+        # print(len(self.values))
+
+        for i, v in enumerate(self.values):
+            
+            level = int(v)
+            level_dbuv = level + 120
+            level_dbm = level + 13
+            obw[i] = level_dbm
+            self.freqs[i] = act_freq
+            self.trac[i] = level_dbuv + self.k_fact
+            act_freq = act_freq + self.freq_step
+
+        obw_sum = 0
+        for i, v in enumerate(self.values):
+            obw_value_mw = 10 ** (obw[i] / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            obw_sum += obw_value_mw  # the result is the sum power on the observed band
+
+        border_value_mw = obw_sum * (((100 - self.obw) / 2) / 100)
+
+        left_pow = 0.0
+        i = 0
+        left_freq = 0
+        while left_pow < border_value_mw:
+            left_value_dbm = obw[i]
+            left_value_mw = 10 ** (
+                    left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            left_pow += left_value_mw
+            left_freq = self.start_freq + (i * self.freq_step)
+            i += 1
+
+        self.obw_data['left_freq'] = left_freq
+
+        # right frequency calculation
+        right_pow = 0.0
+        right_freq = 0
+        i = self.no_val - 1
+        while right_pow < border_value_mw:
+            right_value_dbm = obw[i]
+            right_value_mw = 10 ** (
+                    right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            right_pow += right_value_mw
+            right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
+            i -= 1
+
+        self.obw_data['right_freq'] = right_freq
+        self.obw_data['band'] = right_freq - left_freq
+
+    def parse_trace(self, trac):
+        splitted_trac = trac.split(",")
+        spectrum_array = []
+        for raw_item in splitted_trac:
+            try:
+                item = float(raw_item)
+                spectrum_array.append(item)
+            except ValueError as e:
+                self.logger.warning('float konvertalasi hiba: %s' % str(e))
+        return spectrum_array
