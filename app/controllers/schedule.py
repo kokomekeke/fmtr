@@ -45,9 +45,10 @@ blueprint = Blueprint(
 def receive_(mapper, connection, target):
     print("listens for after update")
 
+
 @login_required
-@blueprint.route('/schedules/', defaults={ 'from_str': None,
-                                           'to_str': None })
+@blueprint.route('/schedules/', defaults={'from_str': None,
+                                          'to_str': None})
 @blueprint.route('/schedules/fiter_by_date/<string:from_str>/<string:to_str>')
 def index(from_str, to_str):
     if not from_str and not to_str:
@@ -96,6 +97,7 @@ def status(id, state):
     elif state == 'QUERY':
         return 'JOB jelenlegi állapota: {}'.format(schedule.status)
 
+
 @blueprint.route("/schedule/<int:id>", methods=['GET'])
 @login_required
 def show(id):
@@ -114,16 +116,16 @@ def show(id):
     if measure.equipment.slug == 'field_strength_esmb_fft':
         conf = jsonpickle.decode(measure.config)
         if 'esmb_id' in conf:
-            measure.esmb_measure = Measure.query.get(conf['esmb_id'])
+            measure.esmb_measure = db_session.query(Measure).get(conf['esmb_id'])
     if measure.equipment.slug == 'frequency_ek_fft':
         conf = jsonpickle.decode(measure.config)
         if 'ek_id' in conf:
-            measure.ek_measure = Measure.query.get(conf['ek_id'])
+            measure.ek_measure = db_session.query(Measure).get(conf['ek_id'])
 
     if measure.equipment.slug == 'adam_relay':
         conf = jsonpickle.decode(measure.config)
         if 'adam_id' in conf:
-            measure.ek_measure = Measure.query.get(conf['adam_id'])
+            measure.ek_measure = db_session.query(Measure).get(conf['adam_id'])
 
     return render_template('schedules/view.html',
                            schedule=schedule,
@@ -156,16 +158,19 @@ def delete(id):
     # FIXME: ez itt nagyon fura... usernek azt mondjuk minden ok, egyebkent meg JobLookUp error.
     except JobLookupError as e:
         app.kernel().app.logger.warning('Job[%s] lookup failed on delete of schedule[%s]' % (job_id, schedule.id))
-    flash('Schedule was deleted successfully', 'success')
+    # flash('Schedule was deleted successfully', 'success')
 
-    return redirect(redirect_url())
+    # return redirect(redirect_url())
+    return jsonify(dict(message='Mérési ütemezés %s sikeresen törölve.' % (
+        id
+    )))
 
 
-@blueprint.route("/schedule/<int:schedule_id>", methods=['POST'])
+@blueprint.route("/schedule/<schedule_id>", methods=['POST'])
 @login_required
 @app.all_schedule_permission.require()
 def edit(schedule_id):
-    schedule_entity = db_session.query(Schedule).get(schedule_id)
+    schedule_entity = db_session.query(Schedule).get(schedule_id)  # type: Schedule
 
     sched_form = SchedulerForm(obj=schedule_entity)
     if not sched_form.validate():
@@ -175,7 +180,12 @@ def edit(schedule_id):
     scheduler.set_schedule_data(sched_form.data)
     try:
         scheduler.reschedule(schedule_entity.job_id)
-        return jsonify({'status': 1, 'message': 'Measurement have been successfully re-scheduled.'})
+        return jsonify(dict(
+            status=1,
+            message='Measurement have been successfully re-scheduled.',
+            schedule_id=schedule_id,
+            measure_id=schedule_entity.measure_id
+        ))
     except JobLookupError as e:
         app.kernel().app.logger.warning('Schedule[%s] not executed yet: %s' % (schedule_id, str(e)))
         return jsonify({'errors': {'global': 'Nem található ilyen feladat az ütemezőben.'}})
@@ -185,8 +195,6 @@ def edit(schedule_id):
 @blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>/page/<int:page>", methods=['GET'])
 @login_required
 def detail(schedule_id, run_id, page):
-
-
     print("now showing detail for ", schedule_id, " ", run_id)
     global PER_PAGE
 
@@ -201,8 +209,6 @@ def detail(schedule_id, run_id, page):
         jsonpickle.decode(measure.config))
 
     sched_form = SchedulerForm(obj=schedule)
-
-
 
     total_count = db_session.query(func.count(MeasureResult.id)) \
         .filter(MeasureResult.measure_run_id == run_id).scalar()
@@ -269,5 +275,3 @@ def download_export(run_id, file_name):
     file_path = os.path.join(app.kernel().app.config['EXPORT_FOLDER'], str(run_id), file_name)
 
     return send_file(os.path.realpath(file_path), mimetype='text/plain', as_attachment=True)
-
-

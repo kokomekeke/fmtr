@@ -26,7 +26,10 @@ class SatTandbergMeasureHandler extends MeasureHandler {
         }
         this.chart.data.datasets[0].data =data.data;
         this.chart.data.datasets[1].data =data.data_cn;
-        this.chart.data.datasets[2].data =data.data_mg;
+        this.chart.data.datasets[2].data =data.data_margin;
+        this.chart.data.datasets[3].data =data.data_ber;
+        this.initAndSetDataset(4, data.data_limit_max, this.unit, 'MAX limit', 'red');
+        this.initAndSetDataset(5, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
 
         //document.getElementById("frequency_f").value = 15;
         this.chart.update();

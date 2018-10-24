@@ -3,6 +3,9 @@ from wtforms import SelectField
 from wtforms import  BooleanField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, NumberRange
+from wtforms import DecimalField
+from wtforms.validators import  Optional
+from app.forms.measurements.base import validate_max_limit_f
 
 import app
 from app.forms import antennas
@@ -23,7 +26,7 @@ labels = TypeLabelMap(MEASUREMENT_SLUG)
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class URHBandMeasureHPFormFactory():
     def create_form(self, data=None):
-        print("creating urh hp form")
+        print("creating urh hp form for hp")
         return URHBandMeasureHPForm(data=data)
 #
 #
@@ -69,6 +72,11 @@ class URHBandMeasureHPForm(BaseMeasureForm):
         DataRequired('Number of values is required'),
         NumberRange(min=401, max=401, message='Number of values must be between 401 and 401'),
     ], default=401)
+
+    avg_number_f = IntegerField(labels.get_label('avg_number_f'), validators=[
+        DataRequired('Number of values is required'),
+        NumberRange(min=1, max=4000, message='Number of values must be between 1 and 4000'),
+    ], default=1)
 
     interval = IntegerField(
         label=labels.get_label('interval'),
@@ -250,3 +258,26 @@ class URHBandMeasureHPForm(BaseMeasureForm):
         label=labels.get_label('rot_req_f'),
 
         default=False)
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+        ],
+        default=-20)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=140)
+
+    obw = DecimalField(
+        labels.get_label('obw'),
+        validators=[
+            DataRequired('Performance bandwidth is required.')
+        ],
+        default=99
+    )

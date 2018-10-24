@@ -180,7 +180,7 @@ def inject_equipments():
 @kernel.app.context_processor
 def query_equipment():
     def query_eq(slug):
-        equipment = Equipment.query.filter_by(
+        equipment = db_session.query(Equipment).filter_by(
             slug=slug,
             workstation_id=app.kernel().workstation.id
         ).first()

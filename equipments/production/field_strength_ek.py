@@ -30,7 +30,7 @@ class EquipmentFieldStrengthEK(Equipment):
         port=str(parameters['port_f'])
 
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
-        print('returned visa addr:'+str(visa_resource_address))
+
         self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r',
                                                             write_termination='\r\n')
 
@@ -174,6 +174,7 @@ class EquipmentFieldStrengthEK(Equipment):
             _start2 = datetime.datetime.now()
             measurement = 'D'
             while measurement[0] == 'D':
+
                 measurement = self.query_instance('A00L?')
                 print('unstripped result:' + str(measurement))
                 print('query_instance', datetime.datetime.now() - _start2)

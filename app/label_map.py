@@ -26,6 +26,7 @@ labels = {
         'antenna': 'Antenna típus',
         'tracemode_f': 'Kijelző mód',
         'ref_level_f': 'Referencia szint',
+        'ref_level_normalized':'Referencia szint',
         'avg_time_f': 'Átlagolási idő',
         'avg_stat': 'AVG stat',
         'avg_mode_f': 'Átlagolási mód',
@@ -37,6 +38,7 @@ labels = {
         'inp_att_f': 'Bemeneti csillapító',
         'min_limit_f':'Alsó tolerancia',
         'max_limit_f':'Felső tolerancia',
+        'ant_k_fact':'Antenna faktor'
     },
     'field_strength_ek': {
         'interval': 'Mérés hossza',
@@ -112,7 +114,15 @@ labels = {
         'k_factor': 'K faktor',
         'ant_addr_first_f': 'Antenna cím',
         'inst_addr_first_f':'Műszer cím',
-        'set_pos_f':'Forgatási pozíció'
+        'set_pos_f':'Forgatási pozíció',
+        'min_limit_f':'Löket alsó limit',
+        'max_limit_f':'Löket limit felső',
+        'min_limit_level':'ESMB szint alsó limit',
+        'max_limit_level':'ESMB szint felső limit',
+        'min_limit_itu_avg':'Modulációs telj. alsó limit',
+        'max_limit_itu_avg':'Modulációs telj. felső limit',
+        'min_limit_freq_offs':'Frekvencia eltérés alsó limit',
+        'max_limit_freq_offs':'Frekvencia eltérés felső limit',
     },
     'esmb_urh': {
         'det_f': 'Detektor',
@@ -386,7 +396,7 @@ labels = {
         'ebn_margin': 'Jel/Zaj viszony tartalék',
         'ber': 'BER',
         # Duodem
-        'inputval': 'Bemeneti jelszint',
+        'inputval': 'ESMB jelszint',
         'last_max_index': 'Csúcslöket érték',
         'max_index': 'Csúcslöket maximum',
         'fast_avg': 'Pillanatnyi modulációs teljesitmény',
@@ -395,6 +405,15 @@ labels = {
         'rds_index': 'RDS löket',
         'decoded_ps': 'RDS PS',
         'pi_bytes': 'RDS PI',
+        'ps_bytes':'Műsorazonosító',
+        'esmb_freq':'Offszet frekvencia',
+        'lev':'Duodem szint',
+        'esmb_lev:':'Bemeneti esmb jelszint',
+        'mpx_itu_avg':'Modulációs teljesítmény',
+        'mpx_fast_avg':'Pillanatnyi MPX teljesítmény',
+        'real_frequency':'ESMB vételi frekvencia',
+        'calc_over':'Túllépés arány',
+
 
         # HP 8591
         'attenuator': 'Csillapító',
@@ -495,6 +514,12 @@ labels = {
         'POS': 'PEAK',
         'FAST': 'FAST',
         'RMS': 'RMS'
+    },
+
+    'alert': {
+        'normal': 'határon belül',
+        'under': 'alatt',
+        'above': 'felett'
     }
 }
 

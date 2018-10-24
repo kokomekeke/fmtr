@@ -21,14 +21,14 @@ SLUG_TO_QUEID_RESOLVER = {
     'esmb_fft_frequency_corr': 3,
     'fft_frequency_corr': 4,
     'gps_request': 5,
-    'duodem': 1,
-    'urh_demodulation':1,
-    'esmb_urh': 1,
-    'miki_selector': 1,
-    'adam_relay': 1,
-    'antenna_rotator': 1,
-    'sat_tandberg': 2,
-    'urh_band_measure_hp': 1,
+    'duodem': 21,
+    'urh_demodulation':21,
+    'esmb_urh': 21,
+    'miki_selector': 21,
+    'adam_relay': 21,
+    'antenna_rotator': 21,
+    'urh_band_measure_hp': 21,
+    'sat_tandberg': 22,
 
 }
 
@@ -258,7 +258,7 @@ class Scheduler:
             current_job_start = rt.replace(tzinfo=pytz.UTC)
             current_job_end = current_job_start + timedelta(seconds=self.measure_time)
 
-            equipment_schedules = Schedule.query.join(Schedule.job) \
+            equipment_schedules = db_session.query(Schedule).join(Schedule.job) \
                 .filter((Schedule.end_date >= current_job_start) | (Schedule.end_date == None)) \
                 .filter(Schedule.start_date <= current_job_end) \
                 .filter(Schedule.equipment_id == self.measure.equipment.id)
@@ -320,6 +320,7 @@ class Scheduler:
     @staticmethod
     def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type, que_id):
         #TODO from this point we should use que id's instead of eq_names
+        que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
         app.kernel().app.logger.info("Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
             schedule_id,
             measure_name,
@@ -337,46 +338,9 @@ class Scheduler:
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
+        que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
 
-        if eq_name == 'narda':
-            self.que_id = 1
-        if eq_name == 'occupancy_hp':
-            self.que_id = 2
-        if eq_name == 'field_strength_hp':
-            self.que_id = 2
-        if eq_name == 'field_strength_esmb':
-            self.que_id = 3
-        if eq_name == 'field_strength_ek':
-            self.que_id = 4
-        if eq_name == 'field_strength_esmb_fft':
-            self.que_id = 3
-        if eq_name == 'frequency_ek_fft':
-            self.que_id = 4
-        if eq_name == 'esmb_fft_frequency_corr':
-            self.que_id = 3
-        if eq_name == 'fft_frequency_corr':
-            self.que_id = 4
-        if eq_name == 'gps_request':
-            self.que_id = 5
 
-        if eq_name == 'duodem':
-            self.que_id = 1
-        if eq_name == 'urh_demodulation':
-            self.que_id = 1
-        if eq_name == 'esmb_urh':
-            self.que_id = 1
-        if eq_name == 'miki_selector':
-            self.que_id = 1
-        if eq_name == 'adam_relay':
-            self.que_id = 1
-        if eq_name == 'antenna_rotator':
-            self.que_id = 1
-        if eq_name == 'urh_band_measure_hp':
-            self.que_id = 1
-        if eq_name == 'sat_tanberg':
-            self.que_id = 2
-
-        que_id = self.que_id
         app.kernel().app.logger.info('Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))
 
         print('deque act que id:'+str(que_id))

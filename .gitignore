@@ -127,5 +127,6 @@ env/
 exports/
 msgpack-c/
 app/static/node_modules/
+app/static/bower_components/
 
 **/*.log

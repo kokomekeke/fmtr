@@ -1,0 +1,588 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/iron-list/iron-list.html">
+<link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
+<link rel="import" href="../bower_components/paper-input/paper-input.html">
+<link rel="import" href="../bower_components/paper-progress/paper-progress.html">
+<link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
+<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="../bower_components/plutonium-socket/plutonium-socket.html">
+<link rel="import" href="../bower_components/app-storage/app-localstorage/app-localstorage-document.html">
+<link rel="import" href="fmeter-shared-styles.html">
+<link rel="import" href="fmeter-measure-item-view.html">
+
+
+<dom-module id="fmeter-measure-index-view">
+
+    <script type="text/javascript" src="../node_modules/jquery/dist/jquery.min.js"></script>
+    <script type="text/javascript" src="../js/bootstrap-datetimepicker.min.js"></script>
+
+    <link rel="stylesheet" href="../css/bootstrap-datetimepicker.min.css"/>
+
+    <template>
+        <style include="fmeter-shared-styles">
+            :host {
+                display: block;
+                @apply --layout-horizontal;
+            }
+
+            .list-header {
+                @apply --layout-horizontal;
+                @apply --layout-center;
+                margin-top: 16px;
+                margin-bottom: 16px;
+            }
+
+            paper-checkbox#selectAllCheckbox {
+                margin-left: 16px;
+            }
+
+            :host div.col-sm-5 {
+                margin: 10px;
+            }
+
+            div[hidden] {
+                display: none;
+            }
+
+            div.header-control {
+                display: block;
+                @apply --layout-horizontal;
+
+            }
+
+            div.panel {
+                padding: 19px;
+                margin-bottom: 20px;
+                background-color: #f5f5f5;
+                border: 1px solid #e3e3e3;
+                border-radius: 4px;
+                -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, .05);
+                box-shadow: inset 0 1px 1px rgba(0, 0, 0, .05);
+            }
+
+            div.header-control paper-checkbox {
+                margin: 8px;
+            }
+
+            paper-progress {
+                width: 100%;
+            }
+        </style>
+
+        <app-localstorage-document key="[[equipment.slug]]-checkbox_states" data="{{selectedMeasures}}">
+        </app-localstorage-document>
+
+        <iron-ajax
+                url="[[equipmentDetailEndpoint]]"
+                last-response="{{equipment}}"
+                auto>
+        </iron-ajax>
+        <iron-ajax
+                id="measurementIndexAjax"
+                url="[[measurementIndexEndpoint]]"
+                params="[[measureIndexParams]]"
+                last-response="{{measures}}"
+                loading="{{loading}}"
+                auto>
+        </iron-ajax>
+        <iron-ajax
+                id="batchExportAjax"
+                url="[[batchExportEndpoint]]"
+                method="POST"
+                content-type="application/json"
+                handle-as="blob"
+                loading="{{exporting}}"
+                body="[[exportModel]]">
+        </iron-ajax>
+
+        <!--<plutonium-socket-->
+        <!--host="localhost"-->
+        <!--port="5000"-->
+        <!--path="/export_state"-->
+        <!--last-response="{{exportState}}">-->
+
+        <!--</plutonium-socket>-->
+
+
+        <div class="flex" style="margin: 16px;">
+            <slot name="content"></slot>
+
+        </div>
+
+        <div hidden="[[!measures.length]]" class="layout vertical col-sm-7">
+            <div class="layout vertical">
+                <div class="layout horizontal center">
+                    <h3 style="margin: 0px" class="flex">Mérések</h3>
+                    <span class="badge">{{ totalCount }} db mérés</span>
+                </div>
+                <hr>
+                <div class="layout vertical panel">
+                    <div class="header-control">
+                        <div class="flex" style="position: relative;">
+                            <paper-input
+                                    id="beginTimestampInput"
+                                    label="Ettől"
+                                    type="text"
+                                    value="{{beginTimestamp}}"
+                                    required>
+                            </paper-input>
+                            <paper-input
+                                    id="endTimestampInput"
+                                    label="Eddig"
+                                    type="text"
+                                    value="{{endTimestamp}}"
+                                    required>
+                            </paper-input>
+                        </div>
+                        <div>
+                            <div class="layout horizontal">
+                                <paper-button on-tap="onFilter">Szűrés</paper-button>
+                                <paper-button on-tap="onExport">Exportálás</paper-button>
+                            </div>
+                            <div class="layout vertical">
+                                <paper-checkbox checked="{{generateImages}}">képek generálása</paper-checkbox>
+                                <paper-checkbox checked="{{concatMeasures}}">összefűzés</paper-checkbox>
+                                <paper-checkbox checked="{{filterToFilename}}">intervallum hozzáadás fájlnévhez</paper-checkbox>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div hidden$="[[!exporting]]">
+                        <label>[[exportStateText]]</label>
+                        <paper-progress
+                                value$="[[finishedExportCount]]"
+                                min="0"
+                                step="1"
+                                max$="[[numberOfExports]]">
+                        </paper-progress>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layout-load" hidden="[[!loading]]">
+                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+                <label hidden="[[!loading]]">Mérések betöltése ...</label>
+            </div>
+
+            <div class="layout horizontal center" hidden="[[loading]]">
+                <div>
+                    <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
+                    </paper-checkbox>
+                </div>
+                <div class="flex"></div>
+                <plutonium-pagination
+                        id="measurePaginator"
+                        total="[[totalCount]]"
+                        page="{{page}}"
+                        limit="[[measurePerPage]]"
+                        size="2"
+                        class="layout self-end">
+                </plutonium-pagination>
+            </div>
+
+
+            <div hidden="[[loading]]">
+                <!--<iron-list items="[[measures]]" as="measure">-->
+                <!--<template>-->
+                <template is="dom-repeat" items="[[measures]]" as="measure">
+                    <fmeter-measure-item-view
+                            id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
+                            class="card"
+                            measure-run-delete-endpoint="[[measureRunDeleteEndpoint]]"
+                            begin-timestamp="[[beginTimestamp]]"
+                            end-timestamp="[[endTimestamp]]"
+                            selected-measures="{{selectedMeasures}}"
+                            measure-schedule-delete-endpoint="[[measureScheduleDeleteEndpoint]]"
+                            measure-schedule-index-endpoint="[[measureScheduleIndexEndpoint]]"
+                            measurement-editor-endpoint="[[measurementEditorEndpoint]]"
+                            measure-run-detail-endpoint="[[measureRunDetailEndpoint]]"
+                            measure-run-index-endpoint="[[measureRunIndexEndpoint]]"
+                            measure-run-immediately-endpoint="[[measureRunImmediatelyEndpoint]]"
+                            measure-configuration-endpoint="[[measureConfigurationEndpoint]]"
+                            measure-delete-endpoint="[[measureDeleteEndpoint]]"
+                            measure="[[measure]]">
+                    </fmeter-measure-item-view>
+
+                </template>
+
+
+                <!--</template>-->
+                <!--</iron-list>-->
+            </div>
+        </div>
+    </template>
+
+    <script>
+        // Gesture events like tap and track generated from touch will not be
+        // preventable, allowing for better scrolling performance.
+        Polymer.setPassiveTouchGestures(true);
+
+        class FmeterMeasureIndexView extends Polymer.Element {
+            static get is() {
+                return 'fmeter-measure-index-view';
+            }
+
+            static get properties() {
+                return {
+                    measurementIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    equipmentDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    batchExportEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    fakeMeasureConfigurationEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureConfigurationEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasureRunImmediatelyEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunImmediatelyEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasureDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasureResultIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    measureRunIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    measureRunDetailEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasurementEditorEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    measurementEditorEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    fakeMeasureRunDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    measureRunDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+                    fakeMeasureScheduleIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    measureScheduleIndexEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    fakeMeasureScheduleDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+
+                    measureScheduleDeleteEndpoint: {
+                        type: String,
+                        notify: true
+                    },
+
+                    totalCount: {
+                        type: Number,
+                        notify: true
+                    },
+                    page: {
+                        type: Number,
+                        notify: true,
+                        value: () => 1,
+                    },
+                    finishedExportCount: {
+                        type: Number,
+                        notify: true,
+                        value: () => 0,
+                    },
+                    numberOfExports: {
+                        type: Number,
+                        notify: true,
+                        value: () => 1,
+                    },
+                    measurePerPage: {
+                        type: Number,
+                        notify: true,
+                        value: 10,
+                    },
+
+                    measureIndexParams: {
+                        type: Object,
+                        notify: true
+                    },
+
+                    selectedMeasures: {
+                        type: Array,
+                        notify: true,
+                        value: () => []
+                    },
+
+                    selectAllMeasure: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    },
+                    generateImages: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    },
+                    concatMeasures: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    },
+                    filterToFilename: {
+                        type: Boolean,
+                        notify: true,
+                        value: true
+                    },
+
+                    exporting: {
+                        type: Boolean,
+                        notify: true,
+                        value: false
+                    },
+                };
+            }
+
+            static get observers() {
+                return [
+                    'observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint)',
+                    'observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint)',
+                    'observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint)',
+                    'observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint)',
+                    'observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint)',
+                    'observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint)',
+                    'observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint)',
+                    'observeFakeMeasureScheduleDeleteEndpoint(fakeMeasureScheduleDeleteEndpoint)',
+                    'observeFakeMeasureRunDeleteEndpoint(fakeMeasureRunDeleteEndpoint)',
+                    'observePageChange(page)',
+                    'observeSelectAllMeasure(selectAllMeasure)',
+                ];
+            }
+
+
+            connectedCallback() {
+                super.connectedCallback();
+                this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
+                $(this.$.beginTimestampInput.$.nativeInput).datetimepicker({
+                    format: 'YYYY-MM-DD HH:mm:ss',
+                    sideBySide: true,
+                    locale: 'hu'
+                });
+                $(this.$.endTimestampInput.$.nativeInput).datetimepicker({
+                    format: 'YYYY-MM-DD HH:mm:ss',
+                    sideBySide: true,
+                    locale: 'hu'
+                });
+
+                let self = this;
+                socket.on('export_state', function (data) {
+                    console.debug('on export-state', data);
+                    if (data.finished) {
+                        self.set('finishedExportCount', self.get('finishedExportCount') + 1);
+                    }
+                    if (data.text_log) {
+                        self.set('exportStateText', data.text_log);
+                    }
+
+                    if (data.num_of_runs !== undefined) {
+                        self.set('finishedExportCount', 0);
+                        self.set('numberOfExports', data.num_of_runs);
+                    }
+                });
+
+            }
+
+            observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint) {
+                let measureConfigurationEndpoint = fakeMeasureConfigurationEndpoint.replace('0/', '');
+                this.set('measureConfigurationEndpoint', measureConfigurationEndpoint);
+                console.log('fake urp processed:', fakeMeasureConfigurationEndpoint, '->', measureConfigurationEndpoint);
+            }
+
+            observeFakeMeasureRunImmediatelyEndpoint(fakeMeasureRunImmediatelyEndpoint) {
+                let measureRunImmediatelyEndpoint = fakeMeasureRunImmediatelyEndpoint.replace('0/', '');
+                this.set('measureRunImmediatelyEndpoint', measureRunImmediatelyEndpoint);
+                console.log('fake urp processed:', fakeMeasureRunImmediatelyEndpoint, '->', measureRunImmediatelyEndpoint);
+            }
+
+            observeFakeMeasureDeleteEndpoint(fakeMeasureDeleteEndpoint) {
+                let measureDeleteEndpoint = fakeMeasureDeleteEndpoint.replace('0', '');
+                this.set('measureDeleteEndpoint', measureDeleteEndpoint);
+                console.log('fake urp processed:', fakeMeasureDeleteEndpoint, '->', measureDeleteEndpoint);
+            }
+
+            observeFakeMeasureResultIndexEndpoint(fakeMeasureResultIndexEndpoint) {
+                let measureResultIndexEndpoint = fakeMeasureResultIndexEndpoint.replace('0/', '');
+                this.set('measureRunIndexEndpoint', measureResultIndexEndpoint);
+                console.log('fake urp processed:', fakeMeasureResultIndexEndpoint, '->', measureResultIndexEndpoint);
+            }
+
+            observeFakeMeasureRunDetailEndpoint(fakeMeasureRunDetailEndpoint) {
+                let measureRunDetailEndpoint = fakeMeasureRunDetailEndpoint.replace('0', '');
+                this.set('measureRunDetailEndpoint', measureRunDetailEndpoint);
+                console.log('fake urp processed:', fakeMeasureRunDetailEndpoint, '->', measureRunDetailEndpoint);
+            }
+
+
+            observeFakeMeasurementEditorEndpoint(fakeMeasurementEditorEndpoint) {
+                let measurementEditorEndpoint = fakeMeasurementEditorEndpoint.replace('0', '');
+                this.set('measurementEditorEndpoint', measurementEditorEndpoint);
+                console.log('fake urp processed:', fakeMeasurementEditorEndpoint, '->', measurementEditorEndpoint);
+            }
+
+
+            observeFakeMeasureScheduleIndexEndpoint(fakeMeasureScheduleIndexEndpoint) {
+                let measureScheduleIndexEndpoint = fakeMeasureScheduleIndexEndpoint.replace('0/', '');
+                this.set('measureScheduleIndexEndpoint', measureScheduleIndexEndpoint);
+                console.log('fake urp processed:', fakeMeasureScheduleIndexEndpoint, '->', measureScheduleIndexEndpoint);
+            }
+
+            observeFakeMeasureRunDeleteEndpoint(fakeMeasureRunDeleteEndpoint) {
+                let measureRunDeleteEndpoint = fakeMeasureRunDeleteEndpoint.replace('0', '');
+                this.set('measureRunDeleteEndpoint', measureRunDeleteEndpoint);
+                console.log('fake urp processed:', fakeMeasureRunDeleteEndpoint, '->', measureRunDeleteEndpoint);
+            }
+            observeFakeMeasureScheduleDeleteEndpoint(fakeMeasureScheduleDeleteEndpoint) {
+                let measureScheduleDeleteEndpoint = fakeMeasureScheduleDeleteEndpoint.replace('0', '');
+                this.set('measureScheduleDeleteEndpoint', measureScheduleDeleteEndpoint);
+                console.log('fake urp processed:', fakeMeasureScheduleDeleteEndpoint, '->', measureScheduleDeleteEndpoint);
+            }
+
+
+            onMeasureRefresh(event) {
+                this.$.measurementIndexAjax.generateRequest();
+            }
+
+            observePageChange(page) {
+                this.set('measureIndexParams', {
+                    page: page,
+                    per_page: this.get('measurePerPage'),
+                });
+            }
+
+            observeSelectAllMeasure(selectAllMeasure) {
+                if (selectAllMeasure) {
+                    let selectedMeasures = [];
+                    this.get('measures').forEach((item, index, array) => {
+                        let checked = this.get('selectedMeasures').indexOf(item.id) !== -1;
+                        if (!checked) {
+                            selectedMeasures.push(item.id);
+                        }
+                    }, this);
+                    this.set('selectedMeasures', selectedMeasures);
+                } else {
+                    this.set('selectedMeasures', []);
+                }
+
+                console.debug('selected measures changed:', this.get('selectedMeasures'));
+            }
+
+            onFilter(event) {
+                this.set('measureIndexParams.from_str', this.get('beginTimestamp'));
+                this.set('measureIndexParams.to_str', this.get('endTimestamp'));
+            }
+
+            onExport(event) {
+
+                let self = this;
+
+                let model = {
+                    from_str: this.get('beginTimestamp'),
+                    to_str: this.get('endTimestamp'),
+                    generate_images: this.get('generateImages'),
+                    concat_measures: this.get('concatMeasures'),
+                    filter_to_filename: this.get('filterToFilename'),
+                    checkbox_states: this.get('selectedMeasures'),
+                };
+
+                this.set('exportModel', model);
+
+                let request = this.$.batchExportAjax.generateRequest();
+
+                request.completes.then(function (req) {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug(FmeterMeasureIndexView.is, 'started export', response);
+
+
+                        var a = document.createElement('a');
+                        var url = window.URL.createObjectURL(response);
+                        a.href = url;
+                        a.download = request.xhr.getResponseHeader('content-disposition').split(';')[1].split('=')[1];
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+
+                    }, function (rejected) {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn(FmeterMeasureIndexView.is, 'export start failed', error);
+                    }
+                );
+            }
+        }
+
+        window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
+
+
+    </script>
+</dom-module>

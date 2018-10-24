@@ -2,6 +2,10 @@ from wtforms import IntegerField
 from wtforms import SelectField
 from wtforms import  BooleanField
 from wtforms.validators import DataRequired
+from wtforms.validators import  Optional
+
+from app.forms.measurements.base import validate_max_limit_f
+from app.forms.measurements.base import validate_min_limit_f
 
 import app
 from app.forms.measurements.base import BaseMeasureForm
@@ -240,4 +244,68 @@ class DuodemForm(BaseMeasureForm):
         label=labels.get_label('rot_req_f'),
 
         default=False)
+
+    min_limit_f= IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_min_limit_f,
+        ],
+        default=0)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=160)
+
+    min_limit_level = IntegerField(
+        labels.get_label('min_limit_level'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_min_limit_f,
+        ],
+        default=-20)
+
+    max_limit_level = IntegerField(
+        labels.get_label('max_limit_level'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_max_limit_f,
+        ],
+        default=140)
+
+    min_limit_itu_avg = IntegerField(
+        labels.get_label('min_limit_itu_avg'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_min_limit_f,
+        ],
+        default=-20)
+
+    max_limit_itu_avg = IntegerField(
+        labels.get_label('max_limit_itu_avg'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_max_limit_f,
+        ],
+        default=20)
+
+    min_limit_freq_offs = IntegerField(
+        labels.get_label('min_limit_freq_offs'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_min_limit_f,
+        ],
+        default=-1000)
+
+    max_limit_freq_offs= IntegerField(
+        labels.get_label('max_limit_freq_offs'),
+        validators=[
+            Optional(strip_whitespace=True),
+            #validate_max_limit_f,
+        ],
+        default=1000)
 

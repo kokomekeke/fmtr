@@ -93,15 +93,16 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.esmb_instance.write('DET ' + esmb_det)
         self.esmb_instance.write('DEM ' + esmb_dem)
         self.esmb_instance.write('*TRG')
+        self.esmb_lev = self.esmb_instance.query('SENS:DATA?')
 
-        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(55.0, 'CONFIG')
+        self.delay_non_blocking(57.0, 'CONFIG')
 
         # delay 1.5sec
 
@@ -135,7 +136,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         print('read3..: ', buff)
         print('---------------------')
         '''
-
+        self.instance.write('DEL4')  # set EOI
+        time.sleep(4)
 
 
         # delay 5.5 sec
@@ -144,9 +146,16 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.instance.write('SENSA0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
-        self.instance.write('SENSADV-35')  # manual sens level
+        #self.instance.write('SENSADV-35') #in the case of fixed
+        if float(self.esmb_lev) >= 60:
+            self.instance.write('SENSADV-20')  # manual sens level
+        elif float(self.esmb_lev) >= 40:
+            self.instance.write('SENSADV-40')  # manual sens level
+        else:
+            self.instance.write('SENSADV-60')  # manual sens level
         # self.instance.write('AUTORNGA1')   #auto range up and down
-        time.sleep(0.5)
+        time.sleep(4)
+        # self.instance.write('AUTORNGA1')   #auto range up and down
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
@@ -297,13 +306,9 @@ class EquipmentFftFrequencyCorr(Equipment):
         try:
             trace = self.query_instance('REQDT')
         except visa.VisaIOError:
-            # crate 801 datapoint, stuffed with -200 dBV
-            trace = ""
-            for stuffer in range(1, 801):
-                if stuffer==1:
-                    trace='SPCADV -200.02E+00'
-                else:
-                    trace = trace + ",-200.02E+00"
+            self.logger.warning('occured a tmo in fft req data')
+
+            return 0
 
         # TODO exception handling to prevent not expected data
 
@@ -330,36 +335,41 @@ class EquipmentFftFrequencyCorr(Equipment):
                     trac = trac + ',' + str(act_elem)
 
         spectrum_array = self.parse_trace(trac)
-        # print('s1', spectrum)
-        print('spectrum_array: ', spectrum_array)
-
-        if len(spectrum_array) != self.no_val:
-            self.init_results(len(spectrum_array))
-
-        self.count += 1
-        if parameters['avg_mode_f'] == 'LINEAR':
-            self.average_linear(spectrum_array)
+        if float(min(spectrum_array)) < -800:
+            print('goto config')
+            # TODO goto config, begin process again
+            self.config(parameters=parameters)
         else:
-            self.average_maxhold(spectrum_array)
+            # print('s1', spectrum)
+            print('spectrum_array: ', spectrum_array)
 
-        # obw számítás, polinomiálás
-        self.calculate_obw()
-        self.calculate_highest_level()
+            if len(spectrum_array) != self.no_val:
+                self.init_results(len(spectrum_array))
+
+            self.count += 1
+            if parameters['avg_mode_f'] == 'LINEAR':
+                self.average_linear(spectrum_array)
+            else:
+                self.average_maxhold(spectrum_array)
+
+            # obw számítás, polinomiálás
+            self.calculate_obw()
+            self.calculate_highest_level()
 
 
-        interpolated_freq = self.calculate_highest_level()
+            interpolated_freq = self.calculate_highest_level()
 
-        self.freq_error = self.calc_frequency_error(spectrum_array, interpolated_freq)
+            self.freq_error = self.calc_frequency_error(spectrum_array, interpolated_freq)
 
-        yield dict(
-                time=time.time(),
-                freq_error=self.freq_error,
-                result=self.values,
-                freqs=self.freqs,
-                obw_data=self.obw_data,
-                highest=self.highest,
-                amp_k_fact=self.amp_k_fact,
-                seek_freq=0)
+            yield dict(
+                    time=time.time(),
+                    freq_error=self.freq_error,
+                    result=self.values,
+                    freqs=self.freqs,
+                    obw_data=self.obw_data,
+                    highest=self.highest,
+                    amp_k_fact=self.amp_k_fact,
+                    seek_freq=0)
 
     def parse_trace(self, trac):
         splitted_trac = trac.split(",")

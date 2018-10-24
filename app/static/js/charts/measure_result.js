@@ -13,6 +13,7 @@ class BaseMeasureResult{
         this.changeCalculations(this.activeResult.additionalCalculation);
 
         this.updateMarkers();
+        console.log('initialization end')
 
     }
 
@@ -20,6 +21,8 @@ class BaseMeasureResult{
         this.element = element;
         this.title_text =
             'Név: ' + this.name + '  Tipus: ' + this.equipment_type;
+        console.log('naming end')
+
     }
 
 
@@ -37,6 +40,86 @@ class BaseMeasureResult{
           unit: "second"
         }
       }];
+    }
+
+    setAsHistogram(chart,data_to_display, bottom_label_values, top_label_values) {
+      chart.data = {
+          labels: [],//data.data_index_category,
+          datasets: data_to_display
+        };
+
+      chart.options.scales= {
+          xAxes: [
+              {
+                        //stacked:'false',
+                        labelAutoFit: true,
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Löket [kHz]'
+                          },
+                        labels: bottom_label_values,
+                        id: "x_lower",
+                        position: 'bottom',
+                            barPercentage: 1,
+                            categoryPercentage: 1,
+                            display: true,
+
+                            ticks: {
+                                        //maxTicksLimit: 10,
+                                          //suggestedMax: 100,
+                                          beginAtZero: true,
+                                           //labelOffset: -45
+
+                                    }
+                        },
+              {
+                        //stacked:'true',
+                        offset: 0.333,
+                        labelAutoFit: true,
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'MPX teljesítmény [dBr]'
+                          },
+                        labels: top_label_values, //TODO adding 1 extra value!!!
+                        id: "x_upper",
+                        position: 'top',
+                        barPercentage: 1,
+                        categoryPercentage: 1,
+                        display: true,
+                          gridLines: {
+                            display:false
+                        },
+                        ticks: {
+                                maxTicksLimit: 10,
+                              //suggestedMax: 100,
+                              beginAtZero: true,
+                            //labelOffset: 15
+                        }
+                        }
+                    ],
+          yAxes: [ {
+                        //stacked:'true',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'MPX előfordulás'
+                          },
+                        //labels: 'Löket [kHz]',
+                        id: "y_right",
+                        position: 'right'
+                        },
+              {
+                        //stacked:'true',
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Löket előfordulás'
+                          },
+                        //labels: 'Löket [kHz]',
+                        id: "y_left",
+                        position: 'left'
+                        }]
+                }
+
+
     }
 
     changeChart(data){
@@ -60,6 +143,8 @@ class BaseMeasureResult{
             this.chart.update();
 
             $('#parameters tbody').html(result.config);
+            console.log('update end')
+
 
 //            this.changeCalculations(data);
 
@@ -369,12 +454,51 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
 Object.assign(GpsRequestMeasureResult.prototype, general_chartable);
 Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 
-class DuodemMeasureResult extends GpsRequestMeasureResult {
+class DuodemMeasureResult extends BaseMeasureResult {
+    //TODO one chart enough
+    //TODO multiple X axis required!!!
+    postProcessData(ts, data) {
+        var labeling=JSON.stringify((data.data_index_category));
+        console.log('data from json'+labeling);
 
+
+        var distIndex = {
+            label: 'Index',
+            xAxisID: 'x_lower',
+            yAxisID: 'y_left',
+            backgroundColor: 'rgba(99, 132, 0, 0.8)',
+            borderWidth: 0,
+              data: data.chart_index_histo
+            };
+
+        var distMpxFast = {
+            label: 'MPX FAST',
+            xAxisID: 'x_upper',
+            yAxisID: 'y_right',
+            backgroundColor: 'rgba(0, 99, 132, 0.4)',
+            borderWidth: 0,
+              data: data.chart_fast_avg_histo
+            };
+
+        var distMpxItu = {
+            label: 'MPX ITU',
+            xAxisID: 'x_upper',
+            yAxisID: 'y_right',
+            backgroundColor: 'rgba(200, 0, 132, 0.4)',
+            borderWidth: 0,
+              data: data.chart_itu_avg_histo
+            };
+
+
+        //this.chart.options=chartOptions;
+
+        this.setAsHistogram(this.chart,[distIndex, distMpxFast, distMpxItu], data.data_index_category, data.data_mpx_category);
+        //this.setXAxisAsTime(this.chart.options);
+    }
 }
 
 Object.assign(DuodemMeasureResult.prototype, general_chartable);
-Object.assign(DuodemMeasureResult.prototype, duodem_initiable);
+Object.assign(DuodemMeasureResult.prototype, duodem_histogram);
 
 class SatTandbergMeasureResult extends GpsRequestMeasureResult {
 

@@ -1,6 +1,6 @@
 from equipments.equipment_base import *
 import time
-
+import visa
 from datetime import timedelta
 import datetime
 
@@ -106,7 +106,7 @@ class EquipmentFieldStrengthHP(Equipment):
         first_run = True
         start_time = time.time()
         index=1
-        for x in range(0, (int(interval / period))+1):
+        for x in range(0, (int(interval / period))):
             cyc_begin_time=time.time()
             self.write_instance('MKPK HI')
             sweep_time = self.query_instance("ST?")
@@ -131,14 +131,19 @@ class EquipmentFieldStrengthHP(Equipment):
             sweep_t= float(('%f' % float(sweep_time)))
             time.sleep(2 * sweep_t)
 
-            trac=str(self.query_instance('TRA?'))
+            try:
+                trac=str(self.query_instance('TRA?'))
+            except visa.VisaIOError:
+                self.logger.warning('occured a tmo in hp fs req data')
+
+                return 0
 
             trac_elem = trac.split(',')
             trac = ""
-            for i_err_handle in range(1, 401):  # TODO get the no of values from sw
+            for i_err_handle in range(0, 401):  # TODO get the no of values from sw
                 try:
                     act_elem = float(trac_elem[i_err_handle])
-                    if i_err_handle == 1:
+                    if i_err_handle == 0:
                         trac = str(act_elem)
                     else:
                         trac = trac + ',' + str(act_elem)
@@ -156,7 +161,7 @@ class EquipmentFieldStrengthHP(Equipment):
             else:
                 result = result + ',' + trac
 
-
+            single_time_domain_result = trac
 
             '''
             act_time = start_time+(period*x)
@@ -172,9 +177,7 @@ class EquipmentFieldStrengthHP(Equipment):
 
             end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
 
-            if (x!=0):
-
-                yield dict(
+            yield dict(
                     start_time=start_time,
                     end_time=end_time,
                     time=act_time,
@@ -182,8 +185,9 @@ class EquipmentFieldStrengthHP(Equipment):
                     time_domain_result=result.strip("\r\n\t").split(','),
                     attenuator=attenuator,
                     sweep_time=float(sweep_time),
+                    single_time_domain_result=single_time_domain_result.strip("\r\n\t").split(','), # TODO később ezt kell használni
                     reference=reference
-                )
+            )
 
             first_run = False
 

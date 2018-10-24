@@ -2,11 +2,11 @@ from wtforms import IntegerField
 from wtforms import SelectField
 from app.forms.extensions import IntegerFieldWithDefault
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired
+from wtforms.validators import DataRequired, Optional
 
 import app
 from app.forms import antennas
-from app.forms.measurements.base import BaseMeasureForm
+from app.forms.measurements.base import BaseMeasureForm, validate_max_limit_f
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
 from app.measurements.field_strength_esmb import MeasureServiceFieldStrengthESMB
@@ -118,14 +118,14 @@ class FieldStrengthESMBForm(BaseMeasureForm):
     min_limit_f = IntegerField(
         labels.get_label('min_limit_f'),
         validators=[
-            DataRequired('Measurement min limit is required')
+            Optional(strip_whitespace=True),
         ],
-        default=40)
+        default=-20)
 
     max_limit_f = IntegerField(
         labels.get_label('max_limit_f'),
         validators=[
-            DataRequired('Measurement max limit is required'),
-            GreaterThan('min_limit_f', message='Max limit must be larger than Start frequency.')
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
         ],
         default=140)

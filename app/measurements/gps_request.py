@@ -1,12 +1,8 @@
+import datetime
+
+from app import render_without_request
 from app.label_map import TypeLabelMap
 from app.measurements.base import *
-import app
-import eventlet
-import datetime
-from statistics import median
-from equipments.equipment_base import Equipment
-from app import render_without_request
-import jsonpickle
 
 
 @kernel.service_decorator('gps_request')
@@ -18,6 +14,8 @@ class MeasureServiceGPSRequest(MeasureService):
     name = 'gps_request'
     measure_results = []
     amp_k_fact = 0
+    min_limit=0
+    max_limit=360
 
     equipment_param_keys = [
         'interval',
@@ -47,6 +45,7 @@ class MeasureServiceGPSRequest(MeasureService):
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_f'] = self.equipment_db.port
+
 
         super().config_equipment(self.equipment_params)
 
@@ -88,7 +87,7 @@ class MeasureServiceGPSRequest(MeasureService):
         print('gps data' + str(data))
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
             y=float(data)
         )
 
@@ -100,7 +99,7 @@ class MeasureServiceGPSRequest(MeasureService):
         print('gps data' + str(data))
 
         return dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+            x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
             y=float(data)
         )
 
@@ -157,6 +156,8 @@ class MeasureServiceGPSRequest(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
+        print('final displaying:' + str(self.session.data['chart_e'][0]))
+        print('final displaying data:' + str(self.session.data['chart_n']))
         return dict(
             **kwargs,
             data=self.session.data['chart_e'],
@@ -165,8 +166,17 @@ class MeasureServiceGPSRequest(MeasureService):
         )
 
     def map_live_data(self, **kwargs):
-        super().map_live_data(**kwargs)
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in self.session.data['chart_e']]
+        return dict(
+            **kwargs,
+            min=min(values),
+            max=max(values),
+        )
+
+    def after_measure(self, **kwargs):
+        locked = TypeLabelMap('gps_locked').get_label(kwargs['locked'])
+        event = self.log_event(message='GPS kérés hibája "%s"' % locked)
+        self.logger.warn(event)
 
     # def process(self, **kwargs):
     #     super().process(**kwargs)

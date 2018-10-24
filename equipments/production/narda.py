@@ -4,6 +4,7 @@ from equipments.equipment_base import *
 import time
 import calendar
 from app.exceptions import MeasureException
+import visa
 
 
 @kernel.service_decorator('narda_eq')
@@ -47,16 +48,21 @@ class EquipmentNarda(Equipment):
 
 
 
-        config = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
+        spect_setup = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
             'ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
 
-        #print('narda config:' + str(config))
+        try:
+            sp_resp=self.query_instance(spect_setup)
+        except visa.VisaIOError:
+            self.logger.warning('narda tmo occured in conf')
+            return 0
+        self.logger.info('narda setup spect:'+str(sp_resp))
 
-        print('narda finished')
-        #print(self.query_instance(config))
 
         config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
-        print(self.query_instance(config))
+        conf_resp=self.query_instance(config)
+        self.logger.info('narda config:'+str(conf_resp))
+
 
         swe_stat = 0
         max_query = 1000
@@ -78,7 +84,8 @@ class EquipmentNarda(Equipment):
             "period"
         ], parameters)
 
-        print('narda meres')
+        self.logger.info('narda meas begin in prod')
+
         no_of_values = str(parameters['no_val_f'])
         detector = str(parameters['det_f'])
         tracemode = str(parameters['tracemode_f'])
@@ -104,7 +111,13 @@ class EquipmentNarda(Equipment):
             else:
                 det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
-            results = self.query_instance(det)
+            try:
+                results = self.query_instance(det)
+            except visa.VisaIOError:
+                # TODO end from the function
+                self.logger.warning('narda tmo occured in request')
+                return 0
+
             #print('narda_res' + str(results))
             print(det)
             measurement = results.split("\r")
@@ -119,7 +132,13 @@ class EquipmentNarda(Equipment):
                     else:
                         det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
-                    results = self.query_instance(det)
+                    try:
+                        results = self.query_instance(det)
+                    except visa.VisaIOError:
+                        # TODO end from the function
+                        self.logger.warning('narda tmo occured in req')
+                        return 0
+
                     measurement = results.split("\r")
                     # print(measurement[1])
                     time.sleep(1)
@@ -134,7 +153,7 @@ class EquipmentNarda(Equipment):
 
             sweep_time = int(sweep[1])
 
-            reference=int(reference_level)+107
+            reference=(round(float(reference_level), 0))+107
 
             attenuator=float(10)
 
@@ -152,3 +171,5 @@ class EquipmentNarda(Equipment):
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+        self.logger.info('narda finished in prod')

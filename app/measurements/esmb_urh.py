@@ -1,15 +1,8 @@
+
+from app.common import Alert
 from app.measurements.base import *
-import app
-import eventlet
-import datetime
-from statistics import median
-from app.models import Equipment as Equipment_db
-
-
 from app.models import Antenna
-from equipments.equipment_base import Equipment
-from app import render_without_request
-import json
+from app.models import Equipment as Equipment_db
 
 
 @kernel.service_decorator('esmb_urh')
@@ -36,6 +29,14 @@ class MeasureServiceEsmbURH(MeasureService):
     def __init__(self):
         super().__init__(frontend_enabled=False)
 
+    alerts = [
+        Alert(
+            name='chart.y',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
+    ]
+
     @property
     def horizontal_title(self):
         return 'Idő'
@@ -57,6 +58,8 @@ class MeasureServiceEsmbURH(MeasureService):
         self.equipment_params['ip_addr_esmb_f'] = self.equipment_db.ip_addr
         self.equipment_params['port_esmb_f'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
         '''
         # -----------------------Adam relay--------------------------------------#
         self.adam_relay_inst_id = 13  # Additional eq address
@@ -87,11 +90,23 @@ class MeasureServiceEsmbURH(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         print("optimizing data for chart in ant rot")
         data = kwargs['result'].strip("\r\n\t")
+        data_limit_min = self.min_limit
+        data_limit_max = self.max_limit
+        return dict(
+            chart=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=self.do_calculation(data, 0, 0)
+            ),
+            chart_limit_max=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=data_limit_max
+            ),
+            chart_limit_min=dict(
+                x=datetime.fromtimestamp(float(kwargs['time'])).strftime('%Y-%m-%d %H:%M:%S'),
+                y=data_limit_min
+            )
+        )
 
-        return dict(chart=dict(
-            x=datetime.datetime.fromtimestamp(float(kwargs['time'])).strftime(self.TIMESTAMP_FORMAT),
-            y=self.do_calculation(data, 0, 0)
-        ))
 
     def get_labels_for_chart(self):
         # TODO időintervallumot be kell lőni (indítástól meas timeig) és visszaadni a chartnak
@@ -137,16 +152,23 @@ class MeasureServiceEsmbURH(MeasureService):
         )
 
     def map_chart_data(self, **kwargs):
-        super().map_chart_data(**kwargs)
-        print('act data to chart esmb:' + str(kwargs['chart']))
+        #super().map_chart_data(**kwargs)
+        print('act data to chart esmb urh:' + str(self.session.data['chart_limit_max']))
         return dict(
             **kwargs,
             data=self.session.data['chart'],
+            data_limit_max=self.session.data['chart_limit_max'],
+            data_limit_min=self.session.data['chart_limit_min'],
             labels=self.get_labels_for_chart()
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in self.session.data['chart']]
+        return dict(
+            **kwargs,
+            min=min(values),
+            max=max(values),
+        )
 
     def map_end_status(self, **kwargs):
         base_kwargs = super().map_end_status(**kwargs)

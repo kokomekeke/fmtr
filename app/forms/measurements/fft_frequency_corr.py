@@ -1,11 +1,12 @@
 from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators, FloatField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired
+from wtforms.validators import DataRequired, Optional
 
 import app
+from app.forms.validators import GreaterThan
 from app.forms.widgets import GlobalVarWidget
 from app.forms import antennas
-from app.forms.measurements.base import BaseMeasureForm
+from app.forms.measurements.base import BaseMeasureForm, validate_max_limit_f
 from app.label_map import TypeLabelMap
 from app.measurements.fft_frequency_corr import MeasureServiceFFTfrequencycorrection
 from app.measurements.frequency_ek_fft import MeasureServiceFrequencyEKFFT
@@ -163,3 +164,18 @@ class FftFrequencyCorrForm(BaseMeasureForm):
         ],
         default=540000
     )
+
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+        ],
+        default=-20)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=140)

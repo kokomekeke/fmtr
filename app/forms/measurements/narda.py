@@ -1,5 +1,9 @@
 from app.forms import antennas
 
+from app.templates.measurements import narda
+from flask import jsonify, request
+
+
 print('IMPORT APP.FORMS.MEASUREMENTS.NARDA')
 from wtforms import IntegerField
 from wtforms import SelectField
@@ -7,15 +11,16 @@ from wtforms import RadioField
 from wtforms import FloatField
 from wtforms import StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
-from wtforms.validators import DataRequired, NumberRange
+from wtforms.validators import DataRequired, NumberRange, Optional
 
 import app
-from app.forms.measurements.base import BaseMeasureForm
+from app.forms.measurements.base import BaseMeasureForm, validate_max_limit_f
 from app.forms.validators import *
 from app.label_map import TypeLabelMap
 from app.measurements.narda import MeasureServiceNarda
 from app.models import Antenna
 from app.measurements.base import *
+
 
 MEASUREMENT_SLUG = 'narda'
 MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
@@ -23,7 +28,6 @@ MEASUREMENT_FORM_FACTORY = MEASUREMENT_SLUG + '_form_factory'
 kernel = app.kernel()
 measure = kernel.service(MEASUREMENT_SLUG)  # type: MeasureServiceNarda
 labels = TypeLabelMap(MEASUREMENT_SLUG)
-
 
 @kernel.service_decorator(MEASUREMENT_FORM_FACTORY)
 class NardaFormFactory():
@@ -35,9 +39,18 @@ class NardaFormFactory():
 # TODO: the antenna name should be a uuid.
 
 class NardaForm(BaseMeasureForm):
-    k_fact = db_session.query(Antenna).get(1).k_factor
 
-    print("narda form")
+    antenna = QuerySelectField(
+        label=labels.get_label('antenna'),
+        validators=[
+            DataRequired('Antenna type is required.')
+        ],
+        query_factory=antennas(MEASUREMENT_SLUG),
+        get_pk=lambda x: x.id,
+        get_label=lambda x: x.name,
+        default=1)
+
+
     start_f = IntegerField(
         labels.get_label('start_f'),
         validators=[
@@ -158,16 +171,6 @@ class NardaForm(BaseMeasureForm):
         ],
         default=1)
 
-    antenna = QuerySelectField(
-        label=labels.get_label('antenna'),
-        validators=[
-            DataRequired('Antenna type is required.')
-        ],
-        query_factory=antennas(MEASUREMENT_SLUG),
-        get_pk=lambda x: x.id,
-        get_label=lambda x: x.name,
-        default=1)
-
 
     tracemode_f = SelectField(
         labels.get_label('tracemode_f'),
@@ -183,74 +186,6 @@ class NardaForm(BaseMeasureForm):
             ('MIN_AVG', 'MIN_AVG')
         ],
         default='ACT')
-
-    ref_level_f = SelectField(
-
-
-
-        labels.get_label('ref_level_f'),
-        validators=[
-            DataRequired('Reference level is required.')
-        ],
-        choices=[
-            ('-20', str(87+k_fact)),
-            ('-19', str(88+k_fact)),
-            ('-18', str(89+k_fact)),
-            ('-17', str(90+k_fact)),
-            ('-16', str(91+k_fact)),
-            ('-15', str(92 + k_fact)),
-            ('-14', str(93 + k_fact)),
-            ('-13', str(94+ k_fact)),
-            ('-12', str(95 + k_fact)),
-            ('-11', str(96 + k_fact)),
-            ('-10', str(97 + k_fact)),
-            ('-9', str(98 + k_fact)),
-            ('-8', str(99+ k_fact)),
-            ('-7', str(100 + k_fact)),
-            ('-6', str(101 + k_fact)),
-            ('-5', str(102 + k_fact)),
-            ('-4', str(103 + k_fact)),
-            ('-3', str(104+ k_fact)),
-            ('-2', str(105 + k_fact)),
-            ('-1', str(106+ k_fact)),
-            ('0', str(107 + k_fact)),
-            ('1', str(108 + k_fact)),
-            ('2', str(109 + k_fact)),
-            ('3', str(110 + k_fact)),
-            ('4', str(111 + k_fact)),
-            ('5', str(112+ k_fact)),
-            ('6', str(113 + k_fact)),
-            ('7', str(114+ k_fact)),
-            ('8', str(115 + k_fact)),
-            ('9', str(116 + k_fact)),
-            ('10', str(117 + k_fact)),
-            ('11', str(118 + k_fact)),
-            ('12', str(119 + k_fact)),
-            ('13', str(120 + k_fact)),
-            ('14', str(121 + k_fact)),
-            ('15', str(122 + k_fact)),
-            ('16', str(123 + k_fact)),
-            ('17', str(124 + k_fact)),
-            ('18', str(125 + k_fact)),
-            ('19', str(126 + k_fact)),
-            ('20', str(127 + k_fact))
-        ],
-        default='0')
-
-    inp_att_f = SelectField(
-        labels.get_label('inp_att_f'),
-        validators=[
-            DataRequired('Input damping is required.')
-        ],
-        choices=[
-            ('-1 (AUTO)', '-1 (AUTO)'),
-            ('0', '0'),
-            ('10', '10'),
-            ('20', '20'),
-            ('30', '30'),
-            ('40', '40')
-        ],
-        default='-1 (AUTO)')
 
     avg_time_f = IntegerField(
         labels.get_label('avg_time_f'),
@@ -283,6 +218,7 @@ class NardaForm(BaseMeasureForm):
         labels.get_label('sweep_time'),
         default=100)
 
+    '''
     ref_level_f_sent = FloatField(
         labels.get_label('ref_level_f'),
         validators=[],
@@ -292,4 +228,54 @@ class NardaForm(BaseMeasureForm):
         labels.get_label('inp_att_f'),
         validators=[],
         default=0)
+    '''
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True)
+        ],
+        default=-20)
 
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f
+        ],
+        default=140)
+
+    #set default k_factors during init
+    antenna_id = 1 #request.form['antenna']
+    k_fact = db_session.query(Antenna).get(antenna_id).k_factor
+    ref_level_f= FloatField(
+        labels.get_label('ref_level_f'),
+        validators=[
+            # DataRequired('Referencia szint szükséges!'),
+        ],
+        default='0')
+
+    ref_level_normalized = FloatField(
+        labels.get_label('ref_level_normalized'),
+        validators=[
+            # DataRequired('Referencia szint szükséges!'),
+        ],
+        default=(k_fact+107))
+
+
+    #TODO this should be performed in html, this directly come from ref_level
+    inp_att_f = IntegerField(
+        labels.get_label('inp_att_f'),
+        validators=[
+            # DataRequired('Input attenuator is required.'),
+            NumberRange(min=0, max=50, message='Bemeneti csillapító értéke 0 és 50 között kell legyen.')
+        ],
+        default=30)
+
+    #TODO set to default antenna in html
+    ant_k_fact = FloatField(
+        labels.get_label('ant_k_fact'),
+        validators=[
+            # DataRequired('Antenna k-factor szükséges.'),
+            NumberRange(min=0, max=100, message='Antenna k-faktor értéke 0 és 100 között kell legyen.')
+        ],
+        default=k_fact)

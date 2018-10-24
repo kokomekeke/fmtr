@@ -65,7 +65,7 @@ def store_edit(id):
     if not form.validate():
         return jsonify({"errors": form.errors})
     measure_service = app.kernel().service(MEASUREMENT_SLUG)  # type: MeasureNarda
-    measure = Measure.query.get(id)
+    measure = db_session.query(Measure).get(id)
     if request.form['action'] == 'start2' or request.form['action'] == 'save2':
         measure = MeasureFactory.create_and_save(form.data['name'], form.data, measure_service.equipment_db.id,
                                                  form.data['interval'] + 15, id=id)

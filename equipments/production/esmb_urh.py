@@ -1,11 +1,16 @@
 from equipments.equipment_base import *
 import time
 from equipments.production import esmb_urh, antenna_rotator, miki_selector
-
+import visa
 
 
 @kernel.service_decorator('esmb_urh_eq')
 class EquipmentEsmbURH(Equipment):
+    measurement=0
+    offset_freq=0
+    bandw=0
+    att_stat=0
+    real_frequency=0
 
     def config(self, parameters):
         print('act emsb conf params'+str(parameters))
@@ -21,7 +26,7 @@ class EquipmentEsmbURH(Equipment):
             "divider_f"
         ], parameters)
         '''
-        frequency = float(parameters['frequency_f'])
+        self.frequency=frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_esmb_f'])
         port = str(parameters['port_esmb_f'])
         meas_time = float(parameters['meas_time_f'])
@@ -50,19 +55,16 @@ class EquipmentEsmbURH(Equipment):
         self.write_instance('*TRG')
         self.write_instance('INP:ATT:AUTO ON')
 
+
+        #print('esmb id:'+str(self.query_instance('*IDN?')))
+
+        print('addressing end')
+
         time.sleep(0.5)
 
-    def measure(self, parameters):
-        '''
-        self.check_parameters([
-            "ip_addr_f",
-            "port_f",
-            "interval",
-            "period"
-        ], parameters)
-        '''
+    def duod_meas(self, parameters):
         ip_addr = str(parameters['ip_addr_esmb_f'])
-        port =  str(parameters['port_esmb_f'])
+        port = str(parameters['port_esmb_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
@@ -78,15 +80,20 @@ class EquipmentEsmbURH(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            measurement_all = self.query_instance('SENS:DATA?')
+            try:
+                measurement_all = self.query_instance('SENS:DATA?')
+            except visa.VisaIOError:
+                # TODO end from the function
+                print('TMO exception occured')
+                return 0
 
             splitted_measurement_data = measurement_all.split(',')
 
-            print("data result:" + str(measurement_all))
+            #print("data result:" + str(measurement_all))
 
-            measurement = splitted_measurement_data[0]
-            offset_freq = float(splitted_measurement_data[1])
-            bandw = float(splitted_measurement_data[2])
+            self.measurement = splitted_measurement_data[0]
+            self.offset_freq = float(splitted_measurement_data[1])
+            self.bandw = float(splitted_measurement_data[2])
 
             # if float(measurement) >= 85:
             #   self.write_instance('INP:ATT:AUTO OFF')
@@ -94,7 +101,74 @@ class EquipmentEsmbURH(Equipment):
             # else:
             self.write_instance('INP:ATT:AUTO ON')
 
-            print('measured bandwidth:' + str(bandw))
+            att = int(self.query_instance('INPut:ATTenuation:STATe?'))
+            if att == 1:
+                # TODO: akkor itt most ez is egy globális változóba íródjon?
+                self.att_stat = 30  # this variable is a global variable, we need to store it for the later reuse
+            else:
+                self.att_stat = 0
+
+
+            self.measurement = splitted_measurement_data[0]
+            self.offset_freq = float(splitted_measurement_data[1])
+            self.bandw = float(splitted_measurement_data[2])
+            self.real_frequency=float(float(parameters['frequency_f']))+ float(self.offset_freq)
+            #self.att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
+
+
+        #self.write_instance('INP:ATT:AUTO ON')
+
+
+    def measure(self, parameters):
+        '''
+        self.check_parameters([
+            "ip_addr_f",
+            "port_f",
+            "interval",
+            "period"
+        ], parameters)
+        '''
+
+        ip_addr = str(parameters['ip_addr_esmb_f'])
+        port =  str(parameters['port_esmb_f'])
+        interval = int(parameters["interval"])
+        period = int(parameters["period"])
+
+        if self.instance is None:
+            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+                                                                write_termination='\n', read_termination='\n')
+
+            # choose the required measure mode
+
+        self.write_instance("SENS:FUNC 'FREQuency:OFFSet'")
+        self.write_instance("SENS:FUNC 'BAND'")
+        #print('esmb id:'+str(self.instance.query('*IDN?')))
+
+        print('meas conf end esmb_urh')
+        for x in range(0, int(interval / period)):
+            start_time = time.time()
+
+            try:
+                measurement_all = self.query_instance('SENS:DATA?')
+            except visa.VisaIOError:
+                # TODO end from the function
+                print('TMO exception occured')
+                return 0
+
+            splitted_measurement_data = measurement_all.split(',')
+
+            print("data result:" + str(measurement_all))
+
+            self.measurement = splitted_measurement_data[0]
+            self.offset_freq = float(splitted_measurement_data[1])
+            self.bandw = float(splitted_measurement_data[2])
+
+            # if float(measurement) >= 85:
+            #   self.write_instance('INP:ATT:AUTO OFF')
+            # else:
+            # else:
+            self.write_instance('INP:ATT:AUTO ON')
+
 
             att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
             if att_stat == 1:
@@ -105,12 +179,11 @@ class EquipmentEsmbURH(Equipment):
 
             yield dict(
                 time=start_time,
-                result=measurement,
+                result=self.measurement,
                 amp_k_fact=amp_k_fact,
-                offset_freq=offset_freq,
-                bandw=bandw)
+                offset_freq=self.offset_freq,
+                bandw=self.bandw)
 
-            print("esmb urh measure results:" + str(measurement))
 
             end_time = time.time()
             sl = period - (end_time - start_time)

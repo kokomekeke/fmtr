@@ -1,3 +1,8 @@
+var current_line_index=0;
+var max_curve_num=3;
+var interpolation_choose=0;
+
+
 const general_chartable = {
     default_options: {
         type: 'line',
@@ -25,6 +30,7 @@ const general_chartable = {
                 enabled: true,
                 mode: 'nearest',
                 callbacks: {
+
                     title: function (tooltipItems, data) {
                         return tooltipItems[0].xLabel.toFixed(3) + ' Hz';
                     },
@@ -108,6 +114,7 @@ const general_chartable = {
             title: null,
             label: null,
 
+
             box: {
               selected: false,
               x: 0,
@@ -161,36 +168,206 @@ const general_chartable = {
             return ((pointerX > boxX) && (pointerX < (boxX + box.width)) && (pointerY > boxY) && (pointerY < (boxY + box.height)));
           }, // pointerIsInBox
 
-          // mouse down event handler
+          // mouse down event handler TODO modify
+            //TODO trying to useing the modified index
           onMouseDownHandler: function(event) {
+            var modyfied_index=(instance.marker.data.index*max_curve_num)+current_line_index;
+
+
             if (instance.marker.dragAndDrop.lastSelectedBoxIndex == null) {
-              if (instance.marker.points[instance.marker.data.index] == null) {
+
+              if (instance.marker.points[modyfied_index] == null) {
+                  //TODO put set button int
+
+                function alertMarker(t)
+                {
+
+                //for position request tooltip
+                //position_x=instance.marker.pointer.x;
+                //position_y=instance.marker.pointer.y;
+                //var position = element.tooltipPosition();
+
+               //console.log('MARKER X and Y pos BOX confirm:'+JSON.stringify(position_x)+','+JSON.stringify(position_y));
+                //var position_tooltip=instance.options.tooltips.callbacks.label(tooltipItems[0], data)
+
+
+                //console.log('ALERT box tooltip global pos:'+JSON.stringify(global_label_pos));
+                console.log('ALERT box tooltip Xval:'+JSON.stringify(instance.marker.data.box.x));
+                console.log('ALERT box tooltip Yval:'+JSON.stringify(instance.marker.data.box.y));
+
+                //console.log('ALERT box pointer:'+JSON.stringify(instance.marker.pointer));
+                console.log('MARKER X position in px:'+JSON.stringify(instance.marker.convertPercentToX(instance.marker.data.box.x)));
+                console.log('MARKER Y position: in px'+JSON.stringify(instance.marker.convertPercentToY(instance.marker.data.box.y)));
+
+                //console.log('MARKER Y position:'+JSON.stringify(position_y));
+
+
+                position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x));
+                position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y));
+
+
+                // position_x=((instance.marker.data.box.x));
+                 //position_y=((instance.marker.data.box.y));
+                $('#boxMX').remove();
+                //var canvas = document.getElementById('narda_chart');
+                //var width = canvas.width;
+                //var height = canvas.height;
+                var doc_width = document.body.clientWidth;
+                var doc_height = document.body.clientHeight;
+                //var y_offs=document.getElementById("narda_chart").offsetTop;
+                //var x_offs=document.getElementById("narda_chart").offsetLeft;
+                var col_height= $(".col-sm-6").height();
+                var form_height=$(".form").height();
+
+                var y_offs=Number(document.getElementById("form").offsetTop)+Number(col_height);
+                var x_offs=document.getElementById("form").offsetLeft;
+
+                //console.log('////current WIDTHHHHHHHHHHHHHH'+Number(width));
+                //console.log('////current HEIGHT'+Number(height));
+                //console.log('////current body WIDTHHHHHHHHHHHHHH'+Number(doc_width));
+                //console.log('////current body HEIGHT'+Number(doc_height));
+                //console.log('////current body X offs'+Number(x_offs));
+                //console.log('////current body Y offs'+Number(y_offs));
+
+                //y_offs=instance.marker.convertPercentToY(y_offs);
+                //x_offs=instance.marker.convertPercentToX(x_offs);
+
+                position_x=Number(position_x)+Number();
+                $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("form");
+                //TODO request the chart position suit the pos y and x
+                $("form").append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
+                $('.msgMX').text(t); var popMargTop = ($('#boxMX').height() + 24) / 2, popMargLeft = ($('#boxMX').width() + 24) / 2;
+                $('#boxMX').css({ 'margin-top' : -popMargTop,'margin-left' : -popMargLeft}).fadeIn(200);
+                //TODO positioning as box on chart
+                position_y=Number(position_y)+Number(y_offs);
+                position_x=Number(position_x)+Number(x_offs);
+                $("#boxMX").css({
+                    display:true,
+                    top: position_y+"px",
+                    left: position_x+"px"
+                });
+                $( "#boxMX" ).append( $( "<button id='accept' class='msgMX' >Igen</button>" ) );
+                $("#accept").css('color','green');
+                $("#accept").css({ width: '80px', height: '20'});
+                $( "#boxMX" ).append( $( "<button id='deny' class='msgMX'>Mégse</button>" ) );
+                $("#deny").css('color','red');
+                $("#deny").css({ width: '80px', height: '20'});
+                $("#accept").click(function() {
+                    instance.marker.points[modyfied_index] = instance.marker.data;
+                    instance.chart.render(instance.chart);
+                    $(this).remove();
+                    });
+                $("#deny").click(function() { $(this).remove()});
+                $("#boxMX").click(function() { $("#boxMX").remove() });
+                $("#boxMX").click(function() { $(this).remove()});
+                //$("body").click(function() { $("#boxMX").remove()});
+                };
+
+                /*
+                ctx.drawImage(
+                  img,
+                  canvas.width / 2 - img.width / 2,
+                  canvas.height / 2 - img.height / 2
+                );
+                */
+
+                alertMarker('Markert érvényesíti?');
+                  /*
+                  var marker_set_confirm=window.confirm("Markert fölveszi?");
                 // set marker point
-                instance.marker.points[instance.marker.data.index] = instance.marker.data;
+                  if (marker_set_confirm==true) {
+                      instance.marker.points[modyfied_index] = instance.marker.data;
+                  }
+                  */
+
+                //console.log('SET marker marker setting contignue, wo validate');
+
               } else {
+                  function alertMarker_delete(t){
+
+                  //position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x)+150);
+                //position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y))+200;
+                      position_x=((instance.marker.data.box.x)*0.65)+15;
+                    position_y=((instance.marker.data.box.y)*0.8)+30;
+               position_x=(instance.marker.convertPercentToX(instance.marker.data.box.x));
+                position_y=(instance.marker.convertPercentToY(instance.marker.data.box.y));
+
+
+                // position_x=((instance.marker.data.box.x));
+                 //position_y=((instance.marker.data.box.y));
+                $('#boxMX').remove();
+                //var canvas = document.getElementById('narda_chart');
+                //var width = canvas.width;
+                //var height = canvas.height;
+                var doc_width = document.body.clientWidth;
+                var doc_height = document.body.clientHeight;
+                //var y_offs=document.getElementById("narda_chart").offsetTop;
+                //var x_offs=document.getElementById("narda_chart").offsetLeft;
+                var col_height= $(".col-sm-6").height();
+                var form_height=$(".form").height();
+
+                var y_offs=Number(document.getElementById("form").offsetTop)+Number(col_height);
+                var x_offs=document.getElementById("form").offsetLeft;
+
+
+
+                position_x=Number(position_x)+Number()
+                $("<style type='text/css'>#boxMX{display:none;background: #333;padding: 10px;border: 2px solid #ddd;float: left;font-size: 1.2em;position: absolute;top: 1%; left: 1%;z-index: 99999;box-shadow: 0px 0px 20px #999; -moz-box-shadow: 0px 0px 20px #999; -webkit-box-shadow: 0px 0px 20px #999; border-radius:6px 6px 6px 6px; -moz-border-radius: 6px; -webkit-border-radius: 6px; font:13px Arial, Helvetica, sans-serif; padding:6px 6px 4px;width:100px; color: white;}</style>").appendTo("body");
+                //TODO request the chart position suit the pos y and x
+                $("body").append( $( "<div id='boxMX'><p class='msgMX'></p></div>" ) );
+                $('.msgMX').text(t); var popMargTop = ($('#boxMX').height() + 24) / 2, popMargLeft = ($('#boxMX').width() + 24) / 2;
+                $('#boxMX').css({ 'margin-top' : -popMargTop,'margin-left' : -popMargLeft}).fadeIn(200);
+                //TODO positioning as box on chart
+                position_y=Number(position_y)+Number(y_offs);
+                position_x=Number(position_x)+Number(x_offs);
+                $("#boxMX").css({
+                    display:true,
+                    top: position_y+"px",
+                    left: position_x+"px"
+                });
+
+                $( "#boxMX" ).append( $( "<button id='accept' class='msgMX'>Igen</button>" ) );
+                $("#accept").css('color','green');
+                $("#accept").css({ width: '80px', height: '20'});
+                $( "#boxMX" ).append( $( "<button id='deny' class='msgMX'>Mégse</button>" ) );
+                $("#deny").css('color','red');
+                $("#deny").css({ width: '80px', height: '20'});
+                $("#accept").click(function() {
+                    delete instance.marker.points[modyfied_index];
+                    instance.chart.render(instance.chart);
+                    $(this).remove();
+                    });
+               $("#deny").click(function() { $(this).remove()});
+                $("#boxMX").click(function() { $("#boxMX").remove() });
+                $("#boxMX").click(function() { $(this).remove()});
+                //$("body").click(function() { $("#boxMX").remove()});
+                };
                 // clear marker point
-                delete instance.marker.points[instance.marker.data.index];
+                  //console.log('DELETE marker');
+
+                  alertMarker_delete('Markert törli?');
+
               }
             } else {
               // start "drag and drop"
               instance.marker.dragAndDrop.active = true;
-
               // set "drag and drop" start position
+
               instance.marker.dragAndDrop.startPosition.x = event.layerX;
               instance.marker.dragAndDrop.startPosition.y = event.layerY;
             }
 
-            console.log('Add new marker', instance.marker.points);
+            //console.log('Add new marker', instance.marker.points);
               if (instance.measureResultId) {
                   $.ajax({
                       type: "POST",
                       url: '/markers/' + instance.measureResultId,
                       data: JSON.stringify(instance.marker.points),
                       success: function (response) {
-                        console.log('Markers saved for measure-result:', instance.measureResultId, response);
+                        //console.log('Markers saved for measure-result:', instance.measureResultId, response);
                       },
                       error: function (response) {
-                        console.log('Error when saving markers', response)
+                        //console.log('Error when saving markers', response)
                       },
                       dataType: 'json',
                       contentType: 'application/json'
@@ -200,11 +377,16 @@ const general_chartable = {
               }
 
             // render markers
+              //console.log('RENDER BOX');
             instance.chart.render(instance.chart);
+
           }, // onMouseDownHandler
 
-          // mouse up event handler
+
+          // mouse up event handler TODO modify probably not need for TIME domain measures
+
           onMouseUpHandler: function(event) {
+
             if (instance.marker.dragAndDrop.lastSelectedBoxIndex != null) {
               var point = instance.marker.points[instance.marker.dragAndDrop.lastSelectedBoxIndex];
 
@@ -222,7 +404,8 @@ const general_chartable = {
             instance.chart.render(instance.chart);
           }, // onMouseUpHandler
 
-          // mouse move event handler
+          // mouse move event handler TODO modify probably not need for TIME domain measures
+
           onMouseMoveHandler: function(event) {
             // set pointer position
             instance.marker.pointer = {
@@ -238,20 +421,21 @@ const general_chartable = {
               point.box.offsetY = instance.marker.convertPercentToY(instance.marker.pointer.y) - instance.marker.dragAndDrop.startPosition.y;
             } else {
               // update point and box selection
+
               instance.marker.dragAndDrop.lastSelectedBoxIndex = null;
-              instance.chart.getDatasetMeta(0).data.forEach(function(element, index) {
-                if (instance.marker.points[index] != null) {
-                  var point = instance.marker.points[index];
+              instance.chart.getDatasetMeta(current_line_index).data.forEach(function(element, index) {
+                if (instance.marker.points[(index*(max_curve_num+1))+current_line_index] != null) {
+                  var point = instance.marker.points[(index*(max_curve_num+1))+current_line_index];
 
                   // update point selection
-                  point.selected = (instance.marker.data.index == index);
+                  point.selected = (instance.marker.data.index == (index*(max_curve_num+1))+current_line_index);
 
                   // update box selection
                   point.box.selected = instance.marker.pointerIsInBox(point.box);
 
                   // set last selected box index
                   if (point.box.selected == true) {
-                    instance.marker.dragAndDrop.lastSelectedBoxIndex = index;
+                    instance.marker.dragAndDrop.lastSelectedBoxIndex = (index*(max_curve_num+1))+current_line_index;
                   }
                 }
               });
@@ -299,15 +483,10 @@ const general_chartable = {
               var text = $("#marker #text").val();
 
 
-              console.log('TT');
-              console.log(tooltipItems);
-              console.log('DATA');
-              console.log(data);
-
               var title = instance.options.tooltips.callbacks.title(tooltipItems, data);
               var label = instance.options.tooltips.callbacks.label(tooltipItems[0], data);
-              //fft interpolation
-              if (data.datasets.length==3){
+              //TODO fft interpolation, más módszerrel kell eldönteni !!!, all line not only data
+              if (interpolation_choose==1){
                           //TODO lookup fft interpolation and lookup table
                       var frequency_lookup_fft={
                             0 :0.50 ,
@@ -439,14 +618,20 @@ const general_chartable = {
 
 
               // measure width of marker box
+                //TODO make a function from box
+                //TODO the validation box should be extended with validation buttons
+                //TODO OR use css validation box append to js ctx
+
               var ctx = instance.chart.ctx;
+
               var width = 0;
               var value = 0;
 
               ctx.save();
 
-              ctx.font = "14px Arial";
 
+              ctx.font = "14px Arial";
+              //this put the marker box into the ui
               value = instance.chart.ctx.measureText(text).width;
               if (value > width) {
                 width = value;
@@ -473,9 +658,12 @@ const general_chartable = {
               }
 
               // set data
-              instance.marker.data = {
-                index: tooltipItems[0].index,
+               //console.log('drawing marker box///////////////'+JSON.stringify(tooltipItems[0]));
 
+              instance.marker.data = {
+
+                index: tooltipItems[0].index,
+                //TODO putting here the set and cancel button
                 text: text,
                 title: title,
                 label: label,
@@ -494,82 +682,182 @@ const general_chartable = {
             };
           }, // initialize
 
-          // render markers
+          // render markers all available data curves simultaneously
           render: function() {
-            instance.chart.getDatasetMeta(0).data.forEach(function(element, index) {
-              if (instance.marker.points[index] != null) {
-                var ctx = instance.chart.ctx;
-                var position = element.tooltipPosition();
-                var point = instance.marker.points[index];
-                var x = 0;
-                var y = 0;
-                var lineX = 0;
-                var lineY = 0;
+            //var data_index=element.tooltipItems[0].datasetIndex;
+            var render_index;
+            for(render_index=0;render_index<1;render_index++) {
+                instance.chart.getDatasetMeta(current_line_index).data.forEach(function (element, index) {
+                    if (instance.marker.points[(index * (max_curve_num)) + current_line_index] != null) {
+                        var ctx = instance.chart.ctx;
+                        var position = element.tooltipPosition();
 
-                ctx.save();
 
-                // draw marker box
-                x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
-                y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
-                if ((point.selected == true) || (point.box.selected == true)) {
-                  ctx.globalAlpha = 0.7;
-                } else {
-                  ctx.globalAlpha = 0.5;
-                }
-                ctx.beginPath();
-                ctx.lineWidth = 1;
-                ctx.fillStyle = "#000000";
-                ctx.strokeStyle = "#000000";
-                ctx.moveTo(position.x, position.y);
+                        var point = instance.marker.points[(index * (max_curve_num)) + current_line_index];
 
-                var halfWidth = point.box.width / 2;
-                var halfHeight = point.box.height / 2;
+                        var x = 0;
+                        var y = 0;
+                        var lineX = 0;
+                        var lineY = 0;
+                        var marker_x = instance.marker.convertPercentToX(position.xLabel);
 
-                lineX = x + halfWidth;
-                if ((lineX - position.x) > halfWidth) {
-                  lineX = x;
-                }
-                if ((position.x - lineX) > halfWidth) {
-                  lineX = x + point.box.width;
-                }
-                lineY = y + halfHeight;
-                if ((lineY - position.y) > halfHeight) {
-                  lineY = y;
-                }
-                if ((position.y - lineY) > halfHeight) {
-                  lineY = y + point.box.height;
-                }
+                        var marker_y = element.tooltipPosition().y;
 
-                ctx.lineTo(lineX, lineY);
-                ctx.stroke();
-                ctx.rect(x, y, point.box.width, point.box.height);
-                ctx.fill();
+                        ctx.save();
 
-                // draw marker text
-                ctx.globalAlpha = 1.0;
 
-                x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX + 4;
-                y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY + 3;
-                ctx.fillStyle = "#ffffff";
-                if (point.text != null) {
-                  if (point.text.length != 0) {
-                    ctx.font = "14px Arial";
-                    ctx.fillText(point.text, x, y);
-                    y = y + 16;
-                  }
-                }
-                ctx.font = "12px Arial";
-                ctx.fillText(self.assembleLabelForX(point), x, y);
-                y = y + 14;
+                        // draw marker box
+                        //TODO the box display should be another function due to simultaneous displaying
+                        x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
+                        y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
 
-                ctx.fillText(self.assembleLabelForY(point), x, y);
-                y = y + 14;
+                        //console.log('MARKER X and Y pos:'+JSON.stringify(x)+','+JSON.stringify(y));
+                        //console.log('MARKER CURRENT POS:'+JSON.stringify(position));
+                        if ((point.selected == true) || (point.box.selected == true)) {
 
-                ctx.restore();
-              }
-            });
+                            ctx.globalAlpha = 0.7;
+                        } else {
+
+                            ctx.globalAlpha = 0.5;
+                        }
+                        ctx.beginPath();
+                        ctx.lineWidth = 1;
+                        ctx.fillStyle = "#000000";
+                        ctx.strokeStyle = "#000000";
+                        ctx.moveTo(position.x, marker_y);
+
+                        //console.log('POSITION of LINE:'+JSON.stringify(position.x)+','+JSON.stringify(marker_y)+','+JSON.stringify(position.y));
+
+                        var halfWidth = point.box.width / 2;
+                        var halfHeight = point.box.height / 2;
+
+                        lineX = x + halfWidth;
+                        if ((lineX - position.x) > halfWidth) {
+                            lineX = x;
+                        }
+                        if ((position.x - lineX) > halfWidth) {
+                            lineX = x + point.box.width;
+                        }
+                        lineY = y + halfHeight;
+                        if ((lineY - position.y) > halfHeight) {
+                            lineY = y;
+                        }
+                        if ((position.y - lineY) > halfHeight) {
+                            lineY = y + point.box.height;
+                        }
+
+                        ctx.lineTo(lineX, lineY);
+                        ctx.stroke();
+                        ctx.rect(x, y, point.box.width, point.box.height);
+                        ctx.fill();
+
+                        // draw marker text
+                        ctx.globalAlpha = 1.0;
+
+                        x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX + 4;
+                        y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY + 3;
+                        ctx.fillStyle = "#ffffff";
+                        if (point.text != null) {
+                            if (point.text.length != 0) {
+                                ctx.font = "14px Arial";
+                                ctx.fillText(point.text, x, y);
+                                y = y + 16;
+                            }
+                        }
+                        ctx.font = "12px Arial";
+                        ctx.fillText(self.assembleLabelForX(point), x, y);
+                        y = y + 14;
+
+                        ctx.fillText(self.assembleLabelForY(point), x, y);
+                        y = y + 14;
+
+                        ctx.restore();
+                    }
+                });
+            }
+
+            for(render_index=0;render_index<max_curve_num;render_index++) {
+                instance.chart.getDatasetMeta(render_index).data.forEach(function (element, index) {
+                    if (instance.marker.points[(index * (max_curve_num)) + render_index] != null) {
+                        var ctx = instance.chart.ctx;
+                        var position = element.tooltipPosition();
+                        var point = instance.marker.points[(index * (max_curve_num)) + render_index];
+                        var x = 0;
+                        var y = 0;
+                        var lineX = 0;
+                        var lineY = 0;
+                        var marker_x = instance.marker.convertPercentToX(position.xLabel);
+                        var marker_y = element.tooltipPosition().y;
+
+
+                        ctx.save();
+
+                        // draw marker box
+                        //TODO the box display should be another function due to simultaneous displaying
+                        x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX;
+                        y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY;
+                        if ((point.selected == true) || (point.box.selected == true)) {
+
+                            ctx.globalAlpha = 0.7;
+                        } else {
+
+                            ctx.globalAlpha = 0.5;
+                        }
+                        ctx.beginPath();
+                        ctx.lineWidth = 1;
+                        ctx.fillStyle = "#000000";
+                        ctx.strokeStyle = "#000000";
+                        ctx.moveTo(position.x, marker_y);
+
+                        var halfWidth = point.box.width / 2;
+                        var halfHeight = point.box.height / 2;
+
+                        lineX = x + halfWidth;
+                        if ((lineX - position.x) > halfWidth) {
+                            lineX = x;
+                        }
+                        if ((position.x - lineX) > halfWidth) {
+                            lineX = x + point.box.width;
+                        }
+                        lineY = y + halfHeight;
+                        if ((lineY - position.y) > halfHeight) {
+                            lineY = y;
+                        }
+                        if ((position.y - lineY) > halfHeight) {
+                            lineY = y + point.box.height;
+                        }
+
+                        ctx.lineTo(lineX, lineY);
+                        ctx.stroke();
+                        ctx.rect(x, y, point.box.width, point.box.height);
+                        ctx.fill();
+
+                        // draw marker text
+                        ctx.globalAlpha = 1.0;
+
+                        x = instance.marker.convertPercentToX(point.box.x) + point.box.offsetX + 4;
+                        y = instance.marker.convertPercentToY(point.box.y) + point.box.offsetY + 3;
+                        ctx.fillStyle = "#ffffff";
+                        if (point.text != null) {
+                            if (point.text.length != 0) {
+                                ctx.font = "14px Arial";
+                                ctx.fillText(point.text, x, y);
+                                y = y + 16;
+                            }
+                        }
+                        ctx.font = "12px Arial";
+                        ctx.fillText(self.assembleLabelForX(point), x, y);
+                        y = y + 14;
+
+                        ctx.fillText(self.assembleLabelForY(point), x, y);
+                        y = y + 14;
+
+                        ctx.restore();
+                    }
+                });
+            }
+
           }, // render
-
 
         };
 
@@ -645,10 +933,14 @@ const sat_tandberg_initiable = {
 
 
         this.default_options.options.tooltips.callbacks={
+
                     title: function (tooltipItems, data) {
                         return (tooltipItems[0].xLabel);
                     },
                     label : function(tooltipItem, data) {
+                    current_line_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
+                    max_curve_num=4; //each measure define the max markerable
+                    interpolation_choose=0;
                     let label = data.datasets[tooltipItem.datasetIndex].label;
                     //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
                     return [label + ':' + tooltipItem.yLabel];
@@ -661,40 +953,63 @@ const sat_tandberg_initiable = {
 
 
         this.default_options.data.datasets[0].type = 'line';
-        this.default_options.options.scales.yAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Values'
-            }
-        }];
-        this.default_options.options.scales.xAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Time'
-            }
-        }];
         general_chartable.setXAxisAsTime(this.default_options.options);
+
+        this.default_options.data.datasets[0].type = 'line';
+        this.default_options.data.datasets[0].yAxisID='left_axis';
+
+
 
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
-                [{
-
-                    //type: 'line',
-                    label: 'CN ratio',
+                [
+                    {
+                    yAxisID:"right_axis",
+                    type: 'line',
+                    borderColor: "purple",
+                    label: 'CN',
                     fill: false,
-
+                    radius: 0 ,
+                    data: [],
+                    xValueType: "dateTime"
+                } , {
+                    yAxisID:"right_axis",
+                    type: 'line',
+                    borderColor: "green",
+                    label: 'CN margin',
+                    fill: false,
+                    radius: 0 ,
                     data: [],
                     xValueType: "dateTime"
                 }, {
-                    //type: 'line',
-                    label: 'Margin',
+                    yAxisID:"right_axis",
+                    type: 'line',
+                    borderColor: "red",
+                    label: 'BER',
                     fill: false,
-
+                    radius: 0 ,
                     data: [],
                     xValueType: "dateTime"
-                }]);
+                }
+                ]);
+
+
+        this.default_options.options.scales.yAxes = [{
+            id: "left_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'Bemeneti jelszint [dBm]'
+            },
+            position: 'left'
+
+        },{
+            id: "right_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'CN,CN-margin, BER [dB]'
+            },
+            position: 'right'
+        }];
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
@@ -704,8 +1019,14 @@ const sat_tandberg_initiable = {
 const narda_initiable = {
     initChart(){
         console.debug('narda_initiable init chart');
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
+            button: function (tooltipItems, data){
+                        return (tooltipItems[0].xLabel);
+                    },
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
@@ -717,7 +1038,11 @@ const narda_initiable = {
 const occupancy_hp_initiable = {
     initChart(){
         console.debug('occupancy_hp_initiable init chart');
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
+
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
@@ -730,12 +1055,33 @@ const occupancy_hp_initiable = {
 const urh_band_measure_hp_initiable = {
     initChart(){
         console.debug('urh_band_measure_hp_initiable init chart');
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }
         };
+        this.default_options.data.datasets[0].type = 'line';
+        this.default_options.data.datasets =
+            this.default_options.data.datasets.concat(
+                [{
+
+                    type: 'line',
+                    label: 'OBW',
+                    fill: true,
+                    backgroundColor: 'rgba(228, 122, 15, 0.2)',
+                    lineTension: 0,
+                    pointRadius: 0,
+                    pointBorderWidth: 0,
+                    borderWidth: 1,
+                    pointBorderColor: 'transparent',
+                    pointBackgroundColor: 'transparent',
+                    borderColor: 'rgba(228, 122, 15, 0.9)',
+                    data: []
+                }]);
 //        general_chartable.setXAxisAsTime(this.default_options.options);
         this.chart = this.createChart(ctx, this.default_options);
     }
@@ -759,10 +1105,10 @@ const urh_band_measure_hp_tandberg_initiable = {
 const field_strength_esmb_initiable = {
     initChart() {
         console.debug('esmb_initiable init chart');
-
         let ctx = this.getCanvasContext(this.element);
-
-
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
 
         this.default_options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
@@ -771,24 +1117,13 @@ const field_strength_esmb_initiable = {
                     label : function(tooltipItem, data) {
                     let label = data.datasets[tooltipItem.datasetIndex].label;
                     //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
-                    return [label + ':' + tooltipItem.yLabel];
+                    return [label + ':' + tooltipItem.yLabel+' dBuV/m'];
                     }
 
         };
 
-
-
-
-
         this.default_options.data.datasets[0].type = 'line';
-        /*
-        this.default_options.options.scales.yAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'dBuV/m'
-            }
-        }]*/
+        this.default_options.data.datasets[0].label = 'Térerősség';
         this.default_options.options.scales.xAxes = [{
 
             scaleLabel: {
@@ -828,6 +1163,7 @@ const urh_demodulation_initiable = {
     initChart(){
         console.debug('urh_demodulation_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
+
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
@@ -885,6 +1221,9 @@ const esmb_urh_initiable = {
     initChart(){
         console.debug('esmb_urh_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
@@ -899,7 +1238,11 @@ const field_strength_ek_initiable = {
     initChart(){
         console.debug('field_strength_ek_initiable init chart');
 
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
+
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV';
@@ -1014,26 +1357,31 @@ const duodem_initiable = {
 
         let ctx = this.getCanvasContext(this.element);
 
-        /*
+
         this.default_options.options.tooltips.callbacks = {
             label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' N koordináta';
+                return tooltipItem.yLabel;
             }
         };
-        */
-        /*
+
+
         this.default_options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
                         return (tooltipItems[0].xLabel);
                     },
+                    //let: label = data.datasets[tooltipItem.datasetIndex].label;
+
                     label: function (tooltipItem, data) {
-                        return tooltipItem.yLabel + ' '+data.datasets[2].label +  ' koordináta';
+                        current_line_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
+                        max_curve_num=3; //each measure define the max markerable
+                        interpolation_choose=0;
+                        return tooltipItem.yLabel + ' '+data.datasets[tooltipItem.datasetIndex].label;
                     }
 
         };
-        */
 
 
+        /*
         this.default_options.options.tooltips.callbacks={
                     title: function (tooltipItems, data) {
                         return (tooltipItems[0].xLabel);
@@ -1045,6 +1393,7 @@ const duodem_initiable = {
                     }
 
         };
+        */
 
 
 
@@ -1087,14 +1436,9 @@ const duodem_initiable = {
                 ]);
 
 
-        this.default_options.options.scales.yAxes = [{
-            id: "right_axis",
-            scaleLabel: {
-                display: true,
-                labelString: 'Avg szint [dBr]'
-            },
-            position: 'right'
-        }, {
+        this.default_options.options.scales.yAxes = [
+
+            {
             id: "left_axis",
             scaleLabel: {
                 display: true,
@@ -1102,10 +1446,57 @@ const duodem_initiable = {
             },
             position: 'left'
 
+            },
+            {
+
+            id: "right_axis",
+            scaleLabel: {
+                display: true,
+                labelString: 'Avg szint [dBr]'
+            },
+            position: 'right'
         }];
 
+        console.log('creat default chart');
 
         delete this.default_options.options.type;
+        this.chart = this.createChart(ctx, this.default_options);
+    }
+};
+
+const duodem_histogram = {
+    initChart() {
+        console.debug('duodem_initiable init chart');
+
+        let ctx = this.getCanvasContext(this.element);
+        //TODO disable all tooltip
+
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel;
+            }
+        };
+
+
+        this.default_options.options.tooltips.callbacks={
+                    title: function (tooltipItems, data) {
+                        return (tooltipItems[0].xLabel);
+                    },
+                    //let: label = data.datasets[tooltipItem.datasetIndex].label;
+
+                    label: function (tooltipItem, data) {
+                        current_line_index=tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
+                        max_curve_num=3; //each measure define the max markerable
+                        interpolation_choose=0;
+                        return tooltipItem.yLabel + ' '+data.datasets[tooltipItem.datasetIndex].label;
+                    }
+
+        };
+
+
+        this.default_options.type='bar';
+
+        //delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
     }
 };
@@ -1115,6 +1506,9 @@ const esmb_fft_initiable = {
     initChart() {
         console.debug('esmb_fft_initiable init chart');
         let ctx = this.getCanvasContext(this.element);
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=1;
         this.default_options.data.datasets[0].type = 'line';
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
@@ -1144,6 +1538,9 @@ const esmb_fft_initiable = {
 const esmb_fft_frequency_corr_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=1;
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
@@ -1175,6 +1572,11 @@ const esmb_fft_frequency_corr_initiable = {
                 }]);
 
         console.debug('esmb_fft_frequency_corr_initiable init chart');
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV';
+            }
+        };
 
         this.chart = this.createChart(ctx, this.default_options);
     }
@@ -1183,7 +1585,11 @@ const esmb_fft_frequency_corr_initiable = {
 const fft_frequency_corr_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=1;
         this.default_options.data.datasets[0].type = 'line';
+        this.default_options.data.datasets[0].label='dBuV';
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
@@ -1224,7 +1630,11 @@ const fft_frequency_corr_initiable = {
 const frequency_ek_fft_initiable = {
     initChart() {
         let ctx = this.getCanvasContext(this.element);
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=1;
         this.default_options.data.datasets[0].type = 'line';
+        this.default_options.data.datasets[0].label='dBuV';
         this.default_options.data.datasets =
             this.default_options.data.datasets.concat(
                 [{
@@ -1256,6 +1666,11 @@ const frequency_ek_fft_initiable = {
                 }]);
 
         console.debug('frequency_ek_fft_initiable init chart');
+        this.default_options.options.tooltips.callbacks = {
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV';
+            }
+        };
 
         delete this.default_options.options.type;
         this.chart = this.createChart(ctx, this.default_options);
@@ -1265,7 +1680,9 @@ const frequency_ek_fft_initiable = {
 const field_strength_hp_initiable = {
     initChart() {
         console.debug('field_strength_hp_initiable init chart');
-
+        current_line_index=0; //only those measurement required this which has more than 1 data
+        max_curve_num=1; //each measure define the max markerable
+        interpolation_choose=0;
         let ctx = this.getCanvasContext(this.element);
         delete this.default_options.options.tooltips.callbacks.title;
 
