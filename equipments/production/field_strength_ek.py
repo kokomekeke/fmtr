@@ -179,10 +179,14 @@ class EquipmentFieldStrengthEK(Equipment):
                 print('unstripped result:' + str(measurement))
                 print('query_instance', datetime.datetime.now() - _start2)
                 print(measurement)
-                measurement = str(measurement).strip('\nLP')
-
-            print("ek measurement send to:" + str(measurement))
-            yield dict(time=start_time, result=(measurement), amp_k_fact=0)
+                try:
+                    #conversion check
+                    measurement = int(str(measurement).strip('\nLP'))
+                    #print("ek measurement send to:" + str(measurement))
+                    measurement=str(measurement)
+                    yield dict(time=start_time, result=(measurement), amp_k_fact=0)
+                except:
+                    app.kernel().app.logger.warning("Occured a DATA fault in ek fs production")
 
             print('xxx', datetime.datetime.now() - _start)
 
