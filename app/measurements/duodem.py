@@ -283,9 +283,9 @@ class MeasureServiceDuodem(MeasureService):
         real_frequency = float(kwargs['real_frequency'])
         calc_over = float(kwargs['calc_over'])
 
-        level = level + float(att_stat)
-        # print('//PI bytes:'+str(pi_bytes))
-        # print('//ESMB freq:' + str(esmb_freq))
+        level=float(level)+float(att_stat)
+        #print('//PI bytes:'+str(pi_bytes))
+        #print('//ESMB freq:' + str(esmb_freq))
 
         calculation = dict(
             lev=level,

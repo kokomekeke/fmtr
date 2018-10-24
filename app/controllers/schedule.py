@@ -116,16 +116,16 @@ def show(id):
     if measure.equipment.slug == 'field_strength_esmb_fft':
         conf = jsonpickle.decode(measure.config)
         if 'esmb_id' in conf:
-            measure.esmb_measure = Measure.query.get(conf['esmb_id'])
+            measure.esmb_measure = db_session.query(Measure).get(conf['esmb_id'])
     if measure.equipment.slug == 'frequency_ek_fft':
         conf = jsonpickle.decode(measure.config)
         if 'ek_id' in conf:
-            measure.ek_measure = Measure.query.get(conf['ek_id'])
+            measure.ek_measure = db_session.query(Measure).get(conf['ek_id'])
 
     if measure.equipment.slug == 'adam_relay':
         conf = jsonpickle.decode(measure.config)
         if 'adam_id' in conf:
-            measure.ek_measure = Measure.query.get(conf['adam_id'])
+            measure.ek_measure = db_session.query(Measure).get(conf['adam_id'])
 
     return render_template('schedules/view.html',
                            schedule=schedule,
