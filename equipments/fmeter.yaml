@@ -665,6 +665,15 @@ devices:
         setter:
          q: "SNGLS"
 
+      set_num_val:
+
+        setter:
+          q: "SENS:SWE:POIN {:}"
+
+        getter:
+          q: "SENS:SWE:POIN?"
+          r: "401"
+
       reference_val:
 
         setter:
