@@ -12,10 +12,10 @@ class EquipmentURHBandMeasureHP(Equipment):
     obw_data = dict()
     def config(self, parameters):
 
-        print('hp actual parameters:' + str(parameters))
+        #print('hp actual parameters:' + str(parameters))
 
         self.check_parameters(["start_f", "stop_f", "gpib_addr_f", "det_f", "rbw_f", "rbw_vbw_f", "ref_level_f",
-                               "tracemode_f", "inp_att_f", "sweep_time"], parameters)
+                               "tracemode_f", "inp_att_f", "sweep_time", "no_val_f"], parameters)
 
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
@@ -25,6 +25,8 @@ class EquipmentURHBandMeasureHP(Equipment):
         rot_req = (parameters['rot_req_f'])
         self.average_number = (parameters['avg_number_f'])
         self.k_fact = float(parameters['k_factor'])
+        self.points_num=float(parameters['no_val_f'])
+        #print('setted num of points:'+str(self.points_num))
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
@@ -49,6 +51,8 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         #print('hp urh id' + str(self.query_instance('*IDN?')))
 
+        self.write_instance('SENS:SWE:POIN '+str(self.points_num))
+
         self.write_instance('CONF:SAN')  # configure as an spectrum analyzer
 
         start_freq = start_freq / 1000  # start freq in kHz
@@ -70,7 +74,7 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         vbw = int(resolution) * int(vbw_rbw)
 
-        print('vbw set:' + str(vbw_rbw))
+        #print('vbw set:' + str(vbw_rbw))
 
         self.write_instance('BAND:VID ' + str(vbw) + ' Hz')
         #print('res bw' + str(self.query_instance('BAND:RES?')))
@@ -110,19 +114,20 @@ class EquipmentURHBandMeasureHP(Equipment):
 
         #print('eredmeny' + str(buff))
         #print('data eredmeny:' + str(len(buff)))
+        #print('points in urh hp:'+str(self.query_instance('SENS:SWE:POIN?')))
 
         self.write_instance('INITiate:REST')
 
     def measure_schedule(self, sch_star, sch_typ):
-        print('sch type in dev:' + str(sch_star))
-        print('sch type in dev:' + str(sch_typ))
+        #print('sch type in dev:' + str(sch_star))
+        #print('sch type in dev:' + str(sch_typ))
         self.sch_star = sch_star
         self.sch_typ = sch_typ
 
     def measure(self, parameters, adam_measure):
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
-        self.no_val = 401
+        self.no_val =int(parameters['no_val_f'])
         self.freq_step = (self.stop_freq-self.start_freq) / (self.no_val)
         self.values = [None] * self.no_val
         self.freqs = [None] * self.no_val
@@ -131,7 +136,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.obw = float(parameters['obw'])
 
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
-        print('agilent inst is ready to measure'+str(adam_measure))
+        #print('agilent inst is ready to measure'+str(adam_measure))
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
@@ -140,7 +145,7 @@ class EquipmentURHBandMeasureHP(Equipment):
             self.instance = self.resource_manager.open_resource('GPIB3::' + gpib_addr + '::INSTR',
                                                                 write_termination='\n', read_termination='\n')
 
-        print('agilent almost ready')
+        #print('agilent almost ready')
 
 
         start_time = time.time()
@@ -177,7 +182,8 @@ class EquipmentURHBandMeasureHP(Equipment):
                 self.measure(parameters, adam_measure)
 
             spect_array=self.parse_trace(result)
-            print('data spect res enum:' + str(spect_array))
+            #print('data spect res enum:' + str(len(self.values)))
+            #print('data spect res len:'+str(len(spect_array)))
             for i, v in enumerate(spect_array):
                 v = float(v)
                 if self.values[i] is None:
@@ -187,7 +193,7 @@ class EquipmentURHBandMeasureHP(Equipment):
             
             self.calculate_obw()
 
-            print('data res enum:' + str(self.obw_data))
+            #print('data res enum:' + str(self.obw_data))
             yield dict(
                 time=start_time,
                 result=result.strip("\r\n\t").split(','),
@@ -203,8 +209,9 @@ class EquipmentURHBandMeasureHP(Equipment):
         obw = [None] * self.no_val
         self.trac = [None] * self.no_val
         act_freq = self.start_freq
-        # print(self.no_val)
-        # print(len(self.values))
+        #print('array content:'+str(self.trac))
+        #print('curr num of val:'+str(self.no_val))
+        #print('curr len of val:'+str(len(self.values)))
 
         for i, v in enumerate(self.values):
             

@@ -148,9 +148,14 @@ class EquipmentFrequencyEKFFT(Equipment):
                 print('error a rendszerben')
             time.sleep(1)
 
-        print('measures level ek' + str(self.compensation_level))
-        measurement = str(self.compensation_level).strip('\nLP')
-        print('ez a dgc szintje' + measurement)
+        try:
+            measurement = int(str(self.compensation_level).strip('\nLP'))
+            # print("ek measurement send to:" + str(measurement))
+        except:
+            app.kernel().app.logger.warning("Occured a DATA fault in ek fft production")
+            measurement=0
+
+        print('ez a dgc szintje' + str(measurement))
 
         # measurement=10
         self.ek_instance.write('A00R2')  # set to DGC
