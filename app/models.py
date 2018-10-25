@@ -493,7 +493,8 @@ class MeasureResult(db.Model, ModelJsonable):
 
     @property
     def visualization_data(self):
-        return jsonpickle.decode(self.chart_data)
+        # return jsonpickle.decode(self.chart_data)
+        return json.loads(self.chart_data, encoding='utf8')
 
     @visualization_data.setter
     def visualization_data(self, value):

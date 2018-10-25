@@ -336,6 +336,21 @@ class MeasureService(LoggableMixin):
                                                               self.get_additional_calculation(results))
         return [{**{'name': k}, **v} for k, v in additional_calculation.items()]
 
+    @property
+    def presentation(self):
+        return [
+            dict(
+                id='chart',
+                result_name=self.client_result_name,
+                data_key='data',
+                labels_key='labels',
+                horizontal_title=self.horizontal_title,
+                vertical_title=self.vertical_title,
+                horizontal_unit='s',
+                vertical_unit='s',
+            )
+        ]
+
     def set_measure(self, measure: MeasureModel):
         self.logger.info("Setting measure[%s] %s in measure definition" % (measure.id, measure.name))
         self.measure = measure
@@ -828,7 +843,7 @@ class MeasureService(LoggableMixin):
                     socket.emit('m_' + self.name, live_data)
                     # Státusz továbbítása
                     self.emit_queue_change(queue_handler=queue_handler)
-                    print('live datas:'+str(live_data))
+                    self.logger.debug('live datas: %s', str(live_data))
                     #self.after_measure(**live_data)
                 except MeasureException as e:
                     socket.emit('m_' + self.name + '_status', dict(status='error', errors={'global': e.args[0]}))
@@ -1185,7 +1200,14 @@ class MeasureService(LoggableMixin):
 
     @property
     def vertical_title(self):
+        return ''
 
+    @property
+    def horizontal_unit(self):
+        return ''
+
+    @property
+    def vertical_unit(self):
         return 'dBuV/m'
 
     def apply_horizontal_axis(self, figurine):
@@ -1260,7 +1282,8 @@ class MeasureService(LoggableMixin):
 
         ax.plot(x_values, y_values)
 
-    def process_alerts(self, context, alerts, data_attribute='data', equipment: EquipmentModel = None, measure=None, run=None, result=None):
+    def process_alerts(self, context, alerts, data_attribute='data', equipment: EquipmentModel = None, measure=None,
+                       run=None, result=None):
         """
         Riasztasok ervenyessegenek eldontese
         :param context: Aktualis meresi kontextus

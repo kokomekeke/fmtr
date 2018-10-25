@@ -615,9 +615,6 @@ class Server(Kernel, Command):
             self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
             '''
             que_id_start = 1
-
-            print('wwwwwwwwwwwwww')
-            print(self.workstation.slug)
             if self.workstation.slug=='hun_tarnok_urh':
                 print('go into ws')
                 self.max_que_id=22
@@ -708,6 +705,8 @@ class Server(Kernel, Command):
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
 
+        from app.controllers.data import blueprint as data_blueprint
+
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
@@ -735,6 +734,7 @@ class Server(Kernel, Command):
         self.app.register_blueprint(home_blueprint)
         current_app.logger.info("- %s" % home_blueprint.name)
         self.app.register_blueprint(schedule_blueprint)
+        self.app.register_blueprint(data_blueprint)
 
     def register_middlewares(self):
         self.app.logger.info("registering the middlewares")

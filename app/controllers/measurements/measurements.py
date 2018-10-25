@@ -38,6 +38,7 @@ from app.scheduler import SLUG_TO_QUEID_RESOLVER
 from app.scheduler import Scheduler
 from app.utils import __str2time
 from app.utils import _datetime
+from app.common import RuntimeMeasure
 
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
@@ -62,29 +63,6 @@ measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
 export_date_error_message = 'A szűrés záró dátuma nem lehet nagyobb mint a kezdő.'
 socket = app.kernel().socketio
 
-
-class RuntimeMeasure:
-
-    def __init__(self, pattern='Operation took %s seconds'):
-        self.pattern = pattern
-        self.begin_timestamp = None
-        self.end_timestamp = None
-
-    def __enter__(self):
-        self.begin_timestamp = datetime.now()
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        self.end_timestamp = datetime.now()
-        return self
-
-    def __str__(self):
-        return self.pattern % (self.end_timestamp - self.begin_timestamp).total_seconds()
-
-    def log(self, *args, **kwargs):
-        app.kernel().app.logger.info(str(self))
-
-
 current_kernel = app.kernel()
 
 
@@ -92,6 +70,7 @@ current_kernel = app.kernel()
 def after_all_requests(response):
     db_session.close_session(thread_id=threading.get_ident())
     return response
+
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):
@@ -443,10 +422,10 @@ def result_paginator(equipment_slug, measure_id):
     to_time = __str2time(request.args.get('to_str', None))
 
     # TODO: modelhez
-    measure_query = db_session.query(Measure) \
-        .filter_by(major=True) \
-        .join(Equipment).filter(Equipment.id == equipment.id) \
-        .filter(Measure.id == measure_id)
+    measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
+        Equipment.id == equipment.id,
+        Measure.id == measure_id
+    )
     measure = measure_query.first()
 
     """ Paginatorok a eredmenyekhez """
@@ -907,14 +886,29 @@ def markers(result_id):
 
 @blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>",
-    defaults={'page': 1}, methods=['GET'])
+    defaults=dict(
+        page=1,
+        window=None
+    ),
+    methods=['GET'])
 @blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>/page/<int:page>",
+    defaults=dict(
+        window=None
+    ),
     methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>",
-                 defaults={'from_str': None, 'to_str': None, 'page': 1}, methods=['GET'])
-def results(equipment_slug, run_id, from_str, to_str, page):
+@blueprint.route(
+    "/measurements/<string:equipment_slug>/results/<int:run_id>",
+    defaults=dict(
+        from_str=None,
+        to_str=None,
+        page=1,
+        window=None
+    ),
+    methods=['GET'])
+def results(equipment_slug, run_id, from_str, to_str, page, window):
     print("in results with ", equipment_slug)
+    # window = request.json['window']
     begin_timestamp = datetime.now()
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
     measure_run = db_session.query(MeasureRun).get(run_id)
@@ -976,8 +970,9 @@ def results(equipment_slug, run_id, from_str, to_str, page):
             measure_run.measure.adam_measure = db_session.query(Measure).get(conf['adam_id'])
 
     end_timestamp = datetime.now()
+    presentation_charts = measure_service.presentation
 
-    response = render_template(
+    return render_template(
         'measurements/results.html',
         measure_run=measure_run,
         measure=measure_run.measure,
@@ -990,8 +985,8 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         shift_number=measure_service.SHIFT_NUMBER,
         origin=url_for('measurements.measurements.index', equipment_slug=equipment_slug),
         from_time=from_time,
-        to_time=to_time
-
+        to_time=to_time,
+        presentation_charts=presentation_charts
     )
 
     current_kernel.app.logger.info('results request took %s s' % (end_timestamp - begin_timestamp).total_seconds())

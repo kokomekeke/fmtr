@@ -1,115 +1,156 @@
 {% from '_helpers.html' import render_pagination with context %}
 {% extends "layout.html" %}
 
+
+{% block head_scripts %}
+<link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-detail-view.html') }}">
+<link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + measure.equipment.slug + '.js') }}"></script>
+{% endblock %}
+
 {% block title %} Mérés Eredmény {% endblock %}
 
 {% block body %}
-<h2 class="title">Mérés Eredmény
-    <small> Név: {{ measure.name }} Típus: {{ measure.equipment.name }}</small>
-</h2>
 
-<div class="well well-sm text-right">
-    <a href="{{ origin }}" class="btn btn-default">Vissza</a>
-</div>
-
-<div id="alerts">
-    {% include 'partials/flashes.html' %}
-</div>
 <div class="panel panel-default measure-result-chart">
-    <div class="panel-heading clearfix">
-        <h3 class="panel-title">Mérés eredmények</h3>
-    </div>
-    <div class="panel-body">
-        <div class="row">
-            <div class="col-sm-9">
+    <!--<div class="panel-body">-->
+    <fmeter-measure-detail-view
+            id="visualizationContainer"
+            class="panel"
+            prefix-label="{{ presentation_charts.0.horizontal_title }}"
+            value-window="{{ measure.config.interval }}"
+            unit="{{ presentation_charts.0.horizontal_unit }}">
+
+        <div slot="header">
+            <!--<h3 class="panel-title">Mérés eredmények</h3>-->
+            <div>
+                <h2 class="title">Mérés Eredmény</h2>
+                <h4> Név: {{ measure.name }} </h4>
+                <h5>Típus: {{ measure.equipment.name }}</h5>
+            </div>
+            <!--<div class="text-right" stlyle="float: left">-->
+
+
+            <div id="alerts">
+                {% include 'partials/flashes.html' %}
+            </div>
+
+        </div>
+
+        <div slot="back">
+            <a href="{{ origin }}" class="btn btn-default">Vissza</a>
+        </div>
+
+        <div slot="content" class="">
+            {% for c in presentation_charts %}
+            <canvas id="{{c.id}}" style="width: 100%;"></canvas>
+            {% endfor %}
+
+            <div class="col-sm-12">
                 <div class="panel panel-default">
-                    <div class="panel-body">
-                        <canvas id="chart" width="500" height="300"></canvas>
+                    <div class="panel-heading">
+                        <h3 class="panel-title">Mérés beállítások</h3>
                     </div>
-                    <table id="results" class="table table-striped table-bordered" style="display:none;">
-                        <thead>
+                    <table class="table table-striped table-hover">
+                        <tbody>
                         <tr>
-                            <th colspan="2">Eredmények</th>
+                            <th>Műszer</th>
+                            <td>{{ measure.equipment.name }}</td>
                         </tr>
-                        </thead>
-                        <tbody></tbody>
+                        {% if measure.equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure %}
+                        {% with fft_measure=measure, esmb_measure=measure.esmb_measure %}
+                        {% include 'measurements/'+measure.equipment.slug+'/config_form_together.html' ignore missing %}
+                        {% endwith %}
+                        {% elif measure.equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
+                        {% with fft_measure=measure, ek_measure=measure.ek_measure %}
+                        {% include 'measurements/'+measure.equipment.slug+'/config_form_together.html' ignore missing %}
+                        {% endwith %}
+                        {% else %}
+                        {% with shift_number=shift_number, measure_config=measure_run.mapped_parameters %}
+                        {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore missing %}
+                        {% endwith %}
+                        {% endif %}
+                        </tbody>
                     </table>
                 </div>
             </div>
-            <div class="col-sm-3">
-
-
-                <div id="dateTimeFilter">
-                    <form id="exportForm" method="post" action="{{ url_for('measurements.measurements.export', equipment_slug = measure.equipment.slug, run_id = measure_run.id, to_zip = 'ZIP') }}">
-                        <div class="panel panel-default">
-                            <div class="panel-heading">
-                                <div class="col-sm">
-                                    <label for="from">Ettől</label>
-                                    <input id="from" name="start_date" class="form-control datetimepicker" type="text"
-                                           value="{{ from_time }}">
-                                </div>
-                                <div class="col-sm" style="margin-top: 4px;">
-                                    <label for="to">Eddig</label>
-                                    <input id="to" name="end_date" class="form-control datetimepicker" type="text"
-                                           value="{{ to_time }}">
-                                </div>
-                                <div class="col-sm text-right right" style="margin-top: 12px;">
-                                    <input id="zip" name="to_zip" type="checkbox" value="1">
-                                    <label for="zip">Zip</label>
-                                    <button id="buttonExport" class="btn btn-primary btn-xs" type="submit">Exportál
-                                    </button>
-                                    <button id="buttonFilter" class="btn btn-primary btn-xs" type="button">Szűrés
-                                    </button>
-                                </div>
-                            </div>
-
-                            {% if not measure_results %}
-                            <div class="alert alert-warning">
-                                <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
-                            </div>
-                            {% else %}
-
-                            <div class="panel-body">
-                                <ul class="list-group">
-                                    {% for result in measure_results %}
-
-                                    <li class="list-group-item {{ 'active' if loop.first }}">
-                                    <div class="clearfix">
-                                        <div class="col-xs-7 no-padding-hz">
-                                            <a href="#" class="chart-data-loader"
-                                               data-measure-result-id="{{ result.id }}"
-                                               data-chart-data="{{ result.chart_data }}"
-                                               data-additional-calculation="{{ result.additional_calculation }}"
-                                               data-result-title="{{ '%s_%s' % (measure.equipment.slug,
-                                            result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}"
-                                            data-time="{{ result.created_at.timestamp()|datetime('%Y.%m.%d %H:%M:%S')
-                                            }}"
-                                            >
-                                            <small style="white-space: nowrap;">{{ result.created_at.timestamp()|datetime }}</small>
-                                            </a>
-                                        </div>
-                                        <div class="col-xs-5 no-padding-hz text-right">
-                                            <input type="checkbox" name="export" style="visibility:hidden;"
-                                                   value="{{ result.id }}" title="Select to to export">
-                                        </div>
-                                    </div>
-                                    </li>
-                                    {% endfor %}
-                                </ul>
-                            </div>
-                            {% if pagination.pages > 1 %}
-                            <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
-                            {% endif %}
-
-                            {% endif %}
-                        </div>
-                    </form>
-                </div>
-
-
-            </div>
         </div>
-    </div>
+
+
+        <div id="dateTimeFilter" slot="board" class="">
+            <form id="exportForm" method="post"
+                  action="{{ url_for('measurements.measurements.export', equipment_slug = measure.equipment.slug, run_id = measure_run.id, to_zip = 'ZIP') }}">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <div class="col-sm">
+                            <label for="from">Ettől</label>
+                            <input id="from" name="start_date" class="form-control datetimepicker" type="text"
+                                   value="{{ from_time }}">
+                        </div>
+                        <div class="col-sm" style="margin-top: 4px;">
+                            <label for="to">Eddig</label>
+                            <input id="to" name="end_date" class="form-control datetimepicker" type="text"
+                                   value="{{ to_time }}">
+                        </div>
+                        <div class="col-sm text-right right" style="margin-top: 12px;">
+                            <input id="zip" name="to_zip" type="checkbox" value="1">
+                            <label for="zip">Zip</label>
+                            <button id="buttonExport" class="btn btn-primary btn-xs" type="submit">Exportál
+                            </button>
+                            <button id="buttonFilter" class="btn btn-primary btn-xs" type="button">Szűrés
+                            </button>
+                        </div>
+                    </div>
+
+                    {% if not measure_results %}
+                    <div class="alert alert-warning">
+                        <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
+                    </div>
+                    {% else %}
+
+                    <div class="panel-body">
+                        <ul class="list-group">
+                            {% for result in measure_results %}
+
+                            <li class="list-group-item {{ 'active' if loop.first }}">
+                                <div class="clearfix">
+                                    <div class="col-xs-7 no-padding-hz">
+                                        <a href="#" class="chart-data-loader"
+                                           data-measure-result-id="{{ result.id }}"
+                                           data-chart-data="{{ result.chart_data }}"
+                                           data-additional-calculation="{{ result.additional_calculation }}"
+                                           data-result-title="{{ '%s_%s' % (measure.equipment.slug,
+                                                result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}"
+                                           data-time="{{ result.created_at.timestamp()|datetime('%Y.%m.%d %H:%M:%S')
+                                                }}"
+                                        >
+                                            <small style="white-space: nowrap;">{{
+                                                result.created_at.timestamp()|datetime }}
+                                            </small>
+                                        </a>
+                                    </div>
+                                    <div class="col-xs-5 no-padding-hz text-right">
+                                        <input type="checkbox" name="export" style="visibility:hidden;"
+                                               value="{{ result.id }}" title="Select to to export">
+                                    </div>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% if pagination.pages > 1 %}
+                    <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
+                    {% endif %}
+
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+
+    </fmeter-measure-detail-view>
+
+
 </div>
 
 <div class="row">
@@ -129,7 +170,7 @@
         </div>
         {% endif %}
 
-{# EZ AZ EXPORT BOX issue: #653- LEHET HOGY MÉG VISSZA KERÜL
+        {# EZ AZ EXPORT BOX issue: #653- LEHET HOGY MÉG VISSZA KERÜL
         <div class="panel panel-default measure-exports">
             <div class="panel-heading">
                 <h3 class="panel-title">Exportok</h3>
@@ -157,47 +198,33 @@
         </div>
 
     </div>
-#}
-    <div class="col-sm-12">
-        <div class="panel panel-default">
-            <div class="panel-heading">
-                <h3 class="panel-title">Mérés beállítások</h3>
-            </div>
-            <table class="table table-striped table-hover">
-                <tbody>
-                <tr>
-                    <th>Műszer</th>
-                    <td>{{ measure.equipment.name }}</td>
-                </tr>
-                {% if measure.equipment.slug == 'field_strength_esmb_fft' and measure.esmb_measure %}
-                {% with fft_measure=measure, esmb_measure=measure.esmb_measure %}
-                {% include 'measurements/'+measure.equipment.slug+'/config_form_together.html' ignore missing %}
-                {% endwith %}
-                {% elif measure.equipment.slug == 'frequency_ek_fft' and measure.ek_measure %}
-                {% with fft_measure=measure, ek_measure=measure.ek_measure %}
-                {% include 'measurements/'+measure.equipment.slug+'/config_form_together.html' ignore missing %}
-                {% endwith %}
-                {% else %}
-                {% with shift_number=shift_number, measure_config=measure_run.mapped_parameters  %}
-                {% include 'measurements/'+measure.equipment.slug+'/config_form_static.html' ignore missing %}
-                {% endwith %}
-                {% endif %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+    #}
+
 </div>
 
 {% endblock %}
 
 {% block scripts %}
 <script type="text/javascript">
-        measure_result = new {{ result_name }}();
-        measure_result.equipment_type = '{{ measure.equipment.name }}'
-        measure_result.name = '{{ measure.name }}'
-        measure_result.init('chart');
-        console.info('{{ measure.name }} result-handler {{result_name}} initialized.');
+        {% for c in presentation_charts %}
 
+
+            measure_result = new {{ c.result_name }}({
+                dataKey: '{{ c.data_key }}',
+                titleLabel: '{{ c.title }}',
+                color: '{{ c.color }}',
+                verticalTitle: '{{ c.vertical_title }} [{{ c.vertical_unit }}]',
+                horizontalTitle: '{{ c.horizontal_title }} [{{ c.horizontal_unit }}]',
+                labelsKey: '{{ c.labels_key }}',
+                horizontalUnit: '{{ horizontal_unit }}',
+
+            });
+            measure_result.equipment_type = '{{ measure.equipment.name }}'
+            measure_result.name = '{{ measure.name }}'
+            measure_result.init('{{ c.id }}');
+            console.info('{{ measure.name }} result-handler {{result_name}} initialized.');
+
+        {% endfor %}
 /////////////////////////////////////////////////////////////////////////////
 function CDateTimeFilter(element) {
   console.debug("initialize CDateTimeFilter to element", element);
@@ -227,6 +254,14 @@ function CDateTimeFilter(element) {
 
 // create a new date time filter object
 var dateTimeFilter = new CDateTimeFilter($("#dateTimeFilter"));
+
+
+
+
+
+
+
+
 
 
 
