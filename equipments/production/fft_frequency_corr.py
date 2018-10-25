@@ -159,12 +159,12 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         except:
             app.kernel().app.logger.warning("Occured a DATA fault in ek fs production")
-
+            measurement = 0
 
         # measurement=10
         self.ek_instance.write('A00R2')  # set to DGC
 
-        self.ek_instance.write('A00D100')
+        self.ek_instance.write('A00D' + str(int(measurement) - 6))
 
         # END of EK 895 config ######################################################################################
             # self.instance.write('SRQ1')
