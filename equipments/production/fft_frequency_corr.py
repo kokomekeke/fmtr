@@ -153,7 +153,13 @@ class EquipmentFftFrequencyCorr(Equipment):
                 print('error a rendszerben')
             time.sleep(1)
 
-        measurement = str(self.compensation_level).strip('\nLP')
+        try:
+            measurement = int(self.compensation_level).strip('\nLP')
+            # print("ek measurement send to:" + str(measurement))
+
+        except:
+            app.kernel().app.logger.warning("Occured a DATA fault in ek fs production")
+
 
         # measurement=10
         self.ek_instance.write('A00R2')  # set to DGC
