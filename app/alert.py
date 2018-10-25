@@ -10,7 +10,7 @@ import pyaudio
 from flask import current_app
 
 
-AUDIO_ALERTS_BASE_PATH = './app/static/audio_alerts/'
+AUDIO_ALERTS_BASE_PATH = './app/media/audio_alerts/'
 DEFAULT_ALERT_FILE = 'measure-sound.wav'
 
 
@@ -21,7 +21,7 @@ class AlertPlayer(pyaudio.PyAudio):
             2. create a AlertPlayer instance 
 
                 eg.:
-                alerter = AlertPlayer(base_path="/alert_files/")
+                alerter = AlertPlayer(base_path="/media/other_alerts")
 
                     (you can provide different base_path)
                     This is where the class looks for the .wav files.
