@@ -227,7 +227,7 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
             if to_time is not None:
                 filters.append(MeasureRun.start_at <= to_time)
 
-            run_query = db_session.query(MeasureRun).filter(*filters).order_by(asc(MeasureRun.start_at))
+            run_query = db_session.query(MeasureRun).filter(*filters).order_by(desc(MeasureRun.start_at))
 
             pagination = Pagination(total_count=run_query.count(), page=page, per_page=per_page)
             runs = run_query.paginate(pagination.page, pagination.per_page, False).items
@@ -287,7 +287,7 @@ def api_result_index(run_id, page, per_page, from_str, to_str):
                 filters.append(MeasureResult.created_at <= to_time)
 
             results_query = db_session.query(MeasureResult).join('measure').filter(*filters).order_by(
-                asc(MeasureResult.created_at))
+                desc(MeasureResult.created_at))
 
             pagination = Pagination(total_count=results_query.count(), page=page, per_page=per_page)
             results = results_query.paginate(pagination.page, pagination.per_page, False).items
