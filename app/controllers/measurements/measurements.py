@@ -357,11 +357,11 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
             if equipment_slug == 'field_strength_esmb_fft':
                 conf = jsonpickle.decode(x.config)
                 if 'esmb_id' in conf:
-                    x.esmb_measure =db_session.query(Measure).get(conf['esmb_id'])
+                    x.esmb_measure = db_session.query(Measure).get(conf['esmb_id'])
             if equipment_slug == 'frequency_ek_fft':
                 conf = jsonpickle.decode(x.config)
                 if 'ek_id' in conf:
-                    x.ek_measure =db_session.query(Measure).get(conf['ek_id'])
+                    x.ek_measure = db_session.query(Measure).get(conf['ek_id'])
 
     measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
 
@@ -907,7 +907,6 @@ def markers(result_id):
     ),
     methods=['GET'])
 def results(equipment_slug, run_id, from_str, to_str, page, window):
-    print("in results with ", equipment_slug)
     # window = request.json['window']
     begin_timestamp = datetime.now()
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
@@ -955,19 +954,7 @@ def results(equipment_slug, run_id, from_str, to_str, page, window):
     else:
         measure_results = None
 
-    # FIXME: Ez megint itt mi? Miért nem a measureservice leszármazottban definiáljuk?
-    if equipment_slug == 'field_strength_esmb_fft':
-        conf = jsonpickle.decode(measure_run.measure.config)
-        if 'esmb_id' in conf:
-            measure_run.measure.esmb_measure = db_session.query(Measure).get(conf['esmb_id'])
-    if equipment_slug == 'frequency_ek_fft':
-        conf = jsonpickle.decode(measure_run.measure.config)
-        if 'ek_id' in conf:
-            measure_run.measure.ek_measure = db_session.query(Measure).get(conf['ek_id'])
-    if equipment_slug == 'urh_band_measure_hp':
-        conf = jsonpickle.decode(measure_run.measure.config)
-        if 'adam_id' in conf:
-            measure_run.measure.adam_measure = db_session.query(Measure).get(conf['adam_id'])
+    measure_service.resolve_minor_configurations(measure_run)
 
     end_timestamp = datetime.now()
     presentation_charts = measure_service.presentation
@@ -977,7 +964,7 @@ def results(equipment_slug, run_id, from_str, to_str, page, window):
         measure_run=measure_run,
         measure=measure_run.measure,
         result_name=measure_service.client_result_name,
-        measure_config=LabelMap.get_label_value_map(equipment.slug, jsonpickle.decode(measure_run.measure.config)),
+        measure_config=LabelMap.get_label_value_map(equipment.slug, measure_run.measure.configuration),
         measure_results=measure_results,
         pagination=pagination,
         exports=exports,
@@ -988,10 +975,6 @@ def results(equipment_slug, run_id, from_str, to_str, page, window):
         to_time=to_time,
         presentation_charts=presentation_charts
     )
-
-    current_kernel.app.logger.info('results request took %s s' % (end_timestamp - begin_timestamp).total_seconds())
-
-    return response
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/result/delete/<int:run_id>", methods=['DELETE'])
@@ -1084,11 +1067,6 @@ def export_batch(equipment_slug):
         batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
         request_json = request.get_json(silent=True)
 
-        print('sssssssssssssssssssssssssssss')
-        print(json.dumps(request_json))
-
-        # from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
-        # to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
         from_time = __str2time(request_json['from_str'], '%Y-%m-%d %H:%M:%S')
         to_time = __str2time(request_json['to_str'], '%Y-%m-%d %H:%M:%S')
 

@@ -19,7 +19,7 @@
             class="panel"
             prefix-label="{{ presentation_charts.0.horizontal_title }}"
             value-window="{{ measure.configuration.interval }}"
-
+            results-Url
             unit="{{ presentation_charts.0.horizontal_unit }}">
 
         <div slot="header">
@@ -79,73 +79,7 @@
 
 
         <div id="dateTimeFilter" slot="board" class="">
-            <form id="exportForm" method="post"
-                  action="{{ url_for('measurements.measurements.export', equipment_slug = measure.equipment.slug, run_id = measure_run.id, to_zip = 'ZIP') }}">
-                <div class="panel panel-default">
-                    <div class="panel-heading">
-                        <div class="col-sm">
-                            <label for="from">Ettől</label>
-                            <input id="from" name="start_date" class="form-control datetimepicker" type="text"
-                                   value="{{ from_time }}">
-                        </div>
-                        <div class="col-sm" style="margin-top: 4px;">
-                            <label for="to">Eddig</label>
-                            <input id="to" name="end_date" class="form-control datetimepicker" type="text"
-                                   value="{{ to_time }}">
-                        </div>
-                        <div class="col-sm text-right right" style="margin-top: 12px;">
-                            <input id="zip" name="to_zip" type="checkbox" value="1">
-                            <label for="zip">Zip</label>
-                            <button id="buttonExport" class="btn btn-primary btn-xs" type="submit">Exportál
-                            </button>
-                            <button id="buttonFilter" class="btn btn-primary btn-xs" type="button">Szűrés
-                            </button>
-                        </div>
-                    </div>
 
-                    {% if not measure_results %}
-                    <div class="alert alert-warning">
-                        <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
-                    </div>
-                    {% else %}
-
-                    <div class="panel-body">
-                        <ul class="list-group">
-                            {% for result in measure_results %}
-
-                            <li class="list-group-item {{ 'active' if loop.first }}">
-                                <div class="clearfix">
-                                    <div class="col-xs-7 no-padding-hz">
-                                        <a href="#" class="chart-data-loader"
-                                           data-measure-result-id="{{ result.id }}"
-                                           data-chart-data="{{ result.chart_data }}"
-                                           data-additional-calculation="{{ result.additional_calculation }}"
-                                           data-result-title="{{ '%s_%s' % (measure.equipment.slug,
-                                                result.created_at.timestamp()|datetime('%Y_%m_%d_%H_%M_%S')) }}"
-                                           data-time="{{ result.created_at.timestamp()|datetime('%Y.%m.%d %H:%M:%S')
-                                                }}"
-                                        >
-                                            <small style="white-space: nowrap;">{{
-                                                result.created_at.timestamp()|datetime }}
-                                            </small>
-                                        </a>
-                                    </div>
-                                    <div class="col-xs-5 no-padding-hz text-right">
-                                        <input type="checkbox" name="export" style="visibility:hidden;"
-                                               value="{{ result.id }}" title="Select to to export">
-                                    </div>
-                                </div>
-                            </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                    {% if pagination.pages > 1 %}
-                    <div class="panel-footer text-center">{{ render_pagination(pagination) }}</div>
-                    {% endif %}
-
-                    {% endif %}
-                </div>
-            </form>
         </div>
 
 
