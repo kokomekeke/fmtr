@@ -310,6 +310,14 @@ class MeasureService(LoggableMixin):
 
         self.terminated = False
 
+    def resolve_minor_configurations(self, run: MeasureRun) -> None:
+        """
+        Egyeb a meres konfiguracio feloldasahoz szukseges lepesek, peldaul seged meres konfiguracio asszociacioja
+        :param run: Meresi futas
+        :return:
+        """
+        pass
+
     @property
     def distinguised_name(self):
         """
@@ -463,7 +471,6 @@ class MeasureService(LoggableMixin):
 
         i = 0
 
-        act = time.time()
         act = time.time()
 
         while True:

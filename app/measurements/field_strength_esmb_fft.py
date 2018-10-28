@@ -1,6 +1,6 @@
 from app.common import Alert
 from app.measurements.base import *
-from app.models import Antenna
+from app.models import Antenna, Measure
 from app.models import Equipment as Equipment_db
 from equipments.equipment_base import Equipment
 
@@ -88,6 +88,15 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
+
+    def resolve_minor_configurations(self, run: MeasureRun):
+        """
+        A seged meres konfiguraciojanak feloldasa
+        :param run:
+        :return:
+        """
+        if 'esmb_id' in run.measure.configuration:
+            run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['esmb_id'])
 
     @property
     def horizontal_title(self):
@@ -261,7 +270,6 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             0) + self.equipment_params['esmb_fft_mixer']
         self.edges = dict(max=self.result_max, min=(self.result_max - 140))
 
-
         return dict(
             result_max=self.result_max,
             edges=self.edges,
@@ -286,7 +294,6 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         frequency_corrected_right_freq = right_freq + self.equipment_params['esmb_fft_freq_error']
         frequency_corrected_seek_freq = seek_freq + self.equipment_params['esmb_fft_freq_error']
 
-
         return dict(
             **kwargs,
             data=kwargs['chart'],
@@ -306,7 +313,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in kwargs['chart']]
-        self.logger.debug('current values:'+str(values))
+        self.logger.debug('current values:' + str(values))
         return dict(
             **kwargs,
             min=min(values),
