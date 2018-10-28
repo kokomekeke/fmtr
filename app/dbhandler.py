@@ -78,7 +78,7 @@ class DbHandler:
         # sess = scoped_session(session_factory)
 
 
-        self.app.logger.warning("Open session for thread id=%s, name=%s, session=%s (%s/%s)" % (
+        self.app.logger.debug("Open session for thread id=%s, name=%s, session=%s (%s/%s)" % (
             threading.get_ident(),
             threading.current_thread().getName(),
             str(session),
@@ -123,7 +123,7 @@ class DbHandler:
 
             del self.dbs[thread_id]
 
-            self.app.logger.warning("Close session for thread id=%s, name=%s, session=%s (%s/%s)" % (
+            self.app.logger.debug("Close session for thread id=%s, name=%s, session=%s (%s/%s)" % (
                 threading.get_ident(),
                 threading.current_thread().getName(),
                 str(current_session),
