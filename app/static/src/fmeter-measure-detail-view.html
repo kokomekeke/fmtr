@@ -13,9 +13,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
 <link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../bower_components/paper-item/paper-item.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="../bower_components/moment-js/moment-js.html">
 <link rel="import" href="fmeter-icons.html">
 <link rel="import" href="fmeter-shared-styles.html">
 
@@ -41,14 +43,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
 
+            paper-item {
+                border-bottom: 1px solid #e3e3e3;
+            }
+
+
+
         </style>
 
         <iron-ajax
                 id="resultsAjax"
                 url="[[resultsUrl]]"
                 loading="{{resultsLoading}}"
+                last-response="{{measureResults}}"
                 auto>
-
         </iron-ajax>
 
         <div class="layout horizontal center panel-heading" id="head">
@@ -82,67 +90,79 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             <!--<div class="self-start">-->
             <div>
-                <form id="exportForm" method="post"
+                <form id="exportForm" method="post" class="panel panel-default"
                       action="{{ url_for('measurements.measurements.export', equipment_slug = measure.equipment.slug, run_id = measure_run.id, to_zip = 'ZIP') }}">
-                    <div class="panel panel-default">
-                        <div class="panel-heading">
-                            <paper-input
-                                    label="[[prefixLabel]]-ablak"
-                                    name="value_window"
-                                    value="{{valueWindow}}"
-                                    type="number"
-                                    auto-validate
-                                    invalid="{{invalidValueWindow}}"
-                                    required>
-                                <label slot="suffix">[[unit]]</label>
-                            </paper-input>
+                    <div class="panel-heading">
+                        <paper-input
+                                label="[[prefixLabel]]-ablak"
+                                name="value_window"
+                                value="{{valueWindow}}"
+                                type="number"
+                                auto-validate
+                                invalid="{{invalidValueWindow}}"
+                                required>
+                            <label slot="suffix">[[unit]]</label>
+                        </paper-input>
 
-                            <paper-input
-                                    name="start_date"
-                                    type="date"
-                                    label="Ettől">
-                            </paper-input>
-                            <paper-input
-                                    name="end_date"
-                                    type="date"
-                                    label="Eddig">
-                            </paper-input>
+                        <paper-input
+                                name="start_date"
+                                type="date"
+                                label="Ettől">
+                        </paper-input>
+                        <paper-input
+                                name="end_date"
+                                type="date"
+                                label="Eddig">
+                        </paper-input>
 
-                            <div>
-                                <paper-checkbox>Zip</paper-checkbox>
-                            </div>
-
-                            <div>
-                                <paper-button id="buttonExport">Exportál</paper-button>
-                                <paper-button id="buttonFilter">Szűrés</paper-button>
-                            </div>
+                        <div>
+                            <paper-checkbox>Zip</paper-checkbox>
                         </div>
 
-
+                        <div>
+                            <paper-button id="buttonExport">Exportál</paper-button>
+                            <paper-button id="buttonFilter">Szűrés</paper-button>
+                        </div>
                     </div>
+
                 </form>
 
                 <div class="layout-load" hidden="[[!resultsLoading]]">
-                    <paper-spinner active="[[resultsLoading]]" hidden="[[!loading]]"></paper-spinner>
+                    <paper-spinner active="[[resultsLoading]]" hidden="[[!resultsLoading]]"></paper-spinner>
                     <label hidden="[[!resultsLoading]]">Eredmények betöltése ...</label>
                 </div>
 
-                <div hidden$="[[measureResults]]">
-                    <div class="alert alert-warning" hidden="[[measureResults.length]]">
-                        <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
-                    </div>
-
-                    <div hidden="[[!measureResults.length]]">
-                        <plutonium-pagination
-                                id="measureResultPaginator"
-                                total="[[totalCount]]"
-                                page="{{page}}"
-                                limit="[[measurePerPage]]"
-                                size="2"
-                                class="layout self-end">
-                        </plutonium-pagination>
-                    </div>
+                <!--<div hidden="[[measureResults]]">-->
+                <div class="alert alert-warning" hidden="[[measureResults.length]]">
+                    <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
                 </div>
+
+                <div hidden="[[!measureResults.length]]">
+
+
+                    <template is="dom-repeat" items="[[measureResults]]" as="result">
+                        <paper-item>
+                            <paper-item-body class="flex">
+                                <moment-js
+                                        date="[[result.timestamp]]"
+                                        date-format="YYYY-MM-DDTHH:mm:ss.SSSSSS"
+                                        format="YYYY/MM/DD, HH:mm:ss.SS">
+                                </moment-js>
+                            </paper-item-body>
+                            <span class="label label-info">[[result.id]]</span>
+                        </paper-item>
+                    </template>
+
+                    <plutonium-pagination
+                            id="measureResultPaginator"
+                            total="[[totalCount]]"
+                            page="{{page}}"
+                            limit="[[resultPerPage]]"
+                            size="2"
+                            class="layout self-end">
+                    </plutonium-pagination>
+                </div>
+                <!--</div>-->
             </div>
 
 
@@ -195,7 +215,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     measureResults: {
                         type: Array,
                         notify: true,
-                        value: () => []
                     },
                     resultsUrl: {
                         type: String,
@@ -236,6 +255,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterMeasureDetailView.is, FmeterMeasureDetailView);
+
+
+
+
 
 
 

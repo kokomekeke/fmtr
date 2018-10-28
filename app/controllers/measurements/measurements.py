@@ -243,8 +243,73 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
         finally:
             rm.log()
     return jsonify(
-        [r.to_json(additional_attributes=['parameters'], blacklisted_attributes=['serialized_parameters']) for r in
-         runs])
+        [r.to_json(
+            additional_attributes=['parameters'],
+            blacklisted_attributes=['serialized_parameters']
+        ) for r in runs])
+
+
+@blueprint.route("/api/results/", methods=['POST'])
+@blueprint.route("/api/results/<int:run_id>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+def api_result_index(run_id, page, per_page, from_str, to_str):
+    if request.method == 'POST':
+        page = int(request.args.get('page'))
+        per_page = int(request.args.get('per_page'))
+        from_str = request.args.get('from_str')
+        to_str = request.args.get('to_str')
+        measure_id = request.args.get('measure_id')
+    else:
+        run = db_session.query(MeasureRun).get(run_id)
+
+    results = []
+    with RuntimeMeasure() as rm:
+        try:
+            from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
+            to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
+            # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
+            # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
+
+            app.kernel().app.logger.info(
+                'api-request result-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
+                    run.measure_id,
+                    from_time,
+                    to_time,
+                    per_page,
+                    page
+                ))
+
+            filters = [
+                MeasureRun.measure_id == run.measure_id
+            ]
+            if from_time is not None:
+                filters.append(MeasureResult.created_at >= from_time)
+            if to_time is not None:
+                filters.append(MeasureResult.created_at <= to_time)
+
+            results_query = db_session.query(MeasureResult).join('measure').filter(*filters).order_by(
+                asc(MeasureResult.created_at))
+
+            pagination = Pagination(total_count=results_query.count(), page=page, per_page=per_page)
+            results = results_query.paginate(pagination.page, pagination.per_page, False).items
+
+            app.kernel().app.logger.info('api-request result-index of "%s" fetched %s/%s results' % (
+                run.measure_id,
+                len(results),
+                results_query.count()
+            ))
+
+        except BaseException as e:
+            traceback.print_exc()
+            return jsonify(dict(
+                message=str(e)
+            ))
+        finally:
+            rm.log()
+    return jsonify(
+        [r.to_json(
+            additional_attributes=['data', 'visualization_data', 'additional_calculation', 'effective_markers', 'timestamp'],
+            blacklisted_attributes=['results', 'chart_data', 'serialized_additional_calculation', 'serialized_markers', 'created_at']
+        ) for r in results])
 
 
 @blueprint.route("/api/measure/schedules/<int:measure_id>/", defaults=dict(

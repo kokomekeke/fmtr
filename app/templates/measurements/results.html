@@ -5,7 +5,8 @@
 {% block head_scripts %}
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-detail-view.html') }}">
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
-<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + measure.equipment.slug + '.js') }}"></script>
+<script type="text/javascript"
+        src="{{ url_for('static', filename='js/measurements/' + measure.equipment.slug + '.js') }}"></script>
 {% endblock %}
 
 {% block title %} Mérés Eredmény {% endblock %}
@@ -19,7 +20,7 @@
             class="panel"
             prefix-label="{{ presentation_charts.0.horizontal_title }}"
             value-window="{{ measure.configuration.interval }}"
-            results-Url
+            results-url="{{ url_for('measurements.measurements.api_result_index', run_id=measure_run.id) }}"
             unit="{{ presentation_charts.0.horizontal_unit }}">
 
         <div slot="header">
@@ -191,6 +192,7 @@ function CDateTimeFilter(element) {
 
 // create a new date time filter object
 var dateTimeFilter = new CDateTimeFilter($("#dateTimeFilter"));
+
 
 
 

@@ -452,6 +452,10 @@ class MeasureResult(db.Model, ModelJsonable):
         self.serialized_additional_calculation = jsonpickle.encode(data)
 
     @property
+    def timestamp(self):
+        return self.created_at.isoformat()
+
+    @property
     def markers(self):
         # Ez itt egy Workaround:
         # Mivel a marker feature bekerulese elotti [NULL] rekordok
@@ -488,7 +492,7 @@ class MeasureResult(db.Model, ModelJsonable):
         return jsonpickle.decode(self.results)
 
     @data.setter
-    def set_data(self, value):
+    def data(self, value):
         self.results = jsonpickle.encode(value)
 
     @property
