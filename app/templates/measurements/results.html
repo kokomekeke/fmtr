@@ -18,7 +18,8 @@
             id="visualizationContainer"
             class="panel"
             prefix-label="{{ presentation_charts.0.horizontal_title }}"
-            value-window="{{ measure.config.interval }}"
+            value-window="{{ measure.configuration.interval }}"
+
             unit="{{ presentation_charts.0.horizontal_unit }}">
 
         <div slot="header">
@@ -239,10 +240,12 @@ function CDateTimeFilter(element) {
 
   // add buttonFilter onclick handler
   element.find("#buttonFilter").on("click", function() {
+    var span = document.getElementById('visualizationContainer').valueWindow;
     var url = '{{ url_for('measurements.measurements.results', equipment_slug = measure.equipment.slug, run_id = measure_run.id, from_str = 'FROM', to_str = 'TO') }}';
 
     url = url.replace("FROM", element.find("#from").val().replace(" ", "_"));
     url = url.replace("TO", element.find("#to").val().replace(" ", "_"));
+    url = url + '&window=' + span;
     console.debug("filter results from", element.find("#from").val(), "to", element.find("#to").val());
     // reload page
     window.location.href = url;
@@ -254,14 +257,6 @@ function CDateTimeFilter(element) {
 
 // create a new date time filter object
 var dateTimeFilter = new CDateTimeFilter($("#dateTimeFilter"));
-
-
-
-
-
-
-
-
 
 
 
