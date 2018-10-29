@@ -4,7 +4,7 @@ from datetime import datetime
 
 import app
 from app.label_map import TypeLabelMap
-
+from app.alert import play_alert
 
 class RuntimeMeasure:
 
@@ -83,6 +83,11 @@ class LoggableMixin(object):
                     socket.emit(self.EVENT_LOG_SOCKET, event_log.to_json())
                     db_session.add(event_log)
                     db_session.commit()
+
+                    if alert.status is Alert.TOLERANCE_DECISION_TYPE_UNDER:
+                        play_alert("under.wav")
+                    elif alert.status is Alert.TOLERANCE_DECISION_TYPE_OVER:
+                        play_alert("over.wav")
 
             else:
                 db_session.add(event_log)

@@ -78,7 +78,7 @@ class EquipmentGPSRequest(Equipment):
         print("tibbo converter finished with:" + str(stringdata))
         print('TIBBO finished')
 
-        time.sleep('5') #TODO miért nem lehet késleltetni
+        time.sleep(5) #TODO miért nem lehet késleltetni
         #-----------------------------------------------------------------------
 
         #print("config gps")
