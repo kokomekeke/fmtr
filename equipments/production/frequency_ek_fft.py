@@ -221,9 +221,12 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.instance.write('STPFHZ80000')
         time.sleep(5)
         # 5.0 sec
-        self.write_instance('STRFHZ' + str(int(self.start_freq)))
+
+        self.start_freq_m = int(1000 * self.start_freq)
+        self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
         time.sleep(5)
-        self.write_instance('STPFHZ' + str(int(self.stop_freq)))
+        self.stop_freq_m = int(1000 * self.stop_freq)
+        self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
         #self.instance.write('YSCAUTO')
         #time.sleep(2.5)

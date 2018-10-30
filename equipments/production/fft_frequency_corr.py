@@ -178,10 +178,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.delay_non_blocking(55.0, "CONFIG")
         # delay 5.5 sec
 
-        self.instance.write('STRFHZ70000')
-        time.sleep(2.5)
-        self.instance.write('STPFHZ80000')
-        time.sleep(2.5)
         self.write_instance('CHANNEL1')
         time.sleep(0.5)
         self.write_instance('SENSA0')
@@ -228,10 +224,12 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.instance.write('STRFHZ0')
         time.sleep(5)
         self.instance.write('STPFHZ80000')
+
+        self.start_freq_m = int(1000 * self.start_freq)
+        self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
         time.sleep(5)
-        self.write_instance('STRFHZ' + str(int(self.start_freq)))
-        time.sleep(5)
-        self.write_instance('STPFHZ' + str(int(self.stop_freq)))
+        self.stop_freq_m = int(1000 * self.stop_freq)
+        self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
 
         # self.write_instance('YSCAUTO')
