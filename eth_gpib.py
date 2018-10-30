@@ -82,14 +82,14 @@ class ResourceManager(Thread):
             #carry out the test for non-IP addresses
             #TODO we can using the simple resource manager, valid only GPIB instruments on PCI
             #TODO for serial instruments we should check it via Pyserial
-            print('NOT an IP instrument!')
+            #print('NOT an IP instrument!')
             try:
                 #useing by normal resources for GPIB
                 gpib_addr=int(addr_to_check)
                 #print('gpib add for check:'+str(gpib_addr))
                 curr_manager=ResourceManager('@py')
                 aval_resources=(curr_manager.list_resources())
-                #print('curr resources:' + str(aval_resources[0]))
+                print('curr resources:' + str(aval_resources))
                 i=0
                 while(1):
                     try:
@@ -107,17 +107,21 @@ class ResourceManager(Thread):
                     i+=1
 
             except ValueError:
-                serial_address=str(addr_to_check)
-                print('curr serial addresses:'+str(serial_address))
-                try:
-                    ser = serial.Serial(str(serial_address))
-                    print('serial stat:'+str(ser.isOpen()))
-                except:
-                    print('occured some problem in serial opening, the device is not present')
+                serial_address=str(addr_to_check).split('/')
 
-                #for serial instruments, check it in via Pyserial
-                #test pyserial, doing some tricks
-                status=1
+                fwd_ser=serial_address[1]+'/'+str(serial_address[2])
+                #print('curr serial addresses:'+str(fwd_ser))
+                try:
+                    ser = serial.Serial(str(fwd_ser))
+                    app.kernel().app.logger.info('on '+str(fwd_ser)+'SERIAL instr available')
+                    status=1
+
+                except:
+                    app.kernel().app.logger.warning('on ' + str(fwd_ser) + 'SERIAL instr NOT available')
+                    status = 0
+
+
+
 
 
         return status
