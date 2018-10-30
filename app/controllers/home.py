@@ -142,10 +142,14 @@ def get_is_working():
     while(1):
 
         try:
-            ip_addr = db_session.query(Equipment).get(inst_id).ip_addr
-
             #inst_id=str((equipments[inst_id - 1].id))
             ip_addr=str(equipments[inst_id-1].ip_addr)
+
+            if ip_addr=="None":
+                #for serial instruments
+                ip_addr = str(equipments[inst_id - 1].port)
+                #print('occ first serial exception:' + str(ip_addr))
+
             eq_slug=str(equipments[inst_id-1].slug)
             eq_name = str(equipments[inst_id - 1].name)
 
@@ -155,13 +159,14 @@ def get_is_working():
 
 
         try:
-            eth_last = ip_addr[4]
+            #eth_last = ip_addr[4]
             currentdict = {}
             slug_dict = {}
             name_dict = {}
             addr_dict={}
             actul_name = 'status'  # TODO name generation
 
+            #print('curr addr:'+str(ip_addr))
             value=currentdict[actul_name] = test_resource_manager(str(ip_addr))  # TODO return the addr state
             value_slug=slug_dict['eq_slug'] = eq_slug  # TODO return the addr state
             value_slug = name_dict['eq_name'] = eq_name  # TODO return the addr state

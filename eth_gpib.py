@@ -3,10 +3,13 @@ import subprocess
 print('IMPORT ETH_GPIB')
 import datetime
 import threading
+import serial
 from threading import *
 import time
 import visa
 import app
+import socket
+import ipaddress
 from visa import constants as constants_visa
 
 lock1 = threading.Lock()
@@ -22,6 +25,7 @@ def test_resource_manager(current_ip_addr):
         return app.kernel().service('rm').test(current_ip_addr)
     else:
         return 3 # == 'VISA'
+
 
 
 class ResourceManager(Thread):
@@ -61,14 +65,61 @@ class ResourceManager(Thread):
         print('============================================================')
 
     @staticmethod
-    def test(ip_to_check):
+    def test(addr_to_check):
+        #print('addr before validation:'+str(addr_to_check))
+
         try:
-            status = int(not subprocess.check_call(['ping', '-c1', str(ip_to_check)],
-                                                    stdout=subprocess.DEVNULL,
-                                                    stderr=subprocess.DEVNULL))
-        except:
-            status = 0
-        time.sleep(0.2) # Todo: Kelll ez nekünk?
+            addr_valid = ipaddress.ip_address(addr_to_check)
+            #print('addr_valid:' + str(addr_valid) + ',' + str(addr_to_check))
+            #print('accepted addr:' + str(addr_to_check))
+            try:
+                status = int(not subprocess.check_call(['ping', '-c1', str(addr_to_check)],
+                                                        stdout=subprocess.DEVNULL,
+                                                        stderr=subprocess.DEVNULL))
+            except:
+                status = 0
+        except ValueError:
+            #carry out the test for non-IP addresses
+            #TODO we can using the simple resource manager, valid only GPIB instruments on PCI
+            #TODO for serial instruments we should check it via Pyserial
+            print('NOT an IP instrument!')
+            try:
+                #useing by normal resources for GPIB
+                gpib_addr=int(addr_to_check)
+                #print('gpib add for check:'+str(gpib_addr))
+                curr_manager=ResourceManager('@py')
+                aval_resources=(curr_manager.list_resources())
+                #print('curr resources:' + str(aval_resources[0]))
+                i=0
+                while(1):
+                    try:
+                        resp_resource=aval_resources[i]
+                        for g_i in range(0, 4, 1):
+                            addr_form='GPIB'+str(g_i)+'::'+str(gpib_addr)+'::INSTR'
+                            if addr_form==str(resp_resource):
+                                status=1
+                                break
+                            else:
+                                status=0
+                    except IndexError:
+                        status=0
+                        break
+                    i+=1
+
+            except ValueError:
+                serial_address=str(addr_to_check)
+                print('curr serial addresses:'+str(serial_address))
+                try:
+                    ser = serial.Serial(str(serial_address))
+                    print('serial stat:'+str(ser.isOpen()))
+                except:
+                    print('occured some problem in serial opening, the device is not present')
+
+                #for serial instruments, check it in via Pyserial
+                #test pyserial, doing some tricks
+                status=1
+
+
         return status
 
     class open_resource(Thread):
