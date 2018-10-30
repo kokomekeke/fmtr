@@ -22,16 +22,14 @@ class MockSocket:
 class EquipmentGPSRequest(Equipment):
 
     def config(self, parameters):
-        # self.check_parameters( "ip_addr_f", "port_f")
+        #self.check_parameters( "ip_addr_f", "port_f")
 
-        # ip_addr = str(parameters['ip_addr_f'])
-        # port = str(parameters['port_f'])
+        ip_addr = str(parameters['ip_addr_f'])
+        port = str(parameters['port_f'])
         # Here we set the 129000 Baud rate
 
-        #TODO miert van ez itt behegesztve es miert nem a felso sorokbol veszi?
-        ip_addr = '10.0.1.4'
-        TCP_IP = '10.0.1.4'
-        port = '1001'
+        print('gps ip addr:'+str(ip_addr))
+        TCP_IP = ip_addr
 
         #-----------------------------------------------------------------------
         #itt bele van hegesztve h minden meres elejen teleneten konfiguralja fel
@@ -99,6 +97,7 @@ class EquipmentGPSRequest(Equipment):
     def measure(self, parameters):
         #print('gps during measure')
 
+        '''
         self.check_parameters([
             "ip_addr_f",
             "port_f",
@@ -109,14 +108,6 @@ class EquipmentGPSRequest(Equipment):
         '''
         ip_addr = str(parameters['ip_addr_f'])
         port = str(parameters['port_f'])
-        interval = int(parameters["interval"])
-        period = int(parameters["period"])
-
-        if self.instance is None:
-        '''
-        print('read from gps')
-        ip_addr = '10.0.1.4'
-        port = '1001'
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
@@ -132,6 +123,8 @@ class EquipmentGPSRequest(Equipment):
                 self.logger.warning('occured a tmo in gps req data')
 
                 return 0
+
+            print('curr gps coordinates:'+str(gps_coordinates))
             measure_splitted = gps_coordinates.split(',')
             # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
             # ez a valasz mondat yaml ben:
