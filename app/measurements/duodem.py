@@ -100,22 +100,21 @@ class MeasureServiceDuodem(MeasureService):
 
     #only need in duodem!!!
     #TODO 3x
-    def create_histogram(self, data_selector, data, begin_data, end_data):
+    def create_histogram(self, data_selector, data):
         # TODO histogram part index
         histo = []  # reset the old histogram
-        index_max = 100
-        x_resolution=(end_data-begin_data)/index_max
-        index_start=0
+        x_resolution=0.1 #index-1kHz
+
         try:
             #reset session data
             old_histo = self.session.data[data_selector]
             self.session.data[data_selector] = []
         except KeyError:
             old_histo = []
-        i_hist=index_start
-        current_data=begin_data
-        while(i_hist<index_max):
-        #for i_hist in range(index_start, index_max, x_resolution):
+
+        i_hist=0
+        while(1):
+        #two boundary which are occure in the category
             if (float(data) >= float(current_data) and float(current_data + x_resolution) > float(data)):
                 try:
                     current_y = float(float(old_histo[0][i_hist]['y']) + 1)
@@ -134,10 +133,8 @@ class MeasureServiceDuodem(MeasureService):
                     x=str(round(current_data,2)),
                     y=str(current_y)))
 
-            i_hist=i_hist+1
+            i_hist+=+1
             current_data=current_data+x_resolution
-        #print('DATA:'+str(data_selector)+str(data))
-        #print('RESULT current histo:'+str(data_selector)+str(histo))
 
 
         return histo
@@ -208,11 +205,11 @@ class MeasureServiceDuodem(MeasureService):
             )
 
 
-        index_histo=self.create_histogram('chart_index_histo', data, 40, 100)
+        index_histo=self.create_histogram('chart_index_histo', data)
         index_values=[float(d['x']) for d in index_histo]
-        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg, -8, 8)
+        fast_avg_histo=self.create_histogram('chart_fast_avg_histo', data_fast_avg)
         mpx_values = [float(d['x']) for d in fast_avg_histo]
-        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg, -8, 8)
+        itu_avg_histo=self.create_histogram('chart_itu_avg_histo', data_fast_avg)
 
         return dict(chart=chart, chart_fast_avg=chart_fast_avg, chart_itu_avg=chart_itu_avg, chart_limit_max=chart_limit_max, chart_limit_min=chart_limit_min , chart_index_histo=index_histo, chart_fast_avg_histo=fast_avg_histo, chart_itu_avg_histo=itu_avg_histo, index_category=index_values, mpx_category=mpx_values, chart_level=chart_level, chart_freq_offs=chart_freq_offs)
 
