@@ -172,8 +172,10 @@ def get_is_working():
             value_slug = name_dict['eq_name'] = eq_name  # TODO return the addr state
             addr_dict['ip_addr'] = ip_addr
 
-            dict_sum=[currentdict,slug_dict, name_dict, addr_dict]
-            statuses.append(dict_sum)
+            if inst_id not in (config.Config.ETH_GPIB2_RESOURCES+config.Config.ETH_GPIB1_RESOURCES):
+                ##if the instrument useing the eth-gpib skip
+                dict_sum=[currentdict,slug_dict, name_dict, addr_dict]
+                statuses.append(dict_sum)
 
             #statuses[actul_name]=value
             i=i+1
@@ -189,7 +191,7 @@ def get_is_working():
         #add gpib-eth 1 and 2
         gpib_ip_addr=[[{'eq_slug': 'eth_gpib1'}, {'eq_name': 'ETH-GPIB-1'}, {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}], [{'eq_slug': 'eth_gpib2'}, {'eq_name': 'ETH-GPIB-2'}, {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}], [{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': str(config.Config.STORAGE_HOST)}]]
     else:
-        gpib_ip_addr = [[{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': '10.0.2.3'}]]
+        gpib_ip_addr = [[{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': str(config.Config.STORAGE_HOST)}]]
     i_gpib=0
     while(1):
             currentdict = {}
