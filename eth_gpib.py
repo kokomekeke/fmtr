@@ -89,7 +89,7 @@ class ResourceManager(Thread):
                 #print('gpib add for check:'+str(gpib_addr))
                 curr_manager=ResourceManager('@py')
                 aval_resources=(curr_manager.list_resources())
-                print('curr resources:' + str(aval_resources))
+                #print('curr resources:' + str(aval_resources))
                 i=0
                 while(1):
                     try:
