@@ -611,19 +611,10 @@ class Server(Kernel, Command):
             
             self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
             '''
-            que_id_start = 1
-
-            print('wwwwwwwwwwwwww')
-            print(self.workstation.slug)
-            if self.workstation.slug=='hun_tarnok_urh':
-                print('go into ws')
-                self.max_que_id=22
-                que_id_start=int(que_id_start)+20
-            else:
-                self.max_que_id = 6
-                print('initialize the quques in kernel:'+str(self.max_que_id))
 
 
+            que_id_start=1
+            self.max_que_id=6
 
             for que_id in range(que_id_start, int(self.max_que_id)+1, 1): #here we set the number of the queues
 

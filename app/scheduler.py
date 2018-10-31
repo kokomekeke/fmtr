@@ -21,14 +21,14 @@ SLUG_TO_QUEID_RESOLVER = {
     'esmb_fft_frequency_corr': 3,
     'fft_frequency_corr': 4,
     'gps_request': 5,
-    'duodem': 21,
-    'urh_demodulation':21,
-    'esmb_urh': 21,
-    'miki_selector': 21,
-    'adam_relay': 21,
-    'antenna_rotator': 21,
-    'urh_band_measure_hp': 21,
-    'sat_tandberg': 22,
+    'duodem': 1,
+    'urh_demodulation':1,
+    'esmb_urh': 1,
+    'miki_selector': 1,
+    'adam_relay': 1,
+    'antenna_rotator': 1,
+    'urh_band_measure_hp': 1,
+    'sat_tandberg': 2,
 
 }
 
@@ -136,7 +136,7 @@ class Scheduler:
         return trigger
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
-        self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure.equipment.slug)
+        #self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure.equipment.slug)
        
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
@@ -157,7 +157,6 @@ class Scheduler:
                     self.measure_configuration,
                     self.run_type,
                     #self.measure.equipment.que_id
-                    self.que_id
                 ]
             )
             schedule_db.job_id = job.id
@@ -169,8 +168,7 @@ class Scheduler:
                 self.measure.name,
                 self.measure_configuration,
                 self.run_type,
-                #self.measure.equipment.que_id
-                self.que_id)
+                )
 
     def validate_schedule_period_in_measure_time(self):
         app.kernel().app.logger.info("validating schedule periond,in measure time")
@@ -318,7 +316,7 @@ class Scheduler:
         schedule.type = self.schedule_data['type']
 
     @staticmethod
-    def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type, que_id):
+    def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type):
         #TODO from this point we should use que id's instead of eq_names
         que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
         app.kernel().app.logger.info("Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
@@ -327,10 +325,10 @@ class Scheduler:
             eq_name,
             que_id
         ))
-        print('put into sch que:'+str(que_id)+','+str(eq_name))
+        #print('put into sch que:'+str(que_id)+','+str(eq_name))
         queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
 
-        print('act meas params:'+str(measure_name)+','+str(que_id))
+        #print('act meas params:'+str(measure_name)+','+str(que_id))
         queue_handler.add_job(schedule_id=schedule_id, measure_name=measure_name, measure_data=measure_data,
                               run_type=run_type, que_id=que_id, eq_name=eq_name)
 
