@@ -104,6 +104,8 @@ class MeasureServiceDuodem(MeasureService):
         # TODO histogram part index
         histo = []  # reset the old histogram
         data=int(data)
+        #old_histo = self.session.data[data_selector]
+        #print('curr min:'+str(old_histo))
 
         try:
             old_histo = self.session.data[data_selector]
@@ -111,6 +113,8 @@ class MeasureServiceDuodem(MeasureService):
             #print('old histo:'+str(old_histo[0][0]['x']))
             category_values = [float(d['x']) for d in old_histo[0]]
             #TODO carrying out "in the interval","smallert than min","greater than higher"
+            print('curr old histo:' + str(old_histo))
+            print('curr category values:'+str(category_values))
             min_category = min(category_values)
             max_category = max(category_values)
             if data in category_values: #we are in the band
@@ -118,19 +122,25 @@ class MeasureServiceDuodem(MeasureService):
                 index=0
                 while(1):
                     try:
-                        if float(float(old_histo[0][index]['x']))==float(data):
+                        if (old_histo[0][index]['x'])==(data):
                             current_y = float(float(old_histo[0][index]['y'] + 1))
                             current_x = float(float(old_histo[0][index]['x']))
+                            histo.append(dict(
+                                x=str(current_x),
+                                y=str(current_y)))
                         else:
                             current_y = float(float(old_histo[0][index]['y']))
                             current_x = float(float(old_histo[0][index]['x']))
-
-                        histo.append(dict(
+                            histo.append(dict(
                                 x=str(current_x),
                                 y=str(current_y)))
-                        index+=1
+
+                        print('data to append in interval:'+str(current_x)+',:'+str(current_y))
+
+
                     except IndexError:
                         break
+                    index += 1
             elif float(data) < float(min_category):
                 print('GET into smaller than+data:'+str(data))
                 index_shift_num = (min_category - data) / resolution  # only required when we are bellow the min
@@ -143,6 +153,7 @@ class MeasureServiceDuodem(MeasureService):
                         if first_iteration == True:
                             current_y = 1
                             current_x=data
+
                             first_iteration=False
                         elif (float(index) >=(index_shift_num) and (float(index) <=(max_category*resolution))):
                             print('smaller than get into old')
@@ -159,10 +170,10 @@ class MeasureServiceDuodem(MeasureService):
                         else:
                             current_y=0
                             current_x=(data+(index*resolution))
-
                         histo.append(dict(
-                            x=str(current_x),
-                            y=str(current_y)))
+                                x=str(current_x),
+                                y=str(current_y)))
+
                         index+=1
                     except IndexError:
                         break
@@ -176,9 +187,15 @@ class MeasureServiceDuodem(MeasureService):
                             # in the old histo band
                             current_y = float(float(old_histo[0][index]['y']))
                             current_x = float(float(old_histo[0][index]['x']))
+                            histo.append(dict(
+                                x=str(current_x),
+                                y=str(current_y)))
                         elif (float(index))>(max_category*resolution) and float(index)<(data*resolution):
                             current_y = 0
                             current_x = ((index * resolution))
+                            histo.append(dict(
+                                x=str(current_x),
+                                y=str(current_y)))
 
                         else:
                             print('reached the highest val end')
@@ -190,15 +207,13 @@ class MeasureServiceDuodem(MeasureService):
                                 y=str(current_y)))
                             break
 
-                        histo.append(dict(
-                            x=str(current_x),
-                            y=str(current_y)))
                         index += 1
                     except IndexError:
                         break
 
-        except:
+        except KeyError:
             #in the first round when there is no data
+            print('begin exception occured')
             histo.append(dict(
                 x=str(int(data)),
                 y=str(1)))
