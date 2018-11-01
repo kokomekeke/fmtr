@@ -225,7 +225,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in kwargs['chart']]
-        print('current values:' + str(values))
+        self.logger.debug('current values:' + str(values))
         return dict(
             **kwargs,
             min=min(values),
@@ -235,7 +235,6 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-        print('calc data:' + str(kwargs))
         calculation = dict(
             # obw=kwargs['obw_data']['band'],
             # obw_left=kwargs['obw_data']['left_freq'],

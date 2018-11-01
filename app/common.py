@@ -6,6 +6,28 @@ import app
 from app.label_map import TypeLabelMap
 from app.alert import play_alert
 
+class RuntimeMeasure:
+
+    def __init__(self, pattern='Operation took %s seconds'):
+        self.pattern = pattern
+        self.begin_timestamp = None
+        self.end_timestamp = None
+
+    def __enter__(self):
+        self.begin_timestamp = datetime.now()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.end_timestamp = datetime.now()
+        return self
+
+    def __str__(self):
+        return self.pattern % (self.end_timestamp - self.begin_timestamp).total_seconds()
+
+    def log(self, *args, **kwargs):
+        app.kernel().app.logger.info(str(self))
+
+
 class LoggableMixin(object):
     loggers = []
 
@@ -38,7 +60,8 @@ class LoggableMixin(object):
         fh.setFormatter(formatter)
         return fh
 
-    def log_event(self, message, alert: 'Alert' = None, equipment_id=None, measure_id=None, run_id=None, result_id=None):
+    def log_event(self, message, alert: 'Alert' = None, equipment_id=None, measure_id=None, run_id=None,
+                  result_id=None):
         from app.models import EventLog, db_session
         event_log = EventLog()
         try:
@@ -87,6 +110,18 @@ class LoggableMixin(object):
         :return:
         """
         return str(self)
+
+
+class MeasureResultTransformer:
+
+    def __init__(self, query, span, period):
+        self.query = query
+        self.span = span
+        self.period = period
+
+    def d(self):
+        for m in self.query():
+            pass
 
 
 class Alert(LoggableMixin):
@@ -160,9 +195,9 @@ class Alert(LoggableMixin):
                         return self.resolve(data=data[int(tokens[0])], tokens=tokens[1:])
                     else:
                         try:
-                            current_val=self.resolve(data=data[tokens[0]], tokens=tokens[1:])
+                            current_val = self.resolve(data=data[tokens[0]], tokens=tokens[1:])
                         except:
-                            current_val=0
+                            current_val = 0
 
                         return current_val
         except BaseException as e:
