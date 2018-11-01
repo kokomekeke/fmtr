@@ -35,7 +35,7 @@ class EquipmentDuodem(Equipment):
                 rds_index=str(random.randint(-1400, -800) / 10),
                 mpx_fast_avg=str(random.randint(-8, 8)),
                 mpx_itu_avg=str(random.randint(-8, 8)),
-                last_max_index=str(random.randint(40, 50)),
+                last_max_index=str(random.randint(400, 500)/ 10),
                 pi_bytes=str(random.randint(-1400, -800) / 10),
                 start_for_chart=start,
                 act_for_chart=act_time,

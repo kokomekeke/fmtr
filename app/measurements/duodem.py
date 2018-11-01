@@ -104,7 +104,10 @@ class MeasureServiceDuodem(MeasureService):
     def create_histogram(self, data_selector,data, resolution):
         # TODO histogram part index
         histo = []  # reset the old histogram
-        data=int(data)
+
+        decimals=0 #resolution
+        data=(round(float(data), decimals))
+        #print('curr data:'+str(data))
         #old_histo = self.session.data[data_selector]
         #print('curr min:'+str(old_histo))
 
@@ -163,7 +166,7 @@ class MeasureServiceDuodem(MeasureService):
                 first_iteration=True
                 index=0
                 end_condition=int(max_category-data)
-                while(index<=end_condition):
+                while(index<=int(end_condition/resolution)):
                     #print('curr index:'+str(index)+'max_category:'+str(max_category*resolution)+'shift num:'+str(index_shift_num))
                     try:
                         if first_iteration == True:
@@ -197,7 +200,7 @@ class MeasureServiceDuodem(MeasureService):
             else:
                 #print('GET into grater than:'+str(data))
                 index = 0
-                end_condition=int((data-min_category)*resolution)
+                end_condition=int((data-min_category)/resolution)
                 #print('GRATER end cond:'+str(end_condition))
                 while (index<=end_condition):
                     #print('curr index in greater:'+str(index))
@@ -213,7 +216,7 @@ class MeasureServiceDuodem(MeasureService):
                                 y=str(current_y)))
                         elif (float(index)>=float(len(category_values))):
                             # TODO problem occurs with the boundyris
-                            if (min_category+((index * resolution)))==(data*resolution):
+                            if (min_category+((index * resolution)))==(data):
                                 #print('index greater regist new data:' + str(index))
                                 current_y=(1/self.cnt)
                                 current_x = min_category + ((index * resolution))
@@ -232,7 +235,7 @@ class MeasureServiceDuodem(MeasureService):
                             #print('reached the highest val end')
 
                             current_y = (1/self.cnt)
-                            current_x = float(data*resolution)
+                            current_x = float(data)
                             #last data putting
                             histo.append(dict(
                                 x=str(current_x),
@@ -252,7 +255,6 @@ class MeasureServiceDuodem(MeasureService):
                 x=str(int(data)),
                 y=str(1)))
         #print('current histogram:'+str(data_selector)+str(histo))
-
 
         return histo
 
