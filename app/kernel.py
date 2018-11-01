@@ -170,15 +170,20 @@ class Kernel(Command, LoggableMixin):
 
                 # Eszköz szintű jogosultságok frissítése
                 from app import EquipmentPermission
-                from app.models import User, EquipmentRoles, Role
+                from app.models import User, Role
                 from app.models import db_session
-                for right in db_session.query(Role).join('equipment_roles').join('users').filter(User.id == current_user.id):
+                for right in db_session.query(Role).join('equipment_roles').join('users').filter(*[
+                    User.id == current_user.id
+                ]):
                     identity.provides.add(app.EquipmentCreateNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentModifyNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentDeleteNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentRunNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentExportNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentScheduleNeed(str(right.equipment_id)))
+
+                    permissions = ",".join(str(p) for p in identity.provides)
+                    auth_logger.debug('Permissions of %s: %s' % (current_user.username, permissions))   
 
             # Szerepkörök frissítése adatbázisból
             if hasattr(current_user, 'roles'):
@@ -197,9 +202,7 @@ class Kernel(Command, LoggableMixin):
                         identity.provides.add(app.AllModifyNeed())
                         identity.provides.add(app.AllDeleteNeed())
 
-            if hasattr(current_user, 'id'):
-                permissions = ",".join(str(p) for p in identity.provides)
-                auth_logger.debug('Permissions of %s: %s' % (current_user.username, permissions))
+
 
     def initial_logging(self):
         coloredlogs.install(

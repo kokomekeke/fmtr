@@ -47,7 +47,7 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 
 18. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
     Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
-    /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
+13. /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok -q=5 (khrh-->5, urh-->2, default=5)'
 
 #PostgreSQL
 
