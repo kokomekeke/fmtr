@@ -1,6 +1,7 @@
 from equipments.equipment_base import Equipment, kernel
 import time
 import random
+import app
 
 
 @kernel.service_decorator('duodem_eq')
@@ -11,6 +12,7 @@ class EquipmentDuodem(Equipment):
         time.sleep(1)
 
     def measure(self, parameters):
+        counter=1
         self.check_parameters(["interval", "period"], parameters)
 
         interval = int(parameters["interval"])
@@ -21,6 +23,8 @@ class EquipmentDuodem(Equipment):
             start_time = time.time()
 
             act_time = time.time()
+
+            app.kernel().service('duodem').cnt = counter
             yield dict(
                 time=act_time,
                 result=str(-110),
@@ -42,6 +46,7 @@ class EquipmentDuodem(Equipment):
                 calc_over=str(random.random()),
                 offs_freq=str(random.random())
             )
+            counter += 1
 
             end_time = time.time()
             sl = period - (end_time - start_time)

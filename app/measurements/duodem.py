@@ -12,6 +12,7 @@ class MeasureServiceDuodem(MeasureService):
     name = 'duodem'
     measure_results = []
     amp_k_fact = 0
+    cnt=1
 
     equipment_param_keys = [
         'interval',
@@ -114,17 +115,29 @@ class MeasureServiceDuodem(MeasureService):
             category_values = [float(d['x']) for d in old_histo[0]]
             #TODO carrying out "in the interval","smallert than min","greater than higher"
             print('curr old histo:' + str(old_histo))
+            # TODO result normalization, before calculation!!!
+            normalized=[[]]
+            weight=((self.cnt-1)/self.cnt)
+            for d in old_histo[0]:
+                normalized[0].append(dict(
+                    x=str(d['x']),
+                    y=str(float(d['y'])*weight)))
+
+
+            old_histo=normalized
+            #print('normalized results:'+str(normalized)+'counter:'+str(self.cnt))
+
             #print('curr category values:'+str(category_values))
             min_category = min(category_values)
             max_category = max(category_values)
             if data in category_values: #we are in the band
-                print('GET into interval:'+str(data))
+                #print('GET into interval:'+str(data))
                 index=0
                 while(1):
                     try:
                         #print('curr data + comparison:'+str(data)+',:'+str(old_histo[0][index]['x']))
                         if (float(old_histo[0][index]['x'])==float(data)):
-                            current_y = float((float(old_histo[0][index]['y']) + 1))
+                            current_y = float((float(old_histo[0][index]['y']) + (1/self.cnt)))
                             current_x = float(float(old_histo[0][index]['x']))
                             histo.append(dict(
                                 x=str(current_x),
@@ -144,7 +157,7 @@ class MeasureServiceDuodem(MeasureService):
                         break
                     index += 1
             elif float(data) < float(min_category):
-                print('GET into smaller than+data:'+str(data)+'min cat:'+str(min_category)+'max cat:'+str(max_category))
+                #print('GET into smaller than+data:'+str(data)+'min cat:'+str(min_category)+'max cat:'+str(max_category))
                 index_shift_num = (min_category - data) / resolution  # only required when we are bellow the min
                 #print('curr shift num:'+str(index_shift_num))
                 first_iteration=True
@@ -154,17 +167,17 @@ class MeasureServiceDuodem(MeasureService):
                     #print('curr index:'+str(index)+'max_category:'+str(max_category*resolution)+'shift num:'+str(index_shift_num))
                     try:
                         if first_iteration == True:
-                            current_y = 1
+                            current_y = (1/self.cnt)
                             current_x=data
 
                             first_iteration=False
                         elif (float(index) >=(index_shift_num)):
                             #TODO and (float(index) <=((max_category*resolution)+index_shift_num)
-                            print('smaller than get into old')
+                            #print('smaller than get into old')
                             #in the old histo band
 
                             old_histo_index=int(index-index_shift_num)
-                            print('curr old histo index:'+str(old_histo_index))
+                            #print('curr old histo index:'+str(old_histo_index))
                             current_y = float(float(old_histo[0][old_histo_index]['y']))
                             current_x=float(float(old_histo[0][old_histo_index]['x']))
                             #print('set x:'+str(current_x)+'set y:'+str(current_y))
@@ -176,13 +189,13 @@ class MeasureServiceDuodem(MeasureService):
                                 x=str(current_x),
                                 y=str(current_y)))
 
-                        print('set smaller x:' + str(current_x) + 'set y:' + str(current_y)+',shift num:'+str(index_shift_num)+',curr index:'+str(index))
+                        #print('set smaller x:' + str(current_x) + 'set y:' + str(current_y)+',shift num:'+str(index_shift_num)+',curr index:'+str(index))
                         index+=1
 
                     except IndexError:
                         break
             else:
-                print('GET into grater than:'+str(data))
+                #print('GET into grater than:'+str(data))
                 index = 0
                 end_condition=int((data-min_category)*resolution)
                 #print('GRATER end cond:'+str(end_condition))
@@ -202,7 +215,7 @@ class MeasureServiceDuodem(MeasureService):
                             # TODO problem occurs with the boundyris
                             if (min_category+((index * resolution)))==(data*resolution):
                                 #print('index greater regist new data:' + str(index))
-                                current_y=1
+                                current_y=(1/self.cnt)
                                 current_x = min_category + ((index * resolution))
                                 histo.append(dict(
                                     x=str(current_x),
@@ -218,7 +231,7 @@ class MeasureServiceDuodem(MeasureService):
                         else:
                             #print('reached the highest val end')
 
-                            current_y = 1
+                            current_y = (1/self.cnt)
                             current_x = float(data*resolution)
                             #last data putting
                             histo.append(dict(
@@ -238,7 +251,8 @@ class MeasureServiceDuodem(MeasureService):
             histo.append(dict(
                 x=str(int(data)),
                 y=str(1)))
-        print('current histogram:'+str(data_selector)+str(histo))
+        #print('current histogram:'+str(data_selector)+str(histo))
+
 
         return histo
 
