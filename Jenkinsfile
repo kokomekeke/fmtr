@@ -32,6 +32,7 @@ pipeline {
             steps {
                 sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
                     pip install -r requirements.txt --extra-index-url=${PYPI_EXTRA_INDEX_URL}
+                    pip install -r requirements-dev.txt --extra-index-url=${PYPI_EXTRA_INDEX_URL}
                 deactivate'''
             }
         }
