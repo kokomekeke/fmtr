@@ -57,6 +57,7 @@ pipeline {
                     } catch(error) {
                         echo 'Tests failed.'
                     }
+                }
             }
             post {
                 always {
