@@ -49,13 +49,13 @@ pipeline {
         stage('Test') {
             steps {
                 sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
-                    pytest --verbose --junit-xml test-reports/results.xml
+                    pytest --verbose --junit-xml testresults.xml
                 deactivate'''
             }
             post {
                 always {
                     // Archive unit tests for the future
-                    junit allowEmptyResults: true, testResults: 'test-reports/results.xml'
+                    junit allowEmptyResults: true, testResults: 'testresults.xml'
                 }
             }
         }
@@ -65,7 +65,7 @@ pipeline {
                 echo "Code Coverage"
                 sh  ''' . ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
                         coverage run -m pytest
-                        python -m coverage xml -i -o ./test-reports/coverage.xml
+                        python -m coverage xml -i -o ./coverage.xml
                     '''
                 echo "PEP8 style check"
                 sh  ''' . ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
@@ -78,7 +78,7 @@ pipeline {
                     step([$class: 'CoberturaPublisher',
                                    autoUpdateHealth: false,
                                    autoUpdateStability: false,
-                                   coberturaReportFile: 'test-reports/coverage.xml',
+                                   coberturaReportFile: 'coverage.xml',
                                    failNoReports: false,
                                    failUnhealthy: false,
                                    failUnstable: false,
