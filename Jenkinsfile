@@ -69,15 +69,21 @@ pipeline {
 
         stage('Static code metrics') {
             steps {
-                echo "Code Coverage"
-                sh  ''' . ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
-                        coverage run -m pytest
-                        python -m coverage xml -i -o ./coverage.xml
-                    '''
-                echo "PEP8 style check"
-                sh  ''' . ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
-                        pylint --disable=C ${PYTHON_MODULE_NAME} || true
-                    '''
+                script {
+                    try {
+                        echo "Code Coverage"
+                        sh  ''' . ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                                coverage run -m pytest --verbose --junit-xml testresults.xml
+                                python -m coverage xml -i -o ./coverage.xml
+                            '''
+                        echo "PEP8 style check"
+                        sh  ''' . ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                                pylint --disable=C ${PYTHON_MODULE_NAME} || true
+                            '''
+                    } catch(error) {
+                        echo 'Tests failed.'
+                    }
+                }
             }
 
             post{
@@ -151,12 +157,10 @@ pipeline {
                 script {
                     try {
                         sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
-                            twine upload -r ${PYPI_REPOSITORY} dist/*
+                            twine upload -r ${PYPI_REPOSITORY} dist
                         deactivate'''
                     } catch(error) {
                         echo 'Deploy failed.'
-                        echo 'Exception in distribution: ${error}.'
-                        echo currentBuild.result
                     }
 
                     slackSend color: "warning", channel: "#jenkins", message: "Build #${env.BUILD_NUMBER} Deployment Completed - ${env.JOB_NAME} (<https://jenkins.cherubits.hu/blue/organizations/jenkins/${REPOSITORY_NAME}/detail/master/${env.BUILD_NUMBER}/pipeline|Open>, <https://pypi.cherubits.hu/packages/|Show>)"
