@@ -105,6 +105,7 @@ pipeline {
 
         stage('Update version') {
             when {
+                branch "master"
                 expression {
                     currentBuild.result == null || currentBuild.result == 'SUCCESS'
                 }
