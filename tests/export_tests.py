@@ -255,5 +255,5 @@ class ExportFileWriterTestCase(unittest.TestCase):
                 measure_result=self.measure_result
             )
 
-    if __name__ == '__main__':
-        unittest.main()
+if __name__ == '__main__':
+    unittest.main()

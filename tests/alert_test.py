@@ -119,3 +119,7 @@ class ArrayAlertTestCase(unittest.TestCase):
         data_under = dict(value=[100.0, 0.0])
         status_normal = alert.tolerance_decision(parameters=parameters, data=data_under)
         self.assertEqual(status_normal, Alert.TOLERANCE_DECISION_TYPE_NORMAL)
+
+
+if __name__ == '__main__':
+    unittest.main()
