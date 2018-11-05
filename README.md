@@ -125,3 +125,29 @@ Ez a file tartalmazza az adatbázis kapcsolódásához szükséges beállításo
 https://github.com/cztomczak/cefpython/issues/359
 1. install vc_redist.x86.exe for gui
 * taskkill /F /pid <i>process_id</i>
+
+# Tesztelés
+
+Unit-tesztek futtatása:
+
+```bash
+pytest --verbose --junit-xml testresults.xml
+```
+
+Tesztek futtatása lefedettség információkkal:
+
+```bash
+coverage run -m pytest
+```
+
+Teszt lefedettségi jelentése:
+
+```bash
+python -m coverage xml -i -o ./coverage.xml
+```
+
+Lintelés:
+
+```bash
+pylint --disable=C fmeter || true
+```
