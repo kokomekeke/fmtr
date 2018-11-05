@@ -47,25 +47,7 @@ pipeline {
             }
         }
 
-        stage('Test') {
-            steps {
-                script {
-                    try {
-                        sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
-                            pytest --verbose --junit-xml testresults.xml
-                        deactivate'''
-                    } catch(error) {
-                        echo 'Tests failed.'
-                    }
-                }
-            }
-            post {
-                always {
-                    // Archive unit tests for the future
-                    junit allowEmptyResults: true, testResults: 'testresults.xml'
-                }
-            }
-        }
+
 
         stage('Static code metrics') {
             steps {
@@ -73,7 +55,7 @@ pipeline {
                     try {
                         echo "Code Coverage"
                         sh  ''' . ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
-                                coverage run -m pytest --verbose --junit-xml testresults.xml
+                                coverage run -m pytest
                                 python -m coverage xml -i -o ./coverage.xml
                             '''
                         echo "PEP8 style check"
@@ -99,6 +81,26 @@ pipeline {
                                    onlyStable: false,
                                    sourceEncoding: 'ASCII',
                                    zoomCoverageChart: false])
+                }
+            }
+        }
+
+        stage('Test') {
+            steps {
+                script {
+                    try {
+                        sh '''. ./${VIRTUAL_ENVIRONMENT_NAME}/bin/activate
+                            pytest --verbose --junit-xml testresults.xml
+                        deactivate'''
+                    } catch(error) {
+                        echo 'Tests failed.'
+                    }
+                }
+            }
+            post {
+                always {
+                    // Archive unit tests for the future
+                    junit allowEmptyResults: true, testResults: 'testresults.xml'
                 }
             }
         }
