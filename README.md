@@ -128,6 +128,12 @@ https://github.com/cztomczak/cefpython/issues/359
 
 # Tesztelés
 
+A teszteléshez telepíteni kell:
+
+```bash
+pip install requirements-dev.txt
+```
+
 Unit-tesztek futtatása:
 
 ```bash
