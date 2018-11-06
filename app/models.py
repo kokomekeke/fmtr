@@ -3,6 +3,8 @@ from collections import OrderedDict
 
 from sqlalchemy import UniqueConstraint, desc, asc
 
+from app.measurements.base import MeasureService
+
 print('IMPORT APP.MODEL')
 
 import datetime
@@ -507,6 +509,14 @@ class MeasureResult(db.Model, ModelJsonable):
     def get_chart_data(self):
         return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))
 
+    def segment(self, from_timestamp, to_timestamp, data_key: str = 'data'):
+        items = self.data[data_key]
+        results = []
+        for item in items:
+            timestamp = datetime.datetime.strptime(item['x'], format=MeasureService.TIMESTAMP_FORMAT)
+            if from_timestamp <= timestamp and timestamp <= to_timestamp:
+                results.append(item)
+        return results
 
 class ScheduledJob(db.Model, ModelJsonable):
     __tablename__ = 'scheduled_jobs'

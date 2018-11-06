@@ -289,6 +289,11 @@ def api_result_index(run_id, page, per_page, from_str, to_str):
             results_query = db_session.query(MeasureResult).join('measure').filter(*filters).order_by(
                 desc(MeasureResult.created_at))
 
+            for r in results_query:
+                
+                result = r # type: MeasureResult
+                data = result.segment()
+
             pagination = Pagination(total_count=results_query.count(), page=page, per_page=per_page)
             results = results_query.paginate(pagination.page, pagination.per_page, False).items
 
