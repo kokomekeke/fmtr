@@ -286,17 +286,16 @@ def api_result_index(run_id, page, per_page, from_str, to_str):
             if to_time is not None:
                 filters.append(MeasureResult.created_at <= to_time)
 
-            results_query = db_session.query(MeasureResult).join('measure').filter(*filters).order_by(
-                desc(MeasureResult.created_at))
+            results_query = db_session.query(MeasureResult).join('measure').filter(*filters).order_by(desc(MeasureResult.created_at))
 
             for r in results_query:
                 
                 result = r # type: MeasureResult
-                data = result.segment()
+                data = result.segment(from_timestamp=from_time, to_timestamp=to_time, data_key='data')
 
             pagination = Pagination(total_count=results_query.count(), page=page, per_page=per_page)
             results = results_query.paginate(pagination.page, pagination.per_page, False).items
-
+            # measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
             app.kernel().app.logger.info('api-request result-index of "%s" fetched %s/%s results' % (
                 run.measure_id,
                 len(results),
