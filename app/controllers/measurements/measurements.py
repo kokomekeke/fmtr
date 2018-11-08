@@ -26,7 +26,7 @@ from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
 from app.measurements.factory import MeasureFactory
-from app.models import Antenna
+from app.models import Antenna, Frame
 from app.models import Equipment, EventLog
 from app.models import Measure
 from app.models import MeasureResult
@@ -247,6 +247,27 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
             additional_attributes=['parameters'],
             blacklisted_attributes=['serialized_parameters']
         ) for r in runs])
+
+@blueprint.route("/api/data/segments", methods=['POST'])
+@blueprint.route("/api/data/segments/run/<int:run_id>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+def api_segments(run_id, page, per_page, from_str, to_str):
+    pass
+
+@blueprint.route("/api/data/frames", methods=['POST'])
+@blueprint.route("/api/data/frames/run/<int:run_id>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+def api_frames(run_id, page, per_page, from_str, to_str):
+    pass
+
+@blueprint.route("/api/data/value/<int:offset>", methods=['POST'])
+def api_frame(run_id, page, per_page, from_str, to_str):
+
+    return jsonify(Frame())
+
+
+@blueprint.route("/api/data/visualization/<str:equipment_slug>", methods=['POST'])
+@blueprint.route("/api/data/visualization/<str:equipment_slug>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+def api_frame(run_id, page, per_page, from_str, to_str):
+    return jsonify(Frame())
 
 
 @blueprint.route("/api/results/", methods=['POST'])
