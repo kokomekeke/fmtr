@@ -59,6 +59,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 auto>
         </iron-ajax>
 
+        <iron-ajax
+                id="segmentsAjax"
+                url="/api/data/segments/run/[[runId]]/"
+                loading="{{resultsLoading}}"
+                last-response="{{segments}}"
+                auto="[[runId]]">
+        </iron-ajax>
+
         <div class="layout horizontal center panel-heading" id="head">
             <div>
                 <slot name="header"></slot>
@@ -83,7 +91,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
             <div class$="[[viewLayout]] flex">
-
                 <slot name="content"></slot>
             </div>
 
@@ -133,31 +140,31 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 </div>
 
                 <!--<div hidden="[[measureResults]]">-->
-                <div class="alert alert-warning" hidden="[[measureResults.length]]">
+                <div class="alert alert-warning" hidden="[[segments.items.length]]">
                     <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
                 </div>
 
-                <div hidden="[[!measureResults.length]]">
+                <div hidden="[[!segments.items.length]]">
 
 
-                    <template is="dom-repeat" items="[[measureResults]]" as="result">
+                    <template is="dom-repeat" items="[[segments.items]]" as="segment">
                         <paper-item>
                             <paper-item-body class="flex">
                                 <moment-js
-                                        date="[[result.timestamp]]"
+                                        date="[[segment.timestamp]]"
                                         date-format="YYYY-MM-DDTHH:mm:ss.SSSSSS"
                                         format="YYYY/MM/DD, HH:mm:ss.SS">
                                 </moment-js>
                             </paper-item-body>
-                            <span class="label label-info">[[result.id]]</span>
+                            <span class="label label-info">[[segment.result_id]]</span>
                         </paper-item>
                     </template>
 
                     <plutonium-pagination
                             id="measureResultPaginator"
-                            total="[[totalCount]]"
-                            page="{{page}}"
-                            limit="[[resultPerPage]]"
+                            total="[[segments.total_count]]"
+                            page="{{segments.page}}"
+                            limit="[[segments.per_page]]"
                             size="2"
                             class="layout self-end">
                     </plutonium-pagination>
@@ -178,6 +185,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             static get properties() {
                 return {
+                    runId: {
+                        type: String,
+                        notify: true
+                    },
+                    segments: {
+                        type: Array,
+                        notify: true,
+                    },
+
                     valueWindow: {
                         type: Number,
                         notify: true,

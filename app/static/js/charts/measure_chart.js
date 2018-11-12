@@ -52,7 +52,7 @@ const general_chartable = {
                     }
                 }
             },
-            scales: {
+             scales: {
                 yAxes: [{
                     scaleLabel: {
                         display: true,

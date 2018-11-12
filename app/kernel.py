@@ -578,6 +578,7 @@ class Server(Kernel, Command):
                 raise ApplicationException(message='No workstation found with name "%s"' % workstation)
         except BaseException as ex:
             self.app.logger.error(str(ex))
+            traceback.print_exc()
             raise ApplicationException(cause=ex, message='Workstation initialization failed')
 
     def startup_parameter_validation(self, kwargs):
