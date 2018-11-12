@@ -26,7 +26,7 @@ from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
 from app.measurements.factory import MeasureFactory
-from app.models import Antenna, Frame
+from app.models import Antenna, Frame, Segmentation
 from app.models import Equipment, EventLog
 from app.models import Measure
 from app.models import MeasureResult
@@ -248,26 +248,43 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
             blacklisted_attributes=['serialized_parameters']
         ) for r in runs])
 
-@blueprint.route("/api/data/segments", methods=['POST'])
+# @blueprint.route("/api/data/segments", methods=['POST'])
 @blueprint.route("/api/data/segments/run/<int:run_id>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
 def api_segments(run_id, page, per_page, from_str, to_str):
-    pass
-
-@blueprint.route("/api/data/frames", methods=['POST'])
-@blueprint.route("/api/data/frames/run/<int:run_id>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
-def api_frames(run_id, page, per_page, from_str, to_str):
-    pass
-
-@blueprint.route("/api/data/value/<int:offset>", methods=['POST'])
-def api_frame(run_id, page, per_page, from_str, to_str):
-
-    return jsonify(Frame())
 
 
-@blueprint.route("/api/data/visualization/<str:equipment_slug>", methods=['POST'])
-@blueprint.route("/api/data/visualization/<str:equipment_slug>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
-def api_frame(run_id, page, per_page, from_str, to_str):
-    return jsonify(Frame())
+    run = db_session.query(MeasureRun).get(run_id) # type: MeasureRun
+
+    # Segmentation(
+    #     query=run.frames(
+    #         start_timestamp=__str2time(from_str, time_format='%Y-%m-%d %H:%M:%S'),
+    #         end_timestamp=__str2time(to_str, time_format='%Y-%m-%d %H:%M:%S'),
+    #     )
+    # )
+    q = run.results_query.order_by(desc(MeasureResult.created_at))
+    segments = [dict(timestamp=datetime.strftime(r.created_at, UI_TIME_FORMAT), result_id=r.id) for r in q]
+    return jsonify(dict(
+        items=segments,
+        per_page = per_page,
+        page=page,
+        total_count = q.count()
+    ))
+#
+# @blueprint.route("/api/data/frames", methods=['POST'])
+# @blueprint.route("/api/data/frames/run/<int:run_id>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+# def api_frames(run_id, page, per_page, from_str, to_str):
+#     pass
+#
+# @blueprint.route("/api/data/value/<int:offset>", methods=['POST'])
+# def api_frame(run_id, page, per_page, from_str, to_str):
+#
+#     return jsonify(Frame())
+#
+#
+# @blueprint.route("/api/data/visualization/<str:equipment_slug>", methods=['POST'])
+# @blueprint.route("/api/data/visualization/<str:equipment_slug>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+# def api_frame(run_id, page, per_page, from_str, to_str):
+#     return jsonify(Frame())
 
 
 @blueprint.route("/api/results/", methods=['POST'])
@@ -310,7 +327,7 @@ def api_result_index(run_id, page, per_page, from_str, to_str):
             results_query = db_session.query(MeasureResult).join('measure').filter(*filters).order_by(desc(MeasureResult.created_at))
 
             for r in results_query:
-                
+
                 result = r # type: MeasureResult
                 data = result.segment(from_timestamp=from_time, to_timestamp=to_time, data_key='data')
 

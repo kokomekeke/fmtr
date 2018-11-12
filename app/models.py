@@ -531,6 +531,7 @@ class MeasureResult(db.Model, ModelJsonable):
 
 
 class Segmentation:
+    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'
 
     def __init__(self, query, key='data', items=None):
         self.query = query
@@ -548,7 +549,8 @@ class Segmentation:
         return self._items
 
     def map_serie(self, result: MeasureResult):
-        return result.visualization_data[self.key]
+        return [dict(x=datetime.datetime.strptime(p['x'], format=self.TIMESTAMP_FORMAT)) for p in
+                result.visualization_data[self.key]]
 
     def __iter__(self):
         return self.items
@@ -558,6 +560,11 @@ class Segmentation:
             return Segmentation(query=None, key=self.key, items=self.items + other.items)
         else:
             raise KeyError('Segmentation keys mismatch')
+
+    def __len__(self):
+        return self.items[-1]['x'] - self.items[0]['x']
+
+
 
 
 class Frame(ModelJsonable):
@@ -652,7 +659,7 @@ class Frame(ModelJsonable):
         )
         return self
 
-    def appendHorizontslAxes(self, *args):
+    def appendHorizontalAxes(self, *args):
         self.options['scales']['xAxes'] = self.options['scales']['xAxes'] + args
         return self
 
