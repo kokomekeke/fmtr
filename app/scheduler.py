@@ -303,15 +303,14 @@ class Scheduler:
 
     def __configure_sched_model_common(self, schedule):
         if self.schedule_data['type'] == 'interval':
-            schedule.start_date = self.schedule_data['start_date']
-            schedule.end_date = self.schedule_data['end_date']
+            schedule.start_date = self.schedule_data['start_date'].replace(tzinfo=pytz.UTC)
+            schedule.end_date = self.schedule_data['end_date'].replace(tzinfo=pytz.UTC)
         elif self.schedule_data['type'] == Schedule.TYPE_INFINITE:
-            schedule.start_date = self.schedule_data['start_date']
+            schedule.start_date = self.schedule_data['start_date'].replace(tzinfo=pytz.UTC)
         else:
-            schedule.start_date = self.schedule_data['run_date']
-            schedule.end_date = self.schedule_data['run_date'] \
-                                + timedelta(seconds=self.measure_time)
-        schedule.created_at = datetime.datetime.now()
+            schedule.start_date = self.schedule_data['run_date'].replace(tzinfo=pytz.UTC)
+            schedule.end_date = self.schedule_data['run_date'].replace(tzinfo=pytz.UTC) + timedelta(seconds=self.measure_time)
+        schedule.created_at = datetime.datetime.now(tzinfo=pytz.UTC)
         schedule.trigger_metadata = jsonpickle.encode(self.schedule_data)
         schedule.type = self.schedule_data['type']
 
