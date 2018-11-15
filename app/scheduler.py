@@ -310,7 +310,7 @@ class Scheduler:
         else:
             schedule.start_date = self.schedule_data['run_date'].replace(tzinfo=pytz.UTC)
             schedule.end_date = self.schedule_data['run_date'].replace(tzinfo=pytz.UTC) + timedelta(seconds=self.measure_time)
-        schedule.created_at = datetime.datetime.now(tzinfo=pytz.UTC)
+        schedule.created_at = datetime.datetime.now().replace(tzinfo=pytz.UTC)
         schedule.trigger_metadata = jsonpickle.encode(self.schedule_data)
         schedule.type = self.schedule_data['type']
 
