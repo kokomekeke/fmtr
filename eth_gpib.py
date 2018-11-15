@@ -37,14 +37,9 @@ class ResourceManager(Thread):
     def __init__(self, backend):
         self.backend=ResourceManager.backend_for_phy=backend
         Thread.__init__(self)
-        print('eth gpib card')
 
         global backend_for_later
         rm = visa.ResourceManager(self.backend)
-
-        print('============================================================')
-        print('ITT PÉDÁNYOSODIK AZ ETH_GPIB')
-        print('============================================================')
 
     def list_resources(self):
         rm = visa.ResourceManager(self.backend)
@@ -91,37 +86,54 @@ class ResourceManager(Thread):
                 aval_resources=(curr_manager.list_resources())
                 #print('curr resources:' + str(aval_resources))
                 i=0
-                while(1):
-                    try:
+                for i in range(0, len(aval_resources), 1):
+                        status=0
                         resp_resource=aval_resources[i]
                         for g_i in range(0, 4, 1):
                             addr_form='GPIB'+str(g_i)+'::'+str(gpib_addr)+'::INSTR'
                             if addr_form==str(resp_resource):
                                 status=1
+                                #print('valid gpib addr:'+str(addr_form)+','+str(resp_resource))
                                 break
                             else:
                                 status=0
-                    except IndexError:
-                        status=0
-                        break
-                    i+=1
 
+
+                #print('exit gpib status:'+str(1))
             except ValueError:
                 serial_address=str(addr_to_check).split('/')
 
-                fwd_ser=serial_address[1]+'/'+str(serial_address[2])
-                #print('curr serial addresses:'+str(fwd_ser))
+                fwd_ser='/'+serial_address[1]+'/'+str(serial_address[2])
                 try:
-                    ser = serial.Serial(str(fwd_ser))
-                    app.kernel().app.logger.info('on '+str(fwd_ser)+'SERIAL instr available')
-                    status=1
+                    rm=visa.ResourceManager('@py')
+                    instance=rm.open_resource(str(addr_to_check)+'::INSTR', read_termination='\r',
+                                                                write_termination='\r\n')
+                    parity_value='odd'
+                    instance.baud_rate = 2400
+                    instance.data_bits = 7
+                    instance.timeout = 5000
 
+                    # parity setting
+                    # it can be "even" "odd" "none"
+                    if parity_value == "odd":
+                        instance.parity = visa.constants.Parity.odd
+
+                    if parity_value == "none":
+                        instance.parity = visa.constants.Parity.none
+
+                    if parity_value == "even":
+                        instance.parity = visa.constants.Parity.even
+
+
+
+                    stat=1#str((instance.query('A00L?')))
+                    print('mpl:'+str(stat))
+                    if stat!='':
+                        status=1
+                    else:
+                        status=0
                 except:
-                    app.kernel().app.logger.warning('on ' + str(fwd_ser) + 'SERIAL instr NOT available')
-                    status = 0
-
-
-
+                    status=0
 
 
         return status
