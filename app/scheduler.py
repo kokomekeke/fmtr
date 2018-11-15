@@ -362,3 +362,4 @@ class Scheduler:
         print('deque act que id:'+str(que_id))
         queue_handler = app.kernel().service('queue_handler_'+str(que_id))  # type: QueueHandler
         queue_handler.remove_job(schedule_id=schedule_db.id)
+
