@@ -286,7 +286,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # fft_delay = fft_delay+int(avg_no)
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         # self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
-        self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
+        #self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
         """  801 pont - 1 a kerek értékekért """
@@ -319,17 +319,21 @@ class EquipmentFftFrequencyCorr(Equipment):
         trac = trace.split('SPCADV')[1]
         # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
         trac_elem = trac.split(',')
+        # print('trac len:'+str(len(trac_elem)))
+        self.no_val = len(trac_elem)
         trac = ""
-        for i_err_handle in range(1, 800): #TODO get the no of values from sw
+        for i_err_handle in range(0, len(trac_elem) - 1):  # TODO get the no of values from sw
+            # print('zero samp:'+str(trac_elem[0]))
+            # print('end samp:' + str(trac_elem[799]))
             try:
                 act_elem = float(trac_elem[i_err_handle])
                 if i_err_handle == 1:
                     trac = str(act_elem)
                 else:
                     trac = trac + ',' + str(act_elem)
-            except (IndexError, ValueError):
-                print('occured a value or index error')
-                self.logger.warning('occured a value or index error')
+            except (ValueError):
+                # print('occured a value or index error')
+                self.logger.warning('occured a value error')
                 act_elem = float('-100.02E+00')
                 if i_err_handle == 1:
                     trac = str(act_elem)
