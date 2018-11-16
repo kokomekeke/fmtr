@@ -194,9 +194,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = str(parameters['avg_no_f'])
-        esmb_ip_addr = str('10.0.1.6') #TODO later get from db
-        esmb_port = str(5555)
-
+        esmb_ip_addr = str(parameters['ip_addr_f'])
+        esmb_port = str(parameters['port_f'])
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',

@@ -259,6 +259,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = str(parameters['avg_no_f'])
+        ek_port = str(parameters['port_f'])
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource('GPIB::' + gpib_addr + '::INSTR',
