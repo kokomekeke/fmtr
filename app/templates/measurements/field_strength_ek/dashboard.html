@@ -80,3 +80,14 @@
 {% with form=form, alert_unit='dBuV' %}
 {% include 'measurements/alert_level.html' %}
 {% endwith %}
+<script>
+	function getMeasureSettingInputsAsList() {
+		return [
+			"#name",
+			"#frequency_f",
+			"#interval",
+			"#period",
+			"#bw_f"
+		];
+	}
+</script>

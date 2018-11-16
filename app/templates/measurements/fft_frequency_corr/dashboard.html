@@ -114,7 +114,17 @@
 
 <div class="col-sm-12">
     <h5>Riasztási szintek</h5>
-</div>
+</div> 
 {% with form=form, alert_unit='dBuV' %}
 {% include 'measurements/alert_level.html' %}
 {% endwith %}
+<script>
+	function getMeasureSettingInputsAsList() {
+		return [
+			"#fft_frequency_corr-name",
+			"#fft_frequency_corr-frequency_f",
+			"#fft_frequency_corr-bw_f",
+			"#fft_frequency_corr-receiver_frequency_f"
+		];
+	}
+</script>

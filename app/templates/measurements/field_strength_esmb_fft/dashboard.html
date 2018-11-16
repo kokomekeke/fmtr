@@ -161,5 +161,15 @@
 {% with form=form, alert_unit='dBuV/m' %}
 {% include 'measurements/alert_level.html' %}
 {% endwith %}
+<script>
+	function getMeasureSettingInputsAsList() {
+		return [
+			"#field_strength_esmb_fft-name",
+			"#field_strength_esmb_fft-receiver_frequency_f",
+			"#field_strength_esmb_fft-det_f",
+			"#span_f_select_field"
+		];
+	}
+</script>
 
 
