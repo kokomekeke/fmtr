@@ -534,56 +534,8 @@ const gps_request_initiable = {
 
         };
 
-
-        options.data.datasets[0].type = 'line';
-        options.options.scales.yAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Fok'
-            }
-        }];
-        options.options.scales.xAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Time'
-            }
-        }];
         general_chartable.setXAxisAsTime(options.options);
 
-        options.data.datasets =
-            options.data.datasets.concat(
-                [{
-
-                    //type: 'line',
-                    label: 'width',
-                    fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    data: [],
-                    xValueType: "dateTime"
-                }, {
-                    //type: 'line',
-                    label: 'height',
-                    fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(22, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(20, 50, 30, 0.9)',
-                    data: [],
-                    xValueType: "dateTime"
-                }]);
         delete options.options.type;
         this.chart = this.createChart(ctx, options);
         return this.chart;

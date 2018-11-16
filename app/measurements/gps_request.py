@@ -162,11 +162,13 @@ class MeasureServiceGPSRequest(MeasureService):
             **kwargs,
             data=self.session.data['chart_e'],
             data_h=self.session.data['chart_n'],
-            labels=self.get_labels_for_chart()
+            labels=self.get_labels_for_chart(),
         )
 
     def map_live_data(self, **kwargs):
-        values = [float(d['y']) for d in self.session.data['chart_e']]
+        values_e = [float(d['y']) for d in self.session.data['chart_e']]
+        values_n = [float(d['y']) for d in self.session.data['chart_n']]
+        values=values_e+values_n
         return dict(
             **kwargs,
             min=min(values),
