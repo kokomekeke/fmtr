@@ -10,6 +10,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/iron-list/iron-list.html">
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
 <link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
@@ -50,14 +51,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
 
+
         </style>
 
         <iron-ajax
                 id="resultsAjax"
-                url="/api/data/results/110"
+                url="/api/data/results/[[selectedSegment.result_id]]"
                 loading="{{resultsLoading}}"
                 last-response="{{measureResults}}"
-                auto>
+                auto="[[selectedSegment]]">
         </iron-ajax>
 
         <iron-ajax
@@ -148,18 +150,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 <div hidden="[[!segments.items.length]]">
 
-                    <template is="dom-repeat" items="[[segments.items]]" as="segment">
-                        <paper-item>
-                            <paper-item-body class="flex">
-                                <moment-js
-                                        date="[[segment.timestamp]]"
-                                        date-format="YYYY-MM-DDTHH:mm:ss.SSSSSS"
-                                        format="YYYY/MM/DD, HH:mm:ss.SS">
-                                </moment-js>
-                            </paper-item-body>
-                            <span class="label label-info">[[segment.result_id]]</span>
-                        </paper-item>
-                    </template>
+                    <iron-list items="[[segments.items]]" as="segment" selected-item="{{selectedSegment}}" selection-enabled>
+                        <template>
+                            <paper-item>
+                                <paper-item-body class="flex">
+                                    <moment-js
+                                            date="[[segment.timestamp]]"
+                                            date-format="YYYY-MM-DDTHH:mm:ss.SSSSSS"
+                                            format="YYYY/MM/DD, HH:mm:ss.SS">
+                                    </moment-js>
+                                </paper-item-body>
+                                <span class="label label-info">[[segment.result_id]]</span>
+                            </paper-item>
+                        </template>
+                    </iron-list>
                     <plutonium-pagination
                             id="measureResultPaginator"
                             total="[[segments.total_count]]"
@@ -229,8 +233,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     },
 
                     measureResults: {
-                        type: Array,
+                        type: Object,
                         notify: true,
+                    },
+
+                    selectedSegment: {
+                        type: Object,
+                        notify: true,
+                        value: () => null
                     },
                     resultsUrl: {
                         type: String,
@@ -243,6 +253,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 return [
                     '_computeViewIcon(layout)',
                     '_computeViewLayout(layout)',
+                    'observeSelectedSegment(selectedSegment)',
                 ];
             }
 
@@ -268,9 +279,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 this.viewIcon = layout ==='index' ? 'fmeter-icons:view-module': 'fmeter-icons:view-agenda';
                 console.debug('view-icon changed', this.viewIcon);
             }
+
+            observeSelectedSegment(selectedSegment) {
+                if (selectedSegment) {
+                    console.warn("update graph with selected segment");
+                }
+            }
         }
 
         window.customElements.define(FmeterMeasureDetailView.is, FmeterMeasureDetailView);
+
 
 
 
