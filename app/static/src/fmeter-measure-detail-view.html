@@ -95,7 +95,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
             <div class$="[[viewLayout]] flex">
-                <slot name="content"></slot>
+                <slot id="graphContent" name="content"></slot>
             </div>
 
 
@@ -240,12 +240,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     selectedSegment: {
                         type: Object,
                         notify: true,
-                        value: () => null
                     },
                     resultsUrl: {
                         type: String,
                         notify: true
-                    }
+                    },
+
+
                 };
             }
 
@@ -254,7 +255,28 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     '_computeViewIcon(layout)',
                     '_computeViewLayout(layout)',
                     'observeSelectedSegment(selectedSegment)',
+                    'observeMeasureResults(measureResults)',
                 ];
+            }
+
+            graphFilter() {
+                return node => (node.localName === 'fmeter-chart-view');
+            }
+
+            connectedCallback() {
+                super.connectedCallback();
+                /*let self = this;
+                this._observer = new Polymer.FlattenedNodesObserver(this.$.graphContent, (info) => {
+                  this._processNewNodes(info.addedNodes.filter(self.graphFilter()));
+                  this._processRemovedNodes(info.removedNodes.filter(self.graphFilter()));
+                });*/
+            }
+
+            disconnectedCallback() {
+                super.disconnectedCallback();
+
+                /*this._observer.disconnect();*/
+
             }
 
             changeView(event) {
@@ -285,6 +307,29 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     console.warn("update graph with selected segment");
                 }
             }
+
+            observeMeasureResults(measureResults) {
+                if (measureResults) {
+                    let graphs = this.$.graphContent.assignedNodes().filter(this.graphFilter());
+                    graphs.forEach((node, index, array) => {
+                        node.frame = measureResults;
+                    });
+                }
+            }
+
+           /* _processNewNodes(nodes) {
+                let self = this;
+                nodes.forEach((node, index, array) => {
+                    console.debug('add ------------------');
+                    node.frame = self.measureResults;
+                });
+            }
+            _processRemovedNodes(nodes) {
+                nodes.forEach((currentValue, index, array) => {
+                    console.debug('remove ------------------');
+                    //node.frame = null;
+                });
+            } */
         }
 
         window.customElements.define(FmeterMeasureDetailView.is, FmeterMeasureDetailView);

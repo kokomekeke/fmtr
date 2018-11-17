@@ -1,0 +1,116 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
+<link rel="import" href="../bower_components/paper-input/paper-input.html">
+<link rel="import" href="fmeter-shared-styles.html">
+
+<dom-module id="fmeter-chart-view">
+    <template>
+        <style include="fmeter-shared-styles">
+            :host {
+                display: block;
+                @apply --layout-vertical;
+            }
+
+        </style>
+
+        <div>
+            <div>visualizationId: [[visualizationId]]</div>
+            <div>slug: [[slug]]</div>
+            <div>resultName: [[resultName]]</div>
+            <div>handlerName: [[handlerName]]</div>
+            <div>dataKey: [[dataKey]]</div>
+            <div>labelsKey: [[labelsKey]]</div>
+            <div>horizontalTitle: [[horizontalTitle]]</div>
+            <div>verticalTitle: [[verticalTitle]]</div>
+            <div>horizontalUnit: [[horizontalUnit]]</div>
+            <div>verticalUnit: [[verticalUnit]]</div>
+        </div>
+
+        <canvas id="{{visualizationId}}" style="width: 100%;"></canvas>
+    </template>
+
+    <script>
+        class FmeterChartView extends Polymer.Element {
+            static get is() {
+                return 'fmeter-chart-view';
+            }
+
+            static get properties() {
+                return {
+                    visualizationId: {
+                        type: String
+                    },
+                    slug: {
+                        type: String
+                    },
+                    resultName: {
+                        type: String
+                    },
+                    handlerName: {
+                        type: String
+                    },
+                    dataKey: {
+                        type: String
+                    },
+                    labelsKey: {
+                        type: String
+                    },
+                    horizontalTitle: {
+                        type: String
+                    },
+                    verticalTitle: {
+                        type: String
+                    },
+                    horizontalUnit: {
+                        type: String
+                    },
+                    verticalUnit: {
+                        type: String
+                    },
+
+                    frame: {
+                        type: Object,
+                        notify: true,
+                    },
+                };
+            }
+
+            static get observers() {
+                return [
+                    'observeFrame(frame)',
+                ];
+            }
+
+            observeFrame(frame) {
+                console.debug('-----------------', frame);
+                if (frame) {
+                    this.onRender();
+                }
+            }
+
+            onRender() {
+                let visualization_string = "new " + this.handlerName + "('" + this.slug + "', '" + this.visualizationId + "', '#form', '#results', null)";
+                console.debug("Create chart: " + visualization_string);
+                let chart = eval(visualization_string);
+                chart.init();
+                chart.setChannelBound(false);
+            }
+        }
+
+        window.customElements.define(FmeterChartView.is, FmeterChartView);
+
+
+
+    </script>
+</dom-module>
