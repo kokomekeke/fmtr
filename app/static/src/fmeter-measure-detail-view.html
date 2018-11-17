@@ -49,11 +49,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
 
+
         </style>
 
         <iron-ajax
                 id="resultsAjax"
-                url="[[resultsUrl]]"
+                url="/api/data/results/110"
                 loading="{{resultsLoading}}"
                 last-response="{{measureResults}}"
                 auto>
@@ -66,6 +67,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 last-response="{{segments}}"
                 auto="[[runId]]">
         </iron-ajax>
+
 
         <div class="layout horizontal center panel-heading" id="head">
             <div>
@@ -146,7 +148,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 <div hidden="[[!segments.items.length]]">
 
-
                     <template is="dom-repeat" items="[[segments.items]]" as="segment">
                         <paper-item>
                             <paper-item-body class="flex">
@@ -159,7 +160,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             <span class="label label-info">[[segment.result_id]]</span>
                         </paper-item>
                     </template>
-
                     <plutonium-pagination
                             id="measureResultPaginator"
                             total="[[segments.total_count]]"
@@ -271,6 +271,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterMeasureDetailView.is, FmeterMeasureDetailView);
+
 
 
 
