@@ -22,6 +22,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 @apply --layout-vertical;
             }
 
+
         </style>
 
         <div>
@@ -100,15 +101,30 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             onRender() {
-                let visualization_string = "new " + this.handlerName + "('" + this.slug + "', '" + this.visualizationId + "', '#form', '#results', null)";
+                let parameters = {
+                    dataKey: this.dataKey,
+                    titleLabel: '{{ c.title }}',
+                    color: 'blue',
+                    verticalTitle: this.verticalTitle + ' [' + this.verticalUnit + ']',
+                    horizontalTitle: this.horizontalTitle + ' [' + this.horizontalUnit + ']',
+                    labelsKey: this.labelsKey,
+                    horizontalUnit: this.horizontalUnit,
+
+                };
+                let visualization_string = "new " + this.resultName + "("+JSON.stringify(parameters)+")";
                 console.debug("Create chart: " + visualization_string);
-                let chart = eval(visualization_string);
-                chart.init();
-                chart.setChannelBound(false);
+                let measure_result = eval(visualization_string);
+
+                measure_result.equipment_type = this.slug;
+                measure_result.name = 'dddddddd';
+                measure_result.init(this.visualizationId);
+
+                measure_result.postProcessData(null, this.frame);
             }
         }
 
         window.customElements.define(FmeterChartView.is, FmeterChartView);
+
 
 
 
