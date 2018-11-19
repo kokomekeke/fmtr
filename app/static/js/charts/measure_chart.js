@@ -74,7 +74,11 @@ const general_chartable = {
     },
 
     getCanvasContext(selector) {
-        return document.getElementById(selector).getContext('2d');
+        if (typeof selector === 'string' || selector instanceof String) {
+            return document.getElementById(selector).getContext('2d');
+        } else {
+            return selector.getContext('2d');
+        }
     },
 
     createChart(context, options) {
