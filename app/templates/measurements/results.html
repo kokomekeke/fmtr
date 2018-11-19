@@ -5,6 +5,7 @@
 {% block head_scripts %}
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-detail-view.html') }}">
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
+<link rel="import" href="{{ url_for('static', filename='src/fmeter-chart-view.html') }}">
 <script type="text/javascript"
         src="{{ url_for('static', filename='js/measurements/' + measure.equipment.slug + '.js') }}"></script>
 {% endblock %}
@@ -29,15 +30,11 @@
             <!--<h3 class="panel-title">Mérés eredmények</h3>-->
             <div>
                 <h2 class="title">Mérés Eredmény</h2>
-                <h4> Név: {{ measure.name }} </h4>
+                <h4>Név: {{ measure.name }} </h4>
                 <h5>Típus: {{ measure.equipment.name }}</h5>
             </div>
             <!--<div class="text-right" stlyle="float: left">-->
 
-
-            <div id="alerts">
-                {% include 'partials/flashes.html' %}
-            </div>
 
         </div>
 
@@ -45,10 +42,26 @@
             <a href="{{ origin }}" class="btn btn-default">Vissza</a>
         </div>
 
-        <div slot="content" class="">
-            {% for c in presentation_charts %}
-            <canvas id="{{c.id}}" style="width: 100%;"></canvas>
-            {% endfor %}
+        <!--<div slot="content">-->
+        {% for c in presentation_charts %}
+            <fmeter-chart-view
+                    slot="content"
+                    visualization-id="{{ c.id }}"
+                    slug="{{ c.slug }}"
+                    result-name="{{ c.result_name }}"
+                    handler-name="{{ c.handler_name }}"
+                    data-key="{{ c.data_key }}"
+                    labels-key="{{ c.labels_key }}"
+                    horizontal-title="{{ c.horizontal_title }}"
+                    vertical-title="{{ c.vertical_title }}"
+                    horizontal-unit="{{ c.horizontal_unit }}"
+                    vertical-unit="{{ c.vertical_unit }}">
+            </fmeter-chart-view>
+        {% endfor %}
+        <!--</div>-->
+
+        <div slot="footer" class="">
+
 
             <div class="col-sm-12">
                 <div class="panel panel-default">
@@ -144,6 +157,8 @@
 
 {% block scripts %}
 <script type="text/javascript">
+{#
+
         {% for c in presentation_charts %}
 
 
@@ -197,6 +212,8 @@ var dateTimeFilter = new CDateTimeFilter($("#dateTimeFilter"));
 
 
 
+
+#}
 
 </script>
 {% endblock %}

@@ -349,7 +349,9 @@ class MeasureService(LoggableMixin):
         return [
             dict(
                 id='chart',
+                slug=self.name,
                 result_name=self.client_result_name,
+                handler_name=self.client_handler_name,
                 data_key='data',
                 labels_key='labels',
                 horizontal_title=self.horizontal_title,
