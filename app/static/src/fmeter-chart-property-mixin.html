@@ -49,7 +49,8 @@
                                 callbacks: {
 
                                     title: function (tooltipItems, data) {
-                                        return tooltipItems[0].xLabel.toFixed(3) + ' Hz';
+                                        return tooltipItems[0].xLabel;
+
                                     },
                                     label: function (tooltipItem, data) {
                                         return tooltipItem.yLabel + ' dBuV/m';

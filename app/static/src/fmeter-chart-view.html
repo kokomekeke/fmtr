@@ -14,6 +14,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
 <link rel="import" href="fmeter-shared-styles.html">
+<link rel="import" href="fmeter-marker-view.html">
 <link rel="import" href="fmeter-chart-context-mixin.html">
 <link rel="import" href="fmeter-chart-property-mixin.html">
 <link rel="import" href="fmeter-chart-resize-mixin.html">
@@ -58,6 +59,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <div>
             <canvas id="canvas"></canvas>
+
+            <fmeter-marker-view id="markers"></fmeter-marker-view>
         </div>
 
         <!--<canvas id="chartCanvas" style="width: 100%;"></canvas>-->
@@ -128,6 +131,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             ready() {
                 super.ready();
                 this._setType('line');
+            }
+
+            connectedCallback() {
+                super.connectedCallback();
+                this.$.markers.initialize();
             }
 
             createTimeAxis() {

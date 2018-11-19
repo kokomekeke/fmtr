@@ -378,7 +378,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 //});
 
                 // add mouse down event handler
-                this.instance.canvas.addEventListener("mousedown", (e) => {
+                this.offsetParent.$.canvas.addEventListener("mousedown", (e) => {
                     try {
                         self.onMouseDownHandler(e);
                     } catch (ex) {
@@ -386,7 +386,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     }
                 }, false);
                 // add mouse up event handler
-                this.instance.canvas.addEventListener("mouseup", (e) => {
+                this.offsetParent.$.canvas.addEventListener("mouseup", (e) => {
                     try {
                         self.onMouseUpHandler(e);
                     } catch (ex) {
@@ -395,7 +395,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 }, false);
 
                 // add mouse move event handler
-                this.instance.canvas.addEventListener("mousemove", (e) => {
+                this.offsetParent.$.canvas.addEventListener("mousemove", (e) => {
                     try {
                         instance.marker.onMouseMoveHandler(e);
                     } catch (ex) {
@@ -405,7 +405,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                 // add tooltips after title handler
-                this.instance.options.tooltips.callbacks.afterTitle = function (tooltipItems, data) {
+                this.offsetParent.$.options.tooltips.callbacks.afterTitle = function (tooltipItems, data) {
                     var text = self.selectedMarker && self.selectedMarker.text || 'kacsa';
 
 
