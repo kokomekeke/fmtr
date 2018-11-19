@@ -60,7 +60,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <div>
             <canvas id="canvas"></canvas>
 
-            <fmeter-marker-view id="markers"></fmeter-marker-view>
+            <fmeter-marker-view id="markers" measure-result-id="[[frame.id]]"></fmeter-marker-view>
         </div>
 
         <!--<canvas id="chartCanvas" style="width: 100%;"></canvas>-->
@@ -226,6 +226,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 // if (frame) {
                 //     this.onRender();
                 // }
+
+                this.$.markers.render();
             }
 
             onRender() {
