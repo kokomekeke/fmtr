@@ -47,7 +47,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.avg_no = int(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
-        self.no_val = int(parameters['no_val_f'])
+        #self.no_val = int(parameters['no_val_f'])
         self.k_fact = float(parameters['k_factor'])
         self.center_freq = float(parameters['frequency_f'])
         print('center:' + str(self.center_freq))
@@ -72,9 +72,9 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         esmb_module = field_strength_esmb.EquipmentFieldStrengthESMB()
         esmb_module.config(parameters)
-        self.init_results(self.no_val)
+        #self.init_results(self.no_val)
 
-        self.init_results(self.no_val)
+        #self.init_results(self.no_val)
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
         self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
@@ -112,31 +112,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         #buff = self.instance.write('REQER')
         #print('write1.: ', buff)
         time.sleep(1.5)
-        '''
-        self.instance.write('++read 10')
-        buff = self.read_instance()
-        print('read1..: ', buff)
-        print('REQDTN---------------')
-        self.instance.write('++addr 8')
-        self.instance.write('++auto 0')
-        buff = self.instance.write('REQDTN')
-        print('write2.: ', buff)
-        time.sleep(1.5)
-        self.instance.write('++read 10')
-        buff = self.read_instance()
-        print('read2..: ', buff)
-        print('REQDT----------------')
-        self.instance.write('++addr 8')
-        self.instance.write('++auto 0')
-        buff = self.instance.write('REQDT')
-        print('write3.: ', buff)
-        time.sleep(1.5)
-        self.instance.write('++read 10')
-        buff = self.read_instance()
-        print('read3..: ', buff)
-        print('---------------------')
-        '''
-        self.instance.write('DEL4')  # set EOI
+        self.instance.write('DEL2')  # set EOI
         time.sleep(4)
 
 
@@ -282,10 +258,16 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
         start = datetime.datetime.now().timestamp()
+        try:
+            self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        except:
+            self.no_val=801
+            self.logger.warning('occured a tmo in fft req data')
+
         fft_delay = self.no_val / self.span
         # fft_delay = fft_delay+int(avg_no)
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
-        # self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+
         #self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
@@ -426,8 +408,8 @@ class EquipmentFftFrequencyCorr(Equipment):
                 self.values[i] = v
 
     def calculate_obw(self):
-        obw = [None] * self.no_val
-        self.trac = [None] * self.no_val
+        obw = [None] * len(self.values)
+        self.trac = [None] * len(self.values)
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
@@ -481,6 +463,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # calculate in dBuV
         # calculate the highest level
         trac_interpolation = self.trac
+        self.logger.warning('ESMB-FFT trac len:' + str(len(self.trac)))
         first_max_level = 0.0 #init the min level
         second_max_level=0.0
         first_max_freq = 0
@@ -497,7 +480,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 i_max = i
 
         #we need determine on which is the upper/downer frequency
-        print('fft new max level and freq:'+str(first_max_level)+','+str(first_max_freq))
+        #print('fft new max level and freq:'+str(first_max_level)+','+str(first_max_freq))
 
 
         for i, v in enumerate(trac_interpolation):
@@ -532,7 +515,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 min_diff=abs(amp_interpol_diff)
                 interpolation_index=index
 
-            delta_level_lookup_part = round(delta_level_lookup_part + 0.2, 2)
+            delta_level_lookup_part = round(delta_level_lookup_part + 0.1, 2)
             index = index + 1  # determine the resolution of the lookup tables
 
 
@@ -546,7 +529,10 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         seek_level=self.highest['seek_level'] = first_max_level+level_correction
 
-        # print('esmb seek level'+str(seek_level))
-        # print(seek_freq)
+        self.logger.warning('ESMB-FFT measured MAX value:'+str(first_max_level))
+        self.logger.warning('ESMB-FFT measured MAX freq:' + str(first_max_freq))
+        self.logger.warning('ESMB-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('ESMB-FFT calculated MAX freq:' + str(seek_freq))
+
         return float(seek_freq)
         # interpolation end

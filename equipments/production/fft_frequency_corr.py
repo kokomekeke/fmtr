@@ -296,11 +296,10 @@ class EquipmentFftFrequencyCorr(Equipment):
         fft_delay = self.no_val / self.span
         # fft_delay = fft_delay+int(avg_no)
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
-        # self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
-        self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
+        self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
-        """  801 pont - 1 a kerek értékekért """
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(15.0, "READOUT")
@@ -447,6 +446,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # calculate in dBuV
         # calculate the highest level
         trac_interpolation = self.trac
+        self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         first_max_level = 0.0  # init the min level
         second_max_level = 0.0
         first_max_freq = 0
@@ -463,7 +463,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 i_max = i
 
         # we need determine on which is the upper/downer frequency
-        print('fft new max level and freq:' + str(first_max_level) + ',' + str(first_max_freq))
+        #print('fft new max level and freq:' + str(first_max_level) + ',' + str(first_max_freq))
 
         for i, v in enumerate(trac_interpolation):
             if (v >= second_max_level and i != i_max):
@@ -471,7 +471,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 second_max_freq = start_freq_max + (i * freq_step_max)
                 i_max_second = i
 
-        print('fft new max level and freq:' + str(second_max_level) + ',' + str(second_max_freq))
+        #print('fft new max level and freq:' + str(second_max_level) + ',' + str(second_max_freq))
 
         # initialize the lookup tables
         delta_level_corr_lookup = "1.42,1.33,1.23,1.14,1.05,0.97,0.89,0.81,0.74,0.67,0.61,0.55,0.49,0.43,0.38,0.33,0.29,0.25,0.21,0.18,0.14,0.12,0.09,0.07,0.05,0.04,0.02,0.01,0.01,0.00,0.00"  # these corrections are in dB
@@ -496,7 +496,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 min_diff = abs(amp_interpol_diff)
                 interpolation_index = index
 
-            delta_level_lookup_part = round(delta_level_lookup_part + 0.2, 2)
+            delta_level_lookup_part = round(delta_level_lookup_part + 0.1, 2) #TODO probably the 0.2 is not correct
             index = index + 1  # determine the resolution of the lookup tables
 
         level_correction = float((delta_level_corr_lookup.split(","))[interpolation_index])
@@ -510,7 +510,11 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         seek_level = self.highest['seek_level'] = first_max_level + level_correction
 
-        # print('esmb seek level'+str(seek_level))
-        # print(seek_freq)
+        self.logger.warning('EK-FFT measured MAX value:' + str(first_max_level))
+        self.logger.warning('EK-FFT measured MAX freq:' + str(first_max_freq))
+        self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('EK-FFT calculated MAX freq:' + str(seek_freq))
+
+
         return float(seek_freq)
         # interpolation end

@@ -156,6 +156,11 @@ devices:
           q: "LWBAND?"
           r: "LWBAND +11.7500000E+03"
 
+      start_freq_req_mhz:
+
+        setter:
+          q: "STRFMHZ {:}"
+
 
       stop_freq_req:
 
@@ -165,6 +170,11 @@ devices:
         getter:
           q: "UPBAND?"
           r: "UPBAND +12.2500000E+03"
+
+      stop_freq_req:
+
+        setter:
+          q: "STPFMHZ {:}"
 
       hanning:
 

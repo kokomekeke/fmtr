@@ -237,10 +237,15 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
 
         #start = datetime.datetime.now().timestamp()
-        fft_delay = self.no_val / self.span
+        #fft_delay = self.no_val / self.span
         # fft_delay = fft_delay+int(avg_no)
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
-        # self.no_val = int(self.instance.query('REQDTN').split(' ')[1])
+        try:
+            self.no_val = int(self.instance.query('REQDTN').split(' ')[1])
+        except:
+            self.no_val=801
+            self.logger.warning('occured error in data num req')
+
         #self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
         self.init_results(self.no_val)
         """  801 pont - 1 a kerek értékekért """
