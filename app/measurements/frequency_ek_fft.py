@@ -121,7 +121,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         #print('act db:' + str(additional_eq_db))
 
         self.equipment_params['ek895_fft_mixer'] = 0  # float(GlobalVar.get(key='ek895_fft_mixer').value)
-        self.equipment_params['ek895_fft_freq_error'] = 0  # float(GlobalVar.get(key='ek895_fft_freq_error').value)
+        self.equipment_params['ek895_fft_freq_error'] = float(GlobalVar.get(key='ek895_fft_freq_error').value)
 
         self.min_limit = config['min_limit_f']
         self.max_limit = config['max_limit_f']
@@ -208,6 +208,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         values = [float(d['y']) for d in kwargs['chart']]
 
+        #print('curr freq error:'+str(self.equipment_params['ek895_fft_freq_error']))
+
 
         return dict(
             **kwargs,
@@ -236,6 +238,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
 
+        print('ek freq correction:'+str(self.equipment_params['ek895_fft_freq_error']))
         calculation = dict(
             # freq_error=self.equipment_params['ek895_fft_freq_error'],
             seek_freq=kwargs['seek_freq']+float(self.equipment_params['ek895_fft_freq_error']),
