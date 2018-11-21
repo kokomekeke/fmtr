@@ -350,30 +350,25 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            interpolated_freq = self.calculate_highest_level()
+            interpolated_freq = self.calculate_highest_level_smh()
 
-            self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
+            self.freq_error = self.calc_frequency_error(interpolated_freq)
 
             yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs,
                        obw_data=self.obw_data, highest=self.highest)
 
-    def calc_frequency_error(self, spectrum, interpolated):
+    def calc_frequency_error(self,  interpolated):
+        #the intepolated freq is coming from interpolation function
         self.max_value = -200
         ref_freq = 0
         ref_i = 400
         error_i = 0
         error_freq = 0
 
-        freq_step = ((float(self.stop_freq) - float(self.start_freq)) / float(len(spectrum)))
 
-        print('ez a center' + str(401 * freq_step) + 'ez a stop' + str(self.stop_freq) + 'ez a start' + str(
-            self.start_freq))
         print('ez az interpolated' + str(interpolated))
+        #TODO calibrate to the center freq
         self.error_freq = self.center_freq - (interpolated)
-        # self.error_freq = self.start_freq+(401*freq_step) - (interpolated)
-
-        print('error:' + str(self.error_freq) + 'step:' + str(freq_step))
-
         self.freq_error['freq_error'] = (self.error_freq)
 
         return self.freq_error
@@ -519,5 +514,30 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.logger.warning('EK-FFT calculated MAX freq:' + str(seek_freq))
 
 
+        return float(seek_freq)
+        # interpolation end
+
+    def calculate_highest_level_smh(self):
+        #TODO this interpolation method is corresponding to 200 page of SMH
+        freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
+        trac_interpolation = self.trac
+        self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
+        (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
+        print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
+        #TODO carrying out the interpolation
+        numerator_sum=0
+        denominator_sum=0
+        for i in range(max_index-3, max_index+3, 1):
+            print('curr freq in interp:'+str((i*freq_step)+self.start_freq))
+            numerator_sum+=float(trac_interpolation[i])*((i*freq_step)+self.start_freq)
+            denominator_sum+=float(trac_interpolation[i])
+
+        seek_freq=numerator_sum/denominator_sum
+
+        self.logger.warning('EK-FFT measured MAX value:' + str(max_level))
+        self.logger.warning('EK-FFT measured MAX index+freq:' + str(max_index)+',:'+str(freq_step))
+        #self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('EK-FFT calculated MAX freq:' + str(seek_freq))
+        #seek freq is a frequency value what we calculate with the interpolation
         return float(seek_freq)
         # interpolation end

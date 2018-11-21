@@ -373,7 +373,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             # obw számítás, polinomiálás
             self.calculate_obw()
-            self.calculate_highest_level()
+            self.calculate_highest_level_smh()
 
 
             yield dict(
@@ -526,3 +526,29 @@ class EquipmentFrequencyEKFFT(Equipment):
         # print(seek_freq)
 
         # interpolation end
+
+    def calculate_highest_level_smh(self):
+        #TODO this interpolation method is corresponding to 200 page of SMH
+        freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
+        trac_interpolation = self.trac
+        self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
+        (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
+        print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
+        #TODO carrying out the interpolation
+        numerator_sum=0
+        denominator_sum=0
+        for i in range(max_index-3, max_index+3, 1):
+            print('curr freq in interp:'+str((i*freq_step)+self.start_freq))
+            numerator_sum+=float(trac_interpolation[i])*((i*freq_step)+self.start_freq)
+            denominator_sum+=float(trac_interpolation[i])
+
+        seek_freq=numerator_sum/denominator_sum
+
+        self.logger.warning('EK-FFT measured MAX value:' + str(max_level))
+        self.logger.warning('EK-FFT measured MAX index+freq:' + str(max_index)+',:'+str(freq_step))
+        #self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('EK-FFT calculated MAX freq:' + str(seek_freq))
+        #seek freq is a frequency value what we calculate with the interpolation
+
+        self.highest['seek_level'] = max_level
+        self.highest['seek_freq'] = seek_freq
