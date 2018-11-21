@@ -320,10 +320,12 @@ class EquipmentFrequencyEKFFT(Equipment):
         #fft_delay = self.no_val / self.span
         #fft_delay = fft_delay+int(avg_no)
         #fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
-        self.no_val = int(self.instance.query('REQDTN').split(' ')[1])
-
+        try:
+            self.no_val = int(self.instance.query('REQDTN').split(' ')[1])-1
+        except:
+            self.no_val=800
         self.init_results(self.no_val)
-        """  801 pont - 1 a kerek értékekért """
+
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(15.0, "READOUT")
