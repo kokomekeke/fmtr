@@ -13,7 +13,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     SHIFT_NUMBER = 120
     name = 'esmb_fft_frequency_corr'
     FREQ_FFT = 12000
-    NO_VAL = 801
+    NO_VAL = 800
 
     ESMB_CORRECTION_EPSILON = 1.0  # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
 
