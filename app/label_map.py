@@ -236,7 +236,7 @@ labels = {
     },
     'frequency_ek_fft': {
         'antenna': 'Antenna típus',
-        'frequency_f': 'Köztes frekvencia',
+        'frequency_f': 'Közép frekvencia',
         'receiver_frequency_f': "Vételi frekvencia",
         'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
@@ -254,7 +254,7 @@ labels = {
     },
     'fft_frequency_corr': {
         'antenna': 'Antenna típus',
-        'frequency_f': 'Köztes frekvencia',
+        'frequency_f': 'Közép frekvencia',
         'receiver_frequency_f': "Vételi frekvencia",
         'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
