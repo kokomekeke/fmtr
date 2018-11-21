@@ -52,17 +52,23 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 #PostgreSQL
 
 ## Beüzemelés - Linux rendszereken
-1. `sudo apt install postgresql-9.5 postgresql-contrib-9.5`
-2. `sudo -i -u postgres`
-3. `createuser --interactive`
+1. Ubuntu 18.10-on elöször hozzá kell adni a PostgreSQL Apt Repository-t:
+
+``sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt/ `lsb_release -cs`-pgdg main" >> /etc/apt/sources.list.d/pgdg.list'``
+
+`wget -q https://www.postgresql.org/media/keys/ACCC4CF8.asc -O - | sudo apt-key add -`
+
+2. `sudo apt install postgresql-9.5 postgresql-contrib-9.5`
+3. `sudo -i -u postgres`
+4. `createuser --interactive`
     * Enter name of role to add: `fmeter`
     * Shall the new role be a superuser? (y/n) `y`
-4. `psql`
+5. `psql`
     * `ALTER USER fmeter WITH PASSWORD 'qwe123';`
     * `\q`
-5. `createdb fmeter --owner=fmeter`
-6. `createdb fmeter.dev --owner=fmeter`
-7. `exit`
+6. `createdb fmeter --owner=fmeter`
+7. `createdb fmeter.dev --owner=fmeter`
+8. `exit`
 
 ## Adatbázis törlése
 Az alábbi parancsok törlik az adatbázist az összes mentett adattal együtt!
