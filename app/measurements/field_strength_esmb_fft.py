@@ -257,7 +257,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
         calculation = dict(
             # freq_error=self.equipment_params['esmb_fft_freq_error'],
-            seek_freq=kwargs['seek_freq'],
+            seek_freq=kwargs['seek_freq']+self.equipment_params['esmb_fft_freq_error'],
             seek_level=kwargs['seek_level'],
         )
 
