@@ -97,7 +97,7 @@ class EquipmentFieldStrengthEK(Equipment):
                     self.compensation_level = (self.query_instance('A00L?'))
                 else:
                     break
-            except UnicodeDecodeError:
+            except:
                 print('error a rendszerben')
             time.sleep(1)
 

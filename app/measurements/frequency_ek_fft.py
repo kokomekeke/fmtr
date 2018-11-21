@@ -241,7 +241,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         print('ek freq correction:'+str(self.equipment_params['ek895_fft_freq_error']))
         calculation = dict(
             # freq_error=self.equipment_params['ek895_fft_freq_error'],
-            seek_freq=kwargs['seek_freq']+float(self.equipment_params['ek895_fft_freq_error']),
+            seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
         )
 
