@@ -12,7 +12,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     SHIFT_NUMBER = 120
     name = 'fft_frequency_corr'
     FREQ_FFT = 12000
-    NO_VAL = 801
+    NO_VAL = 800 #TODO it is coming with the length of the measure
 
     EK_CORRECTION_EPSILON = 1.0  # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
 
@@ -145,7 +145,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         self.logger.info('ek freki: ' + str(self.ek_freq))
 
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
-        step = float(float(self.config['span_f']) / data_len)
+        step = float(float(self.config['span_f']) / (data_len-1))
 
         # TODO hogyan számoljuk ki a frekvenciatartományt?
 

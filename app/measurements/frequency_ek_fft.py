@@ -12,7 +12,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     name = 'frequency_ek_fft'
     # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük el
     FREQ_FFT = 12000
-    NO_VAL = 801
+    NO_VAL = 800 #TODO it is coming with the length of the measure
 
     equipment_param_keys = [
         'frequency_f',
@@ -140,7 +140,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.ek_freq = int(norm_form)
 
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
-        step = float(float(self.config['span_f']) / data_len)
+        step = float(float(self.config['span_f']) / (data_len-1))
 
         # start = float(self.config['start_f'])
         # step = float(float(self.config['span_f']) / data_len)
