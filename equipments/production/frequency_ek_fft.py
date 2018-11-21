@@ -74,7 +74,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
 
-        self.init_results(self.no_val)
+        #self.init_results(self.no_val)
 
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',

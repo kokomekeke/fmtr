@@ -118,7 +118,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
         self.equipment_params['port_f'] = additional_eq_db.port
-        print('act db:' + str(additional_eq_db))
+        #print('act db:' + str(additional_eq_db))
 
         self.equipment_params['ek895_fft_mixer'] = 0  # float(GlobalVar.get(key='ek895_fft_mixer').value)
         self.equipment_params['ek895_fft_freq_error'] = 0  # float(GlobalVar.get(key='ek895_fft_freq_error').value)
@@ -170,6 +170,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
+
+        #print('curr step:' + str(step) + 'end index:' + str(index) + 'curr chart data:' + str(chart_data))
 
         return dict(chart=chart_data)
 
