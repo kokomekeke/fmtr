@@ -71,7 +71,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         esmb_ip_addr = str(parameters['ip_addr_f'])
         esmb_port = str(parameters['port_f'])
 
-        self.init_results(self.no_val)
+        #self.init_results(self.no_val)
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
         self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
@@ -181,6 +181,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # time.sleep(0.5)
 
     def init_results(self, no_val):
+        print('init res with val:'+str(no_val))
         self.no_val = no_val
         self.freq_step = self.span / (no_val)
         self.values = [None] * no_val
@@ -241,14 +242,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # fft_delay = fft_delay+int(avg_no)
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         try:
-            self.no_val = int(self.instance.query('REQDTN').split(' ')[1])
+            self.no_val = int(self.instance.query('REQDTN').split(' ')[1])-1
         except:
-            self.no_val=801
+            self.no_val=800
             self.logger.warning('occured error in data num req')
 
-        #self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
         self.init_results(self.no_val)
-        """  801 pont - 1 a kerek értékekért """
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(15.0, "READOUT")
@@ -272,19 +271,20 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         print('trace.........:' + str(trace))
 
-        trac = trace.split('SPCADV')[1]
+        trac = trace.split(' ')[1]
         print('trac..........: ', trac)
         # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
         trac_elem=trac.split(',')
         print('trac len:'+str(len(trac_elem)))
+        print('trac elements:'+str(trac_elem))
         self.no_val=len(trac_elem)
         trac=""
-        for i_err_handle in range(0, len(trac_elem)-1): #TODO get the no of values from sw
+        for i_err_handle in range(0, len(trac_elem)): #TODO get the no of values from sw
             #print('zero samp:'+str(trac_elem[0]))
             #print('end samp:' + str(trac_elem[799]))
             try:
                 act_elem=float(trac_elem[i_err_handle])
-                if i_err_handle==1:
+                if i_err_handle==0:
                     trac=str(act_elem)
                 else:
                     trac=trac+','+str(act_elem)
@@ -297,15 +297,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 else:
                     trac=trac+','+str(act_elem)
 
-
+        print('trac len before parse:'+str((trac)))
         spectrum_array = self.parse_trace(trac)
+        print('trac len after parse:' + str(len(spectrum_array)))
         if float(min(spectrum_array)) < -800:
             self.logger.warning('occured instrument error during readout')
             #print('goto config')
             # TODO goto config, begin process again
             self.config(parameters=parameters)
         else:
-            print('spectrum_array: ', spectrum_array)
+            #print('spectrum_array: ', spectrum_array)
 
             if len(spectrum_array) != self.no_val:
                 self.init_results(len(spectrum_array))
@@ -335,11 +336,13 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 obw_data=self.obw_data,
                 highest=self.highest,
                 amp_k_fact=self.amp_k_fact,
-                delay_time=fft_delay)
+                delay_time=len(self.values))
 
     def parse_trace(self, trac):
+        #print('incoming trace in parse:'+str(trac))
         splitted_trac = trac.split(",")
         spectrum_array = []
+        #print('0 element in parse:'+str(splitted_trac[0]))
         for raw_item in splitted_trac:
             try:
                 item = float(raw_item)
@@ -367,8 +370,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('data req avg:' + str(self.values))
 
     def calculate_obw(self):
-        obw = [None] * self.no_val
-        self.trac = [None] * self.no_val
+        print('curr values:'+str(self.values))
+        obw = [None] * len(self.values)
+        print('curr len of val:'+str(len(self.values)))
+        self.trac = [None] * len(self.values)
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))

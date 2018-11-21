@@ -13,10 +13,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     name = 'field_strength_esmb_fft'
     # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük elv
     FREQ_FFT = 75000
-    NO_VAL = 801
     esmb_measure = None
     alert_status = 'Normal'
     seek_level = 0
+    NO_VAL=800
 
     equipment_param_keys = [
         'frequency_f',
@@ -114,7 +114,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     def config_equipment(self, config):
         self.config = config
-        self.config['no_val_f'] = self.NO_VAL
+        self.config['no_val_f']=self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
@@ -164,6 +164,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         data = kwargs['result']
         # TODO handle not accetable data, here we can handle the exception
         print('act data:' + str(data))
+        print('act data len:' + str(data))
         data_len = len(data)
 
         self.calculate_chunk_len(data_len)
@@ -171,7 +172,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         norm_form = int((self.config['receiver_frequency_f']))
         self.esmb_freq = int(norm_form)
         start = float(self.esmb_freq) - (float(self.config['span_f']) / 2)
-        step = float(float(self.config['span_f']) / data_len)
+        step = float(float(self.config['span_f']) / (data_len-1))
 
         self.amp_k_fact = kwargs['amp_k_fact']
         self.current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
@@ -184,8 +185,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
         self.antenna_factor = self.equipment_params['k_factor']
         print('actual antenna factor:' + str(self.antenna_factor))
+        print('actual data for process:' + str(data))
 
         if data_len < self.data_target_len * 2:
+            print('curr incoming data len:'+str(len(data)))
             for v in data:
                 k_factor = self.antenna_factor + self.amp_k_fact + self.current_mixer_k_factor
 
@@ -194,12 +197,14 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                 frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
 
                 chart_data.append(dict(
-                    x=frequency_corrected_current_x,
+                    #x=frequency_corrected_current_x,
+                    x=current_x,
                     y=self.do_calculation(
                         value=v,
                         k_factor=k_factor,  # TODO get the k_fact and amp_k_fact
-                        # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor,
+                        #k_factor=0,
                         shift_number=self.SHIFT_NUMBER),
+                        #shift_number=0),
                 ))
                 chart_limit_min_data.append(dict(
                     x=frequency_corrected_current_x,
@@ -241,6 +246,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                 ))
 
                 index += 1
+
+        print('curr step:'+str(step)+'end index:'+str(index)+'curr chart data:'+str(chart_data))
 
         return dict(chart=chart_data, chart_limit_min=chart_limit_min_data, chart_limit_max=chart_limit_max_data)
 
