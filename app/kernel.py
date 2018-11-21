@@ -170,15 +170,20 @@ class Kernel(Command, LoggableMixin):
 
                 # Eszköz szintű jogosultságok frissítése
                 from app import EquipmentPermission
-                from app.models import User, EquipmentRoles, Role
+                from app.models import User, Role
                 from app.models import db_session
-                for right in db_session.query(Role).join('equipment_roles').join('users').filter(User.id == current_user.id):
+                for right in db_session.query(Role).join('equipment_roles').join('users').filter(*[
+                    User.id == current_user.id
+                ]):
                     identity.provides.add(app.EquipmentCreateNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentModifyNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentDeleteNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentRunNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentExportNeed(str(right.equipment_id)))
                     identity.provides.add(app.EquipmentScheduleNeed(str(right.equipment_id)))
+
+                    permissions = ",".join(str(p) for p in identity.provides)
+                    auth_logger.debug('Permissions of %s: %s' % (current_user.username, permissions))   
 
             # Szerepkörök frissítése adatbázisból
             if hasattr(current_user, 'roles'):
@@ -197,9 +202,7 @@ class Kernel(Command, LoggableMixin):
                         identity.provides.add(app.AllModifyNeed())
                         identity.provides.add(app.AllDeleteNeed())
 
-            if hasattr(current_user, 'id'):
-                permissions = ",".join(str(p) for p in identity.provides)
-                auth_logger.debug('Permissions of %s: %s' % (current_user.username, permissions))
+
 
     def initial_logging(self):
         coloredlogs.install(
@@ -575,6 +578,7 @@ class Server(Kernel, Command):
                 raise ApplicationException(message='No workstation found with name "%s"' % workstation)
         except BaseException as ex:
             self.app.logger.error(str(ex))
+            traceback.print_exc()
             raise ApplicationException(cause=ex, message='Workstation initialization failed')
 
     def startup_parameter_validation(self, kwargs):
@@ -696,6 +700,8 @@ class Server(Kernel, Command):
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
 
+        from app.controllers.data import blueprint as data_blueprint
+
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
@@ -723,6 +729,7 @@ class Server(Kernel, Command):
         self.app.register_blueprint(home_blueprint)
         current_app.logger.info("- %s" % home_blueprint.name)
         self.app.register_blueprint(schedule_blueprint)
+        self.app.register_blueprint(data_blueprint)
 
     def register_middlewares(self):
         self.app.logger.info("registering the middlewares")

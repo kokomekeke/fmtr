@@ -10,6 +10,7 @@ class MeasureServiceSATTandberg(MeasureService):
     measure_results = []
 
 
+
     equipment_param_keys = [
 
         'interval',
@@ -50,6 +51,51 @@ class MeasureServiceSATTandberg(MeasureService):
         #TODO lock request before measure
 
         super().config_equipment(self.equipment_params)
+
+    @property
+    def presentation(self):
+        return [
+            dict(
+                id='chart1',
+                result_name=self.client_result_name,
+                data_key='data',
+                labels_key='labels',
+                title='Bemeneti szint',
+                color='red',
+                horizontal_title='Idő',
+                vertical_title='Bemeneti szint [dBm]',
+            ),
+            dict(
+                id='chart2',
+                result_name=self.client_result_name,
+                data_key='data_cn',
+                labels_key='labels',
+                title='C/N',
+                color='green',
+                horizontal_title='Idő',
+                vertical_title='C/N [dB]',
+            ),
+            dict(
+                id='chart3',
+                result_name=self.client_result_name,
+                data_key='data_margin',
+                labels_key='labels',
+                title='C/N tartalék',
+                color='blue',
+                horizontal_title='Idő',
+                vertical_title='C/N tartalék [dB]',
+            ),
+            dict(
+                id='chart4',
+                result_name=self.client_result_name,
+                data_key='data_ber',
+                labels_key='labels',
+                title='BER',
+                color='yellow',
+                horizontal_title='Idő',
+                vertical_title='BER []',
+            ),
+        ]
 
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['result']

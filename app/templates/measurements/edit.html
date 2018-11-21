@@ -1,8 +1,9 @@
 {% extends "layout.html" %}
 
+
 {% block head_scripts %}
-<script type="text/javascript"
-        src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
+<link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
 {% endblock %}
 
 {% block title %} {% if measure.id %} {{ measure.name  }} {% else %} {{ equipment.name }} {% endif %} {% endblock %}

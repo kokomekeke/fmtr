@@ -119,7 +119,7 @@ class EquipmentNarda(Equipment):
                 return 0
 
             #print('narda_res' + str(results))
-            print(det)
+            # print(det)
             measurement = results.split("\r")
             #print(measurement[2])
 

@@ -109,6 +109,7 @@ class Scheduler:
             # self._make_job_from_schedule_and_queue(schedule_db=schedule_entity)
 
     def get_trigger(self, start_date, end_date=None):
+
         app.kernel().app.logger.info("getting triggers in scheduler calss")
         trigger = None
         if self.schedule_data['type'] == 'interval':
@@ -137,8 +138,8 @@ class Scheduler:
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
         #self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure.equipment.slug)
-       
 
+        #print('queue the job'+str(schedule_db))
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(
                 schedule_db.start_date,
@@ -156,7 +157,6 @@ class Scheduler:
                     self.measure.name,
                     self.measure_configuration,
                     self.run_type,
-                    #self.measure.equipment.que_id
                 ]
             )
             schedule_db.job_id = job.id
@@ -303,20 +303,37 @@ class Scheduler:
 
     def __configure_sched_model_common(self, schedule):
         if self.schedule_data['type'] == 'interval':
-            schedule.start_date = self.schedule_data['start_date']
-            schedule.end_date = self.schedule_data['end_date']
+            schedule.start_date = self.schedule_data['start_date'].replace(tzinfo=pytz.UTC)
+            schedule.end_date = self.schedule_data['end_date'].replace(tzinfo=pytz.UTC)
         elif self.schedule_data['type'] == Schedule.TYPE_INFINITE:
-            schedule.start_date = self.schedule_data['start_date']
+            schedule.start_date = self.schedule_data['start_date'].replace(tzinfo=pytz.UTC)
         else:
-            schedule.start_date = self.schedule_data['run_date']
-            schedule.end_date = self.schedule_data['run_date'] \
-                                + timedelta(seconds=self.measure_time)
-        schedule.created_at = datetime.datetime.now()
+            schedule.start_date = self.schedule_data['run_date'].replace(tzinfo=pytz.UTC)
+            schedule.end_date = self.schedule_data['run_date'].replace(tzinfo=pytz.UTC) + timedelta(seconds=self.measure_time)
+        schedule.created_at = datetime.datetime.now().replace(tzinfo=pytz.UTC)
         schedule.trigger_metadata = jsonpickle.encode(self.schedule_data)
         schedule.type = self.schedule_data['type']
 
     @staticmethod
-    def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type):
+    #def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type, que_id):
+    def queue_job(*args):
+        #print('meas parameters:'+str(args))
+    #    print('arguments:'+str(kwargs))
+    #    print('arguments args:'+str(args))
+    #    schedule_id=args[0]
+    #    print('schedule id:'+str(schedule_id))
+    #    eq_name=kwargs['eq_name']
+    #    measure_name=kwargs['measure_name']
+    #    measure_data=kwargs['measure_data']
+    #    run_type=kwargs['run_type']
+        #TODO get the names from kwargs
+        schedule_id=args[0]
+        eq_name = args[1]
+        measure_data = args[3]
+        run_type = args[4]
+        measure_name = args[2]
+
+
         #TODO from this point we should use que id's instead of eq_names
         que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
         app.kernel().app.logger.info("Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
@@ -333,6 +350,7 @@ class Scheduler:
                               run_type=run_type, que_id=que_id, eq_name=eq_name)
 
     def dequeue_job(self, schedule_id):
+
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
@@ -344,3 +362,4 @@ class Scheduler:
         print('deque act que id:'+str(que_id))
         queue_handler = app.kernel().service('queue_handler_'+str(que_id))  # type: QueueHandler
         queue_handler.remove_job(schedule_id=schedule_db.id)
+

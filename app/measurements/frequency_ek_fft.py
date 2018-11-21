@@ -1,6 +1,6 @@
 from app.common import Alert
 from app.measurements.base import *
-from app.models import Equipment as Equipment_db
+from app.models import Equipment as Equipment_db, Measure
 
 
 @kernel.service_decorator('frequency_ek_fft')
@@ -78,6 +78,15 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
+
+    def resolve_minor_configurations(self, run: MeasureRun):
+        """
+        A seged meres konfiguraciojanak feloldasa
+        :param run:
+        :return:
+        """
+        if 'ek_id' in run.measure.configuration:
+            run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['ek_id'])
 
     @property
     def horizontal_title(self):
@@ -214,7 +223,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in kwargs['chart']]
-        print('current values:' + str(values))
+        self.logger.debug('current values:' + str(values))
         return dict(
             **kwargs,
             min=min(values),

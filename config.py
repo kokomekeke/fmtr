@@ -7,10 +7,10 @@ import os
 class Config(object):
     SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_POOL_SIZE = 80
-    SQLALCHEMY_POOL_TIMEOUT = 10
+    SQLALCHEMY_POOL_SIZE = 800
+    SQLALCHEMY_POOL_TIMEOUT = 5
     SQLALCHEMY_MAX_OVERFLOW = 10
-    SQLALCHEMY_POOL_RECYCLE = 15
+    SQLALCHEMY_POOL_RECYCLE = 10
 
     WORKSTATION_ID = 1
     WTF_CSRF_ENABLED = False
@@ -40,9 +40,11 @@ class Config(object):
     LOGGING_LEVEL = logging.DEBUG
     STORAGE_HOST='10.0.2.3'
     ETH_GPIB2_HOST = '10.0.1.5' #sarga eth-gpib interfesz, ezen van a HP a fahazban
+    ETH_GPIB2_RESOURCES=[2, 3] #from the point of status request, put here the eq id
     ETH_GPIB1_HOST = '10.0.1.8' #sarga eth-gpib interfesz, ezen van az FFT a fahazban
     ETH_GPIB2_PORT = '1234'
     ETH_GPIB1_PORT = '1234'
+    ETH_GPIB1_RESOURCES=[ 6, 8] #from the point of status request, put here the eq id
 
     RESOURCE_MANAGER = 'eth_gpib'
 

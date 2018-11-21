@@ -257,7 +257,8 @@ class EquipmentFrequencyEKFFT(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = str(parameters['avg_no_f'])
         ek_port= str(parameters['port_f'])
-        ek_port = 'ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
+        print('curr ek port:'+str(ek_port))
+        #ek_port = 'ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
         #ek_port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
         baud_rate = 2400
         parity_value = 'odd'

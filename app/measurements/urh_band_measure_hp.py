@@ -5,7 +5,7 @@ from sqlalchemy import desc
 import app
 from app.common import ArrayAlert
 from app.measurements.base import *
-from app.models import Antenna
+from app.models import Antenna, Measure
 from app.models import Equipment as Equipment_db
 
 
@@ -48,6 +48,15 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
+
+    def resolve_minor_configurations(self, run: MeasureRun):
+        """
+        A seged meres konfiguraciojanak feloldasa
+        :param run:
+        :return:
+        """
+        if 'adam_id' in run.measure.configuration:
+            run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['adam_id'])
 
     def config_equipment(self, config):
         self.config = config

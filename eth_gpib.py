@@ -3,10 +3,13 @@ import subprocess
 print('IMPORT ETH_GPIB')
 import datetime
 import threading
+import serial
 from threading import *
 import time
 import visa
 import app
+import socket
+import ipaddress
 from visa import constants as constants_visa
 
 lock1 = threading.Lock()
@@ -24,6 +27,7 @@ def test_resource_manager(current_ip_addr):
         return 3 # == 'VISA'
 
 
+
 class ResourceManager(Thread):
     backend_for_phy = backend=''
     first_card_addr=''
@@ -33,14 +37,9 @@ class ResourceManager(Thread):
     def __init__(self, backend):
         self.backend=ResourceManager.backend_for_phy=backend
         Thread.__init__(self)
-        print('eth gpib card')
 
         global backend_for_later
         rm = visa.ResourceManager(self.backend)
-
-        print('============================================================')
-        print('ITT PÉDÁNYOSODIK AZ ETH_GPIB')
-        print('============================================================')
 
     def list_resources(self):
         rm = visa.ResourceManager(self.backend)
@@ -61,14 +60,82 @@ class ResourceManager(Thread):
         print('============================================================')
 
     @staticmethod
-    def test(ip_to_check):
+    def test(addr_to_check):
+        #print('addr before validation:'+str(addr_to_check))
+
         try:
-            status = int(not subprocess.check_call(['ping', '-c1', str(ip_to_check)],
-                                                    stdout=subprocess.DEVNULL,
-                                                    stderr=subprocess.DEVNULL))
-        except:
-            status = 0
-        time.sleep(0.2) # Todo: Kelll ez nekünk?
+            addr_valid = ipaddress.ip_address(addr_to_check)
+            #print('addr_valid:' + str(addr_valid) + ',' + str(addr_to_check))
+            #print('accepted addr:' + str(addr_to_check))
+            try:
+                status = int(not subprocess.check_call(['ping', '-c1', str(addr_to_check)],
+                                                        stdout=subprocess.DEVNULL,
+                                                        stderr=subprocess.DEVNULL))
+            except:
+                status = 0
+        except ValueError:
+            #carry out the test for non-IP addresses
+            #TODO we can using the simple resource manager, valid only GPIB instruments on PCI
+            #TODO for serial instruments we should check it via Pyserial
+            #print('NOT an IP instrument!')
+            try:
+                #useing by normal resources for GPIB
+                gpib_addr=int(addr_to_check)
+                #print('gpib add for check:'+str(gpib_addr))
+                curr_manager=ResourceManager('@py')
+                aval_resources=(curr_manager.list_resources())
+                #print('curr resources:' + str(aval_resources))
+                i=0
+                for i in range(0, len(aval_resources), 1):
+                        status=0
+                        resp_resource=aval_resources[i]
+                        for g_i in range(0, 4, 1):
+                            addr_form='GPIB'+str(g_i)+'::'+str(gpib_addr)+'::INSTR'
+                            if addr_form==str(resp_resource):
+                                status=1
+                                #print('valid gpib addr:'+str(addr_form)+','+str(resp_resource))
+                                break
+                            else:
+                                status=0
+
+
+                #print('exit gpib status:'+str(1))
+            except ValueError:
+                serial_address=str(addr_to_check).split('/')
+
+                fwd_ser='/'+serial_address[1]+'/'+str(serial_address[2])
+                try:
+                    rm=visa.ResourceManager('@py')
+                    instance=rm.open_resource(str(addr_to_check)+'::INSTR', read_termination='\r',
+                                                                write_termination='\r\n')
+                    parity_value='odd'
+                    instance.baud_rate = 2400
+                    instance.data_bits = 7
+                    instance.timeout = 5000
+
+                    # parity setting
+                    # it can be "even" "odd" "none"
+                    if parity_value == "odd":
+                        instance.parity = visa.constants.Parity.odd
+
+                    if parity_value == "none":
+                        instance.parity = visa.constants.Parity.none
+
+                    if parity_value == "even":
+                        instance.parity = visa.constants.Parity.even
+
+
+
+                    stat=1#str((instance.query('A00L?')))
+                    print('mpl:'+str(stat))
+                    if stat!='':
+                        status=1
+                    else:
+                        status=0
+                except:
+                    status=0
+
+
         return status
 
     class open_resource(Thread):

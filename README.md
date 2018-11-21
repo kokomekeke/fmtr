@@ -47,7 +47,7 @@ A telepítés alatt stabil internetkapcsolatra van szükség!
 
 18. `python manage.py runserver --env=[environment] --workstation=[workstation_slug]` - Elindítja a lokális webservert a `http://127.0.0.1:5000/` címen. 
     Böngészőben a böngészősávba beillesztve a címet, már be kell, hogy töltődjön a felület.
-    /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok'
+13. /a amikor pycharmból futtatjuk 'runserver --env=developement --workstation=tarnok -q=5 (khrh-->5, urh-->2, default=5)'
 
 #PostgreSQL
 
@@ -125,3 +125,35 @@ Ez a file tartalmazza az adatbázis kapcsolódásához szükséges beállításo
 https://github.com/cztomczak/cefpython/issues/359
 1. install vc_redist.x86.exe for gui
 * taskkill /F /pid <i>process_id</i>
+
+# Tesztelés
+
+A teszteléshez telepíteni kell:
+
+```bash
+pip install requirements-dev.txt
+```
+
+Unit-tesztek futtatása:
+
+```bash
+pytest --verbose --junit-xml testresults.xml
+```
+
+Tesztek futtatása lefedettség információkkal:
+
+```bash
+coverage run -m pytest
+```
+
+Teszt lefedettségi jelentése:
+
+```bash
+python -m coverage xml -i -o ./coverage.xml
+```
+
+Lintelés:
+
+```bash
+pylint --disable=C fmeter || true
+```
