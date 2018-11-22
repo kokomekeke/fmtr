@@ -98,15 +98,15 @@ const general_chartable = {
         var instance = new Chart(context, options);
 
         // initialize marker
-        instance.marker = new FmeterMarkerView();
-        instance.canvas.parentElement.append(instance.marker);
-        instance.marker.instance = instance;
-        instance.marker.data.index = instance.id;
+//        instance.marker = new FmeterMarkerView();
+//        instance.canvas.parentElement.append(instance.marker);
+//        instance.marker.instance = instance;
+//        instance.marker.data.index = instance.id;
 
 
 
         // initialize marker extension
-        instance.marker.initialize();
+//        instance.marker.initialize();
 
         return instance;
     },

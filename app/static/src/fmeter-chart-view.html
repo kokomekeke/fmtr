@@ -136,6 +136,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             connectedCallback() {
                 super.connectedCallback();
                 this.$.markers.initialize();
+                this.$.markers.render();
             }
 
             createTimeAxis() {
