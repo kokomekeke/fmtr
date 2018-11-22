@@ -202,7 +202,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             onAddMarker() {
                 let index = this.data.index;
-                this.points[index] = this.data;
+                this.points[index] = Object.assign({}, this.data);
                 this.render();
 
                 this.set('selectedMarker', null);
@@ -621,6 +621,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                 };
+
+                this.render();
             }
 
             // render markers all available data curves simultaneously
