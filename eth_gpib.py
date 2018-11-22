@@ -53,20 +53,12 @@ class ResourceManager(Thread):
         ResourceManager.second_card_addr=second_card_addr
         ResourceManager.second_card_port=second_card_port
 
-        #print('============================================================')
-        #print('ITT ÁLLÍTJUK BE AZ ETH_GPIB ADATAIT')
-        #print('GPIB0: %s:%s' % (ResourceManager.first_card_addr, ResourceManager.first_card_port))
-        #print('GPIB1: %s:%s' % (ResourceManager.second_card_addr, ResourceManager.second_card_port))
-        #print('============================================================')
-
     @staticmethod
     def test(addr_to_check):
         #print('addr before validation:'+str(addr_to_check))
 
         try:
             addr_valid = ipaddress.ip_address(addr_to_check)
-            #print('addr_valid:' + str(addr_valid) + ',' + str(addr_to_check))
-            #print('accepted addr:' + str(addr_to_check))
             try:
                 status = int(not subprocess.check_call(['ping', '-c1', str(addr_to_check)],
                                                         stdout=subprocess.DEVNULL,
@@ -74,18 +66,8 @@ class ResourceManager(Thread):
             except:
                 status = 0
         except ValueError:
-
-            #carry out the test for non-IP addresses
-            #TODO we can using the simple resource manager, valid only GPIB instruments on PCI
-            #TODO for serial instruments we should check it via Pyserial
-            #print('NOT an IP instrument!')
-
-
-
-            #TODO select by resources!!! separete into SERIAL/GPIB
             if len(addr_to_check)<=2:
-                #print('GPIB addr:'+str(len(addr_to_check)))
-                #TODO useing by normal resources for GPIB
+
                 gpib_addr=int(addr_to_check)
                 #print('gpib add for check:'+str(gpib_addr))
                 curr_manager=ResourceManager('@py')
@@ -93,14 +75,8 @@ class ResourceManager(Thread):
                     aval_resources=(curr_manager.list_resources())
                     #TODO sample resources
                     #aval_resources=('GPIB0::8::INSTR', 'ASRL/dev/ttyS8::INSTR', 'ASRL/dev/ttyS7::INSTR', 'ASRL/dev/ttyS6::INSTR', 'ASRL/dev/ttyS5::INSTR', 'ASRL/dev/ttyS4::INSTR', 'ASRL/dev/ttyS1::INSTR', 'ASRL/dev/ttyS0::INSTR')
-                    #TODO bad resource message
-                    #aval_resources=('xlhiuhgxusgxsugxszugxszugxszuxg zxsghxvsghxftzyíhwzquiq7w28w kxslkx\nuhszux')
-
-                    #print('search in gpib' + str(aval_resources))
                     i=0
                     status = 0
-
-                    #print('lenght of resource:'+str(len(aval_resources)))
                     for i in range(0, len(aval_resources), 1):
                                 resp_resource=aval_resources[i]
                                 for g_i in range(0, 4, 1):
@@ -149,8 +125,6 @@ class ResourceManager(Thread):
                 except:
                     status=0
 
-
-        #print('result status:'+str(status))
 
         return status
 
@@ -308,8 +282,7 @@ class ResourceManager(Thread):
             else:
                 addr_prefix=self.gpib_d
 
-            #print('found seps:'+str(searced_separators))
-            #print('curr gpib addr:' + str(addr_prefix))
+
             if (addr_prefix == ('GPIB2')):
                 # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                 lock2.acquire()
@@ -346,9 +319,6 @@ class ResourceManager(Thread):
                 # for URH ws
                 lock3.acquire()
 
-
-                #print('current addr:'+str(self.addressing))
-                #print('curr addr:'+str(self.query('++addr')))
                 self.card.write(self.addressing)
                 time.sleep(0.5)
                 #self.card.write(self.addressing)
