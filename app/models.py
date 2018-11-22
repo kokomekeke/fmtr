@@ -828,17 +828,19 @@ class Schedule(db.Model, ModelJsonable):
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
         return result
 
-    def filtered_schedules_table_data(self, from_time=None, to_time=None):
-        q = None
+    @staticmethod
+    def filtered_schedules_table_data(from_time=None, to_time=None):
+        q = db_session.query(Schedule)
+        # q = None
         if from_time is None and to_time is None:
-            q = self.query.outerjoin(Schedule.job) \
+            q = q.outerjoin(Schedule.job) \
                 .outerjoin(Schedule.measure) \
                 .order_by(ScheduledJob.next_run_time.desc()) \
                 .filter(Measure.name != None) \
                 .filter(ScheduledJob.next_run_time != None) \
                 .filter(Schedule.run_type != 'immediate')
         else:
-            q = self.query.outerjoin(Schedule.job) \
+            q = q.outerjoin(Schedule.job) \
                 .outerjoin(Schedule.measure) \
                 .order_by(ScheduledJob.next_run_time.desc()) \
                 .filter(Measure.name != None) \

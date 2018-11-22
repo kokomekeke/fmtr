@@ -58,7 +58,7 @@ def index(from_str, to_str):
         from_time = __str2time(from_str)
         to_time = __str2time(to_str)
 
-    schedules = Schedule().filtered_schedules_table_data(from_time, to_time)
+    schedules = Schedule.filtered_schedules_table_data(from_time, to_time)
 
     # TODO: ExportFormnak általánosabb név...
     filter_form = ExportForm(
