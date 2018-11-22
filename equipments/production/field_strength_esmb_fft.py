@@ -319,7 +319,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             # obw számítás, polinomiálás
             self.calculate_obw()
-            self.calculate_highest_level()
+            self.calculate_highest_level_smh()
 
             print('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
 
@@ -492,4 +492,61 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('esmb seek level' + str(self.highest['seek_level']))
         # print(seek_freq)
 
+        # interpolation end
+
+    def calculate_highest_level_smh(self):
+        #TODO this interpolation method is corresponding to 200 page of SMH
+        freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
+        trac_interpolation = self.trac
+        self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
+        (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
+        print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
+        #TODO carrying out the interpolation
+        numerator_sum=0
+        denominator_sum=0
+        for i in range(max_index-3, max_index+3, 1):
+            print('curr freq in interp:'+str((i*freq_step)+self.start_freq))
+            numerator_sum+=float(trac_interpolation[i])*((i*freq_step)+self.start_freq)
+            denominator_sum+=float(trac_interpolation[i])
+
+        seek_freq=numerator_sum/denominator_sum
+
+        self.logger.warning('ESMB-FFT measured MAX value:' + str(max_level))
+        self.logger.warning('ESMB-FFT measured MAX index+freq:' + str(max_index)+',:'+str(freq_step))
+        #self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('ESMB-FFT calculated MAX freq:' + str(seek_freq))
+        #seek freq is a frequency value what we calculate with the interpolation
+        #TODO calculate the exact level in the knowledge of the exact frequency
+        delta_level_corr_lookup = [1.42,1.33,1.23,1.14,1.05,0.97,0.89,0.81,0.74,0.67,0.61,0.55,0.49,0.43,0.38,0.33,0.29,0.25,0.21,0.18,0.14,0.12,0.09,0.07,0.05,0.04,0.02,0.01,0.01,0.00,0.00]  # these corrections are in dB
+        delta_freq_corr_lookup = [0.50,0.48,0.47,0.45,0.43,0.41,0.40,0.38,0.36,0.35,0.33,0.31,0.29,0.28,0.26,0.24,0.23,0.21,0.19,0.18,0.16,0.14,0.13,0.11,0.10,0.08,0.06,0.05,0.03,0.02,0.00]  # these corrections are in relative so we need multiply by the freq_step
+        if float(seek_freq)>=float((max_index*freq_step)+self.start_freq):
+            #TODO on the right side
+            freq_diff_right=float(seek_freq)-float((max_index*freq_step)+self.start_freq)
+            self.logger.warning('ESMB-FFT right side curr freq diff:' + str(freq_diff_right))
+            freq_diff_rel = float(freq_diff_right) / float(freq_step)
+
+        if float(seek_freq) < float((max_index * freq_step) + self.start_freq):
+            #TODO on the left side
+            freq_diff_left = float((max_index * freq_step) + self.start_freq)-float(seek_freq)
+            self.logger.warning('ESMB-FFT right side curr freq diff:' + str(freq_diff_left))
+
+            freq_diff_rel=float(freq_diff_left)/float(freq_step)
+        #TODO if rel freq diff greater than 0.5 let consider the mirrored lookup table
+        if freq_diff_rel>0.5:
+            freq_diff_rel=freq_diff_rel-0.5
+
+        self.logger.warning('ESMB-FFT rel freq diff:' + str(freq_diff_rel))
+        #TODO carry out the interpolation cycle
+        print('curr len of lookup:'+str(len(delta_freq_corr_lookup)))
+        for i in range(0,len(delta_freq_corr_lookup), 1):
+            print('current index:'+str(delta_freq_corr_lookup[i]))
+            if (float(freq_diff_rel)<=float(delta_freq_corr_lookup[i])) and (float(freq_diff_rel)>float(delta_freq_corr_lookup[i+1])):
+                level_corr=float(delta_level_corr_lookup[i])
+
+        self.logger.warning('ESMB-FFT level corr:' + str(level_corr))
+        seek_level=max_level+level_corr
+
+
+        self.highest['seek_freq']=seek_freq
+        self.highest['seek_level']=seek_level
         # interpolation end
