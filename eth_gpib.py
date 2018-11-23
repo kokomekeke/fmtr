@@ -64,6 +64,7 @@ class ResourceManager(Thread):
                                                         stdout=subprocess.DEVNULL,
                                                         stderr=subprocess.DEVNULL))
             except:
+                app.kernel().app.logger.warning("TCPIP error occured on address:"+str(addr_to_check))
                 status = 0
         except ValueError:
             if len(addr_to_check)<=2:
@@ -87,7 +88,7 @@ class ResourceManager(Thread):
 
                     #print('exit gpib status:'+str(status))
                 except:
-                    app.kernel().app.logger.warning("GPIB PCI error occured")
+                    app.kernel().app.logger.warning("GPIB PCI error occured on address:"+str(addr_to_check))
                     status=0
             else:
                 #carry out for serial instruments
@@ -117,10 +118,12 @@ class ResourceManager(Thread):
 
 
                     stat=1#str((instance.query('A00L?')))
-                    print('mpl:'+str(stat))
+                    #print('mpl:'+str(stat))
                     if stat!='':
                         status=1
+
                     else:
+                        app.kernel().app.logger.warning("SERIAL error occured on address:"+str(addr_to_check))
                         status=0
                 except:
                     status=0
