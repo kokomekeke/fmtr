@@ -105,6 +105,10 @@ class ScheduleHandler {
         t.form.find('#sched_type').change();
 
         t.form.submit(function (e) {
+			if (typeof t.scheduleConfirmModal !== "undefined" && !t.scheduleConfirmModal.confirmed) {
+				t.scheduleConfirmModal.showModal();
+				return false;
+			}
             if (t.status) {
                 return false;
             }
@@ -188,19 +192,22 @@ class ChartScheduleHandler extends ScheduleHandler{
 }
 
 class ScheduleConfirmModal {
-	constructor(confirmModalElement, confirmModalContentElement) {
+	constructor(confirmModalElement, confirmModalContentElement, scheduleModalConfirmButton) {
 		this.confirmModal = $(confirmModalElement)[0];
 		this.modalContentContainer = $(confirmModalContentElement)[0];
+		this.scheduleModalConfirmButton = $(scheduleModalConfirmButton)[0];
 		this.confirmed = false;
 		this.baseSettingInputs = $("#dashboard input, #dashboard select").toArray();
 		this.createBaseSettingItems();
+		let _this = this;
+		this.scheduleModalConfirmButton.addEventListener("click", function(e) { _this.confirmed = true; });
 	}
-		
+	
 	createBaseSettingItems() {
 		let _this = this;
 		this.baseSettingItems = [];
 		this.baseSettingInputs.forEach(function(input) {
-			_this.baseSettingItems.push(new ScheduleConfirmModalItem(input));
+			if (input.type !== "radio" || input.checked) _this.baseSettingItems.push(new ScheduleConfirmModalItem(input));
 		});
 	}
 	
@@ -234,7 +241,7 @@ class ScheduleConfirmModal {
 		let scheduleSettingsContainer = document.createElement("ul");
 		for (let i = 0; i<this.scheduleSettingItems.length; ++i) {
 			this.scheduleSettingItems[i].refresh();
-			scheduleSettingsContainer.append(this.scheduleSettingItems[i].getFormatedContent("li", null, "span", "span"));
+			scheduleSettingsContainer.append(this.scheduleSettingItems[i].getFormatedContent("li", "label", "span", "span"));
 		}
 		this.modalContent.append("Ütemezési beállítások");
 		this.modalContent.append(scheduleSettingsContainer);
@@ -267,39 +274,40 @@ class ScheduleConfirmModalItem {
 			this.setUnit();
 		}
 		
-		coudUnitExist() {
-			type = this.element.type;
-			return	type !== "select-one" &&
-					type !== "select-multiple" &&
-					type !== "radio" &&
-					type !== "range";
-		}
-		
 		findElementAndGetContent(context, elementTagName) {
 			let i = 0;
 			while (i < context.childNodes.length && context.childNodes[i].tagName !== elementTagName) ++i;
-			if (i < context.childNodes.length) return context.childNodes[i].innerHTML;
-			return "";
+			if (i < context.childNodes.length) return context.childNodes[i];
+			return undefined;
 		}
 		
 		setText() {
 			if 		(this.element.tagName === "SELECT") this.text = this.element.options[this.element.selectedIndex].innerHTML;
 			else if (this.element.tagName === "INPUT") {
-				if (this.element.type === "radio") this.text = this.findElementAndGetContent(this.element.parentElement, "LABEL");
+				if (this.element.type === "radio") this.text = this.findElementAndGetContent(this.element.parentElement, "LABEL").innerHTML;
 				else this.text = this.element.value;
 			} else throw new TypeError("Unsupported element!");
 		}
 		
 		setDescription() {
-			this.description = this.findElementAndGetContent(this.element.parentElement, "LABEL");
-			if (this.description === "") this.description = this.findElementAndGetContent(this.element.parentElement.parentElement, "LABEL");
-			if (this.description === "") this.description = this.findElementAndGetContent(this.element.parentElement.parentElement.parentElement, "LABEL");
-			if (this.description === "") this.description = this.findElementAndGetContent(this.element.parentElement.parentElement.parentElement.parentElement, "LABEL");
+			let temp = this.findElementAndGetContent(this.element.parentElement.parentElement.parentElement.parentElement, "LABEL")
+			if (typeof temp === "undefined") temp = this.findElementAndGetContent(this.element.parentElement.parentElement.parentElement, "LABEL");
+			if (typeof temp === "undefined") temp = this.findElementAndGetContent(this.element.parentElement.parentElement, "LABEL");
+			if (typeof temp === "undefined") temp = this.findElementAndGetContent(this.element.parentElement, "LABEL");
+			if (typeof temp === "undefined") temp = this.findElementAndGetContent(this.description, "LABEL");
+			
+			if (typeof temp !== "undefined") {
+				this.description = temp.innerHTML;
+				temp = this.findElementAndGetContent(temp, "LABEL");
+				if (typeof temp !== "undefined") this.description = temp.innerHTML;
+			}
+			else this.description = "";
 		}
 		
 		setUnit() {
-			if (!this.coudUnitExist) return;
-			this.unit = this.findElementAndGetContent(this.element.parentElement, "SPAN");
+			let temp = this.findElementAndGetContent(this.element.parentElement, "SPAN");
+			if (typeof temp !== "undefined") this.unit = temp.innerHTML;
+			else this.unit = "";
 		}
 		
 		createElementAndSetContent(elementTagName, content) {
