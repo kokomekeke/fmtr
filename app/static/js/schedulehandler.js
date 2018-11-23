@@ -22,8 +22,13 @@ class ScheduleHandler {
         };
 		
 		this.scheduleConfirmModal = scheduleConfirmModal;
+		this.scheduleConfirmModal.setFormToSubmit(this.form);
+		
+		let _this = this;
+		$(this.form_element + " input, " + this.form_element + " select").change(function() { _this.scheduleConfirmModal.confirmed = false; });
+		$(this.form_element + " .datetimepicker").on("dp.change", function() { _this.scheduleConfirmModal.confirmed = false; });
     }
-
+	
     handleErrors(errors) {
         let errs = [];
         for (let field in errors) {
@@ -200,7 +205,14 @@ class ScheduleConfirmModal {
 		this.baseSettingInputs = $("#dashboard input, #dashboard select").toArray();
 		this.createBaseSettingItems();
 		let _this = this;
-		this.scheduleModalConfirmButton.addEventListener("click", function(e) { _this.confirmed = true; });
+		this.scheduleModalConfirmButton.addEventListener("click", function(e) {
+			_this.confirmed = true;
+			_this.formToSend.submit();
+		});
+	}
+	
+	setFormToSubmit(formToSend) {
+		this.formToSend = formToSend;
 	}
 	
 	createBaseSettingItems() {
