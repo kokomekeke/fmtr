@@ -30,8 +30,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Bezárás</button>
-                    <!--<button type="submit" class="btn btn-primary"><i class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Ütemezés</button>-->
-					<button type="button" id="schedule-form-submit-button" class="btn btn-primary">Ütemezés</button>
+                    <button type="submit" class="btn btn-primary"><i class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Ütemezés</button>
                 </div>
             </form>
         </div><!-- /.modal-content -->
@@ -44,93 +43,13 @@
         <div class="modal-content">
 			<div class="modal-header">Kívánja az alábbi beállításokkal ütemezni a mérést?</div>
 			<div class="modal-body">
-				<ul>
-				</ul>
+				<div id="schedule-modal-confirm-content"></div>
 				Biztos kívánja ütemezni?
 			</div>
 			<div class="modal-footer">
 				<button type="button" class="btn btn-default" data-dismiss="modal">Nem</button>
-				<button type="button" id="schedule-confirm-button" class="btn btn-primary" data-dismiss="modal">Igen</button>
+				<button type="button" name="scheduleModal" class="btn btn-primary" data-dismiss="modal">Igen</button>
 			</div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
-
-<script language="javascript">
-	$(document).ready(function() {
-		var scheduleInputContainers = {
-			"date":		"#schedule-form-date",
-			"interval": "#schedule-form-interval",
-			"infinite":	"#schedule-form-infinite"
-		};
-		
-		function createListElementWithLabelSpanPair(labelText, contentText) {
-			var outputLI = document.createElement("li");
-			
-			var temp = document.createElement("label");
-			temp.innerHTML = labelText + ":";
-			outputLI.append(temp);
-			
-			temp = document.createElement("span");
-			temp.innerHTML = " " + contentText;
-			outputLI.append(temp);
-			
-			return outputLI;
-		}
-		
-		function getScheduleFieldLabel(inputField) {
-			return inputField.parent().find("label").find("label").html();
-		}
-		
-		function getScheduleSettingInputsAsList() {
-			var scheduleType = $("#sched_type");
-			var usedInputContainer = scheduleInputContainers[scheduleType[0].options[scheduleType[0].options.selectedIndex].value];
-			var inputFields = ["#" + scheduleType.attr("id")];
-			var temp = $(usedInputContainer + " input, " + usedInputContainer + " select");
-			for (var i = 0; i<temp.length; ++i) inputFields.push("#" + temp[i].getAttribute("id"));
-			return inputFields;
-		}
-		
-		function getBaseSettingFieldLabel(inputField) {
-			return inputField.parent().parent().parent().find("label").html();
-		}
-		
-		function convertInputListToUL(inputs, getFieldLabel) {
-			outputUL = document.createElement("ul");
-			inputs.forEach(function(input) {
-				console.log(input);
-				var inputTag = $(input);
-				var inputTagAddon = inputTag.parent().find(".input-group-addon");
-				var inputTagAddonText = "";
-				if (inputTagAddon.length) inputTagAddonText = inputTagAddon.html();
-				var inputValue;
-				if (inputTag[0].tagName === "SELECT") inputValue = inputTag[0].options[inputTag[0].options.selectedIndex].innerHTML;
-				else inputValue = inputTag.val();
-				outputUL.append(createListElementWithLabelSpanPair(getFieldLabel(inputTag), inputValue + " " + inputTagAddonText));
-			});
-			return outputUL;
-		}
-		
-		$("form#schedule-form button#schedule-form-submit-button").click(function() {
-			var displayUL = $("#schedule-modal-confirm .modal-body>ul");			
-			while (displayUL[0].firstChild) displayUL[0].removeChild(displayUL[0].firstChild);
-			
-			var temp = document.createElement("li");
-			temp.append("Mérési beállítások:");
-			temp.append(convertInputListToUL(getMeasureSettingInputsAsList(), getBaseSettingFieldLabel));
-			displayUL.append(temp);
-			
-			temp = document.createElement("li");
-			temp.append("Ütemezési beállítások:");
-			temp.append(convertInputListToUL(getScheduleSettingInputsAsList(), getScheduleFieldLabel));
-			displayUL.append(temp);
-			
-			$("#schedule-modal-confirm").modal();
-			$(".modal-backdrop").last().css("backgroundColor", "transparent"); // plusz backdrop átlátszóvá tétele
-		});
-		
-		$("button#schedule-confirm-button").click(function() {
-			$("form#schedule-form").submit();
-		});
-	});	
-</script>

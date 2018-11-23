@@ -92,14 +92,3 @@
 {% with form=form, alert_unit='dBuV/m' %}
 {% include 'measurements/alert_level.html' %}
 {% endwith %}
-<script>
-	function getMeasureSettingInputsAsList() {
-		return [
-			"#field_strength_esmb-name",
-			"#field_strength_esmb-frequency_f",
-			"#field_strength_esmb-det_f",
-			"#field_strength_esmb-interval",
-			"#field_strength_esmb-period"
-		];
-	}
-</script>
