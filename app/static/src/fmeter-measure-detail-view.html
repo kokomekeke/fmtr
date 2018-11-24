@@ -21,6 +21,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/moment-js/moment-js.html">
 <link rel="import" href="fmeter-icons.html">
 <link rel="import" href="fmeter-shared-styles.html">
+<link rel="import" href="fmeter-datetime-picker-element.html">
 
 <dom-module id="fmeter-measure-detail-view">
     <template>
@@ -46,6 +47,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             paper-item {
                 border-bottom: 1px solid #e3e3e3;
             }
+
 
 
         </style>
@@ -137,16 +139,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             <label slot="suffix">[[unit]]</label>
                         </paper-input>
 
-                        <paper-input
-                                name="start_date"
-                                type="date"
-                                label="Ettől">
-                        </paper-input>
-                        <paper-input
-                                name="end_date"
-                                type="date"
-                                label="Eddig">
-                        </paper-input>
+                        <fmeter-datetime-picker-element
+                                label="Ettől"
+                                date="{{beginTimestamp}}">
+                        </fmeter-datetime-picker-element>
+
+                        <fmeter-datetime-picker-element
+                                label="Eddig"
+                                date="{{endTimestamp}}">
+                        </fmeter-datetime-picker-element>
+
 
                         <div>
                             <paper-checkbox>Zip</paper-checkbox>
@@ -363,6 +365,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterMeasureDetailView.is, FmeterMeasureDetailView);
+
 
 
     </script>
