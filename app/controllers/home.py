@@ -30,6 +30,64 @@ blueprint = Blueprint(
 
 # flask_app.logger.addHandler(logging.getLogger(__name__))
 
+def getEventLogBody(eventLog, columnSeparator, lineSeparator):
+    returnString = ""
+    for event in eventLog:
+        returnString += lineSeparator + str(event.id) + columnSeparator + event.timestamp.strftime("%Y-%m-%d %H:%M:%S") + columnSeparator + event.message + columnSeparator
+        if event.equipment is not None: returnString += event.equipment.name + columnSeparator
+        else: returnString += columnSeparator
+        if event.measure is not None: returnString += event.measure.name
+    return returnString
+def getEventLogAsCSVString(eventLog):
+    returnString = "id;időbélyeg;üzenet;eszköz;mérés" + getEventLogBody(eventLog, ";", "\n")
+    return bytes(returnString, "UTF-8")
+def getEventLogAsString(eventLog):
+    returnString = "id, időbélyeg, üzenet, eszköz, mérés" + getEventLogBody(eventLog, ", ", "\n")
+    return bytes(returnString, "UTF-8")
+@blueprint.route("/eventlog/export/<string:format>&<string:from_date>&<string:to_date>")
+def eventlog_export(format, from_date, to_date):
+    from_date = extractDate(from_date)
+    to_date = extractDate(to_date)
+    if (isDateValid(from_date) and isDateValid(to_date)):
+        eventLog = events_between(from_date, to_date)
+        if (format == "csv"):
+            return Response(b"\xEF\xBB\xBF" + getEventLogAsCSVString(eventLog), mimetype="text/csv", headers={"Content-Type":"text/csv; charset=utf-8", "Content-disposition": "attachment; filename=eventlog_" + from_date + "_" + to_date + ".csv"})
+        elif (format == "plain"):
+            return Response(getEventLogAsString(eventLog), mimetype="text/plain", headers={"Content-Type":"text/plain; charset=utf-8", "Content-disposition": "attachment; filename=eventlog_" + from_date + "_" + to_date + ".txt"})
+    return "FORMAT_ERROR"
+
+def events_between(from_date, to_date):
+    return db_session.query(EventLog).filter(EventLog.timestamp.between(from_date, to_date)).order_by(desc(EventLog.timestamp))
+def event_count_between(from_date, to_date):
+    return db_session.query(EventLog).filter(EventLog.timestamp.between(from_date, to_date)).count()
+
+def extractDate(data):
+    return data.split("=")[1]
+def isDateValid(date):
+    try:
+        datetime.strptime(date, "%Y-%m-%d")
+    except:
+        return False
+    return True
+
+MAX_EVENTS_TO_DISPLAY = 10000
+@blueprint.route("/eventlog/<string:from_date>&<string:to_date>", methods=["POST"])
+def eventlog(from_date, to_date):
+    if request.method == "POST":
+        from_date = extractDate(from_date)
+        to_date = extractDate(to_date)
+        if (isDateValid(from_date) and isDateValid(to_date)):
+            if (event_count_between(from_date, to_date) > MAX_EVENTS_TO_DISPLAY):
+                return "TOO_MANY_RECORD"
+            return render_template("partials/event_log.html", from_date_validated = from_date, to_date_validated = to_date)
+        return "FORMAT_ERROR";
+
+@blueprint.route("/eventlog/get_events/<string:from_date_validated>&<string:to_date_validated>", methods=["POST"])
+def eventlog_get_events(from_date_validated, to_date_validated):
+    from_date_validated = extractDate(from_date_validated)
+    to_date_validated = extractDate(to_date_validated)
+    return render_template("partials/event_log_get_events.html", events = events_between(from_date_validated, to_date_validated))
+
 
 @blueprint.route("/events", methods=['GET'])
 def events():

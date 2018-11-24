@@ -159,6 +159,8 @@ class EquipmentDuodem(Equipment):
         print("emb_urh config finished")
 
     def measure(self, parameters):
+        counter=1
+
         my_duodem = app.kernel().service('duodem_phy')
         # print('doudem during measure')
 
@@ -250,6 +252,8 @@ class EquipmentDuodem(Equipment):
 
                 act_time = time.time()
                 if duod.saying != None:
+
+                    app.kernel().service('duodem').cnt = counter
                     yield dict(
                         time=act_time,
                         result=duod.inputval,
@@ -271,6 +275,8 @@ class EquipmentDuodem(Equipment):
                         calc_over=duod.calculated_overflow,
                         offs_freq=offs_freq
                     )
+                    counter += 1
+
                 else:
                     # yield dict(time=act_time, inputval=0, decoded_rds=0, decoded_ps=0, max_index=0, pilot_index=0, rds_index=0, mpx_fast_avg=0, mpx_itu_avg=0  , last_max_index=0, pi_bytes=0 )
                     current_kernel.app.logger.info('narda setup spect: wrong frame from phy')

@@ -20,14 +20,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/app-storage/app-localstorage/app-localstorage-document.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-measure-item-view.html">
-
+<link rel="import" href="fmeter-datetime-picker-element.html">
 
 <dom-module id="fmeter-measure-index-view">
 
-    <script type="text/javascript" src="../node_modules/jquery/dist/jquery.min.js"></script>
-    <script type="text/javascript" src="../js/bootstrap-datetimepicker.min.js"></script>
 
-    <link rel="stylesheet" href="../css/bootstrap-datetimepicker.min.css"/>
+
 
     <template>
         <style include="fmeter-shared-styles">
@@ -70,6 +68,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             paper-progress {
                 width: 100%;
             }
+
+
         </style>
 
         <app-localstorage-document key="[[equipment.slug]]-checkbox_states" data="{{selectedMeasures}}">
@@ -122,20 +122,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <div class="layout vertical panel">
                     <div class="header-control">
                         <div class="flex" style="position: relative;">
-                            <paper-input
-                                    id="beginTimestampInput"
-                                    label="Ettől"
-                                    type="text"
-                                    value="{{beginTimestamp}}"
-                                    required>
-                            </paper-input>
-                            <paper-input
-                                    id="endTimestampInput"
-                                    label="Eddig"
-                                    type="text"
-                                    value="{{endTimestamp}}"
-                                    required>
-                            </paper-input>
+
+                            <fmeter-datetime-picker-element
+                                label="Ettől"
+                                date="{{beginTimestamp}}">
+                            </fmeter-datetime-picker-element>
+
+                            <fmeter-datetime-picker-element
+                                label="Eddig"
+                                date="{{endTimestamp}}">
+                            </fmeter-datetime-picker-element>
+
                         </div>
                         <div>
                             <div class="layout horizontal">
@@ -392,6 +389,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true,
                         value: false
                     },
+
+                    beginTimestamp: {
+                        type: String,
+                        notify: true,
+                        value: moment().format('YYYY-MM-DD 00:00:00'),
+                    },
+                    endTimestamp: {
+                        type: String,
+                        notify: true,
+                        value: moment().format('YYYY-MM-DD 23:59:59'),
+                    }
                 };
             }
 
@@ -415,16 +423,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             connectedCallback() {
                 super.connectedCallback();
                 this.addEventListener('measure-refresh', this.onMeasureRefresh, {passive: true});
-                $(this.$.beginTimestampInput.$.nativeInput).datetimepicker({
-                    format: 'YYYY-MM-DD HH:mm:ss',
-                    sideBySide: true,
-                    locale: 'hu'
-                });
-                $(this.$.endTimestampInput.$.nativeInput).datetimepicker({
-                    format: 'YYYY-MM-DD HH:mm:ss',
-                    sideBySide: true,
-                    locale: 'hu'
-                });
+
 
                 let self = this;
                 socket.on('export_state', function (data) {

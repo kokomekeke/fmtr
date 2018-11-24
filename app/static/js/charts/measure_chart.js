@@ -74,7 +74,11 @@ const general_chartable = {
     },
 
     getCanvasContext(selector) {
-        return document.getElementById(selector).getContext('2d');
+        if (typeof selector === 'string' || selector instanceof String) {
+            return document.getElementById(selector).getContext('2d');
+        } else {
+            return selector.getContext('2d');
+        }
     },
 
     createChart(context, options) {
@@ -94,15 +98,15 @@ const general_chartable = {
         var instance = new Chart(context, options);
 
         // initialize marker
-        instance.marker = new FmeterMarkerView();
-        instance.canvas.parentElement.append(instance.marker);
-        instance.marker.instance = instance;
-        instance.marker.data.index = instance.id;
+//        instance.marker = new FmeterMarkerView();
+//        instance.canvas.parentElement.append(instance.marker);
+//        instance.marker.instance = instance;
+//        instance.marker.data.index = instance.id;
 
 
 
         // initialize marker extension
-        instance.marker.initialize();
+//        instance.marker.initialize();
 
         return instance;
     },
@@ -534,56 +538,8 @@ const gps_request_initiable = {
 
         };
 
-
-        options.data.datasets[0].type = 'line';
-        options.options.scales.yAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Fok'
-            }
-        }];
-        options.options.scales.xAxes = [{
-
-            scaleLabel: {
-                display: true,
-                labelString: 'Time'
-            }
-        }];
         general_chartable.setXAxisAsTime(options.options);
 
-        options.data.datasets =
-            options.data.datasets.concat(
-                [{
-
-                    //type: 'line',
-                    label: 'width',
-                    fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(228, 50, 30, 0.9)',
-                    data: [],
-                    xValueType: "dateTime"
-                }, {
-                    //type: 'line',
-                    label: 'height',
-                    fill: false,
-                    lineTension: 0,
-                    pointRadius: 5,
-                    pointBorderWidth: 0,
-                    pointHoverRadius: 5,
-                    borderWidth: 1,
-                    pointBorderColor: 'transparent',
-                    pointBackgroundColor: 'rgba(22, 50, 30, 0.9)',
-                    backgroundColor: 'rgba(20, 50, 30, 0.9)',
-                    data: [],
-                    xValueType: "dateTime"
-                }]);
         delete options.options.type;
         this.chart = this.createChart(ctx, options);
         return this.chart;

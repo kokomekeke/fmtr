@@ -434,6 +434,11 @@ class MeasureRun(db.Model, ModelJsonable):
         ).order_by(asc(MeasureResult.created_at))
 
 
+import logging
+
+logger = logging.getLogger(__name__)
+
+
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
     query = db_session.query_property()
@@ -520,14 +525,35 @@ class MeasureResult(db.Model, ModelJsonable):
         return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))
 
     def segment(self, from_timestamp: datetime.datetime, to_timestamp: datetime.datetime, data_key: str = 'data'):
-        from app.measurements.base import MeasureService
-        items = self.data[data_key]
-        results = []
-        for item in items:
-            timestamp = datetime.datetime.strptime(item['x'], format=MeasureService.TIMESTAMP_FORMAT)
-            if from_timestamp <= timestamp and timestamp <= to_timestamp:
-                results.append(item)
-        return results
+        try:
+            from app.measurements.base import MeasureService
+            items = self.visualization_data[data_key]
+            results = []
+
+            for item in items:
+                timestamp = datetime.datetime.strptime(item['x'], MeasureService.TIMESTAMP_FORMAT)
+
+                if from_timestamp is None and to_timestamp is None:
+                    logger.info('measure-result[%s] segment from start to now', self.id)
+                    results.append(item)
+                elif from_timestamp is None and to_timestamp is not None:
+                    logger.info('measure-result[%s] segment from start to %s', self.id, to_timestamp)
+                    if timestamp <= to_timestamp:
+                        results.append(item)
+                elif from_timestamp is not None and to_timestamp is None:
+                    logger.info('measure-result[%s] segment from %s to now', self.id, from_timestamp)
+                    if from_timestamp <= timestamp:
+                        results.append(item)
+                else:
+                    logger.info('measure-result[%s] segment from %s to %s', self.id, from_timestamp, to_timestamp)
+                    if from_timestamp <= timestamp and timestamp <= to_timestamp:
+                        results.append(item)
+
+
+
+            return results
+        except KeyError as keye:
+            logger.warning('%s is missing (available keys: %s)', str(keye), ';'.join(self.data.keys()))
 
 
 class Segmentation:
@@ -563,8 +589,6 @@ class Segmentation:
 
     def __len__(self):
         return self.items[-1]['x'] - self.items[0]['x']
-
-
 
 
 class Frame(ModelJsonable):
@@ -804,17 +828,19 @@ class Schedule(db.Model, ModelJsonable):
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
         return result
 
-    def filtered_schedules_table_data(self, from_time=None, to_time=None):
-        q = None
+    @staticmethod
+    def filtered_schedules_table_data(from_time=None, to_time=None):
+        q = db_session.query(Schedule)
+        # q = None
         if from_time is None and to_time is None:
-            q = self.query.outerjoin(Schedule.job) \
+            q = q.outerjoin(Schedule.job) \
                 .outerjoin(Schedule.measure) \
                 .order_by(ScheduledJob.next_run_time.desc()) \
                 .filter(Measure.name != None) \
                 .filter(ScheduledJob.next_run_time != None) \
                 .filter(Schedule.run_type != 'immediate')
         else:
-            q = self.query.outerjoin(Schedule.job) \
+            q = q.outerjoin(Schedule.job) \
                 .outerjoin(Schedule.measure) \
                 .order_by(ScheduledJob.next_run_time.desc()) \
                 .filter(Measure.name != None) \
