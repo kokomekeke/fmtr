@@ -1,2 +1,2 @@
-@echo off
-cmd /k ".env\Scripts\pythonw.exe web.py"
+@echo on
+python manage.py runserver -e=staging -w=hun_tarnok_khrh --logging-level=WARN
