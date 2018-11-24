@@ -271,7 +271,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true
                     },
 
-
+                    beginTimestamp: {
+                        type: String,
+                        notify: true,
+                    },
+                    endTimestamp: {
+                        type: String,
+                        notify: true,
+                    }
                 };
             }
 
@@ -342,10 +349,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             observeMeasureResults(measureResults) {
                 if (measureResults) {
+
                     let graphs = this.$.graphContent.assignedNodes().filter(this.graphFilter());
                     graphs.forEach((node, index, array) => {
                         node.frame = measureResults;
                     });
+
+                    //this.set('beginTimestamp', moment(measureResults.timestamp).format('YYYY-MM-DD 00:00:00'));
+                    //this.set('endTimestamp', moment(measureResults.ended_at).format('YYYY-MM-DD 00:00:00'));
+
+                    this.set('beginTimestamp', measureResults.timestamp);
+                    this.set('endTimestamp', measureResults.ended_at);
+
                 }
             }
 

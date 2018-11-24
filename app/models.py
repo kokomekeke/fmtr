@@ -473,6 +473,11 @@ class MeasureResult(db.Model, ModelJsonable):
         return self.created_at.isoformat()
 
     @property
+    def ended_at(self):
+        end_timestamp = self.created_at + datetime.timedelta(seconds=self.measure_run.parameters['interval'])
+        return end_timestamp.isoformat()
+
+    @property
     def markers(self):
         # Ez itt egy Workaround:
         # Mivel a marker feature bekerulese elotti [NULL] rekordok
