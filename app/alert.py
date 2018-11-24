@@ -1,9 +1,6 @@
 import wave
 import time
 import os
-import threading
-
-import app
 
 import pyaudio
 
@@ -47,13 +44,14 @@ class AlertPlayer(pyaudio.PyAudio):
                 ( eg. measure-sound.wav )
                 if not provided then default is used
         """
-        current_app.logger.info("Playing alert %s " % filename)
-        self.load_file(filename)
+        if current_app.config['ALERTS']:
+            current_app.logger.info("Playing alert %s " % filename)
+            self.load_file(filename)
 
-        self.open_stream()
-        self.play_stream()
-
-        self.terminate()
+            self.open_stream()
+            self.play_stream()
+            
+            self.terminate()
 
     def load_file(self, filename):
         fpath = os.path.abspath(self.base_path+filename)
