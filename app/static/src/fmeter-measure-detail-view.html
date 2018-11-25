@@ -128,16 +128,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <form id="exportForm" method="post" class="panel panel-default"
                       action="{{ url_for('measurements.measurements.export', equipment_slug = measure.equipment.slug, run_id = measure_run.id, to_zip = 'ZIP') }}">
                     <div class="panel-heading">
-                        <paper-input
-                                label="[[prefixLabel]]-ablak"
-                                name="value_window"
-                                value="{{valueWindow}}"
-                                type="number"
-                                auto-validate
-                                invalid="{{invalidValueWindow}}"
-                                required>
-                            <label slot="suffix">[[unit]]</label>
-                        </paper-input>
+                        <!--<paper-input-->
+                                <!--label="[[prefixLabel]]-ablak"-->
+                                <!--name="value_window"-->
+                                <!--value="{{valueWindow}}"-->
+                                <!--type="number"-->
+                                <!--auto-validate-->
+                                <!--invalid="{{invalidValueWindow}}"-->
+                                <!--required>-->
+                            <!--<label slot="suffix">[[unit]]</label>-->
+                        <!--</paper-input>-->
 
                         <fmeter-datetime-picker-element
                                 label="Ettől"
@@ -150,9 +150,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         </fmeter-datetime-picker-element>
 
 
-                        <div>
-                            <paper-checkbox>Zip</paper-checkbox>
-                        </div>
+                        <!--<div>-->
+                            <!--<paper-checkbox>Zip</paper-checkbox>-->
+                        <!--</div>-->
 
                         <div>
                             <paper-button id="buttonExport">Exportál</paper-button>
