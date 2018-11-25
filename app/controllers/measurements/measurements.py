@@ -242,11 +242,13 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
             ))
         finally:
             rm.log()
-    return jsonify(
-        [r.to_json(
-            additional_attributes=['parameters'],
-            blacklisted_attributes=['serialized_parameters']
-        ) for r in runs])
+    return jsonify({'meta': {
+                        'filtered_run_count': run_query.count()
+                    },
+                    'data': [r.to_json(
+                                additional_attributes=['parameters'],
+                                blacklisted_attributes=['serialized_parameters']) for r in runs]
+                    })
 
 
 # @blueprint.route("/api/data/segments", methods=['POST'])
