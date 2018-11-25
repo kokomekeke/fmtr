@@ -75,7 +75,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </div>
             <div class="flex"></div>
 
-            <paper-button class="small">Letöltés képként</paper-button>
+            <!--<paper-button class="small">Letöltés képként</paper-button>-->
 
             <div>
                 <slot name="back"></slot>
@@ -128,36 +128,36 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <form id="exportForm" method="post" class="panel panel-default"
                       action="{{ url_for('measurements.measurements.export', equipment_slug = measure.equipment.slug, run_id = measure_run.id, to_zip = 'ZIP') }}">
                     <div class="panel-heading">
-                        <paper-input
-                                label="[[prefixLabel]]-ablak"
-                                name="value_window"
-                                value="{{valueWindow}}"
-                                type="number"
-                                auto-validate
-                                invalid="{{invalidValueWindow}}"
-                                required>
-                            <label slot="suffix">[[unit]]</label>
-                        </paper-input>
+                        <!--<paper-input-->
+                                <!--label="[[prefixLabel]]-ablak"-->
+                                <!--name="value_window"-->
+                                <!--value="{{valueWindow}}"-->
+                                <!--type="number"-->
+                                <!--auto-validate-->
+                                <!--invalid="{{invalidValueWindow}}"-->
+                                <!--required>-->
+                            <!--<label slot="suffix">[[unit]]</label>-->
+                        <!--</paper-input>-->
 
-                        <fmeter-datetime-picker-element
-                                label="Ettől"
-                                date="{{beginTimestamp}}">
-                        </fmeter-datetime-picker-element>
+                        <!--<fmeter-datetime-picker-element-->
+                                <!--label="Ettől"-->
+                                <!--date="{{beginTimestamp}}">-->
+                        <!--</fmeter-datetime-picker-element>-->
 
-                        <fmeter-datetime-picker-element
-                                label="Eddig"
-                                date="{{endTimestamp}}">
-                        </fmeter-datetime-picker-element>
+                        <!--<fmeter-datetime-picker-element-->
+                                <!--label="Eddig"-->
+                                <!--date="{{endTimestamp}}">-->
+                        <!--</fmeter-datetime-picker-element>-->
 
 
-                        <div>
-                            <paper-checkbox>Zip</paper-checkbox>
-                        </div>
+                        <!--<div>-->
+                            <!--<paper-checkbox>Zip</paper-checkbox>-->
+                        <!--</div>-->
 
-                        <div>
-                            <paper-button id="buttonExport">Exportál</paper-button>
-                            <paper-button id="buttonFilter">Szűrés</paper-button>
-                        </div>
+                        <!--<div>-->
+                            <!--&lt;!&ndash;<paper-button id="buttonExport">Exportál</paper-button>&ndash;&gt;-->
+                            <!--<paper-button id="buttonFilter">Szűrés</paper-button>-->
+                        <!--</div>-->
                     </div>
 
                 </form>
@@ -173,6 +173,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 </div>
 
                 <div hidden="[[!segments.items.length]]">
+                    <plutonium-pagination
+                            id="measureResultPaginator"
+                            total="[[segments.total_count]]"
+                            page="{{segments.page}}"
+                            limit="[[segments.per_page]]"
+                            size="2"
+                            class="layout self-end">
+                    </plutonium-pagination>
 
                     <iron-list items="[[segments.items]]" as="segment" selected-item="{{selectedSegment}}"
                                selection-enabled>
@@ -189,14 +197,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             </paper-item>
                         </template>
                     </iron-list>
-                    <plutonium-pagination
-                            id="measureResultPaginator"
-                            total="[[segments.total_count]]"
-                            page="{{segments.page}}"
-                            limit="[[segments.per_page]]"
-                            size="2"
-                            class="layout self-end">
-                    </plutonium-pagination>
+
                 </div>
                 <!--</div>-->
             </div>
