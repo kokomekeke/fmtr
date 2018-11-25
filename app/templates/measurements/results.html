@@ -24,6 +24,8 @@
             prefix-label="{{ presentation_charts.0.horizontal_title }}"
             value-window="{{ measure.configuration.interval }}"
             results-url="{{ url_for('measurements.measurements.api_result_index', run_id=measure_run.id) }}"
+            begin-timestamp-iso="{{ measure_run.start_at }}"
+            end-timestamp-iso="{{ measure_run.ended_at }}"
             unit="{{ presentation_charts.0.horizontal_unit }}">
 
         <div slot="header">

@@ -275,7 +275,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: String,
                         notify: true,
                     },
+
+                    beginTimestampIso: {
+                        type: String,
+                        notify: true,
+                    },
                     endTimestamp: {
+                        type: String,
+                        notify: true,
+                    },
+                    endTimestampIso: {
                         type: String,
                         notify: true,
                     }
@@ -289,11 +298,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     'observeSelectedSegment(selectedSegment)',
                     'observeMeasureResults(measureResults)',
                     'observeSegments(segments)',
+                    'observeBeginTimestamp(beginTimestampIso)',
+                    'observeEndTimestamp(endTimestampIso)'
                 ];
             }
 
             graphFilter() {
                 return node => (node.localName === 'fmeter-chart-view');
+            }
+
+            observeBeginTimestamp(beginTimestampIso) {
+                this.set('beginTimestamp', moment(beginTimestampIso, "YYYY-MM-DDTHH:mm:SSSSSS").format('YYYY/MM/DD, HH:mm:ss.SS'));
+            }
+
+            observeEndTimestamp(endTimestampIso) {
+                this.set('endTimestamp', moment(endTimestampIso, "YYYY-MM-DDTHH:mm:SSSSSS").format('YYYY/MM/DD, HH:mm:ss.SS'));
             }
 
             connectedCallback() {
@@ -355,9 +374,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         node.frame = measureResults;
                     });
 
-                    this.set('beginTimestamp', moment(measureResults.timestamp, "YYYY-MM-DDTHH:mm:SSSSSS").format('YYYY/MM/DD, HH:mm:ss.SS'));
-
-                    this.set('endTimestamp', moment(measureResults.ended_at, "YYYY-MM-DDTHH:mm:SSSSSS").format('YYYY/MM/DD, HH:mm:ss.SS'));
 
                 }
             }
