@@ -52,18 +52,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <div class="layout horizontal center" hidden="[[loading]]">
             <plutonium-pagination
                     id="paginator"
-                    total="[[runs.meta.filtered_run_count]]"
+                    total="[[runs.filtered_count]]"
                     page="{{page}}"
                     limit="[[perPage]]"
                     size="2"
                     class="layout self-end">
             </plutonium-pagination>
             <div class="flex"></div>
-            <span class="badge">[[runs.meta.filtered_run_count]] db eredmény</span>
+            <span class="badge">[[runs.filtered_count]] db eredmény</span>
         </div>
         <div hidden="[[loading]]">
             <!--<iron-list items="[[runs]]" as="run">-->
-            <template id="runRepeater" is="dom-repeat" items="[[runs.data]]" as="run">
+            <template id="runRepeater" is="dom-repeat" items="[[runs.items]]" as="run">
                 <paper-item id="container">
                     <paper-item-body class="flex" two-line>
                         <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss"
@@ -104,7 +104,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             </template>
 
-            <div hidden="[[runs.meta.filtered_run_count]]">A megadott idősávban jelenleg nincs felvett eredmény.</div>
+            <div hidden="[[runs.filtered_count]]">A megadott idősávban jelenleg nincs felvett eredmény.</div>
             <!--</iron-list>-->
         </div>
 
