@@ -52,14 +52,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <div class="layout horizontal center" hidden="[[loading]]">
             <plutonium-pagination
                     id="paginator"
-                    total="[[runs.filtered_count]]"
+                    total="[[runs.total_count]]"
                     page="{{page}}"
                     limit="[[perPage]]"
                     size="2"
                     class="layout self-end">
             </plutonium-pagination>
             <div class="flex"></div>
-            <span class="badge">[[runs.filtered_count]] db eredmény</span>
+            <span class="badge">[[runs.total_count]] db eredmény</span>
         </div>
         <div hidden="[[loading]]">
             <!--<iron-list items="[[runs]]" as="run">-->
@@ -104,7 +104,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             </template>
 
-            <div hidden="[[runs.filtered_count]]">A megadott idősávban jelenleg nincs felvett eredmény.</div>
+            <div hidden="[[runs.total_count]]">A megadott idősávban jelenleg nincs felvett eredmény.</div>
             <!--</iron-list>-->
         </div>
 

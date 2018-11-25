@@ -243,7 +243,7 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
         finally:
             rm.log()
     return jsonify(dict(
-        filtered_count=run_query.count(),
+        total_count=run_query.count(),
         items=[r.to_json(additional_attributes=['parameters'],
                          blacklisted_attributes=['serialized_parameters']) for r in runs]
     ))
