@@ -307,7 +307,8 @@ def api_result_index(result_id, page, per_page, from_str, to_str):
                 'visualization_data',
                 'additional_calculation',
                 'effective_markers',
-                'timestamp'
+                'timestamp',
+                'ended_at'
             ],
             blacklisted_attributes=[
                 'results',
