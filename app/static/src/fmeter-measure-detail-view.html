@@ -355,11 +355,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         node.frame = measureResults;
                     });
 
-                    //this.set('beginTimestamp', moment(measureResults.timestamp).format('YYYY-MM-DD 00:00:00'));
-                    //this.set('endTimestamp', moment(measureResults.ended_at).format('YYYY-MM-DD 00:00:00'));
+                    this.set('beginTimestamp', moment(measureResults.timestamp, "YYYY-MM-DDTHH:mm:SSSSSS").format('YYYY/MM/DD, HH:mm:ss.SS'));
 
-                    this.set('beginTimestamp', measureResults.timestamp);
-                    this.set('endTimestamp', measureResults.ended_at);
+                    this.set('endTimestamp', moment(measureResults.ended_at, "YYYY-MM-DDTHH:mm:SSSSSS").format('YYYY/MM/DD, HH:mm:ss.SS'));
 
                 }
             }
