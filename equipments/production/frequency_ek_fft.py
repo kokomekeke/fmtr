@@ -322,7 +322,8 @@ class EquipmentFrequencyEKFFT(Equipment):
         #fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         try:
             self.no_val = int(self.instance.query('REQDTN').split(' ')[1])-1
-        except:
+        except Exception as ex:
+            self.logger.error('EK-FFT occured error in data num req;' + str(ex))
             self.no_val=800
         self.init_results(self.no_val)
 

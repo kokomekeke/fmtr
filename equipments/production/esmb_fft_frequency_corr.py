@@ -260,9 +260,9 @@ class EquipmentFftFrequencyCorr(Equipment):
         start = datetime.datetime.now().timestamp()
         try:
             self.no_val = int(self.query_instance('REQDTN').split(' ')[1])-1
-        except:
+        except Exception as ex:
             self.no_val=800
-            self.logger.warning('occured a tmo in fft req data')
+            self.logger.error('ESMB-FFT corr occured error in data num req;' + str(ex))
 
         fft_delay = self.no_val / self.span
         # fft_delay = fft_delay+int(avg_no)

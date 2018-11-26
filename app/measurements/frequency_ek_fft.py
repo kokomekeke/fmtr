@@ -237,6 +237,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.warning(
+            "%s[%s] additional calculation seek freq corrected" % (self.name, self.measure.name) + str(kwargs['seek_freq']))
 
         print('ek freq correction:'+str(self.equipment_params['ek895_fft_freq_error']))
         calculation = dict(
