@@ -21,14 +21,14 @@ SLUG_TO_QUEID_RESOLVER = {
     'esmb_fft_frequency_corr': 3,
     'fft_frequency_corr': 4,
     'gps_request': 5,
-    'duodem': 1,
-    'urh_demodulation':1,
-    'esmb_urh': 1,
-    'miki_selector': 1,
-    'adam_relay': 1,
-    'antenna_rotator': 1,
-    'urh_band_measure_hp': 1,
-    'sat_tandberg': 2,
+    'duodem': 21,
+    'urh_demodulation':21,
+    'esmb_urh': 21,
+    'miki_selector': 21,
+    'adam_relay': 21,
+    'antenna_rotator': 21,
+    'urh_band_measure_hp': 21,
+    'sat_tandberg': 22,
 
 }
 
@@ -157,6 +157,7 @@ class Scheduler:
                     self.measure.name,
                     self.measure_configuration,
                     self.run_type,
+
                 ]
             )
             schedule_db.job_id = job.id
@@ -303,14 +304,14 @@ class Scheduler:
 
     def __configure_sched_model_common(self, schedule):
         if self.schedule_data['type'] == 'interval':
-            schedule.start_date = self.schedule_data['start_date'].replace(tzinfo=pytz.UTC)
-            schedule.end_date = self.schedule_data['end_date'].replace(tzinfo=pytz.UTC)
+            schedule.start_date = self.schedule_data['start_date']#.replace(tzinfo=pytz.UTC)
+            schedule.end_date = self.schedule_data['end_date']#.replace(tzinfo=pytz.UTC)
         elif self.schedule_data['type'] == Schedule.TYPE_INFINITE:
-            schedule.start_date = self.schedule_data['start_date'].replace(tzinfo=pytz.UTC)
+            schedule.start_date = self.schedule_data['start_date']#.replace(tzinfo=pytz.UTC)
         else:
-            schedule.start_date = self.schedule_data['run_date'].replace(tzinfo=pytz.UTC)
-            schedule.end_date = self.schedule_data['run_date'].replace(tzinfo=pytz.UTC) + timedelta(seconds=self.measure_time)
-        schedule.created_at = datetime.datetime.now().replace(tzinfo=pytz.UTC)
+            schedule.start_date = self.schedule_data['run_date']#.replace(tzinfo=pytz.UTC)
+            schedule.end_date = self.schedule_data['run_date'] + timedelta(seconds=self.measure_time)#.replace(tzinfo=pytz.UTC)
+        schedule.created_at = datetime.datetime.now()#.replace(tzinfo=pytz.UTC)
         schedule.trigger_metadata = jsonpickle.encode(self.schedule_data)
         schedule.type = self.schedule_data['type']
 
