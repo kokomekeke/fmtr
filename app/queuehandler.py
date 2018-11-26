@@ -69,8 +69,8 @@ class QueueHandler(LoggableMixin):
             time.sleep(0.001)  # todo Ez kell még, vagy csak debug miatt van bent?
         # self.logger.info("Finished worker for queue %s" % self.measure_name)
 
-    def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, que_id=None, eq_name=None):
-        print('act added name:'+str(measure_name))
+    def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, eq_name=None):
+
         self.measure_name=eq_name
 
         self.que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
@@ -78,7 +78,7 @@ class QueueHandler(LoggableMixin):
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
 
-            print('act_data'+str(schedule_id)+'que id'+str(que_id))
+            #print('ADD JOB with'+str(schedule_id)+'que id'+str(self.que_id))
             self.queue.appendleft({
                 'measure_name': measure_name,
                 'schedule_id': schedule_id,
@@ -86,7 +86,9 @@ class QueueHandler(LoggableMixin):
                 'measure_data': measure_data,
                 'run_type': run_type
             })
+            #TODO before should be have some process_quque_x
             self.emit_queue_change(socketio=kernel.socketio)
+            #print('JOB ADDED and emmit a queue change')
 
             if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
                 event = self.log_event('Mérés torlódás a "%s" mérésben' % eq_name)
@@ -98,7 +100,7 @@ class QueueHandler(LoggableMixin):
         # flask contexten kívülre került a futás
 
         # TODO request eq_name from schedule db, by schedule_id
-        print('act runnable que:'+str(self.measure_name))
+        #print('act runnable que:'+str(self.measure_name))
 
         with app.flask_app.app_context():
             schedule_id=((job['schedule_id']))
@@ -161,6 +163,9 @@ class QueueHandler(LoggableMixin):
             self.emit_queue_change(socketio=kernel.socketio)
 
     def emit_queue_change(self, socketio):
+        #TODO problem not get into this change
+        #print('EMMIT QUEUE CHANGE')
+
         self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure_name)
         socket = socketio
 
@@ -168,9 +173,12 @@ class QueueHandler(LoggableMixin):
             self.measure_name, self.running_job, len(self.queue)))
 
 
-        print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job)+','+str(self.measure_name))
+        #print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job)+','+str(self.measure_name))
         emit_queue = list(self.queue)
-        emit_queue.reverse()
+
+        emit_queue.reverse()  #TODO it stuck the process
+        time.sleep(0.2)
+        #print('CURR EMIT queue:'+str(emit_queue))
         socket.emit('process_queue_' + str(self.que_id), dict(
             running_job=self.running_job,
             queue=emit_queue

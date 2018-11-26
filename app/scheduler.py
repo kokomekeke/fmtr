@@ -306,6 +306,7 @@ class Scheduler:
 
     @staticmethod
     def queue_job(*args):
+        app.kernel().app.logger.warning('QUE job with sch id:'+str(args[0]))
         # TODO get the names from kwargs
         schedule_id = args[0]
         eq_name = args[1]
@@ -328,12 +329,11 @@ class Scheduler:
             measure_name=measure_name,
             measure_data=measure_data,
             run_type=run_type,
-            que_id=que_id,
             eq_name=eq_name
         )
 
     def dequeue_job(self, schedule_id):
-
+        app.kernel().app.logger.warning('DEQUE job with sch id:'+str(schedule_id))
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
