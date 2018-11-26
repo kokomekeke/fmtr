@@ -179,6 +179,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 </div>
 
                 <div hidden="[[!segments.items.length]]" class="sidebar">
+                    <div class="layout-load" hidden="[[!resultsLoading]]">
+                        <paper-spinner active="[[resultsLoading]]" hidden="[[!resultsLoading]]"></paper-spinner>
+                        <label hidden="[[!resultsLoading]]">Eredmények betöltése ...</label>
+                    </div>
+
                     <plutonium-pagination
                             id="measureResultPaginator"
                             total="[[segments.total_count]]"
@@ -187,11 +192,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             size="0"
                             class="layout self-end">
                     </plutonium-pagination>
-
-                    <div class="layout-load" hidden="[[!resultsLoading]]">
-                        <paper-spinner active="[[resultsLoading]]" hidden="[[!resultsLoading]]"></paper-spinner>
-                        <label hidden="[[!resultsLoading]]">Eredmények betöltése ...</label>
-                    </div>
 
                     <iron-list items="[[segments.items]]" as="segment" selected-item="{{selectedSegment}}"
                                selection-enabled>
