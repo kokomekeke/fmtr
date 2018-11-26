@@ -46,6 +46,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             paper-item {
                 border-bottom: 1px solid #e3e3e3;
+                --paper-item: {
+                    cursor: pointer;
+                }
+            }
+
+            .sidebar {
+                width: 250px;
             }
 
 
@@ -64,6 +71,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 id="segmentsAjax"
                 url="/api/data/segments/run/[[runId]]/"
                 loading="{{resultsLoading}}"
+                params="[[segmentsAjaxParams]]"
                 last-response="{{segments}}"
                 auto="[[runId]]">
         </iron-ajax>
@@ -122,12 +130,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 </div>
             </div>
 
-
             <!--<div class="self-start">-->
-            <div>
-                <form id="exportForm" method="post" class="panel panel-default"
-                      action="{{ url_for('measurements.measurements.export', equipment_slug = measure.equipment.slug, run_id = measure_run.id, to_zip = 'ZIP') }}">
-                    <div class="panel-heading">
+            <!--<div>-->
+                <!--<form id="exportForm" method="post" class="panel panel-default"
+                      action="{{ url_for('measurements.measurements.export', equipment_slug = measure.equipment.slug, run_id = measure_run.id, to_zip = 'ZIP') }}">-->
+                    <!--<div class="panel-heading">-->
                         <!--<paper-input-->
                                 <!--label="[[prefixLabel]]-ablak"-->
                                 <!--name="value_window"-->
@@ -158,29 +165,33 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             <!--&lt;!&ndash;<paper-button id="buttonExport">Exportál</paper-button>&ndash;&gt;-->
                             <!--<paper-button id="buttonFilter">Szűrés</paper-button>-->
                         <!--</div>-->
-                    </div>
+                    <!--</div>-->
 
-                </form>
+                <!--</form>-->
 
-                <div class="layout-load" hidden="[[!resultsLoading]]">
-                    <paper-spinner active="[[resultsLoading]]" hidden="[[!resultsLoading]]"></paper-spinner>
-                    <label hidden="[[!resultsLoading]]">Eredmények betöltése ...</label>
-                </div>
+
+
+
 
                 <!--<div hidden="[[measureResults]]">-->
                 <div class="alert alert-warning" hidden="[[segments.items.length]]">
                     <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
                 </div>
 
-                <div hidden="[[!segments.items.length]]">
+                <div hidden="[[!segments.items.length]]" class="sidebar">
                     <plutonium-pagination
                             id="measureResultPaginator"
                             total="[[segments.total_count]]"
-                            page="{{segments.page}}"
-                            limit="[[segments.per_page]]"
-                            size="2"
+                            page="{{page}}"
+                            limit="[[perPage]]"
+                            size="0"
                             class="layout self-end">
                     </plutonium-pagination>
+
+                    <div class="layout-load" hidden="[[!resultsLoading]]">
+                        <paper-spinner active="[[resultsLoading]]" hidden="[[!resultsLoading]]"></paper-spinner>
+                        <label hidden="[[!resultsLoading]]">Eredmények betöltése ...</label>
+                    </div>
 
                     <iron-list items="[[segments.items]]" as="segment" selected-item="{{selectedSegment}}"
                                selection-enabled>
@@ -223,7 +234,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: Array,
                         notify: true,
                     },
-
                     valueWindow: {
                         type: Number,
                         notify: true,
@@ -288,7 +298,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     endTimestampIso: {
                         type: String,
                         notify: true,
-                    }
+                    },
+                    segmentsAjaxParams: {
+                        type: Object,
+                        notify: true
+                    },
+                    page: {
+                        type: Number,
+                        notify: true,
+                        value: () => 1
+                    },
+                    perPage: {
+                        type: Number,
+                        notify: true,
+                        value: () => 10
+                    },
                 };
             }
 
@@ -300,8 +324,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     'observeMeasureResults(measureResults)',
                     'observeSegments(segments)',
                     'observeBeginTimestamp(beginTimestampIso)',
-                    'observeEndTimestamp(endTimestampIso)'
+                    'observeEndTimestamp(endTimestampIso)',
+                    'observePageChange(page)'
                 ];
+            }
+
+            observePageChange(page) {
+                this.set('segmentsAjaxParams', {
+                    page: this.get('page'),
+                    per_page: this.get('perPage')
+                });
             }
 
             graphFilter() {
