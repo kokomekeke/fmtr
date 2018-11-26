@@ -12,7 +12,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
     SHIFT_NUMBER = 120
     name = 'fft_frequency_corr'
     FREQ_FFT = 12000
-    NO_VAL = 801
+    NO_VAL = 800 #TODO it is coming with the length of the measure
 
     EK_CORRECTION_EPSILON = 1.0  # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
 
@@ -97,7 +97,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         pass
 
     def config_equipment(self, config):
-        print("configing eq in  fft freq corr")
+        #print("configing eq in  fft freq corr")
         self.config = config
         self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
@@ -145,7 +145,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         self.logger.info('ek freki: ' + str(self.ek_freq))
 
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
-        step = float(float(self.config['span_f']) / data_len)
+        step = float(float(self.config['span_f']) / (data_len-1))
 
         # TODO hogyan számoljuk ki a frekvenciatartományt?
 
@@ -174,7 +174,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
                 k_factor = self.antenna_factor + self.amp_k_fact + self.equipment_params[
                     'esmb_fft_mixer']
                 # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
-                print('current_k_factor2:' + str(k_factor))
+                #print('current_k_factor2:' + str(k_factor))
 
                 current_x = (start + (step * index * self.config['data_chunks_len']))
                 # Frekvencia korrekció a kimért változóból
@@ -190,6 +190,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
                 ))
                 index += 1
 
+        #print('curr step:' + str(step) + 'end index:' + str(index) + 'curr chart data:' + str(chart_data))
         return dict(chart=chart_data)
 
     def map_start_status(self, **kwargs):
@@ -214,7 +215,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
-        print('data to chart:' + str(kwargs))
+        #print('data to chart:' + str(kwargs))
 
         return dict(
             **kwargs,

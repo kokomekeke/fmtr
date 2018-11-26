@@ -296,11 +296,14 @@ class EquipmentFftFrequencyCorr(Equipment):
         fft_delay = self.no_val / self.span
         # fft_delay = fft_delay+int(avg_no)
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
-        # self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
-        self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
+        try:
+            self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+        except Exception as ex:
+            self.logger.error('EK-FFT corr occured error in data num req;' + str(ex))
+            self.no_val=800
+
         self.init_results(self.no_val)
         print('fft_delay', fft_delay)
-        """  801 pont - 1 a kerek értékekért """
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(15.0, "READOUT")
@@ -348,30 +351,25 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.calculate_obw()
             self.calculate_highest_level()
 
-            interpolated_freq = self.calculate_highest_level()
+            interpolated_freq = self.calculate_highest_level_smh()
 
-            self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
+            self.freq_error = self.calc_frequency_error(interpolated_freq)
 
             yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs,
                        obw_data=self.obw_data, highest=self.highest)
 
-    def calc_frequency_error(self, spectrum, interpolated):
+    def calc_frequency_error(self,  interpolated):
+        #the intepolated freq is coming from interpolation function
         self.max_value = -200
         ref_freq = 0
         ref_i = 400
         error_i = 0
         error_freq = 0
 
-        freq_step = ((float(self.stop_freq) - float(self.start_freq)) / float(len(spectrum)))
 
-        print('ez a center' + str(401 * freq_step) + 'ez a stop' + str(self.stop_freq) + 'ez a start' + str(
-            self.start_freq))
         print('ez az interpolated' + str(interpolated))
+        #TODO calibrate to the center freq
         self.error_freq = self.center_freq - (interpolated)
-        # self.error_freq = self.start_freq+(401*freq_step) - (interpolated)
-
-        print('error:' + str(self.error_freq) + 'step:' + str(freq_step))
-
         self.freq_error['freq_error'] = (self.error_freq)
 
         return self.freq_error
@@ -447,6 +445,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # calculate in dBuV
         # calculate the highest level
         trac_interpolation = self.trac
+        self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         first_max_level = 0.0  # init the min level
         second_max_level = 0.0
         first_max_freq = 0
@@ -463,7 +462,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 i_max = i
 
         # we need determine on which is the upper/downer frequency
-        print('fft new max level and freq:' + str(first_max_level) + ',' + str(first_max_freq))
+        #print('fft new max level and freq:' + str(first_max_level) + ',' + str(first_max_freq))
 
         for i, v in enumerate(trac_interpolation):
             if (v >= second_max_level and i != i_max):
@@ -471,7 +470,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 second_max_freq = start_freq_max + (i * freq_step_max)
                 i_max_second = i
 
-        print('fft new max level and freq:' + str(second_max_level) + ',' + str(second_max_freq))
+        #print('fft new max level and freq:' + str(second_max_level) + ',' + str(second_max_freq))
 
         # initialize the lookup tables
         delta_level_corr_lookup = "1.42,1.33,1.23,1.14,1.05,0.97,0.89,0.81,0.74,0.67,0.61,0.55,0.49,0.43,0.38,0.33,0.29,0.25,0.21,0.18,0.14,0.12,0.09,0.07,0.05,0.04,0.02,0.01,0.01,0.00,0.00"  # these corrections are in dB
@@ -496,7 +495,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 min_diff = abs(amp_interpol_diff)
                 interpolation_index = index
 
-            delta_level_lookup_part = round(delta_level_lookup_part + 0.2, 2)
+            delta_level_lookup_part = round(delta_level_lookup_part + 0.1, 2) #TODO probably the 0.2 is not correct
             index = index + 1  # determine the resolution of the lookup tables
 
         level_correction = float((delta_level_corr_lookup.split(","))[interpolation_index])
@@ -510,7 +509,36 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         seek_level = self.highest['seek_level'] = first_max_level + level_correction
 
-        # print('esmb seek level'+str(seek_level))
-        # print(seek_freq)
+        self.logger.warning('EK-FFT measured MAX value:' + str(first_max_level))
+        self.logger.warning('EK-FFT measured MAX freq:' + str(first_max_freq))
+        self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('EK-FFT calculated MAX freq:' + str(seek_freq))
+
+
+        return float(seek_freq)
+        # interpolation end
+
+    def calculate_highest_level_smh(self):
+        #TODO this interpolation method is corresponding to 200 page of SMH
+        freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
+        trac_interpolation = self.trac
+        self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
+        (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
+        print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
+        #TODO carrying out the interpolation
+        numerator_sum=0
+        denominator_sum=0
+        for i in range(max_index-3, max_index+3, 1):
+            print('curr freq in interp:'+str((i*freq_step)+self.start_freq))
+            numerator_sum+=float(trac_interpolation[i])*((i*freq_step)+self.start_freq)
+            denominator_sum+=float(trac_interpolation[i])
+
+        seek_freq=numerator_sum/denominator_sum
+
+        self.logger.warning('EK-FFT measured MAX value:' + str(max_level))
+        self.logger.warning('EK-FFT measured MAX index+freq:' + str(max_index)+',:'+str(freq_step))
+        #self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('EK-FFT calculated MAX freq:' + str(seek_freq))
+        #seek freq is a frequency value what we calculate with the interpolation
         return float(seek_freq)
         # interpolation end

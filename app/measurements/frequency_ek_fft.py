@@ -12,7 +12,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     name = 'frequency_ek_fft'
     # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük el
     FREQ_FFT = 12000
-    NO_VAL = 801
+    NO_VAL = 800 #TODO it is coming with the length of the measure
 
     equipment_param_keys = [
         'frequency_f',
@@ -118,10 +118,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
         self.equipment_params['port_f'] = additional_eq_db.port
-        print('act db:' + str(additional_eq_db))
+        #print('act db:' + str(additional_eq_db))
 
         self.equipment_params['ek895_fft_mixer'] = 0  # float(GlobalVar.get(key='ek895_fft_mixer').value)
-        self.equipment_params['ek895_fft_freq_error'] = 0  # float(GlobalVar.get(key='ek895_fft_freq_error').value)
+        self.equipment_params['ek895_fft_freq_error'] = float(GlobalVar.get(key='ek895_fft_freq_error').value)
 
         self.min_limit = config['min_limit_f']
         self.max_limit = config['max_limit_f']
@@ -140,7 +140,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.ek_freq = int(norm_form)
 
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
-        step = float(float(self.config['span_f']) / data_len)
+        step = float(float(self.config['span_f']) / (data_len-1))
 
         # start = float(self.config['start_f'])
         # step = float(float(self.config['span_f']) / data_len)
@@ -170,6 +170,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                                           self.SHIFT_NUMBER)
                 ))
                 index += 1
+
+        #print('curr step:' + str(step) + 'end index:' + str(index) + 'curr chart data:' + str(chart_data))
 
         return dict(chart=chart_data)
 
@@ -206,6 +208,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
         values = [float(d['y']) for d in kwargs['chart']]
 
+        #print('curr freq error:'+str(self.equipment_params['ek895_fft_freq_error']))
+
 
         return dict(
             **kwargs,
@@ -233,7 +237,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
+        self.logger.warning(
+            "%s[%s] additional calculation seek freq corrected" % (self.name, self.measure.name) + str(kwargs['seek_freq']))
 
+        print('ek freq correction:'+str(self.equipment_params['ek895_fft_freq_error']))
         calculation = dict(
             # freq_error=self.equipment_params['ek895_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],

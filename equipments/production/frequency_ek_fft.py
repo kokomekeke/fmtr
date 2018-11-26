@@ -49,7 +49,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.avg_no = float(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
-        self.no_val = int(parameters['no_val_f'])
+        #self.no_val = int(parameters['no_val_f'])
 
         self.center_freq = float(parameters['frequency_f'])
         print('center:' + str(self.center_freq))
@@ -74,7 +74,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
 
-        self.init_results(self.no_val)
+        #self.init_results(self.no_val)
 
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
@@ -317,13 +317,16 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
         #start = datetime.datetime.now().timestamp()
-        fft_delay = self.no_val / self.span
+        #fft_delay = self.no_val / self.span
         #fft_delay = fft_delay+int(avg_no)
         #fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
-        #self.no_val = int(self.instance.query('REQDTN').split(' ')[1])
-        self.no_val=801 #TODO ez itt megint egy jol beegetett parameter :(
+        try:
+            self.no_val = int(self.instance.query('REQDTN').split(' ')[1])-1
+        except Exception as ex:
+            self.logger.error('EK-FFT occured error in data num req;' + str(ex))
+            self.no_val=800
         self.init_results(self.no_val)
-        """  801 pont - 1 a kerek értékekért """
+
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(15.0, "READOUT")
@@ -371,7 +374,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             # obw számítás, polinomiálás
             self.calculate_obw()
-            self.calculate_highest_level()
+            self.calculate_highest_level_smh()
 
 
             yield dict(
@@ -524,3 +527,29 @@ class EquipmentFrequencyEKFFT(Equipment):
         # print(seek_freq)
 
         # interpolation end
+
+    def calculate_highest_level_smh(self):
+        #TODO this interpolation method is corresponding to 200 page of SMH
+        freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
+        trac_interpolation = self.trac
+        self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
+        (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
+        print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
+        #TODO carrying out the interpolation
+        numerator_sum=0
+        denominator_sum=0
+        for i in range(max_index-3, max_index+3, 1):
+            print('curr freq in interp:'+str((i*freq_step)+self.start_freq))
+            numerator_sum+=float(trac_interpolation[i])*((i*freq_step)+self.start_freq)
+            denominator_sum+=float(trac_interpolation[i])
+
+        seek_freq=numerator_sum/denominator_sum
+
+        self.logger.warning('EK-FFT measured MAX value:' + str(max_level))
+        self.logger.warning('EK-FFT measured MAX index+freq:' + str(max_index)+',:'+str(freq_step))
+        #self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('EK-FFT calculated MAX freq:' + str(seek_freq))
+        #seek freq is a frequency value what we calculate with the interpolation
+
+        self.highest['seek_level'] = max_level
+        self.highest['seek_freq'] = seek_freq

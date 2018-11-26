@@ -13,7 +13,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     SHIFT_NUMBER = 120
     name = 'esmb_fft_frequency_corr'
     FREQ_FFT = 12000
-    NO_VAL = 801
+    NO_VAL = 800
 
     ESMB_CORRECTION_EPSILON = 1.0  # Hibahatar ami alatt megtartjuk az elozo kalibrácios erteket
 
@@ -138,7 +138,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
         self.amp_k_fact = kwargs['amp_k_fact']
         start = float(self.esmb_freq) - (float(self.config['span_f']) / 2)
-        step = float(float(self.config['span_f']) / data_len)
+        step = float(float(self.config['span_f']) / (data_len-1))
 
         self.amp_k_fact = kwargs['amp_k_fact']
         self.current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
@@ -187,6 +187,8 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                         shift_number=self.SHIFT_NUMBER)
                 ))
                 index += 1
+
+        print('curr step esmb-fft corr:' + str(step) + 'end index:' + str(index) + 'curr chart data:' + str(chart_data))
 
         return dict(chart=chart_data)
 

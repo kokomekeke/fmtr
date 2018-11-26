@@ -97,8 +97,9 @@ class EquipmentFieldStrengthEK(Equipment):
                     self.compensation_level = (self.query_instance('A00L?'))
                 else:
                     break
-            except UnicodeDecodeError:
-                print('error a rendszerben')
+            except Exception as ex:
+                #print('error a rendszerben')
+                self.logger.error("EK Field strength error occured during the serial communication"+str(ex))
             time.sleep(1)
 
         print('measures level ek' + str(self.compensation_level))
