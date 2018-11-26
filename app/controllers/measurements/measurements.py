@@ -253,6 +253,9 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
 @blueprint.route("/api/data/segments/run/<int:run_id>/", methods=['GET'],
                  defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
 def api_segments(run_id, page, per_page, from_str, to_str):
+    page = int(request.args.get('page') or page)
+    per_page = int(request.args.get('per_page') or per_page)
+
     run = db_session.query(MeasureRun).get(run_id)  # type: MeasureRun
 
     # Segmentation(
@@ -262,7 +265,11 @@ def api_segments(run_id, page, per_page, from_str, to_str):
     #     )
     # )
     q = run.results_query.order_by(desc(MeasureResult.created_at))
-    segments = [dict(timestamp=datetime.strftime(r.created_at, UI_TIME_FORMAT), result_id=r.id) for r in q]
+
+    pagination = Pagination(total_count=q.count(), page=page, per_page=per_page)
+    paginated = q.paginate(pagination.page, pagination.per_page, False).items
+
+    segments = [dict(timestamp=datetime.strftime(r.created_at, UI_TIME_FORMAT), result_id=r.id) for r in paginated]
     return jsonify(dict(
         items=segments,
         per_page=per_page,
