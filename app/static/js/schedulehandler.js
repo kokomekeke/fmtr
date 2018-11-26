@@ -1,12 +1,12 @@
 class ScheduleHandler {
-    constructor(button, modal_element, form_element, action) {
+    constructor(button, modal_element, form_element, action, scheduleConfirmModal = null) {
         this.button = button;
         this.modal_element = modal_element;
         this.modal = $(this.modal_element);
         this.form_element = form_element;
         this.form = $(this.form_element);
         this.lastEventOrigin = null;
-
+		
         if(action === null){
             this.action = this.form.attr('action');
         }else{
@@ -19,9 +19,16 @@ class ScheduleHandler {
         this.callbacks = {
             'ajax_success': [],
             'ajax_error': [],
-        }
+        };
+		
+		this.scheduleConfirmModal = scheduleConfirmModal;
+		this.scheduleConfirmModal.setFormToSubmit(this.form);
+		
+		let _this = this;
+		$(this.form_element + " input, " + this.form_element + " select").change(function() { _this.scheduleConfirmModal.confirmed = false; });
+		$(this.form_element + " .datetimepicker").on("dp.change", function() { _this.scheduleConfirmModal.confirmed = false; });
     }
-
+	
     handleErrors(errors) {
         let errs = [];
         for (let field in errors) {
@@ -102,7 +109,11 @@ class ScheduleHandler {
 
         t.form.find('#sched_type').change();
 
-        t.form.submit(function () {
+        t.form.submit(function (e) {
+			if (typeof t.scheduleConfirmModal !== "undefined" && !t.scheduleConfirmModal.confirmed) {
+				t.scheduleConfirmModal.showModal();
+				return false;
+			}
             if (t.status) {
                 return false;
             }
@@ -158,9 +169,9 @@ class ScheduleHandler {
 }
 
 class ChartScheduleHandler extends ScheduleHandler{
-    constructor(chart, modal_element, form_element, action) {
-        super(chart.form.find('button.schedule'), modal_element, form_element, action);
-
+    constructor(chart, modal_element, form_element, action, scheduleConfirmModal = null) {
+        super(chart.form.find('button.schedule'), modal_element, form_element, action, scheduleConfirmModal);
+		
         this.chart = chart;
     }
 
@@ -184,3 +195,149 @@ class ChartScheduleHandler extends ScheduleHandler{
         });
     }
 }
+
+class ScheduleConfirmModal {
+	constructor(confirmModalElement, confirmModalContentElement, scheduleModalConfirmButton) {
+		this.confirmModal = $(confirmModalElement)[0];
+		this.modalContentContainer = $(confirmModalContentElement)[0];
+		this.scheduleModalConfirmButton = $(scheduleModalConfirmButton)[0];
+		this.confirmed = false;
+		this.baseSettingInputs = $("#dashboard input, #dashboard select").toArray();
+		this.createBaseSettingItems();
+		let _this = this;
+		this.scheduleModalConfirmButton.addEventListener("click", function(e) {
+			_this.confirmed = true;
+			_this.formToSend.submit();
+		});
+	}
+	
+	setFormToSubmit(formToSend) {
+		this.formToSend = formToSend;
+	}
+	
+	createBaseSettingItems() {
+		let _this = this;
+		this.baseSettingItems = [];
+		this.baseSettingInputs.forEach(function(input) {
+			if (input.type !== "radio" || input.checked) _this.baseSettingItems.push(new ScheduleConfirmModalItem(input));
+		});
+	}
+	
+	createScheduleSettingItems() {
+		this.scheduleSettingItems = [];
+		var scheduleInputContainers = {
+			"date":		"#schedule-form-date",
+			"interval": "#schedule-form-interval",
+			"infinite":	"#schedule-form-infinite"
+		};
+		var scheduleType = document.getElementById("sched_type");
+		var usedInputContainer = scheduleInputContainers[scheduleType.options[scheduleType.selectedIndex].value];
+		this.scheduleSettingItems.push(new ScheduleConfirmModalItem(scheduleType));
+		var temp = $(usedInputContainer + " input, " + usedInputContainer + " select");
+		for (var i = 0; i<temp.length; ++i) this.scheduleSettingItems.push(new ScheduleConfirmModalItem(temp[i]));
+	}
+	
+	prepareContent() {
+		this.modalContent = document.createElement("div");
+		//base settings
+		let baseSettingsContainer = document.createElement("ul");
+		for (let i = 0; i<this.baseSettingItems.length; ++i) {
+			this.baseSettingItems[i].refresh();
+			baseSettingsContainer.append(this.baseSettingItems[i].getFormatedContent("li", "label", "span", "span"));
+		}
+		this.modalContent.append($("#dashboard h5").html());
+		this.modalContent.append(baseSettingsContainer);
+		
+		this.createScheduleSettingItems();
+		//schedule settings
+		let scheduleSettingsContainer = document.createElement("ul");
+		for (let i = 0; i<this.scheduleSettingItems.length; ++i) {
+			this.scheduleSettingItems[i].refresh();
+			scheduleSettingsContainer.append(this.scheduleSettingItems[i].getFormatedContent("li", "label", "span", "span"));
+		}
+		this.modalContent.append("Ütemezési beállítások");
+		this.modalContent.append(scheduleSettingsContainer);
+	}
+	
+	clearModalContent() {
+		while (this.modalContentContainer.lastChild) this.modalContentContainer.removeChild(this.modalContentContainer.lastChild);
+	}
+	
+	setModalContent() {
+		this.clearModalContent();
+		this.prepareContent();
+		this.modalContentContainer.append(this.modalContent);
+	}
+	
+	showModal() {
+		this.setModalContent();
+		$("#" + this.confirmModal.getAttribute("id")).modal("show");
+	}
+}
+
+class ScheduleConfirmModalItem {
+		constructor(element) {
+			this.element = element;
+		}
+		
+		refresh() {
+			this.setText();
+			this.setDescription();
+			this.setUnit();
+		}
+		
+		findElementAndGetContent(context, elementTagName) {
+			let i = 0;
+			while (i < context.childNodes.length && context.childNodes[i].tagName !== elementTagName) ++i;
+			if (i < context.childNodes.length) return context.childNodes[i];
+			return undefined;
+		}
+		
+		setText() {
+			if 		(this.element.tagName === "SELECT") this.text = this.element.options[this.element.selectedIndex].innerHTML;
+			else if (this.element.tagName === "INPUT") {
+				if (this.element.type === "radio") this.text = this.findElementAndGetContent(this.element.parentElement, "LABEL").innerHTML;
+				else this.text = this.element.value;
+			} else throw new TypeError("Unsupported element!");
+		}
+		
+		setDescription() {
+			let temp = this.findElementAndGetContent(this.element.parentElement.parentElement.parentElement.parentElement, "LABEL")
+			if (typeof temp === "undefined") temp = this.findElementAndGetContent(this.element.parentElement.parentElement.parentElement, "LABEL");
+			if (typeof temp === "undefined") temp = this.findElementAndGetContent(this.element.parentElement.parentElement, "LABEL");
+			if (typeof temp === "undefined") temp = this.findElementAndGetContent(this.element.parentElement, "LABEL");
+			if (typeof temp === "undefined") temp = this.findElementAndGetContent(this.description, "LABEL");
+			
+			if (typeof temp !== "undefined") {
+				this.description = temp.innerHTML;
+				temp = this.findElementAndGetContent(temp, "LABEL");
+				if (typeof temp !== "undefined") this.description = temp.innerHTML;
+			}
+			else this.description = "";
+		}
+		
+		setUnit() {
+			let temp = this.findElementAndGetContent(this.element.parentElement, "SPAN");
+			if (typeof temp !== "undefined") this.unit = temp.innerHTML;
+			else this.unit = "";
+		}
+		
+		createElementAndSetContent(elementTagName, content) {
+			if (elementTagName === null || elementTagName === "") return content;
+			let createdElement = document.createElement(elementTagName);
+			createdElement.append(content);
+			return createdElement;
+		}
+		
+		getFormatedContent(containerElementTagName, descriptionContainerElementTagName = null, textContainerElementTagName = null, unitContainerElementTagName = null) {
+			if (typeof containerElementTagName === "undefined" || containerElementTagName == null) throw new TypeError("Must define container element's tag name");
+			let containerElement = document.createElement(containerElementTagName);
+			
+			containerElement.append(this.createElementAndSetContent(descriptionContainerElementTagName, this.description + ":"));
+			containerElement.append(this.createElementAndSetContent(textContainerElementTagName, " " + this.text));
+			containerElement.append(this.createElementAndSetContent(unitContainerElementTagName, " " + this.unit));
+			
+			return containerElement;
+		}
+		
+	}

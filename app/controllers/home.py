@@ -1,7 +1,7 @@
 import traceback
 from datetime import datetime
 from flask import jsonify
-from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort
+from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort, Response
 from flask_login import login_user, login_required, logout_user, current_user
 from flask_principal import Identity, identity_changed
 from sqlalchemy import asc, desc
