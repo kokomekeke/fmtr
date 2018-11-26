@@ -52,18 +52,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <div class="layout horizontal center" hidden="[[loading]]">
             <plutonium-pagination
                     id="paginator"
-                    total="[[measure.run_count]]"
+                    total="[[runs.total_count]]"
                     page="{{page}}"
                     limit="[[perPage]]"
                     size="2"
                     class="layout self-end">
             </plutonium-pagination>
             <div class="flex"></div>
-            <span class="badge">[[measure.run_count]] db eredmény</span>
+            <span class="badge">[[runs.total_count]] db eredmény</span>
         </div>
         <div hidden="[[loading]]">
             <!--<iron-list items="[[runs]]" as="run">-->
-            <template id="runRepeater" is="dom-repeat" items="[[runs]]" as="run">
+            <template id="runRepeater" is="dom-repeat" items="[[runs.items]]" as="run">
                 <paper-item id="container">
                     <paper-item-body class="flex" two-line>
                         <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss"
@@ -104,7 +104,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             </template>
 
-            <div hidden="[[runs.length]]">A megadott idősávban jelenleg nincs felvett eredmény.</div>
+            <div hidden="[[runs.items.length]]">A megadott idősávban jelenleg nincs felvett eredmény.</div>
             <!--</iron-list>-->
         </div>
 
@@ -178,7 +178,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             observePageChange(page) {
                 this.set('runIndexParams', {
                     page: page,
-                    per_page: this.get('perPage')
+                    per_page: this.get('perPage'),
+                    from_str: this.get('beginTimestamp'),
+                    to_str: this.get('endTimestamp')
                 });
             }
 
