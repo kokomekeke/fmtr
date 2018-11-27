@@ -196,15 +196,26 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                                     </td>
                                     <td>
-                                        <moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
-                                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+										<template is="dom-if" if="{{!isScheduleInfinite(schedule)}}">
+											<moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
+													   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+										</template>
+										<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
+											Végtelen
+										</template>
                                     </td>
                                     <td>
                                         <moment-js date="[[schedule.next_run_time]]" date-format="YYYY-MM-DDTHH:mm:ss"
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                                     </td>
                                     <td>
-                                        <label>[[schedule.run_type]]</label>
+                                        <label>
+											[[schedule.run_type]]
+											<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
+												<br />
+												[[schedule.type_meta_text]]
+											</template>
+										</label>
                                     </td>
                                     <!--<td></td>-->
                                     <!--<td></td>-->
@@ -261,10 +272,24 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
     <script>
         class FmeterMeasureItemView extends Polymer.Element {
+			isScheduleInfinite(schedule) {
+				return schedule.type == "infinite";
+			}
+			
+			getSchedulePeriodValue(schedule) {
+				const metadata = JSON.parse(schedule.trigger_metadata);
+				return metadata.period_value;
+			}
+			
+			getSchedulePeriodUnit(schedule) {
+				const metadata = JSON.parse(schedule.trigger_metadata);
+				return metadata.period_unit;
+			}
+			
             static get is() {
                 return 'fmeter-measure-item-view';
             }
-
+			
             static get properties() {
                 return {
                     measureConfigurationEndpoint: {

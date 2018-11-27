@@ -838,6 +838,8 @@ class Schedule(db.Model, ModelJsonable):
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
         result['start_date'] = self.start_date.isoformat()
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
+        result['type_meta_text'] = self.get_type_meta()
+
         return result
 
     @staticmethod
