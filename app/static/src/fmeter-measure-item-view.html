@@ -196,8 +196,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                                     </td>
                                     <td>
-                                        <moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
-                                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+										<template is="dom-if" if="[[_isEqualTo(schedule.type, 'infinite')]]">
+											<moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
+													   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+										</template>
+										<template is="dom-if" if="[[!_isEqualTo(schedule.type, 'infinite')]]">
+											Végtelen
+										</template>
                                     </td>
                                     <td>
                                         <moment-js date="[[schedule.next_run_time]]" date-format="YYYY-MM-DDTHH:mm:ss"
@@ -366,6 +371,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true,
                         value: () => null
                     },
+					
+					_isEqualTo: function(o1, o2) {
+						return {
+							type: Boolean,
+							notify: true,
+							value: o1 == o2
+						}
+					}
                 };
             }
 
