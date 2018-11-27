@@ -73,17 +73,34 @@ class MeasureServiceNarda(MeasureService):
 
     @property
     def horizontal_title(self):
-        return 'Frekvencia'
+        return 'Frekvencia [Hz]'
 
     @property
     def vertical_title(self):
-        return 'dBuV/m'
+        return 'Térerősség [dBuV/m]'
 
     def apply_horizontal_axis(self, figurine):
         pass
 
     def apply_vertical_axis(self, figurine):
         pass
+
+    @property
+    def presentation(self):
+        return [
+            dict(
+                id='chart',
+                slug=self.name,
+                result_name=self.client_result_name,
+                handler_name=self.client_handler_name,
+                data_key='chart',
+                labels_key='labels',
+                horizontal_title=self.horizontal_title,
+                vertical_title=self.vertical_title,
+                # horizontal_unit='s',
+                # vertical_unit='s',
+            )
+        ]
 
     def config_equipment(self, config):
         self.logger.info("Configure equipment %s: %s" % (self.name, str(config)))

@@ -41,7 +41,8 @@ const visualization = {
         element.set('options.scales', scales);
     },
 
-    changeChart(data, frame, element) {
+    changeData(data, frame, element) {
+        console.debug('change chart[field_strength_esmb] data');
         let datasets = [
             {
                 label: 'Térerősség',
@@ -86,13 +87,6 @@ const visualization = {
         datasets[2].data = frame.visualization_data.data_limit_min;
 
         element.set('data.datasets', datasets);
-    },
-
-    changeData(data, frame, element) {
-        console.debug('change chart[field_strength_esmb] data');
-        data.datasets[0].data = frame.visualization_data[element.dataKey];
-        data.datasets[1].data = frame.visualization_data.data_limit_max;
-        data.datasets[2].data = frame.visualization_data.data_limit_min;
     }
 };
 
