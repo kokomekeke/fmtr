@@ -277,12 +277,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 			}
 			
 			getSchedulePeriodValue(schedule) {
-				const metadata = jQuery.parseJSON(schedule.trigger_metadata);
+				const metadata = JSON.parse(schedule.trigger_metadata);
 				return metadata.period_value;
 			}
 			
 			getSchedulePeriodUnit(schedule) {
-				const metadata = jQuery.parseJSON(schedule.trigger_metadata);
+				const metadata = JSON.parse(schedule.trigger_metadata);
 				return metadata.period_unit;
 			}
 			
