@@ -6,6 +6,9 @@ const visualization = {
             button: function (tooltipItems, data) {
                 return (tooltipItems[0].xLabel);
             },
+            title: function (tooltipItems, data) {
+                return (tooltipItems[0].xLabel);
+            },
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }

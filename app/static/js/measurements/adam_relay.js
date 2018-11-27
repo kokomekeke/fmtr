@@ -3,9 +3,9 @@ const visualization = {
         console.debug('change chart[adam_relay] configuration');
 
         let callbacks = {
-//            title: function (tooltipItems, data) {
-//                return (tooltipItems[0].xLabel);
-//            },
+           title: function (tooltipItems, data) {
+               return (tooltipItems[0].xLabel);
+           },
             label: function (tooltipItem, data) {
                 let label = data.datasets[tooltipItem.datasetIndex].label;
                 return [label + ':' + tooltipItem.yLabel + ' dBuV/m'];

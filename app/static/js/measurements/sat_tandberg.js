@@ -15,8 +15,7 @@ class SatTandbergMeasureHandler extends MeasureHandler {
                 return (tooltipItems[0].xLabel);
             },
             label: function (tooltipItem, data) {
-                current_line_index = tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
-                max_curve_num = 4; //each measure define the max markerable
+
                 interpolation_choose = 0;
                 let label = data.datasets[tooltipItem.datasetIndex].label;
                 //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
@@ -124,8 +123,7 @@ class SatTandbergMeasureResult extends BaseMeasureResult {
                 return (tooltipItems[0].xLabel);
             },
             label: function (tooltipItem, data) {
-                current_line_index = tooltipItem.datasetIndex; //only those measurement required this which has more than 1 data
-                max_curve_num = 4; //each measure define the max markerable
+
                 interpolation_choose = 0;
                 let label = data.datasets[tooltipItem.datasetIndex].label;
                 //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
