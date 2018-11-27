@@ -73,7 +73,7 @@ class MeasureServiceNarda(MeasureService):
 
     @property
     def horizontal_title(self):
-        return 'Frekvencia [Hz]'
+        return 'Frekvencia'
 
     @property
     def vertical_title(self):
