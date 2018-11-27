@@ -864,6 +864,9 @@ class Schedule(db.Model, ModelJsonable):
                         ScheduledJob.next_run_time < to_time.timestamp())
         return q.all()
 
+    def __init__(self):
+        self.trigger_meta_text = self.get_trigger_meta()
+
 
 class ScheduleMeasure(db.Model, ModelJsonable):
     __tablename__ = 'schedule_measures'
