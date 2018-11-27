@@ -3,6 +3,9 @@ const visualization = {
         console.debug('change chart[occupancy_hp] configuration');
 
         let callbacks = {
+            title: function (tooltipItems, data) {
+                return (tooltipItems[0].xLabel);
+            },
             label: function (tooltipItem, data) {
                 return tooltipItem.yLabel + ' dBuV/m';
             }

@@ -43,10 +43,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         </style>
 
+        <iron-ajax
+                id="markerGetterAjax"
+                method="GET"
+                handle-as="json"
+                content-type="application/json"
+                url="/markers/[[frame.id]]"
+                last-response="{{points}}"
+                auto="[[frame.id]]">
+        </iron-ajax>
+
         <div>
             <canvas id="canvas"></canvas>
 
-            <fmeter-marker-view id="markers" measure-result-id="[[frame.id]]"></fmeter-marker-view>
+            <fmeter-marker-view id="markers" measure-result-id="[[frame.id]]" points="[[points]]"></fmeter-marker-view>
         </div>
 
     </template>
@@ -109,6 +119,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             static get observers() {
                 return [
                     'observeFrame(frame)',
+                    'observeMarkers(frame, points)',
                 ];
             }
 
@@ -119,7 +130,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             connectedCallback() {
                 super.connectedCallback();
-                this.$.markers.initialize();
+                visualization.changeOptions(this.options, this);
+                // this.$.markers.observePoints(points);
+            }
+
+            observeMarkers(frame, points) {
+                console.debug('observe markers', points);
+                this.$.markers.observePoints(points);
                 this.$.markers.render();
             }
 
@@ -127,9 +144,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 console.debug('observe frame', frame);
 
                 try {
-                    visualization.changeOptions(this.options, this);
+                    // visualization.changeOptions(this.options, this);
                     visualization.changeData(this.data, frame, this);
                     this.set('data.labels', []);
+
+                    this.$.markers.render();
                 } catch (err) {
                     console.warn(err);
                 }
