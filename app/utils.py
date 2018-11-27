@@ -10,6 +10,7 @@ import unicodedata
 from flask import request
 from flask import url_for
 from flask import app as flask_app
+from flask import current_app
 from flask_login import current_user
 from werkzeug.routing import BuildError
 
@@ -207,6 +208,32 @@ def inject_now():
         return datetime.now()
 
     return dict(now=now)
+
+
+@kernel.app.context_processor
+def inject_fmeter_info():
+    """
+    Bináris verzió információ
+    :return:
+    """
+    # Modul verzió kinyerése (PEP 396 -- Module Version Numbers)
+    version = __import__('app').__version__
+    try:
+        # TODO: Kell még, csak emiatt a runtime-nak szüksége van rá, hogy git-ben legyen.
+        #       Miért? Akkor inkább gitből mindig írjuk a setup.cfg-t
+        import git
+        repo_head = git.Repo().head
+        head_commit_time = repo_head.commit.committed_datetime
+        sha = repo_head.object.hexsha[:7]
+    except BaseException as e:
+        current_app.logger.warning(str(e))
+        head_commit_time = datetime.now()
+        sha = ''
+    finally:
+        return dict(fmeter_info=dict(
+                            version='%s:%s' % (version, sha),
+                            last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S')
+                           ))
 
 
 @kernel.app.context_processor
