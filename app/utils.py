@@ -231,9 +231,10 @@ def inject_fmeter_info():
         sha = ''
     finally:
         return dict(fmeter_info=dict(
-                            version='%s:%s' % (version, sha),
-                            last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S')
-                           ))
+                                version='%s:%s' % (version, sha),
+                                last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S'),
+                                system_clock=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                               ))
 
 
 @kernel.app.context_processor

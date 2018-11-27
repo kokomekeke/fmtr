@@ -58,6 +58,8 @@
     <script type="text/javascript" src="{{ url_for('static',filename='js/std_err.js') }}"></script>
 
 
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-software-info-element.html') }}">
+
     {% block head_scripts %}{% endblock %}
 </head>
 <body>
@@ -115,8 +117,11 @@
                 </div>
 
                 <div class="col-xs-2">
-                    <div id="version" class="top_row_indicator_text"></div>
-                    <div id="date" class="top_row_indicator_text"></div>
+                    <fmeter-software-info-element
+                        version="{{ fmeter_info.version }}"
+                        last-update="{{ fmeter_info.last_update }}"
+                        system-clock="{{ fmeter_info.system_clock }}">
+                    </fmeter-software-info-element>
                 </div>
             </div>
 

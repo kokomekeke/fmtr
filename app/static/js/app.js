@@ -1,7 +1,10 @@
-let socket = io.connect('http://' + document.domain + ':' + location.port);
+const socket = io.connect('http://' + document.domain + ':' + location.port);
 
-const dash = new DashWidget({
-   updateInterval: 2 /* Updatest every 2 second */ 
+socket.on('is_working', function (data) {
+    let event = new CustomEvent("system_clock_updated", { compose: true, bubbles: true, detail: {
+        system_clock: data.system_clock
+    }});
+    dispatchEvent(event);
 });
 
 (function( $ ){

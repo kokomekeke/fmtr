@@ -1,0 +1,66 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+
+
+<link rel="import" href="fmeter-shared-styles.html">
+
+<dom-module id="fmeter-software-info-element">
+    <template>
+        <style include="fmeter-shared-styles">
+            .top_row_indicator_text {
+                text-align: right;
+                font-size: 10px;
+            }
+        </style>
+
+        <div class="top_row_indicator_text"><strong>Verzió: </strong>[[version]]</div>
+
+        <div class="top_row_indicator_text"><strong>Frissítve: </strong>[[lastUpdate]]</div>
+
+        <div class="top_row_indicator_text"><strong>Rendszeridő: </strong>[[systemClock]]</div>
+
+    </template>
+
+    <script>
+        class FmeterSoftwareInfoElement extends Polymer.Element {
+            static get is() {
+                return 'fmeter-software-info-element';
+            }
+
+            static get properties() {
+                return {
+                    version: {
+                        type: String,
+                        value: () => 'NaN'
+                    },
+                    lastUpdate: {
+                        type: String,
+                        value: () => 'NaN'
+                    },
+                    systemClock: {
+                        type: String,
+                        value: () => 'NaN'
+                    },
+                };
+            }
+
+            connectedCallback() {
+                super.connectedCallback();
+                window.addEventListener('system_clock_updated', (event) => {
+                    this.set('systemClock', event.detail.system_clock);
+                });
+            }
+        }
+
+        window.customElements.define(FmeterSoftwareInfoElement.is, FmeterSoftwareInfoElement);
+    </script>
+</dom-module>
