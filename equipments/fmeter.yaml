@@ -594,9 +594,6 @@ devices:
           q: "MKA?"
           r: "-85.23"
 
-
-
-
       fa_req:
 
         setter:
@@ -663,6 +660,8 @@ devices:
 
       sweep_time:
         setter:
+         q: ":SWE:TIME {:}"
+        getter:
          q: ":SWE:TIME?"
          r: "1.036018"
 
@@ -688,7 +687,7 @@ devices:
 
         setter:
          q: ":DISPlay:WINDow:TRACe:Y:RLEVel {:}"
-         
+
       average:
 
         setter:
@@ -957,6 +956,8 @@ resources:
   GPIB1::20::INSTR:
     device: device 7
   GPIB2::20::INSTR:
+    device: device 7
+  GPIB3::20::INSTR:
     device: device 7
 
   TCPIP::10.10.10.7::12345::SOCKET:
