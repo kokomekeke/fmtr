@@ -105,7 +105,13 @@ class MeasureServiceAdamRELAY(MeasureService):
         )
 
     def map_live_data(self, **kwargs):
-        return self.map_chart_data(**kwargs)
+        values = [float(d['y']) for d in self.session.data['chart']]
+        return dict(
+            **kwargs,
+            # chart=self.session.data['chart'],
+            min = min(values),
+            max = max(values),
+        )
 
     def map_end_status(self, **kwargs):
         base_kwargs = super().map_end_status(**kwargs)

@@ -54,7 +54,9 @@ class EquipmentFieldStrengthHP(Equipment):
                     random.randint(-120, -80),
                     random.randint(-120, -80),
                     random.randint(-120, -80),
-                ]
+                ],
+                attenuator=20,
+                reference=10
             )
 
 

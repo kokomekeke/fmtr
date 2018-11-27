@@ -72,7 +72,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     @property
     def vertical_title(self):
-        return 'dBuV/m'
+        return 'Térerősség [dBuV/m]'
 
     def apply_horizontal_axis(self, figurine):
         figurine.autofmt_xdate()

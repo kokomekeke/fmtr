@@ -113,6 +113,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 freqs=self.freqs,
                 obw_data=self.obw_data,
                 delay_time=self.fft_delay,
+
+                amp_k_fact=0,
                 highest=self.highest)
 
     def average_linear(self, spectrum):
