@@ -28,6 +28,8 @@
         <div class="col-sm-9">
             <canvas id="{{ equipment.slug }}_chart" width="500" height="300"></canvas>
 
+            <fmeter-marker-view id="markers" canvas-id="{{ equipment.slug }}_chart"></fmeter-marker-view>
+
             <div class="row">
                 <div id="results" class="col-sm-6">
                     <!--<ul class="nav nav-tabs nav-justified" role="tablist">-->
@@ -106,6 +108,9 @@
         console.debug('{{ equipment.slug }}', 'create socket client to' , '#{{ equipment.slug }}_chart')
         chart.init();
         chart.setChannelBound(true);
+
+        $('#markers')[0]._chart = chart.chart;
+        $('#markers')[0].observePoints([]);
 
         $('#det_f').change(function() {
             if ($(this).val() == 'OFF') {
