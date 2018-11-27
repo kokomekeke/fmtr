@@ -158,19 +158,19 @@ const general_chartable = {
     },
 
     setXAxisAsTime: function (options) {
-            options.scales.xAxes = [{
-                type: "time",
-                ticks: {
-                    autoSkip: true,
-                    maxTicksLimit: 20
+        options.scales.xAxes = [{
+            type: "time",
+            ticks: {
+                autoSkip: true,
+                maxTicksLimit: 20
+            },
+            time: {
+                displayFormats: {
+                    second: "HH:mm:ss"
                 },
-                time: {
-                    displayFormats: {
-                        second: "HH:mm:ss"
-                    },
-                    unit: "second"
-                }
-            }];
+                unit: "second"
+            }
+        }];
     },
 
 
@@ -197,27 +197,6 @@ const base_initiable = {
 
 
 
-};
-
-
-const narda_initiable = {
-    initChart(element, options) {
-        console.debug('narda_initiable init chart');
-        current_line_index = 0; //only those measurement required this which has more than 1 data
-        max_curve_num = 1; //each measure define the max markerable
-        interpolation_choose = 0;
-        let ctx = this.getCanvasContext(element);
-        options.options.tooltips.callbacks = {
-            button: function (tooltipItems, data) {
-                return (tooltipItems[0].xLabel);
-            },
-            label: function (tooltipItem, data) {
-                return tooltipItem.yLabel + ' dBuV/m';
-            }
-        };
-        this.chart = this.createChart(ctx, options);
-        return this.chart;
-    }
 };
 
 
@@ -291,6 +270,25 @@ const sat_tandberg_initiable = {
 };
 
 
+const narda_initiable = {
+    initChart(element, options) {
+        console.debug('narda_initiable init chart');
+        current_line_index = 0; //only those measurement required this which has more than 1 data
+        max_curve_num = 1; //each measure define the max markerable
+        interpolation_choose = 0;
+        let ctx = this.getCanvasContext(element);
+        options.options.tooltips.callbacks = {
+            button: function (tooltipItems, data) {
+                return (tooltipItems[0].xLabel);
+            },
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+        };
+        this.chart = this.createChart(ctx, options);
+        return this.chart;
+    }
+};
 
 const occupancy_hp_initiable = {
     initChart(element, options) {
