@@ -277,13 +277,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 			}
 			
 			getSchedulePeriodValue(schedule) {
-				var metadata = jQuery.parseJSON(schedule.trigger_metadata);
+				const metadata = jQuery.parseJSON(schedule.trigger_metadata);
 				return metadata.period_value;
 			}
 			
 			getSchedulePeriodUnit(schedule) {
-				var metadata = jQuery.parseJSON(schedule.trigger_metadata);
-				var period_unit;
+				const metadata = jQuery.parseJSON(schedule.trigger_metadata);
+				let period_unit;
 				switch (metadata.period_unit) {
 					case "seconds":	period_unit = "másodpercenként"; break;
 					case "minutes":	period_unit = "percenként"; break;
