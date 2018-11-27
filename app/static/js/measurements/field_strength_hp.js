@@ -1,3 +1,97 @@
+const visualization = {
+    changeOptions(options, element) {
+        console.debug('change chart[field_strength_hp] configuration');
+
+        let callbacks = {
+
+            label: function (tooltipItem, data) {
+                let label = data.datasets[tooltipItem.datasetIndex].label;
+                return [label + ':' + tooltipItem.yLabel + ' dBuV/m'];
+            }
+
+        };
+        element.set('options.tooltips.callbacks', callbacks);
+
+        let scales = {
+            yAxes: [{
+                scaleLabel: {
+                    display: true,
+                    //labelString: 'Idő',
+                    labelString: element.verticalTitle,
+                },
+            }],
+            xAxes: [{
+                scaleLabel: {
+                    display: true,
+                    //labelString: 'Idő',
+                    labelString: element.horizontalTitle,
+                },
+                type: "time",
+                ticks: {
+                    autoSkip: true,
+                    maxTicksLimit: 20
+                },
+                time: {
+                    displayFormats: {
+                        second: "HH:mm:ss"
+                    },
+                    unit: "second"
+                }
+            }]
+        };
+
+        element.set('options.scales', scales);
+    },
+
+    changeData(data, frame, element) {
+        console.debug('change chart[field_strength_hp] data');
+        let datasets = [
+            {
+                label: 'Térerősség',
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'rgba(0, 76, 153, 0.9)',
+            },
+//            {
+//                label: "Felső határ",
+//                type: 'line',
+//                fill: false,
+//                lineTension: 0,
+//                pointRadius: 0,
+//                pointBorderWidth: 0,
+//                borderWidth: 1,
+//                pointBorderColor: 'transparent',
+//                pointBackgroundColor: 'transparent',
+//                borderColor: 'red',
+//            },
+//            {
+//                label: "Alsó határ",
+//                type: 'line',
+//                fill: false,
+//                lineTension: 0,
+//                pointRadius: 0,
+//                pointBorderWidth: 0,
+//                borderWidth: 1,
+//                pointBorderColor: 'transparent',
+//                pointBackgroundColor: 'transparent',
+//                borderColor: 'yellow',
+//            }
+        ];
+
+        datasets[0].data = frame.visualization_data[element.dataKey];
+//        datasets[1].data = frame.visualization_data.data_limit_max;
+//        datasets[2].data = frame.visualization_data.data_limit_min;
+
+        element.set('data.datasets', datasets);
+        }
+};
+
 class FieldStrengthHpMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);

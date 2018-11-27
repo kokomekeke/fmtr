@@ -1,6 +1,6 @@
 const visualization = {
     changeOptions(options, element) {
-        console.debug('change chart[field_strength_esmb] configuration');
+        console.debug('change chart[narda] configuration');
 
         let callbacks = {
             button: function (tooltipItems, data) {
@@ -42,7 +42,7 @@ const visualization = {
     },
 
     changeData(data, frame, element) {
-        console.debug('change chart[field_strength_esmb] data');
+        console.debug('change chart[narda] data');
         let datasets = [
             {
                 label: 'Térerősség',
