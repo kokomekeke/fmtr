@@ -129,7 +129,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 try {
                     visualization.changeOptions(this.options, this);
                     visualization.changeData(this.data, frame, this);
-                    this.set('data.labels', frame.visualization_data.labels);
+                    this.set('data.labels', []);
                 } catch (err) {
                     console.warn(err);
                 }
