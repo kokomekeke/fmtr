@@ -58,35 +58,35 @@ const visualization = {
                 pointBackgroundColor: 'transparent',
                 borderColor: 'rgba(0, 76, 153, 0.9)',
             },
-//            {
-//                label: "Felső határ",
-//                type: 'line',
-//                fill: false,
-//                lineTension: 0,
-//                pointRadius: 0,
-//                pointBorderWidth: 0,
-//                borderWidth: 1,
-//                pointBorderColor: 'transparent',
-//                pointBackgroundColor: 'transparent',
-//                borderColor: 'red',
-//            },
-//            {
-//                label: "Alsó határ",
-//                type: 'line',
-//                fill: false,
-//                lineTension: 0,
-//                pointRadius: 0,
-//                pointBorderWidth: 0,
-//                borderWidth: 1,
-//                pointBorderColor: 'transparent',
-//                pointBackgroundColor: 'transparent',
-//                borderColor: 'yellow',
-//            }
+            {
+                label: "Felső határ",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'red',
+            },
+            {
+                label: "Alsó határ",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'yellow',
+            }
         ];
 
         datasets[0].data = frame.visualization_data[element.dataKey];
-//        datasets[1].data = frame.visualization_data.data_limit_max;
-//        datasets[2].data = frame.visualization_data.data_limit_min;
+        datasets[1].data = frame.visualization_data.data_limit_max;
+        datasets[2].data = frame.visualization_data.data_limit_min;
 
         element.set('data.datasets', datasets);
         }
