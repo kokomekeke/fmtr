@@ -44,9 +44,6 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/queues/base.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/export/logger.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/export/widget.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/ajax-reloader.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/async-paginator.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/dash.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}"></script>
     <!-- <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall.js') }}"></script>
      <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_fileinputstream.js') }}"></script>
@@ -128,13 +125,6 @@
 </nav>
 <script type=text/javascript>
   $SCRIPT_ROOT = {{ request.script_root|tojson|safe }};
-
-
-
-
-
-
-
 
 </script>
 
