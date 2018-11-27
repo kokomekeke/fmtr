@@ -196,11 +196,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                                     </td>
                                     <td>
-										<template is="dom-if" if="[[_isEqualTo(schedule.type, 'infinite')]]">
+										<template is="dom-if" if="{{!isScheduleInfinite(schedule)}}">
 											<moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
 													   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
 										</template>
-										<template is="dom-if" if="[[!_isEqualTo(schedule.type, 'infinite')]]">
+										<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
 											Végtelen
 										</template>
                                     </td>
@@ -209,7 +209,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                                     </td>
                                     <td>
-                                        <label>[[schedule.run_type]]</label>
+                                        <label>
+											[[schedule.run_type]]
+											<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
+												<br />
+												{{getSchedulePeriodValue(schedule)}} {{getSchedulePeriodUnit(schedule)}}
+											</template>
+										</label>
                                     </td>
                                     <!--<td></td>-->
                                     <!--<td></td>-->
@@ -266,10 +272,33 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
     <script>
         class FmeterMeasureItemView extends Polymer.Element {
+			isScheduleInfinite(schedule) {
+				return schedule.type == "infinite";
+			}
+			
+			getSchedulePeriodValue(schedule) {
+				var metadata = jQuery.parseJSON(schedule.trigger_metadata);
+				return metadata.period_value;
+			}
+			
+			getSchedulePeriodUnit(schedule) {
+				var metadata = jQuery.parseJSON(schedule.trigger_metadata);
+				var period_unit;
+				switch (metadata.period_unit) {
+					case "seconds":	period_unit = "másodpercenként"; break;
+					case "minutes":	period_unit = "percenként"; break;
+					case "hours":	period_unit = "óránként"; break;
+					case "days":	period_unit = "naponként"; break;
+					case "weeks":	period_unit = "hetenként"; break;
+					default: period_unit = metadata.period_unit; break;
+				}
+				return period_unit;
+			}
+			
             static get is() {
                 return 'fmeter-measure-item-view';
             }
-
+			
             static get properties() {
                 return {
                     measureConfigurationEndpoint: {
@@ -371,14 +400,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         notify: true,
                         value: () => null
                     },
-					
-					_isEqualTo: function(o1, o2) {
-						return {
-							type: Boolean,
-							notify: true,
-							value: o1 == o2
-						}
-					}
                 };
             }
 
