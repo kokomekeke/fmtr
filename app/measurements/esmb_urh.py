@@ -41,6 +41,11 @@ class MeasureServiceEsmbURH(MeasureService):
     def horizontal_title(self):
         return 'Idő'
 
+    @property
+    def vertical_title(self):
+        return 'Térerősség [dBuV/m]'
+
+
     def apply_horizontal_axis(self, figurine):
         figurine.autofmt_xdate()
 

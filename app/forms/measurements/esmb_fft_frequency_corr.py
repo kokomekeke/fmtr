@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from wtforms import IntegerField, validators, FloatField
+from wtforms import IntegerField, validators, FloatField, HiddenField
 from wtforms import SelectField
 from wtforms import RadioField
 from wtforms import DecimalField
@@ -196,3 +196,8 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
             validate_max_limit_f,
         ],
         default=140)
+
+    interval = HiddenField(
+        labels.get_label('interval'), validators=[
+
+        ], default=0)

@@ -43,31 +43,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         </style>
 
-        <!--<div>-->
-            <!--<div>visualizationId: [[visualizationId]]</div>-->
-            <!--<div>slug: [[slug]]</div>-->
-            <!--<div>resultName: [[resultName]]</div>-->
-            <!--<div>handlerName: [[handlerName]]</div>-->
-            <!--<div>dataKey: [[dataKey]]</div>-->
-            <!--<div>labelsKey: [[labelsKey]]</div>-->
-            <!--<div>horizontalTitle: [[horizontalTitle]]</div>-->
-            <!--<div>verticalTitle: [[verticalTitle]]</div>-->
-            <!--<div>horizontalUnit: [[horizontalUnit]]</div>-->
-            <!--<div>verticalUnit: [[verticalUnit]]</div>-->
-        <!--</div>-->
-
-
         <div>
             <canvas id="canvas"></canvas>
 
             <fmeter-marker-view id="markers" measure-result-id="[[frame.id]]"></fmeter-marker-view>
         </div>
 
-        <!--<canvas id="chartCanvas" style="width: 100%;"></canvas>-->
     </template>
 
     <script>
-        // import {IronResizableBehavior} from "../bower_components/iron-resizable-behavior/iron-resizable-behavior";
 
         class FmeterChartView extends window.Fmeter.ChartContextMixin(
             window.Fmeter.ChartPropertyMixin(
@@ -139,122 +123,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 this.$.markers.render();
             }
 
-            createTimeAxis() {
-                this.options.scales.xAxes = [{
-                    type: "time",
-                    ticks: {
-                        autoSkip: true,
-                        maxTicksLimit: 20
-                    },
-                    time: {
-                        displayFormats: {
-                            second: "HH:mm:ss"
-                        },
-                        unit: "second"
-                    }
-                }];
-            }
-
             observeFrame(frame) {
                 console.debug('observe frame', frame);
-                // this.data.labels = frame.visualization_data[this.labelsKey];
-                this.set('options.scales', {
-                    xAxes: [{
-                        type: "time",
-                        ticks: {
-                            autoSkip: true,
-                            maxTicksLimit: 20
-                        },
-                        time: {
-                            displayFormats: {
-                                second: "HH:mm:ss"
-                            },
-                            unit: "second"
-                        }
-                    }],
-                    yAxes: [{
-                        scaleLabel: {
-                            display: true,
-                            labelString: this.verticalTitle
-                        },
-                    }],
-                });
 
-
-                this.set('data', {
-                    labels: frame.visualization_data[this.labelsKey],
-                    datasets: [
-                        {
-                            label: 'adatok',
-                            fill: false,
-                            lineTension: 0,
-                            pointRadius: 0,
-                            pointBorderWidth: 0,
-                            borderWidth: 1,
-                            pointBorderColor: 'transparent',
-                            pointBackgroundColor: 'transparent',
-                            borderColor: 'rgba(0, 76, 153, 0.9)',
-                            data: frame.visualization_data[this.dataKey]
-                        },
-                        {
-                            label: "Felső határ",
-                            fill: false,
-                            lineTension: 0,
-                            pointRadius: 0,
-                            pointBorderWidth: 0,
-                            borderWidth: 1,
-                            pointBorderColor: 'transparent',
-                            pointBackgroundColor: 'transparent',
-                            borderColor: 'red',
-                            data: frame.visualization_data.data_limit_max
-                        },
-                        {
-                            label: "Alsó határ",
-                            fill: false,
-                            lineTension: 0,
-                            pointRadius: 0,
-                            pointBorderWidth: 0,
-                            borderWidth: 1,
-                            pointBorderColor: 'transparent',
-                            pointBackgroundColor: 'transparent',
-                            borderColor: 'yellow',
-                            data: frame.visualization_data.data_limit_min
-                        }
-                    ]
-                });
-
-                // console.debug('-----------------', frame);
-                // if (frame) {
-                //     this.onRender();
-                // }
+                try {
+                    visualization.changeOptions(this.options, this);
+                    visualization.changeData(this.data, frame, this);
+                    this.set('data.labels', []);
+                } catch (err) {
+                    console.warn(err);
+                }
 
                 this.$.markers.render();
             }
 
-            onRender() {
-                // let parameters = {
-                //     dataKey: this.dataKey,
-                //     titleLabel: '{{ c.title }}',
-                //     color: 'blue',
-                //     verticalTitle: this.verticalTitle + ' [' + this.verticalUnit + ']',
-                //     horizontalTitle: this.horizontalTitle + ' [' + this.horizontalUnit + ']',
-                //     labelsKey: this.labelsKey,
-                //     horizontalUnit: this.horizontalUnit,
-                //
-                // };
-                // let visualization_string = "new " + this.resultName + "(" + JSON.stringify(parameters) + ")";
-                // console.debug("Create chart: " + visualization_string);
-                // let measure_result = eval(visualization_string);
-                //
-                // measure_result.equipment_type = this.slug;
-                // measure_result.name = 'dddddddd';
-                // try {
-                //     measure_result.init(this.$.chartCanvas);
-                // } catch (ex) {
-                //     console.warn(ex);
-                // }
-                // measure_result.postProcessData(null, this.frame);
-            }
         }
 
         window.customElements.define(FmeterChartView.is, FmeterChartView);

@@ -3,7 +3,7 @@ import time
 import random
 
 
-@kernel.service_decorator('field_strength_esmb_eq')
+@kernel.service_decorator('miki_selector_eq')
 class EquipmentMikiSELECTOR(Equipment):
 
     def __init__(self) -> None:
