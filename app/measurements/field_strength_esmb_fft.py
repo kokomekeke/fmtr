@@ -95,6 +95,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         :param run:
         :return:
         """
+        #print('ESMB-FFT CURR dam conf:' + str(run.measure.configuration))
         if 'esmb_id' in run.measure.configuration:
             run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['esmb_id'])
 
