@@ -820,7 +820,14 @@ class Schedule(db.Model, ModelJsonable):
     def get_type_meta(self):
         if self.type == 'interval':
             trigger_meta = self.get_trigger_meta()
-            return 'runs every ' + str(trigger_meta['period_value']) + ' ' + trigger_meta['period_unit']
+            period_unit_translation_table = {
+                "seconds":  "másodpercenként",
+                "minutes":  "percenként",
+                "hours":    "óránként",
+                "days":     "naponként",
+                "weeks":    "hetenként"
+            }
+            return str(trigger_meta['period_value']) + ' ' + period_unit_translation_table[trigger_meta['period_unit']]
 
     def to_json(self):
         result = super().to_json()
