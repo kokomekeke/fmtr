@@ -62,7 +62,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <div>
                 <p>Biztosan hozzá szeretné adni a markert?</p>
                 <div>
-                    <paper-input label="Cimke" value="{{selectedMarker.text}}" type="text"></paper-input>
+                    <paper-input id="markerText" label="Cimke" value="{{selectedMarker.text}}" type="text"></paper-input>
                     <paper-input label="[[titleX]]" value="{{selectedMarker.title}}" type="text"></paper-input>
                     <paper-input label="[[titleY]]" value="{{selectedMarker.label}}" type="text"></paper-input>
                 </div>
@@ -195,10 +195,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             onAddMarker() {
                 let index = this.data.index;
-                this.points[index] = Object.assign({}, this.data);
+                this.points[index] = Object.assign({}, this.selectedMarker);
 
 
-                this.set('selectedMarker', null);
+                // this.set('selectedMarker', null);
 
                 this._saveMarkers();
 
@@ -217,9 +217,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 let request = this.$.markerAjax.generateRequest();
                 request.completes.then(
-                    response => console.log('markers saved'),
-                    error => console.warn('marker saving failed')
-                );
+                    response => {
+                        this.set('selectedMarker', null);
+                        console.log('markers saved, new marker:', this.selectedMarker, this.points);
+                    },
+                    error => {
+                        console.warn('marker saving failed');
+                    });
             }
 
 
@@ -258,15 +262,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     if (this.points[this.data.index] == null) {
                         //TODO put set button int
                         console.debug('select point for marker', this.data, this);
-                        this.set('selectedMarker', this.data);
+                        this.set('selectedMarker', Object.assign({}, this.data));
 
 
-                        this.alertMarker('Markert érvényesíti?');
+                        this.$.markerAddConfirmModal.open();
 
 
                     } else {
-                        this.set('selectedMarker', this.data);
-                        this.alertMarker_delete('Markert törli?');
+                        this.set('selectedMarker', Object.assign({}, this.data));
+                        this.$.markerDeleteConfirmModal.open();
                         console.debug('delete marker ...');
 
                     }
@@ -353,14 +357,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
 
-            alertMarker(event) {
-
-                this.$.markerAddConfirmModal.open();
-            }
-
-            alertMarker_delete(t) {
-                this.$.markerDeleteConfirmModal.open();
-            }
 
             // initialize
             observePoints(points) {
@@ -419,7 +415,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 // add tooltips after title handler
                 this.offsetParent.set('options.tooltips.callbacks.afterTitle', function (tooltipItems, data) {
-                            var text = (self.points[self.data.index] && self.points[self.data.index].text) || '';
+                            var text = (self.points[tooltipItems[0].index] && self.points[tooltipItems[0].index].text) || '';
 
 
                             var title = self.offsetParent.options.tooltips.callbacks.title(tooltipItems, data);
@@ -595,7 +591,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             if (text.length !== 0) {
                                 height = height + (14 + 2 + 14);
                             }
-                            console.debug('set marker box to', width, height);
+                            console.debug('set marker box to', width, height, text);
 
                             // set data
                             //console.log('drawing marker box///////////////'+JSON.stringify(tooltipItems[0]));
