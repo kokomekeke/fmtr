@@ -55,6 +55,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         :param run:
         :return:
         """
+        print('CURR daam conf:'+str(run.measure.configuration))
         if 'adam_id' in run.measure.configuration:
             run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['adam_id'])
 
@@ -121,7 +122,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     #     super().give_schedule(self.equipment_sch)
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizng data for charts in urh hp")
+        #print("optimizng data for charts in urh hp")
 
 
         # row = row.strip("\r\n\t")
