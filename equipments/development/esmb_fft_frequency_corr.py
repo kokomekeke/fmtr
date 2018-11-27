@@ -109,6 +109,7 @@ class EquipmentEsmbFftCorr(Equipment):
                 freqs=self.freqs,
                 freq_error=self.freq_error,
                 obw_data=self.obw_data,
+                amp_k_fact=0,
                 highest=self.highest)
 
     def average_linear(self, spectrum):
