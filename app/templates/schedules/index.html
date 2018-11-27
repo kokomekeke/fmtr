@@ -36,7 +36,7 @@
             <td>{{ schedule.job.next_run_time|datetime if schedule.job and schedule.job.next_run_time else 'Never' }}</td>
             <td>
                 {{ schedule.get_type() }}
-                {% if schedule.type == 'interval' %}
+                {% if schedule.type == 'interval' or schedule.type == 'infinite' %}
                     <br>
                     <small>{{ schedule.get_type_meta() }}</small>
                 {% endif %}
