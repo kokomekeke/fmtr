@@ -818,9 +818,16 @@ class Schedule(db.Model, ModelJsonable):
         return decode(self.trigger_metadata)
 
     def get_type_meta(self):
-        if self.type == 'interval':
+        if self.type == 'interval' or self.type == 'infinite':
             trigger_meta = self.get_trigger_meta()
-            return 'runs every ' + str(trigger_meta['period_value']) + ' ' + trigger_meta['period_unit']
+            period_unit_translation_table = {
+                "seconds":  "másodpercenként",
+                "minutes":  "percenként",
+                "hours":    "óránként",
+                "days":     "naponként",
+                "weeks":    "hetenként"
+            }
+            return "{} {}".format(trigger_meta['period_value'], period_unit_translation_table[trigger_meta['period_unit']])
 
     def to_json(self):
         result = super().to_json()
@@ -831,6 +838,8 @@ class Schedule(db.Model, ModelJsonable):
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
         result['start_date'] = self.start_date.isoformat()
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
+        result['type_meta_text'] = self.get_type_meta()
+        print(result)
         return result
 
     @staticmethod
@@ -854,6 +863,9 @@ class Schedule(db.Model, ModelJsonable):
                 .filter(ScheduledJob.next_run_time > from_time.timestamp(),
                         ScheduledJob.next_run_time < to_time.timestamp())
         return q.all()
+
+    def __init__(self):
+        self.trigger_meta_text = self.get_trigger_meta()
 
 
 class ScheduleMeasure(db.Model, ModelJsonable):

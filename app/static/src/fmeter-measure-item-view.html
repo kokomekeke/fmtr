@@ -213,7 +213,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 											[[schedule.run_type]]
 											<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
 												<br />
-												{{getSchedulePeriodValue(schedule)}} {{getSchedulePeriodUnit(schedule)}}
+												[[schedule.type_meta_text]]
 											</template>
 										</label>
                                     </td>
@@ -283,16 +283,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 			
 			getSchedulePeriodUnit(schedule) {
 				const metadata = jQuery.parseJSON(schedule.trigger_metadata);
-				let period_unit;
-				switch (metadata.period_unit) {
-					case "seconds":	period_unit = "másodpercenként"; break;
-					case "minutes":	period_unit = "percenként"; break;
-					case "hours":	period_unit = "óránként"; break;
-					case "days":	period_unit = "naponként"; break;
-					case "weeks":	period_unit = "hetenként"; break;
-					default: period_unit = metadata.period_unit; break;
-				}
-				return period_unit;
+				return metadata.period_unit;
 			}
 			
             static get is() {
