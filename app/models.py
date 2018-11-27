@@ -818,7 +818,7 @@ class Schedule(db.Model, ModelJsonable):
         return decode(self.trigger_metadata)
 
     def get_type_meta(self):
-        if self.type == 'interval':
+        if self.type == 'interval' or self.type == 'infinite':
             trigger_meta = self.get_trigger_meta()
             period_unit_translation_table = {
                 "seconds":  "másodpercenként",
