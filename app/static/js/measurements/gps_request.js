@@ -1,6 +1,6 @@
 const visualization = {
     changeOptions(options, element) {
-        console.debug('change chart[field_strength_hp] configuration');
+        console.debug('change chart[gps_request] configuration');
 
         let callbacks = {
 
@@ -49,7 +49,7 @@ const visualization = {
     },
 
     changeData(data, frame, element) {
-        console.debug('change chart[field_strength_hp] data');
+        console.debug('change chart[gps_request] data');
         let datasets = [
             {
                 label: 'Szélességi Fok',
