@@ -31,6 +31,7 @@ from flask_script import Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
+from datetime import datetime
 
 
 
@@ -518,6 +519,9 @@ class Server(Kernel, Command):
         self.app.logger.info('Initialize socket communication')
         self.init_socket_communication()
 
+        self.app.logger.info('Starting system clock')
+        self.start_system_clock()
+
         self.app.logger.info('Initialize blueprints')
         self.register_blueprints()
 
@@ -600,6 +604,23 @@ class Server(Kernel, Command):
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Socket communication initialization failed')
+
+    def start_system_clock(self):
+        try:
+            def clock(socket):
+                while (True):
+                    socket.emit('is_working', dict(system_clock=datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+                    time.sleep(1)
+
+            system_clock_thread = threading.Thread(target=clock, args=([self.socketio]))
+            system_clock_thread.daemon = True
+            system_clock_thread.start()
+
+            self.app.logger.info('System clock socket started')
+
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Starting system clock socket failed.')
 
     def init_queues(self):
         try:
