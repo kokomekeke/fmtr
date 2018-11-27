@@ -44,7 +44,7 @@ const visualization = {
         console.debug('change chart[miki_selector] data');
         let datasets = [
             {
-                label: 'Térerősség',
+                label: 'Antenna',
                 type: 'line',
                 fill: false,
                 lineTension: 0,
@@ -55,35 +55,35 @@ const visualization = {
                 pointBackgroundColor: 'transparent',
                 borderColor: 'rgba(0, 76, 153, 0.9)',
             },
-            {
-                label: "Felső határ",
-                type: 'line',
-                fill: false,
-                lineTension: 0,
-                pointRadius: 0,
-                pointBorderWidth: 0,
-                borderWidth: 1,
-                pointBorderColor: 'transparent',
-                pointBackgroundColor: 'transparent',
-                borderColor: 'red',
-            },
-            {
-                label: "Alsó határ",
-                type: 'line',
-                fill: false,
-                lineTension: 0,
-                pointRadius: 0,
-                pointBorderWidth: 0,
-                borderWidth: 1,
-                pointBorderColor: 'transparent',
-                pointBackgroundColor: 'transparent',
-                borderColor: 'yellow',
-            }
+//            {
+//                label: "Felső határ",
+//                type: 'line',
+//                fill: false,
+//                lineTension: 0,
+//                pointRadius: 0,
+//                pointBorderWidth: 0,
+//                borderWidth: 1,
+//                pointBorderColor: 'transparent',
+//                pointBackgroundColor: 'transparent',
+//                borderColor: 'red',
+//            },
+//            {
+//                label: "Alsó határ",
+//                type: 'line',
+//                fill: false,
+//                lineTension: 0,
+//                pointRadius: 0,
+//                pointBorderWidth: 0,
+//                borderWidth: 1,
+//                pointBorderColor: 'transparent',
+//                pointBackgroundColor: 'transparent',
+//                borderColor: 'yellow',
+//            }
         ];
 
         datasets[0].data = frame.visualization_data.data;
-        datasets[1].data = frame.visualization_data.data_limit_max;
-        datasets[2].data = frame.visualization_data.data_limit_min;
+//        datasets[1].data = frame.visualization_data.data_limit_max;
+//        datasets[2].data = frame.visualization_data.data_limit_min;
 
         element.set('data.datasets', datasets);
     }
@@ -95,7 +95,7 @@ class MikiSelectorMeasureHandler extends MeasureHandler {
         this.dataset_label = 'Antenna';
     }
 
-    calibrateChart(data) {
+    postProcessData(data) {
         if (typeof data.status !== 'undefined' && data.status == 'start') {
             let now = new Date();
             // TODO szerver oldalról kellene az x tengelyre az időpontok
@@ -116,8 +116,10 @@ class MikiSelectorMeasureHandler extends MeasureHandler {
             $('#parameters tbody').html(data.config);
         }
 
+        this.chart.data.datasets[0].data = data.data;
+
         //document.getElementById("frequency_f").value = 15;
-        this.chart.update();
+//        this.chart.update();
     }
 }
 
