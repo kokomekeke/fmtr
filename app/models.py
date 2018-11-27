@@ -827,7 +827,7 @@ class Schedule(db.Model, ModelJsonable):
                 "days":     "naponként",
                 "weeks":    "hetenként"
             }
-            return str(trigger_meta['period_value']) + ' ' + period_unit_translation_table[trigger_meta['period_unit']]
+            return "{} {}".format(trigger_meta['period_value'], period_unit_translation_table[trigger_meta['period_unit']])
 
     def to_json(self):
         result = super().to_json()
