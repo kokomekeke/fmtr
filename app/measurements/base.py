@@ -821,13 +821,6 @@ class MeasureService(LoggableMixin):
                     # Adatok felcímkézése
                     readable_calculation = LabelMap.get_label_value_map('additional_calculations', calculation)
                     readable_indicators = LabelMap.get_label_value_map('indicators', indicators)
-                    # Élő adat előállítása
-                    live_data = self.map_live_data(**dict(
-                        **chart_data,
-                        additional_calculation=readable_calculation,
-                        indicators=readable_indicators,
-                        measure_run_id=self.measure_run_id,
-                    ))
 
                     # Adatok mentése
 
@@ -836,6 +829,17 @@ class MeasureService(LoggableMixin):
                         chart_data=chart_data,
                         additional_calculation=readable_calculation
                     )
+
+                    # Élő adat előállítása
+                    live_data = self.map_live_data(**dict(
+                        **chart_data,
+                        additional_calculation=readable_calculation,
+                        indicators=readable_indicators,
+                        measure_run_id=self.measure_run_id,
+                        result_id=result.id,
+                    ))
+
+
 
                     # Riasztasok - tolerancia dontes
                     self.process_alerts(

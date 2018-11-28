@@ -265,6 +265,9 @@ class MeasureHandler {
             }
         }
 
+        this.chart.resultId = data.result_id;
+        $('#markers')[0].measureResultId = data.result_id;
+
         this.postProcessData(data);
 
         let calculations = data.additional_calculation ? data.additional_calculation : {};

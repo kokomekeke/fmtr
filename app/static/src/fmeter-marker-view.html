@@ -106,6 +106,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             static get properties() {
                 return {
+                    canvasId: {
+                        type: Object,
+                        notify: true
+                    },
                     selectedMarker: {
                         type: Object,
                         notify: true
@@ -169,7 +173,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     measureResultId: {
                         type: String,
                         notify: true
-                    }
+                    },
                 };
             }
 
@@ -231,19 +235,19 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             // ---------------------------------
             // convert X to percent
             convertXToPercent(value) {
-                return ((100.0 * value) / this.offsetParent.$.canvas.width);
+                return ((100.0 * value) / this.canvas.width);
             }
 
             convertYToPercent(value) {
-                return ((100.0 * value) / this.offsetParent.$.canvas.height);
+                return ((100.0 * value) / this.canvas.height);
             }
 
             convertPercentToX(value) {
-                return ((value * this.offsetParent.$.canvas.width) / 100.0);
+                return ((value * this.canvas.width) / 100.0);
             }
 
             convertPercentToY(value) {
-                return ((value * this.offsetParent.$.canvas.height) / 100.0);
+                return ((value * this.canvas.height) / 100.0);
             }
 
             pointerIsInBox(box) {
@@ -333,8 +337,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     // update point and box selection
 
                     this.dragAndDrop.lastSelectedBoxIndex = null;
-                    if (this.offsetParent.data.datasets[0].data) {
-                        this.offsetParent.data.datasets[0].data.forEach(function (element, index) {
+                    if (this.chartData.datasets[0].data) {
+                        this.chartData.datasets[0].data.forEach(function (element, index) {
                             this.points.forEach(function (point, pointIndex) {
                                 // if (this.points[index] != null) {
                                     //     var point = this.points[index];
@@ -359,9 +363,56 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 this.render();
             }
 
+            get canvas() {
+                let canvas = this.offsetParent.$ ? this.offsetParent.$[this.canvasId] : $('#' + this.canvasId)[0];
+                return canvas;
+            }
+
+            get chartt() {
+                if (this.offsetParent.chart) {
+                    return this.offsetParent.chart;
+                } else {
+                    return this._chart;
+                }
+            }
+
+            get chartData() {
+                if (this.offsetParent.data) {
+                    return this.offsetParent.data;
+                } else {
+                    return this.chartt.data;
+                }
+            }
+
+            get chartTooltips() {
+                if (this.offsetParent.options) {
+                    return this.offsetParent.options.tooltips;
+                } else {
+                    return this.chartt.options.tooltips;
+                }
+            }
+
+            get context() {
+                if (this.offsetParent.ctx) {
+                    return this.offsetParent.ctx;
+                } else {
+                    return this.canvas.getContext('2d');
+                }
+            }
+
+            setupAfterTitle(callback) {
+                if (this.offsetParent.$) {
+                    this.offsetParent.set('options.tooltips.callbacks.afterTitle', callback);
+                } else {
+                    this.chartTooltips.callbacks.afterTitle = callback;
+                }
+            }
+
 
             // initialize
             observePoints(points) {
+
+
                 let instance = this.instance;
                 let self = this;
                 // register plugin afterDatasetsDraw handler
@@ -371,6 +422,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         self.render(chart);
                     }
                 });
+
+
 
                 // create marker toolbar
                 //var toolbar = "<div class=\"panel-heading text-right\";>" +
@@ -389,7 +442,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 //});
 
                 // add mouse down event handler
-                this.offsetParent.$.canvas.addEventListener("mousedown", (e) => {
+                this.canvas.addEventListener("mousedown", (e) => {
                     try {
                         self.onMouseDownHandler(e);
                     } catch (ex) {
@@ -397,7 +450,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     }
                 }, false);
                 // add mouse up event handler
-                this.offsetParent.$.canvas.addEventListener("mouseup", (e) => {
+                this.canvas.addEventListener("mouseup", (e) => {
                     try {
                         self.onMouseUpHandler(e);
                     } catch (ex) {
@@ -406,7 +459,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 }, false);
 
                 // add mouse move event handler
-                this.offsetParent.$.canvas.addEventListener("mousemove", (e) => {
+                this.canvas.addEventListener("mousemove", (e) => {
                     try {
                         self.onMouseMoveHandler(e);
                     } catch (ex) {
@@ -416,12 +469,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                 // add tooltips after title handler
-                this.offsetParent.set('options.tooltips.callbacks.afterTitle', function (tooltipItems, data) {
+                this.setupAfterTitle(function (tooltipItems, data) {
                     var text = (self.points[tooltipItems[0].index] && self.points[tooltipItems[0].index].text) || '';
 
 
-                    var title = self.offsetParent.options.tooltips.callbacks.title(tooltipItems, data);
-                    var label = self.offsetParent.options.tooltips.callbacks.label(tooltipItems[0], data);
+                    var title = self.chartTooltips.callbacks.title(tooltipItems, data);
+                    var label = self.chartTooltips.callbacks.label(tooltipItems[0], data);
                     //TODO fft interpolation, más módszerrel kell eldönteni !!!, all line not only data
                     if (interpolation_choose === 1) {
                         //TODO lookup fft interpolation and lookup table
@@ -494,7 +547,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         };
                         //TODO perform fft interpolation, we have to calculate the "title" and "label"
 
-                        title = instance.options.tooltips.callbacks.title(tooltipItems, data);
+                        title = self.chartTooltips.callbacks.title(tooltipItems, data);
                         label = tooltipItems[0].index;
                         label = data.datasets[0].data[tooltipItems[0].index - 1].x; //.labels[tooltipItems[0].index];
                         var i = 0;
@@ -559,7 +612,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     //TODO the validation box should be extended with validation buttons
                     //TODO OR use css validation box append to js ctx
 
-                    var ctx = self.offsetParent.ctx;
+                    var ctx = self.context;
 
                     var width = 0;
                     var value = 0;
@@ -624,11 +677,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             render() {
 
                 let self = this;
-                if (this.offsetParent.chart) {
+                if (this.chartt && this.points) {
 
                     this.points.forEach((point, index) => {
-                        let element = this.offsetParent.chart.getDatasetMeta(0).data[point.index];
-                        var ctx = self.offsetParent.ctx;
+                        let element = this.chartt.getDatasetMeta(0).data[point.index];
+                        var ctx = self.context;
                         var position = element.tooltipPosition();
 
 
