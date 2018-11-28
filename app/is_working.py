@@ -1,0 +1,78 @@
+import time
+from datetime import datetime
+from threading import Thread
+
+from sqlalchemy import asc
+from app.exceptions import ApplicationException
+
+
+class IsWorking:
+    def __init__(self, app=None):
+        self.app = None
+        self.thread = None
+
+        if app:
+            self.init_app(app)
+
+    def init_app(self, app):
+        self.app = app
+        self.start_on_thread()
+
+    def start_on_thread(self):
+
+        try:
+            self.thread = Thread(target=self.worker)
+            self.thread.daemon = True
+            self.thread.start()
+
+            self.app.logger.info('IsWorking started')
+
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Starting IsWorking failed.')
+
+    def worker(self):
+        while True:
+            try:
+                self.app.kernel().socketio.emit('is_working', dict(system_clock=self.get_datetime(),
+                                                                   statuses=self.get_statuses()))
+            except BaseException as ex:
+                self.app.logger.error(str(ex))
+                raise ApplicationException(cause=ex, message='sending IsWorking failed.')
+
+            time.sleep(self.app.config['IS_WORKING_UPDATE_INTERVAL'])
+
+    @staticmethod
+    def get_datetime():
+        return dict(date=datetime.now().strftime("%Y-%m-%d"),
+                    time=datetime.now().strftime("%H:%M:%S"))
+
+    def get_statuses(self):
+        # FIXME: Egyelore ezt itt le egyszerusitettem a teszteles kedvert:
+        # if app.all_view_permission.can():
+        #     eq_list = db_session.query(Equipment).filter_by(
+        #         workstation_id=app.kernel().workstation.id
+        #     ).order_by(asc(Equipment.name)).all()
+        # else:
+        #     eq_list = db_session.query(Equipment).filter_by(
+        #         workstation_id=app.kernel().workstation.id
+        #     ).join(Equipment.roles).join(Role.users).filter_by(
+        #         id=current_user.id
+        #     ).order_by(asc(Equipment.name)).all()
+
+        from app.models import db_session
+        from app.models import Equipment
+
+        eq_list = db_session.query(Equipment).filter_by(
+            workstation_id=self.app.kernel().workstation.id
+        ).order_by(asc(Equipment.name)).all()
+
+        statuses = {}
+        for eq in eq_list:
+            statuses[eq.slug] = dict(
+                                     state=self.app.kernel().service(eq.slug).get_is_working(),
+                                     alert_level=self.app.kernel().service(eq.slug).get_alert_level(),
+                                     slug=eq.slug,
+                                     name=eq.name
+                                    )
+        return statuses

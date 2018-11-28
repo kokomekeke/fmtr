@@ -230,10 +230,14 @@ def inject_fmeter_info():
         head_commit_time = datetime.now()
         sha = ''
     finally:
+
+        date_time = dict(date=datetime.now().strftime("%Y-%m-%d"),
+                         time=datetime.now().strftime("%H:%M:%S"))
+
         return dict(fmeter_info=dict(
                                 version='%s:%s' % (version, sha),
                                 last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S'),
-                                system_clock=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                                system_clock=date_time
                                ))
 
 

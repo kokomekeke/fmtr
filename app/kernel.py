@@ -31,12 +31,12 @@ from flask_script import Option
 from flask_socketio import SocketIO
 from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
-from datetime import datetime
 
 
 
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
+from app.is_working import IsWorking
 
 
 class Kernel(Command, LoggableMixin):
@@ -423,6 +423,7 @@ class Kernel(Command, LoggableMixin):
 class Server(Kernel, Command):
     socketio = None
     db_session = None
+    is_working = None
     help = description = 'Run FMeter server.'
 
     option_list = (
@@ -519,9 +520,6 @@ class Server(Kernel, Command):
         self.app.logger.info('Initialize socket communication')
         self.init_socket_communication()
 
-        self.app.logger.info('Starting system clock')
-        self.start_system_clock()
-
         self.app.logger.info('Initialize blueprints')
         self.register_blueprints()
 
@@ -545,6 +543,9 @@ class Server(Kernel, Command):
         else:
             self.app.logger.warning('User-interface edit mode is enabled')
 
+        self.app.logger.info('Initialize IsWorking')
+        is_working = IsWorking()
+        is_working.init_app(self.app)
 
         def signal_handler(signal, frame):
             import app
@@ -557,8 +558,12 @@ class Server(Kernel, Command):
         # TODO: rá kell nézni, miért nincs a SIKILL benne
         # signal.signal(signal.SIGKILL, signal_term_handler)
 
-        self.app.logger.info('Running sockets ...')
+        self.app.logger.info('Running sockets...')
         self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+
+
+
+
 
     @property
     def current_workstation(self):
@@ -605,22 +610,6 @@ class Server(Kernel, Command):
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Socket communication initialization failed')
 
-    def start_system_clock(self):
-        try:
-            def clock(socket):
-                while (True):
-                    socket.emit('is_working', dict(system_clock=datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
-                    time.sleep(1)
-
-            system_clock_thread = threading.Thread(target=clock, args=([self.socketio]))
-            system_clock_thread.daemon = True
-            system_clock_thread.start()
-
-            self.app.logger.info('System clock socket started')
-
-        except BaseException as ex:
-            self.app.logger.error(str(ex))
-            raise ApplicationException(cause=ex, message='Starting system clock socket failed.')
 
     def init_queues(self):
         try:

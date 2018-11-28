@@ -1,6 +1,7 @@
 const socket = io.connect('http://' + document.domain + ':' + location.port);
 
 socket.on('is_working', function (data) {
+    console.log(data);
     let event = new CustomEvent("system_clock_updated", { compose: true, bubbles: true, detail: {
         system_clock: data.system_clock
     }});

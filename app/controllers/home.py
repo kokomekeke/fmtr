@@ -6,10 +6,15 @@ from flask_login import login_user, login_required, logout_user, current_user
 from flask_principal import Identity, identity_changed
 from sqlalchemy import asc, desc
 
-from app.models import Equipment, EventLog
+from app.models import db_session
+from app.models import User
+from app.models import EventLog
+from app.models import Role
+from app.models import Equipment
+
 import config
 import app.forms.login_form
-from app.models import User, db_session, Equipment, Role
+
 from eth_gpib import test_resource_manager
 
 
@@ -38,6 +43,8 @@ def getEventLogBody(eventLog, columnSeparator, lineSeparator):
         else: returnString += columnSeparator
         if event.measure is not None: returnString += event.measure.name
     return returnString
+
+
 def getEventLogAsCSVString(eventLog):
     returnString = "id;időbélyeg;üzenet;eszköz;mérés" + getEventLogBody(eventLog, ";", "\n")
     return bytes(returnString, "UTF-8")
@@ -56,19 +63,26 @@ def eventlog_export(format, from_date, to_date):
             return Response(getEventLogAsString(eventLog), mimetype="text/plain", headers={"Content-Type":"text/plain; charset=utf-8", "Content-disposition": "attachment; filename=eventlog_" + from_date + "_" + to_date + ".txt"})
     return "FORMAT_ERROR"
 
+
 def events_between(from_date, to_date):
     return db_session.query(EventLog).filter(EventLog.timestamp.between(from_date, to_date)).order_by(desc(EventLog.timestamp))
+
+
 def event_count_between(from_date, to_date):
     return db_session.query(EventLog).filter(EventLog.timestamp.between(from_date, to_date)).count()
 
+
 def extractDate(data):
     return data.split("=")[1]
+
+
 def isDateValid(date):
     try:
         datetime.strptime(date, "%Y-%m-%d")
     except:
         return False
     return True
+
 
 MAX_EVENTS_TO_DISPLAY = 10000
 @blueprint.route("/eventlog/<string:from_date>&<string:to_date>", methods=["POST"])
@@ -81,6 +95,7 @@ def eventlog(from_date, to_date):
                 return "TOO_MANY_RECORD"
             return render_template("partials/event_log.html", from_date_validated = from_date, to_date_validated = to_date)
         return "FORMAT_ERROR";
+
 
 @blueprint.route("/eventlog/get_events/<string:from_date_validated>&<string:to_date_validated>", methods=["POST"])
 def eventlog_get_events(from_date_validated, to_date_validated):
@@ -108,6 +123,7 @@ def event_approve(event_id):
     else:
         return jsonify(db_session.query(EventLog).get(event_id).to_json(additional_attributes='alert', blacklisted_attributes='serialized_alert'))
 
+
 @blueprint.route("/")
 @login_required
 def index():
@@ -134,32 +150,6 @@ def station_controller_state():
         'state': station_controller_state,
         'message': STATION_CONTROLLER_STATES[station_controller_state]
     })
-
-
-@blueprint.route("/get_version")
-def get_version():
-    """
-    Bináris verzió információ
-    :return:
-    """
-    # Modul verzió kinyerése (PEP 396 -- Module Version Numbers)
-    version = __import__('app').__version__
-    try:
-        # TODO: Kell még, csak emiatt a runtime-nak szüksége van rá, hogy git-ben legyen. Miért? Akkor inkább gitből mindig írjuk a setup.cfg-t
-        import git
-        repo_head = git.Repo().head
-        head_commit_time = repo_head.commit.committed_datetime
-        sha = repo_head.object.hexsha[:7]
-    except BaseException as e:
-        current_app.logger.warning(str(e))
-        head_commit_time = datetime.now()
-        sha = ''
-    finally:
-        result = jsonify({
-            'version': '%s:%s' % (version, sha),
-            'time': head_commit_time.strftime('%Y-%m-%d %H:%M:%S')
-        })
-    return result
 
 
 @blueprint.route("/get_is_working")
@@ -191,42 +181,40 @@ def get_is_working():
 
     #statuses={}
     statuses = [] #append to this field
-    i=1
-    inst_id=1
+    i = 1
+    inst_id = 1
 
     ws_id = app.kernel().workstation.id
     equipments = db_session.query(Equipment).filter(Equipment.workstation_id == ws_id).all()
 
-    while(1):
+    while():
 
         try:
             #inst_id=str((equipments[inst_id - 1].id))
-            ip_addr=str(equipments[inst_id-1].ip_addr)
+            ip_addr = str(equipments[inst_id-1].ip_addr)
 
-            if ip_addr=="None":
-                #for serial instruments
+            if ip_addr == "None":
+                # for serial instruments
                 ip_addr = str(equipments[inst_id - 1].port)
                 #print('occ first serial exception:' + str(ip_addr))
 
-            eq_slug=str(equipments[inst_id-1].slug)
+            eq_slug = str(equipments[inst_id-1].slug)
             eq_name = str(equipments[inst_id - 1].name)
-
 
         except IndexError:
             break
 
-
         try:
-            #eth_last = ip_addr[4]
+            # eth_last = ip_addr[4]
             currentdict = {}
             slug_dict = {}
             name_dict = {}
             addr_dict={}
             actul_name = 'status'  # TODO name generation
 
-            #print('curr addr:'+str(ip_addr))
-            value=currentdict[actul_name] = test_resource_manager(str(ip_addr))  # TODO return the addr state
-            value_slug=slug_dict['eq_slug'] = eq_slug  # TODO return the addr state
+            # print('curr addr:'+str(ip_addr))
+            value = currentdict[actul_name] = test_resource_manager(str(ip_addr))  # TODO return the addr state
+            value_slug = slug_dict['eq_slug'] = eq_slug  # TODO return the addr state
             value_slug = name_dict['eq_name'] = eq_name  # TODO return the addr state
             addr_dict['ip_addr'] = ip_addr
 
@@ -235,23 +223,32 @@ def get_is_working():
                 dict_sum=[currentdict,slug_dict, name_dict, addr_dict]
                 statuses.append(dict_sum)
 
-            #statuses[actul_name]=value
-            i=i+1
-
+            # statuses[actul_name]=value
+            i = i+1
 
         except:
             inst_id=inst_id
 
         inst_id = inst_id + 1
 
-    #additional system ip-s
-    if(ws_id==1): #case of khrh
-        #add gpib-eth 1 and 2
-        gpib_ip_addr=[[{'eq_slug': 'eth_gpib1'}, {'eq_name': 'ETH-GPIB-1'}, {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}], [{'eq_slug': 'eth_gpib2'}, {'eq_name': 'ETH-GPIB-2'}, {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}], [{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': str(config.Config.STORAGE_HOST)}]]
+    # additional system ip-s
+    if(ws_id==1): # case of khrh
+        # add gpib-eth 1 and 2
+        gpib_ip_addr = [[{'eq_slug': 'eth_gpib1'},
+                         {'eq_name': 'ETH-GPIB-1'},
+                         {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}],
+                        [{'eq_slug': 'eth_gpib2'},
+                         {'eq_name': 'ETH-GPIB-2'},
+                         {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}],
+                        [{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'},
+                         {'ip_addr': str(config.Config.STORAGE_HOST)}]]
     else:
-        gpib_ip_addr = [[{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'}, {'ip_addr': str(config.Config.STORAGE_HOST)}]]
-    i_gpib=0
-    while(1):
+        gpib_ip_addr = [[{'eq_slug': 'storage'},
+                         {'eq_name': 'STORAGE'},
+                         {'ip_addr': str(config.Config.STORAGE_HOST)}]]
+    i_gpib = 0
+
+    while():
             currentdict = {}
             slug_dict = {}
             name_dict = {}
@@ -271,26 +268,9 @@ def get_is_working():
             dict_sum = [currentdict, slug_dict, name_dict, addr_dict]
 
             statuses.append(dict_sum)
-            i_gpib=i_gpib+1
+            i_gpib = i_gpib + 1
 
-    additional_sys = []  # append to this field
-    slug_dict = {}
-    name_dict = {}
-    value_dict={}
-    slug_dict['slug'] = 'sys_time'
-    name_dict['label_name'] = 'RENDSZER IDŐ'
-    value_dict['value'] = sys_time
- 
-    dict_sum = [slug_dict, name_dict, value_dict]
-
-    additional_sys.append(dict_sum)
-
-    statuses={'inst_statuses':statuses,'sys_statuses':additional_sys}
-
-
-    #TODO residual addition concatenate to data
-    #return the considered json format
-    return jsonify(statuses)
+    return jsonify(dict(inst_statuses=statuses))
 
 
 @blueprint.route("/login", methods=["GET", "POST"])
