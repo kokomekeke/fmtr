@@ -208,7 +208,7 @@ class Kernel(Command, LoggableMixin):
         coloredlogs.install(
             logger=self.app.logger,
             fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s',
-            level=self.app.config['LOGGING_LEVEL']
+            level=logging.INFO
         )
 
     def setup_error_log(self):
