@@ -97,6 +97,8 @@ class Config(object):
     # Meresi sor torlodast meghatarozo kuszobe
     MEASURE_QUEUE_OVERFLOW = 20
 
+    LOGGING_LEVEL = logging.WARNING
+
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
