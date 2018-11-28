@@ -30,6 +30,7 @@ class ScheduleHandler {
     }
 	
     handleErrors(errors) {
+		console.log(errors);
         let errs = [];
         for (let field in errors) {
             $('#' + field).closest('.form-group').addClass('has-error');
@@ -97,6 +98,68 @@ class ScheduleHandler {
         return this.action;
     }
 
+	isFormInputValid() {
+		let sched_type = this.form.find("#sched_type").val();
+		this.formErrors = [];
+		let now = moment();
+		if (sched_type === "date") {
+			let run_date = this.form.find('#sched_date_run_date');
+			
+			if (run_date.val().length === 0)
+				this.formErrors.push("Az indítás időpontja nem lehet üres!");
+			else if (moment(run_date.val()).isBefore(now))
+				this.formErrors.push("Az indítási időpontnak a jövőben kell lennie!");
+		} else if (sched_type === "interval") {
+			let	start_date		=	this.form.find('#sched_interval_start_date'),
+				end_data		=	this.form.find('#sched_interval_end_date'),
+				period_value	=	this.form.find('#sched_interval_period_value'),
+				period_unit		=	this.form.find('#sched_interval_period_unit');
+			
+			if (start_date.val().length === 0)
+				this.formErrors.push("Az indítás időpontja nem lehet üres!");
+			else if (moment(start_date.val()).isBefore(now))
+				this.formErrors.push("Az indítási időpontnak a jövőben kell lennie!");
+			
+			if (end_date.val().length === 0)
+				this.formErrors.push("A befejezés időponta nem lehet üres!");
+			else if (moment(end_date.val()).isBefore(now))
+				this.formErrors.push("A befejezés időpontjának a jövőben kell lennie!");
+			
+			if (period_value.val().length === 0)
+				this.formErrors.push("A periódus értéke nem lehet üres!");
+			else if (Number(period_value.val()) <= 0)
+				this.formErrors.push("A periódus értékének pozitívnak kell lennie!");
+			
+			if (period_unit.val().length === 0)
+				this.formErrors.push("A periódus léptéke nem lehet üres!");
+		} else {
+			let	start_date		=	this.form.find('#sched_infinite_start_date'),
+				period_value	=	this.form.find('#sched_interval_period_value'),
+				period_unit		=	this.form.find('#sched_interval_period_unit');
+			
+			if (start_date.val().length === 0)
+				this.formErrors.push("A indítás időpontja nem lehet üres!");
+			else if (moment(start_date.val()).isBefore(now))
+				this.formErrors.push("Az indítási időpontnak a jövőben kell lennie!");
+			
+			if (end_date.val().length === 0)
+				this.formErrors.push("A befejezés időponta nem lehet üres!");
+			else if (moment(end_date.val()).isBefore(now))
+				this.formErrors.push("A befejezés időpontjának a jövőben kell lennie!");
+			
+			if (period_value.val().length === 0)
+				this.formErrors.push("A periódus értéke nem lehet üres!");
+			else if (Number(period_value.val()) <= 0)
+				this.formErrors.push("A periódus értékének pozitívnak kell lennie!");
+		}
+		
+		return this.formErrors.length === 0;
+	}
+	
+	setErrorMessage() {
+		$('#schedule-alerts').html('<div class="alert alert-danger">' + this.formErrors.join("<br />") + '</div>');
+	}
+	
     initForm() {
         let t = this;
 
@@ -110,6 +173,10 @@ class ScheduleHandler {
         t.form.find('#sched_type').change();
 
         t.form.submit(function (e) {
+			if (!t.isFormInputValid()) {
+				t.setErrorMessage();
+				return false;
+			}
 			if (typeof t.scheduleConfirmModal !== "undefined" && !t.scheduleConfirmModal.confirmed) {
 				t.scheduleConfirmModal.showModal();
 				return false;
@@ -219,7 +286,7 @@ class ScheduleConfirmModal {
 		let _this = this;
 		this.baseSettingItems = [];
 		this.baseSettingInputs.forEach(function(input) {
-			if (input.type !== "radio" || input.checked) _this.baseSettingItems.push(new ScheduleConfirmModalItem(input));
+			if ((input.type !== "radio" || input.checked) && input.type !== "hidden") _this.baseSettingItems.push(new ScheduleConfirmModalItem(input));
 		});
 	}
 	

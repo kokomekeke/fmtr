@@ -936,6 +936,7 @@ def main_schedule_measurement(equipment_slug):
 
             measure = db_session.query(Measure).get(request.form['measure_id'])
 
+            #TODO: A frontend ellenőrzést átírni, hogy a backend-et használja!
             sched_form = SchedulerForm()
             if not sched_form.validate():
                 return jsonify({
