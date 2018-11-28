@@ -474,7 +474,7 @@ class MeasureResult(db.Model, ModelJsonable):
 
     @property
     def ended_at(self):
-        end_timestamp = self.created_at + datetime.timedelta(seconds=self.measure_run.parameters['interval'])
+        end_timestamp = self.created_at + datetime.timedelta(seconds=int(self.measure_run.parameters['interval']))
         return end_timestamp.isoformat()
 
     @property
@@ -818,9 +818,16 @@ class Schedule(db.Model, ModelJsonable):
         return decode(self.trigger_metadata)
 
     def get_type_meta(self):
-        if self.type == 'interval':
+        if self.type == 'interval' or self.type == 'infinite':
             trigger_meta = self.get_trigger_meta()
-            return 'runs every ' + str(trigger_meta['period_value']) + ' ' + trigger_meta['period_unit']
+            period_unit_translation_table = {
+                "seconds":  "másodpercenként",
+                "minutes":  "percenként",
+                "hours":    "óránként",
+                "days":     "naponként",
+                "weeks":    "hetenként"
+            }
+            return "{} {}".format(trigger_meta['period_value'], period_unit_translation_table[trigger_meta['period_unit']])
 
     def to_json(self):
         result = super().to_json()
@@ -831,6 +838,8 @@ class Schedule(db.Model, ModelJsonable):
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
         result['start_date'] = self.start_date.isoformat()
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
+        result['type_meta_text'] = self.get_type_meta()
+
         return result
 
     @staticmethod

@@ -596,3 +596,4 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.highest['seek_freq']=seek_freq
         self.highest['seek_level']=seek_level
         # interpolation end
+        return float(seek_freq)

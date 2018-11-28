@@ -100,6 +100,8 @@ class Config(object):
     IS_WORKING_UPDATE_INTERVAL = 1  # unit: Seconds
 
 
+    LOGGING_LEVEL = logging.WARNING
+
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100

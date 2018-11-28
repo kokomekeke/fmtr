@@ -1013,9 +1013,9 @@ def markers(result_id):
                 'Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
             db_session.add(measure_result)
             db_session.commit()
-            return jsonify(measure_result.markers)
+            return jsonify(measure_result.effective_markers)
     else:
-        return jsonify(measure_result.markers)
+        return jsonify(measure_result.effective_markers)
 
 
 @blueprint.route(

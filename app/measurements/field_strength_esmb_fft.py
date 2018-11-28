@@ -95,6 +95,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         :param run:
         :return:
         """
+        #print('ESMB-FFT CURR dam conf:' + str(run.measure.configuration))
         if 'esmb_id' in run.measure.configuration:
             run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['esmb_id'])
 
@@ -104,13 +105,30 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
     @property
     def vertical_title(self):
-        return 'dBuV/m'
+        return 'Térerősség [dBuV/m]'
 
     def apply_horizontal_axis(self, figurine):
         pass
 
     def apply_vertical_axis(self, figurine):
         pass
+
+    @property
+    def presentation(self):
+        return [
+            dict(
+                id='chart',
+                slug=self.name,
+                result_name=self.client_result_name,
+                handler_name=self.client_handler_name,
+                data_key='chart',
+                labels_key='labels',
+                horizontal_title=self.horizontal_title,
+                vertical_title=self.vertical_title,
+                # horizontal_unit='s',
+                # vertical_unit='s',
+            )
+        ]
 
     def config_equipment(self, config):
         self.config = config

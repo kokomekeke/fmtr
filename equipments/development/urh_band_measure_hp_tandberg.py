@@ -2,7 +2,7 @@ from equipments.equipment_base import Equipment, kernel
 import time
 import random
 
-@kernel.service_decorator('urh_band_measure_hp_eq')
+@kernel.service_decorator('urh_band_measure_hp_tandberg_eq')
 class EquipmentURHBandMeasureHP(Equipment):
 
     def config(self, parameters):
