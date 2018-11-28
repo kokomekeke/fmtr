@@ -255,7 +255,7 @@ class Kernel(Command, LoggableMixin):
 
         file_handler = logging.FileHandler('logs/output.log')
         file_handler.setLevel(level=self.app.config['LOGGING_LEVEL'])
-        self.app.logger.setLevel(level=self.app.config['LOGGING_LEVEL']O)
+        self.app.logger.setLevel(level=self.app.config['LOGGING_LEVEL'])
         self.app.logger.addHandler(file_handler)
 
         # fmeter_logger = logging.getLogger('fmeter')
