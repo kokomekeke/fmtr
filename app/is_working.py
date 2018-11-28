@@ -36,7 +36,7 @@ class IsWorking:
         while True:
             try:
                 app.kernel().socketio.emit('is_working', dict(system_clock=self.get_datetime(),
-                                                                   statuses=self.get_statuses()))
+                                                              statuses=self.get_statuses()))
             except BaseException as ex:
                 self.app.logger.error(str(ex))
                 raise ApplicationException(cause=ex, message='sending IsWorking failed.')
@@ -48,7 +48,8 @@ class IsWorking:
         return dict(date=datetime.now().strftime("%Y-%m-%d"),
                     time=datetime.now().strftime("%H:%M:%S"))
 
-    def get_statuses(self):
+    @staticmethod
+    def get_statuses():
         # FIXME: Egyelore ezt itt le egyszerusitettem a teszteles kedvert:
         # if app.all_view_permission.can():
         #     eq_list = db_session.query(Equipment).filter_by(
@@ -65,7 +66,7 @@ class IsWorking:
         from app.models import Equipment
 
         eq_list = db_session.query(Equipment).filter_by(
-            workstation_id=a    pp.kernel().workstation.id
+            workstation_id=app.kernel().workstation.id
         ).order_by(asc(Equipment.name)).all()
 
         statuses = {}
