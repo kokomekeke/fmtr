@@ -229,11 +229,11 @@ class Kernel(Command, LoggableMixin):
         :return:
         """
         schedule_logger = logging.getLogger('scheduler')
-        schedule_logger.setLevel(level=logging.DEBUG)
-        logging.getLogger('apscheduler').setLevel(logging.DEBUG)
+        schedule_logger.setLevel(level=self.app.config['LOGGING_LEVEL'])
+        logging.getLogger('apscheduler').setLevel(self.app.config['LOGGING_LEVEL'])
 
         schedule_log_file_handler = logging.FileHandler('%s/scheduler.log' % self.app.config['LOG_FOLDER'])
-        schedule_log_file_handler.setLevel(level=logging.INFO)
+        schedule_log_file_handler.setLevel(level=self.app.config['LOGGING_LEVEL'])
         formatter = logging.Formatter(
             '[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s')
         schedule_log_file_handler.setFormatter(formatter)
@@ -254,8 +254,8 @@ class Kernel(Command, LoggableMixin):
                     self.app.logger.warning(str(e))
 
         file_handler = logging.FileHandler('logs/output.log')
-        file_handler.setLevel(level=logging.INFO)
-        self.app.logger.setLevel(level=logging.INFO)
+        file_handler.setLevel(level=self.app.config['LOGGING_LEVEL'])
+        self.app.logger.setLevel(level=self.app.config['LOGGING_LEVEL'])
         self.app.logger.addHandler(file_handler)
 
         # fmeter_logger = logging.getLogger('fmeter')
@@ -263,7 +263,7 @@ class Kernel(Command, LoggableMixin):
         # flask_app.logger.addHandler(fmeter_logger)
         # SQL Alchemy logger add to logging
         engine_io_logger = logging.getLogger('engineio')
-        engine_io_logger.setLevel(logging.ERROR)
+        engine_io_logger.setLevel(self.app.config['LOGGING_LEVEL'])
         self.app.logger.addHandler(engine_io_logger)
 
         coloredlogs.set_level(level=self.app.config['LOGGING_LEVEL'])
@@ -471,8 +471,8 @@ class Server(Kernel, Command):
                help="Set VISA backend (@py|@ni|<simulation-file-name.yaml>@sim)"),
         Option('--logging-level', '-l',
                dest='logging_level',
-               default='INFO',
-               help="Set logging level, could be 'INFO', 'xxx', 'yyy'"),
+               default='WARNING',
+               help="Set logging level, could be 'DEBUG': when display data and tracing, 'INFO': when display only the activities of the system, 'WARNING': when resource reservation and not usual operation, 'ERROR': when only display exceptions and malfunctions"),
         Option('--socket-host', '-s',
                dest='socket_host',
                default='0.0.0.0',
