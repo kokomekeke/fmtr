@@ -547,7 +547,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         };
                         //TODO perform fft interpolation, we have to calculate the "title" and "label"
 
-                        title = slef.chartTooltips.title(tooltipItems, data);
+                        title = self.chartTooltips.callbacks.title(tooltipItems, data);
                         label = tooltipItems[0].index;
                         label = data.datasets[0].data[tooltipItems[0].index - 1].x; //.labels[tooltipItems[0].index];
                         var i = 0;
