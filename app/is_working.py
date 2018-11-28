@@ -32,9 +32,10 @@ class IsWorking:
             raise ApplicationException(cause=ex, message='Starting IsWorking failed.')
 
     def worker(self):
+        import app
         while True:
             try:
-                self.app.kernel().socketio.emit('is_working', dict(system_clock=self.get_datetime(),
+                app.kernel().socketio.emit('is_working', dict(system_clock=self.get_datetime(),
                                                                    statuses=self.get_statuses()))
             except BaseException as ex:
                 self.app.logger.error(str(ex))
@@ -59,19 +60,19 @@ class IsWorking:
         #     ).join(Equipment.roles).join(Role.users).filter_by(
         #         id=current_user.id
         #     ).order_by(asc(Equipment.name)).all()
-
+        import app
         from app.models import db_session
         from app.models import Equipment
 
         eq_list = db_session.query(Equipment).filter_by(
-            workstation_id=self.app.kernel().workstation.id
+            workstation_id=a    pp.kernel().workstation.id
         ).order_by(asc(Equipment.name)).all()
 
         statuses = {}
         for eq in eq_list:
             statuses[eq.slug] = dict(
-                                     state=self.app.kernel().service(eq.slug).get_is_working(),
-                                     alert_level=self.app.kernel().service(eq.slug).get_alert_level(),
+                                     state=app.kernel().service(eq.slug).get_is_working(),
+                                     alert_level=app.kernel().service(eq.slug).get_alert_level(),
                                      slug=eq.slug,
                                      name=eq.name
                                     )
