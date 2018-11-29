@@ -205,11 +205,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                 //TODO retrieve all data for markers cp all points to this.points variable
-                //console.log('ADD MARKER;'+(index));
+                console.log('ADD MARKER on index;'+(index));
+                console.log('CANVAS ID;'+(this.canvasId));
                 //console.log('ALL POINTs;'+(JSON.stringify(this.chartData.datasets[0])));
                 //the title and the label value should be modified in points
                 var interp_stat=0;
-                if (this.canvasId==("field_strength_esmb_fft_chart" ||  "frequency_ek_fft_chart")){
+                if (this.canvasId==("field_strength_esmb_fft_chart") || this.canvasId==("frequency_ek_fft_chart")){
                     //TODO obtain somehow the neighbur points_all
                     console.log('DO INTERPOLATION;'+(JSON.stringify(this.canvasId)));
                     //TODO carrying out the interpolation by analogy to in production *.py implementation
@@ -223,6 +224,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     //for i in range(max_index-3, max_index+3, 1)
                     for (interp_index = index-3; interp_index < index+3; interp_index++)
                     {
+                        console.log('INTERPOLATED FREQ part;'+Number(interp_index)+';'+(Number(this.chartData.datasets[0].data[interp_index]['x'])));
                         //('curr freq in interp:'+str((i*freq_step)+self.start_freq));
                         numerator_sum =numerator_sum+ Number(this.chartData.datasets[0].data[interp_index]['x']) * (Number(interp_index * freq_step) + Number(start_freq));
                         denominator_sum =denominator_sum+ Number(this.chartData.datasets[0].data[interp_index]['x']);
