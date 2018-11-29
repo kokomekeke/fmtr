@@ -61,5 +61,5 @@ class SchedulerForm(FlaskForm):
             ('days', 'nap'),
             ('weeks', 'hét')
         ],
-        default='days'
+        default='seconds'
     )

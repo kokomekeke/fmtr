@@ -762,6 +762,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         service=measure_service,
         measure=measurement_model,
         config=model,
+        today=datetime.today(),
         **forms)
 
 
