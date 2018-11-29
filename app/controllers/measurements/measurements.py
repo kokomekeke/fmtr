@@ -733,6 +733,7 @@ def main_create_measurement(equipment_slug):
         form=form,
         service=measure_service,
         measure=Measure(),
+        today=datetime.today(),
         **forms)
 
 
