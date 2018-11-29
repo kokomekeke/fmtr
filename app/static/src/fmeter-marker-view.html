@@ -220,18 +220,23 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     console.log('CURR START fr;'+(JSON.stringify(Number(this.chartData.datasets[0].data[0]['x']))));
                     var freq_step=Number(this.chartData.datasets[0].data[1]['x'])-(this.chartData.datasets[0].data[0]['x']);
                     var start_freq=Number(this.chartData.datasets[0].data[0]['x']);
+                    var current_freq;
 
                     //for i in range(max_index-3, max_index+3, 1)
+                    //TODO normalized to fft range, retrieve ek freq and fft
                     for (interp_index = index-3; interp_index < index+3; interp_index++)
                     {
-                        console.log('INTERPOLATED FREQ part;'+Number(interp_index)+';'+(Number(this.chartData.datasets[0].data[interp_index]['x'])));
+                        current_freq=(Number(this.chartData.datasets[0].data[interp_index]['x']));
+                        //console.log('INTERPOLATED FREQ part;'+current_freq);
                         //('curr freq in interp:'+str((i*freq_step)+self.start_freq));
-                        numerator_sum =numerator_sum+ Number(this.chartData.datasets[0].data[interp_index]['x']) * (Number(interp_index * freq_step) + Number(start_freq));
-                        denominator_sum =denominator_sum+ Number(this.chartData.datasets[0].data[interp_index]['x']);
+                        numerator_sum =numerator_sum+ Number(this.chartData.datasets[0].data[interp_index]['y']) * (Number(interp_index * freq_step) + Number(start_freq));
+                        denominator_sum =denominator_sum+ Number(this.chartData.datasets[0].data[interp_index]['y']);
                     }
-                    this.points[index].title=numerator_sum/denominator_sum;
+                    this.points[index].title=Number(numerator_sum/denominator_sum);
 
-                    console.log('INTERPOLATED FREQ;'+(540000-JSON.stringify(numerator_sum/denominator_sum)));
+                    console.log('INTERPOLATED FREQ MAIN;'+(Number(this.points[index].title)));
+                    console.log('NUMERATOR;'+(JSON.stringify(numerator_sum)));
+                    console.log('DENOMINATOR;'+(JSON.stringify(denominator_sum)));
 
                     //this.points[index].label = 150;
                 }

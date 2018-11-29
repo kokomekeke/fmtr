@@ -530,21 +530,25 @@ class EquipmentFrequencyEKFFT(Equipment):
         # interpolation end
 
     def calculate_highest_level_smh(self):
-        ek_fft_error_freq = float(GlobalVar.get(key='ek895_fft_freq_error').value)
-        print('EK_FFT freq error in interpolation:'+str(ek_fft_error_freq))
+        #TODO calculate with real frequencies
+        #ek_fft_error_freq = float(GlobalVar.get(key='ek895_fft_freq_error').value)
+
         #TODO we should consider with error freq here
         #TODO this interpolation method is corresponding to 200 page of SMH
         freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
         trac_interpolation = self.trac
         self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
-        print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
+        #print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
         #TODO carrying out the interpolation
         numerator_sum=0
         denominator_sum=0
+
+        numerator_sum_norm=0 #TODO doing norm
+        denominator_sum_norm=0 #TODO doing normalized freqs
         for i in range(max_index-3, max_index+3, 1):
-            print('curr freq+index in interp:'+str(i)+';'+str(float((i*freq_step)+self.start_freq+float(ek_fft_error_freq))))
-            numerator_sum+=float(trac_interpolation[i])*((i*freq_step)+self.start_freq+float(ek_fft_error_freq))
+            #print('curr freq+index in interp:'+str(i)+';'+str(float((i*freq_step)+self.start_freq+float(ek_fft_error_freq))))
+            numerator_sum+=float(float(trac_interpolation[i]))*((i*freq_step)+(float(self.start_freq)))
             denominator_sum+=float(trac_interpolation[i])
 
         seek_freq=numerator_sum/denominator_sum
@@ -557,5 +561,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.highest['seek_level'] = max_level
         self.highest['seek_freq'] = seek_freq
-        print('MAX index for interpolation EK_FFT:' + str(max_index)+';'+str(12000-seek_freq))
+        #print('NUMERATOR:'+str(numerator_sum))
+        #print('DENOMINATOR:' + str(denominator_sum))
+        #print('MAX index for interpolation EK_FFT:' + str(max_index)+';'+str(seek_freq))
         # interpolation end
