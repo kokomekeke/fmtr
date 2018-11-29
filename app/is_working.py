@@ -62,20 +62,22 @@ class IsWorking:
         #         id=current_user.id
         #     ).order_by(asc(Equipment.name)).all()
 
-        import app
-        from app.models import db_session
-        from app.models import Equipment
-
-        eq_list = db_session.query(Equipment).filter_by(
-            workstation_id=app.kernel().workstation.id
-        ).order_by(asc(Equipment.name)).all()
-
-        states = []
-        for eq in eq_list:
-            states.append(dict(
-                               is_running=app.kernel().service(eq.slug).get_is_working(),
-                               alert_level=app.kernel().service(eq.slug).get_alert_level(),
-                               slug=eq.slug,
-                               name=eq.name
-                              ))
-        return states
+        # import app
+        # from app.models import db_session
+        # from app.models import Equipment
+        # TODO: Ez így oké megoldas-e?
+        # with app.kernel().app.app_context():
+        #     eq_list = db_session.query(Equipment).filter_by(
+        #         workstation_id=app.kernel().workstation.id
+        #     ).order_by(asc(Equipment.name)).all()
+        #
+        #     states = []
+        #     for eq in eq_list:
+        #         states.append(dict(
+        #                            is_running=app.kernel().service(eq.slug).get_is_working(),
+        #                            alert_level=app.kernel().service(eq.slug).get_alert_level(),
+        #                            slug=eq.slug,
+        #                            name=eq.name
+        #                           ))
+        #     return states
+        return []
