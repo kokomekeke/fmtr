@@ -5,6 +5,7 @@ from pyvisa import  constants
 import time
 import eth_gpib
 import visa
+from app.measurements.base import GlobalVar
 
 
 @kernel.service_decorator('frequency_ek_fft_eq', slug='frequency_ek_fft')
@@ -529,6 +530,9 @@ class EquipmentFrequencyEKFFT(Equipment):
         # interpolation end
 
     def calculate_highest_level_smh(self):
+        ek_fft_error_freq = float(GlobalVar.get(key='ek895_fft_freq_error').value)
+        print('EK_FFT freq error in interpolation:'+str(ek_fft_error_freq))
+        #TODO we should consider with error freq here
         #TODO this interpolation method is corresponding to 200 page of SMH
         freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
         trac_interpolation = self.trac
@@ -539,8 +543,8 @@ class EquipmentFrequencyEKFFT(Equipment):
         numerator_sum=0
         denominator_sum=0
         for i in range(max_index-3, max_index+3, 1):
-            print('curr freq+index in interp:'+str(i)+';'+str((i*freq_step)+self.start_freq))
-            numerator_sum+=float(trac_interpolation[i])*((i*freq_step)+self.start_freq)
+            print('curr freq+index in interp:'+str(i)+';'+str(float((i*freq_step)+self.start_freq+float(ek_fft_error_freq))))
+            numerator_sum+=float(trac_interpolation[i])*((i*freq_step)+self.start_freq+float(ek_fft_error_freq))
             denominator_sum+=float(trac_interpolation[i])
 
         seek_freq=numerator_sum/denominator_sum
@@ -553,5 +557,5 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.highest['seek_level'] = max_level
         self.highest['seek_freq'] = seek_freq
-        print('MAX index for interpolation EK_FFT:' + str(max_index))
+        print('MAX index for interpolation EK_FFT:' + str(max_index)+';'+str(12000-seek_freq))
         # interpolation end

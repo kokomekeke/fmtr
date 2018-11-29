@@ -221,7 +221,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         # Frekvencia korrekció a kimért változóból
         frequency_corrected_left_freq = left_freq + self.equipment_params['ek895_fft_freq_error']
         frequency_corrected_right_freq = right_freq + self.equipment_params['ek895_fft_freq_error']
-        frequency_corrected_seek_freq = seek_freq + self.equipment_params['ek895_fft_freq_error']
+        frequency_corrected_seek_freq = seek_freq
 
         values = [float(d['y']) for d in kwargs['chart']]
 

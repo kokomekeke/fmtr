@@ -217,7 +217,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     var numerator_sum=0;
                     var denominator_sum=0;
                     var interp_index;
-                    console.log('CURR START fr;'+(JSON.stringify(this.chartData.datasets[0].data[0]['x'])));
+                    console.log('CURR START fr;'+(JSON.stringify(Number(this.chartData.datasets[0].data[0]['x']))));
                     var freq_step=Number(this.chartData.datasets[0].data[1]['x'])-(this.chartData.datasets[0].data[0]['x']);
                     var start_freq=Number(this.chartData.datasets[0].data[0]['x']);
 
@@ -231,7 +231,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     }
                     this.points[index].title=numerator_sum/denominator_sum;
 
-                    console.log('INTERPOLATED FREQ;'+(JSON.stringify(numerator_sum/denominator_sum)));
+                    console.log('INTERPOLATED FREQ;'+(540000-JSON.stringify(numerator_sum/denominator_sum)));
 
                     //this.points[index].label = 150;
                 }
