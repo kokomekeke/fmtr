@@ -12,20 +12,22 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
 
 
-<dom-module id="fmeter-software-info-element">
+<dom-module id="fmeter-system-clock-element">
     <template>
         <style>
             .clock {
+                cursor: pointer;
                 font-family: 'font-dotmatrix';
                 text-align: right;
                 font-size: 23px;
+                margin-top: 5px;
             }
 
             .date {
                 font-size: 12px;
             }
 
-            .dialog {
+            #dialog {
                 max-width: 30%;
             }
 
@@ -40,7 +42,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </div>
 
 
-        <paper-dialog id="dialog" class="dialog">
+        <paper-dialog id="dialog">
           <h2 class="title">FMeter</h2>
             <div>
                 <p><strong>Verzió: </strong>[[version]]</p>
@@ -51,9 +53,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     </template>
 
     <script>
-        class FmeterSoftwareInfoElement extends Polymer.Element {
+        class FmeterSystemClockElement extends Polymer.Element {
             static get is() {
-                return 'fmeter-software-info-element';
+                return 'fmeter-system-clock-element';
             }
 
             static get properties() {
@@ -88,6 +90,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
         }
 
-        window.customElements.define(FmeterSoftwareInfoElement.is, FmeterSoftwareInfoElement);
+        window.customElements.define(FmeterSystemClockElement.is, FmeterSystemClockElement);
     </script>
 </dom-module>

@@ -155,42 +155,23 @@ def station_controller_state():
 @blueprint.route("/get_is_working")
 @login_required
 def get_is_working():
-    if app.all_view_permission.can():
-        eq_list = db_session.query(Equipment).filter_by(
-            workstation_id=app.kernel().workstation.id
-        ).order_by(asc(Equipment.name)).all()
-    else:
-        eq_list = db_session.query(Equipment).filter_by(
-            workstation_id=app.kernel().workstation.id
-        ).join(Equipment.roles).join(Role.users).filter_by(
-            id=current_user.id
-        ).order_by(asc(Equipment.name)).all()
-
-    measure_list_eq = []
-    for eq in eq_list:
-        measure_list_eq.append(eq.slug)
-    measure_dict = {}
-    for eq in eq_list:
-        measure_dict[eq.name] = {'state': app.kernel().service(eq.slug).get_is_working(),
-                                 'alert_level': app.kernel().service(eq.slug).get_alert_level(),
-                                 'slug': eq.slug}
 
     # Getting servertime for frontend indicator
     sys_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    #TODO get automatically the all network status
+    # TODO get automatically the all network status
 
-    #statuses={}
-    statuses = [] #append to this field
+    # statuses={}
+    statuses = []  # append to this field
     i = 1
     inst_id = 1
 
     ws_id = app.kernel().workstation.id
     equipments = db_session.query(Equipment).filter(Equipment.workstation_id == ws_id).all()
 
-    while():
+    while True:
 
         try:
-            #inst_id=str((equipments[inst_id - 1].id))
+            # inst_id=str((equipments[inst_id - 1].id))
             ip_addr = str(equipments[inst_id-1].ip_addr)
 
             if ip_addr == "None":
@@ -219,7 +200,7 @@ def get_is_working():
             addr_dict['ip_addr'] = ip_addr
 
             if inst_id not in (config.Config.ETH_GPIB2_RESOURCES+config.Config.ETH_GPIB1_RESOURCES):
-                ##if the instrument useing the eth-gpib skip
+                # if the instrument useing the eth-gpib skip
                 dict_sum=[currentdict,slug_dict, name_dict, addr_dict]
                 statuses.append(dict_sum)
 
@@ -248,12 +229,12 @@ def get_is_working():
                          {'ip_addr': str(config.Config.STORAGE_HOST)}]]
     i_gpib = 0
 
-    while():
+    while True:
             currentdict = {}
             slug_dict = {}
             name_dict = {}
             addr_dict = {}
-            #print('current gpib:'+str(gpib_ip_addr[i_gpib][2]['ip_addr']))
+            # print('current gpib:'+str(gpib_ip_addr[i_gpib][2]['ip_addr']))
 
             try:
                 currentdict['status'] = test_resource_manager(str(gpib_ip_addr[i_gpib][2]['ip_addr']))  # TODO return the addr state

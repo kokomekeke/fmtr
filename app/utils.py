@@ -4,7 +4,7 @@ from app.measurements.base import MeasureService
 
 print('IMPORT APP.UTILS')
 from datetime import datetime
-
+import json
 import jsonpickle
 import unicodedata
 from flask import request
@@ -16,10 +16,10 @@ from werkzeug.routing import BuildError
 
 from app.label_map import LabelMap, labels
 from app.models import Equipment, Role, db_session, Antenna, GlobalVar
+from app.is_working import IsWorking
 import app
 
 kernel = app.kernel()
-print("utils py,some overrids for template filtsr and context processors")
 
 
 def redirect_url(default='home.index'):
@@ -239,6 +239,11 @@ def inject_fmeter_info():
                                 last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S'),
                                 system_clock=date_time
                                ))
+
+
+@kernel.app.context_processor
+def inject_equipment_states():
+    return dict(equipment_states=json.dumps(IsWorking.get_equipment_states()))
 
 
 @kernel.app.context_processor

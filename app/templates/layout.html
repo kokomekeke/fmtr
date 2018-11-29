@@ -58,7 +58,8 @@
     <script type="text/javascript" src="{{ url_for('static',filename='js/std_err.js') }}"></script>
 
 
-    <link rel="import" href="{{ url_for('static', filename='src/fmeter-software-info-element.html') }}">
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-system-clock-element.html') }}">
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-status-nav-bar.html') }}">
 
     {% block head_scripts %}{% endblock %}
 </head>
@@ -117,12 +118,12 @@
                 </div>
 
                 <div class="col-xs-3">
-                    <fmeter-software-info-element
+                    <fmeter-system-clock-element
                         version="{{ fmeter_info.version }}"
                         last-update="{{ fmeter_info.last_update }}"
                         system-clock-date="{{ fmeter_info.system_clock.date }}"
                         system-clock-time="{{ fmeter_info.system_clock.time }}">
-                    </fmeter-software-info-element>
+                    </fmeter-system-clock-element>
                 </div>
 
             </div>
@@ -151,6 +152,5 @@
 
 {% block modals %}{% endblock %}
 
-<div class="footer navbar-fixed-bottom"></div>
 </body>
 </html>

@@ -36,7 +36,7 @@ class IsWorking:
         while True:
             try:
                 app.kernel().socketio.emit('is_working', dict(system_clock=self.get_datetime(),
-                                                              statuses=self.get_statuses()))
+                                                              equipment_states=self.get_equipment_states()))
             except BaseException as ex:
                 self.app.logger.error(str(ex))
                 raise ApplicationException(cause=ex, message='sending IsWorking failed.')
@@ -49,7 +49,7 @@ class IsWorking:
                     time=datetime.now().strftime("%H:%M:%S"))
 
     @staticmethod
-    def get_statuses():
+    def get_equipment_states():
         # FIXME: Egyelore ezt itt le egyszerusitettem a teszteles kedvert:
         # if app.all_view_permission.can():
         #     eq_list = db_session.query(Equipment).filter_by(
@@ -61,6 +61,7 @@ class IsWorking:
         #     ).join(Equipment.roles).join(Role.users).filter_by(
         #         id=current_user.id
         #     ).order_by(asc(Equipment.name)).all()
+
         import app
         from app.models import db_session
         from app.models import Equipment
@@ -69,12 +70,12 @@ class IsWorking:
             workstation_id=app.kernel().workstation.id
         ).order_by(asc(Equipment.name)).all()
 
-        statuses = {}
+        states = []
         for eq in eq_list:
-            statuses[eq.slug] = dict(
-                                     state=app.kernel().service(eq.slug).get_is_working(),
-                                     alert_level=app.kernel().service(eq.slug).get_alert_level(),
-                                     slug=eq.slug,
-                                     name=eq.name
-                                    )
-        return statuses
+            states.append(dict(
+                               is_running=app.kernel().service(eq.slug).get_is_working(),
+                               alert_level=app.kernel().service(eq.slug).get_alert_level(),
+                               slug=eq.slug,
+                               name=eq.name
+                              ))
+        return states

@@ -7,7 +7,6 @@
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
-
 {% endblock %}
 
 
@@ -16,7 +15,9 @@
 
 {% block body %}
 
-{% include 'widgets/dash/horizontal.html' %}
+<fmeter-measure-status-nav-bar
+    equipment-states="{{ equipment_states }}">
+</fmeter-measure-status-nav-bar>
 
 <div id="alerts">
     {% include 'partials/flashes.html' %}
@@ -95,24 +96,6 @@
             '{{ url_for('schedule.edit', schedule_id='__id__') }}',
 
         );
-
-
-        // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda
-            {% if opened_measure_id %}
-                if ($(document).ready) {
-                    console.debug('document-read event on index page', e);
-                    $('#trigger_meas_pane-{{ opened_measure_id }}').click();
-                    $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').tab('show');
-                    $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').get(0).scrollIntoView();
-                }
-            {% endif %}
-
-
-
-
-
-
-
 
 </script>
 {% endblock %}
