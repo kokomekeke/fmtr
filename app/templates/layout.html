@@ -44,9 +44,6 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/queues/base.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/export/logger.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/export/widget.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/ajax-reloader.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/async-paginator.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static', filename='js/dash.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}"></script>
     <!-- <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall.js') }}"></script>
      <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_fileinputstream.js') }}"></script>
@@ -60,6 +57,9 @@
 
     <script type="text/javascript" src="{{ url_for('static',filename='js/std_err.js') }}"></script>
 
+
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-system-clock-element.html') }}">
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-status-nav-bar.html') }}">
 
     {% block head_scripts %}{% endblock %}
 </head>
@@ -79,7 +79,7 @@
         </div>
         <div id="navbar" class="navbar-collapse collapse">
             <div class="row">
-                <div class="col-xs-10">
+                <div class="col-xs-9">
                     <ul class="nav navbar-nav">
                         <li>
                             <a class="logo" href="{{ url_for('home.index') }}"><img
@@ -117,10 +117,15 @@
                     </ul>
                 </div>
 
-                <div class="col-xs-2">
-                    <div id="version" class="top_row_indicator_text"></div>
-                    <div id="date" class="top_row_indicator_text"></div>
+                <div class="col-xs-3">
+                    <fmeter-system-clock-element
+                        version="{{ fmeter_info.version }}"
+                        last-update="{{ fmeter_info.last_update }}"
+                        system-clock-date="{{ fmeter_info.system_clock.date }}"
+                        system-clock-time="{{ fmeter_info.system_clock.time }}">
+                    </fmeter-system-clock-element>
                 </div>
+
             </div>
 
         </div><!--/.nav-collapse -->
@@ -128,13 +133,6 @@
 </nav>
 <script type=text/javascript>
   $SCRIPT_ROOT = {{ request.script_root|tojson|safe }};
-
-
-
-
-
-
-
 
 </script>
 
@@ -153,7 +151,6 @@
 </script>
 
 {% block modals %}{% endblock %}
-
 
 </body>
 </html>

@@ -3,6 +3,7 @@
 
 {% block head_scripts %}
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
+<link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-status-nav-bar.html') }}">
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
 {% endblock %}
 
@@ -10,7 +11,9 @@
 
 {% block body %}
 
-{% include 'widgets/dash/horizontal.html' %}
+<fmeter-measure-status-nav-bar
+    equipment-states="{{ equipment_states }}">
+</fmeter-measure-status-nav-bar>
 
 <form id="form" method="post"
       data-validate-action="{{ url_for('measurements.measurements.main_validate_measurement', equipment_slug = measure.equipment.slug) }}"

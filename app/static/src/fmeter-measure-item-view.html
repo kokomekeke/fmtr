@@ -47,8 +47,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin-right: 16px;
             }
 
-
-
         </style>
 
         <iron-ajax
@@ -517,20 +515,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             onConfirmDelete(event) {
                 this.$.deleteConfirmModal.open();
             }
-
-            /*
-             const resultPaneUpdater_{{ measure.id }} = new AsyncPaginator({
-                                                  measureId: {{ measure.id }},
-                                                  elementIdToUpdate: 'results-{{ measure.id }}',
-                                                  updateEndPoint: '{{ url_for("measurements.measurements.result_paginator",
-                                                                                  measure_id=measure.id,
-                                                                                  equipment_slug=equipment_slug ) }}',
-                                                  from_time: "{{ from_time }}",
-                                                  to_time: "{{ to_time }}"
-                                              });
-                                              resultPaneUpdater_{{ measure.id }}.init();
-
-            */
 
             onDelete(event) {
                 let request = this.$.measureDeleteAjax.generateRequest();
