@@ -2,143 +2,27 @@
 
 {% block title %} Index oldal {% endblock %}
 
+{% block head_scripts %}
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-home-equipment-info-view.html') }}">
+{% endblock %}
+
 {% block body %}
 
-<ul class="nav nav-tabs nav-justified" role="tablist">
-    <li class="active"><a href="#meas_state" data-toggle="tab">Mérések állapota</a></li>
-    <li><a href="#events" data-toggle="tab" id="eventsLink">Eseménynapló</a></li>
-    <li><a href="#status" data-toggle="tab">Státusz</a></li>
-</ul>
 
-<div class="tab-content">
-    <div class="tab-pane active panel panel-default" id="meas_state">
-        <fmeter-status-nav-bar
-            equipment-states="{{ equipment_states }}">
-        </fmeter-status-nav-bar>
-    </div>
+<fmeter-status-nav-bar
+    equipment-states="{{ equipment_states }}">
+</fmeter-status-nav-bar>
 
-    <div class="tab-pane" id="events">
-	<div class="well well-smt">
-		<form id="filter_form">
-			<div class="row">
-				<div class="form-horizontal col-sm-3"><div class="form-group"><label class="col-sm-2 control-label">Ettől:</label><div class="col-sm-8"><input type="text" class="form-control padding-md datetimepicker" id="fromDate" data-date-format="YYYY-MM-DD" /></div></div></div>
-				<div class="form-horizontal col-sm-3"><div class="form-group"><label class="col-sm-2 control-label">Eddig:</label><div class="col-sm-8"><input type="text" class="form-control padding-md datetimepicker" id="toDate" data-date-format="YYYY-MM-DD" /></div></div></div>
-				<div class="col-sm-2"><a id="eventRefreshButton" class="btn btn-default btn-block"><span class="glyphicon glyphicon-refresh" aria-hidden="true"></span> Frissítés</a></div>
-				<div class="col-sm-2"><a id="eventExport" class="btn btn-default btn-block"><span class="glyphicon glyphicon-export" aria-hidden="true"></span> Exportálás</a></div>
-				</div>
-			</div>
-		</form>
-	</div>
-	<div id="ajaxContent">
-            <!-- Ajax -->
-	</div>
-	<div class="modal fade" id="exportModal" tabindex="-1" role="dialog" aria-hidden="true">
-		<div class="modal-dialog" role="document">
-			<div class="modal-content">
-				<div class="modal-header">
-					<h3 class="modal-title">Milyen formátumban szeretné exportálni?</h3>
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-				</div>
-				<div class="modal-body">
-					Az események exportálása több formátumban is elvégezhető. Kérem válasszon az alábbi formátumok közül!
-				</div>
-				<div class="modal-footer" style="text-align: center;">
-					<button type="button" class="btn btn-primary exportModalButton" data-mime="csv">Excel (csv)</button>
-					<button type="button" class="btn btn-primary exportModalButton" data-mime="plain">Szöveg (txt)</button>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="modal fade" id="askExportModal" tabindex="-1" role="dialog" aria-hidden="true">
-		<div class="modal-dialog" role="document">
-			<div class="modal-content">
-				<div class="modal-header">
-					<h3 class="modal-title">Kívánja exportálni?</h3>
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-				</div>
-				<div class="modal-body">
-					Ebben az időintervallumban túl sok esemény történt a megjelenítéshez. Ha szeretné a webes felületen megtekinteni az eseményeket vegye szűkebbre a megtekinteni kívánt intervallumot.<br/>
-					Kívánja exportálni az eseményeket a megadott időintervallumban?
-				</div>
-				<div class="modal-footer">
-					<button type="button" class="btn btn-secondary" data-dismiss="modal">Nem</button>
-					<button type="button" class="btn btn-primary askExportModalButton" data-dismiss="modal">Igen</button>
-				</div>
-			</div>
-		</div>
-	</div>
+<fmeter-home-equipment-info-view
+    equipment-info="{{ equipment_info }}"
+    equipment-info-endpoint="{{ url_for('home.equipment_info_endpoint') }}"
+    update-interval-ms="5000">
+</fmeter-home-equipment-info-view>
 
-    <div class="tab-pane" id="status">
-        {% include 'widgets/equipment_status.html' %}
-    </div>
+<div>
+    <strong>Verzió: </strong>{{ fmeter_info.version }}
+    <strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}
 </div>
-
-<!-- scripts for eventlog -->
-<script language="javascript">
-	$(document).ready(function() {
-		var fromDateDefault = new Date((new Date()).getTime() - 7 * 86400000).toISOString().slice(0, 10);
-		var toDateDefault = new Date().toISOString().slice(0, 10);
-		$("#fromDate").val(fromDateDefault);
-		$("#toDate").val(toDateDefault);
-	    var eventsLoading = false;
-
-		function beginExport() {
-			var downloadTab = window.open("/eventlog/export/" + $(this).attr("data-mime") + "&from_date=" + getDateFromDateTimePicker("fromDate") + "&to_date=" + getDateFromDateTimePicker("toDate"));
-			$("#exportModal").modal("hide");
-		}
-		
-		function showAskExportModal() {
-			$("#askExportModal").modal();
-		}
-		
-		function showExportModal() {
-			$("#exportModal").modal();
-		}
-		
-    	function loadEventLog(fromDate, toDate) {
-	        eventsLoading = true;
-    	    $("div#ajaxContent").html("Loading...");
-	        $.ajax({
-    	        url: "/eventlog/fromDate=" + fromDate + "&toDate=" + toDate,
-        	    method: "POST",
-	            success: function(data) {
-    	            if (data !== "FORMAT_ERROR") {
-						if (data === "TOO_MANY_RECORD") showAskExportModal();
-						else $("div#ajaxContent").html(data);
-					}
-        	    },
-	            error: function(a, b, c) {
-    	            alert("Failed to load eventlog!")
-        	    }
-	        }).always(function() {
-    	        eventsLoading = false;
-        	});
-	    }
-
-		function getDateFromDateTimePicker(id) {
-			return $("#" + id).data("DateTimePicker").viewDate().toDate().toISOString().slice(0, 10);
-		}
-
-		function beginLoadEventLog() {
-			if (!eventsLoading || confirm("Még fut az eseménynapló betöltése, biztos frissíted?"))
-            	loadEventLog(getDateFromDateTimePicker("fromDate"), getDateFromDateTimePicker("toDate"));
-		}
-
-    	$("a#eventsLink").click(beginLoadEventLog);
-	    $("a#eventRefreshButton").click(beginLoadEventLog);
-
-		$(".datepicker").datetimepicker({format: "YYYY-MM-DD", useCurrent:true});
-		$(".datepicker").on("blur", function() {
-			if (!moment(getDateFromDateTimePicker($(this).attr("id"))).isValid()) {
-				if ($(this).attr("id") === "fromDate") $(this).val(fromDateDefault);
-				else if ($(this).attr("id") === "toDate") $(this).val(toDateDefault);
-			}
-		});
-		
-		$("button.askExportModalButton, a#eventExport").click(showExportModal);
-		$("button.exportModalButton").click(beginExport);
-	});
-</script>
 
 {% endblock %}
 

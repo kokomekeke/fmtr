@@ -1,4 +1,7 @@
 import traceback
+import json
+import re
+
 from datetime import datetime
 from flask import jsonify
 from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort, Response
@@ -127,9 +130,9 @@ def event_approve(event_id):
 @blueprint.route("/")
 @login_required
 def index():
-    current_app.logger.info("get index page")
-    event_list = events()
-    return render_template("home/index.html", events = event_list)
+    equipment_info = json.dumps(get_equipment_info())
+    return render_template("home/index.html",
+                           equipment_info=equipment_info)
 
 
 STATION_CONTROLLER_STATES = {
@@ -152,106 +155,11 @@ def station_controller_state():
     })
 
 
-@blueprint.route("/get_is_working")
+@blueprint.route("/api/equipment-info", methods=['GET'])
 @login_required
-def get_is_working():
-
-    # Getting servertime for frontend indicator
-    sys_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    # TODO get automatically the all network status
-
-    # statuses={}
-    statuses = []  # append to this field
-    i = 1
-    inst_id = 1
-
-    ws_id = app.kernel().workstation.id
-    equipments = db_session.query(Equipment).filter(Equipment.workstation_id == ws_id).all()
-
-    while True:
-
-        try:
-            # inst_id=str((equipments[inst_id - 1].id))
-            ip_addr = str(equipments[inst_id-1].ip_addr)
-
-            if ip_addr == "None":
-                # for serial instruments
-                ip_addr = str(equipments[inst_id - 1].port)
-                #print('occ first serial exception:' + str(ip_addr))
-
-            eq_slug = str(equipments[inst_id-1].slug)
-            eq_name = str(equipments[inst_id - 1].name)
-
-        except IndexError:
-            break
-
-        try:
-            # eth_last = ip_addr[4]
-            currentdict = {}
-            slug_dict = {}
-            name_dict = {}
-            addr_dict={}
-            actul_name = 'status'  # TODO name generation
-
-            # print('curr addr:'+str(ip_addr))
-            value = currentdict[actul_name] = test_resource_manager(str(ip_addr))  # TODO return the addr state
-            value_slug = slug_dict['eq_slug'] = eq_slug  # TODO return the addr state
-            value_slug = name_dict['eq_name'] = eq_name  # TODO return the addr state
-            addr_dict['ip_addr'] = ip_addr
-
-            if inst_id not in (config.Config.ETH_GPIB2_RESOURCES+config.Config.ETH_GPIB1_RESOURCES):
-                # if the instrument useing the eth-gpib skip
-                dict_sum=[currentdict,slug_dict, name_dict, addr_dict]
-                statuses.append(dict_sum)
-
-            # statuses[actul_name]=value
-            i = i+1
-
-        except:
-            inst_id=inst_id
-
-        inst_id = inst_id + 1
-
-    # additional system ip-s
-    if(ws_id==1): # case of khrh
-        # add gpib-eth 1 and 2
-        gpib_ip_addr = [[{'eq_slug': 'eth_gpib1'},
-                         {'eq_name': 'ETH-GPIB-1'},
-                         {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}],
-                        [{'eq_slug': 'eth_gpib2'},
-                         {'eq_name': 'ETH-GPIB-2'},
-                         {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}],
-                        [{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'},
-                         {'ip_addr': str(config.Config.STORAGE_HOST)}]]
-    else:
-        gpib_ip_addr = [[{'eq_slug': 'storage'},
-                         {'eq_name': 'STORAGE'},
-                         {'ip_addr': str(config.Config.STORAGE_HOST)}]]
-    i_gpib = 0
-
-    while True:
-            currentdict = {}
-            slug_dict = {}
-            name_dict = {}
-            addr_dict = {}
-            # print('current gpib:'+str(gpib_ip_addr[i_gpib][2]['ip_addr']))
-
-            try:
-                currentdict['status'] = test_resource_manager(str(gpib_ip_addr[i_gpib][2]['ip_addr']))  # TODO return the addr state
-
-            except IndexError:
-                break
-
-            slug_dict['eq_slug'] = str(gpib_ip_addr[i_gpib][0]['eq_slug'])  # TODO return the addr state
-            name_dict['eq_name'] = str(gpib_ip_addr[i_gpib][1]['eq_name'])  # TODO return the addr state
-            addr_dict['ip_addr'] = gpib_ip_addr[i_gpib][2]['ip_addr']
-
-            dict_sum = [currentdict, slug_dict, name_dict, addr_dict]
-
-            statuses.append(dict_sum)
-            i_gpib = i_gpib + 1
-
-    return jsonify(dict(inst_statuses=statuses))
+def equipment_info_endpoint():
+    equipment_info = get_equipment_info()
+    return jsonify(equipment_info)
 
 
 @blueprint.route("/login", methods=["GET", "POST"])
@@ -323,3 +231,89 @@ def page_forbidden(e):
     if hasattr(current_user, 'username'):
         current_app.logger.error("Access forbidden for user %s" % current_user.username)
     return render_template('403.html'), 403
+
+
+def get_equipment_info():
+    statuses = []
+    i = 1
+    inst_id = 1
+
+    current_workstation_id = app.kernel().workstation.id
+    equipments = db_session.query(Equipment).filter(Equipment.workstation_id == current_workstation_id).all()
+
+    while True:
+
+        try:
+
+            address = str(equipments[inst_id - 1].ip_addr)
+
+            regex = re.compile(
+                "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$")
+            connection_type = "IP" if regex.match(address) else "GPIB"
+
+            if address == "None":
+                # for serial instruments
+                connection_type = "SERIAL"
+                address = str(equipments[inst_id - 1].port)
+
+            eq_slug = str(equipments[inst_id - 1].slug)
+            eq_name = str(equipments[inst_id - 1].name)
+
+        except IndexError:
+            break
+
+        try:
+            equipment = dict(
+                slug=eq_slug,
+                name=eq_name,
+                status=test_resource_manager(str(address)),
+                connection=dict(type=connection_type, address=address)
+            )
+
+            if inst_id not in (config.Config.ETH_GPIB2_RESOURCES + config.Config.ETH_GPIB1_RESOURCES):
+                # if the instrument useing the eth-gpib skip
+                statuses.append(equipment)
+
+            i += 1
+
+        except:
+            inst_id = inst_id
+
+        inst_id = inst_id + 1
+
+    # System IP-s
+    if (current_workstation_id == 1):  # case of khrh
+        # add gpib-eth 1 and 2
+        gpib_ip_addr = [[{'eq_slug': 'eth_gpib1'},
+                         {'eq_name': 'ETH-GPIB-1'},
+                         {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}],
+                        [{'eq_slug': 'eth_gpib2'},
+                         {'eq_name': 'ETH-GPIB-2'},
+                         {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}],
+                        [{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'},
+                         {'ip_addr': str(config.Config.STORAGE_HOST)}]]
+    else:
+        gpib_ip_addr = [[{'eq_slug': 'storage'},
+                         {'eq_name': 'STORAGE'},
+                         {'ip_addr': str(config.Config.STORAGE_HOST)}]]
+
+    i_gpib = 0
+    while True:
+
+        try:
+            status = test_resource_manager(str(gpib_ip_addr[i_gpib][2]['ip_addr']))
+
+        except IndexError:
+            break
+
+        equipment = dict(
+            status=status,
+            slug=str(gpib_ip_addr[i_gpib][0]['eq_slug']),
+            name=str(gpib_ip_addr[i_gpib][1]['eq_name']),
+            connection=dict(type="IP", address=gpib_ip_addr[i_gpib][2]['ip_addr'])
+        )
+
+        statuses.append(equipment)
+        i_gpib += 1
+
+    return statuses
