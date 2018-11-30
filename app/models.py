@@ -474,7 +474,10 @@ class MeasureResult(db.Model, ModelJsonable):
 
     @property
     def ended_at(self):
-        end_timestamp = self.created_at + datetime.timedelta(seconds=int(self.measure_run.parameters['interval']))
+        if 'interval' in self.measure_run.parameters:
+            end_timestamp = self.created_at + datetime.timedelta(seconds=int(self.measure_run.parameters['interval']))
+        else:
+            end_timestamp = self.created_at
         return end_timestamp.isoformat()
 
     @property

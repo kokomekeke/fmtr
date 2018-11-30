@@ -1,0 +1,95 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
+
+
+<dom-module id="fmeter-system-clock-element">
+    <template>
+        <style>
+            .clock {
+                cursor: pointer;
+                font-family: 'font-dotmatrix';
+                text-align: right;
+                font-size: 23px;
+                margin-top: 5px;
+            }
+
+            .date {
+                font-size: 12px;
+            }
+
+            #dialog {
+                max-width: 30%;
+            }
+
+            .title {
+                margin-top: 20px;
+            }
+        </style>
+
+        <div class="clock" on-tap="toggleDialog">
+            <div class="date">[[systemClockDate]]</div>
+            <div>[[systemClockTime]]</div>
+        </div>
+
+
+        <paper-dialog id="dialog">
+          <h2 class="title">FMeter</h2>
+            <div>
+                <p><strong>Verzió: </strong>[[version]]</p>
+                <p><strong>Utolsó frissítés: </strong>[[lastUpdate]]</p>
+            </div>
+        </paper-dialog>
+
+    </template>
+
+    <script>
+        class FmeterSystemClockElement extends Polymer.Element {
+            static get is() {
+                return 'fmeter-system-clock-element';
+            }
+
+            static get properties() {
+                return {
+                    version: {
+                        type: String,
+                        value: () => 'NaN'
+                    },
+                    lastUpdate: {
+                        type: String,
+                        value: () => 'NaN'
+                    },
+                    systemClockDate: {
+                        type: String
+                    },
+                    systemClockTime: {
+                        type: String
+                    },
+                };
+            }
+
+            connectedCallback() {
+                super.connectedCallback();
+                window.addEventListener('system_clock_updated', (event) => {
+                    this.set('systemClockDate', event.detail.system_clock.date);
+                    this.set('systemClockTime', event.detail.system_clock.time);
+                });
+            }
+
+            toggleDialog() {
+                this.$.dialog.toggle();
+            }
+        }
+
+        window.customElements.define(FmeterSystemClockElement.is, FmeterSystemClockElement);
+    </script>
+</dom-module>

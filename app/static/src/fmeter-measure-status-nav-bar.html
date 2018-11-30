@@ -1,0 +1,177 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
+<link rel="import" href="fmeter-icons.html">
+<dom-module id="fmeter-measure-status-nav-bar">
+    <template>
+        <style>
+            .spinner {
+                -webkit-animation-name: spin;
+                -webkit-animation-duration: 4000ms;
+                -webkit-animation-iteration-count: infinite;
+                -webkit-animation-timing-function: linear;
+                -moz-animation-name: spin;
+                -moz-animation-duration: 4000ms;
+                -moz-animation-iteration-count: infinite;
+                -moz-animation-timing-function: linear;
+                -ms-animation-name: spin;
+                -ms-animation-duration: 4000ms;
+                -ms-animation-iteration-count: infinite;
+                -ms-animation-timing-function: linear;
+
+                animation-name: spin;
+                animation-duration: 4000ms;
+                animation-iteration-count: infinite;
+                animation-timing-function: linear;
+            }
+
+            @-moz-keyframes spin {
+                from {
+                    -moz-transform: rotate(0deg);
+                }
+                to {
+                    -moz-transform: rotate(360deg);
+                }
+            }
+
+            @-webkit-keyframes spin {
+                from {
+                    -webkit-transform: rotate(0deg);
+                }
+                to {
+                    -webkit-transform: rotate(360deg);
+                }
+            }
+
+            @keyframes spin {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            table {
+                border-collapse: collapse;
+                border: 1px solid #ddd;
+                margin-bottom: 10px;
+                width: 100%;
+            }
+
+            .normalRunning {
+                background-color: #dff0d8;
+            }
+
+            .normalRunning:hover {
+                background-color: #d0e9c6;
+            }
+
+            .under {
+                background-color: #fcf8e3;
+            }
+
+            .under:hover {
+                background-color: #faf2cc;
+            }
+
+            .over {
+                background-color: #f2dede;
+            }
+
+            .over:hover {
+                background-color: #ebcccc;
+            }
+
+            .equipment-name {
+                font-size: 14px;
+                font-weight: bold;
+                text-align: center;
+            }
+
+            .running-measure-name {
+                font-size: 9px;
+            }
+
+            td {
+                width: auto;
+                padding: 5px;
+                border-right: #dddddd solid 1px;
+            }
+
+            td:hover {
+                background: #F5F5F5;
+                cursor: pointer;
+            }
+
+            iron-icon {
+                padding: 3px;
+                --iron-icon-height: 15px;
+                --iron-icon-width: 15px;
+            }
+        </style>
+        <table>
+            <template id="bar" is="dom-repeat" items="[[equipmentStates]]" as="eq">
+                    <td on-tap="navigate" class$="[[_computeColor(eq.alert_level, eq.is_running)]]">
+
+                                    <div class="equipment-name">[[_computeShortName(eq.name)]]</div>
+                                    <div class="running-measure-name">
+                                        <iron-icon icon="fmeter-icons:settings" class="spinner"
+                                           hidden$="[[!eq.is_running]]">
+                                        </iron-icon>
+                                        [[eq.running_measure]]
+                                    </div>
+
+                    </td>
+            </template>
+        </table>
+    </template>
+
+    <script>
+        class FmeterMeasureStatusNavBar extends Polymer.Element {
+            static get is() {
+                return 'fmeter-measure-status-nav-bar';
+            }
+
+            static get properties() {
+                return {
+                    equipmentStates: {
+                        type: Array
+                    }
+                };
+            }
+
+            connectedCallback() {
+                super.connectedCallback();
+                window.addEventListener('equipment_states_updated', (event) => {
+                    this.set('equipmentStates', event.detail.equipment_states);
+                });
+            }
+
+            _computeColor(alert_level, is_running) {
+                if (alert_level.toLowerCase() == 'normal' && is_running) return 'normalRunning';
+                return alert_level;
+            }
+
+            _computeShortName(name) {
+                return name.split(" ")[0]
+            }
+
+            navigate(event) {
+                window.location.href = `/measurements/${this.get('equipmentStates')[event.model.index].slug}`;
+            }
+
+        }
+
+        window.customElements.define(FmeterMeasureStatusNavBar.is, FmeterMeasureStatusNavBar);
+    </script>
+</dom-module>

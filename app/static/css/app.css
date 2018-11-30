@@ -284,3 +284,8 @@ select[readonly] option{
 .statetable_col:hover {
   background-color: #F5F5F5;
 }
+
+@font-face {
+    font-family: "font-dotmatrix";
+    src: url("../fonts/dotmatrix.ttf") format("truetype");
+}

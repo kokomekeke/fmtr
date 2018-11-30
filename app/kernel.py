@@ -36,6 +36,7 @@ from pytz import utc
 
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
+from app.is_working import IsWorking
 
 
 class Kernel(Command, LoggableMixin):
@@ -422,6 +423,7 @@ class Kernel(Command, LoggableMixin):
 class Server(Kernel, Command):
     socketio = None
     db_session = None
+    is_working = None
     help = description = 'Run FMeter server.'
 
     option_list = (
@@ -541,6 +543,9 @@ class Server(Kernel, Command):
         else:
             self.app.logger.warning('User-interface edit mode is enabled')
 
+        self.app.logger.info('Initialize IsWorking')
+        is_working = IsWorking()
+        is_working.init_app(self.app)
 
         def signal_handler(signal, frame):
             import app
@@ -553,8 +558,12 @@ class Server(Kernel, Command):
         # TODO: rá kell nézni, miért nincs a SIKILL benne
         # signal.signal(signal.SIGKILL, signal_term_handler)
 
-        self.app.logger.info('Running sockets ...')
+        self.app.logger.info('Running sockets...')
         self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+
+
+
+
 
     @property
     def current_workstation(self):
@@ -600,6 +609,7 @@ class Server(Kernel, Command):
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Socket communication initialization failed')
+
 
     def init_queues(self):
         try:
@@ -702,6 +712,8 @@ class Server(Kernel, Command):
 
         from app.controllers.data import blueprint as data_blueprint
 
+        from app.controllers.eventlog import blueprint as eventlog_blueprint
+
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
@@ -730,6 +742,7 @@ class Server(Kernel, Command):
         current_app.logger.info("- %s" % home_blueprint.name)
         self.app.register_blueprint(schedule_blueprint)
         self.app.register_blueprint(data_blueprint)
+        self.app.register_blueprint(eventlog_blueprint)
 
     def register_middlewares(self):
         self.app.logger.info("registering the middlewares")
