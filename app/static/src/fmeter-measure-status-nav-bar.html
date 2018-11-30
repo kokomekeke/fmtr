@@ -64,8 +64,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             table {
                 border-collapse: collapse;
                 border: 1px solid #ddd;
-                margin-bottom: 15px;
-                min-height: 85px;
+                margin-bottom: 10px;
+                width: 100%;
             }
 
             .normalRunning {
@@ -93,8 +93,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             .equipment-name {
-                font-size: 11px;
-                font-weight: 700;
+                font-size: 14px;
+                font-weight: bold;
+                text-align: center;
             }
 
             .running-measure-name {
@@ -102,7 +103,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             td {
-                max-width: 120px;
+                width: auto;
                 padding: 5px;
                 border-right: #dddddd solid 1px;
             }
@@ -122,10 +123,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <template id="bar" is="dom-repeat" items="[[equipmentStates]]" as="eq">
                     <td on-tap="navigate" class$="[[_computeColor(eq.alert_level, eq.is_running)]]">
 
-                                    <div class="equipment-name">[[eq.name]]</div>
-                                    <div class="running-measure-name"><iron-icon icon="fmeter-icons:settings" class="spinner"
+                                    <div class="equipment-name">[[_computeShortName(eq.name)]]</div>
+                                    <div class="running-measure-name">
+                                        <iron-icon icon="fmeter-icons:settings" class="spinner"
                                            hidden$="[[!eq.is_running]]">
-                                    </iron-icon>[[eq.running_measure]]</div>
+                                        </iron-icon>
+                                        [[eq.running_measure]]
+                                    </div>
 
                     </td>
             </template>
@@ -156,6 +160,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             _computeColor(alert_level, is_running) {
                 if (alert_level.toLowerCase() == 'normal' && is_running) return 'normalRunning';
                 return alert_level;
+            }
+
+            _computeShortName(name) {
+                return name.split(" ")[0]
             }
 
             navigate(event) {
