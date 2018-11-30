@@ -365,11 +365,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     def average_maxhold(self, spectrum):
         for i, v in enumerate(spectrum):
             v = float(v)
-            if self.values[i] is None or v > float(self.values[i]):
-                if len(self.values) > i:
+            if len(self.values) > i:
+                if self.values[i] is None or v > float(self.values[i]):
                     self.values[i] = v
-                else:
-                    self.values.append(v)
 
         print('data req avg:' + str(self.values))
 
