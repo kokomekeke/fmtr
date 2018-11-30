@@ -227,7 +227,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     for (interp_index = index-3; interp_index < index+3; interp_index++)
                     {
                         current_freq=(Number(this.chartData.datasets[0].data[interp_index]['x']));
-                        //console.log('INTERPOLATED FREQ part;'+current_freq);
+                        console.log('INTERPOLATED INDEX+ FREQ part;'+interp_index+';'+current_freq);
                         //('curr freq in interp:'+str((i*freq_step)+self.start_freq));
                         numerator_sum =numerator_sum+ Number(this.chartData.datasets[0].data[interp_index]['y']) * (Number(interp_index * freq_step) + Number(start_freq));
                         denominator_sum =denominator_sum+ Number(this.chartData.datasets[0].data[interp_index]['y']);
@@ -237,11 +237,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     console.log('INTERPOLATED FREQ MAIN;'+(Number(this.points[index].title)));
                     console.log('NUMERATOR;'+(JSON.stringify(numerator_sum)));
                     console.log('DENOMINATOR;'+(JSON.stringify(denominator_sum)));
+                    console.log('LEVEL on MAX index;'+(JSON.stringify(this.chartData.datasets[0].data[index]['y'])));
 
-                    //this.points[index].label = 150;
+                    this.points[index].label = this.chartData.datasets[0].data[index]['y'];
                 }
 
-                // this.set('selectedMarker', null);
+                //TODO carry out level correction;
 
                 this._saveMarkers();
 

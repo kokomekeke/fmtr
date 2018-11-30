@@ -215,8 +215,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                 frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
 
                 chart_data.append(dict(
-                    #x=frequency_corrected_current_x,
-                    x=current_x,
+                    x=frequency_corrected_current_x,
+                    #x=current_x,
                     y=self.do_calculation(
                         value=v,
                         k_factor=k_factor,  # TODO get the k_fact and amp_k_fact

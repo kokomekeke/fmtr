@@ -505,7 +505,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         numerator_sum=0
         denominator_sum=0
         for i in range(max_index-3, max_index+3, 1):
-            print('curr freq in interp:'+str((i*freq_step)+self.start_freq))
+            print('curr freq in interp:'+str(i)+';'+str((i*freq_step)+self.start_freq))
             numerator_sum+=float(trac_interpolation[i])*((i*freq_step)+self.start_freq)
             denominator_sum+=float(trac_interpolation[i])
 
@@ -539,7 +539,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         #TODO carry out the interpolation cycle
         print('curr len of lookup:'+str(len(delta_freq_corr_lookup)))
         for i in range(0,len(delta_freq_corr_lookup), 1):
-            print('current index:'+str(delta_freq_corr_lookup[i]))
+            #print('curr freq+index in interp:' + str(i) + ';' + str(float((i * freq_step) + self.start_freq )))
             if (float(freq_diff_rel)<=float(delta_freq_corr_lookup[i])) and (float(freq_diff_rel)>float(delta_freq_corr_lookup[i+1])):
                 level_corr=float(delta_level_corr_lookup[i])
 
@@ -551,3 +551,5 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.highest['seek_level']=seek_level
         print('MAX index for interpolation:'+str(max_index))
         # interpolation end
+        print('MAX index for interpolation Esmb_FFT:' + str(max_index) + ';' + str(seek_freq) + 'seek level;' + str(
+            max_level))

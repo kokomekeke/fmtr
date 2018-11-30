@@ -563,5 +563,5 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.highest['seek_freq'] = seek_freq
         #print('NUMERATOR:'+str(numerator_sum))
         #print('DENOMINATOR:' + str(denominator_sum))
-        #print('MAX index for interpolation EK_FFT:' + str(max_index)+';'+str(seek_freq))
+        print('MAX index for interpolation EK_FFT:' + str(max_index)+';'+str(seek_freq)+'seek level;'+str(max_level))
         # interpolation end
