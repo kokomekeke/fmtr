@@ -366,7 +366,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None or v > float(self.values[i]):
-                self.values[i] = v
+                if len(self.values) > i:
+                    self.values[i] = v
+                else:
+                    self.values.append(v)
+
         print('data req avg:' + str(self.values))
 
     def calculate_obw(self):
