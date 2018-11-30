@@ -1,21 +1,11 @@
-import traceback
-from datetime import datetime, timedelta
-from flask import jsonify, json
-from flask import render_template, Blueprint, redirect, flash, request, url_for, current_app, abort, Response
-from flask_login import login_user, login_required, logout_user, current_user
-from flask_principal import Identity, identity_changed
-from sqlalchemy import asc, desc
+from datetime import datetime
 
-from app.models import db_session
-from app.models import User
+from flask import jsonify
+from flask import render_template, Blueprint, Response
+from sqlalchemy import desc
+
 from app.models import EventLog
-from app.models import Role
-from app.models import Equipment
-
-import config
-import app.forms.login_form
-
-from eth_gpib import test_resource_manager
+from app.models import db_session
 
 blueprint = Blueprint(
     'eventlog',
