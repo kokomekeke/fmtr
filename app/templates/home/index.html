@@ -6,19 +6,15 @@
 
 <ul class="nav nav-tabs nav-justified" role="tablist">
     <li class="active"><a href="#meas_state" data-toggle="tab">Mérések állapota</a></li>
-    <li><a href="#que_widgets" data-toggle="tab">Mérési sorok</a></li>
     <li><a href="#events" data-toggle="tab" id="eventsLink">Eseménynapló</a></li>
     <li><a href="#status" data-toggle="tab">Státusz</a></li>
 </ul>
 
 <div class="tab-content">
     <div class="tab-pane active panel panel-default" id="meas_state">
-        <fmeter-measure-status-nav-bar
+        <fmeter-status-nav-bar
             equipment-states="{{ equipment_states }}">
-        </fmeter-measure-status-nav-bar>
-    </div>
-
-    <div class="tab-pane" id="que_widgets">
+        </fmeter-status-nav-bar>
     </div>
 
     <div class="tab-pane" id="events">
