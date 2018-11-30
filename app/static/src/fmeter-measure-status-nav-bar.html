@@ -33,34 +33,39 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 animation-iteration-count: infinite;
                 animation-timing-function: linear;
             }
+
             @-moz-keyframes spin {
-                from { -moz-transform: rotate(0deg); }
-                to { -moz-transform: rotate(360deg); }
-            }
-            @-webkit-keyframes spin {
-                from { -webkit-transform: rotate(0deg); }
-                to { -webkit-transform: rotate(360deg); }
-            }
-            @keyframes spin {
-                from {transform:rotate(0deg);}
-                to {transform:rotate(360deg);}
+                from {
+                    -moz-transform: rotate(0deg);
+                }
+                to {
+                    -moz-transform: rotate(360deg);
+                }
             }
 
-            .table {
+            @-webkit-keyframes spin {
+                from {
+                    -webkit-transform: rotate(0deg);
+                }
+                to {
+                    -webkit-transform: rotate(360deg);
+                }
+            }
+
+            @keyframes spin {
+                from {
+                    transform: rotate(0deg);
+                }
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            table {
                 border-collapse: collapse;
                 border: 1px solid #ddd;
-                margin-bottom: 20px;
-            }
-
-            .col {
-                font-size: 11px;
-                padding: 8px;
-                border-right: 1px solid #ddd;
-                cursor:pointer
-            }
-
-            .col:hover {
-                background-color: #F5F5F5;
+                margin-bottom: 15px;
+                min-height: 85px;
             }
 
             .normalRunning {
@@ -82,24 +87,54 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             .over {
                 background-color: #f2dede;
             }
+
             .over:hover {
                 background-color: #ebcccc;
             }
+
+            .paper-item-link {
+                color: inherit;
+                text-decoration: none;
+            }
+
+            .equipment-name {
+                font-size: 11px;
+                font-weight: 700;
+            }
+
+            .running-measure-name {
+                font-size: 9px;
+            }
+
+            td {
+                max-width: 120px;
+                padding: 5px;
+                border-right: #dddddd solid 1px;
+            }
+
+            td:hover {
+                background: #F5F5F5;
+                cursor: pointer;
+            }
+
+            iron-icon {
+                padding: 3px;
+                --iron-icon-height: 15px;
+                --iron-icon-width: 15px;
+            }
         </style>
+        <table>
+            <template id="bar" is="dom-repeat" items="[[equipmentStates]]" as="eq">
+                    <td on-tap="navigate" class$="[[_computeColor(eq.alert_level, eq.is_running)]]">
 
-        <table class="table table-bordered">
-            <tr>
+                                    <div class="equipment-name">[[eq.name]]</div>
+                                    <div class="running-measure-name"><iron-icon icon="fmeter-icons:settings" class="spinner"
+                                           hidden$="[[!eq.is_running]]">
+                                    </iron-icon>[[eq.running_measure]]</div>
 
-                <template id="bar" is="dom-repeat" items="[[equipmentStates]]" as="eq">
-                    <td on-tap="navigate" class$="col [[_computeColor(eq.alert_level, eq.is_running)]]">
-                        [[eq.name]]
-                        <iron-icon icon="fmeter-icons:settings" class="spinner" hidden$="[[!eq.is_running]]"></iron-icon>
                     </td>
-                </template>
-
-            </tr>
+            </template>
         </table>
-
     </template>
 
     <script>
@@ -126,10 +161,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             _computeColor(alert_level, is_running) {
                 if (alert_level.toLowerCase() == 'normal' && is_running) return 'normalRunning';
                 return alert_level;
-             }
+            }
 
             navigate(event) {
-                window.location.href = `/measurements/${this.get('equipmentStates')[event.model.index].slug}`;
+                window.location.href = `/measurements/${this.get('equipmentStates')[event.model.index].slug}`
             }
 
         }
