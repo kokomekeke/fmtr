@@ -98,6 +98,9 @@
 
                             </ul>
                         </li>
+						<li>
+							<a href="{{ url_for('eventlog.index') }}">Eseménynapló</a>
+						</li>
                         <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">Beállítások</a>
                             <ul class="dropdown-menu">
                                 <li><a href="{{ url_for('workstation_settings.antenna.index') }}">Antennák</a>
@@ -107,10 +110,6 @@
 
                             </ul>
                         </li>
-
-						<li>
-							<a href="{{ url_for('eventlog.index') }}">Eseménynapló</a>
-						</li>
 						
                         {% if current_user.is_authenticated %}
                         <li>
