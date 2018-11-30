@@ -318,7 +318,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.average_maxhold(spectrum_array)
 
             # obw számítás
-            self.calculate_obw()
+            self.calculate_obw_normalized()
             #FWD to measurement module
             self.calculate_highest_level_smh()
 
@@ -423,6 +423,59 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.obw_data['right_freq'] = right_freq
         self.obw_data['band'] = right_freq - left_freq
 
+    def calculate_obw_normalized(self):
+        shift_value=max(self.values) #dBuV
+        normalized_trac= [None] * self.no_val
+        obw = [None] * self.no_val
+        #self.trac = [None] * self.no_val
+        act_freq = self.start_freq
+
+
+        print('VAL for OBW:'+str(self.values))
+        print('CURR shift:'+str(shift_value))
+
+        for i, v in enumerate(self.values):
+            self.freqs[i] = act_freq
+            act_freq = act_freq + self.freq_step
+            obw[i] = v - shift_value
+
+        obw_sum = 0
+        print('FREQS:'+str(self.freqs))
+        print('NORMALIZED:'+str(obw))
+
+        print('VALID norm level:'+str(max(obw)))
+        for i, v in enumerate(self.values):
+            obw_value_absolute = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            obw_sum += obw_value_absolute  # the result is the sum power on the observed band
+
+        border_value_absolute = obw_sum * (((100 - self.obw) / 2) / 100)  #here calc the sum val of whole pattern
+
+        left_pow = 0.0
+        i = 0
+        left_freq = 0
+        while left_pow < border_value_absolute:
+            left_value_absolute = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            left_pow += left_value_absolute
+            left_freq = self.start_freq + (i * self.freq_step)
+            i += 1
+
+
+
+        # right frequency calculation
+        right_pow = 0.0
+        right_freq = 0
+        i = self.no_val-1
+        while right_pow < border_value_absolute:
+            right_value_absolute = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            right_pow += right_value_absolute
+            right_freq = self.stop_freq - ((self.no_val-1-i) * self.freq_step)
+            i -= 1
+
+        print('CURR obw values, left freq:'+str(left_freq)+'right freq:'+str(right_freq))
+        self.obw_data['left_freq'] = left_freq
+        self.obw_data['right_freq'] = right_freq
+        self.obw_data['band'] = right_freq - left_freq
+
     def calculate_highest_level(self):
         # instead polinominal interpolation the result will be iterated
         # calculate in dBuV
@@ -495,10 +548,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # interpolation end
 
+
+
     def calculate_highest_level_smh(self):
         #TODO this interpolation method is corresponding to 200 page of SMH
         freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
-        trac_interpolation = self.trac
+        trac_interpolation = self.values
         self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
         print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))

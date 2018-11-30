@@ -244,7 +244,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
     def init_results(self, no_val):
         self.no_val = no_val
-        self.freq_step = self.span / no_val
+        self.freq_step = self.span / (no_val-1)
         self.values = [None] * no_val
         self.freqs = [None] * no_val
         self.sums = [0] * no_val
@@ -373,7 +373,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                 self.average_maxhold(spectrum)
 
             # obw számítás, polinomiálás
-            self.calculate_obw()
+            self.calculate_obw_normalized()
             self.calculate_highest_level_smh()
 
 
@@ -406,6 +406,7 @@ class EquipmentFrequencyEKFFT(Equipment):
     def calculate_obw(self):
         obw = [None] * self.no_val
         self.trac = [None] * self.no_val
+        self.trac=self.values
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
@@ -450,6 +451,59 @@ class EquipmentFrequencyEKFFT(Equipment):
             right_freq = self.stop_freq - ((self.no_val-1-i) * self.freq_step)
             i -= 1
 
+        self.obw_data['right_freq'] = right_freq
+        self.obw_data['band'] = right_freq - left_freq
+
+    def calculate_obw_normalized(self):
+        shift_value=max(self.values) #dBuV
+        normalized_trac= [None] * self.no_val
+        obw = [None] * self.no_val
+        #self.trac = [None] * self.no_val
+        act_freq = self.start_freq
+
+
+        print('VAL for OBW:'+str(self.values))
+        print('CURR shift:'+str(shift_value))
+
+        for i, v in enumerate(self.values):
+            self.freqs[i] = act_freq
+            act_freq = act_freq + self.freq_step
+            obw[i] = v - shift_value
+
+        obw_sum = 0
+        print('FREQS:'+str(self.freqs))
+        print('NORMALIZED:'+str(obw))
+
+        print('VALID norm level:'+str(max(obw)))
+        for i, v in enumerate(self.values):
+            obw_value_absolute = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            obw_sum += obw_value_absolute  # the result is the sum power on the observed band
+
+        border_value_absolute = obw_sum * (((100 - self.obw) / 2) / 100)  #here calc the sum val of whole pattern
+
+        left_pow = 0.0
+        i = 0
+        left_freq = 0
+        while left_pow < border_value_absolute:
+            left_value_absolute = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            left_pow += left_value_absolute
+            left_freq = self.start_freq + (i * self.freq_step)
+            i += 1
+
+
+
+        # right frequency calculation
+        right_pow = 0.0
+        right_freq = 0
+        i = self.no_val-1
+        while right_pow < border_value_absolute:
+            right_value_absolute = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            right_pow += right_value_absolute
+            right_freq = self.stop_freq - ((self.no_val-1-i) * self.freq_step)
+            i -= 1
+
+        print('CURR obw values, left freq:'+str(left_freq)+'right freq:'+str(right_freq))
+        self.obw_data['left_freq'] = left_freq
         self.obw_data['right_freq'] = right_freq
         self.obw_data['band'] = right_freq - left_freq
 
@@ -531,11 +585,14 @@ class EquipmentFrequencyEKFFT(Equipment):
     def calculate_highest_level_smh(self):
         #TODO this interpolation method is corresponding to 200 page of SMH
         freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
-        trac_interpolation = self.trac
+        print('INTERPOLATED trac:'+str(self.trac))
+
+        trac_interpolation = self.values
         self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
         print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
         #TODO carrying out the interpolation
+        print('INTERPOLATED EK-FFT:'+str(self.trac))
         numerator_sum=0
         denominator_sum=0
         for i in range(max_index-3, max_index+3, 1):
