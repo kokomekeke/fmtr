@@ -41,6 +41,7 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_result.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/base.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/schedulehandler.js') }}"></script>
+	<script type="text/javascript" src="{{ url_for('static', filename='js/eventlog_handler.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/queues/base.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/export/logger.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/export/widget.js') }}"></script>
@@ -107,6 +108,10 @@
                             </ul>
                         </li>
 
+						<li>
+							<a href="{{ url_for('eventlog.index') }}">Eseménynapló</a>
+						</li>
+						
                         {% if current_user.is_authenticated %}
                         <li>
                             <a href="{{ url_for('home.logout') }}">Kijelentkezés ({{ current_user.username }})</a>

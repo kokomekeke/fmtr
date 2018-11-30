@@ -21,57 +21,6 @@
     <div class="tab-pane" id="que_widgets">
     </div>
 
-    <div class="tab-pane" id="events">
-	<div class="well well-smt">
-		<form id="filter_form">
-			<div class="row">
-				<div class="form-horizontal col-sm-3"><div class="form-group"><label class="col-sm-2 control-label">Ettől:</label><div class="col-sm-8"><input type="text" class="form-control padding-md datetimepicker" id="fromDate" data-date-format="YYYY-MM-DD" /></div></div></div>
-				<div class="form-horizontal col-sm-3"><div class="form-group"><label class="col-sm-2 control-label">Eddig:</label><div class="col-sm-8"><input type="text" class="form-control padding-md datetimepicker" id="toDate" data-date-format="YYYY-MM-DD" /></div></div></div>
-				<div class="col-sm-2"><a id="eventRefreshButton" class="btn btn-default btn-block"><span class="glyphicon glyphicon-refresh" aria-hidden="true"></span> Frissítés</a></div>
-				<div class="col-sm-2"><a id="eventExport" class="btn btn-default btn-block"><span class="glyphicon glyphicon-export" aria-hidden="true"></span> Exportálás</a></div>
-				</div>
-			</div>
-		</form>
-	</div>
-	<div id="ajaxContent">
-            <!-- Ajax -->
-	</div>
-	<div class="modal fade" id="exportModal" tabindex="-1" role="dialog" aria-hidden="true">
-		<div class="modal-dialog" role="document">
-			<div class="modal-content">
-				<div class="modal-header">
-					<h3 class="modal-title">Milyen formátumban szeretné exportálni?</h3>
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-				</div>
-				<div class="modal-body">
-					Az események exportálása több formátumban is elvégezhető. Kérem válasszon az alábbi formátumok közül!
-				</div>
-				<div class="modal-footer" style="text-align: center;">
-					<button type="button" class="btn btn-primary exportModalButton" data-mime="csv">Excel (csv)</button>
-					<button type="button" class="btn btn-primary exportModalButton" data-mime="plain">Szöveg (txt)</button>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="modal fade" id="askExportModal" tabindex="-1" role="dialog" aria-hidden="true">
-		<div class="modal-dialog" role="document">
-			<div class="modal-content">
-				<div class="modal-header">
-					<h3 class="modal-title">Kívánja exportálni?</h3>
-					<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-				</div>
-				<div class="modal-body">
-					Ebben az időintervallumban túl sok esemény történt a megjelenítéshez. Ha szeretné a webes felületen megtekinteni az eseményeket vegye szűkebbre a megtekinteni kívánt intervallumot.<br/>
-					Kívánja exportálni az eseményeket a megadott időintervallumban?
-				</div>
-				<div class="modal-footer">
-					<button type="button" class="btn btn-secondary" data-dismiss="modal">Nem</button>
-					<button type="button" class="btn btn-primary askExportModalButton" data-dismiss="modal">Igen</button>
-				</div>
-			</div>
-		</div>
-	</div>
-
     <div class="tab-pane" id="status">
         {% include 'widgets/equipment_status.html' %}
     </div>
