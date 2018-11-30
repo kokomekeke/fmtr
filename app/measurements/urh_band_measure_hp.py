@@ -128,7 +128,7 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = kwargs['result']
-        left_freq = round(kwargs['obw_data']['left_freq'])
+        left_freq = round(kwargs['obw_data']['left_freq'], 6)
         right_freq = round(kwargs['obw_data']['right_freq'], 6)
         obw_val = round(kwargs['obw_data']['band'], 6)
 

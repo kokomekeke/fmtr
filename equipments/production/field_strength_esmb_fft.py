@@ -317,8 +317,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             else:
                 self.average_maxhold(spectrum_array)
 
-            # obw számítás, polinomiálás
+            # obw számítás
             self.calculate_obw()
+            #FWD to measurement module
             self.calculate_highest_level_smh()
 
             print('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))

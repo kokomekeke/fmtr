@@ -153,7 +153,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         # obj = self.ek_conf
 
         norm_form = int((self.config['receiver_frequency_f']))
-
+        left_freq = round(kwargs['obw_data']['left_freq'], 6)
+        right_freq = round(kwargs['obw_data']['right_freq'], 6)
         self.ek_freq = int(norm_form)
 
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
@@ -163,6 +164,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         # step = float(float(self.config['span_f']) / data_len)
 
         chart_data = []
+        obw_data=[]
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
@@ -174,6 +176,17 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                     x=frequency_corrected_current_x,  # here we need to add the ek895's receiver frequency
                     y=self.do_calculation(v, 0, self.SHIFT_NUMBER)
                 ))
+                if (float(frequency_corrected_current_x)>=(left_freq- (self.config['frequency_f'] - float(self.ek_freq)))) and ((float(frequency_corrected_current_x))<=right_freq- (self.config['frequency_f'] - float(self.ek_freq))):
+
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.max_limit
+                    ))
+                else:
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.min_limit
+                    ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
@@ -186,11 +199,23 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                     y=self.do_calculation(max([float(i) for i in chunk]), 0,
                                           self.SHIFT_NUMBER)
                 ))
+                if (float(frequency_corrected_current_x)>=(left_freq- (self.config['frequency_f'] - float(self.ek_freq)))) and ((float(frequency_corrected_current_x))<=right_freq- (self.config['frequency_f'] - float(self.ek_freq))):
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.max_limit
+                        #TODO select by max value +20
+                    ))
+                else:
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.min_limit
+                        #TODO select by min -20
+                    ))
                 index += 1
 
         #print('curr step:' + str(step) + 'end index:' + str(index) + 'curr chart data:' + str(chart_data))
 
-        return dict(chart=chart_data)
+        return dict(chart=chart_data, chart_obw=obw_data)
 
     def map_start_status(self, **kwargs):
         base_kwargs = super().map_start_status(**kwargs)
@@ -226,7 +251,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         values = [float(d['y']) for d in kwargs['chart']]
 
         #print('curr freq error:'+str(self.equipment_params['ek895_fft_freq_error']))
-
+        print('curr obw to chart:'+str(kwargs['chart_obw']))
 
         return dict(
             **kwargs,
@@ -238,6 +263,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
             right_freq=frequency_corrected_right_freq,
             left_freq=frequency_corrected_left_freq,
+            obw_curve=kwargs['chart_obw'],
 
             band=round(kwargs['obw_data']['band'], 6),
         )

@@ -195,7 +195,12 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.amp_k_fact = kwargs['amp_k_fact']
         self.current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
         self.antenna_factor = self.equipment_params['k_factor']
+        left_freq = round(kwargs['obw_data']['left_freq'], 6)
+        right_freq = round(kwargs['obw_data']['right_freq'], 6)
 
+
+
+        obw_data=[]
         chart_data = []
         chart_limit_min_data = []
         chart_limit_max_data = []
@@ -232,6 +237,17 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.max_limit
                 ))
+                if (float(frequency_corrected_current_x)>=(left_freq- (self.config['frequency_f'] - float(self.esmb_freq)))) and ((float(frequency_corrected_current_x))<=right_freq- (self.config['frequency_f'] - float(self.esmb_freq))):
+
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.max_limit
+                    ))
+                else:
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.min_limit
+                    ))
                 index += 1
         else:
             for chunk in self.chunks(data, self.config['data_chunks_len']):
@@ -262,12 +278,23 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.max_limit
                 ))
+                if (float(frequency_corrected_current_x)>=(left_freq- (self.config['frequency_f'] - float(self.esmb_freq)))) and ((float(frequency_corrected_current_x))<=right_freq- (self.config['frequency_f'] - float(self.esmb_freq))):
+
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.max_limit
+                    ))
+                else:
+                    obw_data.append(dict(
+                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        y=self.min_limit
+                    ))
 
                 index += 1
 
         print('curr step:'+str(step)+'end index:'+str(index)+'curr chart data:'+str(chart_data))
 
-        return dict(chart=chart_data, chart_limit_min=chart_limit_min_data, chart_limit_max=chart_limit_max_data)
+        return dict(chart=chart_data, chart_limit_min=chart_limit_min_data, chart_limit_max=chart_limit_max_data, chart_obw=obw_data)
 
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
@@ -320,11 +347,14 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         frequency_corrected_left_freq = left_freq + self.equipment_params['esmb_fft_freq_error']
         frequency_corrected_right_freq = right_freq + self.equipment_params['esmb_fft_freq_error']
         frequency_corrected_seek_freq = seek_freq + self.equipment_params['esmb_fft_freq_error']
+        print('corrected OBW value left:'+str(frequency_corrected_left_freq))
+        print('corrected OBW value right:' + str(frequency_corrected_left_freq))
 
         return dict(
             **kwargs,
             data=kwargs['chart'],
             labels=self.get_labels_for_chart(),
+
 
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=frequency_corrected_seek_freq,
@@ -334,7 +364,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             data_limit_max=kwargs['chart_limit_max'],
             data_limit_min=kwargs['chart_limit_min'],
             alert=self.alert_status,
-
+            obw_curve=kwargs['chart_obw'],
             band=round(kwargs['obw_data']['band'], 6),
         )
 
