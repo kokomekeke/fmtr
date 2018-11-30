@@ -9,17 +9,19 @@
         {% include 'partials/flashes.html' %}
     </div>
 
+	<!--
     <div class="well well-sm text-right">
         <a href="{{ url_for('workstation_settings.globalvar.create_get') }}" class="btn btn-primary">Új felvétele</a>
     </div>
-
+	-->
+	
     <table class="table table-striped table-hover">
     <thead>
     <tr>
         <th>Név</th>
         <th>Érték</th>
         <th>Hozzárendelt eszközök</th>
-        <th class="text-right">Opciók</th>
+        <!-- <th class="text-right">Opciók</th> -->
     </tr>
     </thead>
     <tbody>
@@ -28,6 +30,7 @@
             <td>{{ globalvar.name }}</td>
             <td>{{ globalvar.value }}</td>
             <td>{{ globalvar.equipments|map(attribute='name')|join(', ') }}</td>
+			<!--
             <td class="text-right">
                 <form action="{{ url_for('workstation_settings.globalvar.delete', id=globalvar.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
                     <input type="hidden" name="_method" value="DELETE" />
@@ -35,6 +38,7 @@
                     <a href="{{ url_for('workstation_settings.globalvar.edit', id=globalvar.id) }}" class="btn btn-primary btn-sm">Szerkesztés</a>
                 </form>
             </td>
+			-->
         </tr>
     {% endfor %}
     </tbody>
