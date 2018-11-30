@@ -196,10 +196,12 @@ def get_equipment_info():
             break
 
         try:
+            status = test_resource_manager(str(address))
+
             equipment = dict(
                 slug=eq_slug,
                 name=eq_name,
-                status=test_resource_manager(str(address)),
+                status=status,
                 connection=dict(type=connection_type, address=address)
             )
 

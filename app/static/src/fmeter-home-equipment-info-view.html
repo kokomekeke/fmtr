@@ -56,23 +56,36 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     },
                     updateIntervalMs: {
                         type: Number,
-                        value: () => 2000
+                        value: () => 10000
                     }
                 };
             }
 
             connectedCallback() {
                 super.connectedCallback();
-                this.attachEquipmentInfoUpdater();
+                this.loadEquipmentInfo();
             }
 
             _computeStatusIcon(status) {
-                const icons = ['fmeter-icons:check-circle', 'fmeter-icons:error', 'fmeter-icons:code'];
-                return icons[status-1];
+                switch(status) {
+                    case 0: return 'fmeter-icons:error'; // Error
+                    case 3: return 'fmeter-icons:code'; // VISA mode
+                    case 1: return 'fmeter-icons:check-circle'; // Everything is fine
+                    case -1: return 'fmeter-icons:help';  // If the state is unknown
+                }
             }
 
-            attachEquipmentInfoUpdater() {
-                setInterval(() => { this.$.equipmentInfoAjax.generateRequest(); }, this.get('updateIntervalMs'));
+            loadEquipmentInfo() {
+                let request = this.$.equipmentInfoAjax.generateRequest();
+                request.completes.then((req) => {
+                        console.debug('Eqiupment-info loaded');
+                        setTimeout(this.loadEquipmentInfo.bind(this), this.get('updateIntervalMs'));
+                    }, (rejected) => {
+                        let error = rejected.error;
+                        console.warn('Eqiupment-info failed to load', error);
+                        setTimeout(this.loadEquipmentInfo.bind(this), this.get('updateIntervalMs'));
+                    }
+                );
             }
 
         }
