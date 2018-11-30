@@ -181,8 +181,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['result']
         # TODO handle not accetable data, here we can handle the exception
-        print('act data:' + str(data))
-        print('act data len:' + str(data))
+        self.logger.debug('act data:' + str(data))
+        self.logger.debug('act data len:' + str(data))
         data_len = len(data)
 
         self.calculate_chunk_len(data_len)
@@ -202,8 +202,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         index = 0
 
         self.antenna_factor = self.equipment_params['k_factor']
-        print('actual antenna factor:' + str(self.antenna_factor))
-        print('actual data for process:' + str(data))
+        self.logger.debug('actual antenna factor:' + str(self.antenna_factor))
+        self.logger.debug('actual data for process:' + str(data))
 
         if data_len < self.data_target_len * 2:
             print('curr incoming data len:'+str(len(data)))
@@ -265,7 +265,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
                 index += 1
 
-        print('curr step:'+str(step)+'end index:'+str(index)+'curr chart data:'+str(chart_data))
+        self.logger.debug('curr step:'+str(step)+'end index:'+str(index)+'curr chart data:'+str(chart_data))
 
         return dict(chart=chart_data, chart_limit_min=chart_limit_min_data, chart_limit_max=chart_limit_max_data)
 

@@ -47,7 +47,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.avg_no = int(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
+
         self.no_val = int(parameters['no_val_f'])
+        self.logger.debug('Initial number of values: %s', self.no_val)
+
         self.k_fact = float(parameters['k_factor'])
         self.center_freq = float(parameters['frequency_f'])
         # self.center_freq=75000
@@ -185,13 +188,29 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.no_val = no_val
         self.freq_step = self.span / (no_val)
         self.values = [None] * no_val
+        self.logger.debug('Change number of values: %s', self.values)
         self.freqs = [None] * no_val
         self.sums = [0] * no_val
 
     def measure(self, parameters, esmb_measure):
         
-        self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
-                               'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'receiver_frequency_f', 'dem_f', 'det_f', 'divider_f', 'bw_f'], parameters)
+        self.check_parameters([
+            'gpib_addr_f',
+            'frequency_f',
+            'avg_no_f',
+            'avg_mode_f',
+                               'window_f',
+            'no_val_f',
+            'start_f',
+            'stop_f',
+            'span_f',
+            'k_factor',
+            'receiver_frequency_f',
+            'dem_f',
+            'det_f',
+            'divider_f',
+            'bw_f'
+        ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = str(parameters['avg_no_f'])
@@ -246,6 +265,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         except Exception as ex:
             self.no_val=800
             self.logger.error('ESMB-FFT occured error in data num req;'+str(ex))
+        self.logger.debug('Queried number of values: %s', self.no_val)
 
         self.init_results(self.no_val)
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
@@ -321,7 +341,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.calculate_obw()
             self.calculate_highest_level_smh()
 
-            print('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
+            self.logger.info('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
 
             att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
             if att_stat == 1:
@@ -360,26 +380,25 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             else:
                 self.sums[i] += v
                 self.values[i] = self.sums[i] / self.count
-        print('data req avg lin:' + str(self.values))
+        self.logger.debug('data req avg lin:' + str(self.values))
 
     def average_maxhold(self, spectrum):
         for i, v in enumerate(spectrum):
             v = float(v)
-            if len(self.values) > i:
-                if self.values[i] is None or v > float(self.values[i]):
-                    self.values[i] = v
+            if self.values[i] is None or v > float(self.values[i]):
+                self.values[i] = v
 
-        print('data req avg:' + str(self.values))
+        self.logger.debug('data req avg:' + str(self.values))
 
     def calculate_obw(self):
-        print('curr values:'+str(self.values))
+        self.logger.debug('curr values:'+str(self.values))
         obw = [None] * len(self.values)
-        print('curr len of val:'+str(len(self.values)))
+        self.logger.debug('curr len of val:'+str(len(self.values)))
         self.trac = [None] * len(self.values)
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
-        print('data req obw:' + str(self.values))
+        self.logger.debug('data req obw:' + str(self.values))
         for i, v in enumerate(self.values):
             level = v
             level_dbuv = level + 120
@@ -445,7 +464,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 i_max = i
 
         # we need determine on which is the upper/downer frequency
-        print('fft new max level and freq:' + str(first_max_level) + ',' + str(first_max_freq))
+        self.logger.debug('fft new max level and freq:' + str(first_max_level) + ',' + str(first_max_freq))
 
         for i, v in enumerate(trac_interpolation):
             if (v >= second_max_level and i != i_max):
@@ -453,7 +472,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 second_max_freq = start_freq_max + (i * freq_step_max)
                 i_max_second = i
 
-        print('fft new max level and freq:' + str(second_max_level) + ',' + str(second_max_freq))
+        self.logger.debug('fft new max level and freq:' + str(second_max_level) + ',' + str(second_max_freq))
 
         # initialize the lookup tables
         delta_level_corr_lookup = "1.42,1.33,1.23,1.14,1.05,0.97,0.89,0.81,0.74,0.67,0.61,0.55,0.49,0.43,0.38,0.33,0.29,0.25,0.21,0.18,0.14,0.12,0.09,0.07,0.05,0.04,0.02,0.01,0.01,0.00,0.00"  # these corrections are in dB
@@ -490,8 +509,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.highest['seek_level'] = first_max_level + level_correction
 
-        print('esmb seek freq'+str(self.highest['seek_freq']))
-        print('esmb seek level' + str(self.highest['seek_level']))
+        self.logger.debug('esmb seek freq'+str(self.highest['seek_freq']))
+        self.logger.debug('esmb seek level' + str(self.highest['seek_level']))
         # print(seek_freq)
 
         # interpolation end
@@ -502,7 +521,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         trac_interpolation = self.trac
         self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
-        print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
+        self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
         #TODO carrying out the interpolation
         numerator_sum=0
         denominator_sum=0

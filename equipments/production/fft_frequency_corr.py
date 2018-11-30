@@ -219,7 +219,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.write_instance('FRANGKHZ20')  # set up the upper frequency range to 80KHz
         # time.sleep(2.5)
 
-        print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+        self.logger.info('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # 5.0 sec
         self.instance.write('STRFHZ0')
         time.sleep(5)
