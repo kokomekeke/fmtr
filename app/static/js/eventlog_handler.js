@@ -56,8 +56,8 @@ class EventLogHandler {
 		this.exportModal.modal();
 	}
 	
-	prepareTable(events) { 
-		for (var i = 0; i<events.length; i++) {
+	prepareTable(events) {
+		for (let i = 0; i<events.length; i++) {
 			let row = document.createElement("tr");
 			let	idCell = document.createElement("td"),
 				timestampCell = document.createElement("td"),
@@ -77,6 +77,7 @@ class EventLogHandler {
 	
 	formatTable() {
 		this.eventDataTable.DataTable( {
+			destroy: true,
 			"order": [[ 2, "desc" ]],
 			initComplete: function () {
 				this.api().columns().every( function () {
