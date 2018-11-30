@@ -549,7 +549,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.highest['seek_freq']=seek_freq
         self.highest['seek_level']=seek_level
-        print('MAX index for interpolation:'+str(max_index))
+        #print('MAX index for interpolation:'+str(max_index))
         # interpolation end
-        print('MAX index for interpolation Esmb_FFT:' + str(max_index) + ';' + str(seek_freq) + 'seek level;' + str(
-            max_level))
+        #print('MAX index for interpolation Esmb_FFT:' + str(max_index) + ';' + str(seek_freq) + 'seek level;' + str( max_level))
