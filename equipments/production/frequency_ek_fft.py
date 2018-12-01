@@ -242,12 +242,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.instance.write('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
         # time.sleep(0.5)
 
-    def init_results(self, no_val):
-        self.no_val = no_val
-        self.freq_step = self.span / (no_val-1)
-        self.values = [None] * no_val
-        self.freqs = [None] * no_val
-        self.sums = [0] * no_val
 
     def measure(self, parameters):
         #self.esmb_measure = esmb_measure #TODO ide majd az EK meres kell
@@ -325,7 +319,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         except Exception as ex:
             self.logger.error('EK-FFT occured error in data num req;' + str(ex))
             self.no_val=800
-        self.init_results(self.no_val)
+
 
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
@@ -363,8 +357,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.config(parameters=parameters)
         else:
 
-            if len(spectrum) != self.no_val:
-                self.init_results(len(spectrum))
+
 
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
@@ -456,10 +449,10 @@ class EquipmentFrequencyEKFFT(Equipment):
 
     def calculate_obw_normalized(self):
         shift_value=max(self.values) #dBuV
-        normalized_trac= [None] * self.no_val
-        obw = [None] * self.no_val
+        obw = [None] * len(self.values)
         #self.trac = [None] * self.no_val
         act_freq = self.start_freq
+        self.freq_step = self.span / (len(self.values) - 1)
 
 
         print('VAL for OBW:'+str(self.values))

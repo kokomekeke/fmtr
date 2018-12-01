@@ -70,7 +70,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         esmb_ip_addr = str(parameters['ip_addr_f'])
         esmb_port = str(parameters['port_f'])
 
-        # self.init_results(self.no_val)
+
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
         self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
@@ -178,13 +178,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
         # time.sleep(0.5)
 
-    def init_results(self, no_val):
-        print('init res with val:' + str(no_val))
-        self.no_val = no_val
-        self.freq_step = self.span / (no_val)
-        self.values = [None] * no_val
-        self.freqs = [None] * no_val
-        self.sums = [0] * no_val
 
     def measure(self, parameters, esmb_measure):
 
@@ -245,7 +238,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.no_val = 800
             self.logger.error('ESMB-FFT occured error in data num req;' + str(ex))
 
-        self.init_results(self.no_val)
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(15.0, "READOUT")
@@ -306,8 +298,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         else:
             # print('spectrum_array: ', spectrum_array)
 
-            if len(spectrum_array) != self.no_val:
-                self.init_results(len(spectrum_array))
 
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
@@ -362,6 +352,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('data req avg lin:' + str(self.values))
 
     def average_maxhold(self, spectrum):
+        #print('CURR values:'+str(self.values))
+        self.values = [None] *len(spectrum)
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None or v > float(self.values[i]):
@@ -373,6 +365,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         obw = [None] * len(self.values)
         print('curr len of val:' + str(len(self.values)))
         self.trac = [None] * len(self.values)
+        self.freqs = [None] * len(self.values)
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
@@ -422,11 +415,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
     def calculate_obw_normalized(self):
         shift_value=max(self.values) #dBuV
-        normalized_trac= [None] * self.no_val
-        obw = [None] * self.no_val
+
+        obw = [None] * len(self.values)
         #self.trac = [None] * self.no_val
         act_freq = self.start_freq
-
+        self.freq_step = self.span / (len(self.values) - 1)
 
         print('VAL for OBW:'+str(self.values))
         print('CURR shift:'+str(shift_value))
