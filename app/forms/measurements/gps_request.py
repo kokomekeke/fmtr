@@ -7,6 +7,8 @@ from app.forms.validators import *
 from app.label_map import TypeLabelMap
 from app.measurements.gps_request import MeasureServiceGPSRequest
 from app.models import Antenna
+from wtforms.validators import DataRequired, Optional
+from app.forms.measurements.base import  validate_max_limit_f
 
 kernel = app.kernel()
 measure = kernel.service('gps_request')  # type: MeasureServiceGPSRequest
@@ -43,5 +45,17 @@ class GPSRequestForm(BaseMeasureForm):
         ],
         default=1)
 
-    min_limit_f=0
-    max_limit_f=360
+    min_limit_f = IntegerField(
+        labels.get_label('min_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+        ],
+        default=0)
+
+    max_limit_f = IntegerField(
+        labels.get_label('max_limit_f'),
+        validators=[
+            Optional(strip_whitespace=True),
+            validate_max_limit_f,
+        ],
+        default=2)
