@@ -8,7 +8,6 @@ from app.models import GlobalVar
 current_kernel = app.kernel()
 
 
-
 @kernel.service_decorator('field_strength_esmb_fft_eq', slug='field_strength_esmb_fft')
 class EquipmentFieldStrengthESMBFFT(Equipment):
     count = 0
@@ -74,7 +73,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         esmb_ip_addr = str(parameters['ip_addr_f'])
         esmb_port = str(parameters['port_f'])
 
-        #self.init_results(self.no_val)
+
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
         self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
@@ -105,14 +104,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # delay 1.5sec
 
-        #print('REQER----------------')
-        #self.instance.write('++addr 8')
-        #self.instance.write('++auto 0')
-        #buff = self.instance.write('REQER')
-        #print('write1.: ', buff)
+        # print('REQER----------------')
+        # self.instance.write('++addr 8')
+        # self.instance.write('++auto 0')
+        # buff = self.instance.write('REQER')
+        # print('write1.: ', buff)
         time.sleep(1.5)
 
-        self.instance.write('DEL2') #set EOI at the instrument
+        self.instance.write('DEL2')  # set EOI at the instrument
         time.sleep(4)
 
         # delay 5.5 sec
@@ -120,14 +119,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.instance.write('SENSA0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
-        #self.instance.write('SENSADV-35') #in the case of fixed
+        # self.instance.write('SENSADV-35') #in the case of fixed
         if float(self.esmb_lev) >= 60:
             self.instance.write('SENSADV-20')  # manual sens level
         elif float(self.esmb_lev) >= 40:
             self.instance.write('SENSADV-40')  # manual sens level
         else:
             self.instance.write('SENSADV-60')  # manual sens level
-        #self.instance.write('AUTORNGA1')   #auto range up and down
+        # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
@@ -151,7 +150,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('LAGWHANN')
         # self.instance.write('LAGWRECT')
         time.sleep(0.5)
-
 
         # self.instance.write('FRANGKHZ80')  #set up the upper frequency range to 80KHz
         # time.sleep(2.5)
@@ -183,14 +181,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
         # time.sleep(0.5)
 
-    def init_results(self, no_val):
-        print('init res with val:'+str(no_val))
-        self.no_val = no_val
-        self.freq_step = self.span / (no_val)
-        self.values = [None] * no_val
-        self.logger.debug('Change number of values: %s', self.values)
-        self.freqs = [None] * no_val
-        self.sums = [0] * no_val
 
     def measure(self, parameters, esmb_measure):
         
@@ -222,8 +212,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
-            self.esmb_instance = self.resource_manager.open_resource('TCPIP0::' + esmb_ip_addr + '::' + esmb_port + '::SOCKET',
-                                                                write_termination='\n', read_termination='\n')
+            self.esmb_instance = self.resource_manager.open_resource(
+                'TCPIP0::' + esmb_ip_addr + '::' + esmb_port + '::SOCKET',
+                write_termination='\n', read_termination='\n')
 
         att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
         if att_stat == 1:
@@ -254,30 +245,27 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.instance.write('START')  # itt inditjuk az atlagolast
         time.sleep(2.5)
 
-
-
-        #start = datetime.datetime.now().timestamp()
-        #fft_delay = self.no_val / self.span
+        # start = datetime.datetime.now().timestamp()
+        # fft_delay = self.no_val / self.span
         # fft_delay = fft_delay+int(avg_no)
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         try:
-            self.no_val = int(self.instance.query('REQDTN').split(' ')[1])-1
+            self.no_val = int(self.instance.query('REQDTN').split(' ')[1]) - 1
         except Exception as ex:
             self.no_val=800
             self.logger.error('ESMB-FFT occured error in data num req;'+str(ex))
         self.logger.debug('Queried number of values: %s', self.no_val)
 
-        self.init_results(self.no_val)
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(15.0, "READOUT")
-        
+
         # 5sec avg disply bekapcsolas
         self.instance.write('CHAPWSPA')
         time.sleep(5.0)
 
-        #self.instance.write('YSCAUTO')
-        #time.sleep(2.5)
+        # self.instance.write('YSCAUTO')
+        # time.sleep(2.5)
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
@@ -294,42 +282,40 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         trac = trace.split(' ')[1]
         print('trac..........: ', trac)
         # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
-        trac_elem=trac.split(',')
-        print('trac len:'+str(len(trac_elem)))
-        print('trac elements:'+str(trac_elem))
-        self.no_val=len(trac_elem)
-        trac=""
-        for i_err_handle in range(0, len(trac_elem)): #TODO get the no of values from sw
-            #print('zero samp:'+str(trac_elem[0]))
-            #print('end samp:' + str(trac_elem[799]))
+        trac_elem = trac.split(',')
+        print('trac len:' + str(len(trac_elem)))
+        print('trac elements:' + str(trac_elem))
+        self.no_val = len(trac_elem)
+        trac = ""
+        for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
+            # print('zero samp:'+str(trac_elem[0]))
+            # print('end samp:' + str(trac_elem[799]))
             try:
-                act_elem=float(trac_elem[i_err_handle])
-                if i_err_handle==0:
-                    trac=str(act_elem)
+                act_elem = float(trac_elem[i_err_handle])
+                if i_err_handle == 0:
+                    trac = str(act_elem)
                 else:
-                    trac=trac+','+str(act_elem)
+                    trac = trac + ',' + str(act_elem)
             except (ValueError):
-                #print('occured a value or index error')
-                self.logger.warning('occured a value error with element:'+str(trac_elem[i_err_handle]))
+                # print('occured a value or index error')
+                self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
                 act_elem = float('-100.02E+00')
-                if i_err_handle==1:
-                    trac=str(act_elem)
+                if i_err_handle == 1:
+                    trac = str(act_elem)
                 else:
-                    trac=trac+','+str(act_elem)
+                    trac = trac + ',' + str(act_elem)
 
-        print('trac len before parse:'+str((trac)))
+        print('trac len before parse:' + str((trac)))
         spectrum_array = self.parse_trace(trac)
         print('trac len after parse:' + str(len(spectrum_array)))
         if float(min(spectrum_array)) < -800:
             self.logger.warning('occured instrument error during readout')
-            #print('goto config')
+            # print('goto config')
             # TODO goto config, begin process again
             self.config(parameters=parameters)
         else:
-            #print('spectrum_array: ', spectrum_array)
+            # print('spectrum_array: ', spectrum_array)
 
-            if len(spectrum_array) != self.no_val:
-                self.init_results(len(spectrum_array))
 
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
@@ -338,7 +324,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.average_maxhold(spectrum_array)
 
             # obw számítás, polinomiálás
-            self.calculate_obw()
+            self.calculate_right_lev()
+            self.calculate_obw_normalized()
             self.calculate_highest_level_smh()
 
             self.logger.info('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
@@ -359,10 +346,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 delay_time=len(self.values))
 
     def parse_trace(self, trac):
-        #print('incoming trace in parse:'+str(trac))
+        # print('incoming trace in parse:'+str(trac))
         splitted_trac = trac.split(",")
         spectrum_array = []
-        #print('0 element in parse:'+str(splitted_trac[0]))
+        # print('0 element in parse:'+str(splitted_trac[0]))
         for raw_item in splitted_trac:
             try:
                 item = float(raw_item)
@@ -372,7 +359,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         return spectrum_array
 
     def average_linear(self, spectrum):
+        self.values = [None] * len(spectrum)
+        self.sums = [None] * len(spectrum)
         for i, v in enumerate(spectrum):
+            print('CURR value in avg:'+str(v))
             v = float(v)
             if self.values[i] is None:
                 self.sums[i] += v
@@ -383,18 +373,19 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.logger.debug('data req avg lin:' + str(self.values))
 
     def average_maxhold(self, spectrum):
+        #print('CURR values:'+str(self.values))
+        self.values = [None] *len(spectrum)
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None or v > float(self.values[i]):
                 self.values[i] = v
 
-        self.logger.debug('data req avg:' + str(self.values))
-
-    def calculate_obw(self):
-        self.logger.debug('curr values:'+str(self.values))
+    def calculate_right_lev(self):
+        print('curr values:' + str(self.values))
         obw = [None] * len(self.values)
-        self.logger.debug('curr len of val:'+str(len(self.values)))
+        print('curr len of val:' + str(len(self.values)))
         self.trac = [None] * len(self.values)
+        self.freqs = [None] * len(self.values)
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
@@ -421,7 +412,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         while left_pow < border_value_mw:
             left_value_dbm = obw[i]
             left_value_mw = 10 ** (
-                    left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+                left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             left_pow += left_value_mw
             left_freq = self.start_freq + (i * self.freq_step)
             i += 1
@@ -435,13 +426,67 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         while right_pow < border_value_mw:
             right_value_dbm = obw[i]
             right_value_mw = 10 ** (
-                    right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+                right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
             right_pow += right_value_mw
             right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
             i -= 1
 
+
+
+    def calculate_obw_normalized(self):
+        shift_value=max(self.values) #dBuV
+
+        obw = [None] * len(self.values)
+        #self.trac = [None] * self.no_val
+        act_freq = self.start_freq
+        self.freq_step = self.span / (len(self.values) - 1)
+
+        print('VAL for OBW:'+str(self.values))
+        print('CURR shift:'+str(shift_value))
+
+        for i, v in enumerate(self.values):
+            self.freqs[i] = act_freq
+            act_freq = act_freq + self.freq_step
+            obw[i] = v - shift_value
+
+        obw_sum = 0
+        print('FREQS:'+str(self.freqs))
+        print('NORMALIZED:'+str(obw))
+
+        print('VALID norm level:'+str(max(obw)))
+        for i, v in enumerate(self.values):
+            obw_value_absolute = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            obw_sum += obw_value_absolute  # the result is the sum power on the observed band
+
+        border_value_absolute = obw_sum * (((100 - self.obw) / 2) / 100)  #here calc the sum val of whole pattern
+
+        left_pow = 0.0
+        i = 0
+        left_freq = 0
+        while left_pow < border_value_absolute:
+            left_value_absolute = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            left_pow += left_value_absolute
+            left_freq = self.start_freq + (i * self.freq_step)
+            i += 1
+
+
+
+        # right frequency calculation
+        right_pow = 0.0
+        right_freq = 0
+        i = self.no_val-1
+        while right_pow < border_value_absolute:
+            right_value_absolute = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            right_pow += right_value_absolute
+            right_freq = self.stop_freq - ((self.no_val-1-i) * self.freq_step)
+            i -= 1
+
+        print('CURR obw values, left freq:'+str(left_freq)+'right freq:'+str(right_freq))
+        self.obw_data['left_freq'] = left_freq
         self.obw_data['right_freq'] = right_freq
         self.obw_data['band'] = right_freq - left_freq
+
+
 
     def calculate_highest_level(self):
         # instead polinominal interpolation the result will be iterated
@@ -485,7 +530,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         amp_diff = first_max_level - second_max_level
 
-
         index = 0
         interpolation_index = 0
         while delta_level_lookup_part <= 6:
@@ -516,58 +560,64 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # interpolation end
 
     def calculate_highest_level_smh(self):
-        #TODO this interpolation method is corresponding to 200 page of SMH
-        freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
-        trac_interpolation = self.trac
+        # TODO this interpolation method is corresponding to 200 page of SMH
+        freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
+        trac_interpolation = self.trac #only use the trac
+        print('CURR trac:'+str(trac_interpolation))
         self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
         self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
-        #TODO carrying out the interpolation
-        numerator_sum=0
-        denominator_sum=0
-        for i in range(max_index-3, max_index+3, 1):
-            print('curr freq in interp:'+str((i*freq_step)+self.start_freq))
-            numerator_sum+=float(trac_interpolation[i])*((i*freq_step)+self.start_freq)
-            denominator_sum+=float(trac_interpolation[i])
+        # TODO carrying out the interpolation
+        numerator_sum = 0
+        denominator_sum = 0
+        for i in range(max_index - 3, max_index + 3, 1):
+            print('curr freq in interp:' + str((i * freq_step) + self.start_freq))
+            numerator_sum += float(trac_interpolation[i]) * ((i * freq_step) + self.start_freq)
+            denominator_sum += float(trac_interpolation[i])
 
-        seek_freq=numerator_sum/denominator_sum
+        seek_freq = numerator_sum / denominator_sum
 
         self.logger.warning('ESMB-FFT measured MAX value:' + str(max_level))
-        self.logger.warning('ESMB-FFT measured MAX index+freq:' + str(max_index)+',:'+str(freq_step))
-        #self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('ESMB-FFT measured MAX index+freq:' + str(max_index) + ',:' + str(freq_step))
+        # self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
         self.logger.warning('ESMB-FFT calculated MAX freq:' + str(seek_freq))
-        #seek freq is a frequency value what we calculate with the interpolation
-        #TODO calculate the exact level in the knowledge of the exact frequency
-        delta_level_corr_lookup = [1.42,1.33,1.23,1.14,1.05,0.97,0.89,0.81,0.74,0.67,0.61,0.55,0.49,0.43,0.38,0.33,0.29,0.25,0.21,0.18,0.14,0.12,0.09,0.07,0.05,0.04,0.02,0.01,0.01,0.00,0.00]  # these corrections are in dB
-        delta_freq_corr_lookup = [0.50,0.48,0.47,0.45,0.43,0.41,0.40,0.38,0.36,0.35,0.33,0.31,0.29,0.28,0.26,0.24,0.23,0.21,0.19,0.18,0.16,0.14,0.13,0.11,0.10,0.08,0.06,0.05,0.03,0.02,0.00]  # these corrections are in relative so we need multiply by the freq_step
-        if float(seek_freq)>=float((max_index*freq_step)+self.start_freq):
-            #TODO on the right side
-            freq_diff_right=float(seek_freq)-float((max_index*freq_step)+self.start_freq)
+        # seek freq is a frequency value what we calculate with the interpolation
+        # TODO calculate the exact level in the knowledge of the exact frequency
+        delta_level_corr_lookup = [1.42, 1.33, 1.23, 1.14, 1.05, 0.97, 0.89, 0.81, 0.74, 0.67, 0.61, 0.55, 0.49, 0.43,
+                                   0.38, 0.33, 0.29, 0.25, 0.21, 0.18, 0.14, 0.12, 0.09, 0.07, 0.05, 0.04, 0.02, 0.01,
+                                   0.01, 0.00, 0.00]  # these corrections are in dB
+        delta_freq_corr_lookup = [0.50, 0.48, 0.47, 0.45, 0.43, 0.41, 0.40, 0.38, 0.36, 0.35, 0.33, 0.31, 0.29, 0.28,
+                                  0.26, 0.24, 0.23, 0.21, 0.19, 0.18, 0.16, 0.14, 0.13, 0.11, 0.10, 0.08, 0.06, 0.05,
+                                  0.03, 0.02,
+                                  0.00]  # these corrections are in relative so we need multiply by the freq_step
+        if float(seek_freq) >= float((max_index * freq_step) + self.start_freq):
+            # TODO on the right side
+            freq_diff_right = float(seek_freq) - float((max_index * freq_step) + self.start_freq)
             self.logger.warning('ESMB-FFT right side curr freq diff:' + str(freq_diff_right))
             freq_diff_rel = float(freq_diff_right) / float(freq_step)
 
         if float(seek_freq) < float((max_index * freq_step) + self.start_freq):
-            #TODO on the left side
-            freq_diff_left = float((max_index * freq_step) + self.start_freq)-float(seek_freq)
+            # TODO on the left side
+            freq_diff_left = float((max_index * freq_step) + self.start_freq) - float(seek_freq)
             self.logger.warning('ESMB-FFT right side curr freq diff:' + str(freq_diff_left))
 
-            freq_diff_rel=float(freq_diff_left)/float(freq_step)
-        #TODO if rel freq diff greater than 0.5 let consider the mirrored lookup table
-        if freq_diff_rel>0.5:
-            freq_diff_rel=freq_diff_rel-0.5
+            freq_diff_rel = float(freq_diff_left) / float(freq_step)
+        # TODO if rel freq diff greater than 0.5 let consider the mirrored lookup table
+        if freq_diff_rel > 0.5:
+            freq_diff_rel = freq_diff_rel - 0.5
 
         self.logger.warning('ESMB-FFT rel freq diff:' + str(freq_diff_rel))
-        #TODO carry out the interpolation cycle
-        print('curr len of lookup:'+str(len(delta_freq_corr_lookup)))
-        for i in range(0,len(delta_freq_corr_lookup), 1):
-            print('current index:'+str(delta_freq_corr_lookup[i]))
-            if (float(freq_diff_rel)<=float(delta_freq_corr_lookup[i])) and (float(freq_diff_rel)>float(delta_freq_corr_lookup[i+1])):
-                level_corr=float(delta_level_corr_lookup[i])
+        # TODO carry out the interpolation cycle
+        print('curr len of lookup:' + str(len(delta_freq_corr_lookup)))
+        for i in range(0, len(delta_freq_corr_lookup), 1):
+            print('current index:' + str(delta_freq_corr_lookup[i]))
+            if (float(freq_diff_rel) <= float(delta_freq_corr_lookup[i])) and (
+                float(freq_diff_rel) > float(delta_freq_corr_lookup[i + 1])):
+                level_corr = float(delta_level_corr_lookup[i])
 
         self.logger.warning('ESMB-FFT level corr:' + str(level_corr))
-        seek_level=max_level+level_corr
+        seek_level = max_level + level_corr
 
-
-        self.highest['seek_freq']=seek_freq
-        self.highest['seek_level']=seek_level
+        self.highest['seek_freq'] = seek_freq
+        self.highest['seek_level'] = seek_level
         # interpolation end
