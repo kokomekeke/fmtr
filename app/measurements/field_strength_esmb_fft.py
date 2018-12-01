@@ -352,7 +352,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         #print('corrected OBW value left:'+str(frequency_corrected_left_freq))
         #print('corrected OBW value right:' + str(frequency_corrected_left_freq))
         self.logger.info('ESMB-FFT corrected OBW value left:' + str(frequency_corrected_left_freq))
-        self.logger.info('ESMB-FFT corrected OBW value right:' + str(frequency_corrected_rigt_freq))
+        self.logger.info('ESMB-FFT corrected OBW value right:' + str(frequency_corrected_right_freq))
 
         return dict(
             **kwargs,
