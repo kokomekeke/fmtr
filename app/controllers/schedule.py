@@ -44,8 +44,7 @@ blueprint = Blueprint(
 @event.listens_for(Schedule, 'after_update')
 def receive_(mapper, connection, target):
     print("listens for after update")
-
-
+    
 @login_required
 @blueprint.route('/schedules/', defaults={'from_str': None,
                                           'to_str': None})
@@ -60,7 +59,7 @@ def index(from_str, to_str):
 
     schedules = Schedule.filtered_schedules_table_data(from_time, to_time)
 
-    # TODO: ExportFormnak általánosabb név...
+    # TODO: ExportFormnak általánosabb név... vagy mondjuk nem az exportfromot kellene filterformnak használni
     filter_form = ExportForm(
         start_date=from_time,
         end_date=to_time
