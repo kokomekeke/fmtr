@@ -341,7 +341,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         return spectrum_array
 
     def average_linear(self, spectrum):
+        self.values = [None] * len(spectrum)
+        self.sums = [None] * len(spectrum)
         for i, v in enumerate(spectrum):
+            print('CURR value in avg:'+str(v))
             v = float(v)
             if self.values[i] is None:
                 self.sums[i] += v

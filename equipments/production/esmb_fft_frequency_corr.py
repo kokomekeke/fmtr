@@ -187,13 +187,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.instance.write('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
         # time.sleep(0.5)
 
-    def init_results(self, no_val):
-        self.no_val = no_val
-        self.freq_step = self.span / no_val
-        self.values = [None] * no_val
-        self.freqs = [None] * no_val
-        self.sums = [0] * no_val
-
     def measure(self, parameters, esmb_measure):
 
         print('meas the esmb fft freq corr')
@@ -269,7 +262,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
 
         #self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
-        self.init_results(self.no_val)
+
         print('fft_delay', fft_delay)
         """  801 pont - 1 a kerek értékekért """
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
@@ -333,9 +326,6 @@ class EquipmentFftFrequencyCorr(Equipment):
             # print('s1', spectrum)
             print('spectrum_array: ', spectrum_array)
 
-            if len(spectrum_array) != self.no_val:
-                self.init_results(len(spectrum_array))
-
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
                 self.average_linear(spectrum_array)
@@ -394,6 +384,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         return self.freq_error
 
     def average_linear(self, spectrum):
+        self.values = [None] * len(spectrum)
+        self.sums = [None] * len(spectrum)
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None:
@@ -404,6 +396,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 self.values[i] = self.sums[i] / self.count
 
     def average_maxhold(self, spectrum):
+        self.values = [None] * len(spectrum)
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None or v > float(self.values[i]):
@@ -412,6 +405,7 @@ class EquipmentFftFrequencyCorr(Equipment):
     def calculate_obw(self):
         obw = [None] * len(self.values)
         self.trac = [None] * len(self.values)
+        self.freqs = [None] * len(self.values)
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))

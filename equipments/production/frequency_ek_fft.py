@@ -342,16 +342,36 @@ class EquipmentFrequencyEKFFT(Equipment):
             return 0
         #print('trace:'+str(trac))
 
-        trac = trac.split(' ')
-        # print('trac', trac)
 
-        try:
-            spectrum = trac[1].strip('\r\n')
-        except IndexError:
-            self.logger.warning('occured caused by tmo in fft req data')
-            return 0
-        spectrum = spectrum.split(",")
-        # TODO if first element less than -800 jump back to config
+        trac = trac.split(' ')[1]
+        print('trac..........: ', trac)
+        # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
+        trac_elem = trac.split(',')
+        print('trac len:' + str(len(trac_elem)))
+        print('trac elements:' + str(trac_elem))
+        self.no_val = len(trac_elem)
+        trac = ""
+        for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
+            # print('zero samp:'+str(trac_elem[0]))
+            # print('end samp:' + str(trac_elem[799]))
+            try:
+                act_elem = float(trac_elem[i_err_handle])
+                if i_err_handle == 0:
+                    trac = str(act_elem)
+                else:
+                    trac = trac + ',' + str(act_elem)
+            except (ValueError):
+                # print('occured a value or index error')
+                self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
+                act_elem = float('-100.02E+00')
+                if i_err_handle == 1:
+                    trac = str(act_elem)
+                else:
+                    trac = trac + ',' + str(act_elem)
+
+
+        spectrum = self.parse_trace(trac)
+        #spectrum = spectrum_array.split(",")
         if float(spectrum[1]) < -800:
             # TODO goto config, begin process again
             self.config(parameters=parameters)
@@ -381,6 +401,8 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
     def average_linear(self, spectrum):
+        self.values = [None] * len(spectrum)
+        self.sums = [None] * len(spectrum)
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None:
@@ -391,6 +413,8 @@ class EquipmentFrequencyEKFFT(Equipment):
                 self.values[i] = self.sums[i] / self.count
 
     def average_maxhold(self, spectrum):
+        self.values = [None] * len(spectrum)
+        print('CURR spectrum:'+str(spectrum))
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None or v > float(self.values[i]):
@@ -450,6 +474,7 @@ class EquipmentFrequencyEKFFT(Equipment):
     def calculate_obw_normalized(self):
         shift_value=max(self.values) #dBuV
         obw = [None] * len(self.values)
+        self.freqs = [None] * len(self.values)
         #self.trac = [None] * self.no_val
         act_freq = self.start_freq
         self.freq_step = self.span / (len(self.values) - 1)
@@ -603,3 +628,14 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.highest['seek_level'] = max_level
         self.highest['seek_freq'] = seek_freq
+
+    def parse_trace(self, trac):
+        splitted_trac = trac.split(",")
+        spectrum_array = []
+        for raw_item in splitted_trac:
+            try:
+                item = float(raw_item)
+                spectrum_array.append(item)
+            except ValueError as e:
+                self.logger.warning('float konvertalasi hiba: %s' % str(e))
+        return spectrum_array
