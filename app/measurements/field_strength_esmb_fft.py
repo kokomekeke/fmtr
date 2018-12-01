@@ -8,7 +8,7 @@ from equipments.equipment_base import Equipment
 @kernel.service_decorator('field_strength_esmb_fft')
 class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     # Data calculation precision
-    DATA_PRECISION = 2
+    DATA_PRECISION = 6
     SHIFT_NUMBER = 120
     name = 'field_strength_esmb_fft'
     # frekvencia, ami ahhoz kell hogy az fft diagramját az adott if hez viszonyított frekvenciával shifteljük elv

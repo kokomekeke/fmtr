@@ -132,13 +132,19 @@ class EquipmentGPSRequest(Equipment):
             locked = measure_splitted[2]
             measure_result_n = float((measure_splitted[3]))
             measure_result_e = float((measure_splitted[5]))
-
+            print('GPS LOCKED stat:'+str(locked))
             res_n = str((measure_result_n / 100))
             res_e = str((measure_result_e / 100))
+
+            if locked=="A":
+                locked_level=1
+            else:
+                locked_level=-1
 
             yield dict(
                 time=start_time,
                 locked=locked,
+                locked_level=locked_level,
                 result_n=res_n,
                 result_e=res_e
             )

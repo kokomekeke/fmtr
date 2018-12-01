@@ -533,7 +533,8 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         #     desc(EventLog.timestamp)).all(),
         shift_number=measure_service.SHIFT_NUMBER,
         total_count=total_count,
-        pagination=pagination)
+        pagination=pagination,
+        today=datetime.today())
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/event_log", methods=['GET'])
@@ -732,6 +733,7 @@ def main_create_measurement(equipment_slug):
         form=form,
         service=measure_service,
         measure=Measure(),
+        today=datetime.today(),
         **forms)
 
 
@@ -762,6 +764,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         service=measure_service,
         measure=measurement_model,
         config=model,
+        today=datetime.today(),
         **forms)
 
 

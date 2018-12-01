@@ -38,8 +38,7 @@ class IsWorking:
                 app.kernel().socketio.emit('is_working', dict(system_clock=self.get_datetime(),
                                                               equipment_states=self.get_equipment_states()))
             except BaseException as ex:
-                self.app.logger.error(str(ex))
-                raise ApplicationException(cause=ex, message='sending IsWorking failed.')
+                self.app.logger.error('Sending is_working over socket failed. %s' % str(ex))
 
             time.sleep(self.app.config['IS_WORKING_UPDATE_INTERVAL'])
 
@@ -61,23 +60,38 @@ class IsWorking:
         #     ).join(Equipment.roles).join(Role.users).filter_by(
         #         id=current_user.id
         #     ).order_by(asc(Equipment.name)).all()
+        try:
+            import app
+            from app.models import db_session
+            from app.models import Equipment
+            from app.scheduler import SLUG_TO_QUEID_RESOLVER
 
-        # import app
-        # from app.models import db_session
-        # from app.models import Equipment
-        # TODO: Ez így oké megoldas-e?
-        # with app.kernel().app.app_context():
-        #     eq_list = db_session.query(Equipment).filter_by(
-        #         workstation_id=app.kernel().workstation.id
-        #     ).order_by(asc(Equipment.name)).all()
-        #
-        #     states = []
-        #     for eq in eq_list:
-        #         states.append(dict(
-        #                            is_running=app.kernel().service(eq.slug).get_is_working(),
-        #                            alert_level=app.kernel().service(eq.slug).get_alert_level(),
-        #                            slug=eq.slug,
-        #                            name=eq.name
-        #                           ))
-        #     return states
-        return []
+            with app.kernel().app.app_context():
+                eq_list = db_session.query(Equipment).filter_by(
+                    workstation_id=app.kernel().workstation.id
+                ).order_by(asc(Equipment.name)).all()
+
+                states = []
+
+                for eq in eq_list:
+                    running_job = app.kernel().service('queue_handler_%d' % SLUG_TO_QUEID_RESOLVER.get(eq.slug)).running_job
+                    is_running = app.kernel().service(eq.slug).get_is_working()
+                    alert_level = app.kernel().service(eq.slug).get_alert_level()
+
+                    if running_job and is_running:
+                        running_measure = running_job['measure_name']
+                    else:
+                        running_measure = ""
+
+                    states.append(dict(
+                                       slug=eq.slug,
+                                       name=dict(code=eq.name.split()[0],
+                                                 detail=eq.name.split()[1]),
+                                       running_measure=running_measure,
+                                       is_running=is_running,
+                                       alert_level=alert_level
+                                      ))
+                return states
+        except BaseException as ex:
+            app.kernel().app.logger.error('Failed reading equipment states. %s' % str(ex))
+            return []
