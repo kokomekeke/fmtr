@@ -156,8 +156,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         left_freq = round(kwargs['obw_data']['left_freq'], 6)
         right_freq = round(kwargs['obw_data']['right_freq'], 6)
         self.ek_freq = int(norm_form)
-        self.obw_left_corr = (left_freq - (self.config['frequency_f'] - float(self.esmb_freq)))
-        self.obw_right_corr = right_freq - (self.config['frequency_f'] - float(self.esmb_freq))
+        self.obw_left_corr = (left_freq - (self.config['frequency_f'] - float(self.ek_freq)))
+        self.obw_right_corr = right_freq - (self.config['frequency_f'] - float(self.ek_freq))
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / (data_len-1))
 
