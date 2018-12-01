@@ -65,7 +65,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 border-collapse: collapse;
                 border: 1px solid #ddd;
                 margin-bottom: 10px;
-                height: 55px;
+                height: 65px;
                 width: 100%;
             }
 
@@ -99,6 +99,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 text-align: center;
             }
 
+            .equipment-detail {
+                font-size: 9px;
+                font-weight: bold;
+                text-align: center;
+            }
+
             .running-measure-name {
                 font-size: 9px;
             }
@@ -124,7 +130,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <template id="bar" is="dom-repeat" items="[[equipmentStates]]" as="eq">
                     <td on-tap="navigate" class$="[[_computeColor(eq.alert_level, eq.is_running)]]">
 
-                                    <div class="equipment-name">[[_computeShortName(eq.name)]]</div>
+                                    <div class="equipment-name">[[eq.name.code]]</div>
+                                    <div class="equipment-detail">[[eq.name.detail]]</div>
                                     <div class="running-measure-name">
                                         <iron-icon icon="fmeter-icons:settings" class="spinner"
                                            hidden$="[[!eq.is_running]]">
@@ -165,6 +172,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             _computeShortName(name) {
                 return name.split(" ")[0]
+            }
+
+            _computeDetailedName(name) {
+                return name.split(" ")[1]
             }
 
             navigate(event) {
