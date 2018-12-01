@@ -111,7 +111,7 @@ class ScheduleHandler {
 				this.formErrors.push("Az indítási időpontnak a jövőben kell lennie!");
 		} else if (sched_type === "interval") {
 			let	start_date		=	this.form.find('#sched_interval_start_date'),
-				end_data		=	this.form.find('#sched_interval_end_date'),
+				end_date		=	this.form.find('#sched_interval_end_date'),
 				period_value	=	this.form.find('#sched_interval_period_value'),
 				period_unit		=	this.form.find('#sched_interval_period_unit');
 			
@@ -141,12 +141,7 @@ class ScheduleHandler {
 				this.formErrors.push("A indítás időpontja nem lehet üres!");
 			else if (moment(start_date.val()).isBefore(now))
 				this.formErrors.push("Az indítási időpontnak a jövőben kell lennie!");
-			
-			if (end_date.val().length === 0)
-				this.formErrors.push("A befejezés időponta nem lehet üres!");
-			else if (moment(end_date.val()).isBefore(now))
-				this.formErrors.push("A befejezés időpontjának a jövőben kell lennie!");
-			
+						
 			if (period_value.val().length === 0)
 				this.formErrors.push("A periódus értéke nem lehet üres!");
 			else if (Number(period_value.val()) <= 0)
@@ -286,7 +281,10 @@ class ScheduleConfirmModal {
 		let _this = this;
 		this.baseSettingItems = [];
 		this.baseSettingInputs.forEach(function(input) {
-			if ((input.type !== "radio" || input.checked) && input.type !== "hidden") _this.baseSettingItems.push(new ScheduleConfirmModalItem(input));
+			if ((input.type !== "radio" || input.checked) &&
+				input.type !== "hidden" &&
+				(input.getAttribute("class") !== null && input.getAttribute("class").indexOf("hidden") === -1))
+				_this.baseSettingItems.push(new ScheduleConfirmModalItem(input));
 		});
 	}
 	
@@ -312,7 +310,7 @@ class ScheduleConfirmModal {
 			this.baseSettingItems[i].refresh();
 			baseSettingsContainer.append(this.baseSettingItems[i].getFormatedContent("li", "label", "span", "span"));
 		}
-		this.modalContent.append($("#dashboard h5").html());
+		this.modalContent.append("Pareméterek");
 		this.modalContent.append(baseSettingsContainer);
 		
 		this.createScheduleSettingItems();
@@ -366,6 +364,7 @@ class ScheduleConfirmModalItem {
 				if (this.element.type === "radio") this.text = this.findElementAndGetContent(this.element.parentElement, "LABEL").innerHTML;
 				else this.text = this.element.value;
 			} else throw new TypeError("Unsupported element!");
+			this.text = this.text.replace(/&amp;/g, "&");
 		}
 		
 		setDescription() {

@@ -77,8 +77,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         ek_module = field_strength_ek.EquipmentFieldStrengthEK()
         ek_module.config(parameters)
 
-        self.init_results(self.no_val)
-
         self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
                                                             write_termination='\n',
                                                             read_termination='\n')
@@ -219,7 +217,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.write_instance('FRANGKHZ20')  # set up the upper frequency range to 80KHz
         # time.sleep(2.5)
 
-        print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+        self.logger.info('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         # 5.0 sec
         self.instance.write('STRFHZ0')
         time.sleep(5)
@@ -246,12 +244,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.write_instance('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
         # time.sleep(0.5)
 
-    def init_results(self, no_val):
-        self.no_val = no_val
-        self.freq_step = self.span / no_val
-        self.values = [None] * no_val
-        self.freqs = [None] * no_val
-        self.sums = [0] * no_val
 
     def measure(self, parameters):
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
@@ -302,7 +294,6 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.logger.error('EK-FFT corr occured error in data num req;' + str(ex))
             self.no_val=800
 
-        self.init_results(self.no_val)
         print('fft_delay', fft_delay)
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
@@ -324,22 +315,39 @@ class EquipmentFftFrequencyCorr(Equipment):
             return 0
         print('trac:' + str(trac))
 
-        trac = trac.split(' ')
-        # print('trac', trac)
+        trac = trac.split(' ')[1]
+        print('trac..........: ', trac)
+        # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
+        trac_elem = trac.split(',')
+        print('trac len:' + str(len(trac_elem)))
+        print('trac elements:' + str(trac_elem))
+        self.no_val = len(trac_elem)
+        trac = ""
+        for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
+            # print('zero samp:'+str(trac_elem[0]))
+            # print('end samp:' + str(trac_elem[799]))
+            try:
+                act_elem = float(trac_elem[i_err_handle])
+                if i_err_handle == 0:
+                    trac = str(act_elem)
+                else:
+                    trac = trac + ',' + str(act_elem)
+            except (ValueError):
+                # print('occured a value or index error')
+                self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
+                act_elem = float('-100.02E+00')
+                if i_err_handle == 1:
+                    trac = str(act_elem)
+                else:
+                    trac = trac + ',' + str(act_elem)
 
-        try:
-            spectrum = trac[1].strip('\r\n')
-        except IndexError:
-            self.logger.warning('occured caused by tmo in fft req data')
-            return 0
+        spectrum = self.parse_trace(trac)
         # print('s1', spectrum)
-        spectrum = spectrum.split(",")
+        #spectrum = spectrum_array.split(",")
         if float(spectrum[1]) < -800:
             # TODO goto config, begin process again
             self.config(parameters=parameters)
         else:
-            if len(spectrum) != self.no_val:
-                self.init_results(len(spectrum))
 
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
@@ -375,6 +383,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         return self.freq_error
 
     def average_linear(self, spectrum):
+        self.values = [None] * len(spectrum)
+        self.sums = [None] * len(spectrum)
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None:
@@ -385,14 +395,16 @@ class EquipmentFftFrequencyCorr(Equipment):
                 self.values[i] = self.sums[i] / self.count
 
     def average_maxhold(self, spectrum):
+        self.values = [None] * len(spectrum)
         for i, v in enumerate(spectrum):
             v = float(v)
             if self.values[i] is None or v > float(self.values[i]):
                 self.values[i] = v
 
     def calculate_obw(self):
-        obw = [None] * self.no_val
-        self.trac = [None] * self.no_val
+        obw = [None] * len(self.values)
+        self.trac = [None] * len(self.values)
+        self.freqs = [None] * len(self.values)
         act_freq = self.start_freq
         # print(self.no_val)
         # print(len(self.values))
@@ -542,3 +554,14 @@ class EquipmentFftFrequencyCorr(Equipment):
         #seek freq is a frequency value what we calculate with the interpolation
         return float(seek_freq)
         # interpolation end
+
+    def parse_trace(self, trac):
+        splitted_trac = trac.split(",")
+        spectrum_array = []
+        for raw_item in splitted_trac:
+            try:
+                item = float(raw_item)
+                spectrum_array.append(item)
+            except ValueError as e:
+                self.logger.warning('float konvertalasi hiba: %s' % str(e))
+        return spectrum_array

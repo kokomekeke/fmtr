@@ -207,7 +207,6 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
                 ))
                 index += 1
 
-        #print('curr step:' + str(step) + 'end index:' + str(index) + 'curr chart data:' + str(chart_data))
         return dict(chart=chart_data)
 
     def map_start_status(self, **kwargs):

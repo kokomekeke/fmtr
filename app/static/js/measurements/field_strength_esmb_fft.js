@@ -82,12 +82,28 @@ const visualization = {
                 pointBorderColor: 'transparent',
                 pointBackgroundColor: 'transparent',
                 borderColor: 'yellow',
+            },
+            {
+                label: "OBW",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'orange',
             }
         ];
 
+        //console.log('CURR BLOCK;'+JSON.stringify(frame.visualization_data['chart_obw']));
+        //console.log('CURR BLOCK;'+JSON.stringify(frame.visualization_data[element.dataKey]));
         datasets[0].data = frame.visualization_data[element.dataKey];
         datasets[1].data = frame.visualization_data.chart_limit_max;
         datasets[2].data = frame.visualization_data.chart_limit_min;
+        //datasets[3].data = frame.visualization_data.obw_curve;
+        datasets[3].data = frame.visualization_data['chart_obw'];
 
         element.set('data.datasets', datasets);
     }
@@ -118,6 +134,7 @@ class FieldStrengthEsmbFftMeasureHandler extends MeasureHandler {
 
 
         // Riasztasi tolerancia also es felso hatara
+        this.initAndSetDataset(3, data.obw_curve, this.unit, 'OBW', 'orange');
         this.initAndSetDataset(1, data.data_limit_max, this.unit, 'MAX limit', 'red');
         this.initAndSetDataset(2, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
         console.log('current min value:');

@@ -176,7 +176,7 @@ class Scheduler:
         current_job_start = pytz.utc.localize(self.schedule_data['run_date'])
         current_job_end = current_job_start + timedelta(seconds=self.measure_time)
 
-        equipment_schedules = Schedule.query.outerjoin(Schedule.job) \
+        equipment_schedules = db_session.query(Schedule).outerjoin(Schedule.job) \
             .filter(
             (Schedule.end_date >= current_job_start.strftime('%Y-%m-%d %H:%M:%S')) | (Schedule.end_date == None)) \
             .filter(Schedule.start_date <= current_job_end.strftime('%Y-%m-%d %H:%M:%S')) \

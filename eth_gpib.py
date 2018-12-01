@@ -60,9 +60,9 @@ class ResourceManager(Thread):
         try:
             addr_valid = ipaddress.ip_address(addr_to_check)
             try:
-                status = int(not subprocess.check_call(['ping', '-c1', str(addr_to_check)],
-                                                        stdout=subprocess.DEVNULL,
-                                                        stderr=subprocess.DEVNULL))
+                status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)],
+                                                       stdout=subprocess.DEVNULL,
+                                                       stderr=subprocess.DEVNULL))
             except:
                 app.kernel().app.logger.warning("TCPIP error occured on address:"+str(addr_to_check))
                 status = 0
@@ -274,6 +274,14 @@ class ResourceManager(Thread):
                 self.card.data_bits = self.data_bits
                 #print('act data bits:' + str(self.data_bits))
                 self.card.timeout = 20000
+                #TODO set cts rts
+                self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL, constants_visa.VI_ASRL_FLOW_RTS_CTS)
+                '''
+                constants.VI_ASRL_FLOW_NONE
+                constants.VI_ASRL_FLOW_XON_XOFF
+                constants.VI_ASRL_FLOW_RTS_CTS
+                constants.VI_ASRL_FLOW_DTR_DSR
+                '''
 
 
         def write(self, string_wr):
@@ -339,7 +347,10 @@ class ResourceManager(Thread):
                 self.card.parity = self.parity
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
+                self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
+                                             constants_visa.VI_ASRL_FLOW_RTS_CTS)
                 self.card.write(str(string_wr))
+
             else:
                 self.card.write(str(string_wr))
 
@@ -450,6 +461,8 @@ class ResourceManager(Thread):
                 self.card.parity = self.parity
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
+                self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
+                                             constants_visa.VI_ASRL_FLOW_RTS_CTS)
                 self.read_str = str(self.card.query(str(string_qr)))
             else:
                 self.read_str = str(self.card.query(str(string_qr)))
@@ -502,6 +515,8 @@ class ResourceManager(Thread):
                 self.card.parity = self.parity
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
+                self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
+                                             constants_visa.VI_ASRL_FLOW_RTS_CTS)
                 self.read_str = self.card.read()
             else:
                 self.read_str = self.card.read()

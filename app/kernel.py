@@ -264,7 +264,11 @@ class Kernel(Command, LoggableMixin):
         # flask_app.logger.addHandler(fmeter_logger)
         # SQL Alchemy logger add to logging
         engine_io_logger = logging.getLogger('engineio')
-        engine_io_logger.setLevel(self.app.config['LOGGING_LEVEL'])
+        engine_io_logger.setLevel(logging.WARNING)
+        self.app.logger.addHandler(engine_io_logger)
+
+        socket_io_logger = logging.getLogger('socketio')
+        socket_io_logger.setLevel(logging.WARNING)
         self.app.logger.addHandler(engine_io_logger)
 
         coloredlogs.set_level(level=self.app.config['LOGGING_LEVEL'])
@@ -712,6 +716,8 @@ class Server(Kernel, Command):
 
         from app.controllers.data import blueprint as data_blueprint
 
+        from app.controllers.eventlog import blueprint as eventlog_blueprint
+
         self.app.register_blueprint(measurements_blueprint)
         self.app.register_blueprint(narda_blueprint)
         self.app.register_blueprint(occupancy_hp_blueprint)
@@ -740,6 +746,7 @@ class Server(Kernel, Command):
         current_app.logger.info("- %s" % home_blueprint.name)
         self.app.register_blueprint(schedule_blueprint)
         self.app.register_blueprint(data_blueprint)
+        self.app.register_blueprint(eventlog_blueprint)
 
     def register_middlewares(self):
         self.app.logger.info("registering the middlewares")
