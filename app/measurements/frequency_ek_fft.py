@@ -287,10 +287,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         #print('ek freq correction:'+str(self.equipment_params['ek895_fft_freq_error']))
         calculation = dict(
             # freq_error=self.equipment_params['ek895_fft_freq_error'],
-            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) +
-                      self.equipment_params['ek_fft_freq_error'],
+            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)) +
+                      self.equipment_params['ek895_fft_freq_error'],
             right_freq=round(kwargs['obw_data']['right_freq'], 6) - (
-            self.config['frequency_f'] - float(self.esmb_freq)) + self.equipment_params['ek_fft_freq_error'],
+            self.config['frequency_f'] - float(self.ek_freq)) + self.equipment_params['ek895_fft_freq_error'],
 
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
@@ -320,7 +320,9 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         return [
                    self._convert_timestamp(data['time']),
                    str(self._convert_data(data['seek_freq'])),
-                   str(self._convert_data(data['seek_level']))
+                   str(self._convert_data(data['seek_level'])),
+                   str(self._convert_data(data['right_freq'])),
+                   str(self._convert_data(data['left_level']))
                ] + [d['y'] for d in data['chart']]
 
     def map_markers(self, index, marker):

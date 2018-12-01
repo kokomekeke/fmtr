@@ -407,7 +407,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         return [
                    self._convert_timestamp(data['time']),
                    str(self._convert_data(data['seek_freq'])),
-                   str(self._convert_data(data['seek_level']))
+                   str(self._convert_data(data['seek_level'])),
+                   str(self._convert_data(data['right_freq'])),
+                   str(self._convert_data(data['left_level']))
                ] + [d['y'] for d in data['chart']]
 
     def map_markers(self, index, marker):
