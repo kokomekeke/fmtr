@@ -306,13 +306,18 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         calculation = dict(
             # freq_error=self.equipment_params['esmb_fft_freq_error'],
             #seek_freq=kwargs['seek_freq']+float(self.equipment_params['esmb_fft_freq_error']),
+            left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) + self.equipment_params['esmb_fft_freq_error'],
+            right_freq=round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) + self.equipment_params['esmb_fft_freq_error'],
+
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
         )
 
         calculation_representation_builder = self.create_additional_calculation_builder(calculation) \
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append()
+            .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append()\
+            .physical_value('left_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
