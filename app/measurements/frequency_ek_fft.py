@@ -156,7 +156,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         left_freq = round(kwargs['obw_data']['left_freq'], 6)
         right_freq = round(kwargs['obw_data']['right_freq'], 6)
         self.ek_freq = int(norm_form)
-
+        self.obw_left_corr = (left_freq - (self.config['frequency_f'] - float(self.esmb_freq)))
+        self.obw_right_corr = right_freq - (self.config['frequency_f'] - float(self.esmb_freq))
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / (data_len-1))
 
@@ -176,7 +177,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                     x=frequency_corrected_current_x,  # here we need to add the ek895's receiver frequency
                     y=self.do_calculation(v, 0, self.SHIFT_NUMBER)
                 ))
-                if (float(frequency_corrected_current_x)>=(left_freq- (self.config['frequency_f'] - float(self.ek_freq)))) and ((float(frequency_corrected_current_x))<=right_freq- (self.config['frequency_f'] - float(self.ek_freq))):
+                if (float(frequency_corrected_current_x)>=self.obw_left_corr) and ((float(frequency_corrected_current_x))<=self.obw_right_corr):
 
                     obw_data.append(dict(
                         x=(start + (step * index * self.config['data_chunks_len'])),
@@ -199,7 +200,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                     y=self.do_calculation(max([float(i) for i in chunk]), 0,
                                           self.SHIFT_NUMBER)
                 ))
-                if (float(frequency_corrected_current_x)>=(left_freq- (self.config['frequency_f'] - float(self.ek_freq)))) and ((float(frequency_corrected_current_x))<=right_freq- (self.config['frequency_f'] - float(self.ek_freq))):
+                if (float(frequency_corrected_current_x)>=self.obw_left_corr) and ((float(frequency_corrected_current_x))<=self.obw_right_corr):
                     obw_data.append(dict(
                         x=(start + (step * index * self.config['data_chunks_len'])),
                         y=self.max_limit
@@ -251,7 +252,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         values = [float(d['y']) for d in kwargs['chart']]
 
         #print('curr freq error:'+str(self.equipment_params['ek895_fft_freq_error']))
-        print('curr obw to chart:'+str(kwargs['chart_obw']))
+        #print('curr obw to chart:'+str(kwargs['chart_obw']))
 
         return dict(
             **kwargs,
@@ -283,7 +284,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.logger.warning(
             "%s[%s] additional calculation seek freq corrected" % (self.name, self.measure.name) + str(kwargs['seek_freq']))
 
-        print('ek freq correction:'+str(self.equipment_params['ek895_fft_freq_error']))
+        #print('ek freq correction:'+str(self.equipment_params['ek895_fft_freq_error']))
         calculation = dict(
             # freq_error=self.equipment_params['ek895_fft_freq_error'],
             seek_freq=kwargs['seek_freq'],

@@ -145,7 +145,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
         self.equipment_params['ip_addr_f'] = additional_eq_db.ip_addr
         self.equipment_params['port_f'] = additional_eq_db.port
-        print('act db:' + str(additional_eq_db))
+        #print('act db:' + str(additional_eq_db))
 
         self.logger.info("full esmb fft config:" + str(self.config))
 
@@ -157,12 +157,12 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         # print('during the esmb_fft conf')
         super().config_equipment(self.equipment_params)
-        print('finished the esmb_fft conf')
+        #print('finished the esmb_fft conf')
 
     def tolerance_decision(self, **kwargs):
         # TODO decide by whole span max, looking for the max
         self.seek_level = float(round(kwargs['highest']['seek_level'], 6))
-        print('data from fft:' + str(self.seek_level))
+        #print('data from fft:' + str(self.seek_level))
 
         # TODO do dBuV/m calculation, use seek level!!!!
 
@@ -181,8 +181,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def optimize_data_for_chart(self, **kwargs):
         data = kwargs['result']
         # TODO handle not accetable data, here we can handle the exception
-        print('act data:' + str(data))
-        print('act data len:' + str(data))
+        #print('act data:' + str(data))
+        #print('act data len:' + str(data))
         data_len = len(data)
 
         self.calculate_chunk_len(data_len)
@@ -197,6 +197,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.antenna_factor = self.equipment_params['k_factor']
         left_freq = round(kwargs['obw_data']['left_freq'], 6)
         right_freq = round(kwargs['obw_data']['right_freq'], 6)
+        self.obw_left_corr=(left_freq- (self.config['frequency_f'] - float(self.esmb_freq)))
+        self.obw_right_corr=right_freq- (self.config['frequency_f'] - float(self.esmb_freq))
 
 
 
@@ -207,11 +209,11 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         index = 0
 
         self.antenna_factor = self.equipment_params['k_factor']
-        print('actual antenna factor:' + str(self.antenna_factor))
-        print('actual data for process:' + str(data))
+        #print('actual antenna factor:' + str(self.antenna_factor))
+        #print('actual data for process:' + str(data))
 
         if data_len < self.data_target_len * 2:
-            print('curr incoming data len:'+str(len(data)))
+            #print('curr incoming data len:'+str(len(data)))
             for v in data:
                 k_factor = self.antenna_factor + self.amp_k_fact + self.current_mixer_k_factor
 
@@ -237,7 +239,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.max_limit
                 ))
-                if (float(frequency_corrected_current_x)>=(left_freq- (self.config['frequency_f'] - float(self.esmb_freq)))) and ((float(frequency_corrected_current_x))<=right_freq- (self.config['frequency_f'] - float(self.esmb_freq))):
+                if (float(frequency_corrected_current_x)>=self.obw_left_corr and ((float(frequency_corrected_current_x))<=self.obw_right_corr)):
 
                     obw_data.append(dict(
                         x=(start + (step * index * self.config['data_chunks_len'])),
@@ -278,7 +280,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     x=frequency_corrected_current_x,
                     y=self.max_limit
                 ))
-                if (float(frequency_corrected_current_x)>=(left_freq- (self.config['frequency_f'] - float(self.esmb_freq)))) and ((float(frequency_corrected_current_x))<=right_freq- (self.config['frequency_f'] - float(self.esmb_freq))):
+                if (float(frequency_corrected_current_x)>=(self.obw_left_corr)) and ((float(frequency_corrected_current_x))<=self.obw_right_corr):
 
                     obw_data.append(dict(
                         x=(start + (step * index * self.config['data_chunks_len'])),
@@ -292,7 +294,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
                 index += 1
 
-        print('curr step:'+str(step)+'end index:'+str(index)+'curr chart data:'+str(chart_data))
+        #print('curr step:'+str(step)+'end index:'+str(index)+'curr chart data:'+str(chart_data))
 
         return dict(chart=chart_data, chart_limit_min=chart_limit_min_data, chart_limit_max=chart_limit_max_data, chart_obw=obw_data)
 
@@ -347,8 +349,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         frequency_corrected_left_freq = left_freq + self.equipment_params['esmb_fft_freq_error']
         frequency_corrected_right_freq = right_freq + self.equipment_params['esmb_fft_freq_error']
         frequency_corrected_seek_freq = seek_freq + self.equipment_params['esmb_fft_freq_error']
-        print('corrected OBW value left:'+str(frequency_corrected_left_freq))
-        print('corrected OBW value right:' + str(frequency_corrected_left_freq))
+        #print('corrected OBW value left:'+str(frequency_corrected_left_freq))
+        #print('corrected OBW value right:' + str(frequency_corrected_left_freq))
+        self.logger.info('ESMB-FFT corrected OBW value left:' + str(frequency_corrected_left_freq))
+        self.logger.info('ESMB-FFT corrected OBW value right:' + str(frequency_corrected_rigt_freq))
 
         return dict(
             **kwargs,
