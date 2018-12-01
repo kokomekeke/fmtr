@@ -2,96 +2,27 @@
 
 {% block title %} Index oldal {% endblock %}
 
+{% block head_scripts %}
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-home-equipment-info-view.html') }}">
+{% endblock %}
+
 {% block body %}
 
-<ul class="nav nav-tabs nav-justified" role="tablist">
-    <li class="active"><a href="#meas_state" data-toggle="tab">Mérések állapota</a></li>
-    <li><a href="#que_widgets" data-toggle="tab">Mérési sorok</a></li>
-    <li><a href="#events" data-toggle="tab" id="eventsLink">Eseménynapló</a></li>
-    <li><a href="#status" data-toggle="tab">Státusz</a></li>
-</ul>
 
-<div class="tab-content">
-    <div class="tab-pane active panel panel-default" id="meas_state">
-        <fmeter-measure-status-nav-bar
-            equipment-states="{{ equipment_states }}">
-        </fmeter-measure-status-nav-bar>
-    </div>
+<fmeter-status-nav-bar
+    equipment-states="{{ equipment_states }}">
+</fmeter-status-nav-bar>
 
-    <div class="tab-pane" id="que_widgets">
-    </div>
+<fmeter-home-equipment-info-view
+    equipment-info="{{ equipment_info }}"
+    equipment-info-endpoint="{{ url_for('home.equipment_info_endpoint') }}"
+    update-interval-ms="10000">
+</fmeter-home-equipment-info-view>
 
-    <div class="tab-pane" id="status">
-        {% include 'widgets/equipment_status.html' %}
-    </div>
+<div>
+    <strong>Verzió: </strong>{{ fmeter_info.version }}
+    <strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}
 </div>
-
-<!-- scripts for eventlog -->
-<script language="javascript">
-	$(document).ready(function() {
-		var fromDateDefault = new Date((new Date()).getTime() - 7 * 86400000).toISOString().slice(0, 10);
-		var toDateDefault = new Date().toISOString().slice(0, 10);
-		$("#fromDate").val(fromDateDefault);
-		$("#toDate").val(toDateDefault);
-	    var eventsLoading = false;
-
-		function beginExport() {
-			var downloadTab = window.open("/eventlog/export/" + $(this).attr("data-mime") + "&from_date=" + getDateFromDateTimePicker("fromDate") + "&to_date=" + getDateFromDateTimePicker("toDate"));
-			$("#exportModal").modal("hide");
-		}
-		
-		function showAskExportModal() {
-			$("#askExportModal").modal();
-		}
-		
-		function showExportModal() {
-			$("#exportModal").modal();
-		}
-		
-    	function loadEventLog(fromDate, toDate) {
-	        eventsLoading = true;
-    	    $("div#ajaxContent").html("Loading...");
-	        $.ajax({
-    	        url: "/eventlog/fromDate=" + fromDate + "&toDate=" + toDate,
-        	    method: "POST",
-	            success: function(data) {
-    	            if (data !== "FORMAT_ERROR") {
-						if (data === "TOO_MANY_RECORD") showAskExportModal();
-						else $("div#ajaxContent").html(data);
-					}
-        	    },
-	            error: function(a, b, c) {
-    	            alert("Failed to load eventlog!")
-        	    }
-	        }).always(function() {
-    	        eventsLoading = false;
-        	});
-	    }
-
-		function getDateFromDateTimePicker(id) {
-			return $("#" + id).data("DateTimePicker").viewDate().toDate().toISOString().slice(0, 10);
-		}
-
-		function beginLoadEventLog() {
-			if (!eventsLoading || confirm("Még fut az eseménynapló betöltése, biztos frissíted?"))
-            	loadEventLog(getDateFromDateTimePicker("fromDate"), getDateFromDateTimePicker("toDate"));
-		}
-
-    	$("a#eventsLink").click(beginLoadEventLog);
-	    $("a#eventRefreshButton").click(beginLoadEventLog);
-
-		$(".datepicker").datetimepicker({format: "YYYY-MM-DD", useCurrent:true});
-		$(".datepicker").on("blur", function() {
-			if (!moment(getDateFromDateTimePicker($(this).attr("id"))).isValid()) {
-				if ($(this).attr("id") === "fromDate") $(this).val(fromDateDefault);
-				else if ($(this).attr("id") === "toDate") $(this).val(toDateDefault);
-			}
-		});
-		
-		$("button.askExportModalButton, a#eventExport").click(showExportModal);
-		$("button.exportModalButton").click(beginExport);
-	});
-</script>
 
 {% endblock %}
 
