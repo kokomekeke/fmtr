@@ -317,7 +317,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
-        #print('CURR vis data:' + str(data['left_freq']))
+        print('CURR vis data:' + str(data))
         #print('CURR vis data:' + str(data['right_freq']))
 
         return [

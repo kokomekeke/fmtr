@@ -18,10 +18,12 @@ class EquipmentFrequencyEKFFT(Equipment):
     start_freq = 0
     stop_freq = 0
     freq_step = 0
+    mixer_fact=0
     obw = 0
     no_val = 0
     freqs = []
     obw_data = dict()
+    amp_k_fact=0
     highest = dict()
     ek_frequency=0
 
@@ -386,7 +388,9 @@ class EquipmentFrequencyEKFFT(Equipment):
             else:
                 self.average_maxhold(spectrum)
 
+
             # obw számítás, polinomiálás
+            self.calculate_right_lev()
             self.calculate_obw_normalized()
             self.calculate_highest_level_smh()
 
@@ -602,38 +606,29 @@ class EquipmentFrequencyEKFFT(Equipment):
         # interpolation end
 
     def calculate_highest_level_smh(self):
-        #TODO calculate with real frequencies
-        #ek_fft_error_freq = float(GlobalVar.get(key='ek895_fft_freq_error').value)
-
-        #TODO we should consider with error freq here
-        #TODO this interpolation method is corresponding to 200 page of SMH
-        freq_step=(self.stop_freq-self.start_freq)/(len(self.trac)-1)
-        print('INTERPOLATED trac:'+str(self.trac))
-
-        trac_interpolation = self.values
+        # TODO this interpolation method is corresponding to 200 page of SMH
+        freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
+        trac_interpolation = self.trac #only use the trac
+        print('CURR trac:'+str(trac_interpolation))
         self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
-        #print('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
-        #TODO carrying out the interpolation
-        print('INTERPOLATED EK-FFT:'+str(self.trac))
-        numerator_sum=0
-        denominator_sum=0
+        self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
+        # TODO carrying out the interpolation
+        numerator_sum = 0
+        denominator_sum = 0
+        for i in range(max_index - 3, max_index + 3, 1):
+            print('curr freq in interp:' + str((i * freq_step) + self.start_freq))
+            numerator_sum += float(trac_interpolation[i]) * ((i * freq_step) + self.start_freq)
+            denominator_sum += float(trac_interpolation[i])
 
-        numerator_sum_norm=0 #TODO doing norm
-        denominator_sum_norm=0 #TODO doing normalized freqs
-        for i in range(max_index-3, max_index+3, 1):
-            #print('curr freq+index in interp:'+str(i)+';'+str(float((i*freq_step)+self.start_freq+float(ek_fft_error_freq))))
-            numerator_sum+=float(float(trac_interpolation[i]))*((i*freq_step)+(float(self.start_freq)))
-            denominator_sum+=float(trac_interpolation[i])
-
-        seek_freq=numerator_sum/denominator_sum
+        seek_freq = numerator_sum / denominator_sum
 
         self.logger.warning('EK-FFT measured MAX value:' + str(max_level))
-        self.logger.warning('EK-FFT measured MAX index+freq:' + str(max_index)+',:'+str(freq_step))
-        #self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('EK-FFT measured MAX index+freq:' + str(max_index) + ',:' + str(freq_step))
+        # self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
         self.logger.warning('EK-FFT calculated MAX freq:' + str(seek_freq))
-        #seek freq is a frequency value what we calculate with the interpolation
-
+        # seek freq is a frequency value what we calculate with the interpolation
+        # TODO calculate the exact level in the knowledge of the exact frequency
         delta_level_corr_lookup = [1.42, 1.33, 1.23, 1.14, 1.05, 0.97, 0.89, 0.81, 0.74, 0.67, 0.61, 0.55, 0.49, 0.43,
                                    0.38, 0.33, 0.29, 0.25, 0.21, 0.18, 0.14, 0.12, 0.09, 0.07, 0.05, 0.04, 0.02, 0.01,
                                    0.01, 0.00, 0.00, 0.00]  # these corrections are in dB
@@ -644,24 +639,24 @@ class EquipmentFrequencyEKFFT(Equipment):
         if float(seek_freq) >= float((max_index * freq_step) + self.start_freq):
             # TODO on the right side
             freq_diff_right = float(seek_freq) - float((max_index * freq_step) + self.start_freq)
-            self.logger.warning('ESMB-FFT right side curr freq diff:' + str(freq_diff_right))
+            self.logger.warning('EK-FFT right side curr freq diff:' + str(freq_diff_right))
             freq_diff_rel = float(freq_diff_right) / float(freq_step)
 
         if float(seek_freq) < float((max_index * freq_step) + self.start_freq):
             # TODO on the left side
             freq_diff_left = float((max_index * freq_step) + self.start_freq) - float(seek_freq)
-            self.logger.warning('ESMB-FFT right side curr freq diff:' + str(freq_diff_left))
+            self.logger.warning('EK-FFT right side curr freq diff:' + str(freq_diff_left))
 
             freq_diff_rel = float(freq_diff_left) / float(freq_step)
         # TODO if rel freq diff greater than 0.5 let consider the mirrored lookup table
         if freq_diff_rel > 0.5:
             freq_diff_rel = freq_diff_rel - 0.5
 
-        self.logger.warning('ESMB-FFT rel freq diff:' + str(freq_diff_rel))
+        self.logger.warning('EK-FFT rel freq diff:' + str(freq_diff_rel))
         # TODO carry out the interpolation cycle
-        #print('curr len of lookup:' + str(len(delta_freq_corr_lookup)))
+        print('curr len of lookup:' + str(len(delta_freq_corr_lookup)))
         for i in range(0, len(delta_freq_corr_lookup)-1, 1):
-            # print('curr freq+index in interp:' + str(i) + ';' + str(float((i * freq_step) + self.start_freq )))
+            print('current index:' + str(delta_freq_corr_lookup[i]))
             if (float(freq_diff_rel) <= float(delta_freq_corr_lookup[i])) and (
                 float(freq_diff_rel) > float(delta_freq_corr_lookup[i + 1])):
                 level_corr = float(delta_level_corr_lookup[i])
@@ -671,11 +666,12 @@ class EquipmentFrequencyEKFFT(Equipment):
         except UnboundLocalError:
             level_corr=0
 
-        self.logger.warning('ESMB-FFT level corr:' + str(level_corr))
+        self.logger.warning('EK-FFT level corr:' + str(level_corr))
         seek_level = max_level + level_corr
 
         self.highest['seek_freq'] = seek_freq
         self.highest['seek_level'] = seek_level
+        # interpolation end
 
     def parse_trace(self, trac):
         splitted_trac = trac.split(",")
@@ -687,3 +683,54 @@ class EquipmentFrequencyEKFFT(Equipment):
             except ValueError as e:
                 self.logger.warning('float konvertalasi hiba: %s' % str(e))
         return spectrum_array
+
+    def calculate_right_lev(self):
+        print('curr values:' + str(self.values))
+        obw = [None] * len(self.values)
+        print('curr len of val:' + str(len(self.values)))
+        self.trac = [None] * len(self.values)
+        self.freqs = [None] * len(self.values)
+        act_freq = self.start_freq
+        # print(self.no_val)
+        # print(len(self.values))
+        self.logger.debug('data req obw:' + str(self.values))
+        for i, v in enumerate(self.values):
+            level = v
+            level_dbuv = level + 120
+            level_dbm = level + 13
+            obw[i] = level_dbm
+            self.freqs[i] = act_freq
+            self.trac[i] = level_dbuv + self.k_fact + self.amp_k_fact + self.mixer_fact
+            act_freq = act_freq + self.freq_step
+
+        obw_sum = 0
+        for i, v in enumerate(self.values):
+            obw_value_mw = 10 ** (obw[i] / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            obw_sum += obw_value_mw  # the result is the sum power on the observed band
+
+        border_value_mw = obw_sum * (((100 - self.obw) / 2) / 100)
+
+        left_pow = 0.0
+        i = 0
+        left_freq = 0
+        while left_pow < border_value_mw:
+            left_value_dbm = obw[i]
+            left_value_mw = 10 ** (
+                left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            left_pow += left_value_mw
+            left_freq = self.start_freq + (i * self.freq_step)
+            i += 1
+
+        self.obw_data['left_freq'] = left_freq
+
+        # right frequency calculation
+        right_pow = 0.0
+        right_freq = 0
+        i = self.no_val - 1
+        while right_pow < border_value_mw:
+            right_value_dbm = obw[i]
+            right_value_mw = 10 ** (
+                right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
+            right_pow += right_value_mw
+            right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
+            i -= 1
