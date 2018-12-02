@@ -317,12 +317,15 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
+        #print('CURR vis data:' + str(data['left_freq']))
+        #print('CURR vis data:' + str(data['right_freq']))
+
         return [
                    self._convert_timestamp(data['time']),
                    str(self._convert_data(data['seek_freq'])),
                    str(self._convert_data(data['seek_level'])),
                    str(self._convert_data(data['right_freq'])),
-                   str(self._convert_data(data['left_level']))
+                   str(self._convert_data(data['left_freq'])),
                ] + [d['y'] for d in data['chart']]
 
     def map_markers(self, index, marker):
