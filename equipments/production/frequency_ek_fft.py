@@ -636,11 +636,11 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         delta_level_corr_lookup = [1.42, 1.33, 1.23, 1.14, 1.05, 0.97, 0.89, 0.81, 0.74, 0.67, 0.61, 0.55, 0.49, 0.43,
                                    0.38, 0.33, 0.29, 0.25, 0.21, 0.18, 0.14, 0.12, 0.09, 0.07, 0.05, 0.04, 0.02, 0.01,
-                                   0.01, 0.00, 0.00]  # these corrections are in dB
+                                   0.01, 0.00, 0.00, 0.00]  # these corrections are in dB
         delta_freq_corr_lookup = [0.50, 0.48, 0.47, 0.45, 0.43, 0.41, 0.40, 0.38, 0.36, 0.35, 0.33, 0.31, 0.29, 0.28,
                                   0.26, 0.24, 0.23, 0.21, 0.19, 0.18, 0.16, 0.14, 0.13, 0.11, 0.10, 0.08, 0.06, 0.05,
                                   0.03, 0.02,
-                                  0.00]  # these corrections are in relative so we need multiply by the freq_step
+                                  0.00, 0.00]  # these corrections are in relative so we need multiply by the freq_step
         if float(seek_freq) >= float((max_index * freq_step) + self.start_freq):
             # TODO on the right side
             freq_diff_right = float(seek_freq) - float((max_index * freq_step) + self.start_freq)
@@ -660,11 +660,16 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.logger.warning('ESMB-FFT rel freq diff:' + str(freq_diff_rel))
         # TODO carry out the interpolation cycle
         #print('curr len of lookup:' + str(len(delta_freq_corr_lookup)))
-        for i in range(0, len(delta_freq_corr_lookup), 1):
+        for i in range(0, len(delta_freq_corr_lookup)-1, 1):
             # print('curr freq+index in interp:' + str(i) + ';' + str(float((i * freq_step) + self.start_freq )))
             if (float(freq_diff_rel) <= float(delta_freq_corr_lookup[i])) and (
                 float(freq_diff_rel) > float(delta_freq_corr_lookup[i + 1])):
                 level_corr = float(delta_level_corr_lookup[i])
+
+        try:
+            level_corr=float(level_corr)
+        except UnboundLocalError:
+            level_corr=0
 
         self.logger.warning('ESMB-FFT level corr:' + str(level_corr))
         seek_level = max_level + level_corr
