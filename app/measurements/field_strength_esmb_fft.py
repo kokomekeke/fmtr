@@ -406,10 +406,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
         return [
                    self._convert_timestamp(data['time']),
-                   str(self._convert_data(data['seek_freq'])),
-                   str(self._convert_data(data['seek_level'])),
-                   str(self._convert_data(data['right_freq'])),
-                   str(self._convert_data(data['left_level']))
+                   self._convert_data_safe(data, 'seek_freq'),
+                   self._convert_data_safe(data, 'seek_level'),
+                   self._convert_data_safe(data, 'right_freq'),
+                   self._convert_data_safe(data, 'left_freq')
                ] + [d['y'] for d in data['chart']]
 
     def map_markers(self, index, marker):
@@ -419,3 +419,11 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
             str(marker['text']),  # Comment
         ]
+
+    def generate_plot(self, measure_result: MeasureResult, ax):
+        points = measure_result.visualization_data['chart']
+
+        x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
+
+        ax.plot(x_values, y_values)
