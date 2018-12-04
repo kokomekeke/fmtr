@@ -73,6 +73,7 @@ def after_all_requests(response):
     db_session.close_session(thread_id=threading.get_ident())
     return response
 
+
 @blueprint.route("/timeseries/<int:measure_id>/", methods=['GET'])
 def timeseries(measure_id):
     measure_entity = db_session.query(Measure).get(measure_id)
@@ -81,13 +82,39 @@ def timeseries(measure_id):
         measure=measure_entity
     )
 
+
 @blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
 def api_timeseries(measure_id):
+    timeseries_params = request.get_json()
+    begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
+    end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
+    dataset_name = timeseries_params['keys']
+    measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
 
+    q = measure_entity.get_measure_results_by_interval(from_ts=begin, to_ts=end)
+
+    app.kernel().app.logger.info(
+        'Filtered timeseries for measure[%s:%s] with %s results: %s',
+        measure_entity.equipment.slug,
+        measure_entity.name,
+        q.count(),
+        json.dumps(timeseries_params),
+
+    )
+
+    value = lambda d: float(d.split(' ')[0])
+
+    dataset = [dict(
+        x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
+        y=value(r.additional_calculation_map[dataset_name[0]])
+    ) for r in q]
 
     sleep(3)
 
-    return jsonify([])
+    return jsonify([
+        dataset
+    ])
+
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):
@@ -399,11 +426,11 @@ def api_result_index(result_id, page, per_page, from_str, to_str):
 #     ) for r in results])
 
 @blueprint.route("/api/measure/schedules/<int:measure_id>/", defaults=dict(
-            page=1,
-            per_page=10,
-            from_str=None,
-            to_str=None
-        ))
+    page=1,
+    per_page=10,
+    from_str=None,
+    to_str=None
+))
 def api_schedule_index(measure_id, page, per_page, from_str, to_str):
     page = int(request.args.get('page') or page)
     per_page = int(request.args.get('per_page') or per_page)
@@ -956,7 +983,7 @@ def main_schedule_measurement(equipment_slug):
 
             measure = db_session.query(Measure).get(request.form['measure_id'])
 
-            #TODO: A frontend ellenőrzést átírni, hogy a backend-et használja!
+            # TODO: A frontend ellenőrzést átírni, hogy a backend-et használja!
             sched_form = SchedulerForm()
             if not sched_form.validate():
                 return jsonify({

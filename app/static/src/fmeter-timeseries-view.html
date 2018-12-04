@@ -32,6 +32,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             :host {
                 display: inline-block;
                 position: relative;
+                width: 100%;
+                @apply: --layout-vertical;
             }
 
             :host > div {
@@ -44,6 +46,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
 
+
         </style>
 
         <iron-ajax
@@ -54,24 +57,32 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 url="/api/timeseries/[[measureId]]/"
                 loading="{{loading}}"
                 body="[[timeseriesParams]]"
-                last-response="{{data}}"
+                last-response="{{data.datasets}}"
                 auto="[[timeseriesParams]]">
         </iron-ajax>
 
-        <div>
-            <fmeter-datetime-picker-element label="Ettől" date="{{timeseriesParams.begin}}"></fmeter-datetime-picker-element>
-            <fmeter-datetime-picker-element label="Eddig" date="{{timeseriesParams.end}}"></fmeter-datetime-picker-element>
-            <paper-button on-tap="onFilter">Szűrés</paper-button>
+        <div class="layout horizontal">
+            <div class="flex">
+                <div class="layout-load" hidden="[[!loading]]">
+                    <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+                    <label hidden="[[!loading]]">Mérések betöltése ...</label>
+                </div>
+
+                <div>
+                    <canvas id="canvas" hidden="[[loading]]"></canvas>
+                </div>
+            </div>
+            <div>
+                <div>
+                    <fmeter-datetime-picker-element label="Ettől"
+                                                    date="{{timeseriesParams.begin}}"></fmeter-datetime-picker-element>
+                    <fmeter-datetime-picker-element label="Eddig"
+                                                    date="{{timeseriesParams.end}}"></fmeter-datetime-picker-element>
+                    <paper-button on-tap="onFilter">Szűrés</paper-button>
+                </div>
+            </div>
         </div>
 
-        <div class="layout-load" hidden="[[!loading]]">
-                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
-                <label hidden="[[!loading]]">Mérések betöltése ...</label>
-        </div>
-
-        <div hidden="[[loading]]">
-            <canvas id="canvas" width="400" height="400"></canvas>
-        </div>
 
     </template>
 
@@ -99,48 +110,23 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                     timeseriesParams: {
                         type: Object,
-                        notify: true
-                    },
-
-                    visualizationId: {
-                        type: String
-                    },
-                    slug: {
-                        type: String
-                    },
-                    resultName: {
-                        type: String
-                    },
-                    handlerName: {
-                        type: String
-                    },
-                    dataKey: {
-                        type: String
-                    },
-                    labelsKey: {
-                        type: String
-                    },
-                    horizontalTitle: {
-                        type: String
-                    },
-                    verticalTitle: {
-                        type: String
-                    },
-                    horizontalUnit: {
-                        type: String
-                    },
-                    verticalUnit: {
-                        type: String
-                    },
-
-                    frame: {
-                        type: Object,
                         notify: true,
+                        value: () => {
+                            return {
+                                begin: null,
+                                end: null
+                            };
+                        }
                     },
                 };
             }
 
-
+            static get observers() {
+                return [
+                    'observeData(data)',
+                    'observeDatasets(data.datasets)',
+                ];
+            }
 
             ready() {
                 super.ready();
@@ -151,16 +137,72 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 super.connectedCallback();
                 this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.end', moment().format('YYYY-MM-DD 23:59:59'));
+                this.set('timeseriesParams.keys', ['median']);
+
+
+            }
+
+            observeData(data) {
+                console.debug('observe data', data);
+
+                let scales = {
+                    yAxes: [{
+                        scaleLabel: {
+                            display: true,
+                            //labelString: 'Idő',
+                            labelString: 'dd',
+                        },
+                    }],
+                    xAxes: [{
+                        type: "time",
+                        ticks: {
+                            autoSkip: true,
+                            maxTicksLimit: 20
+                        },
+                        time: {
+                            displayFormats: {
+                                second: "YYYY-MM-DD HH:mm:ss"
+                            },
+                            unit: "second"
+                        }
+                    }]
+                };
+
+                this.set('options.scales', scales);
+                this.set('data.labels', []);
+            }
+
+            observeDatasets(datasets) {
+                console.debug('observe data', this.data);
             }
 
             onFilter() {
-                this.$.timeseriesAjax.generateRequest();
+                console.debug('filter for', this.timeseriesParams);
+
+                let request = this.$.timeseriesAjax.generateRequest();
+
+                //element.set('data.datasets', datasets);
+                request.completes.then(
+                    (req) => {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug('filtered data', response);
+                        this.set('data.datasets', response);
+                    },
+                    (rejected) => {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn('filter error', error);
+                    }
+                );
             }
 
 
         }
 
         window.customElements.define(FmeterTimeseriesView.is, FmeterTimeseriesView);
+
 
 
     </script>
