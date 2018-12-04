@@ -648,7 +648,7 @@ class MeasureService(LoggableMixin):
 
     @staticmethod
     def do_calculation(value, k_factor, shift_number):
-        return round(float(shift_number) + float(k_factor) + float(value), 2)
+        return round(float(shift_number) + float(k_factor) + float(value), 6)
 
     @property
     def queue_socket_name(self):
@@ -1102,6 +1102,18 @@ class MeasureService(LoggableMixin):
 
     def _convert_data(self, value):
         return ('%.' + str(self.DATA_PRECISION) + 'f') % value
+
+    def _convert_data_safe(self, data: dict, key):
+        """
+        Megadott preciziora konvertalja a map egyik erteket, vagy hibas kulccsal ter vissza
+        :param data:
+        :param key:
+        :return:
+        """
+        try:
+            return self._convert_data(data[key])
+        except KeyError as e:
+            return 'Hiányzó adat tulajdonság "%s"' % e
 
     def _convert_timestamp(self, ts):
         """

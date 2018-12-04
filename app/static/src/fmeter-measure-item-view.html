@@ -115,7 +115,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             <span class="label label-info">[[measure.id]]</span>
 
-            <a href="[[measurementEditorEndpoint]][[measure.id]]" disabled="[[disabled]]">
+            <a href="[[measurementEditorEndpoint]][[measure.id]]" target="_blank" disabled="[[disabled]]">
                 <paper-button raised class="small" disabled="[[disabled]]">
                     <iron-icon icon="fmeter-icons:settings" aria-hidden="true"></iron-icon>
                     <label>Szerkesztés</label>
@@ -194,11 +194,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                                     </td>
                                     <td>
-										<template is="dom-if" if="{{!isScheduleInfinite(schedule)}}">
+										<template is="dom-if" if="{{!isScheduleRecurring(schedule)}}">
 											<moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
 													   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
 										</template>
-										<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
+										<template is="dom-if" if="{{isScheduleRecurring(schedule)}}">
 											Végtelen
 										</template>
                                     </td>
@@ -208,8 +208,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                     </td>
                                     <td>
                                         <label>
-											[[schedule.run_type]]
-											<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
+											[[schedule.type_translated]]
+											<template is="dom-if" if="{{isScheduleRecurring(schedule)}}">
 												<br />
 												[[schedule.type_meta_text]]
 											</template>
@@ -220,9 +220,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                     <td class="layout center">
                                         <span class="label label-info">[[schedule.id]]</span>
                                     </td>
-                                    <td class="layout center">
-                                        <paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
-                                    </td>
+									<!-- #1075 #FIXME: Mivel nem működik ki lett véve
+									<td class="layout center">
+										<paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
+									</td>
+									-->
                                     <td class="layout center">
                                         <paper-icon-button icon="fmeter-icons:delete"
                                                            class="btn-danger"
@@ -270,18 +272,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
     <script>
         class FmeterMeasureItemView extends Polymer.Element {
-			isScheduleInfinite(schedule) {
-				return schedule.type == "infinite";
-			}
-			
-			getSchedulePeriodValue(schedule) {
-				const metadata = JSON.parse(schedule.trigger_metadata);
-				return metadata.period_value;
-			}
-			
-			getSchedulePeriodUnit(schedule) {
-				const metadata = JSON.parse(schedule.trigger_metadata);
-				return metadata.period_unit;
+			isScheduleRecurring(schedule) {
+				return schedule.type == "infinite" || schedule.type == "interval";
 			}
 			
             static get is() {

@@ -281,7 +281,10 @@ class ScheduleConfirmModal {
 		let _this = this;
 		this.baseSettingItems = [];
 		this.baseSettingInputs.forEach(function(input) {
-			if ((input.type !== "radio" || input.checked) && input.type !== "hidden") _this.baseSettingItems.push(new ScheduleConfirmModalItem(input));
+			if ((input.type !== "radio" || input.checked) &&
+				input.type !== "hidden" &&
+				(input.getAttribute("class") !== null && input.getAttribute("class").indexOf("hidden") === -1))
+				_this.baseSettingItems.push(new ScheduleConfirmModalItem(input));
 		});
 	}
 	
@@ -307,7 +310,7 @@ class ScheduleConfirmModal {
 			this.baseSettingItems[i].refresh();
 			baseSettingsContainer.append(this.baseSettingItems[i].getFormatedContent("li", "label", "span", "span"));
 		}
-		this.modalContent.append($("#dashboard h5").html());
+		this.modalContent.append("Pareméterek");
 		this.modalContent.append(baseSettingsContainer);
 		
 		this.createScheduleSettingItems();
@@ -361,6 +364,7 @@ class ScheduleConfirmModalItem {
 				if (this.element.type === "radio") this.text = this.findElementAndGetContent(this.element.parentElement, "LABEL").innerHTML;
 				else this.text = this.element.value;
 			} else throw new TypeError("Unsupported element!");
+			this.text = this.text.replace(/&amp;/g, "&");
 		}
 		
 		setDescription() {

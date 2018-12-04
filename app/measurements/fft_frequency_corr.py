@@ -207,7 +207,6 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
                 ))
                 index += 1
 
-        #print('curr step:' + str(step) + 'end index:' + str(index) + 'curr chart data:' + str(chart_data))
         return dict(chart=chart_data)
 
     def map_start_status(self, **kwargs):
@@ -384,3 +383,11 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
             str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
             str(marker['text']),  # Comment
         ]
+
+    def generate_plot(self, measure_result: MeasureResult, ax):
+        points = measure_result.visualization_data['chart']
+
+        x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
+
+        ax.plot(x_values, y_values)

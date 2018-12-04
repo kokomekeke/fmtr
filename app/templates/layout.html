@@ -12,13 +12,17 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/c3/c3.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-datetimepicker.min.css') }}"/>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}"/>
-    <!--   <link rel="stylesheet" href="{{ url_for('static', filename='css/sgx_waterfall.css') }}" />
-       <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/color.css') }}" />
-       <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/icon.css') }}" />
-       <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/black/easyui.css') }}" /> -->
+
+    {# <!-- Legacy waterfall megjelenito maradvany TODO: remove? -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/sgx_waterfall.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/color.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/icon.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='node_modules/jquery_easyui/themes/black/easyui.css') }}" />
+    <script type="text/javascript" src="{{ url_for('static', filename='node_modules/jquery_easyui/jquery.easyui.min.js') }}"></script>
+    #}
+
     <script type="text/javascript"
             src="{{ url_for('static', filename='node_modules/jquery/dist/jquery.min.js') }}"></script>
-    <!-- <script type="text/javascript" src="{{ url_for('static', filename='node_modules/jquery_easyui/jquery.easyui.min.js') }}"></script> -->
     <script type="text/javascript"
             src="{{ url_for('static', filename='node_modules/datatables.net/js/jquery.dataTables.js') }}"></script>
     <script type="text/javascript"
@@ -37,6 +41,7 @@
             src="{{ url_for('static', filename='js/hu.js') }}"></script>
     <script type="text/javascript"
             src="{{ url_for('static', filename='node_modules/cleave.js/dist/cleave.min.js') }}"></script>
+
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_chart.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/charts/measure_result.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/base.js') }}"></script>
@@ -46,21 +51,17 @@
     <script type="text/javascript" src="{{ url_for('static', filename='js/export/logger.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/export/widget.js') }}"></script>
     <script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}"></script>
-    <!-- <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall.js') }}"></script>
-     <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_fileinputstream.js') }}"></script>
-     <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_reader.js') }}"></script>
-     <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_reader.js') }}"></script> -->
-    <script type="text/javascript" src="{{ url_for('static',filename='js/sgx_cwaterfall.js') }}"></script>
-    <script type="text/javascript"
-            src="{{ url_for('static',filename='js/sgx_cwaterfall_fileinputstream.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static',filename='js/sgx_cwaterfall_reader.js') }}"></script>
-    <script type="text/javascript" src="{{ url_for('static',filename='js/sgx_cwaterfall_reader.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/std_err.js') }}"></script>
 
-    <script type="text/javascript" src="{{ url_for('static',filename='js/std_err.js') }}"></script>
+    {#  <!-- Legacy waterfall megjelenito maradvany TODO: remove? -->
+    <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_fileinputstream.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('static', filename='js/sgx_cwaterfall_reader.js') }}"></script>
+    #}
 
 
     <link rel="import" href="{{ url_for('static', filename='src/fmeter-system-clock-element.html') }}">
-    <link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-status-nav-bar.html') }}">
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-status-nav-bar.html') }}">
 
     {% block head_scripts %}{% endblock %}
 </head>

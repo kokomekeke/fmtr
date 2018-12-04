@@ -1109,6 +1109,13 @@ class ExportImageFileWriter(LoggableMixin):
 
     def __init__(self, working_directory, output_filename, dpi, width, height):
         super().__init__()
+        self.logger.debug('Generate image to %s/%s, dpi=%s, width=%s, height=%s',
+            working_directory,
+            output_filename,
+            dpi,
+            width,
+            height
+        )
         self.working_directory = working_directory
         self.output_filename = output_filename
         self.width = width

@@ -2,29 +2,27 @@
 
 {% block title %} Index oldal {% endblock %}
 
+{% block head_scripts %}
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-home-equipment-info-view.html') }}">
+{% endblock %}
+
 {% block body %}
 
-<ul class="nav nav-tabs nav-justified" role="tablist">
-    <li class="active"><a href="#meas_state" data-toggle="tab">Mérések állapota</a></li>
-    <li><a href="#que_widgets" data-toggle="tab">Mérési sorok</a></li>
-    <li><a href="#status" data-toggle="tab">Státusz</a></li>
-</ul>
 
-<div class="tab-content">
-    <div class="tab-pane active panel panel-default" id="meas_state">
-        <fmeter-measure-status-nav-bar
-            equipment-states="{{ equipment_states }}">
-        </fmeter-measure-status-nav-bar>
-    </div>
+<fmeter-status-nav-bar
+    equipment-states="{{ equipment_states }}">
+</fmeter-status-nav-bar>
 
-    <div class="tab-pane" id="que_widgets">
-    </div>
+<fmeter-home-equipment-info-view
+    equipment-info="{{ equipment_info }}"
+    equipment-info-endpoint="{{ url_for('home.equipment_info_endpoint') }}"
+    update-interval-ms="10000">
+</fmeter-home-equipment-info-view>
 
-    <div class="tab-pane" id="status">
-        {% include 'widgets/equipment_status.html' %}
-    </div>
+<div>
+    <strong>Verzió: </strong>{{ fmeter_info.version }}
+    <strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}
 </div>
-
 
 {% endblock %}
 

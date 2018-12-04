@@ -147,9 +147,9 @@ class QueueHandler(LoggableMixin):
         :param measure_name: Name of measurement
         :return:
         """
-        #TODO request eq_name from schedule db
-        eq_name='narda'
-        #self.measure = kernel.service(eq_name)
+        # TODO request eq_name from schedule db
+        eq_name = 'narda'
+        # self.measure = kernel.service(eq_name)
         with app.flask_app.app_context():
             if self.running_job['schedule_id'] == schedule_id:
                 self.measure.close()
@@ -163,8 +163,8 @@ class QueueHandler(LoggableMixin):
             self.emit_queue_change(socketio=kernel.socketio)
 
     def emit_queue_change(self, socketio):
-        #TODO problem not get into this change
-        #print('EMMIT QUEUE CHANGE')
+        # TODO problem not get into this change
+        # print('EMMIT QUEUE CHANGE')
 
         self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure_name)
         socket = socketio
@@ -172,13 +172,13 @@ class QueueHandler(LoggableMixin):
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
             self.measure_name, self.running_job, len(self.queue)))
 
-
-        #print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job)+','+str(self.measure_name))
+        # print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job)+','+str(self.measure_name))
         emit_queue = list(self.queue)
 
-        emit_queue.reverse()  #TODO it stuck the process
+        emit_queue.reverse()  # TODO it stuck the process
         time.sleep(0.2)
-        #print('CURR EMIT queue:'+str(emit_queue))
+        self.logger.debug("Queue emitted to Socket: \n JOB: %s \n EMIT_QUEUE: %s" % (str(self.run_job),
+                                                                                     str(emit_queue)))
         socket.emit('process_queue_' + str(self.que_id), dict(
             running_job=self.running_job,
             queue=emit_queue

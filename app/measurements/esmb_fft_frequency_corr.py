@@ -110,7 +110,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         pass
 
     def config_equipment(self, config):
-        print("configing eq in esmb fft freq corr")
+        #print("configing eq in esmb fft freq corr")
         self.config = config
         self.config['no_val_f'] = self.NO_VAL
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
@@ -145,7 +145,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         self.session.tick(freq_error=frequency_error_forward, **kwargs)
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizng data for charts fft freq corr")
+        #print("optimizng data for charts fft freq corr")
         data = kwargs['result']
         data_len = len(data)
         self.calculate_chunk_len(data_len)
@@ -166,7 +166,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         if data_len < self.data_target_len * 2:
             for v in data:
                 k_factor = self.antenna_factor + self.amp_k_fact + self.current_mixer_k_factor
-                print('current_k_factor1:' + str(k_factor))
+                #print('current_k_factor1:' + str(k_factor))
 
                 current_x = (start + (step * index))
                 # Frekvencia korrekció a kimért változóból
@@ -189,7 +189,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                 k_factor = self.antenna_factor + self.amp_k_fact + self.equipment_params[
                     'esmb_fft_mixer']
                 # k_factor=current_esmb_k_factor + current_esmb_amp_k_fact + current_mixer_k_factor
-                print('current_k_factor2:' + str(k_factor))
+                #print('current_k_factor2:' + str(k_factor))
 
                 current_x = (start + (step * index * self.config['data_chunks_len']))
                 # Frekvencia korrekció a kimért változóból
@@ -205,13 +205,13 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
                 ))
                 index += 1
 
-        print('curr step esmb-fft corr:' + str(step) + 'end index:' + str(index) + 'curr chart data:' + str(chart_data))
+        #print('curr step esmb-fft corr:' + str(step) + 'end index:' + str(index) + 'curr chart data:' + str(chart_data))
 
         return dict(chart=chart_data)
 
     def map_start_status(self, **kwargs):
         base_kwargs = super().map_start_status(**kwargs)
-        print('Act results:' + str(kwargs))
+        #print('Act results:' + str(kwargs))
 
         self.result_max = self.SHIFT_NUMBER + \
                           float(self.equipment_params['k_factor']) + \
@@ -233,7 +233,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
 
     def map_chart_data(self, **kwargs):
         super().map_chart_data(**kwargs)
-        print('data to chart:' + str(kwargs))
+        #print('data to chart:' + str(kwargs))
         values = [float(d['y']) for d in kwargs['chart']]
 
         return dict(
@@ -255,7 +255,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
     def get_additional_calculation(self, **kwargs):
         self.logger.warning("%s[%s] additional calculation" % (self.name, self.measure.name))
         # self.logger.debug('Input: %s' % json.dumps(kwargs, indent=4, sort_keys=True))
-        print('calc data:' + str(kwargs))
+        #print('calc data:' + str(kwargs))
         calculation = dict(
             # obw=kwargs['obw_data']['band'],
             # obw_left=kwargs['obw_data']['left_freq'],
@@ -284,7 +284,7 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         return equipment.measure(self.equipment_params, self.esmb_measure)
 
     # def run(self):
-    #     print("running in esmb fft")
+    #     #print("running in esmb fft")
     #     # TODO hogyan számoljuk ki a várható min maxot
     #     self.esmb_measure = app.kernel().service('field_strength_esmb')
     #     result_max = self.SHIFT_NUMBER + float(self.equipment_params['k_factor']) + self.esmb_measure.amp_k_fact + \
@@ -399,3 +399,11 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
             str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
             str(marker['text']),  # Comment
         ]
+
+    def generate_plot(self, measure_result: MeasureResult, ax):
+        points = measure_result.visualization_data['chart']
+
+        x_values = [self.get_representable_value(p['x'], measure_result.created_at) for p in points]
+        y_values = [self.get_representable_value(p['y'], measure_result.created_at) for p in points]
+
+        ax.plot(x_values, y_values)
