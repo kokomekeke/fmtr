@@ -177,7 +177,8 @@ class QueueHandler(LoggableMixin):
 
         emit_queue.reverse()  # TODO it stuck the process
         time.sleep(0.2)
-        # print('CURR EMIT queue+job:'+str(self.run_job)+';'+str(emit_queue)+'\n')
+        self.logger.debug("Queue emitted to Socket: \n JOB: %s \n EMIT_QUEUE: %s" % (str(self.run_job),
+                                                                                     str(emit_queue)))
         socket.emit('process_queue_' + str(self.que_id), dict(
             running_job=self.running_job,
             queue=emit_queue
