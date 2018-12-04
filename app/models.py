@@ -959,6 +959,8 @@ class EventLog(db.Model, ModelJsonable):
         d = super().to_json(additional_attributes=additional_attributes,
                             blacklisted_attributes=blacklisted_attributes)
         d['alert'] = self.alert
+        d['measure'] = self.measure
+        d['equipment'] = self.equipment
         return d
 
     def __str__(self):
