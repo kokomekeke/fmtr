@@ -91,7 +91,11 @@ def api_timeseries(measure_id):
     dataset_name = timeseries_params['keys']
     measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
 
-    q = measure_entity.get_measure_results_by_interval(from_ts=begin, to_ts=end)
+    q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
+        MeasureRun.measure_id == measure_entity.id,
+        MeasureRun.start_at > begin,
+        MeasureRun.start_at < end,
+    ]).order_by(asc(MeasureResult.created_at))
 
     app.kernel().app.logger.info(
         'Filtered timeseries for measure[%s:%s] with %s results: %s',
@@ -104,16 +108,28 @@ def api_timeseries(measure_id):
 
     value = lambda d: float(d.split(' ')[0])
 
-    dataset = [dict(
-        x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
-        y=value(r.additional_calculation_map[dataset_name[0]])
-    ) for r in q]
+    datasets = [
+        dict(
+            label=LabelMap.get_label('additional_calculations', dataset_name[0]),
+            type='line',
+            fill=False,
+            lineTension=0,
+            pointRadius=0,
+            pointBorderWidth=0,
+            borderWidth=1,
+            pointBorderColor='transparent',
+            pointBackgroundColor='transparent',
+            borderColor='rgba(0, 76, 153, 0.9)',
+            data=[dict(
+                x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
+                y=value(r.additional_calculation_map[dataset_name[0]])
+            ) for r in q]
+        )
+    ]
 
     sleep(3)
 
-    return jsonify([
-        dataset
-    ])
+    return jsonify(datasets)
 
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")

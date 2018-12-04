@@ -11,6 +11,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/iron-resizable-behavior/iron-resizable-behavior.html">
+<link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
 <link rel="import" href="../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
 <link rel="import" href="../bower_components/paper-progress/paper-progress.html">
@@ -47,6 +48,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
 
+
         </style>
 
         <iron-ajax
@@ -74,10 +76,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </div>
             <div>
                 <div>
-                    <fmeter-datetime-picker-element label="Ettől"
-                                                    date="{{timeseriesParams.begin}}"></fmeter-datetime-picker-element>
-                    <fmeter-datetime-picker-element label="Eddig"
-                                                    date="{{timeseriesParams.end}}"></fmeter-datetime-picker-element>
+                    <fmeter-datetime-picker-element
+                            label="Ettől"
+                            date="{{timeseriesParams.begin}}">
+                    </fmeter-datetime-picker-element>
+                    <fmeter-datetime-picker-element
+                            label="Eddig"
+                            date="{{timeseriesParams.end}}">
+                    </fmeter-datetime-picker-element>
+
+
+
                     <paper-button on-tap="onFilter">Szűrés</paper-button>
                 </div>
             </div>
@@ -135,21 +144,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             connectedCallback() {
                 super.connectedCallback();
+
                 this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.end', moment().format('YYYY-MM-DD 23:59:59'));
                 this.set('timeseriesParams.keys', ['median']);
-
-
-            }
-
-            observeData(data) {
-                console.debug('observe data', data);
 
                 let scales = {
                     yAxes: [{
                         scaleLabel: {
                             display: true,
-                            //labelString: 'Idő',
                             labelString: 'dd',
                         },
                     }],
@@ -169,7 +172,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 };
 
                 this.set('options.scales', scales);
-                this.set('data.labels', []);
+
+
+
+            }
+
+            observeData(data) {
+                console.debug('observe data', data);
+
+
+
+
+
             }
 
             observeDatasets(datasets) {
@@ -188,6 +202,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         let response = req.response;
                         console.debug('filtered data', response);
                         this.set('data.datasets', response);
+
+                        this.set('options.scales.xAxes.0.ticks.min', this.timeseriesParams.begin);
+                        this.set('options.scales.xAxes.0.ticks.max', this.timeseriesParams.end);
+
+                        this.set('data.labels', []);
                     },
                     (rejected) => {
                         // failed request, argument is an object
@@ -202,8 +221,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         }
 
         window.customElements.define(FmeterTimeseriesView.is, FmeterTimeseriesView);
-
-
 
     </script>
 </dom-module>

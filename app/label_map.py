@@ -374,7 +374,7 @@ labels = {
         'k_factor': 'K factor',
         'auto_export': 'Export ha kész',
     },
-    'additional_calculations': {
+            'additional_calculations': {
         'min': 'Min',
         'max': 'Max',
         'range': 'Range',
