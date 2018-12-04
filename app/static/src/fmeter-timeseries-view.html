@@ -63,6 +63,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 auto="[[timeseriesParams]]">
         </iron-ajax>
 
+        <iron-ajax
+                id="inputAjax"
+                method="GET"
+                handle-as="json"
+                content-type="application/json"
+                url="/api/additional_calculations/"
+                last-response="{{inputs}}"
+                auto>
+        </iron-ajax>
+
         <div class="layout horizontal">
             <div class="flex">
                 <div class="layout-load" hidden="[[!loading]]">
@@ -180,7 +190,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             observeData(data) {
                 console.debug('observe data', data);
 
+                this.set('options.scales.xAxes.0.ticks.min', this.timeseriesParams.begin);
+                this.set('options.scales.xAxes.0.ticks.max', this.timeseriesParams.end);
 
+                this.set('data.labels', []);
 
 
 

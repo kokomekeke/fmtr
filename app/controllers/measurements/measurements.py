@@ -82,6 +82,10 @@ def timeseries(measure_id):
         measure=measure_entity
     )
 
+@blueprint.route("/api/additional_calculations/", methods=['GET'])
+def api_additional_calculations():
+    return jsonify(LabelMap.get_label_value_map('additional_calculations'))
+
 
 @blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
 def api_timeseries(measure_id):
@@ -108,9 +112,8 @@ def api_timeseries(measure_id):
 
     value = lambda d: float(d.split(' ')[0])
 
-    datasets = [
-        dict(
-            label=LabelMap.get_label('additional_calculations', dataset_name[0]),
+    datasets = [dict(
+            label=LabelMap.get_label('additional_calculations', d),
             type='line',
             fill=False,
             lineTension=0,
@@ -122,12 +125,9 @@ def api_timeseries(measure_id):
             borderColor='rgba(0, 76, 153, 0.9)',
             data=[dict(
                 x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
-                y=value(r.additional_calculation_map[dataset_name[0]])
+                y=value(r.additional_calculation_map[d])
             ) for r in q]
-        )
-    ]
-
-    sleep(3)
+        ) for d in dataset_name]
 
     return jsonify(datasets)
 
