@@ -121,6 +121,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <label>Szerkesztés</label>
                 </paper-button>
             </a>
+
+            <!--TODO: vegig kell vezetni az url parameterkent, hogy url_forral lehessen resolvolni-->
+            <a href="/timeseries/[[measure.id]]/">
+                <paper-button raised class="small">
+                    <iron-icon icon="fmeter-icons:access-time" aria-hidden="true"></iron-icon>
+                    <label>Idősor</label>
+                </paper-button>
+            </a>
             <paper-button raised class="small" on-tap="onRun" disabled="[[disabled]]">
                 <iron-icon icon="fmeter-icons:play-arrow" aria-hidden="true"></iron-icon>
                 <label>Indítás most</label>

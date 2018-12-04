@@ -71,6 +71,13 @@ def after_all_requests(response):
     db_session.close_session(thread_id=threading.get_ident())
     return response
 
+@blueprint.route("/timeseries/<int:measure_id>/", methods=['GET'])
+def timeseries(measure_id):
+    measure_entity = db_session.query(Measure).get(measure_id)
+    return render_template(
+        'measurements/timeseries.html',
+        measure=measure_entity
+    )
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):
