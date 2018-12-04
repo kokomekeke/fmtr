@@ -4,6 +4,8 @@ import threading
 import traceback
 from datetime import datetime
 from datetime import timedelta
+from datetime import time
+from time import sleep
 
 import eventlet
 import jsonpickle
@@ -78,6 +80,14 @@ def timeseries(measure_id):
         'measurements/timeseries.html',
         measure=measure_entity
     )
+
+@blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
+def api_timeseries(measure_id):
+
+
+    sleep(3)
+
+    return jsonify([])
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):

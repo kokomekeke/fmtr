@@ -11,13 +11,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/iron-resizable-behavior/iron-resizable-behavior.html">
-<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
+<link rel="import" href="../bower_components/paper-button/paper-button.html">
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
+<link rel="import" href="../bower_components/paper-progress/paper-progress.html">
+
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-marker-view.html">
 <link rel="import" href="fmeter-chart-context-mixin.html">
 <link rel="import" href="fmeter-chart-property-mixin.html">
 <link rel="import" href="fmeter-chart-resize-mixin.html">
+<link rel="import" href="fmeter-datetime-picker-element.html">
 
 <script type="text/javascript" src="../node_modules/chart.js/dist/Chart.bundle.js"></script>
 <script type="text/javascript"
@@ -43,20 +46,31 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         </style>
 
-        <!--<iron-ajax-->
-                <!--id="markerGetterAjax"-->
-                <!--method="GET"-->
-                <!--handle-as="json"-->
-                <!--content-type="application/json"-->
-                <!--url="/markers/[[frame.id]]"-->
-                <!--last-response="{{points}}"-->
-                <!--auto="[[frame.id]]">-->
-        <!--</iron-ajax>-->
+        <iron-ajax
+                id="timeseriesAjax"
+                method="POST"
+                handle-as="json"
+                content-type="application/json"
+                url="/api/timeseries/[[measureId]]/"
+                loading="{{loading}}"
+                body="[[timeseriesParams]]"
+                last-response="{{data}}"
+                auto="[[timeseriesParams]]">
+        </iron-ajax>
 
         <div>
-            <canvas id="canvas"></canvas>
+            <fmeter-datetime-picker-element label="Ettől" date="{{timeseriesParams.begin}}"></fmeter-datetime-picker-element>
+            <fmeter-datetime-picker-element label="Eddig" date="{{timeseriesParams.end}}"></fmeter-datetime-picker-element>
+            <paper-button on-tap="onFilter">Szűrés</paper-button>
+        </div>
 
-            <!--<fmeter-marker-view id="markers" canvas-id="canvas" measure-result-id="[[frame.id]]" points="[[points]]"></fmeter-marker-view>-->
+        <div class="layout-load" hidden="[[!loading]]">
+                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+                <label hidden="[[!loading]]">Mérések betöltése ...</label>
+        </div>
+
+        <div hidden="[[loading]]">
+            <canvas id="canvas" width="400" height="400"></canvas>
         </div>
 
     </template>
@@ -78,6 +92,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             static get properties() {
                 return {
+                    measureId: {
+                        type: String,
+                        notify: true
+                    },
+
+                    timeseriesParams: {
+                        type: Object,
+                        notify: true
+                    },
+
                     visualizationId: {
                         type: String
                     },
@@ -116,12 +140,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 };
             }
 
-            static get observers() {
-                return [
-                    'observeFrame(frame)',
-                    'observeMarkers(frame, points)',
-                ];
-            }
+
 
             ready() {
                 super.ready();
@@ -130,31 +149,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             connectedCallback() {
                 super.connectedCallback();
-                visualization.changeOptions(this.options, this);
-                // this.$.markers.observePoints(points);
+                this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
+                this.set('timeseriesParams.end', moment().format('YYYY-MM-DD 23:59:59'));
             }
 
-            observeMarkers(frame, points) {
-                console.debug('observe markers', points);
-                this.$.markers.observePoints(points);
-                this.$.markers.render();
+            onFilter() {
+                this.$.timeseriesAjax.generateRequest();
             }
 
-            observeFrame(frame) {
-                console.debug('observe frame', frame);
-
-                try {
-                    // visualization.changeOptions(this.options, this);
-                    visualization.changeData(this.data, frame, this);
-                    this.set('data.labels', []);
-
-                    this.$.markers.render();
-                } catch (err) {
-                    console.warn(err);
-                }
-
-                this.$.markers.render();
-            }
 
         }
 
