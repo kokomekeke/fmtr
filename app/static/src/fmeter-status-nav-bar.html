@@ -170,14 +170,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 return alert_level;
             }
 
-            _computeShortName(name) {
-                return name.split(" ")[0]
-            }
-
-            _computeDetailedName(name) {
-                return name.split(" ")[1]
-            }
-
             navigate(event) {
                 window.location.href = `/measurements/${this.get('equipmentStates')[event.model.index].slug}`;
             }

@@ -85,8 +85,8 @@ class IsWorking:
 
                     states.append(dict(
                                        slug=eq.slug,
-                                       name=dict(code=eq.name.split()[0],
-                                                 detail=eq.name.split()[1]),
+                                       name=dict(code=eq.name.split(" ")[0],
+                                                 detail=" ".join(eq.name.split(" ")[1:])),
                                        running_measure=running_measure,
                                        is_running=is_running,
                                        alert_level=alert_level
