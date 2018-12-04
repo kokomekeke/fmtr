@@ -194,11 +194,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                                     </td>
                                     <td>
-										<template is="dom-if" if="{{!isScheduleInfinite(schedule)}}">
+										<template is="dom-if" if="{{!isScheduleRecurring(schedule)}}">
 											<moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
 													   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
 										</template>
-										<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
+										<template is="dom-if" if="{{isScheduleRecurring(schedule)}}">
 											Végtelen
 										</template>
                                     </td>
@@ -208,8 +208,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                     </td>
                                     <td>
                                         <label>
-											[[schedule.run_type]]
-											<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
+											[[schedule.type_translated]]
+											<template is="dom-if" if="{{isScheduleRecurring(schedule)}}">
 												<br />
 												[[schedule.type_meta_text]]
 											</template>
@@ -272,19 +272,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
     <script>
         class FmeterMeasureItemView extends Polymer.Element {
-			isScheduleInfinite(schedule) {
-				return schedule.type == "infinite";
+			isScheduleRecurring(schedule) {
+				return schedule.type == "infinite" || schedule.type == "interval";
 			}
 			
-			getSchedulePeriodValue(schedule) {
-				const metadata = JSON.parse(schedule.trigger_metadata);
-				return metadata.period_value;
-			}
-			
-			getSchedulePeriodUnit(schedule) {
-				const metadata = JSON.parse(schedule.trigger_metadata);
-				return metadata.period_unit;
-			}
+			/*getScheduleType(schedule) {
+				return schedule.get_type();
+			}*/
 			
             static get is() {
                 return 'fmeter-measure-item-view';
