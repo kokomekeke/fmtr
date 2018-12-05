@@ -261,7 +261,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             delay_time=self.equipment_params['delay_time'],
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=frequency_corrected_seek_freq,
-
+            obw=frequency_corrected_right_freq - frequency_corrected_left_freq,
             right_freq=frequency_corrected_right_freq,
             left_freq=frequency_corrected_left_freq,
             obw_curve=kwargs['chart_obw'],
@@ -318,7 +318,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
-        print('CURR vis data:' + str(data))
+        #print('CURR vis data:' + str(data['obw']))
         #print('CURR vis data:' + str(data['right_freq']))
 
         return [
