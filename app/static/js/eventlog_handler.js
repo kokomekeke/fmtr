@@ -1,5 +1,5 @@
 class EventLogHandler {
-	constructor() {
+	constructor(fromDate, toDate) {
 		this.container = $("#ajaxContent");
 		this.eventDataTable = $("#eventDataTable");
 		this.askExportModal = $("#askExportModal");
@@ -11,7 +11,13 @@ class EventLogHandler {
 		this.eventsLoading = false;
 		
 		this.initControls();
-		this.loadEventLog(this.fromDateDefault, this.toDateDefault);
+		
+		if (fromDate.length === 0 && toDate.length === 0) {
+			fromDate = this.fromDateDefault;
+			toDate = this.toDateDefault;
+		}
+		
+		this.loadEventLog(fromDate, toDate);
 	}
 	
 	beginExport(button) {
@@ -39,12 +45,12 @@ class EventLogHandler {
 		let _this = this;
 		this.fromDateElement.datetimepicker({format: "YYYY-MM-DD", useCurrent: true, defaultDate: this.fromDateDefault});
 		this.fromDateElement.on("blur", function() {
-			if (!moment(this.val()).isValid()) $(this).val(_this.fromDateDefault);
+			if (!moment(_this.getDateFromDateTimePicker(this)).isValid()) $(this).val(_this.fromDateDefault);
 		});
 		
 		this.toDateElement.datetimepicker({format: "YYYY-MM-DD", useCurrent: true, defaultDate: this.toDateDefault});
 		this.toDateElement.on("blur", function() {
-			if (!moment(this.val()).isValid()) $(this).val(_this.toDateDefault);
+			if (!moment(_this.getDateFromDateTimePicker(this)).isValid()) $(this).val(_this.toDateDefault);
 		});
 	}
 	
@@ -56,7 +62,16 @@ class EventLogHandler {
 		this.exportModal.modal();
 	}
 	
+	clearTableContent() {
+		let child = this.eventDataTable.find("tbody")[0].childNodes[0];
+		while (typeof child !== "undefined") {
+			this.eventDataTable.find("tbody")[0].removeChild(child);
+			child = this.eventDataTable.find("tbody")[0].childNodes[0];
+		}
+	}
+	
 	prepareTable(events) {
+		this.clearTableContent();
 		for (let i = 0; i<events.length; i++) {
 			let row = document.createElement("tr");
 			let	idCell = document.createElement("td"),
@@ -66,18 +81,18 @@ class EventLogHandler {
 			idCell.innerHTML = events[i].id;
 			timestampCell.innerHTML = events[i].timestamp;
 			messageCell.innerHTML = events[i].message;
-			if (typeof events[i].equipment !== "undefined" && typeof events[i].measure !== "undefined")
-				measureCell.innerHTML = "<label>" + events[i].equipment + "</label><span>:</span><label>" + events[i].measure + "</label>";
+			if (events[i].equipment !== null && events[i].measure !== null)
+				measureCell.innerHTML = "<label>" + events[i].equipment.name + "</label><span> : </span><label>" + events[i].measure.name + "</label>";
 			else measureCell.innerHTML = "-";
 			row.append(idCell, timestampCell, messageCell, measureCell);
 			this.eventDataTable.find("tbody").append(row);
-			this.eventDataTable.css("display", "table");
+			console.log(events[i]);
 		}
+		this.eventDataTable.css("display", "table");
 	}
 	
 	formatTable() {
 		this.eventDataTable.DataTable( {
-			destroy: true,
 			"order": [[ 2, "desc" ]],
 			initComplete: function () {
 				this.api().columns().every( function () {
@@ -99,13 +114,17 @@ class EventLogHandler {
 		let _this = this;
 		if (this.eventsLoading && !confirm("Még fut az eseménynapló betöltése, biztos frissíted?")) return;
 		this.eventsLoading = true;
-		//this.container.html("Loading...");
 		$.ajax({
 			url: "/eventlog/get_events/" + fromDate + "&" + toDate,
 			method: "POST",
 			success: function(data) {
-				_this.prepareTable(data);
-				_this.formatTable();
+				if (data === "TOO_MANY_RECORD") _this.showAskExportModal();
+				else if (data === "FORMAT_ERROR") alert(data);
+				else {
+					_this.eventDataTable.DataTable().destroy(); //need to destroy before reload
+					_this.prepareTable(data);
+					_this.formatTable();
+				}
 			},
 			error: function(a, b, c) {
 				alert("Failed to load eventlog!")
@@ -115,5 +134,7 @@ class EventLogHandler {
 		});
 	}
 	
-	
+	getDateFromDateTimePicker(picker) {
+		return $(picker).data("DateTimePicker").date().toISOString().slice(0, 10)
+	}
 }
