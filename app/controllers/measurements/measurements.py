@@ -4,6 +4,8 @@ import threading
 import traceback
 from datetime import datetime
 from datetime import timedelta
+from datetime import time
+from time import sleep
 
 import eventlet
 import jsonpickle
@@ -70,6 +72,64 @@ current_kernel = app.kernel()
 def after_all_requests(response):
     db_session.close_session(thread_id=threading.get_ident())
     return response
+
+
+@blueprint.route("/timeseries/<int:measure_id>/", methods=['GET'])
+def timeseries(measure_id):
+    measure_entity = db_session.query(Measure).get(measure_id)
+    return render_template(
+        'measurements/timeseries.html',
+        measure=measure_entity
+    )
+
+@blueprint.route("/api/additional_calculations/", methods=['GET'])
+def api_additional_calculations():
+    return jsonify(LabelMap.get_label_value_map('additional_calculations'))
+
+
+@blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
+def api_timeseries(measure_id):
+    timeseries_params = request.get_json()
+    begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
+    end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
+    dataset_name = timeseries_params['keys']
+    measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
+
+    q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
+        MeasureRun.measure_id == measure_entity.id,
+        MeasureRun.start_at > begin,
+        MeasureRun.start_at < end,
+    ]).order_by(asc(MeasureResult.created_at))
+
+    app.kernel().app.logger.info(
+        'Filtered timeseries for measure[%s:%s] with %s results: %s',
+        measure_entity.equipment.slug,
+        measure_entity.name,
+        q.count(),
+        json.dumps(timeseries_params),
+
+    )
+
+    value = lambda d: float(d.split(' ')[0])
+
+    datasets = [dict(
+            label=LabelMap.get_label('additional_calculations', d),
+            type='line',
+            fill=False,
+            lineTension=0,
+            pointRadius=0,
+            pointBorderWidth=0,
+            borderWidth=1,
+            pointBorderColor='transparent',
+            pointBackgroundColor='transparent',
+            borderColor='rgba(0, 76, 153, 0.9)',
+            data=[dict(
+                x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
+                y=value(r.additional_calculation_map[d])
+            ) for r in q]
+        ) for d in dataset_name]
+
+    return jsonify(datasets)
 
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
@@ -382,11 +442,11 @@ def api_result_index(result_id, page, per_page, from_str, to_str):
 #     ) for r in results])
 
 @blueprint.route("/api/measure/schedules/<int:measure_id>/", defaults=dict(
-            page=1,
-            per_page=10,
-            from_str=None,
-            to_str=None
-        ))
+    page=1,
+    per_page=10,
+    from_str=None,
+    to_str=None
+))
 def api_schedule_index(measure_id, page, per_page, from_str, to_str):
     page = int(request.args.get('page') or page)
     per_page = int(request.args.get('per_page') or per_page)
@@ -939,7 +999,7 @@ def main_schedule_measurement(equipment_slug):
 
             measure = db_session.query(Measure).get(request.form['measure_id'])
 
-            #TODO: A frontend ellenőrzést átírni, hogy a backend-et használja!
+            # TODO: A frontend ellenőrzést átírni, hogy a backend-et használja!
             sched_form = SchedulerForm()
             if not sched_form.validate():
                 return jsonify({
