@@ -594,7 +594,9 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         shift_number=measure_service.SHIFT_NUMBER,
         total_count=total_count,
         pagination=pagination,
-        today=datetime.today())
+        today=datetime.today(),
+        tomorrow=datetime.today() + timedelta(days=1)
+    )
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/event_log", methods=['GET'])
