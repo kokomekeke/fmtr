@@ -4,6 +4,7 @@ import visa
 
 from equipments.equipment_base import *
 from app.models import GlobalVar
+import numpy as np
 
 current_kernel = app.kernel()
 
@@ -326,7 +327,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # obw számítás, polinomiálás
             self.calculate_right_lev()
             self.calculate_obw_normalized()
-            self.calculate_highest_level_smh()
+            self.calculate_highest_level_parabolic()
 
             self.logger.info('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
 
@@ -559,6 +560,79 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # interpolation end
 
+    def calculate_highest_level_parabolic(self):
+        # TODO this interpolation method is corresponding to 200 page of SMH
+        freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
+        trac_interpolation = self.trac #only use the trac
+        print('CURR trac:'+str(trac_interpolation))
+        self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
+        (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
+        left_level = trac_interpolation[max_index - 1]
+        right_level = trac_interpolation[max_index + 1]
+        max_freq=((max_index * freq_step) + self.start_freq)
+        left_freq=(((max_index-1) * freq_step) + self.start_freq)
+        right_freq=(((max_index-1) * freq_step) + self.start_freq)
+
+
+        self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
+        # TODO carrying out the interpolation
+        numerator_sum = 0
+        denominator_sum = 0
+
+
+        for i in range(max_index - 3, max_index + 3, 1):
+            print('curr freq in interp:' + str((i * freq_step) + self.start_freq))
+            numerator_sum += float(trac_interpolation[i]) * ((i * freq_step) + self.start_freq)
+            denominator_sum += float(trac_interpolation[i])
+
+        seek_freq = numerator_sum / denominator_sum
+
+        self.logger.warning('ESMB-FFT measured MAX value:' + str(max_level))
+        self.logger.warning('ESMB-FFT measured MAX index+freq:' + str(max_index) + ',:' + str(freq_step))
+        # self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('ESMB-FFT calculated MAX freq:' + str(seek_freq))
+        # seek freq is a frequency value what we calculate with the interpolation
+        # TODO calculate the exact level in the knowledge of the exact frequency
+
+        if float(seek_freq) >= float((max_index * freq_step) + self.start_freq):
+            # TODO on the right side
+            freq_diff_right = float(seek_freq) - float((max_index * freq_step) + self.start_freq)
+            self.logger.warning('ESMB-FFT right side curr freq diff:' + str(freq_diff_right))
+            freq_diff_rel = float(freq_diff_right) / float(freq_step)
+
+        if float(seek_freq) < float((max_index * freq_step) + self.start_freq):
+            # TODO on the left side
+            freq_diff_left = float((max_index * freq_step) + self.start_freq) - float(seek_freq)
+            self.logger.warning('ESMB-FFT right side curr freq diff:' + str(freq_diff_left))
+
+            freq_diff_rel = float(freq_diff_left) / float(freq_step)
+        # TODO if rel freq diff greater than 0.5 let consider the mirrored lookup table
+        if freq_diff_rel > 0.5:
+            freq_diff_rel = freq_diff_rel - 0.5
+        #TODO parabolic points definition
+        parab_1_freq=23211
+        parab_2_freq=12121
+        parab_3_freq=212121
+
+        parab_1_level =32
+        parab_2_level =121
+        parab_3_level =22
+
+        Freq_paramteters=np.array([[(parab_1_freq**2), (parab_1_freq**2), 1],[(parab_2_freq**2), (parab_2_freq**2), 1],[(parab_3_freq**2), (parab_3_freq**2), 1]])
+        Level_parameters=np.array([[parab_1_level],[parab_2_level],[parab_3_level]])
+        #TODO calculateing the coefficients from the parab coordinates
+        print('CURR freq matrix:'+str(Freq_paramteters))
+        print('CURR level matrix:' + str(Level_parameters))
+
+        Parabolic_coefficients = np.dot(np.linalg.inv(Freq_paramteters.T*Level_parameters))
+
+        print('CURR parabolic coefficients:'+str(Parabolic_coefficients))
+
+
+        self.highest['seek_freq'] = seek_freq
+        self.highest['seek_level'] = 100
+        # interpolation end
+
     def calculate_highest_level_smh(self):
         # TODO this interpolation method is corresponding to 200 page of SMH
         freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
@@ -566,6 +640,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('CURR trac:'+str(trac_interpolation))
         self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
+
+
         self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
         # TODO carrying out the interpolation
         numerator_sum = 0
