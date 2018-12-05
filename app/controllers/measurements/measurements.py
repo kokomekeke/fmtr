@@ -765,6 +765,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         measure=measurement_model,
         config=model,
         today=datetime.today(),
+        tomorrow=datetime.today() + timedelta(days=1),
         **forms)
 
 
