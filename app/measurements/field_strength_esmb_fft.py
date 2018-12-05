@@ -308,7 +308,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             #seek_freq=kwargs['seek_freq']+float(self.equipment_params['esmb_fft_freq_error']),
             left_freq=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) + self.equipment_params['esmb_fft_freq_error'],
             right_freq=round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) + self.equipment_params['esmb_fft_freq_error'],
-
+            obw=(round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) + self.equipment_params['esmb_fft_freq_error'])-(round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) + self.equipment_params['esmb_fft_freq_error']),
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
         )
@@ -317,7 +317,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV/m').append()\
             .physical_value('left_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append()
+            .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -370,6 +371,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
             right_freq=frequency_corrected_right_freq,
             left_freq=frequency_corrected_left_freq,
+            obw=frequency_corrected_right_freq-frequency_corrected_left_freq,
             data_limit_max=kwargs['chart_limit_max'],
             data_limit_min=kwargs['chart_limit_min'],
             alert=self.alert_status,
@@ -411,7 +413,8 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                    self._convert_data_safe(data, 'seek_freq'),
                    self._convert_data_safe(data, 'seek_level'),
                    self._convert_data_safe(data, 'right_freq'),
-                   self._convert_data_safe(data, 'left_freq')
+                   self._convert_data_safe(data, 'left_freq'),
+                   self._convert_data_safe(data, 'obw'),
                ] + [d['y'] for d in data['chart']]
 
     def map_markers(self, index, marker):
