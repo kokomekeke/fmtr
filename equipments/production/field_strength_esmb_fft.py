@@ -567,11 +567,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('CURR trac:'+str(trac_interpolation))
         self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
+        left_left_level=trac_interpolation[max_index - 2]
         left_level = trac_interpolation[max_index - 1]
         right_level = trac_interpolation[max_index + 1]
+        right_right_level=trac_interpolation[max_index +2]
+
         max_freq=((max_index * freq_step) + self.start_freq)
+        left_left_freq=(((max_index-2) * freq_step) + self.start_freq)
         left_freq=(((max_index-1) * freq_step) + self.start_freq)
         right_freq=(((max_index+11) * freq_step) + self.start_freq)
+        right_right_freq = (((max_index + 2) * freq_step) + self.start_freq)
 
 
         self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
@@ -594,51 +599,55 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # seek freq is a frequency value what we calculate with the interpolation
         # TODO calculate the exact level in the knowledge of the exact frequency
 
-        if float(seek_freq) >= float((max_index * freq_step) + self.start_freq):
-            # TODO on the right side
-            freq_diff_right = float(seek_freq) - float((max_index * freq_step) + self.start_freq)
-            self.logger.warning('ESMB-FFT right side curr freq diff:' + str(freq_diff_right))
-            freq_diff_rel = float(freq_diff_right) / float(freq_step)
-
-        if float(seek_freq) < float((max_index * freq_step) + self.start_freq):
-            # TODO on the left side
-            freq_diff_left = float((max_index * freq_step) + self.start_freq) - float(seek_freq)
-            self.logger.warning('ESMB-FFT right side curr freq diff:' + str(freq_diff_left))
-
-            freq_diff_rel = float(freq_diff_left) / float(freq_step)
-        # TODO if rel freq diff greater than 0.5 let consider the mirrored lookup table
-        if freq_diff_rel > 0.5:
-            freq_diff_rel = freq_diff_rel - 0.5
-        #TODO parabolic points definition
-
         print('FREQ to LU, left:'+str(left_freq)+',max:'+str(max_freq)+',right:'+str(right_freq))
+
+        parab_0_freq = float(left_left_freq)
         parab_1_freq=float(left_freq)
         parab_2_freq=float(max_freq)
         parab_3_freq=float(right_freq)
+        parab_4_freq = float(right_right_freq)
 
+        parab_0_level = left_left_level
         parab_1_level =left_level
         parab_2_level =max_level
         parab_3_level =right_level
+        parab_4_level = right_right_level
 
-
-        Freq_paramteters=np.array([[1, (parab_1_freq*2), (parab_1_freq**2)],[1, (parab_2_freq*2), (parab_2_freq**2)],[1, (parab_3_freq*2), (parab_3_freq**2)]])
-
-        #Freq_paramteters=np.array([[(parab_1_freq**2), (parab_1_freq*2), 1],[(parab_2_freq**2), (parab_2_freq*2), 1],[(parab_3_freq**2), (parab_3_freq*2), 1]])
-        Level_parameters=np.array([[parab_1_level],[parab_2_level],[parab_3_level]])
+        #Freq_paramteters=np.array([[(parab_0_freq**2), (parab_0_freq), 1],[(parab_1_freq**2), (parab_1_freq), 1],[(parab_2_freq**2), (parab_2_freq), 1],[(parab_3_freq**2), (parab_3_freq), 1], [(parab_4_freq**2),(parab_4_freq), 1]])
+        #Level_parameters=np.array([[parab_0_level],[parab_1_level],[parab_2_level],[parab_3_level], [parab_4_level]])
+            
+        #TODO quadratic from 5 points
+        Freq_paramteters = np.array([[(parab_1_freq ** 2), (parab_1_freq), 1], [(parab_2_freq ** 2), (parab_2_freq), 1],
+                                     [(parab_3_freq ** 2), (parab_3_freq), 1]])
+        Level_parameters = np.array([[parab_1_level], [parab_2_level], [parab_3_level]])
         #TODO calculateing the coefficients from the parab coordinates
         print('CURR freq matrix:'+str(Freq_paramteters))
         print('CURR level matrix:' + str(Level_parameters))
-
         Parabolic_coefficients = np.dot(np.linalg.inv(Freq_paramteters), Level_parameters)
         #np.dot(np.linalg.inv(K), E_z)
+        end = 100
+        iter_step = (right_freq-left_freq)/((end)-1)
 
-        print('CURR parabolic coefficients:'+str(Parabolic_coefficients))
+        for i in range(0, end, 1):
+            iter_freq=(left_freq + (i * iter_step))
+            print('FRE in iter:'+str(iter_freq))
+            iter_level=float((float(Parabolic_coefficients[0]) * (iter_freq) ** 2) + (Parabolic_coefficients[1] * (iter_freq)) + Parabolic_coefficients[2])
+            if i==0:
+                seek_level_2=iter_level
+            else:
+                if seek_level_2<=iter_level:
+                    seek_level_2=iter_level
+                    seek_freq_2=iter_freq
 
-        seek_level=(float(Parabolic_coefficients[0])*(seek_freq**2))+(Parabolic_coefficients[1]*seek_freq)+Parabolic_coefficients[2]
+        #print('CURR parabolic coefficients:a;'+str(Parabolic_coefficients[2])+';b:'+str(Parabolic_coefficients[1])+';c:'+str(Parabolic_coefficients[0]))
+        seek_level=float((float(Parabolic_coefficients[0])*(seek_freq**2))+(Parabolic_coefficients[1]*seek_freq)+Parabolic_coefficients[2])
 
-        print('CURR seek level:'+str(seek_level))
-        self.highest['seek_freq'] = float(seek_freq)
-        self.highest['seek_level'] = seek_level[0]
+        print('calculated seek freq 2:' + str(seek_freq_2))
+        print('calculated seek level 2:' + str(seek_level_2))
+        print('calculated seek freq:' + str(seek_freq))
+        print('calculated seek level:'+str(seek_level))
+        self.highest['seek_freq'] = seek_freq
+        self.highest['seek_level'] = seek_level
         # interpolation end
 
     def calculate_highest_level_smh(self):

@@ -6,6 +6,7 @@ import visa
 from pyvisa import constants
 
 from equipments.equipment_base import *
+import numpy as np
 
 
 @kernel.service_decorator('fft_frequency_corr_eq', slug='fft_frequency_corr')
@@ -528,6 +529,65 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
         return float(seek_freq)
+        # interpolation end
+
+    def calculate_highest_level_parabolic(self):
+        # TODO this interpolation method is corresponding to 200 page of SMH
+        freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
+        trac_interpolation = self.trac #only use the trac
+        print('CURR trac:'+str(trac_interpolation))
+        self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
+        (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
+        left_level = trac_interpolation[max_index - 1]
+        right_level = trac_interpolation[max_index + 1]
+        max_freq=((max_index * freq_step) + self.start_freq)
+        left_freq=(((max_index-1) * freq_step) + self.start_freq)
+        right_freq=(((max_index+11) * freq_step) + self.start_freq)
+
+
+        self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
+        # TODO carrying out the interpolation
+        numerator_sum = 0
+        denominator_sum = 0
+
+
+        for i in range(max_index - 3, max_index + 3, 1):
+            print('curr freq in interp:' + str((i * freq_step) + self.start_freq))
+            numerator_sum += float(trac_interpolation[i]) * ((i * freq_step) + self.start_freq)
+            denominator_sum += float(trac_interpolation[i])
+
+        seek_freq = numerator_sum / denominator_sum
+
+        self.logger.warning('ESMB-FFT measured MAX value:' + str(max_level))
+        self.logger.warning('ESMB-FFT measured MAX index+freq:' + str(max_index) + ',:' + str(freq_step))
+        # self.logger.warning('EK-FFT calculated MAX value:' + str(seek_level))
+        self.logger.warning('ESMB-FFT calculated MAX freq:' + str(seek_freq))
+        # seek freq is a frequency value what we calculate with the interpolation
+        # TODO calculate the exact level in the knowledge of the exact frequency
+
+        print('FREQ to LU, left:'+str(left_freq)+',max:'+str(max_freq)+',right:'+str(right_freq))
+        parab_1_freq=float(left_freq)
+        parab_2_freq=float(max_freq)
+        parab_3_freq=float(right_freq)
+
+        parab_1_level =left_level
+        parab_2_level =max_level
+        parab_3_level =right_level
+
+        Freq_paramteters=np.array([[(parab_1_freq**2), (parab_1_freq), 1],[(parab_2_freq**2), (parab_2_freq), 1],[(parab_3_freq**2), (parab_3_freq), 1]])
+        Level_parameters=np.array([[parab_1_level],[parab_2_level],[parab_3_level]])
+        #TODO calculateing the coefficients from the parab coordinates
+        print('CURR freq matrix:'+str(Freq_paramteters))
+        print('CURR level matrix:' + str(Level_parameters))
+
+        Parabolic_coefficients = np.dot(np.linalg.inv(Freq_paramteters), Level_parameters)
+        #np.dot(np.linalg.inv(K), E_z)
+
+        #print('CURR parabolic coefficients:a;'+str(Parabolic_coefficients[2])+';b:'+str(Parabolic_coefficients[1])+';c:'+str(Parabolic_coefficients[0]))
+        seek_level=float((float(Parabolic_coefficients[0])*(seek_freq**2))+(Parabolic_coefficients[1]*seek_freq)+Parabolic_coefficients[2])
+
+        self.highest['seek_freq'] = seek_freq
+        self.highest['seek_level'] = seek_level
         # interpolation end
 
     def calculate_highest_level_smh(self):
