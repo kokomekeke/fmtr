@@ -796,6 +796,7 @@ def main_create_measurement(equipment_slug):
         service=measure_service,
         measure=Measure(),
         today=datetime.today(),
+        tomorrow=datetime.today() + timedelta(days=1),
         **forms)
 
 
