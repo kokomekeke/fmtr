@@ -162,6 +162,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     </fmeter-measure-configuration-view>
 
                     <fmeter-measure-result-index-view
+                            id="resultList"
                             begin-timestamp="[[beginTimestamp]]"
                             end-timestamp="[[endTimestamp]]"
                             opened="[[opened]]"
@@ -534,6 +535,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         console.warn('measure delete failed', error);
                     }
                 );
+            }
+
+            updateResult() {
+                if (this.opened) {
+                    console.log('update results');
+                    this.$.resultList.$.runIndexAjax.generateRequest();
+                }
             }
         }
 

@@ -437,7 +437,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         self.set('numberOfExports', data.num_of_runs);
                     }
                 });
-
             }
 
             observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint) {
@@ -566,6 +565,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         console.warn(FmeterMeasureIndexView.is, 'export start failed', error);
                     }
                 );
+            }
+
+            updateResults() {
+                this.shadowRoot.querySelectorAll('fmeter-measure-item-view').forEach((element) => {
+                    element.updateResult();
+                });
             }
         }
 

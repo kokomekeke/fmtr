@@ -109,6 +109,12 @@ window.addEventListener('current_meas_state_changed', function (e) {
         $('#saveMeasurementButton').prop('disabled', false);
     }
 
+    try {
+        $('#measureIndexView')[0].updateResults();
+    } catch (err) {
+        console.warn(err);
+    }
+
     console.log('current_meas_state_changed');
 });
 
