@@ -179,6 +179,8 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in self.session.data['chart']]
+        print('curr values:' + str(values))
+        print('curr max values:' + str(values))
         return dict(
             **kwargs,
             min = min(values),

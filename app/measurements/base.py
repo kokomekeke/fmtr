@@ -1336,6 +1336,7 @@ class MeasureService(LoggableMixin):
 
                 # Maximum vonal
                 maximum = alert.max_limit
+                #print('CURR context2:'+str(context))
                 if alert.has_max_limit(parameters=self.config):
                     if maximum > context['max']:
                         context['max'] = maximum
@@ -1360,6 +1361,7 @@ class MeasureService(LoggableMixin):
                             context['min'] = minimum
                     except TypeError:
                         context['min']=0
+                    #print('CURR context:'+str(context))
                     context['data_limit_min'] = [
                         dict(
                             x=context[data_attribute][0]['x'],

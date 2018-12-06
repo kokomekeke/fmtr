@@ -863,14 +863,57 @@ const frequency_ek_fft_initiable = {
 
 const field_strength_hp_initiable = {
     initChart(element, options) {
-        console.debug('field_strength_hp_initiable init chart');
+        console.debug('hp_initiable init chart');
+        let ctx = this.getCanvasContext(element);
         current_line_index = 0; //only those measurement required this which has more than 1 data
         max_curve_num = 1; //each measure define the max markerable
         interpolation_choose = 0;
-        let ctx = this.getCanvasContext(element);
-        delete options.options.tooltips.callbacks.title;
 
+        options.options.tooltips.callbacks = {
+            title: function (tooltipItems, data) {
+                return (tooltipItems[0].xLabel);
+            },
+            label: function (tooltipItem, data) {
+                let label = data.datasets[tooltipItem.datasetIndex].label;
+                //let value = data.datasets[tooltipItem.datasetIndex].data[tooltipItem.index];
+                return [label + ':' + tooltipItem.yLabel + ' dBuV/m'];
+            }
+
+        };
+
+        options.data.datasets[0].type = 'line';
+        options.data.datasets[0].label = 'Térerősség';
+        options.options.scales.xAxes = [{
+
+            scaleLabel: {
+                display: true,
+                labelString: 'Time'
+            }
+        }];
         general_chartable.setXAxisAsTime(options.options);
+
+        options.data.datasets =
+            options.data.datasets.concat(
+                [{
+
+                    type: 'line',
+                    borderColor: "red",
+                    label: 'MAX limit',
+                    fill: false,
+                    radius: 0,
+
+                    data: [],
+                    xValueType: "dateTime"
+                }, {
+                    type: 'line',
+                    borderColor: "yellow",
+                    label: 'MIN limit',
+                    fill: false,
+                    radius: 0,
+                    data: [],
+                    xValueType: "dateTime"
+                }]);
+        delete options.options.type;
         this.chart = this.createChart(ctx, options);
         return this.chart;
     }
