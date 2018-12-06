@@ -571,7 +571,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         right_level = trac_interpolation[max_index + 1]
         max_freq=((max_index * freq_step) + self.start_freq)
         left_freq=(((max_index-1) * freq_step) + self.start_freq)
-        right_freq=(((max_index-1) * freq_step) + self.start_freq)
+        right_freq=(((max_index+11) * freq_step) + self.start_freq)
 
 
         self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
@@ -610,27 +610,35 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         if freq_diff_rel > 0.5:
             freq_diff_rel = freq_diff_rel - 0.5
         #TODO parabolic points definition
-        parab_1_freq=23211
-        parab_2_freq=12121
-        parab_3_freq=212121
 
-        parab_1_level =32
-        parab_2_level =121
-        parab_3_level =22
+        print('FREQ to LU, left:'+str(left_freq)+',max:'+str(max_freq)+',right:'+str(right_freq))
+        parab_1_freq=float(left_freq)
+        parab_2_freq=float(max_freq)
+        parab_3_freq=float(right_freq)
 
-        Freq_paramteters=np.array([[(parab_1_freq**2), (parab_1_freq**2), 1],[(parab_2_freq**2), (parab_2_freq**2), 1],[(parab_3_freq**2), (parab_3_freq**2), 1]])
+        parab_1_level =left_level
+        parab_2_level =max_level
+        parab_3_level =right_level
+
+
+        Freq_paramteters=np.array([[1, (parab_1_freq*2), (parab_1_freq**2)],[1, (parab_2_freq*2), (parab_2_freq**2)],[1, (parab_3_freq*2), (parab_3_freq**2)]])
+
+        #Freq_paramteters=np.array([[(parab_1_freq**2), (parab_1_freq*2), 1],[(parab_2_freq**2), (parab_2_freq*2), 1],[(parab_3_freq**2), (parab_3_freq*2), 1]])
         Level_parameters=np.array([[parab_1_level],[parab_2_level],[parab_3_level]])
         #TODO calculateing the coefficients from the parab coordinates
         print('CURR freq matrix:'+str(Freq_paramteters))
         print('CURR level matrix:' + str(Level_parameters))
 
-        Parabolic_coefficients = np.dot(np.linalg.inv(Freq_paramteters.T*Level_parameters))
+        Parabolic_coefficients = np.dot(np.linalg.inv(Freq_paramteters), Level_parameters)
+        #np.dot(np.linalg.inv(K), E_z)
 
         print('CURR parabolic coefficients:'+str(Parabolic_coefficients))
 
+        seek_level=(float(Parabolic_coefficients[0])*(seek_freq**2))+(Parabolic_coefficients[1]*seek_freq)+Parabolic_coefficients[2]
 
-        self.highest['seek_freq'] = seek_freq
-        self.highest['seek_level'] = 100
+        print('CURR seek level:'+str(seek_level))
+        self.highest['seek_freq'] = float(seek_freq)
+        self.highest['seek_level'] = seek_level[0]
         # interpolation end
 
     def calculate_highest_level_smh(self):
