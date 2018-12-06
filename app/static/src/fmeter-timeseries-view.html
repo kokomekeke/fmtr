@@ -156,7 +156,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 super.connectedCallback();
 
                 this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
-                this.set('timeseriesParams.end', moment().format('YYYY-MM-DD 23:59:59'));
+                this.set('timeseriesParams.end', moment().add(1, "days").format('YYYY-MM-DD 00:00:00'));
                 this.set('timeseriesParams.keys', ['median']);
 
                 let scales = {
