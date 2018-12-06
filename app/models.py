@@ -223,14 +223,15 @@ class Measure(db.Model, ModelJsonable):
     equipment = relationship("Equipment")
     schedules = relationship("Schedule", cascade="all,delete-orphan")
 
-    __table_args__ = (
-        UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
-    )
+    # __table_args__ = (
+    #     UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
+    # )
 
     @property
     def results_query(self):
-        return db_session.query(MeasureResult).join(MeasureRun,
-                                                    MeasureResult.measure_run_id == MeasureRun.id).filter_by(
+        return db_session.query(MeasureResult).join(
+            MeasureRun,
+            MeasureResult.measure_run_id == MeasureRun.id).filter_by(
             measure_id=self.id
         )
 
@@ -557,8 +558,6 @@ class MeasureResult(db.Model, ModelJsonable):
                     if from_timestamp <= timestamp and timestamp <= to_timestamp:
                         results.append(item)
 
-
-
             return results
         except KeyError as keye:
             logger.warning('%s is missing (available keys: %s)', str(keye), ';'.join(self.data.keys()))
@@ -824,13 +823,14 @@ class Schedule(db.Model, ModelJsonable):
         if self.type == 'interval' or self.type == 'infinite':
             trigger_meta = self.get_trigger_meta()
             period_unit_translation_table = {
-                "seconds":  "másodpercenként",
-                "minutes":  "percenként",
-                "hours":    "óránként",
-                "days":     "naponként",
-                "weeks":    "hetenként"
+                "seconds": "másodpercenként",
+                "minutes": "percenként",
+                "hours": "óránként",
+                "days": "naponként",
+                "weeks": "hetenként"
             }
-            return "{} {}".format(trigger_meta['period_value'], period_unit_translation_table[trigger_meta['period_unit']])
+            return "{} {}".format(trigger_meta['period_value'],
+                                  period_unit_translation_table[trigger_meta['period_unit']])
 
     def to_json(self):
         result = super().to_json()
