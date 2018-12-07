@@ -575,10 +575,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         max_freq=((max_index * freq_step) + self.start_freq)
         left_left_freq=(((max_index-2) * freq_step) + self.start_freq)
         left_freq=(((max_index-1) * freq_step) + self.start_freq)
-        right_freq=(((max_index+11) * freq_step) + self.start_freq)
+        right_freq=(((max_index+1) * freq_step) + self.start_freq)
         right_right_freq = (((max_index + 2) * freq_step) + self.start_freq)
 
-
+        #print('left left='+str(left_left_freq))
+        #print('right=' + str(right_freq))
+        #print('right right=' + str(right_right_freq))
         self.logger.debug('searched max level:'+str(max_level)+'searched max index:'+str(max_index))
         # TODO carrying out the interpolation
         numerator_sum = 0
@@ -613,10 +615,90 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         parab_3_level =right_level
         parab_4_level = right_right_level
 
+
+        '''
+        
+        print('CURR levels;1:'+str(parab_1_level)+';2:'+str(parab_2_level)+';3:'+str(parab_3_level)+';4:'+str(parab_4_level))
         #Freq_paramteters=np.array([[(parab_0_freq**2), (parab_0_freq), 1],[(parab_1_freq**2), (parab_1_freq), 1],[(parab_2_freq**2), (parab_2_freq), 1],[(parab_3_freq**2), (parab_3_freq), 1], [(parab_4_freq**2),(parab_4_freq), 1]])
         #Level_parameters=np.array([[parab_0_level],[parab_1_level],[parab_2_level],[parab_3_level], [parab_4_level]])
-            
+        #TODO curve fitting
+        # Calculations
+        A = 0
+        B = 0
+        C = 0
+        D = 0
+        y = np.array([parab_1_level, parab_2_level, parab_3_level, parab_4_level])
+        x = np.array([parab_1_freq/1000, parab_2_freq/1000, parab_3_freq/1000, parab_4_freq/1000])
+
+        #S1 = parab_1_freq + parab_2_freq + parab_3_freq + parab_4_freq
+        #S2 = parab_1_freq * parab_2_freq + parab_1_freq * parab_3_freq + parab_1_freq * parab_4_freq + parab_2_freq * parab_3_freq + parab_2_freq * parab_4_freq + parab_3_freq * parab_4_freq
+        #S3 = parab_1_freq * parab_2_freq * parab_3_freq + parab_1_freq * parab_2_freq * parab_4_freq + parab_1_freq * parab_3_freq * parab_4_freq + parab_2_freq * parab_3_freq * parab_4_freq
+        S1 = x[0] + x[1] + x[2] + x[3]
+        S2 = x[0] * x[1] + x[0] * x[2] + x[0] * x[3] + x[1] * x[2] + x[1] * x[3] + x[2] * x[3]
+        S3 = x[0] * x[1] * x[2] + x[0] * x[1] * x[3] + x[0] * x[2] * x[3] + x[1] * x[2] * x[3]
+
+        print('CURR coeff:S1:'+str(S1)+';S2:'+str(S2)+';S3:'+str(S3))
+        #for i = 1 to 4 loop
+        for i in range(0,4,1):
+            print('inter:'+str(i))
+            C0 = y[i] / (((4 * x[i] - 3 * S1) * x[i] + 2 * S2) * x[i] - S3)
+            C1 = C0 * (S1 - x[i])
+            C2 = S2 * C0 - C1 * x[i]
+            C3 = S3 * C0 - C2 * x[i]
+            A = A + C0
+            B = B - C1
+            C = C + C2
+            D = D - C3
+        #Result: A, B, C, D
+        print('CURR levels2;A:' + str(A) + ';B:' + str(B) + ';C:' + str(C) + ';D:' + str(D))
+        '''
+
         #TODO quadratic from 5 points
+        y1=parab_0_level
+        y2=parab_1_level
+        y3=parab_2_level
+        y4=parab_3_level
+        y5=parab_4_level
+
+        x1=parab_0_freq
+        x2=parab_1_freq
+        x3=parab_2_freq
+        x4=parab_3_freq
+        x5=parab_4_freq
+        h=x5-x4
+
+        C0 = y1
+        C1 = -((25 * y1) - 48 * y2 + 36 * y3 - 16 * y4 + 3 * y5) / (12 * h)
+        C2 = (35 * y1 - 104 * y2 + 114 * y3 - 56 * y4 + 11 * y5) / (24 * h * h)
+        C3 = -(5 * y1 - 18 * y2 + 24 * y3 - 14 * y4 + 3 * y5) / (12 * h * h * h)
+        C4 = (y1 - 4 * y2 + 6 * y3 - 4 * y4 + y5) / (24 * h * h * h * h)
+
+        print('CURR coeff:C0'+str(C0)+';C1:' + str(C1) + ';C2:' + str(C2) + ';C3:' + str(C3)+';C4:'+str(C4))
+
+        #x=seek_freq
+        #seek_level_3 = C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4)
+
+        print('CURR freq range:start:'+str(x1)+';end:'+str(x5))
+        end = 100
+        iter_step = (x5-x1) / ((end) - 1)
+
+        for i in range(0, end, 1):
+            x= (left_left_freq + (i * iter_step))
+            #print('CURR freq:'+str(x))
+            iter_level = C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4)
+            #print('CURR lev:' + str(iter_level))
+            if i == 0:
+                seek_level_3 = iter_level
+            else:
+                if seek_level_3 <= iter_level:
+                    seek_level_3 = iter_level
+                    seek_freq_3 = x
+
+        print('calculated lev3:' + str(seek_level_3))
+        print('calculated freq3:' + str(seek_freq_3))
+
+
+        '''
         Freq_paramteters = np.array([[(parab_1_freq ** 2), (parab_1_freq), 1], [(parab_2_freq ** 2), (parab_2_freq), 1],
                                      [(parab_3_freq ** 2), (parab_3_freq), 1]])
         Level_parameters = np.array([[parab_1_level], [parab_2_level], [parab_3_level]])
@@ -646,8 +728,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('calculated seek level 2:' + str(seek_level_2))
         print('calculated seek freq:' + str(seek_freq))
         print('calculated seek level:'+str(seek_level))
-        self.highest['seek_freq'] = seek_freq
-        self.highest['seek_level'] = seek_level
+        '''
+        self.highest['seek_freq'] = seek_freq_3
+        self.highest['seek_level'] = seek_level_3
         # interpolation end
 
     def calculate_highest_level_smh(self):
