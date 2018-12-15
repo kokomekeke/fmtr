@@ -237,7 +237,7 @@ class MeasureServiceNarda(MeasureService):
         return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
-            value=d) for d in data['result']]
+            value=d) for d in measure_result.raw_result]
 
     def map_markers(self, index, marker):
         return [
@@ -246,3 +246,28 @@ class MeasureServiceNarda(MeasureService):
             str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
             str(marker['text']),  # Comment
         ]
+
+    def save_result(self, data, chart_data, additional_calculation):
+        self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
+
+        mr = MeasureResult()
+        mr.created_at = datetime.now()
+        # FIXME: miért nem az entitás property-ja kodolja?
+
+        mr.raw_result = [float(r) for r in data['result']]
+        del data['result']
+
+        mr.results = jsonpickle.encode(data)
+        # FIXME: miért nem az entitás property-ja kodolja?
+        mr.chart_data = jsonpickle.encode(chart_data)
+
+        mr.additional_calculation = additional_calculation
+
+        mr.measure_run_id = self.measure_run_id
+        self.logger.info('measure run id:' + str(mr.measure_run_id))
+        db_session.add(mr)
+        # m2.measure_results.append(mr)
+        db_session.commit()
+        # db_session.flush()
+
+        return mr
