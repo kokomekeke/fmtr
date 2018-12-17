@@ -234,10 +234,8 @@ class MeasureServiceNarda(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=d) for d in measure_result.raw_result]
+        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S'),
+                data['result']]
 
     def map_markers(self, index, marker):
         return [
@@ -251,11 +249,14 @@ class MeasureServiceNarda(MeasureService):
         self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
 
         mr = MeasureResult()
+        
         mr.created_at = datetime.now()
         # FIXME: miért nem az entitás property-ja kodolja?
 
-        mr.raw_result = [float(r) for r in data['result']]
-        del data['result']
+        data['result'] = ",".join([self._calculate_actual_value(
+                                    k_factor=20.9,
+                                    measure_result=mr,
+                                    value=d) for d in data['result']])
 
         mr.results = jsonpickle.encode(data)
         # FIXME: miért nem az entitás property-ja kodolja?
