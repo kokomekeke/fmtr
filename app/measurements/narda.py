@@ -248,27 +248,23 @@ class MeasureServiceNarda(MeasureService):
     def save_result(self, data, chart_data, additional_calculation):
         self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
 
-        mr = MeasureResult()
-        
-        mr.created_at = datetime.now()
         # FIXME: miért nem az entitás property-ja kodolja?
+        measure_result = MeasureResult(
+            created_at=datetime.now(),
+            chart_data=jsonpickle.encode(chart_data),
+            additional_calculation=additional_calculation,
+            measure_run_id=self.measure_run_id,
+        )
 
+        # Processing raw data before commit to DB.
         data['result'] = ",".join([self._calculate_actual_value(
                                     k_factor=20.9,
-                                    measure_result=mr,
+                                    measure_result=measure_result,
                                     value=d) for d in data['result']])
 
-        mr.results = jsonpickle.encode(data)
-        # FIXME: miért nem az entitás property-ja kodolja?
-        mr.chart_data = jsonpickle.encode(chart_data)
+        measure_result.results = jsonpickle.encode(data)
 
-        mr.additional_calculation = additional_calculation
-
-        mr.measure_run_id = self.measure_run_id
-        self.logger.info('measure run id:' + str(mr.measure_run_id))
-        db_session.add(mr)
-        # m2.measure_results.append(mr)
+        db_session.add(measure_result)
         db_session.commit()
-        # db_session.flush()
 
-        return mr
+        return measure_result
