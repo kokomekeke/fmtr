@@ -663,10 +663,9 @@ def migrate(measure_id):
 
     first_run = runs.first()
 
-    results = []
+    ids = [run.id for run in runs]
 
-    for run in runs.all():
-        results.append(db_session.query(MeasureResult).filter(MeasureResult.measure_run_id == run.id).first())
+    results = db_session.query(MeasureResult).filter(MeasureResult.measure_run_id.in_(ids)).all()
 
     first_run.results = results
 
