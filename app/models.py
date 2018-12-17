@@ -445,7 +445,6 @@ class MeasureResult(db.Model, ModelJsonable):
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     measure_run_id = db.Column(db.Integer, db.ForeignKey('measure_runs.id'))
     results = db.Column(db.TEXT(convert_unicode=True))
-    raw_result = db.Column(db.ARRAY(Float, dimensions=1))
     chart_data = db.Column(db.TEXT(convert_unicode=True))
     serialized_additional_calculation = db.Column(db.TEXT(convert_unicode=True), default='[]')
     serialized_markers = db.Column(db.TEXT(convert_unicode=True), default='[]')
