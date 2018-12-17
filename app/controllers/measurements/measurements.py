@@ -756,6 +756,7 @@ def main_delete_measurement(equipment_slug, measure_id):
                             )
                         """, dict(measure_id=measure_id))
                         runs.delete()
+                        db_session.commit()
                     else:
                         pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
                         i = 0
