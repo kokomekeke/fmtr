@@ -755,8 +755,24 @@ def main_delete_measurement(equipment_slug, measure_id):
                                 measure_runs.id = measure_results.measure_run_id AND measure_runs.measure_id = :measure_id
                             )
                         """, dict(measure_id=measure_id))
+                        db_session.commit()
+                        socket.emit("measure_delete_state", dict(
+                            measure_id=measure_id,
+                            message='Eredmények törölve',
+                            deleted=50,
+                            runs=100,
+                            uncompleted=True
+                        ))
+
                         runs.delete()
                         db_session.commit()
+                        socket.emit("measure_delete_state", dict(
+                            measure_id=measure_id,
+                            message='Futások törölve törölve',
+                            deleted=70,
+                            runs=100,
+                            uncompleted=True
+                        ))
                     else:
                         pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
                         i = 0
