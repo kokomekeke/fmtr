@@ -655,25 +655,6 @@ def result_paginator(equipment_slug, measure_id):
                            num_of_meas_runs=total_count)
 
 
-@blueprint.route("/migrate/<measure_id>")
-def migrate(measure_id):
-    begin_ts = datetime.now()
-
-    runs = db_session.query(MeasureRun).filter(MeasureRun.measure_id == measure_id)
-
-    first_run = runs.first()
-
-    ids = [run.id for run in runs]
-
-    results = db_session.query(MeasureResult).filter(MeasureResult.measure_run_id.in_(ids)).all()
-
-    first_run.results = results
-
-    db_session.commit()
-    end_ts = datetime.now()
-    return "SUCCESS TOOK: {}s".format((end_ts - begin_ts).total_seconds())
-
-
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['DELETE', 'GET'])
 def main_delete_measurement(equipment_slug, measure_id):
     try:
