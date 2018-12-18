@@ -39,7 +39,6 @@ blueprint = Blueprint(
 # flask_app.logger.addHandler(logging.getLogger(__name__))
 
 
-
 @blueprint.route("/events", methods=['GET'])
 def events():
     return db_session.query(EventLog).order_by(desc(EventLog.timestamp)).all()
@@ -91,8 +90,7 @@ def station_controller_state():
 @blueprint.route("/api/equipment-info", methods=['GET'])
 @login_required
 def equipment_info_endpoint():
-    equipment_info = get_equipment_info()
-    return jsonify(equipment_info)
+    return jsonify(current_app.is_working.connections)
 
 
 @blueprint.route("/login", methods=["GET", "POST"])
