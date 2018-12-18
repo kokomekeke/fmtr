@@ -189,7 +189,7 @@ class DbSeeder(Kernel):
         eq_narda = Equipment()
         eq_narda.workstation_id = ws_tarnok.id
         eq_narda.slug = 'narda'
-        #eq_narda.que_id=1
+        eq_narda.que_id=1
         eq_narda.name = 'NRA-3000 Sávfoglaltság vizsgálat'
         eq_narda.ip_addr = '10.0.1.7'
         eq_narda.port = '55555'
@@ -201,7 +201,7 @@ class DbSeeder(Kernel):
         eq_occu_hp = Equipment()
         eq_occu_hp.workstation_id = ws_tarnok.id
         eq_occu_hp.slug = 'occupancy_hp'
-        #eq_occu_hp.que_id=2
+        eq_occu_hp.que_id=2
         eq_occu_hp.name = 'HP-8591E Sávfoglaltság vizsgálat'
         eq_occu_hp.ip_addr = '18'
         eq_occu_hp.port = None
@@ -213,7 +213,7 @@ class DbSeeder(Kernel):
         eq_field_strength_hp = Equipment()
         eq_field_strength_hp.workstation_id = ws_tarnok.id
         eq_field_strength_hp.slug = 'field_strength_hp'
-        #eq_field_strength_hp.que_id=2
+        eq_field_strength_hp.que_id=2
         eq_field_strength_hp.name = 'HP-8591E Térerősség mérés'
         eq_field_strength_hp.ip_addr = '18'
         eq_field_strength_hp.port = None
@@ -225,7 +225,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb = Equipment()
         eq_field_strength_esmb.workstation_id = ws_tarnok.id
         eq_field_strength_esmb.slug = 'field_strength_esmb'
-        #eq_field_strength_esmb.que_id=3
+        eq_field_strength_esmb.que_id=3
         eq_field_strength_esmb.name = 'ESMB Térerősség mérés'
         eq_field_strength_esmb.ip_addr = '10.0.1.6'
         eq_field_strength_esmb.port = 5555
@@ -237,7 +237,7 @@ class DbSeeder(Kernel):
         eq_field_strength_ek = Equipment()
         eq_field_strength_ek.workstation_id = ws_tarnok.id
         eq_field_strength_ek.slug = 'field_strength_ek'
-        #eq_field_strength_ek.que_id=4
+        eq_field_strength_ek.que_id=4
         eq_field_strength_ek.name = 'EK895 Jelszint mérés'
         eq_field_strength_ek.ip_addr = None
         eq_field_strength_ek.port = 'ASRL/dev/ttyS1'
@@ -249,7 +249,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb_fft = Equipment()
         eq_field_strength_esmb_fft.workstation_id = ws_tarnok.id
         eq_field_strength_esmb_fft.slug = 'field_strength_esmb_fft'
-        #eq_field_strength_esmb_fft.que_id=3
+        eq_field_strength_esmb_fft.que_id=3
         eq_field_strength_esmb_fft.name = 'ESMB-FFT Térerősség mérés'
         eq_field_strength_esmb_fft.ip_addr = '8'
         eq_field_strength_esmb_fft.port = None
@@ -261,7 +261,7 @@ class DbSeeder(Kernel):
         eq_frequency_ek_fft = Equipment()
         eq_frequency_ek_fft.workstation_id = ws_tarnok.id
         eq_frequency_ek_fft.slug = 'frequency_ek_fft'
-        #eq_frequency_ek_fft.que_id=4
+        eq_frequency_ek_fft.que_id=4
         eq_frequency_ek_fft.name = 'EK895-FFT Frekvencia mérés'
         eq_frequency_ek_fft.ip_addr = '8'
         eq_frequency_ek_fft.port = None
@@ -273,7 +273,7 @@ class DbSeeder(Kernel):
         eq_esmb_fft_frequency_corr = Equipment()
         eq_esmb_fft_frequency_corr.workstation_id = ws_tarnok.id
         eq_esmb_fft_frequency_corr.slug = 'esmb_fft_frequency_corr'
-        #eq_esmb_fft_frequency_corr.que_id=3
+        eq_esmb_fft_frequency_corr.que_id=3
         eq_esmb_fft_frequency_corr.name = 'ESMB-FFT Frekvencia kalibrálás'
         eq_esmb_fft_frequency_corr.ip_addr = '8'
         eq_esmb_fft_frequency_corr.port = None
@@ -285,7 +285,7 @@ class DbSeeder(Kernel):
         eq_fft_frequency_corr = Equipment()
         eq_fft_frequency_corr.workstation_id = ws_tarnok.id
         eq_fft_frequency_corr.slug = 'fft_frequency_corr'
-        #eq_fft_frequency_corr.que_id=4
+        eq_fft_frequency_corr.que_id=4
         eq_fft_frequency_corr.name = 'EK895-FFT Frekvencia kalibrálás'
         eq_fft_frequency_corr.ip_addr = '8'
         eq_fft_frequency_corr.port = None
@@ -297,7 +297,7 @@ class DbSeeder(Kernel):
         eq_gpsnmea = Equipment()
         eq_gpsnmea.workstation_id = ws_tarnok.id
         eq_gpsnmea.slug = 'gps_request'
-        #eq_gpsnmea.que_id=5
+        eq_gpsnmea.que_id=5
         eq_gpsnmea.name = 'GPSNMEA állapot lekérdezés'
         eq_gpsnmea.ip_addr = '10.0.2.18'
         eq_gpsnmea.port = 1234
@@ -311,7 +311,7 @@ class DbSeeder(Kernel):
         eq_antenna_rotator = Equipment()
         eq_antenna_rotator.workstation_id = ws_tarnok_urh.id
         eq_antenna_rotator.slug = 'antenna_rotator'
-        #eq_antenna_rotator.que_id=11
+        eq_antenna_rotator.que_id=11
         eq_antenna_rotator.name = 'YAESU antenna forgató'
         eq_antenna_rotator.ip_addr = None
         eq_antenna_rotator.port = 'ASRL/dev/ttyS0'
@@ -323,7 +323,7 @@ class DbSeeder(Kernel):
         eq_miki = Equipment()
         eq_miki.workstation_id = ws_tarnok_urh.id
         eq_miki.slug = 'miki_selector'
-        #eq_miki.que_id=12
+        eq_miki.que_id=11
         eq_miki.name = 'MIKI 3/5 Antenna választó'
         eq_miki.ip_addr = '15'
         eq_miki.port = None
@@ -333,7 +333,7 @@ class DbSeeder(Kernel):
         eq_adam_relay = Equipment()
         eq_adam_relay.workstation_id = ws_tarnok_urh.id
         eq_adam_relay.slug = 'adam_relay'
-        #eq_adam_relay.que_id=13
+        eq_adam_relay.que_id=11
         eq_adam_relay.name = 'PLISCH 6/1 Antenna választó'
         eq_adam_relay.ip_addr = '10.0.1.8'
         eq_adam_relay.port = 5555
@@ -343,7 +343,7 @@ class DbSeeder(Kernel):
         eq_esmb_urh = Equipment()
         eq_esmb_urh.workstation_id = ws_tarnok_urh.id
         eq_esmb_urh.slug = 'esmb_urh'
-        #eq_esmb_urh.que_id=14
+        eq_esmb_urh.que_id=11
         eq_esmb_urh.name = 'ESMB szint és frekvencia mérés'
         if self.is_prod:
             eq_esmb_urh.ip_addr = '10.0.1.6'
@@ -360,7 +360,7 @@ class DbSeeder(Kernel):
         eq_urh_hp = Equipment()
         eq_urh_hp.workstation_id = ws_tarnok_urh.id
         eq_urh_hp.slug = 'urh_band_measure_hp'
-        #eq_urh_hp.que_id=15
+        eq_urh_hp.que_id=11
         eq_urh_hp.name = 'HP-4402B spektrum vizsgálat'
         eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
@@ -372,7 +372,7 @@ class DbSeeder(Kernel):
         eq_urh_hp = Equipment()
         eq_urh_hp.workstation_id = ws_tarnok_urh.id
         eq_urh_hp.slug = 'urh_band_measure_hp_tandberg'
-        #eq_urh_hp.que_id=16
+        eq_urh_hp.que_id=12
         eq_urh_hp.name = 'SAT csatorna vizsgálat'
         eq_urh_hp.ip_addr = '20'
         eq_urh_hp.port = None
@@ -384,7 +384,7 @@ class DbSeeder(Kernel):
         eq_urh_dem = Equipment()
         eq_urh_dem.workstation_id = ws_tarnok_urh.id
         eq_urh_dem.slug = 'urh_demodulation'
-        #eq_urh_dem.que_id=17
+        eq_urh_dem.que_id=11
         eq_urh_dem.name = 'FM moduláció analizis'
         eq_urh_dem.ip_addr = '20'
         eq_urh_dem.port = None

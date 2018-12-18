@@ -36,7 +36,6 @@ from app.models import MeasureRun
 from app.models import Schedule
 from app.models import db_session
 from app.pagination import Pagination
-from app.scheduler import SLUG_TO_QUEID_RESOLVER
 from app.scheduler import Scheduler
 from app.utils import __str2time
 from app.utils import _datetime
@@ -578,7 +577,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         'measurements/index.html',
         equipment=equipment,
         equipment_slug=equipment_slug,
-        que_id=SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
+        que_id = db_session.query(Equipment).get(equipment),
         measures=measures,
         # all_meas=all_meas,
         export_form=export_form,

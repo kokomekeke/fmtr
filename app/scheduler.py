@@ -6,31 +6,10 @@ import jsonpickle
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
 import app
-from app.models import Schedule, db_session, Measure
+from app.models import Schedule, db_session, Measure, Equipment
 
 # TODO: ez az if-es belégetésnél pár fokkal jobb, de ezt is buntetni kellene
-# dbseed nelkul ez van most egyelore....
-SLUG_TO_QUEID_RESOLVER = {
-    'narda': 1,
-    'occupancy_hp': 2,
-    'field_strength_hp': 2,
-    'field_strength_esmb': 3,
-    'field_strength_ek': 4,
-    'field_strength_esmb_fft': 3,
-    'frequency_ek_fft': 4,
-    'esmb_fft_frequency_corr': 3,
-    'fft_frequency_corr': 4,
-    'gps_request': 5,
-    'duodem': 21,
-    'urh_demodulation': 21,
-    'esmb_urh': 21,
-    'miki_selector': 21,
-    'adam_relay': 21,
-    'antenna_rotator': 21,
-    'urh_band_measure_hp': 21,
-    'sat_tandberg': 22,
 
-}
 
 
 class Scheduler:
@@ -314,7 +293,7 @@ class Scheduler:
         run_type = args[4]
         measure_name = args[2]
 
-        que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
+        que_id =  db_session.query(Equipment).get(eq_name.id)
         app.kernel().app.logger.info(
             "Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
                 schedule_id,
@@ -337,7 +316,7 @@ class Scheduler:
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
-        que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
+        que_id = db_session.query(Equipment).get(eq_name.id)
 
         app.kernel().app.logger.info(
             'Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))

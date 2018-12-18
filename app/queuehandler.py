@@ -7,7 +7,6 @@ from app.models import Schedule, Equipment
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
-from app.scheduler import SLUG_TO_QUEID_RESOLVER
 
 from app.alert import play_alert
 
@@ -73,7 +72,7 @@ class QueueHandler(LoggableMixin):
 
         self.measure_name=eq_name
 
-        self.que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
+        self.que_id = db_session.query(Equipment).get(self.measure.equipment_id)
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
@@ -166,7 +165,7 @@ class QueueHandler(LoggableMixin):
         # TODO problem not get into this change
         # print('EMMIT QUEUE CHANGE')
 
-        self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure_name)
+        self.que_id = self.que_id = db_session.query(Equipment).get(self.measure_name)
         socket = socketio
 
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
