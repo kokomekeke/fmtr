@@ -657,7 +657,7 @@ def result_paginator(equipment_slug, measure_id):
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['DELETE', 'GET'])
 def main_delete_measurement(equipment_slug, measure_id):
-    BATCH_MODE = True  # Ideiglenes
+    FAST_MODE = True  # Ideiglenes
     try:
         current_kernel.app.logger.warning("Measure %s-%s delete ..." % (
             equipment_slug,
@@ -733,7 +733,7 @@ def main_delete_measurement(equipment_slug, measure_id):
                         uncompleted=True
                     ))
 
-                    if BATCH_MODE:
+                    if FAST_MODE:
                         socket.emit("measure_delete_state", dict(
                             measure_id=measure_id,
                             message='Törlés folyamatban',
@@ -743,17 +743,17 @@ def main_delete_measurement(equipment_slug, measure_id):
                         ))
                         db_session.execute("""
                             DELETE FROM
-                             public.measure_results
+                             measure_results
                             WHERE
                              measure_results.id IN (
                             SELECT 
                                 measure_results.id
                             FROM 
-                                public.measure_results, 
-                                public.measure_runs
+                                measure_results, 
+                                measure_runs
                             WHERE 
                                 measure_runs.id = measure_results.measure_run_id AND measure_runs.measure_id = :measure_id
-                            )
+                            );
                         """, dict(measure_id=measure_id))
                         db_session.commit()
                         socket.emit("measure_delete_state", dict(
@@ -764,7 +764,19 @@ def main_delete_measurement(equipment_slug, measure_id):
                             uncompleted=True
                         ))
 
-                        runs.delete()
+                        db_session.execute("""
+                            ALTER TABLE measure_runs DISABLE TRIGGER ALL;
+
+                            DELETE FROM measure_runs WHERE id IN (
+                                SELECT
+                                    id
+                                FROM
+                                    measure_runs
+                                WHERE measure_id=:measure_id
+                             );
+                            
+                            ALTER TABLE measure_runs ENABLE TRIGGER ALL;
+                        """, dict(measure_id=measure_id))
                         db_session.commit()
                         socket.emit("measure_delete_state", dict(
                             measure_id=measure_id,
