@@ -162,9 +162,9 @@ class QueueHandler(LoggableMixin):
 
     def emit_queue_change(self, socketio):
         # TODO problem not get into this change
-        print('EMMIT QUEUE CHANGE:'+str(self.measure))
+        print('EMMIT QUEUE CHANGE:'+str(self.measure_name))
 
-        equipment = db_session.query(Equipment).filter(Equipment.slug == self.measure.equipment).first()
+        equipment = db_session.query(Equipment).filter(Equipment.slug == self.measure_name).first()
 
         measurement_model = db_session.query(Measure).get(equipment.id)
 
