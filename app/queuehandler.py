@@ -30,7 +30,7 @@ class QueueHandler(LoggableMixin):
 
         super().__init__()
 
-        self.measure = kernel.service(self.measure_name)
+        #self.measure = kernel.service(self.measure_name)
         self.emit_queue_change(socketio=socketio)
         self.logger.info("Initialize queue %s" % str(que_id))
 
@@ -40,6 +40,7 @@ class QueueHandler(LoggableMixin):
         Textual id of the queue.
         :return:
         """
+        print('curr meas name:'+str(self.measure_name))
         return self.measure_name
 
     def start_worker(self):
@@ -58,7 +59,7 @@ class QueueHandler(LoggableMixin):
         # current_app.logger.info("Execute worker for queue %s" % self.measure_name)
         while True:
             if len(self.queue):
-                # print(self.measure_name, len(self.queue), self.queue)
+                print('curr meas name:'+str(self.measure_name), len(self.queue), self.queue)
                 job = self.queue.pop()
                 self.emit_queue_change(socketio=kernel.socketio)
                 # print("pre run job")
