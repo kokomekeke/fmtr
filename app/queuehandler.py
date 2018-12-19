@@ -163,13 +163,16 @@ class QueueHandler(LoggableMixin):
     def emit_queue_change(self, socketio):
         # TODO problem not get into this change
         print('EMMIT QUEUE CHANGE:'+str(self.measure_name))
-
+        '''
         equipment = db_session.query(Equipment).filter(Equipment.slug == self.measure_name).first()
+        try:
+            measurement_model = db_session.query(Measure).get(equipment.id)
+            self.que_id = str(db_session.query(Equipment).get(measurement_model.equipment_id).que_id)
+        except AttributeError:
+            self.que_id=None
 
-        measurement_model = db_session.query(Measure).get(equipment.id)
-
-        que_id = str(db_session.query(Equipment).get(measurement_model.equipment_id).que_id)
-        print('curr id:'+(self.que_id))
+        print('curr id:'+str(self.que_id))
+        '''
         #todo make id from name
         #self.que_id = self.que_id = db_session.query(Equipment).get(self.measure.equipment_id)
         socket = socketio
