@@ -115,7 +115,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </div>
 
             <paper-item-body two-lines class="flex">
-                <label>{{ measure.name }}</label>
+                <label title="[[measure.id]]">{{ measure.name }}</label>
                 <div class="delete-status" hidden$="[[!deleteStatus]]">
                     <label>[[deleteStatus.message]]</label>
                     <paper-progress
@@ -126,8 +126,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     </paper-progress>
                 </div>
             </paper-item-body>
-
-            <span class="label label-info">[[measure.id]]</span>
 
             <a href="[[measurementEditorEndpoint]][[measure.id]]" target="_blank" disabled="[[disabled]]">
                 <paper-icon-button class="hoverable"
