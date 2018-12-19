@@ -40,7 +40,7 @@ class QueueHandler(LoggableMixin):
         Textual id of the queue.
         :return:
         """
-        print('curr meas name:'+str(self.measure_name))
+        #print('curr meas name:'+str(self.measure_name))
         return self.measure_name
 
     def start_worker(self):
@@ -59,7 +59,8 @@ class QueueHandler(LoggableMixin):
         # current_app.logger.info("Execute worker for queue %s" % self.measure_name)
         while True:
             if len(self.queue):
-                print('curr meas name:'+str(self.measure_name), len(self.queue), self.queue)
+                #print('curr meas name:'+str(self.measure_name), len(self.queue), self.queue)
+                
                 job = self.queue.pop()
                 self.emit_queue_change(socketio=kernel.socketio)
                 # print("pre run job")
@@ -71,9 +72,15 @@ class QueueHandler(LoggableMixin):
 
     def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, eq_name=None):
 
-        #self.measure_name=eq_name
+        self.measure_name=eq_name
 
-        #self.que_id = db_session.query(Equipment).get(eq_name)
+
+        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
+
+        # measurement_model = db_session.query(Measure).get(equipment.id)
+
+        self.que_id = str(db_session.query(Equipment).get(equipment.id).que_id)
+
         print('curr eq id')
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
@@ -163,7 +170,7 @@ class QueueHandler(LoggableMixin):
 
     def emit_queue_change(self, socketio):
         # TODO problem not get into this change
-        print('EMMIT QUEUE CHANGE:'+str(self.measure_name))
+        #print('EMMIT QUEUE CHANGE:'+str(self.measure_name))
         '''
         equipment = db_session.query(Equipment).filter(Equipment.slug == self.measure_name).first()
         try:
