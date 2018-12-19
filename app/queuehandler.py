@@ -30,7 +30,7 @@ class QueueHandler(LoggableMixin):
 
         super().__init__()
 
-        #self.measure = kernel.service(self.measure_name)
+        self.measure = kernel.service(self.measure_name)
         self.emit_queue_change(socketio=socketio)
         self.logger.info("Initialize queue %s" % str(que_id))
 
@@ -146,7 +146,7 @@ class QueueHandler(LoggableMixin):
         :return:
         """
         # TODO request eq_name from schedule db
-        eq_name = 'narda'
+
         # self.measure = kernel.service(eq_name)
         with app.flask_app.app_context():
             if self.running_job['schedule_id'] == schedule_id:
