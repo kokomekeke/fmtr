@@ -292,12 +292,13 @@ class Scheduler:
         measure_data = args[3]
         run_type = args[4]
         measure_name = args[2]
-
         equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
 
         #measurement_model = db_session.query(Measure).get(equipment.id)
 
         que_id=str(db_session.query(Equipment).get(equipment.id).que_id)
+
+        print('success que:' + str(que_id))
         print('que job with;' + str(que_id))
         #que_id =1#  db_session.query(Equipment).get(eq_name.id)
         app.kernel().app.logger.info(
