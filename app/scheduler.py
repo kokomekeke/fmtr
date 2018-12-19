@@ -239,7 +239,7 @@ class Scheduler:
 
                 for run_start in runtimes:
                     run_start = run_start.replace(tzinfo=pytz.UTC)
-                    run_end = run_start + timedelta(seconds=schedule.measure_time)
+
 
                     if (current_job_start <= run_start <= current_job_end) \
                             or (current_job_start <= run_end <= current_job_end):
@@ -293,7 +293,13 @@ class Scheduler:
         run_type = args[4]
         measure_name = args[2]
 
-        que_id =  db_session.query(Equipment).get(eq_name.id)
+        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
+
+        measurement_model = db_session.query(Measure).get(equipment.id)
+
+        que_id=str(db_session.query(Equipment).get(measurement_model.equipment_id).que_id)
+        #print('que job with;' + str(que_id))
+        #que_id =1#  db_session.query(Equipment).get(eq_name.id)
         app.kernel().app.logger.info(
             "Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
                 schedule_id,
@@ -316,7 +322,13 @@ class Scheduler:
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
-        que_id = db_session.query(Equipment).get(eq_name.id)
+        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
+
+        measurement_model = db_session.query(Measure).get(equipment.id)
+
+        que_id = str(db_session.query(Equipment).get(measurement_model.equipment_id).que_id)
+
+        print('deque job with;'+str(que_id))
 
         app.kernel().app.logger.info(
             'Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))

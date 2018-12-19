@@ -677,7 +677,10 @@ class MeasureService(LoggableMixin):
 
         emit_queue = list(queue_handler.queue)
         emit_queue.reverse()
-        que_id = db_session.query(Equipment).get(self.measure.equipment_id)
+        que_id = str(db_session.query(EquipmentModel).get(self.measure.equipment.id).que_id)
+
+        #print('act measure eq:' + str(que_id))
+
         socket.emit('process_queue_' + que_id, dict(
             running_job=queue_handler.running_job,
             queue=emit_queue

@@ -647,7 +647,7 @@ class Server(Kernel, Command):
                 queue_handler.start_worker()
 
                 self.register_service('queue_handler_' + str(que_id), queue_handler)
-                print('put into que handler:'+'id:'+str(que_id))
+                #print('put into que handler:'+'id:'+str(que_id))
 
         except BaseException as ex:
             traceback.print_exc()
