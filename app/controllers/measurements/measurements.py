@@ -201,7 +201,7 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
             ))
         finally:
             rm.log()
-    return jsonify([m.to_json(additional_attributes=['configuration', 'run_count', 'schedule_count'],
+    return jsonify([m.to_json(additional_attributes=['configuration'],  # 'run_count', 'schedule_count'],
                               blacklisted_attributes=['config']) for m in measures])
 
 
