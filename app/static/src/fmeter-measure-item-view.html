@@ -203,11 +203,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                                     </td>
                                     <td>
-										<template is="dom-if" if="{{!isScheduleRecurring(schedule)}}">
+										<template is="dom-if" if="{{!isScheduleInfinite(schedule)}}">
 											<moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
 													   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
 										</template>
-										<template is="dom-if" if="{{isScheduleRecurring(schedule)}}">
+										<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
 											Végtelen
 										</template>
                                     </td>
@@ -282,7 +282,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
     <script>
         class FmeterMeasureItemView extends Polymer.Element {
 			isScheduleRecurring(schedule) {
-				return schedule.type == "infinite" || schedule.type == "interval";
+				return schedule.type == "interval" || schedule.type == "infinite";
+			}
+			isSchedulePeriodic(schedule) {
+				return schedule.type == "interval";
+			}
+			isScheduleInfinite(schedule) {
+				return schedule.type == "infinite";
 			}
 			
             static get is() {
