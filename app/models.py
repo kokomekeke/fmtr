@@ -11,7 +11,7 @@ from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
 import app
 from app.label_map import LabelMap
-from app.common import AddressPeel as peel
+from app.common import AddressPeel as Peel
 
 try:
     db = app.kernel().service('db')  # type: SQLAlchemy
@@ -160,43 +160,30 @@ class Equipment(db.Model, ModelJsonable):
     @property
     def ip_addr(self):
         """
-        For migratation ( we renamed ip_addr )
-        :return:
+        :return: For migratation ( we renamed ip_addr col in DB )
         """
         return self.visa_addr
 
     @property
     def board_type_req(self):
         """
-        board type determine
-        :return:
+        :return: Type of Connection
         """
-        peel_proc = peel(self.visa_addr)
-        self.board_type = peel_proc.get_board_type()
-
-        return self.board_type
+        return Peel(self.visa_addr).get_board_type()
 
     @property
     def peeled_addr(self):
         """
-        addr peeling
-        :return:
+        :return: Peeled VISA address
         """
-        peel_proc = peel(self.visa_addr)
-        self.raw_addr = peel_proc.addr_peel()
-
-        return self.raw_addr
+        return Peel(self.visa_addr).addr_peel()
 
     @property
     def board_num(self):
         """
-        board no determine
-        :return:
+        :return: Board number determined
         """
-        peel_proc = peel(self.visa_addr)
-        self.board_no = peel_proc.get_board_no()
-
-        return self.board_no
+        return Peel(self.visa_addr).get_board_no()
 
 
 class Antenna(db.Model, ModelJsonable):
