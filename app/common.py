@@ -382,7 +382,7 @@ class AddressPeel:
 
         return addr
 
-    def get_board_no(self, ip_addr):
+    def get_board_no(self):
         if self.board_type=='gpib':
             num_order=4
         elif self.board_type=='tcpip':
@@ -390,7 +390,10 @@ class AddressPeel:
         else:
             num_order=None
         try:
-            board_no = str(ip_addr.split('::')[0])[num_order]
+            board_no = str(self.addr.split('::')[0])[num_order]
         except IndexError:
             board_no=0
         return board_no
+
+    def get_board_type(self):
+        return self.board_type

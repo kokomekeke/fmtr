@@ -31,7 +31,7 @@ class EquipmentFieldStrengthEK(Equipment):
         port=str(parameters['port_f'])
 
         peel_proc=peel(port)
-        port=peel_proc.addr_peel()
+        self.board_type=peel_proc.addr_peel()
 
         print('port:'+str(port))
 
