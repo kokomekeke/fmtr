@@ -11,6 +11,7 @@ from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
 import app
 from app.label_map import LabelMap
+from app.common import AddressPeel as peel
 
 try:
     db = app.kernel().service('db')  # type: SQLAlchemy
@@ -86,7 +87,7 @@ class Equipment(db.Model, ModelJsonable):
     slug = db.Column(db.String(255))
     permissions = relationship('EquipmentRoles', backref='equiment', primaryjoin=id == EquipmentRoles.equipment_id)
     is_working = db.Column(Boolean(), default=False)
-    ip_addr = db.Column(db.String(52))
+    visa_addr = db.Column(db.String(52))
     port = db.Column(db.String(20))
     antennas = relationship(
         "Antenna",
@@ -155,6 +156,47 @@ class Equipment(db.Model, ModelJsonable):
 
     def __str__(self):
         return str(self.name)
+
+    @property
+    def ip_addr(self):
+        """
+        For migratation ( we renamed ip_addr )
+        :return:
+        """
+        return self.visa_addr
+
+    @property
+    def board_type_req(self):
+        """
+        board type determine
+        :return:
+        """
+        peel_proc = peel(self.visa_addr)
+        self.board_type = peel_proc.get_board_type()
+
+        return self.board_type
+
+    @property
+    def peeled_addr(self):
+        """
+        addr peeling
+        :return:
+        """
+        peel_proc = peel(self.visa_addr)
+        self.raw_addr = peel_proc.addr_peel()
+
+        return self.raw_addr
+
+    @property
+    def board_num(self):
+        """
+        board no determine
+        :return:
+        """
+        peel_proc = peel(self.visa_addr)
+        self.board_no = peel_proc.get_board_no()
+
+        return self.board_no
 
 
 class Antenna(db.Model, ModelJsonable):

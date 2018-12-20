@@ -3,7 +3,8 @@ import datetime
 from equipments.equipment_base import *
 import time
 from pyvisa import constants
-from app.common import AddressPeel as peel
+#from app.common import AddressPeel as peel
+
 
 
 @kernel.service_decorator('field_strength_ek_eq')
@@ -57,11 +58,6 @@ class EquipmentFieldStrengthEK(Equipment):
 
 
         port=str(parameters['port_f'])
-        peel_proc=peel(port)
-        port=peel_proc.addr_peel()
-
-
-        #print('port:'+str(port))
 
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
         print('res addr:' + str(visa_resource_address))
