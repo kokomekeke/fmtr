@@ -579,7 +579,7 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         'measurements/index.html',
         equipment=equipment,
         equipment_slug=equipment_slug,
-        que_id =str(db_session.query(Equipment).get(equipment.id).que_id),# db_session.query(Equipment).get(equipment),
+        que_id=str(equipment.que_id),  # db_session.query(Equipment).get(equipment),
         measures=measures,
         # all_meas=all_meas,
         export_form=export_form,
@@ -793,7 +793,7 @@ def main_create_measurement(equipment_slug):
 
     return render_template(
         "measurements/edit.html",
-        que_id=str(db_session.query(Equipment).get(equipment.id).que_id),#SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
+        que_id=str(equipment.que_id),
         handler_name=measure_service.client_handler_name,
         equipment=measure_service.equipment_db,
         sched_form=sched_form,
@@ -827,7 +827,7 @@ def main_modify_measurement(equipment_slug, measure_id):
         handler_name=measure_service.client_handler_name,
         equipment=db_session.query(Equipment).get(measurement_model.equipment_id),
         sched_form=sched_form,
-        que_id= str(db_session.query(Equipment).get(measurement_model.equipment_id).que_id),#SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
+        que_id=str(db_session.query(Equipment).get(measurement_model.equipment_id).que_id),
         form=form,
         service=measure_service,
         measure=measurement_model,

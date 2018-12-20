@@ -74,14 +74,10 @@ class QueueHandler(LoggableMixin):
 
         self.measure_name=eq_name
 
-
         equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
 
-        # measurement_model = db_session.query(Measure).get(equipment.id)
+        self.que_id = str(equipment.que_id)
 
-        self.que_id = str(db_session.query(Equipment).get(equipment.id).que_id)
-
-        print('curr eq id')
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))

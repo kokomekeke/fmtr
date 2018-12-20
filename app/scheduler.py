@@ -294,13 +294,8 @@ class Scheduler:
         measure_name = args[2]
         equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
 
-        #measurement_model = db_session.query(Measure).get(equipment.id)
+        que_id = str(equipment.que_id)
 
-        que_id=str(db_session.query(Equipment).get(equipment.id).que_id)
-
-        #print('success que:' + str(que_id))
-        #print('que job with;' + str(que_id))
-        #que_id =1#  db_session.query(Equipment).get(eq_name.id)
         app.kernel().app.logger.info(
             "Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
                 schedule_id,
@@ -325,9 +320,7 @@ class Scheduler:
         eq_name = schedule_db.equipment.slug
         equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
 
-        #measurement_model = db_session.query(Measure).get(equipment.id)
-
-        que_id = str(db_session.query(Equipment).get(equipment.id).que_id)
+        que_id = str(equipment.que_id)
 
         print('deque job with;'+str(que_id))
 

@@ -64,7 +64,6 @@ class IsWorking:
             import app
             from app.models import db_session
             from app.models import Equipment
-            #from app.scheduler import SLUG_TO_QUEID_RESOLVER
 
             with app.kernel().app.app_context():
                 eq_list = db_session.query(Equipment).filter_by(
@@ -74,7 +73,7 @@ class IsWorking:
                 states = []
 
                 for eq in eq_list:
-                    running_job = app.kernel().service('queue_handler_%d' % (db_session.query(Equipment).get(eq.id))).running_job
+                    running_job = app.kernel().service('queue_handler_%d' % db_session.query(Equipment).get(eq.id).que_id).running_job
                     is_running = app.kernel().service(eq.slug).get_is_working()
                     alert_level = app.kernel().service(eq.slug).get_alert_level()
 

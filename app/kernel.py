@@ -627,7 +627,7 @@ class Server(Kernel, Command):
                 workstation_id=self.current_workstation.id
             ).order_by((Equipment.name)).all()
             
-            self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
+            self.max_que_id = #str(SLUG_TO_QUEID_RESOLVER.get('narda'))
             '''
 
 
