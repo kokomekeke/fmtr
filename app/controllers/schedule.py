@@ -51,8 +51,8 @@ def receive_(mapper, connection, target):
 @blueprint.route('/schedules/fiter_by_date/<string:from_str>/<string:to_str>')
 def index(from_str, to_str):
     if not from_str and not to_str:
-        from_time = datetime.now()
-        to_time = datetime.now() + timedelta(minutes=5)
+        from_time = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        to_time = (datetime.now() + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
     else:
         from_time = __str2time(from_str)
         to_time = __str2time(to_str)

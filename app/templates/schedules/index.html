@@ -46,7 +46,7 @@
             </td>
             <td>{{ 'Enabled' if schedule.status else 'Disabled' }}</td>
             <td class="text-right">
-                <form action="{{ url_for('schedule.delete', id=schedule.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
+                <form action="{{ url_for('schedule.delete', id=schedule.id) }}" class="inline-form" method="POST">
                     <input type="hidden" name="_method" value="DELETE" />
                     <button type="button" class="schedule_delete btn btn-danger btn-sm">Törlés</button>
                 </form>
@@ -85,6 +85,8 @@ $(document).ready(function() {
 
             let self = this;
             $('.schedule_delete').on('click', (event) => {
+				let deleteConfirm = confirm("Törölni szeretné az ütemezést: " + $(this).parent().parent().parent().find("td")[0].innerHTML);
+				if (!deleteConfirm) return false;
                 $.ajax({
                     url: event.currentTarget.parentElement.action,
                     type : "DELETE",

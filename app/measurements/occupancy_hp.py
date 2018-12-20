@@ -110,7 +110,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         print("configing eq in occupancy hp:" + str(config))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
-        self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
+        self.equipment_params['gpib_addr_f'] = self.equipment_db.visa_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.config['step'] = round(
             (int(self.config['stop_f']) - int(self.config['start_f'])) / (int(self.config['no_val_f']) - 1), 2)

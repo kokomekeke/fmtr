@@ -3,6 +3,8 @@ import datetime
 from equipments.equipment_base import *
 import time
 from pyvisa import constants
+#from app.common import AddressPeel as peel
+
 
 
 @kernel.service_decorator('field_strength_ek_eq')
@@ -14,6 +16,7 @@ class EquipmentFieldStrengthEK(Equipment):
             "meas_time_f",
             "bw_f",
             "dem_f",
+            "serial_args",
             "port_f"
         ], parameters)
 
@@ -22,32 +25,60 @@ class EquipmentFieldStrengthEK(Equipment):
         bw = int(parameters['bw_f'])
         dem = str(parameters['dem_f'])
 
+        try:
+            serial_args=str(parameters['serial_args']).split('::')
+        except:
+            serial_args=str(parameters['serial_args'])
+        print('serial args:'+str(serial_args))
+
+        serial_parameters=['BAUDRATE', 'PARITY', 'BITS', 'STOP', 'FLWCNT']
+        ordered_args = [None]*len(serial_parameters)
+        for i_req in range(0,len(serial_parameters), 1):
+            i_given=0
+            while i_given<len(serial_args):
+            #for i_given in range(0, len(serial_args), 1):
+                if str(serial_parameters[i_req])==str(serial_args[i_given].split(':')[0]):
+
+                    ordered_args[i_req]=str(serial_args[i_given]).split(':')[1]
+                    break
+                i_given+=1
+
         # communication config
+
+        print('ordered args:' + str(ordered_args))
         # TODO ez is itt jol be van hegesztve ide, miert nem a parameterekbol vesszuk?
-        baud_rate = 2400
-        parity_value = 'odd'
-        data_bits = 7
+        try:
+            self.baud_rate = int(ordered_args[0])
+        except:
+            self.baud_rate=9600
+        self.parity_value = ordered_args[1]
+        try:
+            self.data_bits = int(ordered_args[2])
+        except:
+            self.data_bits=8
+
+
         port=str(parameters['port_f'])
 
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
-
+        print('res addr:' + str(visa_resource_address))
         self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r',
                                                             write_termination='\r\n')
 
         # basic config for communication
-        self.instance.baud_rate = baud_rate
-        self.instance.data_bits = data_bits
+        self.instance.baud_rate = self.baud_rate
+        self.instance.data_bits = self.data_bits
         self.instance.timeout = 20000
 
         # parity setting
         # it can be "even" "odd" "none"
-        if parity_value == "odd":
+        if self.parity_value == "ODD":
             self.instance.parity = constants.Parity.odd
 
-        if parity_value == "none":
+        if self.parity_value == "None":
             self.instance.parity = constants.Parity.none
 
-        if parity_value == "even":
+        if self.parity_value == "EVEN":
             self.instance.parity = constants.Parity.even
 
         # set to AGC to setup the measured level
@@ -140,30 +171,31 @@ class EquipmentFieldStrengthEK(Equipment):
         #port='ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
         # port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
 
-        baud_rate = 2400
-        parity_value = 'odd'
-        data_bits = 7
+
+
 
         if self.instance is None:
+            peel_proc = peel(port)
+            port = peel_proc.addr_peel()
             visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
             self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r',
                                                                 write_termination='\r\n')
 
         # basic config for communication
-        self.instance.baud_rate = baud_rate
-        self.instance.data_bits = data_bits
+        self.instance.baud_rate = self.baud_rate
+        self.instance.data_bits = self.data_bits
         self.instance.timeout = 200000
 
         # parity setting
         # it can be "even" "odd" "none"
 
-        if parity_value == "odd":
+        if self.parity_value == "ODD":
             self.instance.parity = constants.Parity.odd
 
-        if parity_value == "none":
+        if self.parity_value == "None":
             self.instance.parity = constants.Parity.none
 
-        if parity_value == "even":
+        if self.parity_value == "Even":
             self.instance.parity = constants.Parity.even
 
         measurement = self.query_instance('A00L?')

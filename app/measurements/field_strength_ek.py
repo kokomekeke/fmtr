@@ -5,6 +5,7 @@ from app import render_without_request
 from app.common import Alert
 from app.measurements.base import *
 from app.models import Antenna
+from app.models import Equipment as Equipment_db
 
 
 @kernel.service_decorator('field_strength_ek')
@@ -58,7 +59,9 @@ class MeasureServiceFieldStrengthEK(MeasureService):
     def config_equipment(self, config):
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['port_f'] = self.equipment_db.port
+        #print('curr ip addr:'+str(db_session.query(Equipment_db).get(self.equipment_db.id).board_type_req))
+        self.equipment_params['port_f'] =db_session.query(Equipment_db).get(self.equipment_db.id).peeled_addr
+        self.equipment_params['serial_args'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.min_limit = config['min_limit_f']
         self.max_limit = config['max_limit_f']

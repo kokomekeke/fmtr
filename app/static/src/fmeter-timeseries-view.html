@@ -1,0 +1,239 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
+<link rel="import" href="../bower_components/iron-resizable-behavior/iron-resizable-behavior.html">
+<link rel="import" href="../bower_components/paper-checkbox/paper-checkbox.html">
+<link rel="import" href="../bower_components/paper-button/paper-button.html">
+<link rel="import" href="../bower_components/paper-input/paper-input.html">
+<link rel="import" href="../bower_components/paper-progress/paper-progress.html">
+
+<link rel="import" href="fmeter-shared-styles.html">
+<link rel="import" href="fmeter-marker-view.html">
+<link rel="import" href="fmeter-chart-context-mixin.html">
+<link rel="import" href="fmeter-chart-property-mixin.html">
+<link rel="import" href="fmeter-chart-resize-mixin.html">
+<link rel="import" href="fmeter-datetime-picker-element.html">
+
+<script type="text/javascript" src="../node_modules/chart.js/dist/Chart.bundle.js"></script>
+<script type="text/javascript"
+        src="../node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.js"></script>
+
+<dom-module id="fmeter-timeseries-view">
+    <template>
+        <style include="fmeter-shared-styles">
+            :host {
+                display: inline-block;
+                position: relative;
+                width: 100%;
+                @apply: --layout-vertical;
+            }
+
+            :host > div {
+                height: 100%;
+            }
+
+            #canvas {
+                width: 100%;
+                height: 100%;
+            }
+
+
+
+
+        </style>
+
+        <iron-ajax
+                id="timeseriesAjax"
+                method="POST"
+                handle-as="json"
+                content-type="application/json"
+                url="/api/timeseries/[[measureId]]/"
+                loading="{{loading}}"
+                body="[[timeseriesParams]]"
+                last-response="{{data.datasets}}"
+                auto="[[timeseriesParams]]">
+        </iron-ajax>
+
+        <iron-ajax
+                id="inputAjax"
+                method="GET"
+                handle-as="json"
+                content-type="application/json"
+                url="/api/additional_calculations/"
+                last-response="{{inputs}}"
+                auto>
+        </iron-ajax>
+
+        <div class="layout horizontal">
+            <div class="flex">
+                <div class="layout-load" hidden="[[!loading]]">
+                    <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+                    <label hidden="[[!loading]]">Mérések betöltése ...</label>
+                </div>
+
+                <div>
+                    <canvas id="canvas" hidden="[[loading]]"></canvas>
+                </div>
+            </div>
+            <div>
+                <div>
+                    <fmeter-datetime-picker-element
+                            label="Ettől"
+                            date="{{timeseriesParams.begin}}">
+                    </fmeter-datetime-picker-element>
+                    <fmeter-datetime-picker-element
+                            label="Eddig"
+                            date="{{timeseriesParams.end}}">
+                    </fmeter-datetime-picker-element>
+
+
+
+                    <paper-button on-tap="onFilter">Szűrés</paper-button>
+                </div>
+            </div>
+        </div>
+
+
+    </template>
+
+    <script>
+
+        class FmeterTimeseriesView extends window.Fmeter.ChartContextMixin(
+            window.Fmeter.ChartPropertyMixin(
+                window.Fmeter.ChartResizeMixin(
+                    Polymer.mixinBehaviors([
+                        window.Polymer.IronResizableBehavior
+                    ], Polymer.Element)
+                )
+            )
+        ) {
+            static get is() {
+                return 'fmeter-timeseries-view';
+            }
+
+            static get properties() {
+                return {
+                    measureId: {
+                        type: String,
+                        notify: true
+                    },
+
+                    timeseriesParams: {
+                        type: Object,
+                        notify: true,
+                        value: () => {
+                            return {
+                                begin: null,
+                                end: null
+                            };
+                        }
+                    },
+                };
+            }
+
+            static get observers() {
+                return [
+                    'observeData(data)',
+                    'observeDatasets(data.datasets)',
+                ];
+            }
+
+            ready() {
+                super.ready();
+                this._setType('line');
+            }
+
+            connectedCallback() {
+                super.connectedCallback();
+
+                this.set('timeseriesParams.begin', moment().format('YYYY-MM-DD 00:00:00'));
+                this.set('timeseriesParams.end', moment().add(1, "days").format('YYYY-MM-DD 00:00:00'));
+                this.set('timeseriesParams.keys', ['median']);
+
+                let scales = {
+                    yAxes: [{
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'dd',
+                        },
+                    }],
+                    xAxes: [{
+                        type: "time",
+                        ticks: {
+                            autoSkip: true,
+                            maxTicksLimit: 20
+                        },
+                        time: {
+                            displayFormats: {
+                                second: "YYYY-MM-DD HH:mm:ss"
+                            },
+                            unit: "second"
+                        }
+                    }]
+                };
+
+                this.set('options.scales', scales);
+
+
+
+            }
+
+            observeData(data) {
+                console.debug('observe data', data);
+
+                this.set('options.scales.xAxes.0.ticks.min', this.timeseriesParams.begin);
+                this.set('options.scales.xAxes.0.ticks.max', this.timeseriesParams.end);
+
+                    this.set('data.labels', []);
+
+
+
+            }
+
+            observeDatasets(datasets) {
+                console.debug('observe data', this.data);
+            }
+
+            onFilter() {
+                console.debug('filter for', this.timeseriesParams);
+
+                let request = this.$.timeseriesAjax.generateRequest();
+
+                //element.set('data.datasets', datasets);
+                request.completes.then(
+                    (req) => {
+                        // succesful request, argument is iron-request element
+                        let response = req.response;
+                        console.debug('filtered data', response);
+                        this.set('data.datasets', response);
+
+                        this.set('options.scales.xAxes.0.ticks.min', this.timeseriesParams.begin);
+                        this.set('options.scales.xAxes.0.ticks.max', this.timeseriesParams.end);
+
+                        this.set('data.labels', []);
+                    },
+                    (rejected) => {
+                        // failed request, argument is an object
+                        let req = rejected.request;
+                        let error = rejected.error;
+                        console.warn('filter error', error);
+                    }
+                );
+            }
+
+
+        }
+
+        window.customElements.define(FmeterTimeseriesView.is, FmeterTimeseriesView);
+
+    </script>
+</dom-module>

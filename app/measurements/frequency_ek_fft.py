@@ -134,7 +134,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.additional_inst_id = 5  # Additional eq address
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
-        self.equipment_params['port_f'] = additional_eq_db.port
+        self.equipment_params['port_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
+        self.equipment_params['serial_args'] = additional_eq_db.port
         #print('act db:' + str(additional_eq_db))
 
         self.equipment_params['ek895_fft_mixer'] = 0  # float(GlobalVar.get(key='ek895_fft_mixer').value)
@@ -261,7 +262,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             delay_time=self.equipment_params['delay_time'],
             seek_level=round(kwargs['highest']['seek_level'], 6),
             seek_freq=frequency_corrected_seek_freq,
-
+            obw=frequency_corrected_right_freq - frequency_corrected_left_freq,
             right_freq=frequency_corrected_right_freq,
             left_freq=frequency_corrected_left_freq,
             obw_curve=kwargs['chart_obw'],
@@ -291,7 +292,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                       self.equipment_params['ek895_fft_freq_error'],
             right_freq=round(kwargs['obw_data']['right_freq'], 6) - (
             self.config['frequency_f'] - float(self.ek_freq)) + self.equipment_params['ek895_fft_freq_error'],
-
+            obw=(round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)) + self.equipment_params['ek895_fft_freq_error'])-(round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.ek_freq)) +self.equipment_params['ek895_fft_freq_error']),
             seek_freq=kwargs['seek_freq'],
             seek_level=kwargs['seek_level'],
         )
@@ -300,7 +301,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
             .physical_value('seek_freq').set_value_from_owner().set_unit(unit='Hz').append() \
             .physical_value('seek_level').set_value_from_owner().set_unit(unit='dBuV').append() \
             .physical_value('left_freq').set_value_from_owner().set_unit(unit='Hz').append() \
-            .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append()
+            .physical_value('right_freq').set_value_from_owner().set_unit(unit='Hz').append() \
+            .physical_value('obw').set_value_from_owner().set_unit(unit='Hz').append()
 
         self.logger.warning('Output %s' % calculation_representation_builder)
 
@@ -317,7 +319,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
-        print('CURR vis data:' + str(data))
+        #print('CURR vis data:' + str(data['obw']))
         #print('CURR vis data:' + str(data['right_freq']))
 
         return [
@@ -325,7 +327,8 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                    self._convert_data_safe(data, 'seek_freq'),
                    self._convert_data_safe(data, 'seek_level'),
                    self._convert_data_safe(data, 'right_freq'),
-                   self._convert_data_safe(data, 'left_freq')
+                   self._convert_data_safe(data, 'left_freq'),
+                   self._convert_data_safe(data, 'obw'),
                ] + [d['y'] for d in data['chart']]
 
     def map_markers(self, index, marker):

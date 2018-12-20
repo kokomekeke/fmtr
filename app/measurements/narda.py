@@ -106,8 +106,8 @@ class MeasureServiceNarda(MeasureService):
         self.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['port_f'] = self.equipment_db.port
+        self.equipment_params['ip_addr_f'] = self.equipment_db.visa_addr
+
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         # self.equipment_params['start_time']=self.get_schedule()
         # self.equipment_params['schedule_type']=self.get_sch_type()
@@ -234,10 +234,8 @@ class MeasureServiceNarda(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=d) for d in data['result']]
+        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S'),
+                data['result']]
 
     def map_markers(self, index, marker):
         return [
@@ -246,3 +244,27 @@ class MeasureServiceNarda(MeasureService):
             str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
             str(marker['text']),  # Comment
         ]
+
+    def save_result(self, data, chart_data, additional_calculation):
+        self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
+
+        # FIXME: miért nem az entitás property-ja kodolja?
+        measure_result = MeasureResult(
+            created_at=datetime.now(),
+            chart_data=jsonpickle.encode(chart_data),
+            additional_calculation=additional_calculation,
+            measure_run_id=self.measure_run_id,
+        )
+
+        # Processing raw data before commit to DB.
+        data['result'] = ",".join([self._calculate_actual_value(
+                                    k_factor=20.9,
+                                    measure_result=measure_result,
+                                    value=d) for d in data['result']])
+
+        measure_result.results = jsonpickle.encode(data)
+
+        db_session.add(measure_result)
+        db_session.commit()
+
+        return measure_result

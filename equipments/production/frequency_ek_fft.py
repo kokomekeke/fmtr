@@ -6,7 +6,8 @@ import time
 import eth_gpib
 import visa
 from app.measurements.base import GlobalVar
-import numpy as np
+
+from app.common import AddressPeel as peel
 
 
 @kernel.service_decorator('frequency_ek_fft_eq', slug='frequency_ek_fft')
@@ -64,7 +65,9 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.ek_meas_time = float(parameters['meas_time_f'])
         self.ek_dem = str(parameters['dem_f'])
         self.ek_bw = float(parameters['bw_f'])
-        ek_port= str(parameters['port_f'])
+
+        peel_proc = peel(str(parameters['port_f']))
+        self.ek_port = peel_proc.addr_peel()
 
         baud_rate = 2400
         parity_value = 'odd'
@@ -80,12 +83,12 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         #self.init_results(self.no_val)
 
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+        self.instance = self.resource_manager.open_resource(gpib_addr,
                                                             write_termination='\n',
                                                             read_termination='\n')
 
 
-        ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=ek_port)
+        ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=self.ek_port)
         self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                                write_termination='\r\n')
 
@@ -254,21 +257,20 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = str(parameters['avg_no_f'])
-        ek_port= str(parameters['port_f'])
-        print('curr ek port:'+str(ek_port))
-        #ek_port = 'ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
-        #ek_port='ASRL1' #TODO ez mukodik sim/yaml el windows ban
+        peel_proc = peel(str(parameters['port_f']))
+        self.ek_port = peel_proc.addr_peel()
+
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
 
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource(gpib_addr,
                                                             write_termination='\n',
                                                             read_termination='\n')
 
-            ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=ek_port)
+            ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=self.ek_port)
             self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                                    write_termination='\r\n')
 
@@ -338,6 +340,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
+        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP'))-120
         try:
             trac = self.instance.query('REQDT')
         except visa.VisaIOError:
@@ -355,11 +358,15 @@ class EquipmentFrequencyEKFFT(Equipment):
         print('trac elements:' + str(trac_elem))
         self.no_val = len(trac_elem)
         trac = ""
+
+        max_in_trac=max(trac_elem)
+        trac_shift=self.normalization_level-float(max_in_trac)
+
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
             # print('end samp:' + str(trac_elem[799]))
             try:
-                act_elem = float(trac_elem[i_err_handle])
+                act_elem = float(float(trac_elem[i_err_handle])-trac_shift)
                 if i_err_handle == 0:
                     trac = str(act_elem)
                 else:
