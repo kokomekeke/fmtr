@@ -128,6 +128,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
         self.equipment_params['port_f'] = additional_eq_db.ip_addr
+        self.equipment_params['serial_args'] = additional_eq_db.port
 
         self.logger.info("full ek fft config:" + str(self.config))
 

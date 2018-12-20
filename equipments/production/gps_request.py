@@ -2,6 +2,7 @@ from equipments.equipment_base import *
 import time
 import socket
 import visa
+from app.common import AddressPeel as peel
 
 class MockSocket:
 
@@ -29,7 +30,9 @@ class EquipmentGPSRequest(Equipment):
         # Here we set the 129000 Baud rate
 
         print('gps ip addr:'+str(ip_addr))
-        TCP_IP = ip_addr
+        peel_proc = peel(ip_addr)
+        TCP_IP = peel_proc.addr_peel()
+
 
         #-----------------------------------------------------------------------
         #itt bele van hegesztve h minden meres elejen teleneten konfiguralja fel

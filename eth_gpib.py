@@ -137,10 +137,11 @@ class ResourceManager(Thread):
         data_bits = 8
         baud_rate = 9600
         parity = None
-        addr=None
         read_termination=None
         write_termination=None
         timeout=10000
+        #read_str=None
+
 
         def __init__(self, addr, read_termination, write_termination):
             print('curr eth gpib addr:'+str(addr))
@@ -153,10 +154,12 @@ class ResourceManager(Thread):
             self.addr=addr
 
             if self.board_type=='gpib':
+
                 #this function treat all gpib inteface types
                 self.board_no = peel_proc.get_board_no()
+
                 #todo later select automatically
-                if self.board_no==10:
+                if int(self.board_no)==10:
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     #print('2 board init')
 
@@ -166,7 +169,7 @@ class ResourceManager(Thread):
 
                     self.card.timeout = 30000
 
-                    addr=peel_proc.addr_peel()
+                    addr_peeled=peel_proc.addr_peel()
 
                     self.card.write('++eos 3')
                     self.card.write('++eoi 1')
@@ -177,7 +180,7 @@ class ResourceManager(Thread):
                     self.card.write('++read eoi')
 
                     # TODO not need addr when you open the resource
-                    self.addressing = '++addr ' + str(addr)
+                    self.addressing = '++addr ' + str(addr_peeled)
                     self.card.write(self.addressing)
 
                     # buff = self.card.query('++read eoi')
@@ -185,7 +188,7 @@ class ResourceManager(Thread):
                     # print(buff)
                     lock2.release()
 
-                if self.board_no==11:
+                if int(self.board_no==11):
                     # for FFT!!!!!!!
                     #print('1 board init')
 
@@ -195,7 +198,7 @@ class ResourceManager(Thread):
                                                  write_termination='\n',
                                                  read_termination='\n')
 
-                    addr = peel_proc.addr_peel()
+                    addr_peeled = peel_proc.addr_peel()
 
                     self.card.write('++mode 1')
                     self.card.write('++eot_enable 1')
@@ -210,17 +213,16 @@ class ResourceManager(Thread):
                     # self.card.write('++read 10')
 
                     # TODO not need addr when you open the resource
-                    self.addressing = '++addr ' + str(addr)
+                    self.addressing = '++addr ' + str(addr_peeled)
                     self.card.write(self.addressing)
 
                     time.sleep(0.5)
                     lock1.release()
 
-                if self.board_no==20:
+                if int(self.board_no)==20:
                     # for URH ws, prologix usb-gpib
                     #print('1 board init')
-                    addr = addr.split('::')
-                    addr = addr[1]
+                    addr_peeled = peel_proc.addr_peel()
 
                     #print('GPIB3 open resource:'+str(addr))
                     lock3.acquire()
@@ -250,20 +252,22 @@ class ResourceManager(Thread):
                     #self.card.write('++eot_enable 1')
 
                     # TODO not need addr when you open the resource
-                    self.addressing = '++addr ' + str(addr)
+                    self.addressing = '++addr ' + str(addr_peeled)
                     self.card.write(self.addressing)
 
                     time.sleep(1)
 
                     lock3.release()
-                if (self.board_no<=9 or self.board_no>=0):
+                if (int(self.board_no)<=9 and int(self.board_no)>=0):
                     #for pci-gpib cards
-                    self.card = rm.open_resource(str(addr), write_termination=self.write_termination, read_termination=self.read_termination)
+
+                    self.card = rm.open_resource(str(self.addr), write_termination=self.write_termination, read_termination=self.read_termination)
                     self.card.timeout=self.timeout
 
             if self.board_type == 'serial':
                 #serial handling
-                self.card = rm.open_resource(str(addr), read_termination=self.read_termination, write_termination=self.write_termination)
+                print('ser addr:'+str(self.addr))
+                self.card = rm.open_resource(str(self.addr), read_termination=self.read_termination, write_termination=self.write_termination)
                 # Does not bother if we employ for ip socket or simply gpib card
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
@@ -279,13 +283,13 @@ class ResourceManager(Thread):
                 '''
             if self.board_type == 'tcpip':
 
-                self.card = rm.open_resource(str(addr), read_termination=self.read_termination,  write_termination=self.write_termination)
+                self.card = rm.open_resource(str(self.addr), read_termination=self.read_termination,  write_termination=self.write_termination)
                 self.card.timeout = self.timeout
 
         def write(self, string_wr):
 
             if self.board_type == 'gpib':
-                if self.board_no == 10:
+                if int(self.board_no) == 10:
                     # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     lock2.acquire()
 
@@ -299,7 +303,7 @@ class ResourceManager(Thread):
 
                     lock2.release()
 
-                if self.board_no == 11:
+                if int(self.board_no) == 11:
                     # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     lock1.acquire()
 
@@ -314,7 +318,7 @@ class ResourceManager(Thread):
 
                     lock1.release()
 
-                if self.board_no == 20:
+                if int(self.board_no) == 20:
                     # for URH ws, usb-gpib
                     lock3.acquire()
 
@@ -329,7 +333,7 @@ class ResourceManager(Thread):
                     time.sleep(0.5)
                     lock3.release()
 
-                if (self.board_no <= 9 or self.board_no >= 0):
+                if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     self.card.write(str(string_wr))
 
             if self.board_type == 'serial':
@@ -349,8 +353,9 @@ class ResourceManager(Thread):
         def query(self, string_qr):
 
             if self.board_type == 'gpib':
-                if self.board_no == 10:
-                    #print('2 board query' + str(string_qr))
+                if int(self.board_no) == 10:
+
+                    print('2 board query' + str(string_qr))
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
                     lock2.acquire()
@@ -379,6 +384,8 @@ class ResourceManager(Thread):
 
                         self.read_str = str(self.card.read())
 
+                        print('res from read:'+str(self.read_str))
+
                         time.sleep(0.5)
                     except visa.VisaIOError:
                         self.read_str='eth_gpib_query_failed'
@@ -386,7 +393,7 @@ class ResourceManager(Thread):
 
                     lock2.release()
 
-                if self.board_no == 20:
+                if int(self.board_no) == 20:
                     #print('2 board query' + str(string_qr))
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
@@ -412,7 +419,7 @@ class ResourceManager(Thread):
 
                     lock3.release()
 
-                if self.board_no == 11:
+                if int(self.board_no) == 11:
                     #print('1 board query:' + str(string_qr))
                     # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
                     lock1.acquire()
@@ -435,7 +442,7 @@ class ResourceManager(Thread):
                         app.kernel().app.logger.warning("eth gpib 2 read failed:")
 
                     lock1.release()
-                if (self.board_no <= 9 or self.board_no >= 0):
+                if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     self.read_str = str(self.card.query(str(string_qr)))
 
             if self.board_type == 'serial':
@@ -456,7 +463,7 @@ class ResourceManager(Thread):
         def read(self):
 
             if self.board_type == 'gpib':
-                if self.board_no == 10:
+                if int(self.board_no) == 10:
                     # buff = self.card.query('++read eoi')
 
                     lock2.acquire()
@@ -468,7 +475,7 @@ class ResourceManager(Thread):
 
                     lock2.release()
 
-                if self.board_no == 11:
+                if int(self.board_no) == 11:
                     # buff = self.card.query('++read eoi')
 
                     lock1.acquire()
@@ -480,7 +487,7 @@ class ResourceManager(Thread):
 
                     lock1.release()
 
-                if self.board_no == 20:
+                if int(self.board_no) == 20:
                     # buff = self.card.query('++read eoi')
 
                     lock3.acquire()
@@ -492,7 +499,7 @@ class ResourceManager(Thread):
 
                     lock3.release()
 
-                if (self.board_no <= 9 or self.board_no >= 0):
+                if (int(self.board_no) <= 9 and int(self.board_no >= 0)):
                     self.read_str = self.card.read()
 
             if self.board_type == 'serial':

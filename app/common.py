@@ -390,7 +390,14 @@ class AddressPeel:
         else:
             num_order=None
         try:
-            board_no = str(self.addr.split('::')[0])[num_order]
+
+            board_name = str(self.addr.split('::')[0])
+            i=num_order
+            board_no=""
+            while (i<len(board_name)):
+                board_no=board_no+str(board_name[i])
+                i+=1
+
         except IndexError:
             board_no=0
         return board_no
