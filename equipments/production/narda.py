@@ -75,7 +75,6 @@ class EquipmentNarda(Equipment):
     def measure(self, parameters):
         self.check_parameters([
             "ip_addr_f",
-            "port_f",
             "tracemode_f",
             "det_f",
             "no_val_f",

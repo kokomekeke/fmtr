@@ -16,6 +16,7 @@ class EquipmentFieldStrengthEK(Equipment):
             "meas_time_f",
             "bw_f",
             "dem_f",
+            "serial_args",
             "port_f"
         ], parameters)
 

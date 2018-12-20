@@ -65,7 +65,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         esmb_dem = str(parameters['dem_f'])
         esmb_det = str(parameters['det_f'])
         esmb_ip_addr = str(parameters['ip_addr_f'])
-        esmb_port = str(parameters['port_f'])
+
 
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
@@ -209,7 +209,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         avg_no = str(parameters['avg_no_f'])
 
         esmb_ip_addr = str(parameters['ip_addr_f'])
-        esmb_port = str(parameters['port_f'])
+
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(gpib_addr,
