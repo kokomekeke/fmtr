@@ -86,7 +86,7 @@ class Equipment(db.Model, ModelJsonable):
     slug = db.Column(db.String(255))
     permissions = relationship('EquipmentRoles', backref='equiment', primaryjoin=id == EquipmentRoles.equipment_id)
     is_working = db.Column(Boolean(), default=False)
-    ip_addr = db.Column(db.String(32))
+    ip_addr = db.Column(db.String(52))
     port = db.Column(db.String(20))
     antennas = relationship(
         "Antenna",
