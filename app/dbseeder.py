@@ -191,7 +191,7 @@ class DbSeeder(Kernel):
         eq_narda.slug = 'narda'
         eq_narda.que_id=1
         eq_narda.name = 'NRA-3000 Sávfoglaltság vizsgálat'
-        eq_narda.ip_addr = 'TCPIP0::10.0.1.7::55555::SOCKET'
+        eq_narda.visa_addr = 'TCPIP0::10.0.1.7::55555::SOCKET'
         eq_narda.port = None
         eq_narda.antennas.append(ant_rohde)
         eq_narda.antennas.append(ant_noant)
@@ -203,7 +203,7 @@ class DbSeeder(Kernel):
         eq_occu_hp.slug = 'occupancy_hp'
         eq_occu_hp.que_id=2
         eq_occu_hp.name = 'HP-8591E Sávfoglaltság vizsgálat'
-        eq_occu_hp.ip_addr = 'GPIB11::18::INSTR'
+        eq_occu_hp.visa_addr = 'GPIB11::18::INSTR'
         eq_occu_hp.port = None
         eq_occu_hp.antennas.append(ant_rohde)
         eq_occu_hp.antennas.append(ant_noant)
@@ -215,7 +215,7 @@ class DbSeeder(Kernel):
         eq_field_strength_hp.slug = 'field_strength_hp'
         eq_field_strength_hp.que_id=2
         eq_field_strength_hp.name = 'HP-8591E Térerősség mérés'
-        eq_field_strength_hp.ip_addr = 'GPIB11::18::INSTR'
+        eq_field_strength_hp.visa_addr = 'GPIB11::18::INSTR'
         eq_field_strength_hp.port = None
         eq_field_strength_hp.antennas.append(ant_rohde)
         eq_field_strength_hp.antennas.append(ant_noant)
@@ -227,7 +227,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb.slug = 'field_strength_esmb'
         eq_field_strength_esmb.que_id=3
         eq_field_strength_esmb.name = 'ESMB Térerősség mérés'
-        eq_field_strength_esmb.ip_addr = 'TCPIP0::10.0.1.6::5555::SOCKET'
+        eq_field_strength_esmb.visa_addr = 'TCPIP0::10.0.1.6::5555::SOCKET'
         eq_field_strength_esmb.port = None
         eq_field_strength_esmb.antennas.append(ant_rohde)
         eq_field_strength_esmb.antennas.append(ant_noant)
@@ -239,7 +239,7 @@ class DbSeeder(Kernel):
         eq_field_strength_ek.slug = 'field_strength_ek'
         eq_field_strength_ek.que_id=4
         eq_field_strength_ek.name = 'EK895 Jelszint mérés'
-        eq_field_strength_ek.ip_addr = 'ASRL/dev/ttyS1::INSTR'
+        eq_field_strength_ek.visa_addr = 'ASRL/dev/ttyS1::INSTR'
         eq_field_strength_ek.port = None
         eq_field_strength_ek.antennas.append(ant_rohde)
         eq_field_strength_ek.antennas.append(ant_noant)
@@ -251,7 +251,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb_fft.slug = 'field_strength_esmb_fft'
         eq_field_strength_esmb_fft.que_id=3
         eq_field_strength_esmb_fft.name = 'ESMB-FFT Térerősség mérés'
-        eq_field_strength_esmb_fft.ip_addr = 'GPIB10::8::INSTR'
+        eq_field_strength_esmb_fft.visa_addr = 'GPIB10::8::INSTR'
         eq_field_strength_esmb_fft.port = None
         eq_field_strength_esmb_fft.antennas.append(ant_rohde)
         eq_field_strength_esmb_fft.antennas.append(ant_noant)
@@ -263,7 +263,7 @@ class DbSeeder(Kernel):
         eq_frequency_ek_fft.slug = 'frequency_ek_fft'
         eq_frequency_ek_fft.que_id=4
         eq_frequency_ek_fft.name = 'EK895-FFT Frekvencia mérés'
-        eq_frequency_ek_fft.ip_addr = 'GPIB0::8::INSTR'
+        eq_frequency_ek_fft.visa_addr = 'GPIB0::8::INSTR'
         eq_frequency_ek_fft.port = None
         eq_frequency_ek_fft.antennas.append(ant_rohde)
         eq_frequency_ek_fft.antennas.append(ant_noant)
@@ -275,7 +275,7 @@ class DbSeeder(Kernel):
         eq_esmb_fft_frequency_corr.slug = 'esmb_fft_frequency_corr'
         eq_esmb_fft_frequency_corr.que_id=3
         eq_esmb_fft_frequency_corr.name = 'ESMB-FFT Frekvencia kalibrálás'
-        eq_esmb_fft_frequency_corr.ip_addr = 'GPIB10::8::INSTR'
+        eq_esmb_fft_frequency_corr.visa_addr = 'GPIB10::8::INSTR'
         eq_esmb_fft_frequency_corr.port = None
         eq_esmb_fft_frequency_corr.antennas.append(ant_rohde)
         eq_esmb_fft_frequency_corr.antennas.append(ant_noant)
@@ -287,7 +287,7 @@ class DbSeeder(Kernel):
         eq_fft_frequency_corr.slug = 'fft_frequency_corr'
         eq_fft_frequency_corr.que_id=4
         eq_fft_frequency_corr.name = 'EK895-FFT Frekvencia kalibrálás'
-        eq_fft_frequency_corr.ip_addr = 'GPIB0::8::INSTR'
+        eq_fft_frequency_corr.visa_addr = 'GPIB0::8::INSTR'
         eq_fft_frequency_corr.port = None
         eq_fft_frequency_corr.antennas.append(ant_rohde)
         eq_fft_frequency_corr.antennas.append(ant_noant)
@@ -299,7 +299,7 @@ class DbSeeder(Kernel):
         eq_gpsnmea.slug = 'gps_request'
         eq_gpsnmea.que_id=5
         eq_gpsnmea.name = 'GPSNMEA állapot lekérdezés'
-        eq_gpsnmea.ip_addr = 'TCPIP0::10.0.2.18::1234::SOCKET'
+        eq_gpsnmea.visa_addr = 'TCPIP0::10.0.2.18::1234::SOCKET'
         eq_gpsnmea.port = None
         db.session.add(eq_gpsnmea)
         eq_field_strength_esmb.antennas.append(ant_rohde)
@@ -313,7 +313,7 @@ class DbSeeder(Kernel):
         eq_antenna_rotator.slug = 'antenna_rotator'
         eq_antenna_rotator.que_id=11
         eq_antenna_rotator.name = 'YAESU antenna forgató'
-        eq_antenna_rotator.ip_addr = 'ASRL/dev/ttyS0::INSTR'
+        eq_antenna_rotator.visa_addr = 'ASRL/dev/ttyS0::INSTR'
         eq_antenna_rotator.port = None
         eq_antenna_rotator.antennas.append(ant_rohde_at_tarnok_urh)
         eq_antenna_rotator.antennas.append(ant_noant_at_tarnok_urh)
@@ -325,7 +325,7 @@ class DbSeeder(Kernel):
         eq_miki.slug = 'miki_selector'
         eq_miki.que_id=11
         eq_miki.name = 'MIKI 3/5 Antenna választó'
-        eq_miki.ip_addr = 'GPIB20::15::INSTR'
+        eq_miki.visa_addr = 'GPIB20::15::INSTR'
         eq_miki.port = None
         db.session.add(eq_miki)
         db.session.commit()
@@ -335,7 +335,7 @@ class DbSeeder(Kernel):
         eq_adam_relay.slug = 'adam_relay'
         eq_adam_relay.que_id=11
         eq_adam_relay.name = 'PLISCH 6/1 Antenna választó'
-        eq_adam_relay.ip_addr = 'TCPIP0::10.0.1.8::5555::SOCKET'
+        eq_adam_relay.visa_addr = 'TCPIP0::10.0.1.8::5555::SOCKET'
         eq_adam_relay.port = None
         db.session.add(eq_adam_relay)
         db.session.commit()
@@ -346,10 +346,10 @@ class DbSeeder(Kernel):
         eq_esmb_urh.que_id=11
         eq_esmb_urh.name = 'ESMB szint és frekvencia mérés'
         if self.is_prod:
-            eq_esmb_urh.ip_addr = 'TCPIP0::10.0.1.6::5555::SOCKET'
+            eq_esmb_urh.visa_addr = 'TCPIP0::10.0.1.6::5555::SOCKET'
             eq_esmb_urh.port = None
         else:
-            eq_esmb_urh.ip_addr = 'TCPIP0::10.10.10.7::12345::SOCKET'
+            eq_esmb_urh.visa_addr = 'TCPIP0::10.10.10.7::12345::SOCKET'
             eq_esmb_urh.port = None
 
         eq_esmb_urh.antennas.append(ant_rohde_at_tarnok_urh)
@@ -362,7 +362,7 @@ class DbSeeder(Kernel):
         eq_urh_hp.slug = 'urh_band_measure_hp'
         eq_urh_hp.que_id=11
         eq_urh_hp.name = 'HP-4402B spektrum vizsgálat'
-        eq_urh_hp.ip_addr = 'GPIB20::20::INSTR'
+        eq_urh_hp.visa_addr = 'GPIB20::20::INSTR'
         eq_urh_hp.port = None
         eq_urh_hp.antennas.append(ant_rohde_at_tarnok_urh)
         eq_urh_hp.antennas.append(ant_noant_at_tarnok_urh)
@@ -374,7 +374,7 @@ class DbSeeder(Kernel):
         eq_urh_hp.slug = 'urh_band_measure_hp_tandberg'
         eq_urh_hp.que_id=12
         eq_urh_hp.name = 'SAT csatorna vizsgálat'
-        eq_urh_hp.ip_addr = '20'
+        eq_urh_hp.visa_addr = '20'
         eq_urh_hp.port = None
         eq_urh_hp.antennas.append(ant_rohde_at_tarnok_urh)
         eq_urh_hp.antennas.append(ant_noant_at_tarnok_urh)
@@ -386,7 +386,7 @@ class DbSeeder(Kernel):
         eq_urh_dem.slug = 'urh_demodulation'
         eq_urh_dem.que_id=11
         eq_urh_dem.name = 'FM moduláció analizis'
-        eq_urh_dem.ip_addr = '20'
+        eq_urh_dem.visa_addr = '20'
         eq_urh_dem.port = None
         eq_urh_dem.antennas.append(ant_rohde_at_tarnok_urh)
         eq_urh_dem.antennas.append(ant_noant_at_tarnok_urh)
@@ -398,7 +398,7 @@ class DbSeeder(Kernel):
         eq_sat_tand.slug = 'sat_tandberg'
         #eq_sat_tand.que_id=18
         eq_sat_tand.name = 'TT1290 SAT csatorna vizsgálat'
-        eq_sat_tand.ip_addr = 'TCPIP0::172.17.11.85::12345::SOCKET'
+        eq_sat_tand.visa_addr = 'TCPIP0::172.17.11.85::12345::SOCKET'
         eq_sat_tand.port = None
         eq_sat_tand.antennas.append(ant_rohde_at_tarnok_urh)
         eq_sat_tand.antennas.append(ant_noant_at_tarnok_urh)
@@ -410,7 +410,7 @@ class DbSeeder(Kernel):
         eq_duodem.slug = 'duodem'
         #eq_duodem.que_id=19
         eq_duodem.name = 'DUODEM FM moduláció analizis'
-        eq_duodem.ip_addr = None
+        eq_duodem.visa_addr = None
         eq_duodem.port = 'ASRL2::INSTR'
         eq_duodem.antennas.append(ant_rohde_at_tarnok_urh)
         eq_duodem.antennas.append(ant_noant_at_tarnok_urh)
@@ -422,7 +422,7 @@ class DbSeeder(Kernel):
         eq_narda_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
         eq_narda_at_tarnok_urh.slug = 'narda2'
         eq_narda_at_tarnok_urh.name = 'NRA-3000 Sávfoglaltság vizsgálat #1'
-        eq_narda_at_tarnok_urh.ip_addr = '10.0.1.7'
+        eq_narda_at_tarnok_urh.visa_addr = '10.0.1.7'
         eq_narda_at_tarnok_urh.port = '55555'
         eq_narda_at_tarnok_urh.antennas.append(ant2_rohde_at_tarnok_urh)
         db.session.add(eq_narda_at_tarnok_urh)
@@ -434,7 +434,7 @@ class DbSeeder(Kernel):
         eq_occu_hp_at_tarnok_urh.workstation_id = ws_tarnok_urh.id
         eq_occu_hp_at_tarnok_urh.slug = 'occupancy_hp2'
         eq_occu_hp_at_tarnok_urh.name = 'HP-8594E Sávfoglaltság vizsgálat #1'
-        eq_occu_hp_at_tarnok_urh.ip_addr = '18'
+        eq_occu_hp_at_tarnok_urh.visa_addr = '18'
         eq_occu_hp_at_tarnok_urh.port = None
         eq_occu_hp_at_tarnok_urh.antennas.append(ant_rohde_at_tarnok_urh)
         db.session.add(eq_occu_hp)
