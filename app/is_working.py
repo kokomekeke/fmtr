@@ -106,18 +106,23 @@ class IsWorking:
                                              state=None))
 
                 self.connections.append(dict(slug="storage",
-                                             name="STORAGE",
+                                             name="STORAGE szerver",
                                              type="IP",
                                              address=str(config.Config.STORAGE_HOST),
                                              state=None))
             else:
                 self.connections.append(dict(slug="storage",
-                                             name="STORAGE",
+                                             name="STORAGE szerver",
                                              type="IP",
                                              address=str(config.Config.STORAGE_HOST),
                                              state=None))
 
-    def build_dict(self):
+    def __call__(self) -> dict:
+        """
+        Get current values from instance
+            for example: current_app.is_working['system_clock']
+        :return: dict of instances current values
+        """
         return dict(system_clock=self.system_clock,
                     equipment_states=self.equipment_states,
                     connections=self.connections)
@@ -194,3 +199,8 @@ class IsWorking:
                     connection['state'] = 1
             else:
                 connection['state'] = -1
+
+
+isa = IsWorking()
+
+type(isa)
