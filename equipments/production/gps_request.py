@@ -26,7 +26,7 @@ class EquipmentGPSRequest(Equipment):
         #self.check_parameters( "ip_addr_f", "port_f")
 
         ip_addr = str(parameters['ip_addr_f'])
-        #port = str(parameters['port_f'])
+
         # Here we set the 129000 Baud rate
 
         print('gps ip addr:'+str(ip_addr))
@@ -103,7 +103,6 @@ class EquipmentGPSRequest(Equipment):
         '''
         self.check_parameters([
             "ip_addr_f",
-            "port_f",
             "interval",
             "period"],
             parameters

@@ -292,9 +292,10 @@ class Scheduler:
         measure_data = args[3]
         run_type = args[4]
         measure_name = args[2]
-        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
 
-        que_id = str(equipment.que_id)
+        with app.kernel().app.app_context():
+            equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
+            que_id = str(equipment.que_id)
 
         app.kernel().app.logger.info(
             "Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (

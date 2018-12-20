@@ -71,7 +71,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         esmb_det = str(parameters['det_f'])
 
         esmb_ip_addr = str(parameters['ip_addr_f'])
-        esmb_port = str(parameters['port_f'])
+
 
 
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
@@ -205,7 +205,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = str(parameters['avg_no_f'])
         esmb_ip_addr = str(parameters['ip_addr_f'])
-        esmb_port = str(parameters['port_f'])
+
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(gpib_addr,
