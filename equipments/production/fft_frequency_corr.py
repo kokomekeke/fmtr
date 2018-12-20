@@ -74,14 +74,17 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
 
+
         ek_module = field_strength_ek.EquipmentFieldStrengthEK()
         ek_module.config(parameters)
 
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
+
+        self.instance = self.resource_manager.open_resource(gpib_addr,
                                                             write_termination='\n',
                                                             read_termination='\n')
 
         ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=ek_port)
+        print('ek ports:' + str(ek_visa_resource_address))
         self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                             write_termination='\r\n')
 
@@ -253,8 +256,11 @@ class EquipmentFftFrequencyCorr(Equipment):
         avg_no = str(parameters['avg_no_f'])
         ek_port = str(parameters['port_f'])
 
+        #print('ek gpib addr:'+str(gpib_addr))
+
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB::' + gpib_addr + '::INSTR',
+
+            self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 

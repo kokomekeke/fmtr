@@ -287,7 +287,7 @@ class DbSeeder(Kernel):
         eq_fft_frequency_corr.slug = 'fft_frequency_corr'
         #eq_fft_frequency_corr.que_id=4
         eq_fft_frequency_corr.name = 'EK895-FFT Frekvencia kalibrálás'
-        eq_fft_frequency_corr.ip_addr = 'GPIB0::15::INSTR'
+        eq_fft_frequency_corr.ip_addr = 'GPIB0::8::INSTR'
         eq_fft_frequency_corr.port = None
         eq_fft_frequency_corr.antennas.append(ant_rohde)
         eq_fft_frequency_corr.antennas.append(ant_noant)

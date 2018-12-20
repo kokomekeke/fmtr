@@ -77,12 +77,12 @@ class EquipmentFftFrequencyCorr(Equipment):
         #self.init_results(self.no_val)
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
-        self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
+        self.instance = self.resource_manager.open_resource(gpib_addr,
                                                             write_termination='\n',
                                                             read_termination='\n')
 
         self.esmb_instance = self.resource_manager.open_resource(
-            'TCPIP0::' + esmb_ip_addr + '::' + esmb_port + '::SOCKET',
+            esmb_ip_addr,
             write_termination='\n', read_termination='\n')
 
         self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
@@ -212,12 +212,12 @@ class EquipmentFftFrequencyCorr(Equipment):
         esmb_port = str(parameters['port_f'])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB1::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
             self.esmb_instance = self.resource_manager.open_resource(
-                'TCPIP0::' + esmb_ip_addr + '::' + esmb_port + '::SOCKET',
+                esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
 
         att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))

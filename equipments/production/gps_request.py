@@ -25,7 +25,7 @@ class EquipmentGPSRequest(Equipment):
         #self.check_parameters( "ip_addr_f", "port_f")
 
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        #port = str(parameters['port_f'])
         # Here we set the 129000 Baud rate
 
         print('gps ip addr:'+str(ip_addr))
@@ -81,7 +81,7 @@ class EquipmentGPSRequest(Equipment):
 
         #print("config gps")
 
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+        self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\r', read_termination='\r')
 
         #print('gps conf succeded')
@@ -107,11 +107,11 @@ class EquipmentGPSRequest(Equipment):
         )
         '''
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        #port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+        self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\r', read_termination='\r')
 
         for x in range(0, int(interval / period)):
