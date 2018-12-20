@@ -11,6 +11,7 @@ from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
 import app
 from app.label_map import LabelMap
+from app.common import AddressPeel
 
 try:
     db = app.kernel().service('db')  # type: SQLAlchemy
@@ -86,7 +87,7 @@ class Equipment(db.Model, ModelJsonable):
     slug = db.Column(db.String(255))
     permissions = relationship('EquipmentRoles', backref='equiment', primaryjoin=id == EquipmentRoles.equipment_id)
     is_working = db.Column(Boolean(), default=False)
-    ip_addr = db.Column(db.String(32))
+    visa_addr = db.Column(db.String(52))
     port = db.Column(db.String(20))
     antennas = relationship(
         "Antenna",
@@ -155,6 +156,34 @@ class Equipment(db.Model, ModelJsonable):
 
     def __str__(self):
         return str(self.name)
+
+    @property
+    def ip_addr(self):
+        """
+        :return: For migratation ( we renamed ip_addr col in DB )
+        """
+        return self.visa_addr
+
+    @property
+    def board_type_req(self):
+        """
+        :return: Type of Connection
+        """
+        return AddressPeel(self.visa_addr).get_board_type()
+
+    @property
+    def peeled_addr(self):
+        """
+        :return: Peeled VISA address
+        """
+        return AddressPeel(self.visa_addr).addr_peel()
+
+    @property
+    def board_num(self):
+        """
+        :return: Board number determined
+        """
+        return AddressPeel(self.visa_addr).get_board_no()
 
 
 class Antenna(db.Model, ModelJsonable):

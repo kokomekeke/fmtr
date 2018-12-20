@@ -355,3 +355,52 @@ class HPArrayAlert(Alert):
         self.status = alert_status
 
         return alert_status
+
+class AddressPeel:
+    addr=None
+    def __init__(self, addr):
+
+        self.addr=addr
+        if addr[0]=='T':
+            self.board_type='tcpip'
+        elif (addr[0]=='G'):
+            self.board_type='gpib'
+        else:
+            self.board_type='serial'
+
+
+    def addr_peel(self):
+
+        if self.board_type=='serial':
+
+            addr=str(self.addr.split('::')[0])
+
+        elif self.board_type=='tcpip':
+            addr = str(self.addr.split('::')[1])
+        else:
+            addr = str(self.addr.split('::')[1])
+
+        return addr
+
+    def get_board_no(self):
+        if self.board_type=='gpib':
+            num_order=4
+        elif self.board_type=='tcpip':
+            num_order=5
+        else:
+            num_order=None
+        try:
+
+            board_name = str(self.addr.split('::')[0])
+            i=num_order
+            board_no=""
+            while (i<len(board_name)):
+                board_no=board_no+str(board_name[i])
+                i+=1
+
+        except IndexError:
+            board_no=0
+        return board_no
+
+    def get_board_type(self):
+        return self.board_type
