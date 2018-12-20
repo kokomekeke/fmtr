@@ -11,7 +11,7 @@ from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
 import app
 from app.label_map import LabelMap
-from app.common import AddressPeel as Peel
+from app.common import AddressPeel
 
 try:
     db = app.kernel().service('db')  # type: SQLAlchemy
@@ -169,21 +169,21 @@ class Equipment(db.Model, ModelJsonable):
         """
         :return: Type of Connection
         """
-        return Peel(self.visa_addr).get_board_type()
+        return AddressPeel(self.visa_addr).get_board_type()
 
     @property
     def peeled_addr(self):
         """
         :return: Peeled VISA address
         """
-        return Peel(self.visa_addr).addr_peel()
+        return AddressPeel(self.visa_addr).addr_peel()
 
     @property
     def board_num(self):
         """
         :return: Board number determined
         """
-        return Peel(self.visa_addr).get_board_no()
+        return AddressPeel(self.visa_addr).get_board_no()
 
 
 class Antenna(db.Model, ModelJsonable):
