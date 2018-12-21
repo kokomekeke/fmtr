@@ -347,7 +347,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
-        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP'))-120
+
         try:
             #trac = self.instance.query('REQDT')
             trac = self.query_instance('REQDT')  # todo only for same instrument
@@ -368,6 +368,9 @@ class EquipmentFrequencyEKFFT(Equipment):
         trac = ""
 
         max_in_trac=max(trac_elem)
+        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP')) - 120
+        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP')) - 120
+
         trac_shift=self.normalization_level-float(max_in_trac)
 
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw

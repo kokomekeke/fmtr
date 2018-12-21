@@ -342,11 +342,17 @@ class EquipmentFftFrequencyCorr(Equipment):
         print('trac elements:' + str(trac_elem))
         self.no_val = len(trac_elem)
         trac = ""
+
+        max_in_trac = max(trac_elem)
+        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP')) - 120
+        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP')) - 120
+
+        trac_shift = float(self.normalization_level) - float(max_in_trac)
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
             # print('end samp:' + str(trac_elem[799]))
             try:
-                act_elem = float(trac_elem[i_err_handle])
+                act_elem = float(trac_elem[i_err_handle]-trac_shift)
                 if i_err_handle == 0:
                     trac = str(act_elem)
                 else:
