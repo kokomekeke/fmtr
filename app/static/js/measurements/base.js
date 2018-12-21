@@ -482,6 +482,34 @@ function refreshAntennaFactor(antenna) {
     //TODO put values into html gui, initialize
 }
 
+function calculateMinimumNormalizedReference(k_factor) {
+	let k_factor_number;
+	if (typeof k_factor === "number") k_factor_number = k_factor;
+	else k_factor_number = parseFloat(document.getElementById(k_factor).value);
+	return k_factor + 77;
+}
+
+function calculateMaximumNormalizedReference(k_factor) {
+	let k_factor_number;
+	if (typeof k_factor === "number") k_factor_number = k_factor;
+	else k_factor_number = parseFloat(document.getElementById(k_factor).value);
+	return k_factor_number + 127;
+}
+
+function refreshNormalizedReference() {
+	let kFactor = Number(document.getElementById("ant_k_fact").value);
+	let maximum = kFactor + 127;
+	let minimum = kFactor + 77;
+	let refLevelNormalizedCurrent = Number(document.getElementById("ref_level_normalized").value);
+	let refLevel = refLevelNormalizedCurrent - kFactor - 107;
+	let attenuator = refLevel + 30;
+	document.getElementById("ref_level_normalized").setAttribute("min", minimum);
+	document.getElementById("ref_level_normalized").setAttribute("max", maximum);
+	
+    document.getElementById("ref_level_f").value = refLevel;
+    document.getElementById("inp_att_f").value = attenuator;
+}
+/*
 //TODO avoid the usage of the jquery variables, use local variables
 //TODO this function sens the scrolling
 function refreshNormalizedReference() {
@@ -495,8 +523,8 @@ function refreshNormalizedReference() {
         global_k_factor = document.getElementById("ant_k_fact").value;
     }
 
-    var maximum = parseFloat(Number(global_k_factor) + 127);
-    var minimum = parseFloat(Number(global_k_factor) + 77);
+	var maximum = parseFloat(Number(global_k_factor) + 127);
+	var minimum = parseFloat(Number(global_k_factor) + 77);
     event.preventDefault();
     event.stopPropagation();
 
@@ -531,7 +559,7 @@ function refreshNormalizedReference() {
     document.getElementById("inp_att_f").value = global_inp_att_f;
 
 }
-
+*/
 
 Object.assign(MeasureHandler.prototype, general_chartable);
 Object.assign(MeasureHandler.prototype, base_initiable);
