@@ -126,22 +126,23 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.instance.write('CHANNEL0') #refer to B
         time.sleep(0.5)
 
-        self.instance.write('SENSA0')  # manual sens
+        self.instance.write('SENSB0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
         #self.instance.write('SENSADV-35') #in the case of fixed
         if float(self.esmb_lev) >= 60:
-            self.instance.write('SENSADV-20')  # manual sens level
+            self.instance.write('SENSBDV-20')  # manual sens level
         elif float(self.esmb_lev) >= 40:
-            self.instance.write('SENSADV-40')  # manual sens level
+            self.instance.write('SENSBDV-40')  # manual sens level
         else:
-            self.instance.write('SENSADV-60')  # manual sens level
+            self.instance.write('SENSBDV-60')  # manual sens level
         # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
         # self.instance.write('AUTORNGA1')   #auto range up and down
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
 
+        self.instance.write('CHBPWSPA')
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.instance.write('STOP')
         time.sleep(0.5)
@@ -279,7 +280,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.delay_non_blocking(15.0, "READOUT")
         
         # 5sec avg disply bekapcsolas
-        self.write_instance('CHAPWSPA')
+        self.write_instance('CHBPWSPA')
         time.sleep(5.0)
 
         #self.write_instance('YSCAUTO')
