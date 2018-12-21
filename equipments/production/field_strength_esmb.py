@@ -103,6 +103,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             #print('esmb att settings:' + str(amp_k_fact))
             #print('esmb single result:' + str(measurement))
 
+            #print('curr esmb meas data?'+str(measurement))
             yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
 
 
