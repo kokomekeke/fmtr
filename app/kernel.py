@@ -531,8 +531,9 @@ class Server(Kernel, Command):
         self.register_middlewares()
 
         if self.app.config['DISABLE_SCHEDULER'] == False:
-            self.app.logger.warning('Run scheduler')
-            self.run_scheduler()
+            if not self.app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':  # To avoid duplicate APScheduler
+                self.app.logger.warning('Run scheduler')
+                self.run_scheduler()
         else:
             self.app.logger.warning('Scheduler is disabled, none of the schedule functionality working')
 
