@@ -10,6 +10,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 <link rel="import" href="../bower_components/polymer/polymer-element.html">
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
+<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="fmeter-icons.html">
 <dom-module id="fmeter-status-nav-bar">
     <template>
@@ -113,6 +115,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 width: auto;
                 padding: 5px;
                 border-right: #dddddd solid 1px;
+				position: relative;
             }
 
             td:hover {
@@ -125,20 +128,37 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 --iron-icon-height: 15px;
                 --iron-icon-width: 15px;
             }
+			
+			.audio-control {
+				position: absolute;
+				bottom: -2px;
+				right: 0;
+				color: #ddd;
+				transition: color 250ms;
+			}
+			.audio-control:hover {
+				color: #337ab7;
+			}
         </style>
-        <table>
+        <table>			
+			<iron-ajax
+					id="measureAlertAjax"
+					method="GET"
+					handle-as="json"
+					content-type="application/json"
+					url="/api/audio-toggle/">
+			</iron-ajax>
             <template id="bar" is="dom-repeat" items="[[equipmentStates]]" as="eq">
-                    <td on-tap="navigate" class$="[[_computeColor(eq.alert_level, eq.is_running)]]">
-
-                                    <div class="equipment-name">[[eq.name.code]]</div>
-                                    <div class="equipment-detail">[[eq.name.detail]]</div>
-                                    <div class="running-measure-name">
-                                        <iron-icon icon="fmeter-icons:settings" class="spinner"
-                                           hidden$="[[!eq.is_running]]">
-                                        </iron-icon>
-                                        [[eq.running_measure]]
-                                    </div>
-
+                    <td class$="[[_computeColor(eq.alert_level, eq.is_running)]]">
+						<div on-tap="navigate" class="equipment-name">[[eq.name.code]]</div>
+						<div on-tap="navigate" class="equipment-detail">[[eq.name.detail]]</div>
+						<div on-tap="navigate" class="running-measure-name">
+							<iron-icon icon="fmeter-icons:settings" class="spinner"
+							   hidden$="[[!eq.is_running]]">
+							</iron-icon>
+							[[eq.running_measure]]
+						</div>
+						<paper-icon-button class="audio-control" on-tap="mute" icon="{{getIconFromAlertStatus(eq.audio)}}"></paper-icon-button>
                     </td>
             </template>
         </table>
@@ -174,6 +194,22 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 window.location.href = `/measurements/${this.get('equipmentStates')[event.model.index].slug}`;
             }
 
+			getIconFromAlertStatus(status) {
+				if (status) return "fmeter-icons:volume-mute";
+				return "fmeter-icons:volume-up";
+			}
+			
+			mute(event) {
+				let current_url = this.$.measureAlertAjax.url;
+				let url = current_url.substring(0, current_url.lastIndexOf("/")+1)
+				this.$.measureAlertAjax.url = url + this.get('equipmentStates')[event.model.index].slug;
+				let request = this.$.measureAlertAjax.generateRequest();
+                let _this = this;
+                request.completes.then(
+					function (req) {},
+					function (rejected) {}
+                );
+			}
         }
 
         window.customElements.define(FmeterStatusNavBar.is, FmeterStatusNavBar);
