@@ -124,7 +124,9 @@
                 </div>
 
 				<div class="col-xs-1">
-					<fmeter-logged-in-users-element></fmeter-logged-in-users-element>
+					{% if current_user.is_authenticated %}
+						<fmeter-logged-in-users-element></fmeter-logged-in-users-element>
+					{% endif %}
 				</div>
                 <div class="col-xs-2">
                     <fmeter-system-clock-element
