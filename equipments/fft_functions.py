@@ -444,7 +444,7 @@ class Fft_functions():
             obw_value_mw = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
             obw_sum += obw_value_mw  # the result is the sum power on the observed band
 
-        border_value_mw = obw_sum * (((100 - self.obw) / 2) / 100)
+        border_value_mw = obw_sum * (((100 - float(obw_sum)) / 2) / 100)
 
         left_pow = 0.0
         i = 0
@@ -457,7 +457,7 @@ class Fft_functions():
             left_freq = self.start_freq + (i * self.freq_step)
             i += 1
 
-        self.obw_data['left_freq'] = left_freq
+        #self.obw_data['left_freq'] = left_freq
 
         # right frequency calculation
         right_pow = 0.0
@@ -470,6 +470,8 @@ class Fft_functions():
             right_pow += right_value_mw
             right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
             i -= 1
+
+
 
     def calc_frequency_error(self,  interpolated, center_freq):
         #the intepolated freq is coming from interpolation function
