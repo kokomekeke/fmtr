@@ -50,6 +50,7 @@ class IsWorking:
                                        slug=equipment.slug,
                                        name=dict(code=code,
                                                  detail=detail),
+                                       que_id=equipment.que_id,
                                        running_measure=None,
                                        is_running=None,
                                        alert_level=None,
@@ -62,60 +63,37 @@ class IsWorking:
         from app.models import Equipment
 
         self.connections = []
-        ip_regex = re.compile("^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$")
-        active_workstation_id = app.kernel().workstation.id
 
-        with app.kernel().app.app_context():
-            equipments = db_session.query(Equipment).filter_by(
-                workstation_id=active_workstation_id
-            ).order_by(asc(Equipment.name)).all()
+        # TODO: Valami kevésbé beégetett megoldás...
+        '''
+            Manually register 
+            - system IPs
+            - ETH-GPIB converters
+        '''
+        if app.kernel().workstation.id == 1:  # AH-KHRH allomas
+            self.connections.append(dict(slug="eth_gpib1",
+                                            name="ETH-GPIB-1",
+                                            type="IP",
+                                            address=str(config.Config.ETH_GPIB1_HOST),
+                                            state=None))
 
-            for equipment in equipments:
+            self.connections.append(dict(slug="eth_gpib2",
+                                            name="ETH-GPIB-2",
+                                            type="IP",
+                                            address=str(config.Config.ETH_GPIB2_HOST),
+                                            state=None))
 
-                address = str(equipment.ip_addr)
-
-                # Resolving type of the equipment connection:
-                connection_type = "IP" if ip_regex.match(address) else "GPIB"
-                if address == "None":
-                    connection_type = "SERIAL"
-                    address = str(equipment.port)
-
-                self.connections.append(dict(slug=equipment.slug,
-                                             name=equipment.name,
-                                             type=connection_type,
-                                             address=address,
-                                             state=None))
-
-            # TODO: Valami kevésbé beégetett megoldás...
-            '''
-                Manually register 
-                - system IPs
-                - ETH-GPIB converters
-            '''
-            if active_workstation_id == 1:  # AH-KHRH allomas
-                self.connections.append(dict(slug="eth_gpib1",
-                                             name="ETH-GPIB-1",
-                                             type="IP",
-                                             address=str(config.Config.ETH_GPIB1_HOST),
-                                             state=None))
-
-                self.connections.append(dict(slug="eth_gpib2",
-                                             name="ETH-GPIB-2",
-                                             type="IP",
-                                             address=str(config.Config.ETH_GPIB2_HOST),
-                                             state=None))
-
-                self.connections.append(dict(slug="storage",
-                                             name="STORAGE szerver",
-                                             type="IP",
-                                             address=str(config.Config.STORAGE_HOST),
-                                             state=None))
-            else:
-                self.connections.append(dict(slug="storage",
-                                             name="STORAGE szerver",
-                                             type="IP",
-                                             address=str(config.Config.STORAGE_HOST),
-                                             state=None))
+            self.connections.append(dict(slug="storage",
+                                            name="STORAGE szerver",
+                                            type="IP",
+                                            address=str(config.Config.STORAGE_HOST),
+                                            state=None))
+        else:
+            self.connections.append(dict(slug="storage",
+                                            name="STORAGE szerver",
+                                            type="IP",
+                                            address=str(config.Config.STORAGE_HOST),
+                                            state=None))
 
     def __call__(self) -> dict:
         """
@@ -155,7 +133,7 @@ class IsWorking:
                 self.app.logger.error('Update is_working failed. %s' % str(ex))
 
             try:
-                app.kernel().socketio.emit('is_working', self.build_dict())
+                app.kernel().socketio.emit('is_working', self())
             except BaseException as ex:
                 self.app.logger.error('Sending is_working over socket failed. %s' % str(ex))
 
@@ -168,13 +146,11 @@ class IsWorking:
     def update_states(self):
         try:
             import app
-            from app.models import db_session
-            from app.models import Equipment
 
             for equipment_state in self.equipment_states:
                 slug = equipment_state['slug']
 
-                running_job = app.kernel().service('queue_handler_%d' % SLUG_TO_QUEID_RESOLVER.get(slug)).running_job
+                running_job = app.kernel().service('queue_handler_%d' % equipment_state['que_id']).running_job
 
                 equipment_state['is_running'] = app.kernel().service(slug).get_is_working()
                 equipment_state['alert_level'] = app.kernel().service(slug).get_alert_level()
@@ -200,8 +176,3 @@ class IsWorking:
                     connection['state'] = 1
             else:
                 connection['state'] = -1
-
-
-isa = IsWorking()
-
-type(isa)
