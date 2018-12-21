@@ -122,7 +122,10 @@ class MeasureServiceESMBFFTfrequencycorrection(MeasureService):
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
         self.equipment_params['ip_addr_f'] = additional_eq_db.visa_addr
-
+        try:
+            self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
+        except:
+            self.equipment_params['ch_selector_f'] ='B'
 
         self.equipment_params['esmb_fft_mixer'] = GlobalVar.get(key='esmb_fft_mixer').value
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT

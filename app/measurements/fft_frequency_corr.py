@@ -129,6 +129,10 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
         self.equipment_params['port_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
         self.equipment_params['serial_args'] = additional_eq_db.port
+        try:
+            self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
+        except:
+            self.equipment_params['ch_selector_f'] ='A'
 
         self.logger.info("full ek fft config:" + str(self.config))
 

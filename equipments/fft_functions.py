@@ -159,9 +159,10 @@ class Fft_functions():
         self.highest['seek_level'] = seek_level
         # interpolation end
 
-    def calculate_highest_level_parabolic(self, shift_num, trac, start_freq, span):
+    def calculate_highest_level_parabolic(self, shift_num, shift_freq, trac, start_freq, span):
         # TODO this interpolation method is corresponding to 200 page of SMH and mixed with 5 point interpolation
         self.shift_num=shift_num
+        self.freq_shift=shift_freq
         self.trac=trac
         self.start_freq=start_freq
         self.span=span
@@ -270,8 +271,8 @@ class Fft_functions():
             print('curr freq error if less:' + str(level_corr))
 
 
-        print('calculated max lev:'+str(max_level+self.shift_num))
-        return dict(seek_freq=seek_freq, seek_level=max_level+self.shift_num+level_corr)
+        #print('calculated max lev:'+str(max_level+120))
+        return dict(seek_freq=seek_freq+self.freq_shift, seek_level=max_level+self.shift_num+level_corr)
 
     def calculate_highest_level_smh2(self, trac_interpolation, start_freq, span):
         # TODO this interpolation method is corresponding the alloy of smh and parabolic interpolation

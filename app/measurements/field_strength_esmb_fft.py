@@ -145,6 +145,10 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
         self.equipment_params['ip_addr_f'] = additional_eq_db.visa_addr
 
+        try:
+            self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
+        except:
+            self.equipment_params['ch_selector_f'] ='B'
         #print('act db:' + str(additional_eq_db))
 
         self.logger.info("full esmb fft config:" + str(self.config))

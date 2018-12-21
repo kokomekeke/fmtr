@@ -66,6 +66,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.ek_meas_time = float(parameters['meas_time_f'])
         self.ek_dem = str(parameters['dem_f'])
         self.ek_bw = float(parameters['bw_f'])
+        self.ch_selector = parameters['ch_selector_f']
 
         peel_proc = peel(str(parameters['port_f']))
         self.ek_port = peel_proc.addr_peel()
@@ -178,23 +179,29 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.delay_non_blocking(45.0, 'CONFIG')
         # delay 5.5 sec
 
-        self.instance.write('CHANNEL1')
+        # TODO temporary
+        #self.instance.write('DUALT')
+        time.sleep(1)
+        if self.ch_selector=='A':
+            self.instance.write('CHANNEL1') #refer to A
+        else:
+            self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
         # TODO calculation sensitivity level
         #self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
-        self.instance.write('SENSA0')  # manual sens
+        self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
         # TODO sensitivity setting
         # TODO realization the reason of the overload
-        self.instance.write('SENSADV-10')
+        self.instance.write('SENS'+str(self.ch_selector)+'DV-10')
         '''
         if float(measurement) >= 60:
-            self.instance.write('SENSADV-20')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
         elif float(measurement) >= 40:
-            self.instance.write('SENSADV-40')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
         else:
-            self.instance.write('SENSADV-60')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
         time.sleep(0.5)
         '''
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
@@ -335,7 +342,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.delay_non_blocking(15.0, "READOUT")
         
         # 5sec avg disply bekapcsolas
-        self.instance.write('CHAPWSPA')
+        self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
         time.sleep(5.0)
 
         #self.instance.write('YSCAUTO')
@@ -343,9 +350,10 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
-        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP'))-120
+
         try:
-            trac = self.instance.query('REQDT')
+            #trac = self.instance.query('REQDT')
+            trac = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
 
@@ -362,14 +370,14 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.no_val = len(trac_elem)
         trac = ""
 
-        max_in_trac=max(trac_elem)
-        trac_shift=self.normalization_level-float(max_in_trac)
+        max_in_trac = max(trac_elem)
+        self.normalization_level = float(max_in_trac) + float(str(self.ek_instance.query('A00L?')).strip('\nLP'))
 
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
             # print('end samp:' + str(trac_elem[799]))
             try:
-                act_elem = float(float(trac_elem[i_err_handle])-trac_shift)
+                act_elem = (float(trac_elem[i_err_handle]) + float(self.normalization_level))
                 if i_err_handle == 0:
                     trac = str(act_elem)
                 else:
@@ -404,7 +412,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                                                                                self.span)
 
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
-                120 + float(self.k_fact), spectrum_array, self.start_freq,
+                120 + float(self.k_fact), 0, spectrum_array, self.start_freq,
                 self.span)
 
 

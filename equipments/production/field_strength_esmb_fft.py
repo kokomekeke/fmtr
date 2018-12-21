@@ -64,8 +64,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
+        self.ch_selector = parameters['ch_selector_f']
 
-        esmb_frequency = float(parameters['receiver_frequency_f'])
+        self.esmb_freq=esmb_frequency = float(parameters['receiver_frequency_f'])
 
         esmb_meas_time = float(parameters['meas_time_f'])
         esmb_bw = float(parameters['bw_f'])
@@ -111,26 +112,34 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('++auto 0')
         # buff = self.instance.write('REQER')
         # print('write1.: ', buff)
-        time.sleep(1.5)
+        if self.ch_selector=='A':
+            self.instance.write('CHANNEL1') #refer to A
+        else:
+            self.instance.write('CHANNEL0')  # refer to B
+        time.sleep(0.5)
+
+        time.sleep(2)
 
         self.instance.write('DEL2')  # set EOI at the instrument
         time.sleep(4)
 
         # delay 5.5 sec
         # TODO calculation sensitivity level
-        self.instance.write('SENSA0')  # manual sens
+
+        self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
         # self.instance.write('SENSADV-35') #in the case of fixed
         if float(self.esmb_lev) >= 60:
-            self.instance.write('SENSADV-20')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # manual sens level
         elif float(self.esmb_lev) >= 40:
-            self.instance.write('SENSADV-40')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
         else:
-            self.instance.write('SENSADV-60')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
         # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
+        self.instance.write('CHBPWSPA')
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.instance.write('STOP')
@@ -223,6 +232,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
         else:
             self.amp_k_fact = 0
+        #TODO temporary
+        #self.instance.write('DUALT')
+        #time.sleep(2)
+
 
         self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
         # 15 sec delay
@@ -263,7 +276,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.delay_non_blocking(15.0, "READOUT")
 
         # 5sec avg disply bekapcsolas
-        self.instance.write('CHAPWSPA')
+        self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
         time.sleep(5.0)
 
         # self.instance.write('YSCAUTO')
@@ -273,7 +286,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # 3sec adat kiolvasas
 
         try:
-            trace = self.query_instance('REQDT')
+            #trace = self.query_instance('REQDT')
+            trace = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
 
@@ -332,7 +346,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                                                self.span)
 
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
-                120 + float(self.k_fact) + float(self.amp_k_fact), spectrum_array, self.start_freq,
+                120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq), spectrum_array, self.start_freq,
                 self.span)
 
             self.logger.info('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))

@@ -137,6 +137,10 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.equipment_params['port_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
         self.equipment_params['serial_args'] = additional_eq_db.port
         #print('act db:' + str(additional_eq_db))
+        try:
+            self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
+        except:
+            self.equipment_params['ch_selector_f'] ='A'
 
         self.equipment_params['ek895_fft_mixer'] = 0  # float(GlobalVar.get(key='ek895_fft_mixer').value)
         self.equipment_params['ek895_fft_freq_error'] = float(GlobalVar.get(key='ek895_fft_freq_error').value)

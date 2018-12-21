@@ -154,6 +154,18 @@ class FftFrequencyCorrForm(BaseMeasureForm):
         default=9000,
         coerce=int)
 
+    ch_selector_f = SelectField(
+        label=labels.get_label('ch_selector_f'),
+        validators=[
+            DataRequired('CH select is required.')
+        ],
+        choices=[
+            ('A', 'A'),
+            ('B', 'B'),
+
+        ],
+        default='A')
+
     meas_time_f = IntegerField(
         labels.get_label('meas_time_f'),
         validators=[DataRequired('Measurement time is required')], default=200)

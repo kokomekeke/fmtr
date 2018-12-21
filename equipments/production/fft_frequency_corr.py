@@ -70,6 +70,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
+        self.ch_selector = parameters['ch_selector_f']
 
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
@@ -183,11 +184,18 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.delay_non_blocking(55.0, "CONFIG")
         # delay 5.5 sec
 
-        self.write_instance('CHANNEL1')
+        # TODO temporary
+        #self.instance.write('DUALT')
+
+
+        if self.ch_selector=='A':
+            self.instance.write('CHANNEL1') #refer to A
+        else:
+            self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
-        self.write_instance('SENSA0')
+        self.write_instance('SENS'+str(self.ch_selector)+'0')
         time.sleep(0.5)
-        self.instance.write('SENSADV-10')
+        self.instance.write('SENS'+str(self.ch_selector)+'DV-10')
         '''
         if float(measurement) >= 60:
             self.instance.write('SENSADV-20')  # manual sens level
@@ -314,7 +322,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.delay_non_blocking(15.0, "READOUT")
 
         # 5sec avg disply bekapcsolas
-        self.write_instance('CHAPWSPA')
+        self.write_instance('CH'+str(self.ch_selector)+'PWSPA')
         time.sleep(5.0)
 
         # self.write_instance('YSCAUTO')
@@ -323,7 +331,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
         try:
-            trac = self.query_instance('REQDT')
+            #trac = self.query_instance('REQDT')
+            trac = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
             return 0
@@ -337,11 +346,16 @@ class EquipmentFftFrequencyCorr(Equipment):
         print('trac elements:' + str(trac_elem))
         self.no_val = len(trac_elem)
         trac = ""
+
+        max_in_trac = max(trac_elem)
+        self.normalization_level = float(max_in_trac)+float(str(self.ek_instance.query('A00L?')).strip('\nLP'))
+
+        print('normalization levv:'+str(self.normalization_level))
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
             # print('end samp:' + str(trac_elem[799]))
             try:
-                act_elem = float(trac_elem[i_err_handle])
+                act_elem = (float(trac_elem[i_err_handle])+float(self.normalization_level))
                 if i_err_handle == 0:
                     trac = str(act_elem)
                 else:
@@ -377,10 +391,10 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                                                self.span)
 
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
-                120 + float(self.k_fact), spectrum_array, self.start_freq,
+                120 + float(self.k_fact), float(self.ek_freq)-float(self.center_freq), spectrum_array, self.start_freq,
                 self.span)
 
-            self.freq_error = fft_calculations_instance.calc_frequency_error(self.center_freq ,self.highest['seek_freq'])
+            self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq) ,self.highest['seek_freq'])
 
             yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs,
                        obw_data=self.obw_data, highest=self.highest)
