@@ -197,19 +197,25 @@ class MeasureServiceFieldStrengthHP(MeasureService):
             header_map['antenna']['value'] = antenna.name
             # Set mapping to detector value
             mapper = TypeLabelMap('det_f')
-            detector_value = mapper.get_label(header_map['det_f']['value'], header_map['det_f']['value'])
-            header_map['det_f']['value'] = detector_value
+            #detector_value = mapper.get_label(header_map['det_f']['value'], header_map['det_f']['value'])
+            #header_map['det_f']['value'] = detector_value
         except BaseException:
             traceback.print_exc()
 
         return header_map
-
+    '''
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
+        print('curr meas data:'+str(data['result']))
         return [self._convert_timestamp(data['time'])] + [self._calculate_actual_value(
             measure_result=measure_result,
             k_factor=k_factor,
             value=data['result'])]
+    '''
+    def generate_export_item(self, measure_result: MeasureResult, k_factor):
+        data_from_res = measure_result.data
+        data = measure_result.additional_calculation_map
+        return [self._convert_timestamp(data_from_res['time']), data['median']]
 
     def map_markers(self, index, marker):
         return [
