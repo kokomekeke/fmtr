@@ -119,8 +119,7 @@
         {{ form.ref_level_normalized.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type="number",step="any", readonly='readonly', onMouseWheel="refreshNormalizedReference()")}}
-
+            {{ form.ref_level_normalized(class='form-control input-sm', class='form-control', type="number",step="any", min=0, max=1000, onchange="refreshNormalizedReference()")}}
             <span class="input-group-addon">dBuV/m</span>
             </div>
         </div>
