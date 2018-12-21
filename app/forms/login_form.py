@@ -2,19 +2,19 @@ from flask import current_app
 from flask_wtf import FlaskForm
 from wtforms import PasswordField, StringField
 from wtforms import validators
-from app.models import User
+from app.models import User, db_session
 
 
 class LoginForm(FlaskForm):
     error_msg = 'Invalid username or password'
 
     username = StringField(
-        'Username',
+        'Felhasználónév',
         validators=[validators.DataRequired()]
     )
 
     password = PasswordField(
-        'Password',
+        'Jelszó',
         validators=[validators.DataRequired()]
     )
 
@@ -24,7 +24,7 @@ class LoginForm(FlaskForm):
         user_authenticated = False
 
         if check_validate is True:
-            user = User.query.filter_by(username=self.username.data).first()
+            user = db_session.query(User).filter_by(username=self.username.data).first()
             if not user:
                 self.username.errors.append(self.error_msg)
                 user_authenticated = False
