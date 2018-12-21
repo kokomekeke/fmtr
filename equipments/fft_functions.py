@@ -242,8 +242,36 @@ class Fft_functions():
                     seek_level = iter_level
                     seek_freq = x
 
+        rel_freq_error=float(seek_freq-max_freq)/float(self.freq_step)
 
-        return dict(seek_freq=seek_freq, seek_level=seek_level+self.shift_num)
+        delta_level_corr_lookup = [1.33, 1.42, 1.33, 1.23, 1.14, 1.05, 0.97, 0.89, 0.81, 0.74, 0.67, 0.61, 0.55, 0.49, 0.43,
+                                   0.38, 0.33, 0.29, 0.25, 0.21, 0.18, 0.14, 0.12, 0.09, 0.07, 0.05, 0.04, 0.02, 0.01,
+                                   0.01, 0.00, 0.00, 0.00]  # these corrections are in dB
+        delta_freq_corr_lookup = [0.52, 0.50, 0.48, 0.47, 0.45, 0.43, 0.41, 0.40, 0.38, 0.36, 0.35, 0.33, 0.31, 0.29, 0.28,
+                                  0.26, 0.24, 0.23, 0.21, 0.19, 0.18, 0.16, 0.14, 0.13, 0.11, 0.10, 0.08, 0.06, 0.05,
+                                  0.03, 0.02,
+                                  0.00, 0.00]  # these corrections are in relative so we need multiply by the freq_step
+        print('curr rel error freq:'+str(rel_freq_error))
+        if rel_freq_error >=0:
+            #todo perform from right hand side
+
+            level_corr=0
+            for freqs in range(0, len(delta_freq_corr_lookup)-1,1):
+                #print('curr freq error if more in part:' + str(delta_freq_corr_lookup[freqs])+';curr rel freq:'+str(rel_freq_error)+';curr end of iinterval:'+str(delta_freq_corr_lookup[freqs+1]))
+                if (float(rel_freq_error)<=float(delta_freq_corr_lookup[freqs]) and float(rel_freq_error)>float(delta_freq_corr_lookup[freqs+1])):
+                    level_corr=float(delta_level_corr_lookup[freqs])
+                    #print('curr freq error if more get into:' + str(level_corr))
+
+        else:
+            level_corr = 0
+            for freqs in range(0, len(delta_freq_corr_lookup) - 1, 1):
+                if (rel_freq_error >= -delta_freq_corr_lookup[freqs] and rel_freq_error < -delta_freq_corr_lookup[freqs + 1]):
+                    level_corr = delta_level_corr_lookup[freqs]
+            print('curr freq error if less:' + str(level_corr))
+
+
+        print('calculated max lev:'+str(max_level+self.shift_num))
+        return dict(seek_freq=seek_freq, seek_level=max_level+self.shift_num+level_corr)
 
     def calculate_highest_level_smh2(self, trac_interpolation, start_freq, span):
         # TODO this interpolation method is corresponding the alloy of smh and parabolic interpolation
