@@ -93,7 +93,12 @@ FONTOS: ha az adatbázis már migrálva lett, és vannak benne adatok, akkor ez 
 1. A `pyaudio` csomaghoz telepíteni kell annak Linux OS csomagját is:
 
 ```bash
-sudo apt-get install portaudio19-dev
+sudo apt-get install libasound-dev portaudio19-dev libportaudio2 libportaudiocpp0
+```
+
+2. Előfordul, hogy a pip nem tudja telepíteni a pyaudio-t, ezt ezzel a paranccsal orvosolhatjuk:
+```bash
+python -m pip install -U pip setuptools
 ```
 
 # Export képek
