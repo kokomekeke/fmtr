@@ -356,7 +356,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             # print('zero samp:'+str(trac_elem[0]))
             # print('end samp:' + str(trac_elem[799]))
             try:
-                act_elem = float(trac_elem[i_err_handle]-trac_shift)
+                act_elem = (float(trac_elem[i_err_handle])-trac_shift)
                 if i_err_handle == 0:
                     trac = str(act_elem)
                 else:
