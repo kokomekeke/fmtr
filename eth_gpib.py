@@ -11,6 +11,7 @@ import app
 import socket
 import ipaddress
 from visa import constants as constants_visa
+from app.common import AddressPeel as peel
 
 lock1 = threading.Lock()
 lock2 = threading.Lock()
@@ -131,144 +132,142 @@ class ResourceManager(Thread):
 
         return status
 
-    class open_resource(Thread):
+    class open_resource():
 
         data_bits = 8
         baud_rate = 9600
         parity = None
+        read_termination=None
+        write_termination=None
+        timeout=10000
+        #read_str=None
+
 
         def __init__(self, addr, read_termination, write_termination):
-
-            # self.data_bits=7
-            self.stop_bits = 1
-
-            Thread.__init__(self)
+            print('curr eth gpib addr:'+str(addr))
             rm = visa.ResourceManager(ResourceManager.backend_for_phy)
-            #print('curr resouces:'+str(rm.list_resources()))
-            # print(gpib_dec)
-            global gpib_d
-            gpib_first = addr.split('::')
-            self.gpib_d = gpib_first[0]
-            searced_separators = self.gpib_d.find('/')
-            if searced_separators != -1:
-                addr_prefix = self.gpib_d.split('/')[0]
-            else:
-                addr_prefix = self.gpib_d
+            #todo request board type and divide into specified class
+            peel_proc = peel(addr)
+            self.board_type = peel_proc.get_board_type()
+            self.read_termination=read_termination
+            self.write_termination=write_termination
+            self.addr=addr
 
-            if (addr_prefix== ('GPIB2')):
-                # for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                #print('2 board init')
+            if self.board_type=='gpib':
 
-                lock2.acquire()
-                self.card = rm.open_resource('TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET', write_termination='\n',
-                                             read_termination='\n')
+                #this function treat all gpib inteface types
+                self.board_no = peel_proc.get_board_no()
 
-                self.card.timeout = 30000
-                addr = addr.split('::')
-                addr = addr[1]
+                #todo later select automatically
+                if int(self.board_no)==10:
+                    # for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                    #print('2 board init')
 
-                self.card.write('++eos 3')
-                self.card.write('++eoi 1')
-                self.card.write('++read_tmo_ms 3000')
-                # self.card.write('++addr 18')
-                self.card.write('++eot_enable 0')
-                self.card.write('++mode 1')
-                self.card.write('++read eoi')
+                    lock2.acquire()
+                    self.card = rm.open_resource('TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET', write_termination='\n',
+                                                 read_termination='\n')
 
-                # TODO not need addr when you open the resource
-                self.addressing = '++addr ' + str(addr)
-                self.card.write(self.addressing)
+                    self.card.timeout = 30000
 
-                # buff = self.card.query('++read eoi')
+                    addr_peeled=peel_proc.addr_peel()
 
-                # print(buff)
-                lock2.release()
+                    self.card.write('++eos 3')
+                    self.card.write('++eoi 1')
+                    self.card.write('++read_tmo_ms 3000')
+                    # self.card.write('++addr 18')
+                    self.card.write('++eot_enable 0')
+                    self.card.write('++mode 1')
+                    self.card.write('++read eoi')
 
-            elif (addr_prefix == ('GPIB1')):
-                # for FFT!!!!!!!
-                #print('1 board init')
+                    # TODO not need addr when you open the resource
+                    self.addressing = '++addr ' + str(addr_peeled)
+                    self.card.write(self.addressing)
 
-                lock1.acquire()
+                    # buff = self.card.query('++read eoi')
 
-                self.card = rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET',
-                                             write_termination='\n',
-                                             read_termination='\n')
+                    # print(buff)
+                    lock2.release()
 
-                addr = addr.split('::')
-                addr = addr[1]
+                if int(self.board_no==11):
+                    # for FFT!!!!!!!
+                    #print('1 board init')
 
-                self.card.write('++mode 1')
-                self.card.write('++eot_enable 1')
-                self.card.write('++eot_char 10')
+                    lock1.acquire()
 
-                self.card.write('++eos 3')
-                self.card.write('++eoi 1')
+                    self.card = rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET',
+                                                 write_termination='\n',
+                                                 read_termination='\n')
 
-                self.card.write('++read_tmo_ms 3000')
+                    addr_peeled = peel_proc.addr_peel()
 
-                # self.card.write('++addr 8')
-                # self.card.write('++read 10')
+                    self.card.write('++mode 1')
+                    self.card.write('++eot_enable 1')
+                    self.card.write('++eot_char 10')
 
-                # TODO not need addr when you open the resource
-                self.addressing = '++addr ' + str(addr)
-                self.card.write(self.addressing)
+                    self.card.write('++eos 3')
+                    self.card.write('++eoi 1')
 
-                time.sleep(0.5)
-                lock1.release()
+                    self.card.write('++read_tmo_ms 3000')
 
-            elif (addr_prefix == ('GPIB3')):
-                # for URH ws, prologix usb-gpib
-                #print('1 board init')
-                addr = addr.split('::')
-                addr = addr[1]
+                    # self.card.write('++addr 8')
+                    # self.card.write('++read 10')
 
-                #print('GPIB3 open resource:'+str(addr))
-                lock3.acquire()
+                    # TODO not need addr when you open the resource
+                    self.addressing = '++addr ' + str(addr_peeled)
+                    self.card.write(self.addressing)
 
-                self.card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
-                self.card.timeout=20000
+                    time.sleep(0.5)
+                    lock1.release()
 
-                #print('rst request')
-                eos_char=str(self.card.query('++eos'))
-                #print('eos char:'+str(eos_char))
+                if int(self.board_no)==20:
+                    # for URH ws, prologix usb-gpib
+                    #print('1 board init')
+                    addr_peeled = peel_proc.addr_peel()
 
-                if eos_char=='':
-                    #self.card.write('++rst')
-                    time.sleep(15)
-                    print('eos char after rst:' + str(eos_char))
+                    #print('GPIB3 open resource:'+str(addr))
+                    lock3.acquire()
 
-                #self.card.write('++eos 3')
-                self.card.write('++eos 2')  # LF
-                self.card.write('++eoi 1')
-                self.card.write('++read_tmo_ms 3000')
-                # self.card.write('++addr 18')
-                self.card.write('++eot_char 10')
-                self.card.write('++eot_enable 0')
-                self.card.write('++mode 1')
+                    self.card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
+                    self.card.timeout=20000
+
+                    #print('rst request')
+                    eos_char=str(self.card.query('++eos'))
+                    #print('eos char:'+str(eos_char))
+
+                    if eos_char=='':
+                        #self.card.write('++rst')
+                        time.sleep(15)
+                        print('eos char after rst:' + str(eos_char))
+
+                    #self.card.write('++eos 3')
+                    self.card.write('++eos 2')  # LF
+                    self.card.write('++eoi 1')
+                    self.card.write('++read_tmo_ms 3000')
+                    # self.card.write('++addr 18')
+                    self.card.write('++eot_char 10')
+                    self.card.write('++eot_enable 0')
+                    self.card.write('++mode 1')
 
 
-                #self.card.write('++eot_enable 1')
+                    #self.card.write('++eot_enable 1')
 
-                # TODO not need addr when you open the resource
-                self.addressing = '++addr ' + str(addr)
-                self.card.write(self.addressing)
+                    # TODO not need addr when you open the resource
+                    self.addressing = '++addr ' + str(addr_peeled)
+                    self.card.write(self.addressing)
 
-                time.sleep(1)
+                    time.sleep(1)
 
-                lock3.release()
+                    lock3.release()
+                if (int(self.board_no)<=9 and int(self.board_no)>=0):
+                    #for pci-gpib cards
 
-            elif addr_prefix[0]=='G':
-                self.card = rm.open_resource(str(addr), write_termination='\n')
+                    self.card = rm.open_resource(str(self.addr), write_termination=self.write_termination, read_termination=self.read_termination)
+                    self.card.timeout=self.timeout
 
-                #print('addr for gpib pci card:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str( ascii(read_termination)))
-
-            else:
-
-                # TODO redirect to pyvisa, everything except eth_gpib
-                self.card = rm.open_resource(str(addr), read_termination=read_termination, write_termination=write_termination)
-
-                #print('addr for other card:' + str(addr) + ',' + str(ascii(write_termination)) + ',' + str(ascii(read_termination)))
-
+            if self.board_type == 'serial':
+                #serial handling
+                print('ser addr:'+str(self.addr))
+                self.card = rm.open_resource(str(self.addr), read_termination=self.read_termination, write_termination=self.write_termination)
                 # Does not bother if we employ for ip socket or simply gpib card
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
@@ -282,67 +281,62 @@ class ResourceManager(Thread):
                 constants.VI_ASRL_FLOW_RTS_CTS
                 constants.VI_ASRL_FLOW_DTR_DSR
                 '''
+            if self.board_type == 'tcpip':
 
+                self.card = rm.open_resource(str(self.addr), read_termination=self.read_termination,  write_termination=self.write_termination)
+                self.card.timeout = self.timeout
 
         def write(self, string_wr):
 
+            if self.board_type == 'gpib':
+                if int(self.board_no) == 10:
+                    # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                    lock2.acquire()
 
-            searced_separators=self.gpib_d.find('/')
-            if searced_separators!=-1:
-                addr_prefix=self.gpib_d.split('/')[0]
-            else:
-                addr_prefix=self.gpib_d
+                    self.card.write(self.addressing)
 
+                    #self.card.write('++auto 0')
 
-            if (addr_prefix == ('GPIB2')):
-                # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                lock2.acquire()
+                    self.card.write(string_wr)
 
-                #app.kernel().app.logger.warning("eth gpib for hp addr:" + str(self.addressing))
+                    # self.card.write('++auto 1')
 
+                    lock2.release()
 
-                self.card.write(self.addressing)
+                if int(self.board_no) == 11:
+                    # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+                    lock1.acquire()
 
-                #self.card.write('++auto 0')
+                    self.card.write(self.addressing)
+                    time.sleep(0.5)
 
-                self.card.write(string_wr)
+                    #self.card.write('++auto 0')
 
-                # self.card.write('++auto 1')
+                    self.card.write(string_wr)
 
-                lock2.release()
+                    # self.card.write('++auto 1')
 
-            elif (addr_prefix == ('GPIB1')):
-                # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                lock1.acquire()
+                    lock1.release()
 
-                self.card.write(self.addressing)
-                time.sleep(0.5)
+                if int(self.board_no) == 20:
+                    # for URH ws, usb-gpib
+                    lock3.acquire()
 
-                #self.card.write('++auto 0')
-
-                self.card.write(string_wr)
-
-                # self.card.write('++auto 1')
-
-                lock1.release()
-
-            elif (addr_prefix == ('GPIB3')):
-                # for URH ws
-                lock3.acquire()
-
-                self.card.write(self.addressing)
-                time.sleep(0.5)
-                #self.card.write(self.addressing)
-                app.kernel().app.logger.warning("eth gpib for urh:" + str(self.addressing))
+                    self.card.write(self.addressing)
+                    time.sleep(0.5)
+                    #self.card.write(self.addressing)
+                    app.kernel().app.logger.warning("eth gpib for urh:" + str(self.addressing))
 
 
-                self.card.write(string_wr)
+                    self.card.write(string_wr)
 
-                time.sleep(0.5)
-                lock3.release()
+                    time.sleep(0.5)
+                    lock3.release()
 
+                if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
+                    self.card.write(str(string_wr))
 
-            elif addr_prefix=='ASRL':
+            if self.board_type == 'serial':
                 # TODO redirect to pyvisa or define all constants
                 self.card.parity = self.parity
                 self.card.baud_rate = self.baud_rate
@@ -351,110 +345,107 @@ class ResourceManager(Thread):
                                              constants_visa.VI_ASRL_FLOW_RTS_CTS)
                 self.card.write(str(string_wr))
 
-            else:
+            if self.board_type == 'tcpip':
                 self.card.write(str(string_wr))
 
             return 'succes'
 
         def query(self, string_qr):
-            #print('query' + str(datetime.datetime.now()) + ' ' + string_qr)
-            searced_separators = self.gpib_d.find('/')
-            if searced_separators != -1:
-                addr_prefix = self.gpib_d.split('/')[0]
-            else:
-                addr_prefix = self.gpib_d
 
-            if (addr_prefix == ('GPIB2')):
-                #print('2 board query' + str(string_qr))
-                # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
+            if self.board_type == 'gpib':
+                if int(self.board_no) == 10:
 
-                lock2.acquire()
-                try:
-                    self.card.write('++eos 3')
-                    self.card.write('++eoi 1')
-                    self.card.write('++read_tmo_ms 3000')
-                    # self.card.write('++addr 18')
-                    self.card.write('++eot_enable 0')
-                    self.card.write('++mode 1')
-                    # self.card.write('++read eoi')
-                    self.card.write(self.addressing)
-                    time.sleep(0.5)
+                    print('2 board query' + str(string_qr))
+                    # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
-                    self.card.write('++auto 0')
-                    self.card.write(string_qr)
-                    self.card.write('++read eoi')
+                    lock2.acquire()
+                    try:
+                        self.card.write('++eos 3')
+                        self.card.write('++eoi 1')
+                        self.card.write('++read_tmo_ms 3000')
+                        # self.card.write('++addr 18')
+                        self.card.write('++eot_enable 0')
+                        self.card.write('++mode 1')
+                        # self.card.write('++read eoi')
+                        self.card.write(self.addressing)
+                        time.sleep(0.5)
 
-                    self.read_str = str(self.card.read())
+                        self.card.write('++auto 0')
+                        self.card.write(string_qr)
+                        self.card.write('++read eoi')
 
-                    time.sleep(0.5)
+                        self.read_str = str(self.card.read())
 
-                    self.card.write('++auto 0')
-                    self.card.write(string_qr)
-                    self.card.write('++read eoi')
+                        time.sleep(0.5)
 
-                    self.read_str = str(self.card.read())
+                        self.card.write('++auto 0')
+                        self.card.write(string_qr)
+                        self.card.write('++read eoi')
 
-                    time.sleep(0.5)
-                except visa.VisaIOError:
-                    self.read_str='eth_gpib_query_failed'
-                    app.kernel().app.logger.warning("eth gpib 2 read failed:")
+                        self.read_str = str(self.card.read())
 
-                lock2.release()
+                        print('res from read:'+str(self.read_str))
 
-            elif (addr_prefix == ('GPIB3')):
-                #print('2 board query' + str(string_qr))
-                # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
+                        time.sleep(0.5)
+                    except visa.VisaIOError:
+                        self.read_str='eth_gpib_query_failed'
+                        app.kernel().app.logger.warning("eth gpib 2 read failed:")
 
-                lock3.acquire()
-                try:
-                    self.card.write(self.addressing)
-                    time.sleep(0.5)
-                    app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+                    lock2.release()
 
-                    self.card.write('++auto 0')
-                    self.card.write(string_qr)
-                    time.sleep(1)
-                    self.card.write('++read 10')
-                    #self.card.write('++auto 1')
-                    time.sleep(1)
-                    #self.card.write('++read eoi')
-                    self.read_str=self.card.read()
+                if int(self.board_no) == 20:
+                    #print('2 board query' + str(string_qr))
+                    # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
+
+                    lock3.acquire()
+                    try:
+                        self.card.write(self.addressing)
+                        time.sleep(0.5)
+                        app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+
+                        self.card.write('++auto 0')
+                        self.card.write(string_qr)
+                        time.sleep(1)
+                        self.card.write('++read 10')
+                        #self.card.write('++auto 1')
+                        time.sleep(1)
+                        #self.card.write('++read eoi')
+                        self.read_str=self.card.read()
 
 
-                except visa.VisaIOError:
-                    self.read_str='eth_gpib_query_failed'
-                    app.kernel().app.logger.warning("eth gpib 3 read failed:")
+                    except visa.VisaIOError:
+                        self.read_str='eth_gpib_query_failed'
+                        app.kernel().app.logger.warning("eth gpib 3 read failed:")
 
-                lock3.release()
+                    lock3.release()
 
-            elif (addr_prefix == ('GPIB1')):
-                #print('1 board query:' + str(string_qr))
-                # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
-                lock1.acquire()
-                try:
-                    # self.card.write('++mode 1')
+                if int(self.board_no) == 11:
+                    #print('1 board query:' + str(string_qr))
+                    # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
+                    lock1.acquire()
+                    try:
+                        # self.card.write('++mode 1')
 
 
-                    self.card.write(self.addressing)
-                    time.sleep(1)
+                        self.card.write(self.addressing)
+                        time.sleep(1)
 
-                    self.card.write('++auto 0')
-                    self.card.write(string_qr)
-                    time.sleep(1)
-                    self.card.write('++read eoi')
-                    self.read_str = self.card.read()
+                        self.card.write('++auto 0')
+                        self.card.write(string_qr)
+                        time.sleep(1)
+                        self.card.write('++read eoi')
+                        self.read_str = self.card.read()
 
-                    time.sleep(0.5)
-                except visa.VisaIOError:
-                    self.read_str = 'eth_gpib_query_failed'
-                    app.kernel().app.logger.warning("eth gpib 2 read failed:")
+                        time.sleep(0.5)
+                    except visa.VisaIOError:
+                        self.read_str = 'eth_gpib_query_failed'
+                        app.kernel().app.logger.warning("eth gpib 2 read failed:")
 
-                lock1.release()
+                    lock1.release()
+                if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
+                    self.read_str = str(self.card.query(str(string_qr)))
 
-                #print('query answer 1:' + str(self.read_str))
-                # print(str('qr result') + ',' + str(self.read_str)+','+str(string_qr))
-
-            elif addr_prefix=='ASRL':
+            if self.board_type == 'serial':
                 #print('trying to read from simply socket:')
 
                 # TODO redirected to pyvisa
@@ -464,61 +455,61 @@ class ResourceManager(Thread):
                 self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                              constants_visa.VI_ASRL_FLOW_RTS_CTS)
                 self.read_str = str(self.card.query(str(string_qr)))
-            else:
+            if self.board_type == 'tcpip':
                 self.read_str = str(self.card.query(str(string_qr)))
 
             return self.read_str
 
         def read(self):
-            searced_separators = self.gpib_d.find('/')
-            if searced_separators != -1:
-                addr_prefix = self.gpib_d.split('/')[0]
-            else:
-                addr_prefix = self.gpib_d
-            if (addr_prefix == ('GPIB2')):
-                # buff = self.card.query('++read eoi')
 
-                lock2.acquire()
+            if self.board_type == 'gpib':
+                if int(self.board_no) == 10:
+                    # buff = self.card.query('++read eoi')
 
-                self.card.write('++auto 0')
+                    lock2.acquire()
 
-                self.card.write('++auto 1')
-                self.read_str = self.card.read()
+                    self.card.write('++auto 0')
 
-                lock2.release()
+                    self.card.write('++auto 1')
+                    self.read_str = self.card.read()
 
-            elif (addr_prefix == ('GPIB1')):
-                # buff = self.card.query('++read eoi')
+                    lock2.release()
 
-                lock1.acquire()
+                if int(self.board_no) == 11:
+                    # buff = self.card.query('++read eoi')
 
-                self.card.write('++auto 0')
+                    lock1.acquire()
 
-                self.card.write('++auto 1')
-                self.read_str = self.card.read()
+                    self.card.write('++auto 0')
 
-                lock1.release()
+                    self.card.write('++auto 1')
+                    self.read_str = self.card.read()
 
-            elif (addr_prefix == ('GPIB3')):
-                # buff = self.card.query('++read eoi')
+                    lock1.release()
 
-                lock3.acquire()
+                if int(self.board_no) == 20:
+                    # buff = self.card.query('++read eoi')
 
-                self.card.write('++auto 0')
+                    lock3.acquire()
 
-                self.card.write('++auto 1')
-                self.read_str = self.card.read()
+                    self.card.write('++auto 0')
 
-                lock3.release()
+                    self.card.write('++auto 1')
+                    self.read_str = self.card.read()
 
-            elif (addr_prefix=='ASRL'):
+                    lock3.release()
+
+                if (int(self.board_no) <= 9 and int(self.board_no >= 0)):
+                    self.read_str = self.card.read()
+
+            if self.board_type == 'serial':
                 self.card.parity = self.parity
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
                 self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                              constants_visa.VI_ASRL_FLOW_RTS_CTS)
                 self.read_str = self.card.read()
-            else:
+            if self.board_type == 'tcpip':
                 self.read_str = self.card.read()
 
             return self.read_str

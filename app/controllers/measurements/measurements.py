@@ -36,7 +36,6 @@ from app.models import MeasureRun
 from app.models import Schedule
 from app.models import db_session
 from app.pagination import Pagination
-from app.scheduler import SLUG_TO_QUEID_RESOLVER
 from app.scheduler import Scheduler
 from app.utils import __str2time
 from app.utils import _datetime
@@ -201,7 +200,7 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
             ))
         finally:
             rm.log()
-    return jsonify([m.to_json(additional_attributes=['configuration', 'run_count', 'schedule_count'],
+    return jsonify([m.to_json(additional_attributes=['configuration'],  # 'run_count', 'schedule_count'],
                               blacklisted_attributes=['config']) for m in measures])
 
 
@@ -574,11 +573,13 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         total_count
     ))
 
+    #measurement_model = db_session.query(Measure).get(equipment.id)
+
     return render_template(
         'measurements/index.html',
         equipment=equipment,
         equipment_slug=equipment_slug,
-        que_id=SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
+        que_id=str(equipment.que_id),  # db_session.query(Equipment).get(equipment),
         measures=measures,
         # all_meas=all_meas,
         export_form=export_form,
@@ -594,7 +595,9 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         shift_number=measure_service.SHIFT_NUMBER,
         total_count=total_count,
         pagination=pagination,
-        today=datetime.today())
+        today=datetime.today(),
+        tomorrow=datetime.today() + timedelta(days=1)
+    )
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/event_log", methods=['GET'])
@@ -655,6 +658,7 @@ def result_paginator(equipment_slug, measure_id):
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['DELETE', 'GET'])
 def main_delete_measurement(equipment_slug, measure_id):
+    FAST_MODE = True  # Ideiglenes
     try:
         current_kernel.app.logger.warning("Measure %s-%s delete ..." % (
             equipment_slug,
@@ -730,15 +734,68 @@ def main_delete_measurement(equipment_slug, measure_id):
                         uncompleted=True
                     ))
 
-                    pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
-                    i = 0
-                    for run in runs:
-                        pool.spawn(delete_results, run.id, number_of_runs, i)
-                        i += 1
+                    if FAST_MODE:
+                        socket.emit("measure_delete_state", dict(
+                            measure_id=measure_id,
+                            message='Törlés folyamatban',
+                            deleted=0,
+                            runs=100,
+                            uncompleted=True
+                        ))
+                        db_session.execute("""
+                            DELETE FROM
+                             measure_results
+                            WHERE
+                             measure_results.id IN (
+                            SELECT 
+                                measure_results.id
+                            FROM 
+                                measure_results, 
+                                measure_runs
+                            WHERE 
+                                measure_runs.id = measure_results.measure_run_id AND measure_runs.measure_id = :measure_id
+                            );
+                        """, dict(measure_id=measure_id))
+                        db_session.commit()
+                        socket.emit("measure_delete_state", dict(
+                            measure_id=measure_id,
+                            message='Eredmények törölve',
+                            deleted=50,
+                            runs=100,
+                            uncompleted=True
+                        ))
+
+                        db_session.execute("""
+                            ALTER TABLE measure_runs DISABLE TRIGGER ALL;
+
+                            DELETE FROM measure_runs WHERE id IN (
+                                SELECT
+                                    id
+                                FROM
+                                    measure_runs
+                                WHERE measure_id=:measure_id
+                             );
+                            
+                            ALTER TABLE measure_runs ENABLE TRIGGER ALL;
+                        """, dict(measure_id=measure_id))
+                        db_session.commit()
+                        socket.emit("measure_delete_state", dict(
+                            measure_id=measure_id,
+                            message='Futások törölve törölve',
+                            deleted=70,
+                            runs=100,
+                            uncompleted=True
+                        ))
+                    else:
+                        pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
+                        i = 0
+                        for run in runs:
+                            pool.spawn(delete_results, run.id, number_of_runs, i)
+                            i += 1
+                        pool.waitall()
 
                     current_kernel.app.logger.info('delete %s measure-runs' % number_of_runs)
 
-                    pool.waitall()
                     socket.emit("measure_delete_state", dict(
                         measure_id=measure_id,
                         message='"Mérés törölve',
@@ -782,11 +839,15 @@ def main_create_measurement(equipment_slug):
     form = form_factory.create_form(data={'name': '%s' % datetime.now().strftime('%Y%m%d%H%M')})
     forms = generate_forms(measure_service)
 
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+
+    #measurement_model = db_session.query(Measure).get(equipment.id)
+
     current_kernel.app.logger.info('Main form data: %s' % form.data)
 
     return render_template(
         "measurements/edit.html",
-        que_id=SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
+        que_id=str(equipment.que_id),
         handler_name=measure_service.client_handler_name,
         equipment=measure_service.equipment_db,
         sched_form=sched_form,
@@ -794,6 +855,7 @@ def main_create_measurement(equipment_slug):
         service=measure_service,
         measure=Measure(),
         today=datetime.today(),
+        tomorrow=datetime.today() + timedelta(days=1),
         **forms)
 
 
@@ -819,12 +881,13 @@ def main_modify_measurement(equipment_slug, measure_id):
         handler_name=measure_service.client_handler_name,
         equipment=db_session.query(Equipment).get(measurement_model.equipment_id),
         sched_form=sched_form,
-        que_id=SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
+        que_id=str(db_session.query(Equipment).get(measurement_model.equipment_id).que_id),
         form=form,
         service=measure_service,
         measure=measurement_model,
         config=model,
         today=datetime.today(),
+        tomorrow=datetime.today() + timedelta(days=1),
         **forms)
 
 

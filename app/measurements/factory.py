@@ -31,9 +31,19 @@ class MeasureFactory:
     def create(name, config, equipment_id, run_time, major=True):
         config = {key: config[key] for key in config if key not in MeasureFactory.CONFIG_KEY_BLACK_LIST}
 
+        q = db_session.query(Measure).filter(
+            Measure.equipment_id == equipment_id,
+            Measure.name == name
+        )
+
+        if q.count() > 0:
+            raise ValueError()
+
         # print('create meas', name)
         measure = Measure()
         measure.name = name
+
+
 
         # TODO: workaround
         MeasureFactory.apply_changes_not_mapped_in_orm(config=config)
@@ -113,8 +123,9 @@ class MeasureFactory:
     @staticmethod
     def create_and_save(name, config, equipment_id, run_time, major=True):
         try:
-            measurement = MeasureFactory.create(name, config, equipment_id, run_time,
-                                                major=major)
+
+
+            measurement = MeasureFactory.create(name, config, equipment_id, run_time, major=major)
             db_session.add(measurement)
             db_session.commit()
             kernel.app.logger.warning("Measurement %s created and saved with id %s, configuration: %s" % (
@@ -125,6 +136,8 @@ class MeasureFactory:
             return measurement
         except IntegrityError as e:
             db_session.act_sess().rollback()
+            raise PersistenceException(message='Nem hozható létre két azonos nevű mérés')
+        except ValueError as e:
             raise PersistenceException(message='Nem hozható létre két azonos nevű mérés')
 
     @staticmethod

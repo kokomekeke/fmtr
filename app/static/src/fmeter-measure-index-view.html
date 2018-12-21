@@ -157,15 +157,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 </div>
             </div>
 
-            <div class="layout-load" hidden="[[!loading]]">
-                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
-                <label hidden="[[!loading]]">Mérések betöltése ...</label>
-            </div>
-
             <div class="layout horizontal center" hidden="[[loading]]">
                 <div>
                     <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
                     </paper-checkbox>
+					<span class="selectedMeasureCountDisplay">({{selectedMeasures.length}}/[[totalCount]])</span>
                 </div>
                 <div class="flex"></div>
                 <plutonium-pagination
@@ -173,11 +169,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         total="[[totalCount]]"
                         page="{{page}}"
                         limit="[[measurePerPage]]"
-                        size="2"
+                        size="0"
                         class="layout self-end">
                 </plutonium-pagination>
             </div>
 
+            <div class="layout-load" hidden="[[!loading]]">
+                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+                <label hidden="[[!loading]]">Mérések betöltése ...</label>
+            </div>
 
             <div hidden="[[loading]]">
                 <!--<iron-list items="[[measures]]" as="measure">-->
@@ -186,6 +186,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <fmeter-measure-item-view
                             id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
                             class="card"
+                            style="padding-top: 0; padding-bottom: 0;"
                             measure-run-delete-endpoint="[[measureRunDeleteEndpoint]]"
                             begin-timestamp="[[beginTimestamp]]"
                             end-timestamp="[[endTimestamp]]"
@@ -346,7 +347,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     measurePerPage: {
                         type: Number,
                         notify: true,
-                        value: 10,
+                        value: 7,
                     },
 
                     measureIndexParams: {
@@ -395,7 +396,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     endTimestamp: {
                         type: String,
                         notify: true,
-                        value: moment().format('YYYY-MM-DD 23:59:59'),
+                        value: moment().add("days", 1).format('YYYY-MM-DD 00:00:00'),
                     }
                 };
             }
@@ -437,7 +438,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         self.set('numberOfExports', data.num_of_runs);
                     }
                 });
-
             }
 
             observeFakeMeasureConfigurationEndpoint(fakeMeasureConfigurationEndpoint) {
@@ -566,6 +566,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         console.warn(FmeterMeasureIndexView.is, 'export start failed', error);
                     }
                 );
+            }
+
+            updateResults() {
+                this.shadowRoot.querySelectorAll('fmeter-measure-item-view').forEach((element) => {
+                    element.updateResult();
+                });
             }
         }
 

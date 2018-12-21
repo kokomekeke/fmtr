@@ -11,6 +11,7 @@ from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
 import app
 from app.label_map import LabelMap
+from app.common import AddressPeel
 
 try:
     db = app.kernel().service('db')  # type: SQLAlchemy
@@ -32,6 +33,12 @@ equipment_antennas = db.Table(
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
 
+equipment_instruments = db.Table(
+    'equipment_instruments',
+    db.metadata,
+    db.Column('instrument_id', db.Integer, db.ForeignKey('instruments.id')),
+    db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
+)
 
 class ModelJsonable():
 
@@ -80,19 +87,26 @@ class Equipment(db.Model, ModelJsonable):
     __tablename__ = 'equipments'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    # que_id = db.Column(db.Integer)
+    que_id = db.Column(db.Integer)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
     permissions = relationship('EquipmentRoles', backref='equiment', primaryjoin=id == EquipmentRoles.equipment_id)
     is_working = db.Column(Boolean(), default=False)
-    ip_addr = db.Column(db.String(32))
+    visa_addr = db.Column(db.String(52))  # TODO: Migrálni a Instrument táblába
     port = db.Column(db.String(20))
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,
         back_populates="equipments", lazy='joined',
-        cascade='all')
+        cascade='all'
+    )
+    instruments = relationship(
+        "Instrument",
+        secondary=equipment_instruments,
+        back_populates="equipments", lazy='joined',
+        cascade='all'
+    )
 
     # Relationships
     roles = db.relationship('Role', secondary='equipment_roles')
@@ -156,6 +170,34 @@ class Equipment(db.Model, ModelJsonable):
     def __str__(self):
         return str(self.name)
 
+    @property
+    def ip_addr(self):
+        """
+        :return: For migratation ( we renamed ip_addr col in DB )
+        """
+        return self.visa_addr
+
+    @property
+    def board_type_req(self):
+        """
+        :return: Type of Connection
+        """
+        return AddressPeel(self.visa_addr).get_board_type()
+
+    @property
+    def peeled_addr(self):
+        """
+        :return: Peeled VISA address
+        """
+        return AddressPeel(self.visa_addr).addr_peel()
+
+    @property
+    def board_num(self):
+        """
+        :return: Board number determined
+        """
+        return AddressPeel(self.visa_addr).get_board_no()
+
 
 class Antenna(db.Model, ModelJsonable):
     __tablename__ = 'antennas'
@@ -173,6 +215,33 @@ class Antenna(db.Model, ModelJsonable):
 
     def __repr__(self):
         return 'antenna-' + str(self.id)
+
+    def __str__(self):
+        return str(self.name)
+
+    @staticmethod
+    def no_input_antenna():
+        # TODO: kocskázatos, ha seed változik, ez is.
+        return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(
+            desc(Antenna.id)).first()
+
+class Instrument(db.Model, ModelJsonable):
+    __tablename__ = 'instruments'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
+    slug = db.Column(db.String(128))
+    name = db.Column(db.String(255))
+    visa_addr = db.Column(db.String(52))  # Ide migrálni
+    equipments = relationship(
+        "Equipment",
+        secondary=equipment_instruments,
+        back_populates="instruments",
+        cascade='all')
+    workstation = relationship('Workstation')
+
+    def __repr__(self):
+        return 'instrument-' + str(self.slug)
 
     def __str__(self):
         return str(self.name)
@@ -223,14 +292,15 @@ class Measure(db.Model, ModelJsonable):
     equipment = relationship("Equipment")
     schedules = relationship("Schedule", cascade="all,delete-orphan")
 
-    __table_args__ = (
-        UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
-    )
+    # __table_args__ = (
+    #     UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
+    # )
 
     @property
     def results_query(self):
-        return db_session.query(MeasureResult).join(MeasureRun,
-                                                    MeasureResult.measure_run_id == MeasureRun.id).filter_by(
+        return db_session.query(MeasureResult).join(
+            MeasureRun,
+            MeasureResult.measure_run_id == MeasureRun.id).filter_by(
             measure_id=self.id
         )
 
@@ -557,8 +627,6 @@ class MeasureResult(db.Model, ModelJsonable):
                     if from_timestamp <= timestamp and timestamp <= to_timestamp:
                         results.append(item)
 
-
-
             return results
         except KeyError as keye:
             logger.warning('%s is missing (available keys: %s)', str(keye), ';'.join(self.data.keys()))
@@ -824,13 +892,14 @@ class Schedule(db.Model, ModelJsonable):
         if self.type == 'interval' or self.type == 'infinite':
             trigger_meta = self.get_trigger_meta()
             period_unit_translation_table = {
-                "seconds":  "másodpercenként",
-                "minutes":  "percenként",
-                "hours":    "óránként",
-                "days":     "naponként",
-                "weeks":    "hetenként"
+                "seconds": "másodpercenként",
+                "minutes": "percenként",
+                "hours": "óránként",
+                "days": "naponként",
+                "weeks": "hetenként"
             }
-            return "{} {}".format(trigger_meta['period_value'], period_unit_translation_table[trigger_meta['period_unit']])
+            return "{} {}".format(trigger_meta['period_value'],
+                                  period_unit_translation_table[trigger_meta['period_unit']])
 
     def to_json(self):
         result = super().to_json()
@@ -907,6 +976,11 @@ class User(db.Model, UserMixin, ModelJsonable):
     # Relationships
     roles = db.relationship('Role', secondary='user_roles')
 
+    @staticmethod
+    def logged_in_users() -> list:
+        users = db_session.query(User).filter_by(authenticated=True).all()
+        return [user.username for user in users]
+        
 
 # Define the Role data-model
 class Role(db.Model, ModelJsonable):
@@ -960,6 +1034,8 @@ class EventLog(db.Model, ModelJsonable):
         d = super().to_json(additional_attributes=additional_attributes,
                             blacklisted_attributes=blacklisted_attributes)
         d['alert'] = self.alert
+        d['measure'] = self.measure
+        d['equipment'] = self.equipment
         return d
 
     def __str__(self):

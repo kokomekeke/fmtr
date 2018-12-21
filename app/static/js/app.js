@@ -1,7 +1,7 @@
 const socket = io.connect('http://' + document.domain + ':' + location.port);
 
 socket.on('is_working', function (data) {
-    /* Handled by fmeter-clock-element*/
+    /* Handled by fmeter-clock-element */
     dispatchEvent(
         new CustomEvent("system_clock_updated",
             { compose: true,
@@ -12,12 +12,38 @@ socket.on('is_working', function (data) {
             }
         )
     );
+
+    /* Handled by fmeter-home-view */
     dispatchEvent(
-        new CustomEvent("equipment_states_updated",
+        new CustomEvent("is_working",
             { compose: true,
               bubbles: true,
               detail: {
-                equipment_states: data.equipment_states
+                devices: data.devices,
+                instruments: data.instruments
+              }
+            }
+        )
+    );
+
+    /* Handled by fmeter-eq_statenavbar */
+    dispatchEvent(
+        new CustomEvent("equipments_updated",
+            { compose: true,
+                bubbles: true,
+                detail: {
+                    equipments: data.equipments
+                }
+            }
+        )
+    );
+
+    dispatchEvent(
+        new CustomEvent("logged_in_users_updated",
+            { compose: true,
+              bubbles: true,
+              detail: {
+                users: data.logged_in_users
               }
             }
         )
@@ -107,6 +133,12 @@ window.addEventListener('current_meas_state_changed', function (e) {
     } else {
         inputs_to_disable.removeAttr('readonly', 'readonly');
         $('#saveMeasurementButton').prop('disabled', false);
+    }
+
+    try {
+        $('#measureIndexView')[0].updateResults();
+    } catch (err) {
+        console.warn(err);
     }
 
     console.log('current_meas_state_changed');

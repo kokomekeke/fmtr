@@ -19,7 +19,6 @@ class EquipmentNarda(Equipment):
             "vbw_mode_f",
             "avg_f",
             "ip_addr_f",
-            "port_f",
             "avg_mode_f",
             "avg_f",
             "avg_time_f",
@@ -41,9 +40,9 @@ class EquipmentNarda(Equipment):
         avg_time_f = str(parameters['avg_time_f'])
 
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
 
-        self.instance = self.resource_manager.open_resource('TCPIP0::' + ip_addr + '::' + port + '::SOCKET',
+
+        self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination=';', read_termination=';')
 
 
@@ -76,7 +75,6 @@ class EquipmentNarda(Equipment):
     def measure(self, parameters):
         self.check_parameters([
             "ip_addr_f",
-            "port_f",
             "tracemode_f",
             "det_f",
             "no_val_f",
@@ -94,11 +92,10 @@ class EquipmentNarda(Equipment):
         reference_level = str(parameters['ref_level_f'])
 
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
 
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP0::' + ip_addr + '::' + port + '::SOCKET',
+            self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination=';', read_termination=';')
 
         start_time = time.time()

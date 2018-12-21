@@ -900,6 +900,10 @@ resources:
     device: device 2
   GPIB2::8::INSTR:
     device: device 2
+  GPIB10::8::INSTR:
+    device: device 2
+  GPIB11::8::INSTR:
+    device: device 2
 
   GPIB::18::INSTR:
     device: hp_8951
@@ -908,6 +912,10 @@ resources:
   GPIB1::18::INSTR:
     device: hp_8951
   GPIB2::18::INSTR:
+    device: hp_8951
+  GPIB10::18::INSTR:
+    device: hp_8951
+  GPIB11::18::INSTR:
     device: hp_8951
 
   TCPIP::10.0.1.6::5555::SOCKET:

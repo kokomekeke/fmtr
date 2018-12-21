@@ -40,6 +40,13 @@ blueprint = Blueprint(
 
 
 
+@blueprint.route("/api/audio-toggle/<slug>", methods=['GET'])
+def toggle_audio_view(slug):
+    current_app.is_working.toggle_audio(slug)
+    return jsonify(dict(
+        msg="Success"
+    ))
+
 @blueprint.route("/events", methods=['GET'])
 def events():
     return db_session.query(EventLog).order_by(desc(EventLog.timestamp)).all()
@@ -63,9 +70,7 @@ def event_approve(event_id):
 @blueprint.route("/")
 @login_required
 def index():
-    equipment_info = json.dumps(get_equipment_info())
-    return render_template("home/index.html",
-                           equipment_info=equipment_info)
+    return render_template("home/index.html")
 
 
 STATION_CONTROLLER_STATES = {
@@ -88,13 +93,6 @@ def station_controller_state():
     })
 
 
-@blueprint.route("/api/equipment-info", methods=['GET'])
-@login_required
-def equipment_info_endpoint():
-    equipment_info = get_equipment_info()
-    return jsonify(equipment_info)
-
-
 @blueprint.route("/login", methods=["GET", "POST"])
 def login():
     form = app.forms.login_form.LoginForm()
@@ -103,19 +101,16 @@ def login():
         if form.validate_on_submit():
             current_app.logger.info("login submit validated")
 
-            next = request.args.get('next')
+            next_redirect = request.args.get('next')
 
             try:
-                user = User.query.filter_by(
-                    username=form.username.data,
-                    password=form.password.data
-                ).one()
+                user = db_session.query(User).filter_by(username=form.username.data, password=form.password.data).one()
 
                 user.authenticated = True
                 db_session.merge(user)
                 # db_session.add(user)
                 db_session.commit()
-
+                
                 login_user(user)
 
                 # Tell Flask-Principal the identity changed
@@ -123,15 +118,29 @@ def login():
             except Exception as e:
                 current_app.logger.warning(str(e))
 
-
             finally:
-                return redirect(next or url_for('home.index'))
+                return redirect(next_redirect or url_for('home.index'))
         else:
             current_app.logger.info("login is not valid")
             return render_template("home/login.html", form=form)
     else:
         current_app.logger.info("get login")
         return render_template("home/login.html", form=form)
+
+
+@blueprint.route('/list-instruments')
+def inst_test():
+    equipments = db_session.query(Equipment).all()
+
+    rtrn = ""
+
+    for equipment in equipments:
+        rtrn += "<strong>" + equipment.name + "</strong><br>"
+        for instrument in equipment.instruments:
+            rtrn += ("-" + instrument.name + "<br>")
+
+        rtrn += "<hr>"
+    return rtrn
 
 
 @blueprint.route("/logout")
@@ -164,91 +173,3 @@ def page_forbidden(e):
     if hasattr(current_user, 'username'):
         current_app.logger.error("Access forbidden for user %s" % current_user.username)
     return render_template('403.html'), 403
-
-
-def get_equipment_info():
-    statuses = []
-    i = 1
-    inst_id = 1
-
-    current_workstation_id = app.kernel().workstation.id
-    equipments = db_session.query(Equipment).filter(Equipment.workstation_id == current_workstation_id).all()
-
-    while True:
-
-        try:
-
-            address = str(equipments[inst_id - 1].ip_addr)
-
-            regex = re.compile(
-                "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$")
-            connection_type = "IP" if regex.match(address) else "GPIB"
-
-            if address == "None":
-                # for serial instruments
-                connection_type = "SERIAL"
-                address = str(equipments[inst_id - 1].port)
-
-            eq_slug = str(equipments[inst_id - 1].slug)
-            eq_name = str(equipments[inst_id - 1].name)
-
-        except IndexError:
-            break
-
-        try:
-            status = test_resource_manager(str(address))
-
-            equipment = dict(
-                slug=eq_slug,
-                name=eq_name,
-                status=status,
-                connection=dict(type=connection_type, address=address)
-            )
-
-            if inst_id not in (config.Config.ETH_GPIB2_RESOURCES + config.Config.ETH_GPIB1_RESOURCES):
-                # if the instrument useing the eth-gpib skip
-                statuses.append(equipment)
-
-            i += 1
-
-        except:
-            inst_id = inst_id
-
-        inst_id = inst_id + 1
-
-    # System IP-s
-    if (current_workstation_id == 1):  # case of khrh
-        # add gpib-eth 1 and 2
-        gpib_ip_addr = [[{'eq_slug': 'eth_gpib1'},
-                         {'eq_name': 'ETH-GPIB-1'},
-                         {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}],
-                        [{'eq_slug': 'eth_gpib2'},
-                         {'eq_name': 'ETH-GPIB-2'},
-                         {'ip_addr': str(config.Config.ETH_GPIB2_HOST)}],
-                        [{'eq_slug': 'storage'}, {'eq_name': 'STORAGE'},
-                         {'ip_addr': str(config.Config.STORAGE_HOST)}]]
-    else:
-        gpib_ip_addr = [[{'eq_slug': 'storage'},
-                         {'eq_name': 'STORAGE'},
-                         {'ip_addr': str(config.Config.STORAGE_HOST)}]]
-
-    i_gpib = 0
-    while True:
-
-        try:
-            status = test_resource_manager(str(gpib_ip_addr[i_gpib][2]['ip_addr']))
-
-        except IndexError:
-            break
-
-        equipment = dict(
-            status=status,
-            slug=str(gpib_ip_addr[i_gpib][0]['eq_slug']),
-            name=str(gpib_ip_addr[i_gpib][1]['eq_name']),
-            connection=dict(type="IP", address=gpib_ip_addr[i_gpib][2]['ip_addr'])
-        )
-
-        statuses.append(equipment)
-        i_gpib += 1
-
-    return statuses

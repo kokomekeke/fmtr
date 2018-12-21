@@ -120,14 +120,15 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
+        self.equipment_params['gpib_addr_f'] = self.equipment_db.visa_addr
         # self.equipment_params['port_f'] = self.equipment_db.port
         self.equipment_params['freq_fft_f'] = self.FREQ_FFT
 
         self.additional_inst_id = 5  # Additional eq address
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
-        self.equipment_params['port_f'] = additional_eq_db.port
+        self.equipment_params['port_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
+        self.equipment_params['serial_args'] = additional_eq_db.port
 
         self.logger.info("full ek fft config:" + str(self.config))
 

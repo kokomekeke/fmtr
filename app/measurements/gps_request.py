@@ -52,8 +52,7 @@ class MeasureServiceGPSRequest(MeasureService):
         print("configin eq in gps"+str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['port_f'] = self.equipment_db.port
+        self.equipment_params['ip_addr_f'] = self.equipment_db.visa_addr
         self.min_limit = config['min_limit_f']
         self.max_limit = config['max_limit_f']
 

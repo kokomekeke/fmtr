@@ -136,15 +136,15 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.config['start_f'] = float(self.config['frequency_f']) - (int(self.config['span_f']) / 2)
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
+        self.equipment_params['gpib_addr_f'] = self.equipment_db.visa_addr
         self.min_limit = config['min_limit_f']
         self.max_limit = config['max_limit_f']
 
         self.additional_inst_id = 4  # Additional eq address
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
-        self.equipment_params['ip_addr_f'] = additional_eq_db.ip_addr
-        self.equipment_params['port_f'] = additional_eq_db.port
+        self.equipment_params['ip_addr_f'] = additional_eq_db.visa_addr
+
         #print('act db:' + str(additional_eq_db))
 
         self.logger.info("full esmb fft config:" + str(self.config))
@@ -213,7 +213,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.logger.debug('actual data for process:' + str(data))
 
         if data_len < self.data_target_len * 2:
-            #print('curr incoming data len:'+str(len(data)))
+            print('curr incoming data len:'+str((data)))
             for v in data:
                 k_factor = self.antenna_factor + self.amp_k_fact + self.current_mixer_k_factor
 
@@ -382,6 +382,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in kwargs['chart']]
         self.logger.debug('current values:' + str(values))
+        print('fft current values:' + str(values))
         return dict(
             **kwargs,
             min=min(values),

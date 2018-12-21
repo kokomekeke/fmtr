@@ -531,8 +531,9 @@ class Server(Kernel, Command):
         self.register_middlewares()
 
         if self.app.config['DISABLE_SCHEDULER'] == False:
-            self.app.logger.warning('Run scheduler')
-            self.run_scheduler()
+            if not self.app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':  # To avoid duplicate APScheduler
+                self.app.logger.warning('Run scheduler')
+                self.run_scheduler()
         else:
             self.app.logger.warning('Scheduler is disabled, none of the schedule functionality working')
 
@@ -627,7 +628,7 @@ class Server(Kernel, Command):
                 workstation_id=self.current_workstation.id
             ).order_by((Equipment.name)).all()
             
-            self.max_que_id = str(SLUG_TO_QUEID_RESOLVER.get('narda'))
+            self.max_que_id = #str(SLUG_TO_QUEID_RESOLVER.get('narda'))
             '''
 
 
@@ -647,7 +648,7 @@ class Server(Kernel, Command):
                 queue_handler.start_worker()
 
                 self.register_service('queue_handler_' + str(que_id), queue_handler)
-                print('put into que handler:'+'id:'+str(que_id))
+                #print('put into que handler:'+'id:'+str(que_id))
 
         except BaseException as ex:
             traceback.print_exc()
