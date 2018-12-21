@@ -213,7 +213,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.logger.debug('actual data for process:' + str(data))
 
         if data_len < self.data_target_len * 2:
-            #print('curr incoming data len:'+str(len(data)))
+            print('curr incoming data len:'+str((data)))
             for v in data:
                 k_factor = self.antenna_factor + self.amp_k_fact + self.current_mixer_k_factor
 
@@ -382,6 +382,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in kwargs['chart']]
         self.logger.debug('current values:' + str(values))
+        print('fft current values:' + str(values))
         return dict(
             **kwargs,
             min=min(values),

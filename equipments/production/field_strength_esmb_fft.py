@@ -321,14 +321,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
-                avergaged_array = fft_calculations_instance.average_linear(spectrum_array, self.count)
+                self.values = fft_calculations_instance.average_linear(spectrum_array, spectrum_array, self.count)
             else:
-                avergaged_array = fft_calculations_instance.average_maxhold(spectrum_array, self.count)
+                self.values = fft_calculations_instance.average_maxhold(spectrum_array, spectrum_array)
 
             # obw számítás, polinomiálás
-            fft_calculations_instance.calculate_shifted_lev(spectrum_array, 0, self.start_freq, self.span)
-            fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq, self.span)
-            fft_calculations_instance.calculate_highest_level_parabolic(spectrum_array, self.start_freq, self.span)
+
+            self.obw_data=fft_calculations_instance.calculate_obw_normalized(spectrum_array,0, self.start_freq, self.span)
+
+
+            self.highest=fft_calculations_instance.calculate_highest_level_parabolic(spectrum_array, self.start_freq, self.span)
 
             self.logger.info('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
 
@@ -337,6 +339,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
             else:
                 self.amp_k_fact = 0
+
+            print("values from avg:"+str(self.values))
 
             yield dict(
                 time=time.time(),
