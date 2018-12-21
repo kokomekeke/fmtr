@@ -101,7 +101,6 @@ class IsWorking:
         from app.models import User
         with app.kernel().app.app_context():
             self.logged_in_users = User.logged_in_users()
-        
 
     def as_dict(self):
         """
@@ -180,9 +179,9 @@ class IsWorking:
                                           str(connection['address'])],
                                           stdout=subprocess.DEVNULL,
                                           stderr=subprocess.DEVNULL)
-                    connection['state'] = 0
+                    connection['state'] = 1
                 except BaseException as ex:
                     self.app.logger.error('IP equipment did not respond. ( %s )' % str(ex))
-                    connection['state'] = 1
+                    connection['state'] = 0
             else:
                 connection['state'] = -1

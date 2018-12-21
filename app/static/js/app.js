@@ -22,6 +22,16 @@ socket.on('is_working', function (data) {
             }
         )
     );
+    dispatchEvent(
+        new CustomEvent("logged_in_users_updated",
+            { compose: true,
+              bubbles: true,
+              detail: {
+                users: data.logged_in_users
+              }
+            }
+        )
+    );
 });
 
 (function( $ ){

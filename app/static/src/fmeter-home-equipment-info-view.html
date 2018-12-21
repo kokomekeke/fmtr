@@ -41,11 +41,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </iron-ajax>
         <template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[equipmentInfo]]" as="eq">
               <paper-icon-item disabled>
-                <iron-icon class$="[[_computeStatusIcon(eq.status)]]"
-                           icon="fmeter-icons:[[_computeStatusIcon(eq.status)]]" slot="item-icon"></iron-icon>
+                <iron-icon class$="[[_computeStatusIcon(eq.state)]]"
+                           icon="fmeter-icons:[[_computeStatusIcon(eq.state)]]" slot="item-icon"></iron-icon>
                 <paper-item-body two-line>
                   <div>[[eq.name]]</div>
-                  <div secondary><strong>[[eq.connection.type]]: </strong>[[eq.connection.address]]</div>
+                  <div secondary><strong>[[eq.type]]: </strong>[[eq.address]]</div>
                 </paper-item-body>
               </paper-icon-item>
         </template>
@@ -76,9 +76,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 super.connectedCallback();
                 this.loadEquipmentInfo();
             }
-
-            _computeStatusIcon(status) {
-                switch(status) {
+			
+            _computeStatusIcon(state) {
+                switch(state) {
                     case 0: return 'error'; // Error
                     case 3: return 'code'; // VISA mode
                     case 1: return 'check-circle'; // Everything is fine
