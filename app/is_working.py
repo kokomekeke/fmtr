@@ -13,6 +13,7 @@ class IsWorking:
         self.app = None
         self.thread = None
         self.equipment_states = None
+        self.logged_in_users = None
         self.system_clock = None
         self.connections = None
         self.last_connection_update = 0
@@ -95,13 +96,21 @@ class IsWorking:
                                             address=str(config.Config.STORAGE_HOST),
                                             state=None))
 
-    def __call__(self) -> dict:
+    def update_logged_in_users(self):
+        import app
+        from app.models import User
+        with app.kernel().app.app_context():
+            self.logged_in_users = User.logged_in_users()
+        
+
+    def as_dict(self):
         """
         Get current values from instance
             for example: current_app.is_working['system_clock']
         :return: dict of instances current values
         """
         return dict(system_clock=self.system_clock,
+                    logged_in_users=self.logged_in_users,
                     equipment_states=self.equipment_states,
                     connections=self.connections)
 
@@ -123,6 +132,7 @@ class IsWorking:
             try:
                 self.update_system_clock()
                 self.update_states()
+                self.update_logged_in_users()
 
                 if self.last_connection_update > 60:
                     self.update_connections()
@@ -133,7 +143,7 @@ class IsWorking:
                 self.app.logger.error('Update is_working failed. %s' % str(ex))
 
             try:
-                app.kernel().socketio.emit('is_working', self())
+                app.kernel().socketio.emit('is_working', self.as_dict())
             except BaseException as ex:
                 self.app.logger.error('Sending is_working over socket failed. %s' % str(ex))
 

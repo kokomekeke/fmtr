@@ -937,8 +937,9 @@ class User(db.Model, UserMixin, ModelJsonable):
     roles = db.relationship('Role', secondary='user_roles')
 
     @staticmethod
-    def get_logged_in_users() -> list:
-        return db_session.query(User).filter_by(authenticated=True).all()
+    def logged_in_users() -> list:
+        users = db_session.query(User).filter_by(authenticated=True).all()
+        return [user.username for user in users]
         
 
 # Define the Role data-model

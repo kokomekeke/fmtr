@@ -232,7 +232,7 @@ def inject_fmeter_info():
         return dict(fmeter_info=dict(
                                 version='%s:%s' % (version, sha),
                                 last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S'),
-                                system_clock=current_app.is_working['system_clock']
+                                system_clock=current_app.is_working.as_dict()['system_clock']
                                ))
 
 
