@@ -1,8 +1,11 @@
 import numpy as np
-
+import app
+from equipments.equipment_base import *
+current_kernel = app.kernel()
 class Fft_functions():
 
-    def average_linear(self, spectrum):
+
+    def average_linear(self, spectrum, count):
         self.values = [None] * len(spectrum)
         self.sums = [None] * len(spectrum)
         for i, v in enumerate(spectrum):
@@ -12,9 +15,9 @@ class Fft_functions():
                 self.values[i] = v
             else:
                 self.sums[i] += v
-                self.values[i] = self.sums[i] / self.count
+                self.values[i] = self.sums[i] / count
 
-    def average_maxhold(self, spectrum):
+    def average_maxhold(self, spectrum, count):
         self.values = [None] * len(spectrum)
         print('CURR spectrum:'+str(spectrum))
         for i, v in enumerate(spectrum):
@@ -22,58 +25,11 @@ class Fft_functions():
             if self.values[i] is None or v > float(self.values[i]):
                 self.values[i] = v
 
-    def calculate_obw(self):
-        obw = [None] * self.no_val
-        self.trac = [None] * self.no_val
-        self.trac=self.values
-        act_freq = self.start_freq
-        # print(self.no_val)
-        # print(len(self.values))
-        for i, v in enumerate(self.values):
-            level = v
-            level_dbuv = level + 120
-            level_dbm = level + 13
-            obw[i] = level_dbm
-            self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + float(self.k_fact)
-            #print('act fft k fact:'+str(self.k_fact))
-            #self.trac[i] = level_dbuv
-            act_freq = act_freq + self.freq_step+12500000
 
-        obw_sum = 0
-        for i, v in enumerate(self.values):
-            obw_value_mw = 10 ** (obw[i] / 10)  # we ignored the maximum shift, and the result will be the power in mW
-            obw_sum += obw_value_mw  # the result is the sum power on the observed band
-
-        border_value_mw = obw_sum * (((100 - self.obw) / 2) / 100)
-
-        left_pow = 0.0
-        i = 0
-        left_freq = 0
-        while left_pow < border_value_mw:
-            left_value_dbm = obw[i]
-            left_value_mw = 10 ** (left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
-            left_pow += left_value_mw
-            left_freq = self.start_freq + (i * self.freq_step)
-            i += 1
-
-        self.obw_data['left_freq'] = left_freq
-
-        # right frequency calculation
-        right_pow = 0.0
-        right_freq = 0
-        i = self.no_val-1
-        while right_pow < border_value_mw:
-            right_value_dbm = obw[i]
-            right_value_mw = 10 ** (right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
-            right_pow += right_value_mw
-            right_freq = self.stop_freq - ((self.no_val-1-i) * self.freq_step)
-            i -= 1
-
-        self.obw_data['right_freq'] = right_freq
-        self.obw_data['band'] = right_freq - left_freq
-
-    def calculate_obw_normalized(self):
+    def calculate_obw_normalized(self, values, start_freq, span):
+        self.start_freq=start_freq
+        self.span=span
+        self.values=values
         shift_value=max(self.values) #dBuV
         obw = [None] * len(self.values)
         self.freqs = [None] * len(self.values)
@@ -123,15 +79,18 @@ class Fft_functions():
             i -= 1
 
         print('CURR obw values, left freq:'+str(left_freq)+'right freq:'+str(right_freq))
-        self.obw_data['left_freq'] = left_freq
-        self.obw_data['right_freq'] = right_freq
-        self.obw_data['band'] = right_freq - left_freq
+        #self.obw_data['left_freq'] = left_freq
+        #self.obw_data['right_freq'] = right_freq
+        #self.obw_data['band'] = right_freq - left_freq
 
-    def calculate_highest_level(self):
+        return dict(left_freq=left_freq, band=(right_freq - left_freq), right_freq=right_freq)
+    '''
+    def calculate_highest_level(self, values, start_freq, span):
         # instead polinominal interpolation the result will be iterated
         # calculate in dBuV
         # calculate the highest level
-        trac_interpolation = self.trac
+
+        trac_interpolation =values
         first_max_level = 0.0 #init the min level
         second_max_level=0.0
         first_max_freq = 0
@@ -201,7 +160,7 @@ class Fft_functions():
         # print(seek_freq)
 
         # interpolation end
-
+    
     def calculate_highest_level_parabolic(self):
         # TODO this interpolation method is corresponding to 200 page of SMH and mixed with 5 point interpolation
         freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
@@ -304,7 +263,7 @@ class Fft_functions():
         self.highest['seek_freq'] = seek_freq_3
         self.highest['seek_level'] = seek_level_3
         # interpolation end
-
+    '''
     def calculate_highest_level_smh(self):
         # TODO this interpolation method is corresponding to 200 page of SMH
         freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
@@ -373,10 +332,11 @@ class Fft_functions():
         self.highest['seek_level'] = seek_level
         # interpolation end
 
-    def calculate_highest_level_parabolic(self):
+    def calculate_highest_level_parabolic(self, trac_interpolation, start_freq, span):
         # TODO this interpolation method is corresponding to 200 page of SMH
+        self.start_freq=start_freq
+        self.span=span
         freq_step = (self.stop_freq - self.start_freq) / (len(self.trac) - 1)
-        trac_interpolation = self.trac #only use the trac
         print('CURR trac:'+str(trac_interpolation))
         self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
@@ -437,8 +397,10 @@ class Fft_functions():
         self.logger.warning('EK-FFT level corr:' + str(level_corr))
         seek_level = max_level + level_corr
 
-        self.highest['seek_freq'] = seek_freq
-        self.highest['seek_level'] = seek_level
+        #self.highest['seek_freq'] = seek_freq
+        #self.highest['seek_level'] = seek_level
+
+        return dict(seek_freq=seek_freq, seek_level=seek_level)
         # interpolation end
 
     def parse_trace(self, trac):
@@ -452,28 +414,34 @@ class Fft_functions():
                 self.logger.warning('float konvertalasi hiba: %s' % str(e))
         return spectrum_array
 
-    def calculate_right_lev(self):
+    def calculate_shifted_lev(self, values, shift_num, start_freq, span):
+        # shift_num=self.k_fact + self.amp_k_fact + self.mixer_fact
+        self.start_freq=start_freq
+        self.stop_freq=start_freq+span
+        self.no_val=len(values)
+        self.span=span
+        self.values=values
         print('curr values:' + str(self.values))
         obw = [None] * len(self.values)
         print('curr len of val:' + str(len(self.values)))
         self.trac = [None] * len(self.values)
         self.freqs = [None] * len(self.values)
         act_freq = self.start_freq
-        # print(self.no_val)
-        # print(len(self.values))
-        self.logger.debug('data req obw:' + str(self.values))
+        self.freq_step=span/(len(self.values)-1)
+
         for i, v in enumerate(self.values):
             level = v
             level_dbuv = level + 120
             level_dbm = level + 13
             obw[i] = level_dbm
             self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + self.k_fact + self.amp_k_fact + self.mixer_fact
+            self.trac[i] = level_dbuv +shift_num
             act_freq = act_freq + self.freq_step
 
+        print('curr obw:' + str(obw))
         obw_sum = 0
-        for i, v in enumerate(self.values):
-            obw_value_mw = 10 ** (obw[i] / 10)  # we ignored the maximum shift, and the result will be the power in mW
+        for i in range(0, len(obw), 1):
+            obw_value_mw = 10 ** (float(obw[i]) / 10)  # we ignored the maximum shift, and the result will be the power in mW
             obw_sum += obw_value_mw  # the result is the sum power on the observed band
 
         border_value_mw = obw_sum * (((100 - self.obw) / 2) / 100)
@@ -503,18 +471,10 @@ class Fft_functions():
             right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
             i -= 1
 
-    def calc_frequency_error(self,  interpolated):
+    def calc_frequency_error(self,  interpolated, center_freq):
         #the intepolated freq is coming from interpolation function
-        self.max_value = -200
-        ref_freq = 0
-        ref_i = 400
-        error_i = 0
-        error_freq = 0
-
-
-        print('ez az interpolated' + str(interpolated))
+        self.center_freq=center_freq
         #TODO calibrate to the center freq
         self.error_freq = self.center_freq - (interpolated)
-        self.freq_error['freq_error'] = (self.error_freq)
 
-        return self.freq_error
+        return self.error_freq
