@@ -50,7 +50,7 @@ class DbSeeder(Kernel):
 
     def seed(self):
         print("seeding the dabase,why not migrating")
-        from app.models import Workstation, Equipment, Antenna, GlobalVar, User, Role, EquipmentRoles, UserRoles
+        from app.models import Workstation, Equipment, Antenna, Instrument, GlobalVar, User, Role, EquipmentRoles, UserRoles
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()
@@ -184,6 +184,64 @@ class DbSeeder(Kernel):
         db.session.add(ek895_fft_freq_error)
         db.session.commit()
 
+        # Instruments - KHRH:
+        inst_fft_i = Instrument(
+            workstation=ws_tarnok,
+            name="ADVANTEST R9211C FFT",
+            slug="r9211c_fft_inside"
+        )
+        db.session.add(inst_fft_i)
+        db.session.commit()
+
+        inst_fft_o = Instrument(
+            workstation=ws_tarnok,
+            name="ADVANTEST R9211C FFT",
+            slug="r9211c_fft_outside"
+        )
+        db.session.add(inst_fft_o)
+        db.session.commit()
+
+        
+        inst_esmb = Instrument(
+            workstation=ws_tarnok,
+            name="R&S ESMB-3000",
+            slug="esmb"
+        )
+        db.session.add(inst_esmb)
+        db.session.commit()
+
+        inst_ek = Instrument(
+            workstation=ws_tarnok,
+            name="R&S EK-895",
+            slug="ek"
+        )
+        db.session.add(inst_ek)
+        db.session.commit()
+
+        inst_narda = Instrument(
+            workstation=ws_tarnok,
+            name="NRA 3000",
+            slug="narda"
+        )
+        db.session.add(inst_narda)
+        db.session.commit()
+
+        inst_hp = Instrument(
+            workstation=ws_tarnok,
+            name="HP 8591E",
+            slug="hp"
+        )
+        db.session.add(inst_hp)
+        db.session.commit()
+
+        inst_gps = Instrument(
+            workstation=ws_tarnok,
+            name="Meinberg GPSNMEA",
+            slug="gps"
+        )
+        db.session.add(inst_gps)
+        db.session.commit()
+
         # equipments KHRH
 
         eq_narda = Equipment()
@@ -193,8 +251,8 @@ class DbSeeder(Kernel):
         eq_narda.name = 'NRA-3000 Sávfoglaltság vizsgálat'
         eq_narda.visa_addr = 'TCPIP0::10.0.1.7::55555::SOCKET'
         eq_narda.port = None
-        eq_narda.antennas.append(ant_rohde)
-        eq_narda.antennas.append(ant_noant)
+        eq_narda.antennas.extend([ant_rohde, ant_noant])
+        eq_narda.instruments.extend([inst_narda])
         db.session.add(eq_narda)
         db.session.commit()
 
@@ -207,6 +265,7 @@ class DbSeeder(Kernel):
         eq_occu_hp.port = None
         eq_occu_hp.antennas.append(ant_rohde)
         eq_occu_hp.antennas.append(ant_noant)
+        eq_occu_hp.instruments.extend([inst_hp])
         db.session.add(eq_occu_hp)
         db.session.commit()
 
@@ -219,6 +278,7 @@ class DbSeeder(Kernel):
         eq_field_strength_hp.port = None
         eq_field_strength_hp.antennas.append(ant_rohde)
         eq_field_strength_hp.antennas.append(ant_noant)
+        eq_field_strength_hp.instruments.extend([inst_hp])
         db.session.add(eq_field_strength_hp)
         db.session.commit()
 
@@ -231,6 +291,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb.port = None
         eq_field_strength_esmb.antennas.append(ant_rohde)
         eq_field_strength_esmb.antennas.append(ant_noant)
+        eq_field_strength_esmb.instruments.extend([inst_esmb])
         db.session.add(eq_field_strength_esmb)
         db.session.commit()
 
@@ -243,6 +304,7 @@ class DbSeeder(Kernel):
         eq_field_strength_ek.port = None
         eq_field_strength_ek.antennas.append(ant_rohde)
         eq_field_strength_ek.antennas.append(ant_noant)
+        eq_field_strength_ek.instruments.extend([inst_ek])
         db.session.add(eq_field_strength_ek)
         db.session.commit()
 
@@ -255,6 +317,7 @@ class DbSeeder(Kernel):
         eq_field_strength_esmb_fft.port = None
         eq_field_strength_esmb_fft.antennas.append(ant_rohde)
         eq_field_strength_esmb_fft.antennas.append(ant_noant)
+        eq_field_strength_esmb_fft.instruments.extend([inst_fft_i, inst_esmb])
         db.session.add(eq_field_strength_esmb_fft)
         db.session.commit()
 
@@ -267,6 +330,7 @@ class DbSeeder(Kernel):
         eq_frequency_ek_fft.port = None
         eq_frequency_ek_fft.antennas.append(ant_rohde)
         eq_frequency_ek_fft.antennas.append(ant_noant)
+        eq_frequency_ek_fft.instruments.extend([inst_ek, inst_fft_i])
         db.session.add(eq_frequency_ek_fft)
         db.session.commit()
 
@@ -279,18 +343,20 @@ class DbSeeder(Kernel):
         eq_esmb_fft_frequency_corr.port = None
         eq_esmb_fft_frequency_corr.antennas.append(ant_rohde)
         eq_esmb_fft_frequency_corr.antennas.append(ant_noant)
+        eq_esmb_fft_frequency_corr.instruments.extend([inst_fft_i, inst_esmb])
         db.session.add(eq_esmb_fft_frequency_corr)
         db.session.commit()
 
         eq_fft_frequency_corr = Equipment()
         eq_fft_frequency_corr.workstation_id = ws_tarnok.id
-        eq_fft_frequency_corr.slug = 'fft_frequency_corr'
+        eq_fft_frequency_corr.slug = 'fft_frequency_corr'  # TODO: --> ek_
         eq_fft_frequency_corr.que_id=4
         eq_fft_frequency_corr.name = 'EK895-FFT Frekvencia kalibrálás'
         eq_fft_frequency_corr.visa_addr = 'GPIB0::8::INSTR'
         eq_fft_frequency_corr.port = None
         eq_fft_frequency_corr.antennas.append(ant_rohde)
         eq_fft_frequency_corr.antennas.append(ant_noant)
+        eq_fft_frequency_corr.instruments.extend([inst_ek, inst_fft_i])
         db.session.add(eq_fft_frequency_corr)
         db.session.commit()
 
@@ -301,9 +367,8 @@ class DbSeeder(Kernel):
         eq_gpsnmea.name = 'GPSNMEA állapot lekérdezés'
         eq_gpsnmea.visa_addr = 'TCPIP0::10.0.2.18::1234::SOCKET'
         eq_gpsnmea.port = None
+        eq_gpsnmea.instruments.extend([inst_gps])
         db.session.add(eq_gpsnmea)
-        eq_field_strength_esmb.antennas.append(ant_rohde)
-        eq_field_strength_esmb.antennas.append(ant_noant)
         db.session.commit()
 
         # equipemnts URH
