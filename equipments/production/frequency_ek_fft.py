@@ -370,17 +370,14 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.no_val = len(trac_elem)
         trac = ""
 
-        max_in_trac=max(trac_elem)
-        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP')) - 120
-        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP')) - 120
-
-        trac_shift=self.normalization_level-float(max_in_trac)
+        max_in_trac = max(trac_elem)
+        self.normalization_level = float(max_in_trac) + float(str(self.ek_instance.query('A00L?')).strip('\nLP'))
 
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
             # print('end samp:' + str(trac_elem[799]))
             try:
-                act_elem = float(float(trac_elem[i_err_handle])-trac_shift)
+                act_elem = (float(trac_elem[i_err_handle]) + float(self.normalization_level))
                 if i_err_handle == 0:
                     trac = str(act_elem)
                 else:
@@ -415,7 +412,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                                                                                self.span)
 
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
-                120 + float(self.k_fact), spectrum_array, self.start_freq,
+                120 + float(self.k_fact), 0, spectrum_array, self.start_freq,
                 self.span)
 
 

@@ -60,7 +60,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
-        esmb_frequency = float(parameters['receiver_frequency_f'])
+        self.esmb_freq=esmb_frequency = float(parameters['receiver_frequency_f'])
 
         esmb_meas_time = float(parameters['meas_time_f'])
         esmb_bw = float(parameters['bw_f'])
@@ -130,16 +130,17 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
 
+
         self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
         #self.instance.write('SENSADV-35') #in the case of fixed
-        if float(self.esmb_lev) >= 60:
+        if (float(self.esmb_lev)) >= 60:
+            self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # manual sens level
+        elif (float(self.esmb_lev)) >= 40:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
-        elif float(self.esmb_lev) >= 40:
-            self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
         else:
-            self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
         # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
         # self.instance.write('AUTORNGA1')   #auto range up and down
@@ -352,14 +353,15 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
 
-            shift_num=120+float(self.k_fact)+float(self.amp_k_fact)
+            print("esb lev:"+str(self.esmb_measure))
+            shift_num=120+float(self.k_fact)+float(self.amp_k_fact)+(self.mixer_fact)
             print('curr shift k fact:'+str(self.k_fact))
-            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(shift_num,spectrum_array,self.start_freq,
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(shift_num,float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq,
                                                                                        self.span)
 
-            self.freq_error = fft_calculations_instance.calc_frequency_error(self.center_freq,
+            self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),
                                                                              self.highest['seek_freq'])
-            print('highest:'+str(self.highest['seek_level']))
+            print('highest:'+str(self.esmb_instance.query('SENS:DATA?')))
             yield dict(
                     time=time.time(),
                     freq_error=self.freq_error,

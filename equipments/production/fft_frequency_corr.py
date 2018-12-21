@@ -348,15 +348,14 @@ class EquipmentFftFrequencyCorr(Equipment):
         trac = ""
 
         max_in_trac = max(trac_elem)
-        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP')) - 120
-        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP')) - 120
+        self.normalization_level = float(max_in_trac)+float(str(self.ek_instance.query('A00L?')).strip('\nLP'))
 
-        trac_shift = float(self.normalization_level) - float(max_in_trac)
+        print('normalization levv:'+str(self.normalization_level))
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
             # print('end samp:' + str(trac_elem[799]))
             try:
-                act_elem = (float(trac_elem[i_err_handle])-trac_shift)
+                act_elem = (float(trac_elem[i_err_handle])+float(self.normalization_level))
                 if i_err_handle == 0:
                     trac = str(act_elem)
                 else:
@@ -392,10 +391,10 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                                                self.span)
 
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
-                120 + float(self.k_fact), spectrum_array, self.start_freq,
+                120 + float(self.k_fact), float(self.ek_freq)-float(self.center_freq), spectrum_array, self.start_freq,
                 self.span)
 
-            self.freq_error = fft_calculations_instance.calc_frequency_error(self.center_freq ,self.highest['seek_freq'])
+            self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq) ,self.highest['seek_freq'])
 
             yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs,
                        obw_data=self.obw_data, highest=self.highest)
