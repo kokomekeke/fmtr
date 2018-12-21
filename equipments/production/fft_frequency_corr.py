@@ -181,6 +181,10 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.delay_non_blocking(55.0, "CONFIG")
         # delay 5.5 sec
 
+        # TODO temporary
+        self.instance.write('DUALT')
+        time.sleep(1)
+
         self.write_instance('CHANNEL1')
         time.sleep(0.5)
         self.write_instance('SENSA0')
@@ -318,7 +322,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
         try:
-            trac = self.query_instance('REQDT')
+            #trac = self.query_instance('REQDT')
+            trac = self.query_instance('REQDT 2 2 2')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
             return 0

@@ -176,8 +176,12 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.delay_non_blocking(45.0, 'CONFIG')
         # delay 5.5 sec
 
+        # TODO temporary
+        self.instance.write('DUALT')
+        time.sleep(1)
         self.instance.write('CHANNEL1')
-        time.sleep(0.5)
+        time.sleep(1)
+
         # TODO calculation sensitivity level
         #self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
         self.instance.write('SENSA0')  # manual sens
@@ -341,7 +345,8 @@ class EquipmentFrequencyEKFFT(Equipment):
         # 3sec adat kiolvasas
         self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP'))-120
         try:
-            trac = self.instance.query('REQDT')
+            #trac = self.instance.query('REQDT')
+            trac = self.query_instance('REQDT 1 2 2')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
 

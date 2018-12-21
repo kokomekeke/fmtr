@@ -221,6 +221,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
         else:
             self.amp_k_fact = 0
+        #TODO temporary
+        self.instance.write('DUALT')
+        time.sleep(2)
+        self.instance.write('CHANNEL0')
+        time.sleep(2)
 
         self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
         # 15 sec delay
@@ -271,7 +276,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # 3sec adat kiolvasas
 
         try:
-            trace = self.query_instance('REQDT')
+            #trace = self.query_instance('REQDT')
+            trace = self.query_instance('REQDT 1 2 2')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
 

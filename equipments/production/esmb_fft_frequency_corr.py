@@ -115,9 +115,13 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.instance.write('DEL2')  # set EOI
         time.sleep(4)
 
+        # TODO temporary
+        self.instance.write('DUALT')
+        time.sleep(2)
+
 
         # delay 5.5 sec
-        self.instance.write('CHANNEL1')
+        self.instance.write('CHANNEL0')
         time.sleep(0.5)
         self.instance.write('SENSA0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
@@ -281,7 +285,8 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
         try:
-            trace = self.query_instance('REQDT')
+            #trace = self.query_instance('REQDT')
+            trace = self.query_instance('REQDT 1 2 2')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
 
