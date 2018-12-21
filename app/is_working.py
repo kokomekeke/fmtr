@@ -51,6 +51,7 @@ class IsWorking:
                 detail = " ".join(equipment.name.split(" ")[1:])
 
                 self.equipments.append(dict(
+                                       id=equipment.id,
                                        slug=equipment.slug,
                                        name=dict(code=code,
                                                  detail=detail),
@@ -58,6 +59,7 @@ class IsWorking:
                                        running_measure=None,
                                        is_running=None,
                                        alert_level=None,
+                                       audio=True,
                                       ))
 
     def load_static_connection_info(self):
@@ -180,6 +182,7 @@ class IsWorking:
 
                 equipment['is_running'] = app.kernel().service(slug).get_is_working()
                 equipment['alert_level'] = app.kernel().service(slug).get_alert_level()
+
                 equipment['running_measure'] = running_job['measure_name'] if running_job and equipment['is_running'] else ""
 
         except BaseException as ex:
@@ -214,3 +217,13 @@ class IsWorking:
         for instrument in self.instruments:
             if instrument.slug == slug:
                 instrument.state = state
+        
+    def audio_can_play(self, id):
+        for equipment in self.equipments:
+            if equipment['id'] == id:
+                return equipment['audio']
+
+    def toggle_audio(self, slug):
+        for equipment in self.equipments:
+            if equipment['slug'] == slug:
+                equipment['audio'] = not equipment['audio']

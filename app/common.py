@@ -1,6 +1,7 @@
 import logging
 import traceback
 from datetime import datetime
+from flask import current_app
 
 import app
 from app.label_map import TypeLabelMap
@@ -83,11 +84,12 @@ class LoggableMixin(object):
                     socket.emit(self.EVENT_LOG_SOCKET, event_log.to_json())
                     db_session.add(event_log)
                     db_session.commit()
-
-                    if alert.status is Alert.TOLERANCE_DECISION_TYPE_UNDER:
-                        play_alert("under.wav")
-                    elif alert.status is Alert.TOLERANCE_DECISION_TYPE_OVER:
-                        play_alert("over.wav")
+                    
+                    if current_app.is_working.audio_can_play(equipment_id):
+                        if alert.status is Alert.TOLERANCE_DECISION_TYPE_UNDER:
+                            play_alert("under.wav")
+                        elif alert.status is Alert.TOLERANCE_DECISION_TYPE_OVER:
+                            play_alert("over.wav")
 
             else:
                 db_session.add(event_log)
