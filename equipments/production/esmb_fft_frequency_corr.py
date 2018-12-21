@@ -123,7 +123,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # delay 5.5 sec
         self.instance.write('CHANNEL0') #refer to B
         time.sleep(0.5)
-        '''
+
         self.instance.write('SENSA0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
@@ -139,7 +139,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.instance.write('AUTORNGA1')   #auto range up and down
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
-        '''
+
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.instance.write('STOP')
         time.sleep(0.5)

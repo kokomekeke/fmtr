@@ -118,7 +118,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # delay 5.5 sec
         # TODO calculation sensitivity level
-        '''
+
         self.instance.write('SENSA0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
@@ -132,7 +132,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
-        '''
+        
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.instance.write('STOP')
