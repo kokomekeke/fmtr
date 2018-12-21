@@ -1,0 +1,77 @@
+<!--
+@license
+Copyright (c) 2016 The Polymer Project Authors. All rights reserved.
+This code may only be used under the BSD style license found at http://polymer.github.io/LICENSE.txt
+The complete set of authors may be found at http://polymer.github.io/AUTHORS.txt
+The complete set of contributors may be found at http://polymer.github.io/CONTRIBUTORS.txt
+Code distributed by Google as part of the polymer project is also
+subject to an additional IP rights grant found at http://polymer.github.io/PATENTS.txt
+-->
+
+<link rel="import" href="../bower_components/polymer/polymer-element.html">
+<link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
+<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+
+
+<dom-module id="fmeter-logged-in-users-element">
+    <template>
+		<style>
+			.header_display {
+				min-height: 50px;
+				line-height: 50px;
+			}
+			.header_display span {
+				color: #337ab7;
+				font-weight: bold;
+			}
+		</style>
+		
+		<div class="header_display">
+			<paper-icon-button class="hoverable"
+								   icon="fmeter-icons:people"
+								   on-tap="toggleDialog"
+								   disabled="[[disabled]]"
+								   title="Bejelentkezett felhasználók">
+			</paper-icon-button>
+			<span>{{loggedInUsers.length}}</span>
+		</div>
+		
+        <paper-dialog id="dialog">
+			<h2 class="title">Bejelentkezett felhasználók</h2>
+			<template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[loggedInUsers]]" as="user">
+				<p>[[user]]</p>
+			</template>
+        </paper-dialog>
+
+    </template>
+
+    <script>
+        class FmeterLoggedInUsersElement extends Polymer.Element {
+            static get is() {
+                return 'fmeter-logged-in-users-element';
+            }
+
+            static get properties() {
+                return {
+					loggedInUsers: {
+						type: Array
+					}
+				};
+            }
+			
+            connectedCallback() {
+				let _this = this;
+                super.connectedCallback();
+                window.addEventListener('logged_in_users_updated', (event) => {
+					this.set("loggedInUsers", event.detail.users);
+                });
+            }
+			
+            toggleDialog() {
+                this.$.dialog.toggle();
+            }
+        }
+
+        window.customElements.define(FmeterLoggedInUsersElement.is, FmeterLoggedInUsersElement);
+    </script>
+</dom-module>

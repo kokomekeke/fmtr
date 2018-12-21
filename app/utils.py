@@ -206,7 +206,6 @@ def inject_try_url_for():
 def inject_now():
     def now():
         return datetime.now()
-
     return dict(now=now)
 
 
@@ -230,20 +229,16 @@ def inject_fmeter_info():
         head_commit_time = datetime.now()
         sha = ''
     finally:
-
-        date_time = dict(date=datetime.now().strftime("%Y-%m-%d"),
-                         time=datetime.now().strftime("%H:%M:%S"))
-
         return dict(fmeter_info=dict(
                                 version='%s:%s' % (version, sha),
                                 last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S'),
-                                system_clock=date_time
+                                system_clock=current_app.is_working.as_dict()['system_clock']
                                ))
 
 
 @kernel.app.context_processor
 def inject_equipment_states():
-    return dict(equipment_states=json.dumps(IsWorking.get_equipment_states()))
+    return dict(equipment_states=json.dumps(current_app.is_working.equipment_states))
 
 
 @kernel.app.context_processor
