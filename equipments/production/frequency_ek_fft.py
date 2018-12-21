@@ -177,7 +177,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         # delay 5.5 sec
 
         # TODO temporary
-        self.instance.write('DUALT')
+        #self.instance.write('DUALT')
         time.sleep(1)
         self.instance.write('CHANNEL1')
         time.sleep(1)
@@ -346,7 +346,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP'))-120
         try:
             #trac = self.instance.query('REQDT')
-            trac = self.query_instance('REQDT 1 2 2')  # todo only for same instrument
+            trac = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
 

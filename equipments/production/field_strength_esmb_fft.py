@@ -109,13 +109,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('++auto 0')
         # buff = self.instance.write('REQER')
         # print('write1.: ', buff)
-        time.sleep(1.5)
+        self.instance.write('CHANNEL0')
+
+        time.sleep(2)
 
         self.instance.write('DEL2')  # set EOI at the instrument
         time.sleep(4)
 
         # delay 5.5 sec
         # TODO calculation sensitivity level
+        '''
         self.instance.write('SENSA0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
@@ -129,6 +132,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
+        '''
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.instance.write('STOP')
@@ -222,10 +226,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         else:
             self.amp_k_fact = 0
         #TODO temporary
-        self.instance.write('DUALT')
-        time.sleep(2)
-        self.instance.write('CHANNEL0')
-        time.sleep(2)
+        #self.instance.write('DUALT')
+        #time.sleep(2)
+
 
         self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
         # 15 sec delay
@@ -277,7 +280,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         try:
             #trace = self.query_instance('REQDT')
-            trace = self.query_instance('REQDT 1 2 2')  # todo only for same instrument
+            trace = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
 
