@@ -373,11 +373,12 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             # obw számítás, polinomiálás
 
-            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, 0, self.start_freq,
+            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
 
-            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(spectrum_array, self.start_freq,
-                                                                                       self.span)
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
+                120 + float(self.k_fact), spectrum_array, self.start_freq,
+                self.span)
 
             self.freq_error = fft_calculations_instance.calc_frequency_error(self.center_freq ,self.highest['seek_freq'])
 

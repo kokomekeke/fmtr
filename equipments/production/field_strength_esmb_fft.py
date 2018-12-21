@@ -328,10 +328,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
             # obw számítás, polinomiálás
 
-            self.obw_data=fft_calculations_instance.calculate_obw_normalized(spectrum_array,0, self.start_freq, self.span)
+            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
+                                                                               self.span)
 
-
-            self.highest=fft_calculations_instance.calculate_highest_level_parabolic(spectrum_array, self.start_freq, self.span)
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
+                120 + float(self.k_fact) + float(self.amp_k_fact), spectrum_array, self.start_freq,
+                self.span)
 
             self.logger.info('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
 
