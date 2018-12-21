@@ -101,19 +101,16 @@ def login():
         if form.validate_on_submit():
             current_app.logger.info("login submit validated")
 
-            next = request.args.get('next')
+            next_redirect = request.args.get('next')
 
             try:
-                user = User.query.filter_by(
-                    username=form.username.data,
-                    password=form.password.data
-                ).one()
+                user = db_session.query(User).filter_by(username=form.username.data, password=form.password.data).one()
 
                 user.authenticated = True
                 db_session.merge(user)
                 # db_session.add(user)
                 db_session.commit()
-
+                
                 login_user(user)
 
                 # Tell Flask-Principal the identity changed
@@ -121,9 +118,8 @@ def login():
             except Exception as e:
                 current_app.logger.warning(str(e))
 
-
             finally:
-                return redirect(next or url_for('home.index'))
+                return redirect(next_redirect or url_for('home.index'))
         else:
             current_app.logger.info("login is not valid")
             return render_template("home/login.html", form=form)
