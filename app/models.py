@@ -33,6 +33,12 @@ equipment_antennas = db.Table(
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
 
+equipment_instruments = db.Table(
+    'equipment_instruments',
+    db.metadata,
+    db.Column('instrument_id', db.Integer, db.ForeignKey('instruments.id')),
+    db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
+)
 
 class ModelJsonable():
 
@@ -87,13 +93,20 @@ class Equipment(db.Model, ModelJsonable):
     slug = db.Column(db.String(255))
     permissions = relationship('EquipmentRoles', backref='equiment', primaryjoin=id == EquipmentRoles.equipment_id)
     is_working = db.Column(Boolean(), default=False)
-    visa_addr = db.Column(db.String(52))
+    visa_addr = db.Column(db.String(52))  # TODO: Migrálni a Instrument táblába
     port = db.Column(db.String(20))
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,
         back_populates="equipments", lazy='joined',
-        cascade='all')
+        cascade='all'
+    )
+    instruments = relationship(
+        "Instrument",
+        secondary=equipment_instruments,
+        back_populates="equipments", lazy='joined',
+        cascade='all'
+    )
 
     # Relationships
     roles = db.relationship('Role', secondary='equipment_roles')
@@ -202,6 +215,33 @@ class Antenna(db.Model, ModelJsonable):
 
     def __repr__(self):
         return 'antenna-' + str(self.id)
+
+    def __str__(self):
+        return str(self.name)
+
+    @staticmethod
+    def no_input_antenna():
+        # TODO: kocskázatos, ha seed változik, ez is.
+        return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(
+            desc(Antenna.id)).first()
+
+class Instrument(db.Model, ModelJsonable):
+    __tablename__ = 'instruments'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
+    slug = db.Column(db.String(128))
+    name = db.Column(db.String(255))
+    visa_addr = db.Column(db.String(52))  # Ide migrálni
+    equipments = relationship(
+        "Equipment",
+        secondary=equipment_instruments,
+        back_populates="instruments",
+        cascade='all')
+    workstation = relationship('Workstation')
+
+    def __repr__(self):
+        return 'instrument-' + str(self.slug)
 
     def __str__(self):
         return str(self.name)
