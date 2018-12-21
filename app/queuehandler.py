@@ -3,11 +3,10 @@ import time
 import traceback
 from collections import deque
 from app.models import db_session
-from app.models import Schedule, Equipment
+from app.models import Schedule, Equipment, Measure
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
-from app.scheduler import SLUG_TO_QUEID_RESOLVER
 
 from app.alert import play_alert
 
@@ -41,6 +40,7 @@ class QueueHandler(LoggableMixin):
         Textual id of the queue.
         :return:
         """
+        #print('curr meas name:'+str(self.measure_name))
         return self.measure_name
 
     def start_worker(self):
@@ -59,7 +59,8 @@ class QueueHandler(LoggableMixin):
         # current_app.logger.info("Execute worker for queue %s" % self.measure_name)
         while True:
             if len(self.queue):
-                # print(self.measure_name, len(self.queue), self.queue)
+                #print('curr meas name:'+str(self.measure_name), len(self.queue), self.queue)
+                
                 job = self.queue.pop()
                 self.emit_queue_change(socketio=kernel.socketio)
                 # print("pre run job")
@@ -73,12 +74,14 @@ class QueueHandler(LoggableMixin):
 
         self.measure_name=eq_name
 
-        self.que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
+        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
+
+        self.que_id = str(equipment.que_id)
+
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
 
-            #print('ADD JOB with'+str(schedule_id)+'que id'+str(self.que_id))
             self.queue.appendleft({
                 'measure_name': measure_name,
                 'schedule_id': schedule_id,
@@ -88,7 +91,6 @@ class QueueHandler(LoggableMixin):
             })
             #TODO before should be have some process_quque_x
             self.emit_queue_change(socketio=kernel.socketio)
-            #print('JOB ADDED and emmit a queue change')
 
             if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
                 event = self.log_event('Mérés torlódás a "%s" mérésben' % eq_name)
@@ -148,7 +150,7 @@ class QueueHandler(LoggableMixin):
         :return:
         """
         # TODO request eq_name from schedule db
-        eq_name = 'narda'
+
         # self.measure = kernel.service(eq_name)
         with app.flask_app.app_context():
             if self.running_job['schedule_id'] == schedule_id:
@@ -164,9 +166,19 @@ class QueueHandler(LoggableMixin):
 
     def emit_queue_change(self, socketio):
         # TODO problem not get into this change
-        # print('EMMIT QUEUE CHANGE')
+        #print('EMMIT QUEUE CHANGE:'+str(self.measure_name))
+        '''
+        equipment = db_session.query(Equipment).filter(Equipment.slug == self.measure_name).first()
+        try:
+            measurement_model = db_session.query(Measure).get(equipment.id)
+            self.que_id = str(db_session.query(Equipment).get(measurement_model.equipment_id).que_id)
+        except AttributeError:
+            self.que_id=None
 
-        self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure_name)
+        print('curr id:'+str(self.que_id))
+        '''
+        #todo make id from name
+        #self.que_id = self.que_id = db_session.query(Equipment).get(self.measure.equipment_id)
         socket = socketio
 
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
@@ -175,7 +187,7 @@ class QueueHandler(LoggableMixin):
         # print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job)+','+str(self.measure_name))
         emit_queue = list(self.queue)
 
-        emit_queue.reverse()  # TODO it stuck the process
+        emit_queue.reverse()
         time.sleep(0.2)
         self.logger.debug("Queue emitted to Socket: \n JOB: %s \n EMIT_QUEUE: %s" % (str(self.run_job),
                                                                                      str(emit_queue)))

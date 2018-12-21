@@ -29,7 +29,7 @@ class EquipmentFieldStrengthESMB(Equipment):
 
         frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        #port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
@@ -37,7 +37,7 @@ class EquipmentFieldStrengthESMB(Equipment):
 
         TIME_TO_SLEEP = meas_time/1000
 
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+        self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\n', read_termination='\n')
         #print('addressing' + str(ip_addr))
         self.write_instance('FREQ ' + str(frequency) + ' HZ')
@@ -69,13 +69,13 @@ class EquipmentFieldStrengthESMB(Equipment):
         ], parameters)
         '''
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        #port = str(parameters['port_f'])
 
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+            self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\n', read_termination='\n')
 
         for x in range(0, int(interval / period)):

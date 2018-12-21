@@ -157,11 +157,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 </div>
             </div>
 
-            <div class="layout-load" hidden="[[!loading]]">
-                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
-                <label hidden="[[!loading]]">Mérések betöltése ...</label>
-            </div>
-
             <div class="layout horizontal center" hidden="[[loading]]">
                 <div>
                     <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
@@ -173,11 +168,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         total="[[totalCount]]"
                         page="{{page}}"
                         limit="[[measurePerPage]]"
-                        size="2"
+                        size="0"
                         class="layout self-end">
                 </plutonium-pagination>
             </div>
 
+            <div class="layout-load" hidden="[[!loading]]">
+                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+                <label hidden="[[!loading]]">Mérések betöltése ...</label>
+            </div>
 
             <div hidden="[[loading]]">
                 <!--<iron-list items="[[measures]]" as="measure">-->
@@ -186,6 +185,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <fmeter-measure-item-view
                             id="measure-{{ measure.id }}" class="card" data-measure-id="{{ measure.id }}"
                             class="card"
+                            style="padding-top: 0; padding-bottom: 0;"
                             measure-run-delete-endpoint="[[measureRunDeleteEndpoint]]"
                             begin-timestamp="[[beginTimestamp]]"
                             end-timestamp="[[endTimestamp]]"
@@ -346,7 +346,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     measurePerPage: {
                         type: Number,
                         notify: true,
-                        value: 50,
+                        value: 7,
                     },
 
                     measureIndexParams: {

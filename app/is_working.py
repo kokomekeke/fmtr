@@ -168,7 +168,8 @@ class IsWorking:
     def update_states(self):
         try:
             import app
-            from app.scheduler import SLUG_TO_QUEID_RESOLVER
+            from app.models import db_session
+            from app.models import Equipment
 
             for equipment_state in self.equipment_states:
                 slug = equipment_state['slug']

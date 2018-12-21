@@ -2,6 +2,7 @@ from equipments.equipment_base import *
 import time
 import socket
 import visa
+from app.common import AddressPeel as peel
 
 class MockSocket:
 
@@ -25,11 +26,13 @@ class EquipmentGPSRequest(Equipment):
         #self.check_parameters( "ip_addr_f", "port_f")
 
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+
         # Here we set the 129000 Baud rate
 
         print('gps ip addr:'+str(ip_addr))
-        TCP_IP = ip_addr
+        peel_proc = peel(ip_addr)
+        TCP_IP = peel_proc.addr_peel()
+
 
         #-----------------------------------------------------------------------
         #itt bele van hegesztve h minden meres elejen teleneten konfiguralja fel
@@ -81,7 +84,7 @@ class EquipmentGPSRequest(Equipment):
 
         #print("config gps")
 
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+        self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\r', read_termination='\r')
 
         #print('gps conf succeded')
@@ -100,18 +103,17 @@ class EquipmentGPSRequest(Equipment):
         '''
         self.check_parameters([
             "ip_addr_f",
-            "port_f",
             "interval",
             "period"],
             parameters
         )
         '''
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        #port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+        self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\r', read_termination='\r')
 
         for x in range(0, int(interval / period)):
