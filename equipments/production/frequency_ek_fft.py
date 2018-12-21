@@ -66,6 +66,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.ek_meas_time = float(parameters['meas_time_f'])
         self.ek_dem = str(parameters['dem_f'])
         self.ek_bw = float(parameters['bw_f'])
+        self.ch_selector = parameters['ch_selector_f']
 
         peel_proc = peel(str(parameters['port_f']))
         self.ek_port = peel_proc.addr_peel()
@@ -181,24 +182,26 @@ class EquipmentFrequencyEKFFT(Equipment):
         # TODO temporary
         #self.instance.write('DUALT')
         time.sleep(1)
-        self.instance.write('CHANNEL1')
-        time.sleep(1)
-
+        if self.ch_selector=='A':
+            self.instance.write('CHANNEL1') #refer to A
+        else:
+            self.instance.write('CHANNEL0')  # refer to B
+        time.sleep(0.5)
         # TODO calculation sensitivity level
         #self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
-        self.instance.write('SENSA0')  # manual sens
+        self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
         # TODO sensitivity setting
         # TODO realization the reason of the overload
-        self.instance.write('SENSADV-10')
+        self.instance.write('SENS'+str(self.ch_selector)+'DV-10')
         '''
         if float(measurement) >= 60:
-            self.instance.write('SENSADV-20')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
         elif float(measurement) >= 40:
-            self.instance.write('SENSADV-40')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
         else:
-            self.instance.write('SENSADV-60')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
         time.sleep(0.5)
         '''
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
@@ -339,7 +342,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.delay_non_blocking(15.0, "READOUT")
         
         # 5sec avg disply bekapcsolas
-        self.instance.write('CHAPWSPA')
+        self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
         time.sleep(5.0)
 
         #self.instance.write('YSCAUTO')

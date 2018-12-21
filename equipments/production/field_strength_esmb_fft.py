@@ -64,6 +64,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
+        self.ch_selector = parameters['ch_selector_f']
 
         esmb_frequency = float(parameters['receiver_frequency_f'])
 
@@ -111,7 +112,11 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('++auto 0')
         # buff = self.instance.write('REQER')
         # print('write1.: ', buff)
-        self.instance.write('CHANNEL0')
+        if self.ch_selector=='A':
+            self.instance.write('CHANNEL1') #refer to A
+        else:
+            self.instance.write('CHANNEL0')  # refer to B
+        time.sleep(0.5)
 
         time.sleep(2)
 
@@ -121,16 +126,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # delay 5.5 sec
         # TODO calculation sensitivity level
 
-        self.instance.write('SENSB0')  # manual sens
+        self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
         # self.instance.write('SENSADV-35') #in the case of fixed
         if float(self.esmb_lev) >= 60:
-            self.instance.write('SENSBDV-20')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
         elif float(self.esmb_lev) >= 40:
-            self.instance.write('SENSBDV-40')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
         else:
-            self.instance.write('SENSBDV-60')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
         # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
@@ -271,7 +276,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.delay_non_blocking(15.0, "READOUT")
 
         # 5sec avg disply bekapcsolas
-        self.instance.write('CHBPWSPA')
+        self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
         time.sleep(5.0)
 
         # self.instance.write('YSCAUTO')

@@ -70,6 +70,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
+        self.ch_selector = parameters['ch_selector_f']
 
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
@@ -187,11 +188,14 @@ class EquipmentFftFrequencyCorr(Equipment):
         #self.instance.write('DUALT')
 
 
-        self.write_instance('CHANNEL1')
+        if self.ch_selector=='A':
+            self.instance.write('CHANNEL1') #refer to A
+        else:
+            self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
-        self.write_instance('SENSA0')
+        self.write_instance('SENS'+str(self.ch_selector)+'0')
         time.sleep(0.5)
-        self.instance.write('SENSADV-10')
+        self.instance.write('SENS'+str(self.ch_selector)+'DV-10')
         '''
         if float(measurement) >= 60:
             self.instance.write('SENSADV-20')  # manual sens level
@@ -318,7 +322,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.delay_non_blocking(15.0, "READOUT")
 
         # 5sec avg disply bekapcsolas
-        self.write_instance('CHAPWSPA')
+        self.write_instance('CH'+str(self.ch_selector)+'PWSPA')
         time.sleep(5.0)
 
         # self.write_instance('YSCAUTO')

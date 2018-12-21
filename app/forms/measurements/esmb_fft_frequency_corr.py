@@ -167,6 +167,18 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
         default=9000,
         coerce=int)
 
+    ch_selector_f = SelectField(
+        label=labels.get_label('ch_selector_f'),
+        validators=[
+            DataRequired('CH select is required.')
+        ],
+        choices=[
+            ('A', 'A'),
+            ('B', 'B'),
+
+        ],
+        default='A')
+
     divider_f = SelectField(
         labels.get_label('divider_f'),
         validators=[DataRequired('Divider mode is required.')], choices=[

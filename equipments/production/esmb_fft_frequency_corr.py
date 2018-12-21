@@ -68,6 +68,9 @@ class EquipmentFftFrequencyCorr(Equipment):
         esmb_det = str(parameters['det_f'])
         esmb_ip_addr = str(parameters['ip_addr_f'])
 
+        self.ch_selector=parameters['ch_selector_f']
+        #print('curr selector:'+str(self.ch_selector))
+
 
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
@@ -121,21 +124,22 @@ class EquipmentFftFrequencyCorr(Equipment):
         #self.instance.write('DUALT')
         #time.sleep(2)
 
-
-        # delay 5.5 sec
-        self.instance.write('CHANNEL0') #refer to B
+        if self.ch_selector=='A':
+            self.instance.write('CHANNEL1') #refer to A
+        else:
+            self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
 
-        self.instance.write('SENSB0')  # manual sens
+        self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
         #self.instance.write('SENSADV-35') #in the case of fixed
         if float(self.esmb_lev) >= 60:
-            self.instance.write('SENSBDV-20')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
         elif float(self.esmb_lev) >= 40:
-            self.instance.write('SENSBDV-40')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
         else:
-            self.instance.write('SENSBDV-60')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
         # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
         # self.instance.write('AUTORNGA1')   #auto range up and down
@@ -280,7 +284,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.delay_non_blocking(15.0, "READOUT")
         
         # 5sec avg disply bekapcsolas
-        self.write_instance('CHBPWSPA')
+        self.write_instance('CH'+str(self.ch_selector)+'PWSPA')
         time.sleep(5.0)
 
         #self.write_instance('YSCAUTO')
