@@ -318,12 +318,13 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         else:
             # print('spectrum_array: ', spectrum_array)
 
-
+            #TODO to treat avg both in eq and numerically not required!!!
+            self.spectrum_array_old=spectrum_array
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
-                self.values = fft_calculations_instance.average_linear(spectrum_array, spectrum_array, self.count)
+                self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array, self.count)
             else:
-                self.values = fft_calculations_instance.average_maxhold(spectrum_array, spectrum_array)
+                self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
 
             # obw számítás, polinomiálás
 

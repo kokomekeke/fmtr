@@ -6,6 +6,7 @@ import time
 import eth_gpib
 import visa
 from app.measurements.base import GlobalVar
+from equipments import  fft_functions as fft_func
 
 from app.common import AddressPeel as peel
 
@@ -264,7 +265,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         parity_value = 'odd'
         data_bits = 7
 
-
+        fft_calculations_instance = fft_func.Fft_functions()
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(gpib_addr,
                                                             write_termination='\n',
@@ -273,6 +274,8 @@ class EquipmentFrequencyEKFFT(Equipment):
             ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=self.ek_port)
             self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                                    write_termination='\r\n')
+
+
 
             self.ek_instance.baud_rate = baud_rate
             self.ek_instance.data_bits = data_bits
@@ -380,27 +383,28 @@ class EquipmentFrequencyEKFFT(Equipment):
                 else:
                     trac = trac + ',' + str(act_elem)
 
-
-        spectrum = self.parse_trace(trac)
+        spectrum_array = fft_calculations_instance.parse_trace(trac)
         #spectrum = spectrum_array.split(",")
-        if float(spectrum[1]) < -800:
+        if float(spectrum_array[1]) < -800:
             # TODO goto config, begin process again
             self.config(parameters=parameters)
         else:
 
-
-
+            self.spectrum_array_old = spectrum_array
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
-                self.average_linear(spectrum)
+                self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,
+                                                                       self.count)
             else:
-                self.average_maxhold(spectrum)
-
+                self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
 
             # obw számítás, polinomiálás
-            self.calculate_right_lev()
-            self.calculate_obw_normalized()
-            self.calculate_highest_level_parabolic()
+
+            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, 0, self.start_freq,
+                                                                               self.span)
+
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(spectrum_array, self.start_freq,
+                                                                                       self.span)
 
 
             yield dict(

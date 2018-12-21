@@ -355,27 +355,31 @@ class EquipmentFftFrequencyCorr(Equipment):
                 else:
                     trac = trac + ',' + str(act_elem)
 
-        spectrum = fft_calculations_instance.parse_trace(trac)
+        spectrum_array = fft_calculations_instance.parse_trace(trac)
         # print('s1', spectrum)
         #spectrum = spectrum_array.split(",")
-        if float(spectrum[1]) < -800:
+        if float(spectrum_array[1]) < -800:
             # TODO goto config, begin process again
             self.config(parameters=parameters)
         else:
 
+            self.spectrum_array_old = spectrum_array
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
-                self.average_linear(spectrum)
+                self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,
+                                                                       self.count)
             else:
-                self.average_maxhold(spectrum)
+                self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
 
             # obw számítás, polinomiálás
-            self.calculate_obw()
-            self.calculate_highest_level()
 
-            interpolated_freq = self.calculate_highest_level_parabolic()
+            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, 0, self.start_freq,
+                                                                               self.span)
 
-            self.freq_error = self.calc_frequency_error(interpolated_freq)
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(spectrum_array, self.start_freq,
+                                                                                       self.span)
+
+            self.freq_error = fft_calculations_instance.calc_frequency_error(self.center_freq ,self.highest['seek_freq'])
 
             yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs,
                        obw_data=self.obw_data, highest=self.highest)

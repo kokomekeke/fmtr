@@ -4,6 +4,7 @@ from equipments.production import field_strength_esmb
 from app.models import GlobalVar
 from equipments.equipment_base import *
 import visa
+from equipments import  fft_functions as fft_func
 
 import numpy as np
 current_kernel = app.kernel()
@@ -211,6 +212,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         esmb_ip_addr = str(parameters['ip_addr_f'])
 
+        fft_calculations_instance = fft_func.Fft_functions()
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(gpib_addr,
@@ -318,29 +320,31 @@ class EquipmentFftFrequencyCorr(Equipment):
                 else:
                     trac = trac + ',' + str(act_elem)
 
-        spectrum_array = self.parse_trace(trac)
+        spectrum_array = fft_calculations_instance.parse_trace(trac)
         if float(min(spectrum_array)) < -800:
             print('goto config')
             # TODO goto config, begin process again
             self.config(parameters=parameters)
         else:
             # print('s1', spectrum)
-            print('spectrum_array: ', spectrum_array)
-
+            self.spectrum_array_old = spectrum_array
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
-                self.average_linear(spectrum_array)
+                self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,
+                                                                       self.count)
             else:
-                self.average_maxhold(spectrum_array)
+                self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
 
             # obw számítás, polinomiálás
-            self.calculate_obw()
-            self.calculate_highest_level()
 
+            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, 0, self.start_freq,
+                                                                               self.span)
 
-            interpolated_freq = self.calculate_highest_level_parabolic()
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(spectrum_array, self.start_freq,
+                                                                                       self.span)
 
-            self.freq_error = self.calc_frequency_error(spectrum_array, interpolated_freq)
+            self.freq_error = fft_calculations_instance.calc_frequency_error(self.center_freq,
+                                                                             self.highest['seek_freq'])
 
             yield dict(
                     time=time.time(),

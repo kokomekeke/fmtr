@@ -308,7 +308,7 @@ class Fft_functions():
         #TODO calibrate to the center freq
         self.error_freq = self.center_freq - (interpolated)
 
-        return self.error_freq
+        return dict(freq_error=self.error_freq)
 
     '''
         def calculate_highest_level(self, values, start_freq, span):
