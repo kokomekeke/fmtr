@@ -130,6 +130,21 @@ def login():
         return render_template("home/login.html", form=form)
 
 
+@blueprint.route('/list-instruments')
+def inst_test():
+    equipments = db_session.query(Equipment).all()
+
+    rtrn = ""
+
+    for equipment in equipments:
+        rtrn += "<strong>" + equipment.name + "</strong><br>"
+        for instrument in equipment.instruments:
+            rtrn += ("-" + instrument.name + "<br>")
+
+        rtrn += "<hr>"
+    return rtrn
+
+
 @blueprint.route("/logout")
 @login_required
 def logout():
