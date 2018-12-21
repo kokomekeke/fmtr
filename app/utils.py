@@ -238,7 +238,7 @@ def inject_fmeter_info():
 
 @kernel.app.context_processor
 def inject_equipment_states():
-    return dict(equipment_states=json.dumps(current_app.is_working.equipment_states))
+    return dict(equipment_states=json.dumps(current_app.is_working.equipments))
 
 
 @kernel.app.context_processor

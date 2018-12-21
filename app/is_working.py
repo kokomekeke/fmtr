@@ -12,10 +12,13 @@ class IsWorking:
     def __init__(self, app=None):
         self.app = None
         self.thread = None
-        self.equipment_states = None
         self.logged_in_users = None
         self.system_clock = None
-        self.connections = None
+
+        self.equipments = []
+        self.instruments = []
+        self.devices = []
+
         self.last_connection_update = 0
 
         if app:
@@ -36,18 +39,18 @@ class IsWorking:
         from app.models import Equipment
 
         with app.kernel().app.app_context():
-            equipments = db_session.query(Equipment).filter_by(
+            equipments_query = db_session.query(Equipment).filter_by(
                 workstation_id=app.kernel().workstation.id
             ).order_by(asc(Equipment.name)).all()
 
-            self.equipment_states = []
-            for equipment in equipments:
+            self.equipments = []
+            for equipment in equipments_query:
 
                 # Splitting up equipment name for frontend use
                 code = equipment.name.split(" ")[0]
                 detail = " ".join(equipment.name.split(" ")[1:])
 
-                self.equipment_states.append(dict(
+                self.equipments.append(dict(
                                        slug=equipment.slug,
                                        name=dict(code=code,
                                                  detail=detail),
@@ -62,8 +65,21 @@ class IsWorking:
         import config
         from app.models import db_session
         from app.models import Equipment
+        from app.models import Instrument
 
-        self.connections = []
+        with app.kernel().app.app_context():
+            instruments_query = db_session.query(Instrument).filter_by(
+                    workstation_id=app.kernel().workstation.id
+                ).order_by(asc(Instrument.name)).all()
+
+            for instrument in instruments_query:
+                self.instruments.append(dict(
+                                        slug=instrument.slug,
+                                        name=instrument.name,
+                                        type="NaN",
+                                        visa_address="NaN",
+                                        state=0
+                                    ))
 
         # TODO: Valami kevésbé beégetett megoldás...
         '''
@@ -72,29 +88,29 @@ class IsWorking:
             - ETH-GPIB converters
         '''
         if app.kernel().workstation.id == 1:  # AH-KHRH allomas
-            self.connections.append(dict(slug="eth_gpib1",
-                                            name="ETH-GPIB-1",
-                                            type="IP",
-                                            address=str(config.Config.ETH_GPIB1_HOST),
-                                            state=None))
+            self.devices.append(dict(slug="eth_gpib1",
+                                     name="ETH-GPIB-1",
+                                     type="IP",
+                                     address=str(config.Config.ETH_GPIB1_HOST),
+                                     state=0))
 
-            self.connections.append(dict(slug="eth_gpib2",
-                                            name="ETH-GPIB-2",
-                                            type="IP",
-                                            address=str(config.Config.ETH_GPIB2_HOST),
-                                            state=None))
+            self.devices.append(dict(slug="eth_gpib2",
+                                     name="ETH-GPIB-2",
+                                     type="IP",
+                                     address=str(config.Config.ETH_GPIB2_HOST),
+                                     state=0))
 
-            self.connections.append(dict(slug="storage",
-                                            name="STORAGE szerver",
-                                            type="IP",
-                                            address=str(config.Config.STORAGE_HOST),
-                                            state=None))
+            self.devices.append(dict(slug="storage",
+                                     name="STORAGE szerver",
+                                     type="IP",
+                                     address=str(config.Config.STORAGE_HOST),
+                                     state=0))
         else:
-            self.connections.append(dict(slug="storage",
-                                            name="STORAGE szerver",
-                                            type="IP",
-                                            address=str(config.Config.STORAGE_HOST),
-                                            state=None))
+            self.devices.append(dict(slug="storage",
+                                     name="STORAGE szerver",
+                                     type="IP",
+                                     address=str(config.Config.STORAGE_HOST),
+                                     state=0))
 
     def update_logged_in_users(self):
         import app
@@ -110,8 +126,9 @@ class IsWorking:
         """
         return dict(system_clock=self.system_clock,
                     logged_in_users=self.logged_in_users,
-                    equipment_states=self.equipment_states,
-                    connections=self.connections)
+                    equipments=self.equipments,
+                    devices=self.devices,
+                    instruments=self.instruments)
 
     def start_on_thread(self):
         try:
@@ -130,11 +147,11 @@ class IsWorking:
         while True:
             try:
                 self.update_system_clock()
-                self.update_states()
+                self.update_equipments()
                 self.update_logged_in_users()
 
                 if self.last_connection_update > 60:
-                    self.update_connections()
+                    self.update_devices()
                     self.last_connection_update = 0
                 self.last_connection_update += self.app.config['IS_WORKING_UPDATE_INTERVAL']
 
@@ -152,36 +169,48 @@ class IsWorking:
         self.system_clock = dict(date=datetime.now().strftime("%Y-%m-%d"),
                                  time=datetime.now().strftime("%H:%M:%S"))
 
-    def update_states(self):
+    def update_equipments(self):
         try:
             import app
 
-            for equipment_state in self.equipment_states:
-                slug = equipment_state['slug']
+            for equipment in self.equipments:
+                slug = equipment['slug']
 
-                running_job = app.kernel().service('queue_handler_%d' % equipment_state['que_id']).running_job
+                running_job = app.kernel().service('queue_handler_%d' % equipment['que_id']).running_job
 
-                equipment_state['is_running'] = app.kernel().service(slug).get_is_working()
-                equipment_state['alert_level'] = app.kernel().service(slug).get_alert_level()
-                equipment_state['running_measure'] = running_job['measure_name'] if running_job and equipment_state['is_running'] else ""
+                equipment['is_running'] = app.kernel().service(slug).get_is_working()
+                equipment['alert_level'] = app.kernel().service(slug).get_alert_level()
+                equipment['running_measure'] = running_job['measure_name'] if running_job and equipment['is_running'] else ""
 
         except BaseException as ex:
             app.kernel().app.logger.error('Failed to update equipment states. %s' % str(ex))
 
-    def update_connections(self):
+    def update_devices(self):
         """
             TODO: A kapcsolatok ellenorzeset nem itt ezen a szinten kellene elvegezni.
         """
-        for connection in self.connections:
-            if connection['type'] == "IP":
+        for device in self.devices:
+            if device['type'] == "IP":
                 try:
                     subprocess.check_call(['ping', '-c 1', '-W 1',
-                                          str(connection['address'])],
+                                          str(device['address'])],
                                           stdout=subprocess.DEVNULL,
                                           stderr=subprocess.DEVNULL)
-                    connection['state'] = 1
+                    device['state'] = 1
                 except BaseException as ex:
                     self.app.logger.error('IP equipment did not respond. ( %s )' % str(ex))
-                    connection['state'] = 0
+                    device['state'] = 0
             else:
-                connection['state'] = -1
+                device['state'] = -1
+    
+    def set_instrument_state(self, slug, state):
+        """
+            States:
+                -1 Hiba van
+                 0 Ismeretlen
+                 1 minden ok
+                 2 VISA mode
+        """
+        for instrument in self.instruments:
+            if instrument.slug == slug:
+                instrument.state = state

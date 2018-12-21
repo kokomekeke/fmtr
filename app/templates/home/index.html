@@ -3,7 +3,7 @@
 {% block title %} Index oldal {% endblock %}
 
 {% block head_scripts %}
-    <link rel="import" href="{{ url_for('static', filename='src/fmeter-home-equipment-info-view.html') }}">
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-home-view.html') }}">
 {% endblock %}
 
 {% block body %}
@@ -13,11 +13,9 @@
     equipment-states="{{ equipment_states }}">
 </fmeter-status-nav-bar>
 
-<fmeter-home-equipment-info-view
-    equipment-info="{{ equipment_info }}"
-    equipment-info-endpoint="{{ url_for('home.equipment_info_endpoint') }}"
-    update-interval-ms="10000">
-</fmeter-home-equipment-info-view>
+<fmeter-home-view
+    equipment-info="{{ equipment_info }}">
+</fmeter-home-view>
 
 <div>
     <strong>Verzió: </strong>{{ fmeter_info.version }}

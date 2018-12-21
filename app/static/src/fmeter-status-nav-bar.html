@@ -160,8 +160,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             connectedCallback() {
                 super.connectedCallback();
-                window.addEventListener('equipment_states_updated', (event) => {
-                    this.set('equipmentStates', event.detail.equipment_states);
+                window.addEventListener('equipments_updated', (event) => {
+                    this.set('equipmentStates', event.detail.equipments);
                 });
             }
 
