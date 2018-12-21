@@ -49,37 +49,33 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.avg_no = int(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
-        #self.no_val = int(parameters['no_val_f'])
+
+        self.no_val = int(parameters['no_val_f'])
+        self.logger.debug('Initial number of values: %s', self.no_val)
+
         self.k_fact = float(parameters['k_factor'])
         self.center_freq = float(parameters['frequency_f'])
-        print('center:' + str(self.center_freq))
-        # self.center_freq=12000
+        # self.center_freq=75000
         self.start_freq = float(parameters['start_f'])
         self.stop_freq = float(parameters['stop_f'])
 
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
-        self.esmb_freq=esmb_frequency = float(parameters['receiver_frequency_f'])
+
+        self.span = float(parameters['span_f'])
+        self.obw = float(parameters['obw'])
+        self.ch_selector = parameters['ch_selector_f']
+
+        self.esmb_freq = esmb_frequency = float(parameters['receiver_frequency_f'])
 
         esmb_meas_time = float(parameters['meas_time_f'])
         esmb_bw = float(parameters['bw_f'])
         esmb_dem = str(parameters['dem_f'])
         esmb_det = str(parameters['det_f'])
+
         esmb_ip_addr = str(parameters['ip_addr_f'])
 
-        self.ch_selector=parameters['ch_selector_f']
-        #print('curr selector:'+str(self.ch_selector))
-
-
-        self.span = float(parameters['span_f'])
-        self.obw = float(parameters['obw'])
-
-        esmb_module = field_strength_esmb.EquipmentFieldStrengthESMB()
-        esmb_module.config(parameters)
-        #self.init_results(self.no_val)
-
-        #self.init_results(self.no_val)
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
         self.instance = self.resource_manager.open_resource(gpib_addr,
@@ -100,7 +96,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.esmb_instance.write('*TRG')
         self.esmb_lev = self.esmb_instance.query('SENS:DATA?')
 
-
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
@@ -111,43 +106,40 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # delay 1.5sec
 
-        print('REQER----------------')
-        #self.instance.write('++addr 8')
-        #self.instance.write('++auto 0')
-        #buff = self.instance.write('REQER')
-        #print('write1.: ', buff)
-        time.sleep(1.5)
-        self.instance.write('DEL2')  # set EOI
-        time.sleep(4)
-
-        # TODO temporary
-        #self.instance.write('DUALT')
-        #time.sleep(2)
-
-        if self.ch_selector=='A':
-            self.instance.write('CHANNEL1') #refer to A
+        # print('REQER----------------')
+        # self.instance.write('++addr 8')
+        # self.instance.write('++auto 0')
+        # buff = self.instance.write('REQER')
+        # print('write1.: ', buff)
+        if self.ch_selector == 'A':
+            self.instance.write('CHANNEL1')  # refer to A
         else:
             self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
 
+        time.sleep(2)
 
-        self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
+        self.instance.write('DEL2')  # set EOI at the instrument
+        time.sleep(4)
+
+        # delay 5.5 sec
+        # TODO calculation sensitivity level
+
+        self.instance.write('SENS' + str(self.ch_selector) + '0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
         time.sleep(0.5)
-        #self.instance.write('SENSADV-35') #in the case of fixed
-        if (float(self.esmb_lev)) >= 60:
-            self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # manual sens level
-        elif (float(self.esmb_lev)) >= 40:
-            self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
+        # self.instance.write('SENSADV-35') #in the case of fixed
+        if float(self.esmb_lev) >= 60:
+            self.instance.write('SENS' + str(self.ch_selector) + 'DV0')  # manual sens level
+        elif float(self.esmb_lev) >= 40:
+            self.instance.write('SENS' + str(self.ch_selector) + 'DV-20')  # manual sens level
         else:
-            self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
+            self.instance.write('SENS' + str(self.ch_selector) + 'DV-40')  # manual sens level
         # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
-        # self.instance.write('AUTORNGA1')   #auto range up and down
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
-        # time.sleep(0.5)
-
         self.instance.write('CHBPWSPA')
+        # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.instance.write('STOP')
         time.sleep(0.5)
@@ -171,8 +163,6 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.instance.write('FRANGKHZ80')  #set up the upper frequency range to 80KHz
         # time.sleep(2.5)
-        # 5.0 sec
-        #here set everything to 0
         self.instance.write('STRFHZ0')
         time.sleep(5)
         self.instance.write('STPFHZ80000')
@@ -186,26 +176,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.stop_freq_m = int(1000 * self.stop_freq)
         self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
-
-        # self.instance.write('YSCAUTO')
-        # time.sleep(2.5)
-
-        # end of frequency req and set
-
-        # self.instance.write('START')
-        # self.instance.write('STRFHZ ' + str(self.start_freq))
-        # self.instance.write('STPFHZ ' + str(self.stop_freq))
-
-        # SRQ settings is required to get the status information from the instrument
-
-        # self.instance.write('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
-        # time.sleep(0.5)
-
     def measure(self, parameters, esmb_measure):
 
-        print('meas the esmb fft freq corr')
-
-        self.esmb_measure = esmb_measure
         self.check_parameters([
             'gpib_addr_f',
             'frequency_f',
@@ -216,15 +188,17 @@ class EquipmentFftFrequencyCorr(Equipment):
             'start_f',
             'stop_f',
             'span_f',
-            'k_factor'
+            'k_factor',
+            'receiver_frequency_f',
+            'dem_f',
+            'det_f',
+            'divider_f',
+            'bw_f'
         ], parameters)
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = str(parameters['avg_no_f'])
-
         esmb_ip_addr = str(parameters['ip_addr_f'])
-
-        fft_calculations_instance = fft_func.Fft_functions()
 
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(gpib_addr,
@@ -234,12 +208,16 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.esmb_instance = self.resource_manager.open_resource(
                 esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
-
+        fft_calculations_instance = fft_func.Fft_functions()
         att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
         if att_stat == 1:
             self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
         else:
             self.amp_k_fact = 0
+            # TODO temporary
+            # self.instance.write('DUALT')
+            # time.sleep(2)
+
         self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
         # 15 sec delay
         if parameters['avg_mode_f'] == 'SUM':
@@ -354,9 +332,8 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                                                self.span)
 
             print("esb lev:"+str(self.esmb_measure))
-            shift_num=120+float(self.k_fact)+float(self.amp_k_fact)+(self.mixer_fact)
             print('curr shift k fact:'+str(self.k_fact))
-            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(shift_num,float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq,
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq,
                                                                                        self.span)
 
             self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),
