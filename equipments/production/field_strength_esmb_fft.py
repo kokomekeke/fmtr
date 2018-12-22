@@ -1,14 +1,12 @@
 import datetime
 import time
 import visa
-
 from equipments.equipment_base import *
 from app.models import GlobalVar
 import numpy as np
 from equipments import  fft_functions as fft_func
 
 current_kernel = app.kernel()
-
 
 @kernel.service_decorator('field_strength_esmb_fft_eq', slug='field_strength_esmb_fft')
 class EquipmentFieldStrengthESMBFFT(Equipment):
@@ -27,6 +25,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
     obw_data = dict()
     highest = dict()
     esmb_measure = None
+
 
     def config(self, parameters):
         self.count = 0
@@ -75,8 +74,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         esmb_ip_addr = str(parameters['ip_addr_f'])
 
-
-
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
         self.instance = self.resource_manager.open_resource(gpib_addr,
@@ -113,9 +110,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # buff = self.instance.write('REQER')
         # print('write1.: ', buff)
         if self.ch_selector=='A':
-            self.instance.write('CHANNEL1') #refer to A
+            self.instance.write('CHANNEL1') # refer to A
         else:
-            self.instance.write('CHANNEL0')  # refer to B
+            self.instance.write('CHANNEL0') # refer to B
         time.sleep(0.5)
 
         time.sleep(2)
@@ -139,7 +136,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
-        self.instance.write('CHBPWSPA')
+        self.instance.write('CHBPWSPA') # TODO ez nem channel A specifikus?
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.instance.write('STOP')
@@ -154,7 +151,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         time.sleep(0.5)
         self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
         time.sleep(0.5)
-        self.instance.write('CHASPCTI')
+        self.instance.write('CHASPCTI') # TODO ez nem channel A specifikus?
         time.sleep(0.5)
 
         self.instance.write(str(window))
@@ -200,7 +197,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             'frequency_f',
             'avg_no_f',
             'avg_mode_f',
-                               'window_f',
+            'window_f',
             'no_val_f',
             'start_f',
             'stop_f',
@@ -217,16 +214,16 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         avg_no = str(parameters['avg_no_f'])
         esmb_ip_addr = str(parameters['ip_addr_f'])
 
-
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n',
                                                                 read_termination='\n')
-
             self.esmb_instance = self.resource_manager.open_resource(
                esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
+
         fft_calculations_instance = fft_func.Fft_functions()
+
         att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
         if att_stat == 1:
             self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
@@ -235,7 +232,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         #TODO temporary
         #self.instance.write('DUALT')
         #time.sleep(2)
-
 
         self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
         # 15 sec delay
@@ -290,8 +286,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             trace = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
-
             return 0
+
+        # TODO exception handling to prevent not expected data
 
         print('trace.........:' + str(trace))
 
@@ -321,9 +318,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 else:
                     trac = trac + ',' + str(act_elem)
 
-        print('trac len before parse:' + str((trac)))
+        # print('trac len before parse:' + str((trac)))
+
         spectrum_array =  fft_calculations_instance.parse_trace(trac)
-        print('trac len after parse:' + str(len(spectrum_array)))
+
+        # print('trac len after parse:' + str(len(spectrum_array)))
+
         if float(min(spectrum_array)) < -800:
             self.logger.warning('occured instrument error during readout')
             # print('goto config')
@@ -345,11 +345,12 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
 
-            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
-                120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq), spectrum_array, self.start_freq,
-                self.span)
+            print("esmb lev:" + str(self.esmb_measure))
+            print('curr shift k fact:' + str(self.k_fact))
 
-            self.logger.info('esmb meas levelel:'+str(self.esmb_instance.query('SENS:DATA?')))
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq), spectrum_array, self.start_freq, self.span)
+
+            # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),s
 
             att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
             if att_stat == 1:
@@ -358,6 +359,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.amp_k_fact = 0
 
             print("values from avg:"+str(self.values))
+            print('highest:' + str(self.esmb_instance.query('SENS:DATA?')))
 
             yield dict(
                 time=time.time(),

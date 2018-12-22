@@ -1,14 +1,12 @@
 import datetime
 import time
-from equipments.production import field_strength_esmb
-from app.models import GlobalVar
-from equipments.equipment_base import *
 import visa
+from equipments.equipment_base import *
+from app.models import GlobalVar
+import numpy as np
 from equipments import  fft_functions as fft_func
 
-import numpy as np
 current_kernel = app.kernel()
-
 
 @kernel.service_decorator('esmb_fft_frequency_corr_eq',slug='esmb_fft_frequency_corr')
 class EquipmentFftFrequencyCorr(Equipment):
@@ -138,7 +136,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.instance.write('AUTORNGA1')   #auto range up and down
         time.sleep(4)
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
-        self.instance.write('CHBPWSPA')
+        self.instance.write('CHBPWSPA') # TODO ez nem channel A specifikus?
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.instance.write('STOP')
@@ -153,7 +151,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
         time.sleep(0.5)
-        self.instance.write('CHASPCTI')
+        self.instance.write('CHASPCTI') # TODO ez nem channel A specifikus?
         time.sleep(0.5)
 
         self.instance.write(str(window))
@@ -176,6 +174,22 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.stop_freq_m = int(1000 * self.stop_freq)
         self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
+
+        # self.instance.write('YSCAUTO')
+        # time.sleep(2.5)
+
+        # end of frequency req and set
+
+        # self.instance.write('START')
+        # self.instance.write('STRFHZ ' + str(self.start_freq))
+        # self.instance.write('STPFHZ ' + str(self.stop_freq))
+
+        # SRQ settings is required to get the status information from the instrument
+
+        # self.instance.write('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
+        # time.sleep(0.5)
+
+
     def measure(self, parameters, esmb_measure):
 
         self.check_parameters([
@@ -204,11 +218,12 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n',
                                                                 read_termination='\n')
-
             self.esmb_instance = self.resource_manager.open_resource(
                 esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
+
         fft_calculations_instance = fft_func.Fft_functions()
+
         att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
         if att_stat == 1:
             self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
@@ -241,23 +256,17 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.write_instance('START')  # itt inditjuk az atlagolast
         time.sleep(2.5)
 
-
-
         start = datetime.datetime.now().timestamp()
+        fft_delay = self.no_val / self.span
+        # fft_delay = fft_delay+int(avg_no)
+        # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         try:
             self.no_val = int(self.query_instance('REQDTN').split(' ')[1])-1
         except Exception as ex:
             self.no_val=800
             self.logger.error('ESMB-FFT corr occured error in data num req;' + str(ex))
+        self.logger.debug('Queried number of values: %s', self.no_val)
 
-        fft_delay = self.no_val / self.span
-        # fft_delay = fft_delay+int(avg_no)
-        # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
-
-        #self.no_val = 801  # TODO ez itt megint egy jol beegetett parameter :(
-
-        print('fft_delay', fft_delay)
-        """  801 pont - 1 a kerek értékekért """
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(15.0, "READOUT")
@@ -272,13 +281,11 @@ class EquipmentFftFrequencyCorr(Equipment):
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
 
-
         try:
             #trace = self.query_instance('REQDT')
             trace = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
-
             return 0
 
         # TODO exception handling to prevent not expected data
@@ -311,18 +318,25 @@ class EquipmentFftFrequencyCorr(Equipment):
                 else:
                     trac = trac + ',' + str(act_elem)
 
+        # print('trac len before parse:' + str((trac)))
+
         spectrum_array = fft_calculations_instance.parse_trace(trac)
+
+        # print('trac len after parse:' + str(len(spectrum_array)))
+
         if float(min(spectrum_array)) < -800:
             print('goto config')
             # TODO goto config, begin process again
             self.config(parameters=parameters)
         else:
             # print('s1', spectrum)
+
+
+
             self.spectrum_array_old = spectrum_array
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
-                self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,
-                                                                       self.count)
+                self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,                                                           self.count)
             else:
                 self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
 
@@ -331,20 +345,28 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
 
-            print("esb lev:"+str(self.esmb_measure))
+            print("esmb lev:"+str(self.esmb_measure))
             print('curr shift k fact:'+str(self.k_fact))
-            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq,
-                                                                                       self.span)
 
-            self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),
-                                                                             self.highest['seek_freq'])
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq, self.span)
+
+            self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),self.highest['seek_freq'])
+
+            att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
+            if att_stat == 1:
+                self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+            else:
+                self.amp_k_fact = 0
+
+            print("values from avg:"+str(self.values))
             print('highest:'+str(self.esmb_instance.query('SENS:DATA?')))
+
             yield dict(
                     time=time.time(),
-                    freq_error=self.freq_error,
                     result=self.values,
                     freqs=self.freqs,
                     obw_data=self.obw_data,
                     highest=self.highest,
                     amp_k_fact=self.amp_k_fact,
+                    freq_error=self.freq_error,
                     seek_freq=0)
