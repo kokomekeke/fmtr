@@ -117,7 +117,7 @@ class EquipmentFieldStrengthEK(Equipment):
         # start the measurement
         self.write_instance('A00STC')
         self.write_instance('ACO')
-
+        '''
         while (1):
             try:
                 self.compensation_level = (self.query_instance('A00L?'))
@@ -134,7 +134,10 @@ class EquipmentFieldStrengthEK(Equipment):
             time.sleep(1)
 
         print('measures level ek' + str(self.compensation_level))
-        measurement = str(self.compensation_level).strip('\nLP')
+        '''
+        self.compensation_level = str(self.instance.query('A00L?'))
+
+        measurement = str(self.compensation_level).strip('\nL')
         print('ez a dgc szintje' + measurement)
 
         # measurement=10
@@ -214,7 +217,7 @@ class EquipmentFieldStrengthEK(Equipment):
                 print(measurement)
                 try:
                     #conversion check
-                    measurement = int(str(measurement).strip('\nLP'))
+                    measurement = int(str(measurement).strip('\nL'))
                     #print("ek measurement send to:" + str(measurement))
                     measurement=str(measurement)
                     yield dict(time=start_time, result=(measurement), amp_k_fact=0)
