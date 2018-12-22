@@ -142,11 +142,12 @@ class EquipmentFrequencyEKFFT(Equipment):
         # start the measurement
         self.ek_instance.write('A00STC')
         self.ek_instance.write('ACO')
-
+        '''
         while (1):
             try:
                 self.compensation_level = (self.ek_instance.query('A00L?'))
                 print(self.compensation_level)
+                
                 if self.compensation_level.strip('\n')[1] == 'P0':
                     self.compensation_level = (self.ek_instance.query('A00L?'))
                 elif self.compensation_level.strip('\n')[1] == 'P1':
@@ -156,9 +157,10 @@ class EquipmentFrequencyEKFFT(Equipment):
             except UnicodeDecodeError:
                 print('error a rendszerben')
             time.sleep(1)
-
+        '''
+        self.compensation_level = str(self.ek_instance.query('A00L?'))
         try:
-            measurement = int(str(self.compensation_level).strip('\nLP'))
+            measurement = int(self.compensation_level)
             # print("ek measurement send to:" + str(measurement))
         except:
             app.kernel().app.logger.warning("Occured a DATA fault in ek fft production")
@@ -173,6 +175,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         #END of EK 895 config ######################################################################################
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
+        print('level ek:'+str(self.ek_instance.query('A00L?')).split('\nL')[1])
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
@@ -372,7 +375,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         trac = ""
 
 
-        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP')) #TODO ezek miert vannak osszeadava? nem ertem a szamitast?
+        self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
         self.logger.error('EK-FFT occured normaization lev;' + str(self.normalization_level))
 
         self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))

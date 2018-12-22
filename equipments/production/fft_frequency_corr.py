@@ -142,7 +142,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # start the measurement
         self.ek_instance.write('A00STC')
         self.ek_instance.write('ACO')
-
+        '''
         while (1):
             try:
                 self.compensation_level = (self.ek_instance.query('A00L?'))
@@ -156,9 +156,10 @@ class EquipmentFftFrequencyCorr(Equipment):
             except UnicodeDecodeError:
                 print('error a rendszerben')
             time.sleep(1)
-
+        '''
+        self.compensation_level = str(self.ek_instance.query('A00L?'))
         try:
-            measurement = int(self.compensation_level).strip('\nLP')
+            measurement = int(self.compensation_level)
             # print("ek measurement send to:" + str(measurement))
         except:
             app.kernel().app.logger.warning("Occured a DATA fault in ek fs production")
@@ -371,8 +372,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.no_val = len(trac_elem)
         trac = ""
 
-        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip(
-            '\nLP'))  # TODO ezek miert vannak osszeadava? nem ertem a szamitast?
+        self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
+
         self.logger.error('EK-FFT corr occured normaization lev;' + str(self.normalization_level))
 
         self.logger.error('EK-FFT occured ek freq corr;' + self.ek_instance.query('A00F?'))
