@@ -374,9 +374,9 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
 
-        self.logger.error('EK-FFT corr occured normaization lev;' + str(self.normalization_level))
+        self.logger.info('EK-FFT corr occured normaization lev;' + str(self.normalization_level))
 
-        self.logger.error('EK-FFT occured ek freq corr;' + self.ek_instance.query('A00F?'))
+        #self.logger.error('EK-FFT occured ek freq corr;' + self.ek_instance.query('A00F?'))
 
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))

@@ -372,9 +372,9 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
         self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
-        self.logger.error('EK-FFT occured normaization lev;' + str(self.normalization_level))
+        self.logger.info('EK-FFT occured normaization lev;' + str(self.normalization_level))
 
-        self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))
+        #self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))
 
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             try:
@@ -425,8 +425,8 @@ class EquipmentFrequencyEKFFT(Equipment):
             # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq), self.highest['seek_freq'])
         self.logger.error('EK-FFT occured normaization lev;' + str(self.normalization_level))
 
-        self.logger.error('EK-FFT occured ek freq;' + self.ek_instance.query('A00F?'))
-            #
+        #self.logger.error('EK-FFT occured ek freq;' + self.ek_instance.query('A00F?'))
+
 
         yield dict(
                 time=time.time(),
