@@ -356,12 +356,12 @@ class EquipmentFftFrequencyCorr(Equipment):
         # 3sec adat kiolvasas
 
         try:
-            #trac = self.query_instance('REQDT')
+
             trac = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
             return 0
-        # print('trac:' + str(trac))
+
 
         trac = trac.split(' ')[1]
         print('trac..........: ', trac)
@@ -401,7 +401,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # spectrum = spectrum_array.split(",")
         if float(spectrum_array[1]) < -800:
             # TODO goto config, begin process again
-            self.config(parameters=parameters)
+            self.logger.warning('EK FFT corr not valid data <800')
         else:
             self.spectrum_array_old = spectrum_array
             self.count += 1
