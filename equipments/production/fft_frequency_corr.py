@@ -1,15 +1,13 @@
 import datetime
-from app.models import db_session, Antenna
-from equipments.production import field_strength_ek
-import time
-import visa
-from pyvisa import constants
-from app.common import AddressPeel as peel
-
+#from app.models import db_session, Antenna
 from equipments.equipment_base import *
-import numpy as np
-from equipments import  fft_functions as fft_func
+from pyvisa import constants
+import time
+from equipments.production import field_strength_ek
+import visa
 
+from equipments import  fft_functions as fft_func
+from app.common import AddressPeel as peel
 
 @kernel.service_decorator('fft_frequency_corr_eq', slug='fft_frequency_corr')
 class EquipmentFftFrequencyCorr(Equipment):
@@ -28,6 +26,7 @@ class EquipmentFftFrequencyCorr(Equipment):
     highest = dict()
     freq_error = dict()
     ek_frequency = 0
+
 
     def config(self, parameters):
         self.count = 0
@@ -50,6 +49,9 @@ class EquipmentFftFrequencyCorr(Equipment):
             'dem_f'
         ], parameters)
 
+
+
+
         gpib_addr = str(parameters['gpib_addr_f'])
         self.avg_no = float(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
@@ -65,17 +67,17 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.ek_meas_time = float(parameters['meas_time_f'])
         self.ek_dem = str(parameters['dem_f'])
         self.ek_bw = float(parameters['bw_f'])
+        self.ch_selector = parameters['ch_selector_f']
         peel_proc = peel(str(parameters['port_f']))
         self.ek_port = peel_proc.addr_peel()
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
-        self.ch_selector = parameters['ch_selector_f']
+
 
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
-
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
 
@@ -89,7 +91,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                             read_termination='\n')
 
         ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=self.ek_port)
-        print('ek ports:' + str(ek_visa_resource_address))
+        #print('ek ports:' + str(ek_visa_resource_address))
         self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                             write_termination='\r\n')
 
@@ -101,24 +103,20 @@ class EquipmentFftFrequencyCorr(Equipment):
         # it can be "even" "odd" "none"
         if parity_value == "odd":
             self.ek_instance.parity = constants.Parity.odd
-
         if parity_value == "none":
             self.ek_instance.parity = constants.Parity.none
-
         if parity_value == "even":
             self.ek_instance.parity = constants.Parity.even
 
-        print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+        #print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+
         # self.instance.timeout = 5000 #tmo in ms
         self.ek_instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
         # before fft measure we should set the EK 895 ###############################################################
         self.ek_instance.write('A00R0')
         # print('erre atall'+str(self.instance.query('A00R?')))
-
-        print('ek frei:' + str(self.ek_freq))
-
+        # print('ek frei:' + str(self.ek_freq))
         self.ek_instance.write('A00F' + str(int(self.ek_freq)))
-
         self.ek_instance.write('A00R0')
         self.ek_instance.write('A00DWC' + str(self.ek_meas_time))
         # ezt a szunetet miert irjuk ki? nem okoz ez valami ismeretlen parancs valaszt?
@@ -140,7 +138,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         # itt harmadszor irjuk ki az AGC modot, tenyleg kell ennyiszer?
         self.ek_instance.write('A00R0')  # set the receiver to AGC
 
-        print('EK895REC: start the measurement')
+        # print('EK895REC: start the measurement')
         # start the measurement
         self.ek_instance.write('A00STC')
         self.ek_instance.write('ACO')
@@ -162,19 +160,19 @@ class EquipmentFftFrequencyCorr(Equipment):
         try:
             measurement = int(self.compensation_level).strip('\nLP')
             # print("ek measurement send to:" + str(measurement))
-
         except:
             app.kernel().app.logger.warning("Occured a DATA fault in ek fs production")
             measurement = 0
 
+        # print('ez a dgc szintje' + str(measurement))
         # measurement=10
         self.ek_instance.write('A00R2')  # set to DGC
 
         self.ek_instance.write('A00D' + str(int(measurement) - 6))
 
         # END of EK 895 config ######################################################################################
-            # self.instance.write('SRQ1')
-            # time.sleep(0.5)
+        # self.instance.write('SRQ1')
+        # time.sleep(0.5)
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
@@ -186,8 +184,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # TODO temporary
         #self.instance.write('DUALT')
-
-
+        time.sleep(1)
         if self.ch_selector=='A':
             self.instance.write('CHANNEL1') #refer to A
         else:
@@ -195,6 +192,13 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         self.write_instance('SENS'+str(self.ch_selector)+'0')
         time.sleep(0.5)
+        # TODO calculation sensitivity level
+        # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
+        self.instance.write('SENS' + str(self.ch_selector) + '0')  # manual sens
+        # self.instance.write('SENSA1')  #auto sensitivity
+        time.sleep(0.5)
+        # TODO sensitivity setting
+        # TODO realization the reason of the overload
         self.instance.write('SENS'+str(self.ch_selector)+'DV-10')
         '''
         if float(measurement) >= 60:
@@ -204,7 +208,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         else:
             self.instance.write('SENSADV-60')  # manual sens level
         time.sleep(0.5)
-        
         '''
         # self.write_instance('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
@@ -221,7 +224,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         self.write_instance('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
         time.sleep(0.5)
-        self.write_instance('CHASPCTI')
+        self.write_instance('CHASPCTI') # TODO itt valaki channel A t vezerel???
         time.sleep(0.5)
 
         self.write_instance(str(window))
@@ -233,10 +236,10 @@ class EquipmentFftFrequencyCorr(Equipment):
         # time.sleep(2.5)
 
         self.logger.info('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
-        # 5.0 sec
         self.instance.write('STRFHZ0')
         time.sleep(5)
         self.instance.write('STPFHZ80000')
+        time.sleep(5)
 
         self.start_freq_m = int(1000 * self.start_freq)
         self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
@@ -244,7 +247,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.stop_freq_m = int(1000 * self.stop_freq)
         self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
-
         # self.write_instance('YSCAUTO')
         # time.sleep(2.5)
 
@@ -261,6 +263,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
     def measure(self, parameters):
+
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
                                'window_f', 'no_val_f', 'start_f', 'stop_f', 'span_f', 'k_factor', 'obw'], parameters)
 
@@ -269,10 +272,13 @@ class EquipmentFftFrequencyCorr(Equipment):
         peel_proc = peel(str(parameters['port_f']))
         self.ek_port = peel_proc.addr_peel()
 
-        #print('ek gpib addr:'+str(gpib_addr))
+        baud_rate = 2400
+        parity_value = 'odd'
+        data_bits = 7
+
+        fft_calculations_instance=fft_func.Fft_functions()
 
         if self.instance is None:
-
             self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n',
                                                                 read_termination='\n')
@@ -281,7 +287,24 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                                    write_termination='\r\n')
 
-        fft_calculations_instance=fft_func.Fft_functions()
+
+
+            self.ek_instance.baud_rate = baud_rate
+            self.ek_instance.data_bits = data_bits
+            self.ek_instance.timeout = 20000
+
+            # parity setting
+            # it can be "even" "odd" "none"
+            if parity_value == "odd":
+                self.ek_instance.parity = constants.Parity.odd
+
+            if parity_value == "none":
+                self.ek_instance.parity = constants.Parity.none
+
+            if parity_value == "even":
+                self.ek_instance.parity = constants.Parity.even
+
+
 
         self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
         # 15 sec delay
@@ -311,12 +334,12 @@ class EquipmentFftFrequencyCorr(Equipment):
         # fft_delay = fft_delay+int(avg_no)
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         try:
-            self.no_val = int(self.query_instance('REQDTN').split(' ')[1])
+            self.no_val = int(self.query_instance('REQDTN').split(' ')[1]) #TODO itt miert nincs -1?
         except Exception as ex:
             self.logger.error('EK-FFT corr occured error in data num req;' + str(ex))
             self.no_val=800
 
-        print('fft_delay', fft_delay)
+        # print('fft_delay', fft_delay)
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(15.0, "READOUT")
@@ -330,13 +353,14 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         _start = datetime.datetime.now()
         # 3sec adat kiolvasas
+
         try:
             #trac = self.query_instance('REQDT')
             trac = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
             self.logger.warning('occured a tmo in fft req data')
             return 0
-        print('trac:' + str(trac))
+        # print('trac:' + str(trac))
 
         trac = trac.split(' ')[1]
         print('trac..........: ', trac)
@@ -350,7 +374,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         max_in_trac = max(trac_elem)
         self.normalization_level = float(max_in_trac)+float(str(self.ek_instance.query('A00L?')).strip('\nLP'))
 
-        print('normalization levv:'+str(self.normalization_level))
+        print('normalization lev:'+str(self.normalization_level))
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
             # print('end samp:' + str(trac_elem[799]))
@@ -371,17 +395,15 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         spectrum_array = fft_calculations_instance.parse_trace(trac)
         # print('s1', spectrum)
-        #spectrum = spectrum_array.split(",")
+        # spectrum = spectrum_array.split(",")
         if float(spectrum_array[1]) < -800:
             # TODO goto config, begin process again
             self.config(parameters=parameters)
         else:
-
             self.spectrum_array_old = spectrum_array
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
-                self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,
-                                                                       self.count)
+                self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,                                                                       self.count)
             else:
                 self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
 
@@ -396,6 +418,12 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq) ,self.highest['seek_freq'])
 
-            yield dict(time=time.time(), freq_error=self.freq_error, result=self.values, freqs=self.freqs,
-                       obw_data=self.obw_data, highest=self.highest)
+
+            yield dict(
+                time=time.time(),
+                freq_error=self.freq_error,
+                result=self.values,
+                freqs=self.freqs,
+                obw_data=self.obw_data,
+                highest=self.highest)
 
