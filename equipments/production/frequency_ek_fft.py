@@ -372,9 +372,9 @@ class EquipmentFrequencyEKFFT(Equipment):
         trac = ""
 
         max_in_trac = max(trac_elem)
-        self.normalization_level = float(max_in_trac) + float(str(self.ek_instance.query('A00L?')).strip('\nLP'))
-
+        self.normalization_level = float(max_in_trac) + float(str(self.ek_instance.query('A00L?')).strip('\nLP')) #TODO ezek miert vannak osszeadava? nem ertem a szamitast?
         print('normalization lev:' + str(self.normalization_level))
+
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
             # print('end samp:' + str(trac_elem[799]))
