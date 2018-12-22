@@ -416,8 +416,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                 120 + float(self.k_fact), 0, spectrum_array, self.start_freq,
                 self.span)
 
-            # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq),
-                                                                             self.highest['seek_freq'])
+            # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq), self.highest['seek_freq'])
 
             yield dict(
                 time=time.time(),

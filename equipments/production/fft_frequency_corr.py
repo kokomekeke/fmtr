@@ -418,7 +418,6 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq) ,self.highest['seek_freq'])
 
-
             yield dict(
                 time=time.time(),
                 result=self.values,
