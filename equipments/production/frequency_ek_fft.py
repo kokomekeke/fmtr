@@ -408,7 +408,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             # obw számítás, polinomiálás
             max_in_trac=max(self.values)
-            print('curr max in values bef:' + str(max(self.values)))
+            #print('curr max in values bef:' + str(max(self.values)))
 
             #self.values=self.values-max_in_trac+self.normalization_level
             self.values=fft_calculations_instance.trace_normalization(-float(max_in_trac)+float(self.normalization_level)-float(120), self.values)
