@@ -175,14 +175,21 @@ class EquipmentFrequencyEKFFT(Equipment):
         #END of EK 895 config ######################################################################################
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
-        print('level ek:'+str(self.ek_instance.query('A00L?')).split('\nL')[1])
+        try:
+            self.ek_lev_resp=str(self.ek_instance.query('A00L?'))
+            print('level ek:'+str(self.ek_lev_resp))
+            splitted_resp=str(self.ek_lev_resp.split('\n'))
+            num_lev=splitted_resp[1:]
+            print('num level:'+str(num_lev))
+        except IndexError:
+            print('level ek error:')
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
-        self.delay_non_blocking(45.0, 'CONFIG')
+        self.delay_non_blocking(30.0, 'CONFIG')
         # delay 5.5 sec
 
         # TODO temporary
@@ -333,15 +340,16 @@ class EquipmentFrequencyEKFFT(Equipment):
         time.sleep(2.5)
 
         try:
-            self.no_val = int(self.instance.query('REQDTN').split(' ')[1])-1 #TODO itt miert van -1?, mert a headert is beleveszi...
+            self.no_val = int(self.instance.query('REQDTN').split(' '))
         except Exception as ex:
             self.logger.error('EK-FFT occured error in data num req;' + str(ex))
             self.no_val=800
 
-        # print('fft_delay', fft_delay)
-        self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
+        # print('fft_no_val', self.no_val)
+
+        self.delay_blocking((self.no_val) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
-        self.delay_non_blocking(15.0, "READOUT")
+        self.delay_blocking(15.0, "READOUT")
         
         # 5sec avg disply bekapcsolas
         self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
