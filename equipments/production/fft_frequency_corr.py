@@ -402,30 +402,30 @@ class EquipmentFftFrequencyCorr(Equipment):
         if float(spectrum_array[1]) < -800:
             # TODO goto config, begin process again
             self.logger.warning('EK FFT corr not valid data <800')
-        else:
-            self.spectrum_array_old = spectrum_array
-            self.count += 1
-            if parameters['avg_mode_f'] == 'LINEAR':
+
+        self.spectrum_array_old = spectrum_array
+        self.count += 1
+        if parameters['avg_mode_f'] == 'LINEAR':
                 self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,                                                                       self.count)
-            else:
+        else:
                 self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
 
-            max_in_trac = max(self.values)
-            self.values=fft_calculations_instance.trace_normalization(-float(max_in_trac)+float(self.normalization_level)-float(120), self.values)
+        max_in_trac = max(self.values)
+        self.values=fft_calculations_instance.trace_normalization(-float(max_in_trac)+float(self.normalization_level)-float(120), self.values)
 
 
             # obw számítás, polinomiálás
 
-            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
+        self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
 
-            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
+        self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
                 120 + float(self.k_fact), float(self.ek_freq)-float(self.center_freq), self.values, self.start_freq,
                 self.span)
 
-            self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq) ,self.highest['seek_freq'])
+        self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq) ,self.highest['seek_freq'])
 
-            yield dict(
+        yield dict(
                 time=time.time(),
                 result=self.values,
                 freqs=self.freqs,

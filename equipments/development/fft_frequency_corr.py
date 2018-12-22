@@ -200,7 +200,7 @@ class EquipmentEsmbFftCorr(Equipment):
                     self.start_freq,
                     self.span)
 
-            self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq),
+            self.freq_error = fft_calculations_instance.calc_frequency_error(float(0),
                                                                                  self.highest['seek_freq'])
 
             print('end_values:'+str(self.values))
