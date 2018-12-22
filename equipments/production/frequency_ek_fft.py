@@ -194,12 +194,12 @@ class EquipmentFrequencyEKFFT(Equipment):
         time.sleep(0.5)
         # TODO calculation sensitivity level
         # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
-        self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
-        # self.instance.write('SENSA1')  #auto sensitivity
-        time.sleep(0.5)
+        #self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens, #TODO try to set it to auto
+        self.instance.write('SENS'+str(self.ch_selector)+'1')  #auto sensitivity
+        time.sleep(2)
         # TODO sensitivity setting
         # TODO realization the reason of the overload
-        self.instance.write('SENS'+str(self.ch_selector)+'DV-10')
+        #self.instance.write('SENS'+str(self.ch_selector)+'DV-10')
         '''
         if float(measurement) >= 60:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
@@ -222,9 +222,9 @@ class EquipmentFrequencyEKFFT(Equipment):
         time.sleep(0.5)
         self.instance.write('SINGLET')  # single display mode
         time.sleep(0.5)
-        self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
-        time.sleep(0.5)
-        self.instance.write('CHASPCTI') # TODO itt valaki channel A t vezerel???
+        #self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
+        #time.sleep(0.5)
+        self.instance.write('CH'+str(self.ch_selector)+'SPCTI')
         time.sleep(0.5)
 
         self.instance.write(str(window))
@@ -326,7 +326,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         time.sleep(2.5)
         self.instance.write('AVGOVLMX')
         time.sleep(2.5)
-        self.instance.write('START') #itt inditjuk az atlagolast
+        self.instance.write('START')
         time.sleep(2.5)
 
         #start = datetime.datetime.now().timestamp()
@@ -334,7 +334,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         #fft_delay = fft_delay+int(avg_no)
         #fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         try:
-            self.no_val = int(self.instance.query('REQDTN').split(' ')[1])-1 #TODO itt miert van -1?
+            self.no_val = int(self.instance.query('REQDTN').split(' ')[1])-1 #TODO itt miert van -1?, mert a headert is beleveszi...
         except Exception as ex:
             self.logger.error('EK-FFT occured error in data num req;' + str(ex))
             self.no_val=800
@@ -373,7 +373,9 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         max_in_trac = max(trac_elem)
         self.normalization_level = float(max_in_trac) + float(str(self.ek_instance.query('A00L?')).strip('\nLP')) #TODO ezek miert vannak osszeadava? nem ertem a szamitast?
-        print('normalization lev:' + str(self.normalization_level))
+        self.logger.error('EK-FFT occured normaization lev;' + str(self.normalization_level))
+
+        self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))
 
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
@@ -417,6 +419,9 @@ class EquipmentFrequencyEKFFT(Equipment):
                 self.span)
 
             # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq), self.highest['seek_freq'])
+            self.logger.error('EK-FFT occured normaization lev;' + str(self.normalization_level))
+
+            self.logger.error('EK-FFT occured ek freq;' + self.ek_instance.query('A00F?'))
 
             yield dict(
                 time=time.time(),
