@@ -142,25 +142,32 @@ class EquipmentFrequencyEKFFT(Equipment):
         # start the measurement
         self.ek_instance.write('A00STC')
         self.ek_instance.write('ACO')
-        '''
-        while (1):
+
+        i = 0
+        while (i <= 100):
             try:
-                self.compensation_level = (self.ek_instance.query('A00L?'))
-                print(self.compensation_level)
-                
-                if self.compensation_level.strip('\n')[1] == 'P0':
-                    self.compensation_level = (self.ek_instance.query('A00L?'))
-                elif self.compensation_level.strip('\n')[1] == 'P1':
-                    self.compensation_level = (self.ek_instance.query('A00L?'))
+                raw_level = str((self.ek_instance.query('A00L?')))
+                print('raw level:' + str(raw_level))
+                raw_level.split()
+                self.compensation_level = raw_level.strip('\nL')
+                print('curr comp lev:' + str(self.compensation_level))
+                if raw_level == '\nP0' or raw_level == '\nP1':
+
+                    self.logger.info('EK seral req fail')
+                elif i == 100:
+                    self.compensation_level = 0
+                    self.logger.info('EK seral req achieved lev')
+                    break
                 else:
                     break
             except UnicodeDecodeError:
-                print('error a rendszerben')
-            time.sleep(1)
-        '''
-        self.compensation_level = str(self.ek_instance.query('A00L?'))
+                self.logger.info('EK serial problem')
+            i += 1
+            time.sleep(0.01)
+
+
         try:
-            measurement = int(self.compensation_level)
+            measurement = int(self.compensation_level[:1])
             # print("ek measurement send to:" + str(measurement))
         except:
             app.kernel().app.logger.warning("Occured a DATA fault in ek fft production")
@@ -175,14 +182,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         #END of EK 895 config ######################################################################################
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
-        try:
-            self.ek_lev_resp=str(self.ek_instance.query('A00L?'))
-            print('level ek:'+str(self.ek_lev_resp))
-            splitted_resp=str(self.ek_lev_resp.split('\n'))
-            num_lev=splitted_resp[1:]
-            print('num level:'+str(num_lev))
-        except IndexError:
-            print('level ek error:')
+
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
@@ -313,7 +313,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
             if parity_value == "even":
                 self.ek_instance.parity = constants.Parity.even
-            
+
 
 
         self.delay_non_blocking(10 + 15, "MEASURE PREPARE")
@@ -379,7 +379,30 @@ class EquipmentFrequencyEKFFT(Equipment):
         trac = ""
 
 
-        self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
+        #self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
+        i = 0
+        while (i <= 100):
+            try:
+                raw_level = str((self.ek_instance.query('A00L?')))
+                print('raw level:'+str(raw_level))
+                raw_level.split()
+                self.compensation_level=raw_level.strip('\nL')
+                print('curr comp lev:'+str(self.compensation_level))
+                if raw_level == '\nP0' or raw_level == '\nP1':
+
+                    self.logger.info('EK seral req fail')
+                elif i == 100:
+                    self.compensation_level = 0
+                    self.logger.info('EK seral req achieved lev')
+                    break
+                else:
+                    break
+            except UnicodeDecodeError:
+                self.logger.info('EK serial problem')
+            i += 1
+            time.sleep(0.01)
+
+        self.normalization_level=self.compensation_level
         self.logger.info('EK-FFT occured normaization lev;' + str(self.normalization_level))
 
         #self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))

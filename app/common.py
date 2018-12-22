@@ -406,3 +406,18 @@ class AddressPeel:
 
     def get_board_type(self):
         return self.board_type
+
+    def serial_addr_peel(self):
+
+        if self.board_type=='serial':
+
+            addr=str(self.addr.split('::')[0])
+            ser_addr='/'+addr.split('/')[1]+'/'+addr.split('/')[2]
+
+
+        elif self.board_type=='tcpip':
+            ser_addr =None
+        else:
+            ser_addr = None
+
+        return ser_addr
