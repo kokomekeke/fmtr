@@ -367,3 +367,12 @@ class Fft_functions():
         self.error_freq = self.center_freq - (interpolated)
 
         return dict(freq_error=self.error_freq)
+
+    def trace_normalization(self, normalization_val, trace):
+        trace=list(trace)
+        trac = [None] * len(trace)
+        for i_norm in range(0, len(trace)):  # TODO get the no of values from sw
+
+                trac[i_norm]= (float(trace[i_norm])+normalization_val)
+
+        return trac

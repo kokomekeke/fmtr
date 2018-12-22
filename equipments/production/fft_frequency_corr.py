@@ -371,9 +371,11 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.no_val = len(trac_elem)
         trac = ""
 
-        max_in_trac = max(trac_elem)
-        self.normalization_level = float(max_in_trac)+float(str(self.ek_instance.query('A00L?')).strip('\nLP')) #TODO ezek miert vannak osszeadava? nem ertem a szamitast?
-        print('normalization lev:'+str(self.normalization_level))
+        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip(
+            '\nLP'))  # TODO ezek miert vannak osszeadava? nem ertem a szamitast?
+        self.logger.error('EK-FFT corr occured normaization lev;' + str(self.normalization_level))
+
+        self.logger.error('EK-FFT occured ek freq corr;' + self.ek_instance.query('A00F?'))
 
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
@@ -406,6 +408,8 @@ class EquipmentFftFrequencyCorr(Equipment):
                 self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,                                                                       self.count)
             else:
                 self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
+
+            map(lambda trac: trac -float(max_in_trac)+float(self.normalization_level)-float(120), self.values)
 
             # obw számítás, polinomiálás
 

@@ -371,17 +371,15 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.no_val = len(trac_elem)
         trac = ""
 
-        max_in_trac = max(trac_elem)
-        self.normalization_level = float(max_in_trac) + float(str(self.ek_instance.query('A00L?')).strip('\nLP')) #TODO ezek miert vannak osszeadava? nem ertem a szamitast?
+
+        self.normalization_level = float(str(self.ek_instance.query('A00L?')).strip('\nLP')) #TODO ezek miert vannak osszeadava? nem ertem a szamitast?
         self.logger.error('EK-FFT occured normaization lev;' + str(self.normalization_level))
 
         self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))
 
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
-            # print('zero samp:'+str(trac_elem[0]))
-            # print('end samp:' + str(trac_elem[799]))
             try:
-                act_elem = (float(trac_elem[i_err_handle]) + float(self.normalization_level))
+                act_elem = (float(trac_elem[i_err_handle]))
                 if i_err_handle == 0:
                     trac = str(act_elem)
                 else:
@@ -396,8 +394,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                     trac = trac + ',' + str(act_elem)
 
         spectrum_array = fft_calculations_instance.parse_trace(trac)
-        # print('s1', spectrum)
-        # spectrum = spectrum_array.split(",")
+
         if float(spectrum_array[1]) < -800:
             # TODO goto config, begin process again
             self.config(parameters=parameters)
@@ -410,18 +407,27 @@ class EquipmentFrequencyEKFFT(Equipment):
                 self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
 
             # obw számítás, polinomiálás
+            max_in_trac=max(self.values)
+            print('curr max in values bef:' + str(max(self.values)))
 
+            #self.values=self.values-max_in_trac+self.normalization_level
+            self.values=fft_calculations_instance.trace_normalization(-float(max_in_trac)+float(self.normalization_level)-float(120), self.values)
+            #map(lambda trac: trac -float(max_in_trac)+float(self.normalization_level)-float(120), self.values)
             self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
 
+            #print('curr max in trac:'+str(max(trac)))
+            print('curr max in values:' + str(max(self.values)))
+
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
-                120 + float(self.k_fact), 0, spectrum_array, self.start_freq,
+                120 + float(self.k_fact), 0, self.values, self.start_freq,
                 self.span)
 
             # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq), self.highest['seek_freq'])
             self.logger.error('EK-FFT occured normaization lev;' + str(self.normalization_level))
 
             self.logger.error('EK-FFT occured ek freq;' + self.ek_instance.query('A00F?'))
+            #TODO make the normalization
 
             yield dict(
                 time=time.time(),

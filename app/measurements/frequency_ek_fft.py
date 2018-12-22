@@ -202,8 +202,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
 
                 chart_data.append(dict(
                     x=frequency_corrected_current_x,
-                    y=self.do_calculation(max([float(i) for i in chunk]), 0,
-                                          self.SHIFT_NUMBER)
+                    y=self.do_calculation(max([float(i) for i in chunk]), 0,         self.SHIFT_NUMBER)
                 ))
                 if (float(frequency_corrected_current_x)>=self.obw_left_corr) and ((float(frequency_corrected_current_x))<=self.obw_right_corr):
                     obw_data.append(dict(
