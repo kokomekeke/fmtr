@@ -239,7 +239,7 @@ class Scheduler:
 
                 for run_start in runtimes:
                     run_start = run_start.replace(tzinfo=pytz.UTC)
-
+                    run_end = run_start + timedelta(seconds=schedule.measure_time)
 
                     if (current_job_start <= run_start <= current_job_end) \
                             or (current_job_start <= run_end <= current_job_end):

@@ -2,6 +2,7 @@ import datetime
 import time
 
 from equipments.equipment_base import *
+from equipments import  fft_functions as fft_func
 
 
 @kernel.service_decorator('fft_frequency_corr_eq')
@@ -58,18 +59,7 @@ class EquipmentEsmbFftCorr(Equipment):
         self.init_results(self.no_val)
         print('fft addr' + str(gpib_addr))
 
-        self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
-                                                            write_termination='\n',
-                                                            read_termination='\n')
 
-        self.instance.timeout = 10000 #tmo in ms
-
-        # buffer restore
-        # print(self.query_instance('REQDT 2 2 2'))
-
-        # self.write_instance('UNITVAL 10\nSTOP/C\nMSPECTRM\nLINFRES\nDUALT\nCHANNEL 1\n' + window)
-
-        # begin of actual start and stop frequency setting request
         self.start_req = '100 200'  # request the start frequency
         self.start_stat = self.start_req.split(' ')
         self.start_stat = self.start_stat[1]
@@ -127,10 +117,8 @@ class EquipmentEsmbFftCorr(Equipment):
 
         gpib_addr = str(parameters['gpib_addr_f'])
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB0::' + gpib_addr + '::INSTR',
-                                                                write_termination='\n',
-                                                                read_termination='\n')
+        fft_calculations_instance = fft_func.Fft_functions()
+
 
         start = datetime.datetime.now().timestamp()
         first_run = True
@@ -145,131 +133,83 @@ class EquipmentEsmbFftCorr(Equipment):
             first_run = False
 
             _start = datetime.datetime.now()
-            trac = '101 102 103 104'
-            trac = trac.split(' ')
-            # print('trac', trac)
 
-            spectrum = trac[1].strip('\r\n')
-            # print('s1', spectrum)
-            spectrum = spectrum.split(",")
+            trac_elem=['-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+00', '-988.59E+0']
+
 
             start_time = time.time()
 
             # print('s2', spectrum)
             # print('len spectrum', len(spectrum))
 
-            if len(spectrum) != self.no_val:
-                self.init_results(len(spectrum))
 
+            self.no_val = len(trac_elem)
+            trac = ""
+
+            self.normalization_level = 100
+
+            self.logger.error('EK-FFT corr occured normaization lev;' + str(self.normalization_level))
+
+
+
+            for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
+                # print('zero samp:'+str(trac_elem[0]))
+                # print('end samp:' + str(trac_elem[799]))
+                try:
+                    act_elem = (float(trac_elem[i_err_handle]) + float(self.normalization_level))
+                    if i_err_handle == 0:
+                        trac = str(act_elem)
+                    else:
+                        trac = trac + ',' + str(act_elem)
+                except (ValueError):
+                    # print('occured a value or index error')
+                    self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
+                    act_elem = float('-100.02E+00')
+                    if i_err_handle == 1:
+                        trac = str(act_elem)
+                    else:
+                        trac = trac + ',' + str(act_elem)
+
+            spectrum_array = fft_calculations_instance.parse_trace(trac)
+            # print('s1', spectrum)
+            # spectrum = spectrum_array.split(",")
+            if float(spectrum_array[1]) < -800:
+                # TODO goto config, begin process again
+                self.logger.warning('EK FFT corr not valid data <800')
+
+            print('pre_values:' + str( spectrum_array))
+            self.spectrum_array_old = spectrum_array
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
-                self.average_linear(spectrum)
+                    self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,
+                                                                           self.count)
             else:
-                self.average_maxhold(spectrum)
+                    self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
+
+            max_in_trac = max(self.values)
+            self.values = fft_calculations_instance.trace_normalization(
+                    -float(max_in_trac) + float(self.normalization_level) - float(120), self.values)
 
             # obw számítás, polinomiálás
-            self.calculate_obw()
-            interpolated_freq = self.calculate_highest_level()
 
-            self.freq_error = self.calc_frequency_error(spectrum, interpolated_freq)
+            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
+                                                                                   self.span)
+
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
+                    120 + float(0), float(0) - float(self.center_freq), self.values,
+                    self.start_freq,
+                    self.span)
+
+            self.freq_error = fft_calculations_instance.calc_frequency_error(float(0),
+                                                                                 self.highest['seek_freq'])
+
+            print('end_values:'+str(self.values))
 
             yield dict(
-                time=start_time,
-                freq_error=self.freq_error,
-                result=self.values,
-                freqs=self.freqs,
-                obw_data=self.obw_data,
-                highest=self.highest)
+                    time=time.time(),
+                    result=self.values,
+                    freqs=self.freqs,
+                    obw_data=self.obw_data,
+                    highest=self.highest,
+                    freq_error=self.freq_error)
 
-    def calc_frequency_error(self, spectrum, interpolated):
-        self.max_value = -200
-        ref_freq = 0
-        ref_i = 400
-        error_i = 0
-        error_freq = 0
-
-        freq_step = ((float(self.stop_freq) - float(self.start_freq)) / float(len(spectrum)))
-
-        print('ez a center' + str(401 * freq_step) + 'ez a stop' + str(self.stop_freq) + 'ez a start' + str(
-            self.start_freq))
-        print('ez az interpolated' + str(interpolated))
-        self.error_freq = self.center_freq - (interpolated)
-        # self.error_freq = self.start_freq+(401*freq_step) - (interpolated)
-
-        print('error:' + str(self.error_freq) + 'step:' + str(freq_step))
-
-        self.freq_error['freq_error'] = (self.error_freq)
-
-        return self.freq_error
-
-    def average_linear(self, spectrum):
-        for i, v in enumerate(spectrum):
-            v = float(v)
-            if self.values[i] is None:
-                self.sums[i] += v
-                self.values[i] = v
-            else:
-                self.sums[i] += v
-                self.values[i] = self.sums[i] / self.count
-
-    def average_maxhold(self, spectrum):
-        for i, v in enumerate(spectrum):
-            v = float(v)
-            if self.values[i] is None or v > float(self.values[i]):
-                self.values[i] = v
-
-    def calculate_obw(self):
-        obw = [None] * self.no_val
-        self.trac = [None] * self.no_val
-        act_freq = self.start_freq
-        # print(self.no_val)
-        # print(len(self.values))
-        for i, v in enumerate(self.values):
-            level = v
-            level_dbuv = level + 120
-            level_dbm = level + 13
-            obw[i] = level_dbm
-            self.freqs[i] = act_freq
-            self.trac[i] = level_dbuv + self.k_fact
-            act_freq = act_freq + self.freq_step
-
-        obw_sum = 0
-        for i, v in enumerate(self.values):
-            obw_value_mw = 10 ** (
-                    obw[i] / 10)  # we ignored the maximum shift, and the result will be the power in mW
-            obw_sum += obw_value_mw  # the result is the sum power on the observed band
-
-        border_value_mw = obw_sum * (((100 - self.obw) / 2) / 100)
-
-        left_pow = 0.0
-        i = 0
-        left_freq = 0
-        while left_pow < border_value_mw:
-            left_value_dbm = obw[i]
-            left_value_mw = 10 ** (
-                    left_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
-            left_pow += left_value_mw
-            left_freq = self.start_freq + (i * self.freq_step)
-            i += 1
-
-        self.obw_data['left_freq'] = left_freq
-
-        # right frequency calculation
-        right_pow = 0.0
-        right_freq = 0
-        i = self.no_val - 1
-        while right_pow < border_value_mw:
-            right_value_dbm = obw[i]
-            right_value_mw = 10 ** (
-                    right_value_dbm / 10)  # we ignored the maximum shift, and the result will be the power in mW
-            right_pow += right_value_mw
-            right_freq = self.stop_freq - ((self.no_val - 1 - i) * self.freq_step)
-            i -= 1
-
-        self.obw_data['right_freq'] = right_freq
-        self.obw_data['band'] = right_freq - left_freq
-
-    def calculate_highest_level(self):
-        self.highest['seek_level'] = 0.3
-        self.highest['seek_freq'] = 0.7
-        return 0.5

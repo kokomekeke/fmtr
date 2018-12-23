@@ -172,16 +172,30 @@ class Fft_functions():
         print('CURR trac:' + str(trac_interpolation))
         #self.logger.warning('EK-FFT trac len:' + str(len(self.trac)))
         (max_level, max_index) = max((v, i) for i, v in enumerate(trac_interpolation))
-        left_left_level = trac_interpolation[max_index - 2]
-        left_level = trac_interpolation[max_index - 1]
-        right_level = trac_interpolation[max_index + 1]
-        right_right_level = trac_interpolation[max_index + 2]
+        try:
+            left_left_level = trac_interpolation[max_index - 2]
+            left_level = trac_interpolation[max_index - 1]
+            right_level = trac_interpolation[max_index + 1]
+            right_right_level = trac_interpolation[max_index + 2]
 
-        max_freq = ((max_index * freq_step) + self.start_freq)
-        left_left_freq = (((max_index - 2) * freq_step) + self.start_freq)
-        left_freq = (((max_index - 1) * freq_step) + self.start_freq)
-        right_freq = (((max_index + 1) * freq_step) + self.start_freq)
-        right_right_freq = (((max_index + 2) * freq_step) + self.start_freq)
+            max_freq = ((max_index * freq_step) + self.start_freq)
+            left_left_freq = (((max_index - 2) * freq_step) + self.start_freq)
+            left_freq = (((max_index - 1) * freq_step) + self.start_freq)
+            right_freq = (((max_index + 1) * freq_step) + self.start_freq)
+            right_right_freq = (((max_index + 2) * freq_step) + self.start_freq)
+        except IndexError:
+            max_index=int((len(trac_interpolation)-1)/2)
+            max_level=trac_interpolation[max_index]
+            left_left_level = trac_interpolation[max_index - 2]
+            left_level = trac_interpolation[max_index - 1]
+            right_level = trac_interpolation[max_index + 1]
+            right_right_level = trac_interpolation[max_index + 2]
+
+            max_freq = ((max_index * freq_step) + self.start_freq)
+            left_left_freq = (((max_index - 2) * freq_step) + self.start_freq)
+            left_freq = (((max_index - 1) * freq_step) + self.start_freq)
+            right_freq = (((max_index + 1) * freq_step) + self.start_freq)
+            right_right_freq = (((max_index + 2) * freq_step) + self.start_freq)
 
         print('left left=' + str(left_left_freq))
         print('right=' + str(right_freq))
@@ -367,3 +381,12 @@ class Fft_functions():
         self.error_freq = self.center_freq - (interpolated)
 
         return dict(freq_error=self.error_freq)
+
+    def trace_normalization(self, normalization_val, trace):
+        trace=list(trace)
+        trac = [None] * len(trace)
+        for i_norm in range(0, len(trace)):  # TODO get the no of values from sw
+
+                trac[i_norm]= (float(trace[i_norm])+normalization_val)
+
+        return trac
