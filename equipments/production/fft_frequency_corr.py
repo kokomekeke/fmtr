@@ -1,11 +1,8 @@
 import datetime
-#from app.models import db_session, Antenna
 from equipments.equipment_base import *
 from pyvisa import constants
 import time
-from equipments.production import field_strength_ek
 import visa
-
 from equipments import  fft_functions as fft_func
 from app.common import AddressPeel as peel
 
@@ -56,7 +53,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         #self.no_val = int(parameters['no_val_f'])
-
         self.center_freq = float(parameters['frequency_f'])
         print('center:' + str(self.center_freq))
         # self.center_freq=12000
@@ -72,18 +68,12 @@ class EquipmentFftFrequencyCorr(Equipment):
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
-
-
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
-
         #self.init_results(self.no_val)
-
-
-
 
         self.instance = self.resource_manager.open_resource(gpib_addr,
                                                             write_termination='\n',
@@ -310,10 +300,8 @@ class EquipmentFftFrequencyCorr(Equipment):
             # it can be "even" "odd" "none"
             if parity_value == "odd":
                 self.ek_instance.parity = constants.Parity.odd
-
             if parity_value == "none":
                 self.ek_instance.parity = constants.Parity.none
-
             if parity_value == "even":
                 self.ek_instance.parity = constants.Parity.even
 
@@ -343,7 +331,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         try:
             self.no_val = int(self.instance.query('REQDTN').split(' '))
         except Exception as ex:
-            self.logger.error('EK-FFT occured error in data num req;' + str(ex))
+            self.logger.error('EK-FFT-CORR occured error in data num req;' + str(ex))
             self.no_val = 800
 
         # print('fft_no_val', self.no_val)
@@ -366,7 +354,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             # trac = self.instance.query('REQDT')
             trac = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
-            self.logger.warning('occured a tmo in fft req data')
+            self.logger.warning('EK-FFT-CORR occured a tmo in fft req data')
             return 0
         # print('trace:'+str(trac))
 
@@ -451,8 +439,6 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.span)
 
         self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq), self.highest['seek_freq'])
-
-
 
         yield dict(
                 time=time.time(),

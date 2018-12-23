@@ -1,11 +1,8 @@
 import datetime
-
 from equipments.equipment_base import *
 from pyvisa import constants
 import time
-#import eth_gpib
 import visa
-#from app.measurements.base import GlobalVar
 from equipments import  fft_functions as fft_func
 from app.common import AddressPeel as peel
 
@@ -51,13 +48,11 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
 
-
         gpib_addr = str(parameters['gpib_addr_f'])
         self.avg_no = float(parameters['avg_no_f'])
         avg_mode = str(parameters['avg_mode_f'])
         window = str(parameters['window_f'])
         #self.no_val = int(parameters['no_val_f'])
-
         self.center_freq = float(parameters['frequency_f'])
         print('center:' + str(self.center_freq))
         # self.center_freq=12000
@@ -73,18 +68,12 @@ class EquipmentFrequencyEKFFT(Equipment):
         baud_rate = 2400
         parity_value = 'odd'
         data_bits = 7
-
-
         self.obw_data = dict()
         self.obw_data['start_freq'] = self.start_freq
         self.obw_data['stop_freq'] = self.stop_freq
         self.span = float(parameters['span_f'])
         self.obw = float(parameters['obw'])
-
         #self.init_results(self.no_val)
-
-
-
 
         self.instance = self.resource_manager.open_resource(gpib_addr,
                                                             write_termination='\n',
@@ -152,7 +141,6 @@ class EquipmentFrequencyEKFFT(Equipment):
                 self.compensation_level = raw_level.strip('\nL')
                 print('curr comp lev:' + str(self.compensation_level))
                 if raw_level == '\nP0' or raw_level == '\nP1':
-
                     self.logger.info('EK seral req fail')
                 elif i == 100:
                     self.compensation_level = 0
@@ -167,17 +155,19 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
         try:
-            measurement = int(self.compensation_level[:1])
-            # print("ek measurement send to:" + str(measurement))
+            measurement = int(self.compensation_level) #itt volt egy [:1] utana amirol nem tudom h mi, de olyan mintha csak az elso karaktert szedte volna ki a stringbol...
         except:
             app.kernel().app.logger.warning("Occured a DATA fault in ek fft production")
             measurement=0
 
-        # print('ez a dgc szintje' + str(measurement))
         # measurement=10
+        print('curr dgc level: ' + str(measurement))
+
         self.ek_instance.write('A00R2')  # set to DGC
 
         self.ek_instance.write('A00D' + str(int(measurement) - 6))
+        time.sleep(2.5)
+        # print('ek erosites erre all be: '+str(self.ek_instance.query('A00R?')))
 
         #END of EK 895 config ######################################################################################
         # self.instance.write('SRQ1')
@@ -200,23 +190,29 @@ class EquipmentFrequencyEKFFT(Equipment):
         else:
             self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
-        self.write_instance('SENS' + str(self.ch_selector) + '0')
-        #time.sleep(0.5)
-        # TODO calculation sensitivity level
-        # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
-        #self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens, #TODO try to set it to auto
-        #self.instance.write('SENS'+str(self.ch_selector)+'1')  #auto sensitivity
-        time.sleep(2)
-        # TODO sensitivity setting
-        # TODO realization the reason of the overload
-        #self.instance.write('SENS'+str(self.ch_selector)+'DV-10')
+        self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
+        time.sleep(0.5)
 
+        # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
+
+        self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
+        # self.instance.write('SENS'+str(self.ch_selector)+'1')  # auto sensitivity
+        time.sleep(2)
+
+        # TODO sensitivity setting avoding overload
+
+        print('beallitott kompenzacios jelszint: ' + str(measurement))
+
+        self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # by default -10
         if float(measurement) >= 60:
-            self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
-        elif float(measurement) >= 40:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
-        else:
+            print ('sens level -40')
+        elif float(measurement) >= 40:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
+            print ('sens level -60')
+        else:
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
+            print ('sens level -80')
         time.sleep(0.5)
 
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
@@ -271,7 +267,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         # self.instance.write('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
         # time.sleep(0.5)
 
-
     def measure(self, parameters):
         #self.esmb_measure = esmb_measure #TODO ide majd az EK meres kell
         self.check_parameters(['gpib_addr_f', 'frequency_f', 'avg_no_f', 'avg_mode_f',
@@ -297,8 +292,6 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                                    write_termination='\r\n')
 
-
-
             self.ek_instance.baud_rate = baud_rate
             self.ek_instance.data_bits = data_bits
             self.ek_instance.timeout = 20000
@@ -307,14 +300,10 @@ class EquipmentFrequencyEKFFT(Equipment):
             # it can be "even" "odd" "none"
             if parity_value == "odd":
                 self.ek_instance.parity = constants.Parity.odd
-
             if parity_value == "none":
                 self.ek_instance.parity = constants.Parity.none
-
             if parity_value == "even":
                 self.ek_instance.parity = constants.Parity.even
-
-
 
         self.delay_non_blocking(10 + 15, "PREPARE")
         # 15 sec delay
@@ -342,7 +331,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         try:
             self.no_val = int(self.instance.query('REQDTN').split(' '))
         except Exception as ex:
-            self.logger.error('EK-FFT occured error in data num req;' + str(ex))
+            self.logger.error('EK-FFT-FS occured error in data num req;' + str(ex))
             self.no_val=800
 
         # print('fft_no_val', self.no_val)
@@ -377,7 +366,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         print('trac elements:' + str(trac_elem))
         self.no_val = len(trac_elem)
         trac = ""
-
 
         #self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
         i = 0
@@ -446,18 +434,11 @@ class EquipmentFrequencyEKFFT(Equipment):
         self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
 
-            #print('curr max in trac:'+str(max(trac)))
-        print('curr max in values:' + str(max(self.values)))
-
         self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
                 120 + float(self.k_fact), 0, self.values, self.start_freq,
                 self.span)
 
-            # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq), self.highest['seek_freq'])
-        self.logger.error('EK-FFT occured normaization lev;' + str(self.normalization_level))
-
-        #self.logger.error('EK-FFT occured ek freq;' + self.ek_instance.query('A00F?'))
-
+        # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq), self.highest['seek_freq'])
 
         yield dict(
                 time=time.time(),
