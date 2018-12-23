@@ -233,7 +233,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         #self.instance.write('DUALT')
         #time.sleep(2)
 
-        self.delay_non_blocking(15 + 10, "MEASURE PREPARE")
+        self.delay_non_blocking(15 + 10, "PREPARE")
         # 15 sec delay
         if parameters['avg_mode_f'] == 'SUM':
             self.instance.write('AVGSUM')
@@ -269,7 +269,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
-        self.delay_non_blocking(15.0, "READOUT")
+        self.delay_non_blocking(10.0, "READOUT")
 
         # 5sec avg disply bekapcsolas
         self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
