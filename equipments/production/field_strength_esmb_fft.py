@@ -99,31 +99,28 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
-
         self.delay_non_blocking(35.0, 'CONFIG')
+        # delay 5.5 sec
 
-        # delay 1.5sec
-
-        # print('REQER----------------')
-        # self.instance.write('++addr 8')
-        # self.instance.write('++auto 0')
-        # buff = self.instance.write('REQER')
-        # print('write1.: ', buff)
+        # TODO temporary
+        #self.instance.write('DUALT')
+        time.sleep(1)
         if self.ch_selector=='A':
             self.instance.write('CHANNEL1') # refer to A
         else:
             self.instance.write('CHANNEL0') # refer to B
-        time.sleep(2.5)
+        time.sleep(0.5)
+        self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
+        time.sleep(0.5)
 
-        self.instance.write('DEL2')  # set EOI at the instrument
-        time.sleep(2.5)
-
-        # delay 5.5 sec
-        # TODO calculation sensitivity level
+        # self.instance.write('DEL2')  # set EOI at the instrument
 
         self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
-        # self.instance.write('SENSA1')  #auto sensitivity
-        # self.instance.write('AUTORNGA1')   #auto range up and down
+        # self.instance.write('SENS'+str(self.ch_selector)+'1')  # auto sensitivity
+        # self.instance.write('AUTORNG'+str(self.ch_selector)+'1')   #auto range up and down
+        time.sleep(2)
+
+        # TODO sensitivity setting avoding overload
 
         print('kiolvasott esmb jelszint: ' + str(self.esmb_lev))
 
@@ -143,10 +140,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         else:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
             print('sens level -80')
-        time.sleep(4)
+        time.sleep(0.5)
 
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
-        self.instance.write('CHBPWSPA') # TODO ez nem channel A specifikus?
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.instance.write('STOP')
@@ -161,7 +157,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         time.sleep(0.5)
         self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
         time.sleep(0.5)
-        self.instance.write('CHASPCTI') # TODO ez nem channel A specifikus?
+        self.instance.write('CH' + str(self.ch_selector) + 'SPCTI')
         time.sleep(0.5)
 
         self.instance.write(str(window))
@@ -171,20 +167,19 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.instance.write('FRANGKHZ80')  #set up the upper frequency range to 80KHz
         # time.sleep(2.5)
+
+        print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         self.instance.write('STRFHZ0')
         time.sleep(5)
         self.instance.write('STPFHZ80000')
         time.sleep(5)
 
-        print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
-        # 5.0 sec
         self.start_freq_m = int(1000 * self.start_freq)
         self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
         time.sleep(5)
         self.stop_freq_m = int(1000 * self.stop_freq)
         self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
-
         # self.instance.write('YSCAUTO')
         # time.sleep(2.5)
 
@@ -274,7 +269,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.no_val = int(self.instance.query('REQDTN').split(' ')[1]) - 1
         except Exception as ex:
             self.no_val=800
-            self.logger.error('ESMB-FFT occured error in data num req;'+str(ex))
+            self.logger.error('ESMB-FFT-FS occured error in data num req;'+str(ex))
         self.logger.debug('Queried number of values: %s', self.no_val)
 
         self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
@@ -295,12 +290,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             #trace = self.query_instance('REQDT')
             trace = self.query_instance('REQDT')  # todo only for same instrument
         except visa.VisaIOError:
-            self.logger.warning('occured a tmo in fft req data')
+            self.logger.warning('ESMB-FFT-FS occured a tmo in fft req data')
             return 0
-
-        # TODO exception handling to prevent not expected data
-
-        print('trace.........:' + str(trace))
+        # print('trace.........:' + str(trace))
 
         trac = trace.split(' ')[1]
         print('trac..........: ', trac)
@@ -310,6 +302,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         print('trac elements:' + str(trac_elem))
         self.no_val = len(trac_elem)
         trac = ""
+
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
             # print('zero samp:'+str(trac_elem[0]))
             # print('end samp:' + str(trac_elem[799]))
@@ -355,7 +348,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
 
-            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq), spectrum_array, self.start_freq, self.span)
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
+                120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq), spectrum_array, self.start_freq,
+                self.span)
 
             # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),s
 
