@@ -316,7 +316,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
 
-        self.delay_non_blocking(10 + 15, "MEASURE PREPARE")
+        self.delay_non_blocking(10 + 15, "PREPARE")
         # 15 sec delay
         if parameters['avg_mode_f'] == 'SUM':
             self.instance.write('AVGSUM')
@@ -349,7 +349,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.delay_blocking((self.no_val) / self.span, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
-        self.delay_blocking(15.0, "READOUT")
+        self.delay_non_blocking(10.0, "READOUT")
         
         # 5sec avg disply bekapcsolas
         self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
