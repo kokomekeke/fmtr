@@ -3,7 +3,7 @@ import datetime
 from equipments.equipment_base import *
 import time
 from pyvisa import constants
-#from app.common import AddressPeel as peel
+from app.common import AddressPeel as peel
 
 
 
@@ -118,42 +118,43 @@ class EquipmentFieldStrengthEK(Equipment):
         self.write_instance('A00STC')
         self.write_instance('ACO')
 
-        while (1):
+        i = 0
+        while (i <= 100):
             try:
-                self.compensation_level = (self.query_instance('A00L?'))
-                print(self.compensation_level)
-                if self.compensation_level.strip('\n')[1] == 'P0':
-                    self.compensation_level = (self.query_instance('A00L?'))
-                elif self.compensation_level.strip('\n')[1] == 'P1':
-                    self.compensation_level = (self.query_instance('A00L?'))
+                raw_level = str((self.instance.query('A00L?')))
+                print('raw level:' + str(raw_level))
+                raw_level.split()
+                self.compensation_level = raw_level.strip('\nL')
+                print('curr comp lev:' + str(self.compensation_level))
+                if raw_level == '\nP0' or raw_level == '\nP1':
+
+                    self.logger.info('EK seral req fail')
+                elif i == 100:
+                    self.compensation_level = 0
+                    self.logger.info('EK seral req achieved lev')
+                    break
                 else:
                     break
-            except Exception as ex:
-                #print('error a rendszerben')
-                self.logger.error("EK Field strength error occured during the serial communication"+str(ex))
-            time.sleep(1)
+            except UnicodeDecodeError:
+                self.logger.info('EK serial problem')
+            i += 1
+            time.sleep(0.01)
 
-        print('measures level ek' + str(self.compensation_level))
-        measurement = str(self.compensation_level).strip('\nLP')
-        print('ez a dgc szintje' + measurement)
+        try:
+            measurement = int(self.compensation_level)
+            # print("ek measurement send to:" + str(measurement))
+        except:
+            app.kernel().app.logger.warning("Occured a DATA fault in ek fft production")
+            measurement = 0
 
+        # print('ez a dgc szintje' + str(measurement))
         # measurement=10
         self.instance.write('A00R2')  # set to DGC
 
-        if int(measurement) < 20:
-            self.instance.write('A00D' + str(99))
-        if int(measurement) < 40 and int(measurement) >= 20:
-            self.instance.write('A00D' + str(80))
-        if int(measurement) < 60 and int(measurement) >= 40:
-            self.instance.write('A00D' + str(60))
-        if int(measurement) < 80 and int(measurement) >= 60:
-            self.instance.write('A00D' + str(40))
-        if int(measurement) >= 80:
-            self.instance.write('A00D00')
+        self.instance.write('A00D' + str(int(measurement) - 6))
 
-        # ezek nincsennek a sim/yaml ben definialva....
-        # print('actual mode:'+str(self.query_instance('A00R?')))
-        # print('erosites' + str(self.query_instance('A00D?')))
+
+
 
     def measure(self, parameters):
 
@@ -205,23 +206,34 @@ class EquipmentFieldStrengthEK(Equipment):
             _start = datetime.datetime.now()
             start_time = time.time()
             _start2 = datetime.datetime.now()
-            measurement = 'D'
-            while measurement[0] == 'D':
 
-                measurement = self.query_instance('A00L?')
-                print('unstripped result:' + str(measurement))
-                print('query_instance', datetime.datetime.now() - _start2)
-                print(measurement)
+            i = 0
+            while (i <= 100):
                 try:
-                    #conversion check
-                    measurement = int(str(measurement).strip('\nLP'))
-                    #print("ek measurement send to:" + str(measurement))
-                    measurement=str(measurement)
-                    yield dict(time=start_time, result=(measurement), amp_k_fact=0)
-                except:
-                    app.kernel().app.logger.warning("Occured a DATA fault in ek fs production")
+                    raw_level = str((self.instance.query('A00L?')))
+                    print('raw level:' + str(raw_level))
+                    raw_level.split()
+                    self.compensation_level = raw_level.strip('\nL')
+                    print('curr comp lev:' + str(self.compensation_level))
+                    if raw_level == '\nP0' or raw_level == '\nP1':
 
-            print('xxx', datetime.datetime.now() - _start)
+                        self.logger.info('EK seral req fail')
+                    elif i == 100:
+                        self.compensation_level = 0
+                        self.logger.info('EK seral req achieved lev')
+                        break
+                    else:
+                        break
+                except UnicodeDecodeError:
+                    self.logger.info('EK serial problem')
+                i += 1
+                time.sleep(0.01)
+
+
+                #print("ek measurement send to:" + str(measurement))
+
+            yield dict(time=start_time, result=(str(self.compensation_level)), amp_k_fact=0)
+
 
             end_time = time.time()
             sl = period - (end_time - start_time)

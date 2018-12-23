@@ -266,15 +266,25 @@ class ResourceManager(Thread):
 
             if self.board_type == 'serial':
                 #serial handling
+                #TODO emulate with pyserial
+                '''
+                self.addr=peel_proc.serial_addr_peel()
                 print('ser addr:'+str(self.addr))
+
+                self.card=serial.Serial(str(self.addr), baudrate=self.baud_rate, rtscts=1 )
+                self.card.bytesize=serial.SEVENBITS
+                self.card.parity=serial.PARITY_ODD
+        
+                self.card.close()
+                '''
                 self.card = rm.open_resource(str(self.addr), read_termination=self.read_termination, write_termination=self.write_termination)
                 # Does not bother if we employ for ip socket or simply gpib card
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
                 #print('act data bits:' + str(self.data_bits))
                 self.card.timeout = 20000
-                #TODO set cts rts
-                self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL, constants_visa.VI_ASRL_FLOW_RTS_CTS)
+
+                self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL, constants_visa.VI_ASRL_FLOW_NONE)
                 '''
                 constants.VI_ASRL_FLOW_NONE
                 constants.VI_ASRL_FLOW_XON_XOFF
@@ -287,6 +297,7 @@ class ResourceManager(Thread):
                 self.card.timeout = self.timeout
 
         def write(self, string_wr):
+            peel_proc = peel(self.addr)
 
             if self.board_type == 'gpib':
                 if int(self.board_no) == 10:
@@ -337,13 +348,28 @@ class ResourceManager(Thread):
                     self.card.write(str(string_wr))
 
             if self.board_type == 'serial':
-                # TODO redirect to pyvisa or define all constants
+                # TODO redirect to pyserial
+
                 self.card.parity = self.parity
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
                 self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
-                                             constants_visa.VI_ASRL_FLOW_RTS_CTS)
+                                             constants_visa.VI_ASRL_FLOW_NONE)
                 self.card.write(str(string_wr))
+                '''
+                # serial handling
+                # TODO emulate with pyserial
+
+                self.addr = peel_proc.serial_addr_peel()
+                print('ser addr:' + str(self.addr))
+
+                self.card = serial.Serial(str(self.addr), baudrate=self.baud_rate, rtscts=1)
+                self.card.bytesize = serial.SEVENBITS
+                self.card.parity = serial.PARITY_ODD
+                self.card.write(string_wr.encode())
+                self.card.write(self.write_termination.encode())
+                self.card.close()
+                '''
 
             if self.board_type == 'tcpip':
                 self.card.write(str(string_wr))
@@ -351,6 +377,8 @@ class ResourceManager(Thread):
             return 'succes'
 
         def query(self, string_qr):
+
+            peel_proc = peel(self.addr)
 
             if self.board_type == 'gpib':
                 if int(self.board_no) == 10:
@@ -448,13 +476,31 @@ class ResourceManager(Thread):
             if self.board_type == 'serial':
                 #print('trying to read from simply socket:')
 
-                # TODO redirected to pyvisa
+                # TODO redirected to pyserial
+
                 self.card.parity = self.parity
                 self.card.baud_rate = self.baud_rate
                 self.card.data_bits = self.data_bits
                 self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
-                                             constants_visa.VI_ASRL_FLOW_RTS_CTS)
+                                             constants_visa.VI_ASRL_FLOW_NONE)
                 self.read_str = str(self.card.query(str(string_qr)))
+                '''
+                self.addr = peel_proc.serial_addr_peel()
+                print('ser addr:' + str(self.addr))
+
+                self.card = serial.Serial(str(self.addr), baudrate=self.baud_rate, rtscts=1)
+                self.card.bytesize = serial.SEVENBITS
+                self.card.parity = serial.PARITY_ODD
+                self.card.write(string_qr.encode())
+                self.card.write(self.write_termination.encode())
+                #todo read the specified string
+                self.read_str=self.card.read_all()
+                print('read results:'+str(self.read_str))
+
+                self.card.close()
+                '''
+
+
             if self.board_type == 'tcpip':
                 self.read_str = str(self.card.query(str(string_qr)))
 
