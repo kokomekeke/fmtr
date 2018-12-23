@@ -200,16 +200,16 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
         self.write_instance('SENS' + str(self.ch_selector) + '0')
-        time.sleep(0.5)
+        #time.sleep(0.5)
         # TODO calculation sensitivity level
         # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
         #self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens, #TODO try to set it to auto
-        self.instance.write('SENS'+str(self.ch_selector)+'1')  #auto sensitivity
+        #self.instance.write('SENS'+str(self.ch_selector)+'1')  #auto sensitivity
         time.sleep(2)
         # TODO sensitivity setting
         # TODO realization the reason of the overload
         #self.instance.write('SENS'+str(self.ch_selector)+'DV-10')
-        '''
+
         if float(measurement) >= 60:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
         elif float(measurement) >= 40:
@@ -217,7 +217,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         else:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
         time.sleep(0.5)
-        '''
+
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
