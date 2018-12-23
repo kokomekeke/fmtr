@@ -100,7 +100,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
 
-        self.delay_non_blocking(57.0, 'CONFIG')
+        self.delay_non_blocking(35.0, 'CONFIG')
 
         # delay 1.5sec
 
@@ -113,28 +113,38 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.instance.write('CHANNEL1') # refer to A
         else:
             self.instance.write('CHANNEL0') # refer to B
-        time.sleep(0.5)
-
-        time.sleep(2)
+        time.sleep(2.5)
 
         self.instance.write('DEL2')  # set EOI at the instrument
-        time.sleep(4)
+        time.sleep(2.5)
 
         # delay 5.5 sec
         # TODO calculation sensitivity level
 
         self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
         # self.instance.write('SENSA1')  #auto sensitivity
-        time.sleep(0.5)
-        # self.instance.write('SENSADV-35') #in the case of fixed
+        # self.instance.write('AUTORNGA1')   #auto range up and down
+
+        print('kiolvasott esmb jelszint: ' + str(self.esmb_lev))
+
+        self.instance.write('SENSADV0') #in the case of fixed
         if float(self.esmb_lev) >= 60:
             self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # manual sens level
+            print('sens level 0')
         elif float(self.esmb_lev) >= 40:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
-        else:
+            print('sens level -20')
+        elif float(self.esmb_lev) >= 20:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
-        # self.instance.write('AUTORNGA1')   #auto range up and down
+            print('sens level -40')
+        elif float(self.esmb_lev) >= 0:
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
+            print('sens level -60')
+        else:
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
+            print('sens level -80')
         time.sleep(4)
+
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         self.instance.write('CHBPWSPA') # TODO ez nem channel A specifikus?
         # time.sleep(0.5)
@@ -218,9 +228,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n',
                                                                 read_termination='\n')
-            self.esmb_instance = self.resource_manager.open_resource(
-               esmb_ip_addr,
-                write_termination='\n', read_termination='\n')
+            self.esmb_instance = self.resource_manager.open_resource(esmb_ip_addr,
+                                                                write_termination='\n',
+                                                                read_termination='\n')
 
         fft_calculations_instance = fft_func.Fft_functions()
 
@@ -345,9 +355,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
 
-            print("esmb lev:" + str(self.esmb_measure))
-            print('curr shift k fact:' + str(self.k_fact))
-
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq), spectrum_array, self.start_freq, self.span)
 
             # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),s
@@ -358,8 +365,10 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             else:
                 self.amp_k_fact = 0
 
-            print("values from avg:"+str(self.values))
-            print('highest:' + str(self.esmb_instance.query('SENS:DATA?')))
+            print("values from avg : "+str(self.values))
+            print('curr esmb level : ' + str(self.esmb_instance.query('SENS:DATA?')))
+            print("curr esmb k_fact: " + str(self.amp_k_fact))
+            print('curr ant k fact : ' + str(self.k_fact))
 
             yield dict(
                 time=time.time(),
