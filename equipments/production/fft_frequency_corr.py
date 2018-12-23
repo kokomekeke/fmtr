@@ -146,12 +146,11 @@ class EquipmentFftFrequencyCorr(Equipment):
         while (i <= 100):
             try:
                 raw_level = str((self.ek_instance.query('A00L?')))
-                print('raw level:' + str(raw_level))
+                print('curr raw level: ' + str(raw_level))
                 raw_level.split()
                 self.compensation_level = raw_level.strip('\nL')
-                print('curr comp lev:' + str(self.compensation_level))
+                print('curr comp lev : ' + str(self.compensation_level))
                 if raw_level == '\nP0' or raw_level == '\nP1':
-
                     self.logger.info('EK seral req fail')
                 elif i == 100:
                     self.compensation_level = 0
@@ -166,17 +165,19 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
         try:
-            measurement = int(self.compensation_level[:1])
-            # print("ek measurement send to:" + str(measurement))
+            measurement = int(self.compensation_level) #itt volt egy [:1] utana amirol nem tudom h mi, de olyan mintha csak az elso karaktert szedte volna ki a stringbol...
         except:
             app.kernel().app.logger.warning("Occured a DATA fault in ek fft production")
-            measurement=0
+            measurement = 0
 
-        # print('ez a dgc szintje' + str(measurement))
         # measurement=10
+        print('curr dgc level: ' + str(measurement))
+
         self.ek_instance.write('A00R2')  # set to DGC
 
-        self.ek_instance.write('A00D' + str(int(measurement) - 6))
+        self.ek_instance.write('A00D' + str(int(measurement) -6))
+        time.sleep(2.5)
+        # print('ek erosites erre all be: '+str(self.ek_instance.query('A00R?')))
 
         #END of EK 895 config ######################################################################################
         # self.instance.write('SRQ1')
@@ -199,23 +200,29 @@ class EquipmentFftFrequencyCorr(Equipment):
         else:
             self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
-        self.write_instance('SENS' + str(self.ch_selector) + '0')
-        #time.sleep(0.5)
-        # TODO calculation sensitivity level
-        # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
-        #self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens, #TODO try to set it to auto
-        #self.instance.write('SENS'+str(self.ch_selector)+'1')  #auto sensitivity
-        time.sleep(2)
-        # TODO sensitivity setting
-        # TODO realization the reason of the overload
-        #self.instance.write('SENS'+str(self.ch_selector)+'DV-10')
+        self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
+        time.sleep(0.5)
 
+        # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
+
+        self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
+        # self.instance.write('SENS'+str(self.ch_selector)+'1')  # auto sensitivity
+        time.sleep(2)
+
+        # TODO sensitivity setting avoding overload
+
+        print('beallitott kompenzacios jelszint: ' + str(measurement))
+
+        self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # by default -10
         if float(measurement) >= 60:
-            self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
-        elif float(measurement) >= 40:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
-        else:
+            print ('sens level -40')
+        elif float(measurement) >= 40:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
+            print ('sens level -60')
+        else:
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
+            print ('sens level -80')
         time.sleep(0.5)
 
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
