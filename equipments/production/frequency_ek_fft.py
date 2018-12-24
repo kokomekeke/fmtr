@@ -165,8 +165,8 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         self.ek_instance.write('A00R2')  # set to DGC
 
-        # self.ek_instance.write('A00D' + str(measurement-6)) # DGC beallitasa
-        self.ek_instance.write('A00D120')
+        self.ek_instance.write('A00D' + str(int(measurement)-6)) # DGC szint beallitasa szint -6dB re
+        # self.ek_instance.write('A00D120')
         time.sleep(0.5)
         # print('ek erosites erre all be: '+str(self.ek_instance.query('A00R?')))
 
@@ -401,7 +401,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             time.sleep(0.01)
 
         self.normalization_level=self.compensation_level
-        self.logger.info('EK-FFT occured normaization lev;' + str(self.normalization_level))
+        self.logger.info('EK-FFT-FS occured normaization lev;' + str(self.normalization_level))
 
         #self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))
 
@@ -438,12 +438,10 @@ class EquipmentFrequencyEKFFT(Equipment):
         max_in_trac=max(self.values)
             #print('curr max in values bef:' + str(max(self.values)))
 
-
         self.values=fft_calculations_instance.trace_normalization(-float(max_in_trac)+float(self.normalization_level)-float(120), self.values)
 
         self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
-
         self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
                 120 + float(self.k_fact), 0, self.values, self.start_freq,
                 self.span)
