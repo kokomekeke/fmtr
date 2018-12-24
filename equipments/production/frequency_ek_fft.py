@@ -106,10 +106,10 @@ class EquipmentFrequencyEKFFT(Equipment):
         # print('erre atall'+str(self.instance.query('A00R?')))
         # print('ek frei:' + str(self.ek_freq))
         self.ek_instance.write('A00F' + str(int(self.ek_freq)))
-        self.ek_instance.write('A00R0')
+        # self.ek_instance.write('A00R0')
         self.ek_instance.write('A00DWC' + str(self.ek_meas_time))
         # ezt a szunetet miert irjuk ki? nem okoz ez valami ismeretlen parancs valaszt?
-        self.ek_instance.write(" ")
+        # self.ek_instance.write(" ")
 
         # set demodulation mode
         if self.ek_dem == "AM":
@@ -139,7 +139,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                 print('raw level:' + str(raw_level))
                 raw_level.split()
                 self.compensation_level = raw_level.strip('\nL')
-                print('curr comp lev:' + str(self.compensation_level))
+                print('curr comp lev :' + str(self.compensation_level))
                 if raw_level == '\nP0' or raw_level == '\nP1':
                     self.logger.info('EK seral req fail')
                 elif i == 100:
@@ -161,12 +161,13 @@ class EquipmentFrequencyEKFFT(Equipment):
             measurement=0
 
         # measurement=10
-        print('curr dgc level: ' + str(measurement))
+        print('curr measurement: ' + str(measurement))
 
         self.ek_instance.write('A00R2')  # set to DGC
 
-        self.ek_instance.write('A00D' + str(int(measurement) - 6))
-        time.sleep(2.5)
+        self.ek_instance.write('A00D' + str(int(measurement)-6)) # DGC szint beallitasa szint -6dB re
+        # self.ek_instance.write('A00D120')
+        time.sleep(0.5)
         # print('ek erosites erre all be: '+str(self.ek_instance.query('A00R?')))
 
         #END of EK 895 config ######################################################################################
@@ -201,9 +202,17 @@ class EquipmentFrequencyEKFFT(Equipment):
 
         # TODO sensitivity setting avoding overload
 
-        print('beallitott kompenzacios jelszint: ' + str(measurement))
+        print('mert jelszint  : ' + str(measurement))
+        sens_level=measurement-120+6 # dbuV to dBV conversion and add 6dB margin
+        if sens_level <= -60:
+            sens_level = -60 # limit the lower sens level to -60
+        print('curr sens level: ' + str(sens_level))
 
-        self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # by default -10
+        self.instance.write('SENS'+str(self.ch_selector)+'DV'+str(sens_level))
+        time.sleep(0.5)
+
+
+        """
         if float(measurement) >= 60:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
             print ('sens level -40')
@@ -214,6 +223,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
             print ('sens level -80')
         time.sleep(0.5)
+        """
 
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
@@ -391,7 +401,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             time.sleep(0.01)
 
         self.normalization_level=self.compensation_level
-        self.logger.info('EK-FFT occured normaization lev;' + str(self.normalization_level))
+        self.logger.info('EK-FFT-FS occured normaization lev;' + str(self.normalization_level))
 
         #self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))
 
@@ -428,12 +438,10 @@ class EquipmentFrequencyEKFFT(Equipment):
         max_in_trac=max(self.values)
             #print('curr max in values bef:' + str(max(self.values)))
 
-
         self.values=fft_calculations_instance.trace_normalization(-float(max_in_trac)+float(self.normalization_level)-float(120), self.values)
 
         self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
-
         self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
                 120 + float(self.k_fact), 0, self.values, self.start_freq,
                 self.span)

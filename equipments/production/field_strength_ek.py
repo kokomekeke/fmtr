@@ -151,7 +151,7 @@ class EquipmentFieldStrengthEK(Equipment):
         # measurement=10
         self.instance.write('A00R2')  # set to DGC
 
-        self.instance.write('A00D' + str(int(measurement) - 6))
+        self.instance.write('A00D' + str(int(measurement)-6))
 
 
 
