@@ -86,13 +86,27 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
         self.esmb_instance.write('BAND ' + str(esmb_bw) + ' Hz')
-        self.esmb_instance.write('INP:ATT:MODE LOWD')
-        self.esmb_instance.write('INP:ATT:AUTO OFF')
+        self.esmb_instance.write('INP:ATT:MODE LOWN')
+        # self.esmb_instance.write('INP:ATT:AUTO ON')
+        # self.esmb_instance.write('INP:ATT:MANUAL ON')
         self.esmb_instance.write('MEAS:TIME ' + str(esmb_meas_time) + ' ms')
         self.esmb_instance.write('DET ' + esmb_det)
         self.esmb_instance.write('DEM ' + esmb_dem)
         self.esmb_instance.write('*TRG')
-        self.esmb_lev = self.esmb_instance.query('SENS:DATA?')
+
+        #itt vissza olvassuk az attenuatort
+        att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
+        print('curr esmb att status: ' + str(att_stat))
+        if att_stat == 1:
+            amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+        else:
+            amp_k_fact = 0
+        print('curr esmb attenuator: ' + str(amp_k_fact) +' dB')
+
+
+        self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
+        print('curr esmb meas level: ' + str(self.esmb_lev) +' dBuV')
+
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
@@ -103,8 +117,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         # delay 5.5sec
 
         # TODO temporary
-        #self.instance.write('DUALT')
-        time.sleep(1)
+        # self.instance.write('DUALT')
+        # time.sleep(1)
         if self.ch_selector == 'A':
             self.instance.write('CHANNEL1')  # refer to A
         else:
@@ -117,19 +131,20 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # TODO calculation sensitivity level
 
-        print('curr esmb level: ' + str(self.esmb_lev) +' dBuV')
-        sens_level = int(float(self.esmb_lev) - 120 + 6 + 30)  # dbuV to dBV conversion and add 6dB margin and 30dB gain of esmb
+        # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
+        sens_level = int(float(self.esmb_lev) - 120 + 6 + 40)  # dbuV to dBV conversion and add 6dB margin and 30dB gain of esmb
         if sens_level <= -60:
             sens_level = -60  # limit the lower sens level to -60
         print('curr sens level: ' + str(sens_level) +' dBV')
 
         self.instance.write('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
+        # print('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
         time.sleep(0.5)
 
         """
         if float(self.esmb_lev) >= 60:
-            self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # manual sens level
-            print('sens level 0')
+            self.instance.write('SENS'+str(self.ch_selector)+'DV30')  # manual sens level
+            print('sens level 30')
         elif float(self.esmb_lev) >= 40:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
             print('sens level -20')
@@ -146,7 +161,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         """
 
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
-        self.instance.write('CHBPWSPA') # TODO ez nem channel A specifikus?
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
         self.instance.write('STOP')
@@ -159,9 +173,9 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         self.instance.write('SINGLET')  # single display mode
         time.sleep(0.5)
-        self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
-        time.sleep(0.5)
-        self.instance.write('CHASPCTI') # TODO ez nem channel A specifikus?
+        # self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
+        # time.sleep(0.5)
+        self.instance.write('CH' + str(self.ch_selector) + 'SPCTI')
         time.sleep(0.5)
 
         self.instance.write(str(window))
@@ -239,9 +253,10 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
         else:
             self.amp_k_fact = 0
-            # TODO temporary
-            # self.instance.write('DUALT')
-            # time.sleep(2)
+
+        # TODO temporary
+        # self.instance.write('DUALT')
+        # time.sleep(2)
 
         self.delay_non_blocking(15 + 10, "PREPARE")
         # 15 sec delay
@@ -267,17 +282,19 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(2.5)
 
         start = datetime.datetime.now().timestamp()
-        fft_delay = self.no_val / self.span
+        # fft_delay = self.no_val / self.span
         # fft_delay = fft_delay+int(avg_no)
         # fft_delay = fft_delay+5 #kell meg 5sec az adat atvitelre
         try:
-            self.no_val = int(self.query_instance('REQDTN').split(' ')[1])-1
+            self.no_val = int(self.query_instance('REQDTN'))
         except Exception as ex:
             self.no_val=800
-            self.logger.error('ESMB-FFT corr occured error in data num req;' + str(ex))
-        self.logger.debug('Queried number of values: %s', self.no_val)
+            self.logger.error('ESMB-FFT-CORR occured error in data num req: ' + str(ex))
+        print('queried number of values: ' + str(self.no_val))
+        # self.logger.debug('queried number of values: ', str(self.no_val))
 
-        self.delay_blocking((self.no_val - 1) / self.span, "MEASURE")
+        fft_delay = int(self.no_val / self.span)+1
+        self.delay_blocking(fft_delay, "MEASURE")
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(10.0, "READOUT")
         
@@ -300,14 +317,15 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # TODO exception handling to prevent not expected data
 
-        print('trace.........:' + str(trace))
+        print('trace raw.........: ' + str(trace))
 
         trac = trace.split(' ')[1]
-        print('trac..........: ', trac)
+        print('trace split.......: ', trac)
+
         # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
         trac_elem = trac.split(',')
-        print('trac len:' + str(len(trac_elem)))
-        print('trac elements:' + str(trac_elem))
+        print('trac len..........: ' + str(len(trac_elem)))
+        print('trac elements.....: ' + str(trac_elem))
         self.no_val = len(trac_elem)
         trac = ""
         for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
@@ -337,7 +355,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         if float(min(spectrum_array)) < -800:
             print('goto config')
             # TODO goto config, begin process again
-            self.config(parameters=parameters)
+            # self.config(parameters=parameters)
         else:
             # print('s1', spectrum)
 
