@@ -99,7 +99,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
-        self.delay_non_blocking(35.0, 'CONFIG')
+        self.delay_non_blocking(30.0, 'CONFIG')
         # delay 5.5 sec
 
         # TODO temporary
@@ -115,16 +115,18 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         # self.instance.write('DEL2')  # set EOI at the instrument
 
-        self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
-        # self.instance.write('SENS'+str(self.ch_selector)+'1')  # auto sensitivity
-        # self.instance.write('AUTORNG'+str(self.ch_selector)+'1')   #auto range up and down
-        time.sleep(2)
-
         # TODO sensitivity setting avoding overload
 
-        print('kiolvasott esmb jelszint: ' + str(self.esmb_lev))
+        print('curr esmb level: ' + str(self.esmb_lev) +' dBuV')
+        sens_level = int(float(self.esmb_lev) - 120 + 6 + 30)  # dbuV to dBV conversion and add 6dB margin and 30dB gain of esmb
+        if sens_level <= -60:
+            sens_level = -60  # limit the lower sens level to -60
+        print('curr sens level: ' + str(sens_level) +' dBV')
 
-        self.instance.write('SENSADV0') #in the case of fixed
+        self.instance.write('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
+        time.sleep(0.5)
+
+        """
         if float(self.esmb_lev) >= 60:
             self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # manual sens level
             print('sens level 0')
@@ -141,6 +143,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
             print('sens level -80')
         time.sleep(0.5)
+        """
 
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)

@@ -99,42 +99,52 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
+        self.delay_non_blocking(30.0, 'CONFIG')
+        # delay 5.5sec
 
-        self.delay_non_blocking(57.0, 'CONFIG')
-
-        # delay 1.5sec
-
-        # print('REQER----------------')
-        # self.instance.write('++addr 8')
-        # self.instance.write('++auto 0')
-        # buff = self.instance.write('REQER')
-        # print('write1.: ', buff)
+        # TODO temporary
+        #self.instance.write('DUALT')
+        time.sleep(1)
         if self.ch_selector == 'A':
             self.instance.write('CHANNEL1')  # refer to A
         else:
             self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
+        self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
+        time.sleep(0.5)
 
-        time.sleep(2)
+        # self.instance.write('DEL2')  # set EOI at the instrument
 
-        self.instance.write('DEL2')  # set EOI at the instrument
-        time.sleep(4)
-
-        # delay 5.5 sec
         # TODO calculation sensitivity level
 
-        self.instance.write('SENS' + str(self.ch_selector) + '0')  # manual sens
-        # self.instance.write('SENSA1')  #auto sensitivity
+        print('curr esmb level: ' + str(self.esmb_lev) +' dBuV')
+        sens_level = int(float(self.esmb_lev) - 120 + 6 + 30)  # dbuV to dBV conversion and add 6dB margin and 30dB gain of esmb
+        if sens_level <= -60:
+            sens_level = -60  # limit the lower sens level to -60
+        print('curr sens level: ' + str(sens_level) +' dBV')
+
+        self.instance.write('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
         time.sleep(0.5)
-        # self.instance.write('SENSADV-35') #in the case of fixed
+
+        """
         if float(self.esmb_lev) >= 60:
-            self.instance.write('SENS' + str(self.ch_selector) + 'DV0')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # manual sens level
+            print('sens level 0')
         elif float(self.esmb_lev) >= 40:
-            self.instance.write('SENS' + str(self.ch_selector) + 'DV-20')  # manual sens level
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
+            print('sens level -20')
+        elif float(self.esmb_lev) >= 20:
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
+            print('sens level -40')
+        elif float(self.esmb_lev) >= 0:
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
+            print('sens level -60')
         else:
-            self.instance.write('SENS' + str(self.ch_selector) + 'DV-40')  # manual sens level
-        # self.instance.write('AUTORNGA1')   #auto range up and down
-        time.sleep(4)
+            self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
+            print('sens level -80')
+        time.sleep(0.5)
+        """
+
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         self.instance.write('CHBPWSPA') # TODO ez nem channel A specifikus?
         # time.sleep(0.5)
