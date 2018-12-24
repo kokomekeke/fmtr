@@ -165,8 +165,9 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         self.ek_instance.write('A00R2')  # set to DGC
 
-        self.ek_instance.write('A00D' + str(int(measurement) -6))
-        time.sleep(2.5)
+        self.ek_instance.write('A00D' + str(int(measurement)-6)) # DGC szint beallitasa szint -6dB re
+        # self.ek_instance.write('A00D120')
+        time.sleep(0.5)
         # print('ek erosites erre all be: '+str(self.ek_instance.query('A00R?')))
 
         #END of EK 895 config ######################################################################################
@@ -201,9 +202,17 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # TODO sensitivity setting avoding overload
 
-        print('beallitott kompenzacios jelszint: ' + str(measurement))
+        print('mert jelszint  : ' + str(measurement))
+        sens_level=measurement-120+6 # dbuV to dBV conversion and add 6dB margin
+        if sens_level <= -60:
+            sens_level = -60 # limit the lower sens level to -60
+        print('curr sens level: ' + str(sens_level))
 
-        self.instance.write('SENS'+str(self.ch_selector)+'DV0')  # by default -10
+        self.instance.write('SENS'+str(self.ch_selector)+'DV'+str(sens_level))
+        time.sleep(0.5)
+
+
+        """
         if float(measurement) >= 60:
             self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
             print ('sens level -40')
@@ -214,6 +223,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
             print ('sens level -80')
         time.sleep(0.5)
+        """
 
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
@@ -426,14 +436,12 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             # obw számítás, polinomiálás
         max_in_trac = max(self.values)
-        self.values = fft_calculations_instance.trace_normalization(
-            -float(max_in_trac) + float(self.normalization_level) - float(120), self.values)
+            # print('curr max in values bef:' + str(max(self.values)))
 
-        # obw számítás, polinomiálás
+        self.values = fft_calculations_instance.trace_normalization(-float(max_in_trac) + float(self.normalization_level) - float(120), self.values)
 
         self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                            self.span)
-
         self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
             120 + float(self.k_fact), float(self.ek_freq) - float(self.center_freq), self.values, self.start_freq,
             self.span)
