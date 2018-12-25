@@ -113,12 +113,10 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.instance.write('SRQ1')
         # time.sleep(0.5)
-        self.delay_non_blocking(30.0, 'CONFIG')
-        # delay 5.5sec
 
-        # TODO temporary
-        # self.instance.write('DUALT')
-        # time.sleep(1)
+        self.delay_non_blocking(15+5, 'CONFIG')
+
+        # delay 2.5sec
         self.instance.write('STOP') # ha esetleg menne valami a futo meres leallitasa
         time.sleep(0.5)
         self.instance.write('MSPECTRM')
@@ -130,14 +128,13 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.instance.write('SINGLET')  # single display mode
         time.sleep(0.5)
 
+        # delay 12.5sec
         self.instance.write('FRANGKHZ100')  #set up the upper frequency range to 100KHz
         time.sleep(2.5)
         # self.instance.write('STRFHZ0')
         # time.sleep(5)
         # self.instance.write('STPFHZ80000')
         # time.sleep(5)
-
-
         print('curr start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         self.start_freq_m = int(1000 * self.start_freq)
         self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
@@ -146,7 +143,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
 
-
+        # delay 1.5sec
         if self.ch_selector == 'A':
             self.instance.write('CHANNEL1')  # refer to A
         else:
