@@ -130,14 +130,14 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.instance.write('SINGLET')  # single display mode
         time.sleep(0.5)
 
-        self.instance.write('FRANGKHZ10')  #set up the upper frequency range to 100KHz
+        self.instance.write('FRANGKHZ100')  #set up the upper frequency range to 100KHz
         time.sleep(2.5)
         # self.instance.write('STRFHZ0')
         # time.sleep(5)
         # self.instance.write('STPFHZ80000')
         # time.sleep(5)
 
-        """    
+
         print('curr start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         self.start_freq_m = int(1000 * self.start_freq)
         self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
@@ -145,7 +145,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.stop_freq_m = int(1000 * self.stop_freq)
         self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
-        """
+
 
         if self.ch_selector == 'A':
             self.instance.write('CHANNEL1')  # refer to A
