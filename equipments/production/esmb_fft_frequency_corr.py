@@ -86,9 +86,9 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
         self.esmb_instance.write('BAND ' + str(esmb_bw) + ' Hz')
-        self.esmb_instance.write('INP:ATT:MODE LOWN')
-        # self.esmb_instance.write('INP:ATT:AUTO ON')
-        # self.esmb_instance.write('INP:ATT:MANUAL ON')
+        self.esmb_instance.write('INP:ATT:MODE NORM')
+        self.esmb_instance.write('INP:ATT:AUTO ON')
+        # self.esmb_instance.write('INP:ATT:STAT OFF')
         self.esmb_instance.write('MEAS:TIME ' + str(esmb_meas_time) + ' ms')
         self.esmb_instance.write('DET ' + esmb_det)
         self.esmb_instance.write('DEM ' + esmb_dem)
@@ -119,20 +119,50 @@ class EquipmentFftFrequencyCorr(Equipment):
         # TODO temporary
         # self.instance.write('DUALT')
         # time.sleep(1)
+        self.instance.write('STOP') # ha esetleg menne valami a futo meres leallitasa
+        time.sleep(0.5)
+        self.instance.write('MSPECTRM')
+        time.sleep(0.5)
+        self.instance.write('POWERSCP')
+        time.sleep(0.5)
+        self.instance.write('LINFRES')
+        time.sleep(0.5)
+        self.instance.write('SINGLET')  # single display mode
+        time.sleep(0.5)
+
+        self.instance.write('FRANGKHZ10')  #set up the upper frequency range to 100KHz
+        time.sleep(2.5)
+        # self.instance.write('STRFHZ0')
+        # time.sleep(5)
+        # self.instance.write('STPFHZ80000')
+        # time.sleep(5)
+
+        """    
+        print('curr start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+        self.start_freq_m = int(1000 * self.start_freq)
+        self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
+        time.sleep(5)
+        self.stop_freq_m = int(1000 * self.stop_freq)
+        self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
+        time.sleep(5)
+        """
+
         if self.ch_selector == 'A':
             self.instance.write('CHANNEL1')  # refer to A
         else:
             self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
+
+        # ide kell meg input valasztas +/- GND as AC coupling
+        # ide kell meg AC coupling beallitas
+
         self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
         time.sleep(0.5)
-
-        # self.instance.write('DEL2')  # set EOI at the instrument
 
         # TODO calculation sensitivity level
 
         # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
-        sens_level = int(float(self.esmb_lev) - 120 + 6 + 40)  # dbuV to dBV conversion and add 6dB margin and 30dB gain of esmb
+        sens_level = int(float(self.esmb_lev)-120+6+10+20)  # dbuV to dBV conversion and add 6dB margin and 10dB gain of esmb preamp (ATT:MODE LOWD/NORM)
         if sens_level <= -60:
             sens_level = -60  # limit the lower sens level to -60
         print('curr sens level: ' + str(sens_level) +' dBV')
@@ -163,41 +193,14 @@ class EquipmentFftFrequencyCorr(Equipment):
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
-        self.instance.write('STOP')
-        time.sleep(0.5)
-        self.instance.write('MSPECTRM')
-        time.sleep(0.5)
-        self.instance.write('POWERSCP')
-        time.sleep(0.5)
-        self.instance.write('LINFRES')
-        time.sleep(0.5)
-        self.instance.write('SINGLET')  # single display mode
-        time.sleep(0.5)
-        # self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
+        # self.instance.write('CH' + str(self.ch_selector) + 'SPCTI')
         # time.sleep(0.5)
-        self.instance.write('CH' + str(self.ch_selector) + 'SPCTI')
-        time.sleep(0.5)
 
-        self.instance.write(str(window))
+        # self.instance.write(str(window))
         # self.instance.write('LAGWHANN')
         # self.instance.write('LAGWRECT')
-        time.sleep(0.5)
+        # time.sleep(0.5)
 
-        # self.instance.write('FRANGKHZ80')  #set up the upper frequency range to 80KHz
-        # time.sleep(2.5)
-        self.instance.write('STRFHZ0')
-        time.sleep(5)
-        self.instance.write('STPFHZ80000')
-        time.sleep(5)
-
-        print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
-        # 5.0 sec
-        self.start_freq_m = int(1000 * self.start_freq)
-        self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
-        time.sleep(5)
-        self.stop_freq_m = int(1000 * self.stop_freq)
-        self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
-        time.sleep(5)
 
         # self.instance.write('YSCAUTO')
         # time.sleep(2.5)
@@ -254,9 +257,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         else:
             self.amp_k_fact = 0
 
-        # TODO temporary
-        # self.instance.write('DUALT')
-        # time.sleep(2)
+
 
         self.delay_non_blocking(15 + 10, "PREPARE")
         # 15 sec delay
@@ -274,9 +275,9 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.write_instance('AVGLIMIT' + avg_no)
             time.sleep(2.5)
 
-        self.write_instance('AVGREJEC0')
+        self.write_instance('AVGREJEC0') # ez itt micsoda?
         time.sleep(2.5)
-        self.write_instance('AVGOVLMX')
+        self.write_instance('AVGOVLMX') #ez itt micsoda?
         time.sleep(2.5)
         self.write_instance('START')  # itt inditjuk az atlagolast
         time.sleep(2.5)
