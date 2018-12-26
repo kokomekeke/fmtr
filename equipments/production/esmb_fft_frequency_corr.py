@@ -86,9 +86,9 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
         self.esmb_instance.write('BAND ' + str(esmb_bw) + ' Hz')
-        self.esmb_instance.write('INP:ATT:MODE NORM')
-        self.esmb_instance.write('INP:ATT:AUTO ON')
-        # self.esmb_instance.write('INP:ATT:STAT OFF')
+        self.esmb_instance.write('INP:ATT:MODE LOWD')
+        self.esmb_instance.write('INP:ATT:AUTO OFF')
+        self.esmb_instance.write('INP:ATT:STAT OFF')
         self.esmb_instance.write('MEAS:TIME ' + str(esmb_meas_time) + ' ms')
         self.esmb_instance.write('DET ' + esmb_det)
         self.esmb_instance.write('DEM ' + esmb_dem)
@@ -105,8 +105,11 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
         self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
+        time.sleep(0.5)
         print('curr esmb meas level: ' + str(self.esmb_lev) +' dBuV')
-
+        self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
+        time.sleep(0.5)
+        print('curr esmb meas level: ' + str(self.esmb_lev) + ' dBuV')
 
         # self.instance.timeout = 5000 #tmo in ms
         self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
@@ -149,6 +152,9 @@ class EquipmentFftFrequencyCorr(Equipment):
         else:
             self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
+        self.instance.write('PINPUT1')  # pos inp input
+        self.instance.write('MINPUT0')  # neg imp gnd
+
 
         # ide kell meg input valasztas +/- GND as AC coupling
         # ide kell meg AC coupling beallitas
@@ -159,7 +165,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         # TODO calculation sensitivity level
 
         # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
-        sens_level = int(float(self.esmb_lev)-120+6+10+20)  # dbuV to dBV conversion and add 6dB margin and 10dB gain of esmb preamp (ATT:MODE LOWD/NORM)
+        sens_level = int(float(self.esmb_lev)-120+20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
+        # sens_level=0
         if sens_level <= -60:
             sens_level = -60  # limit the lower sens level to -60
         print('curr sens level: ' + str(sens_level) +' dBV')
@@ -201,6 +208,11 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.instance.write('YSCAUTO')
         # time.sleep(2.5)
+
+        self.instance.write('YSCUPDB'+ str(sens_level))
+        time.sleep(0.5)
+        self.instance.write('YSCLOWDB'+ str(sens_level-100))
+        time.sleep(0.5)
 
         # end of frequency req and set
 
@@ -296,7 +308,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.delay_blocking(self.avg_no, "AVERAGE")
         self.delay_non_blocking(10.0, "READOUT")
         
-        # 5sec avg disply bekapcsolas
+        # 5sec avg display bekapcsolas
         self.write_instance('CH'+str(self.ch_selector)+'PWSPA')
         time.sleep(5.0)
 
