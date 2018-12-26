@@ -86,7 +86,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
         self.esmb_instance.write('BAND ' + str(esmb_bw) + ' Hz')
-        self.esmb_instance.write('INP:ATT:MODE LOWD')
+        self.esmb_instance.write('INP:ATT:MODE LOWN')
         self.esmb_instance.write('INP:ATT:AUTO OFF')
         self.esmb_instance.write('INP:ATT:STAT OFF')
         self.esmb_instance.write('MEAS:TIME ' + str(esmb_meas_time) + ' ms')
@@ -366,38 +366,30 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.logger.warning('occured instrument error during readout')
             # print('goto config')
             # TODO goto config, begin process again
-            self.config(parameters=parameters)
+            # self.config(parameters=parameters)
         else:
             # print('spectrum_array: ', spectrum_array)
 
             #TODO to treat avg both in eq and numerically not required!!!
+            """
             self.spectrum_array_old=spectrum_array
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
                 self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array, self.count)
             else:
                 self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
+            """
 
             # obw számítás, polinomiálás
 
             self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
                                                                                self.span)
-
-            print("esmb lev:" + str(self.esmb_measure))
-            print('curr shift k fact:' + str(self.k_fact))
-
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq, self.span)
 
             # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),s
 
-            att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
-            if att_stat == 1:
-                self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
-            else:
-                self.amp_k_fact = 0
-
-            print("values from avg:"+str(self.values))
-            print('highest:'+str(self.esmb_instance.query('SENS:DATA?')))
+            # print("curr esmb level:" + str(self.esmb_measure))
+            # print('curr esmb kfact:' + str(self.k_fact))
 
             yield dict(
                 time=time.time(),
