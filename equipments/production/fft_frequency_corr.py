@@ -182,7 +182,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
-        self.delay_non_blocking(30.0, 'CONFIG')
+        self.delay_non_blocking(20.0, 'CONFIG')
         # delay 5.5 sec
 
         # TODO temporary
@@ -195,7 +195,14 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
         time.sleep(0.5)
+        self.instance.write('PINPUT1')  # pos inp input
+        self.instance.write('MINPUT0')  # neg imp gnd
+        self.instance.write('COUPLE1')  # AC coupling
 
+
+        # 5sec avg disply bekapcsolas
+        self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
+        time.sleep(5.0)
         # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
 
         self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
@@ -227,6 +234,11 @@ class EquipmentFftFrequencyCorr(Equipment):
             print ('sens level -80')
         time.sleep(0.5)
         """
+
+        self.instance.write('YSCUPDB' + str(sens_level))
+        time.sleep(0.5)
+        self.instance.write('YSCLOWDB' + str(sens_level - 100))
+        time.sleep(0.5)
 
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
@@ -266,8 +278,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.stop_freq_m = int(1000 * self.stop_freq)
         self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
-        self.instance.write('YSCUPDB'+str(sens_level))
-        time.sleep(2.5)
 
         # end of frequency req and set
 
