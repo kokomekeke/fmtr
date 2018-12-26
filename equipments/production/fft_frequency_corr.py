@@ -195,6 +195,10 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
         time.sleep(0.5)
+        self.instance.write('PINPUT1')  # pos inp input
+        self.instance.write('MINPUT0')  # neg imp gnd
+        self.instance.write('COUPLE1')  # AC coupling
+
 
         # 5sec avg disply bekapcsolas
         self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
