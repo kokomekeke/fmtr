@@ -161,7 +161,9 @@ class EquipmentFftFrequencyCorr(Equipment):
             measurement = 0
 
         # measurement=10
-        print('curr dgc level: ' + str(measurement))
+        print('curr measurement: ' + str(measurement))
+
+        self.ek_instance.write('A00IF1,1,12000')  # set IF Frequ to 12KHz
 
         self.ek_instance.write('A00R2')  # set to DGC
 
@@ -255,7 +257,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         print('act start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
         self.instance.write('STRFHZ0')
         time.sleep(5)
-        self.instance.write('STPFHZ80000')
+        self.instance.write('STPFHZ20000')
         time.sleep(5)
 
         self.start_freq_m = int(1000 * self.start_freq)
@@ -264,8 +266,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.stop_freq_m = int(1000 * self.stop_freq)
         self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
-        #self.instance.write('YSCAUTO')
-        #time.sleep(2.5)
+        self.instance.write('YSCUPDB'+str(sens_level))
+        time.sleep(2.5)
 
         # end of frequency req and set
 
