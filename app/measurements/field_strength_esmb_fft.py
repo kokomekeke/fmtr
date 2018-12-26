@@ -223,7 +223,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
                 current_x = (start + (step * index))
                 # Frekvencia korrekció a kimért változóból
-                frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
+                frequency_corrected_current_x = current_x - self.equipment_params['esmb_fft_freq_error']
 
                 chart_data.append(dict(
                     x=frequency_corrected_current_x,
@@ -266,7 +266,7 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
 
                 current_x = (start + (step * index * self.config['data_chunks_len']))
                 # Frekvencia korrekció a kimért változóból
-                frequency_corrected_current_x = current_x + self.equipment_params['esmb_fft_freq_error']
+                frequency_corrected_current_x = current_x - self.equipment_params['esmb_fft_freq_error']
 
                 chart_data.append(dict(
                     x=frequency_corrected_current_x,
@@ -356,9 +356,9 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         seek_freq = round(kwargs['highest']['seek_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq))
 
         # Frekvencia korrekció a kimért változóból
-        frequency_corrected_left_freq = left_freq + self.equipment_params['esmb_fft_freq_error']
-        frequency_corrected_right_freq = right_freq + self.equipment_params['esmb_fft_freq_error']
-        frequency_corrected_seek_freq = seek_freq + self.equipment_params['esmb_fft_freq_error']
+        frequency_corrected_left_freq = left_freq - self.equipment_params['esmb_fft_freq_error']
+        frequency_corrected_right_freq = right_freq - self.equipment_params['esmb_fft_freq_error']
+        frequency_corrected_seek_freq = seek_freq - self.equipment_params['esmb_fft_freq_error']
         #print('corrected OBW value left:'+str(frequency_corrected_left_freq))
         #print('corrected OBW value right:' + str(frequency_corrected_left_freq))
         self.logger.info('ESMB-FFT corrected OBW value left:' + str(frequency_corrected_left_freq))
