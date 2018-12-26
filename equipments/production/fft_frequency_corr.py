@@ -182,7 +182,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         # self.write_instance('SRQ1')
         # time.sleep(0.5)
-        self.delay_non_blocking(30.0, 'CONFIG')
+        self.delay_non_blocking(20.0, 'CONFIG')
         # delay 5.5 sec
 
         # TODO temporary
@@ -196,6 +196,9 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
         time.sleep(0.5)
 
+        # 5sec avg disply bekapcsolas
+        self.instance.write('CH'+str(self.ch_selector)+'PWSPA')
+        time.sleep(5.0)
         # self.write_instance('DEL0') #cr+lf+eoi (1-LF) delimiter can be use
 
         self.instance.write('SENS'+str(self.ch_selector)+'0')  # manual sens
