@@ -204,6 +204,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         print('mert jelszint  : ' + str(measurement))
         sens_level=measurement-120+6 # dbuV to dBV conversion and add 6dB margin
+        sens_level = 10  # mivel az EK kimenet 0dBm re all be az agc vel ide kell allitani
         if sens_level <= -60:
             sens_level = -60 # limit the lower sens level to -60
         print('curr sens level: ' + str(sens_level))
