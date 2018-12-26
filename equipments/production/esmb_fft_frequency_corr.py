@@ -371,19 +371,19 @@ class EquipmentFftFrequencyCorr(Equipment):
             # print('spectrum_array: ', spectrum_array)
 
             # TODO to treat avg both in eq and numerically not required!!!
-            """
+
             self.spectrum_array_old = spectrum_array
             self.count += 1
             if parameters['avg_mode_f'] == 'LINEAR':
                 self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array,                                                           self.count)
             else:
                 self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
-            """
+
 
             # obw számítás, polinomiálás
 
-            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
-                                                                               self.span)
+            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq, self.span)
+
             self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq, self.span)
 
             self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),self.highest['seek_freq'])
