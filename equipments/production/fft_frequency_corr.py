@@ -228,6 +228,11 @@ class EquipmentFftFrequencyCorr(Equipment):
         time.sleep(0.5)
         """
 
+        self.instance.write('YSCUPDB' + str(sens_level))
+        time.sleep(0.5)
+        self.instance.write('YSCLOWDB' + str(sens_level - 100))
+        time.sleep(0.5)
+
         # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
         # time.sleep(0.5)
         # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
@@ -266,8 +271,6 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.stop_freq_m = int(1000 * self.stop_freq)
         self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
         time.sleep(5)
-        self.instance.write('YSCUPDB'+str(sens_level))
-        time.sleep(2.5)
 
         # end of frequency req and set
 
