@@ -17,6 +17,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-item/paper-item.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
+<link rel="import" href="../bower_components/paper-tabs/paper-tab.html">
+<link rel="import" href="../bower_components/iron-pages/iron-pages.html">
 <link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
 <link rel="import" href="../bower_components/moment-js/moment-js.html">
 <link rel="import" href="fmeter-icons.html">
@@ -52,11 +55,17 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             .sidebar {
-                width: 250px;
+                width: 290px;
             }
 
+            .segment-list {
+                padding: 5px;
+            }
 
-
+            .scrollbox {
+                overflow-y: scroll;
+                height: 500px;
+            }
         </style>
 
         <iron-ajax
@@ -77,22 +86,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </iron-ajax>
 
 
-        <div class="layout horizontal center panel-heading" id="head">
-            <div>
-                <slot name="header"></slot>
-            </div>
-            <div class="flex"></div>
 
-            <!--<paper-button class="small">Letöltés képként</paper-button>-->
-
-            <div>
-                <slot name="back"></slot>
-            </div>
-
-            <!--<paper-icon-button icon="[[viewIcon]]" on-tap="changeView"></paper-icon-button>-->
-        </div>
         <!--<div class="">-->
-        <div class="layout horizontal panel-body">
+        <div class="layout horizontal">
             <!--<div class="col-sm-9">-->
             <!--<div class="panel panel-default">-->
 
@@ -102,30 +98,56 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             <div class$="[[viewLayout]] flex">
 
-
-                <slot id="graphContent" name="content"></slot>
-
-
-                <div class="layout horizontal">
-                    <div hidden="[[!measureResults.additional_calculation]]" class="flex">
-                        <div class="panel panel-default">
-                            <div class="panel-heading">
-                                <h3 class="panel-title">Eredmények</h3>
+                    <div class="layout horizontal center" id="head">
+                            <div>
+                                <slot name="header"></slot>
                             </div>
-                            <table class="table table-striped table-hover">
+                            <div class="flex"></div>
+                
+                            <!--<paper-button class="small">Letöltés képként</paper-button>-->
+                
+                            <div>
+                                <slot name="back"></slot>
+                            </div>
+                            
+                            <div hidden="[[!resultsLoading]]">
+                                <div class="layout-load">
+                                    <paper-spinner active="[[resultsLoading]]" hidden="[[!resultsLoading]]"></paper-spinner>
+                                    <label hidden="[[!resultsLoading]]">Eredmények betöltése ...</label>
+                                </div>
+                            </div> 
 
-                                <template is="dom-repeat" items="[[measureResults.additional_calculation]]">
-                                    <tr>
-                                        <th>[[item.label]]</th>
-                                        <td>[[item.value]]</td>
-                                    </tr>
-                                </template>
-                            </table>
-                        </div>
+                            <!--<paper-icon-button icon="[[viewIcon]]" on-tap="changeView"></paper-icon-button>-->
                     </div>
 
-                    <div class="flex">
-                        <slot name="footer"></slot>
+                    <slot id="graphContent" name="content"></slot>
+
+                <div class="layout horizontal">
+                    <div class="card flex">
+                        <paper-tabs selected="{{selectedTab}}">
+                                <paper-tab>Eredmények</paper-tab>
+                                <paper-tab>Mérés beállítások</paper-tab>
+                        </paper-tabs>
+                        <div class="pd-10">
+                            <iron-pages selected="{{selectedTab}}">
+                                    <div>
+                                        <div hidden="[[!measureResults.additional_calculation]]" class="flex">
+                                                <table class="table table-striped table-hover">
+                                                    <template is="dom-repeat" items="[[measureResults.additional_calculation]]">
+                                                        <tr>
+                                                            <th>[[item.label]]</th>
+                                                            <td>[[item.value]]</td>
+                                                        </tr>
+                                                    </template>
+                                                </table>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <slot name="footer"></slot>
+                                    </div>
+                            </iron-pages>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -174,41 +196,42 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                 <!--<div hidden="[[measureResults]]">-->
-                <div class="alert alert-warning" hidden="[[segments.items.length]]">
+                <div class="card alert alert-warning" hidden="[[segments.items.length]]">
                     <i class="glyphicon glyphicon-warning-sign"></i> Még nincsen mérési eredmény.
                 </div>
 
                 <div hidden="[[!segments.items.length]]" class="sidebar">
-                    <div class="layout-load" hidden="[[!resultsLoading]]">
-                        <paper-spinner active="[[resultsLoading]]" hidden="[[!resultsLoading]]"></paper-spinner>
-                        <label hidden="[[!resultsLoading]]">Eredmények betöltése ...</label>
+                    <div class="card">
+                            Markerek
                     </div>
-
-                    <plutonium-pagination
-                            id="measureResultPaginator"
-                            total="[[segments.total_count]]"
-                            page="{{page}}"
-                            limit="[[perPage]]"
-                            size="0"
-                            class="layout self-end">
-                    </plutonium-pagination>
-
-                    <iron-list items="[[segments.items]]" as="segment" selected-item="{{selectedSegment}}"
-                               selection-enabled>
-                        <template>
-                            <paper-item>
-                                <paper-item-body class="flex">
-                                    <moment-js
-                                            date="[[segment.timestamp]]"
-                                            date-format="YYYY-MM-DDTHH:mm:ss.SSSSSS"
-                                            format="YYYY/MM/DD, HH:mm:ss.SS">
-                                    </moment-js>
-                                </paper-item-body>
-                                <span class="label label-info">[[segment.result_id]]</span>
-                            </paper-item>
-                        </template>
-                    </iron-list>
-
+            
+                    <div class="card segment-list">
+                        <plutonium-pagination
+                                id="measureResultPaginator"
+                                total="[[segments.total_count]]"
+                                page="{{page}}"
+                                limit="[[perPage]]"
+                                size="0"
+                                class="layout self-end">
+                        </plutonium-pagination>
+                        <div class="scrollbox">
+                            <iron-list items="[[segments.items]]" as="segment" selected-item="{{selectedSegment}}"
+                                    selection-enabled>
+                                <template>
+                                    <paper-item>
+                                        <paper-item-body class="flex">
+                                            <moment-js
+                                                    title="[[segment.result_id]]"
+                                                    date="[[segment.timestamp]]"
+                                                    date-format="YYYY-MM-DDTHH:mm:ss.SSSSSS"
+                                                    format="YYYY/MM/DD, HH:mm:ss.SS">
+                                            </moment-js>
+                                        </paper-item-body>
+                                    </paper-item>
+                                </template>
+                            </iron-list>
+                        </div>
+                    </div>
                 </div>
                 <!--</div>-->
             </div>
@@ -311,8 +334,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     perPage: {
                         type: Number,
                         notify: true,
-                        value: () => 50
+                        value: () => 100
                     },
+                    selectedTab: {
+                        type: Number,
+                        value: () => 0
+                    }
                 };
             }
 
