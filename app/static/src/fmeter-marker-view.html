@@ -346,10 +346,34 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                     //for (interp_index = index-3; interp_index < index+3; interp_index++) {}
                     //console.log('INTERP element num;'+Number(Object.keys(level_lookup_fft).length));
+                    var level_corr=0;
+                    var freq_i;
+                    var freqs; //freqs in input
+
+                    if (rel_freq_error >=0){
+                                //for freqs in range(0, len(delta_freq_corr_lookup)-1,1):
+                                for (freq_i = 0; freq_i < 30; freq_i++) {
+                                    if (Number(rel_freq_error) <= Number(frequency_lookup_fft[freq_i]) && Number(rel_freq_error) > Number(frequency_lookup_fft[freq_i + 1])) {
+                                        level_corr = Number(level_lookup_fft[freq_i]);
+                                    }
+
+                                }
+
+                                }
+
+                    else {
+                                //for freqs in range(0, len(delta_freq_corr_lookup) - 1, 1):
+                                for (freq_i = 0; freq_i < 40; freq_i++) {
+                                    if (Number(rel_freq_error) >= Number(-frequency_lookup_fft[freq_i]) && Number(rel_freq_error) < Number(-frequency_lookup_fft[freq_i + 1])) {
+                                        level_corr = Number(level_lookup_fft[freq_i]);
+                                    }
+                        }
+                    }
 
 
+                    console.log('VALUE;'+(level_corr));
                     this.points[index].title = seek_freq;
-                    this.points[index].label = 0;//Number(this.chartData.datasets[0].data[index]['y'])+level_corr;
+                    this.points[index].label = Number(this.chartData.datasets[0].data[index]['y'])+level_corr;
                 }
 
 

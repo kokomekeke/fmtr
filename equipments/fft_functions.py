@@ -269,7 +269,6 @@ class Fft_functions():
         print('curr rel error freq:'+str(rel_freq_error))
         if rel_freq_error >=0:
             #todo perform from right hand side
-
             level_corr=0
             for freqs in range(0, len(delta_freq_corr_lookup)-1,1):
                 #print('curr freq error if more in part:' + str(delta_freq_corr_lookup[freqs])+';curr rel freq:'+str(rel_freq_error)+';curr end of iinterval:'+str(delta_freq_corr_lookup[freqs+1]))
