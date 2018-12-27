@@ -242,11 +242,17 @@ class Fft_functions():
         # x=seek_freq
         # seek_level_3 = C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4)
         print('CURR freq range:start:' + str(x1) + ';end:' + str(x5))
-        end = 100
-        iter_step = (x5 - x1) / ((end) - 1)
-
+        end = 1000
+        #only excite beyween in max and second max range
+        iter_step = (x5 - x4) / ((end) - 1)
+        if y2 >= y4:
+            # this case the second freq is on left from peak
+            interp_left = x2
+        else:
+            interp_left = x3
         for i in range(0, end, 1):
-            x = (left_left_freq + (i * iter_step))
+            #x = (left_left_freq + (i * iter_step))
+            x = (interp_left + (i * iter_step))
             # print('CURR freq:' + str(x))
             iter_level = C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4)
             # print('CURR lev:' + str(iter_level))
