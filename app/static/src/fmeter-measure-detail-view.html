@@ -56,16 +56,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             .sidebar {
                 width: 290px;
-            }
-
-            .segment-list {
                 padding: 5px;
             }
 
-            .scrollbox {
-                overflow-y: scroll;
-                height: 500px;
+            .segments-list {
+                height: 500px
             }
+
         </style>
 
         <iron-ajax
@@ -205,7 +202,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             Markerek
                     </div>
             
-                    <div class="card segment-list">
+                    <div class="card">
                         <plutonium-pagination
                                 id="measureResultPaginator"
                                 total="[[segments.total_count]]"
@@ -214,7 +211,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                 size="0"
                                 class="layout self-end">
                         </plutonium-pagination>
-                        <div class="scrollbox">
+                        <div class="scrollbox segment-list">
                             <iron-list items="[[segments.items]]" as="segment" selected-item="{{selectedSegment}}"
                                     selection-enabled>
                                 <template>

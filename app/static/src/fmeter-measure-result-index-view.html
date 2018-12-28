@@ -28,8 +28,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 display: block;
             }
 
-
-
+            .results-list {
+                max-height: 400px;
+            }
         </style>
 
         <iron-ajax
@@ -40,14 +41,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 loading="{{loading}}"
                 auto="[[opened]]">
         </iron-ajax>
-
-
-        <div class="layout-load" hidden="[[!loading]]">
-            <!--<div>-->
-            <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
-            <label hidden="[[!loading]]">Futások betöltése ...</label>
-            <!--</div>-->
-        </div>
 
         <div class="layout horizontal center" hidden="[[loading]]">
             <plutonium-pagination
@@ -61,15 +54,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <div class="flex"></div>
             <span class="badge">[[runs.total_count]] db eredmény</span>
         </div>
-        <div hidden="[[loading]]">
+        <div class="scrollbox results-list" hidden="[[loading]]">
+            <div class="layout-load" hidden="[[!loading]]">
+                <paper-spinner active="[[loading]]" hidden="[[!loading]]"></paper-spinner>
+                <label hidden="[[!loading]]">Futások betöltése ...</label>
+            </div>
+
             <!--<iron-list items="[[runs]]" as="run">-->
             <template id="runRepeater" is="dom-repeat" items="[[runs.items]]" as="run">
                 <paper-item id="container">
-                    <paper-item-body class="flex" two-line>
-                        <moment-js date="[[run.start_at]]" date-format="YYYY-MM-DDTHH:mm:ss"
+                    <paper-item-body class="flex" two-line title="[[run.id]]">
+                        <moment-js date="[[run.start_at]]" 
+                                   date-format="YYYY-MM-DDTHH:mm:ss"
                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                     </paper-item-body>
-                    <span class="label label-info">[[run.id]]</span>
+                    <!--<span class="label label-info">[[run.id]]</span>-->
                     <a href="[[measureRunDetailEndpoint]][[run.id]]" target="_blank" tabindex="-1">
                         <paper-button raised class="small">
                             Részletek
