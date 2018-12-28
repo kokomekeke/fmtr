@@ -162,7 +162,7 @@ class NardaForm(BaseMeasureForm):
             DataRequired('Measurement length is required.'),
             # GreaterThan('period', allow_equal=True, message='Measurement length must be greater or equal to Sampling period.')
         ],
-        default=10)
+        default=1)
 
     period = IntegerField(
         labels.get_label('period'),
