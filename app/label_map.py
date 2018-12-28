@@ -281,7 +281,7 @@ labels = {
         'ch_selector_f':'Csatorna',
         'det_f': 'Detektor',
         'dem_f': 'Demoduláció mód',
-        'bw_f': 'EK sávszélesség',
+        'bw_f': 'ESMB sávszélesség',
         'divider_f': 'Osztó mód',
         'meas_time_f': 'Detektor időállandó',
         'span_f': 'FFT Sávszélesség',
