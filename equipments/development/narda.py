@@ -16,7 +16,6 @@ class EquipmentNarda(Equipment):
             "vbw_mode_f",
             "avg_f",
             "ip_addr_f",
-            "port_f",
             "avg_mode_f",
             "avg_f",
             "avg_time_f",
@@ -34,7 +33,6 @@ class EquipmentNarda(Equipment):
     def measure(self, parameters):
         self.check_parameters([
                 "ip_addr_f",
-                "port_f",
                 "tracemode_f",
                 "det_f",
                 "no_val_f",
@@ -54,7 +52,7 @@ class EquipmentNarda(Equipment):
         period = float(parameters['period'])
 
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
