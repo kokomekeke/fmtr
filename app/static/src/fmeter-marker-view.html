@@ -43,7 +43,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 color: white;
             }
 
-
+            paper-dialog {
+                border-radius: 10px;
+                padding: 10px;
+            }
         </style>
 
         <iron-ajax
@@ -60,7 +63,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             <h2>Marker hozzáadása</h2>
 
             <div>
-                <p>Biztosan hozzá szeretné adni a markert?</p>
+                <!--<p>Biztosan hozzá szeretné adni a markert?</p>-->
                 <div>
                     <paper-input id="markerText" label="Cimke" value="{{selectedMarker.text}}"
                                  type="text"></paper-input>
@@ -71,7 +74,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             <div class="buttons">
                 <paper-button raised dialog-dismiss autofocus>Elvetés</paper-button>
-                <paper-button raised dialog-confirm on-tap="onAddMarker">Hozzáadás</paper-button>
+                <paper-button class="bg-green" raised dialog-confirm on-tap="onAddMarker">Hozzáadás</paper-button>
             </div>
         </paper-dialog>
 
@@ -93,7 +96,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             <div class="buttons">
                 <paper-button raised dialog-dismiss autofocus>Elvetés</paper-button>
-                <paper-button raised dialog-confirm on-tap="onRemoveMarker">Törlés</paper-button>
+                <paper-button class="bg-red" raised dialog-confirm on-tap="onRemoveMarker">Törlés</paper-button>
             </div>
         </paper-dialog>
     </template>

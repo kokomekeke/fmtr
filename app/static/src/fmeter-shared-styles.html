@@ -37,8 +37,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             paper-button {
                 color: #fff;
-                background-color: #337ab7;
-                border-color: #2e6da4;
+                background-color: #050457;
+                border-color: #050457;
 
                 display: inline-block;
                 padding: 6px 12px;
@@ -1174,6 +1174,24 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12), 0 3px 1px -2px rgba(0, 0, 0, 0.2);
             }
 
+            .card-header {
+                font-size: 20px;
+                text-transform: uppercase;
+                padding: 5px;
+                margin: 3px;
+                color: #050457;
+                border-bottom: 2px solid #050457;
+            }
+
+            .slim-card {
+                border: 1px solid #e3e3e3;
+                margin: 5px;
+                color: #757575;
+                border-radius: 3px;
+                background-color: #fff;
+                box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12), 0 3px 1px -2px rgba(0, 0, 0, 0.2);
+            }
+
             paper-tabs {
                 /* color: blue; */
                 --paper-tabs-selection-bar-color: #050457;
@@ -1198,8 +1216,49 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 padding: 10px;
             }
 
+            .bg-gray {
+                background-color: #f5f5f5;
+            }
+
+            .bg-green {
+                background-color: #449d44;
+            }
+
+            .bg-red {
+                background-color: #761c19;
+            }
+
+            .sgx-bg {
+                background-color: #050457;
+            }
+
+            .sgx-color {
+                color: #050505;
+            }
+
             .scrollbox {
                 overflow-y: auto;
+            }
+
+            .sgx-scrollbar::-webkit-scrollbar {
+                width: 9px;
+                background-color: transparent;
+            }
+
+            /* Sagax Blue Scrollbar */
+            .sgx-scrollbar::-webkit-scrollbar-track {
+              border-radius: 10px;
+            }
+            
+            .sgx-scrollbar::-webkit-scrollbar-thumb {
+              border-radius: 10px;
+              background: #050457;
+              border: 1px solid #050457;
+            }
+
+            .sgx-scrollbar::-webkit-scrollbar-thumb:hover {
+                background-color: #337ab7;
+                border: 1px solid #337ab7;
             }
         </style>
     </template>
