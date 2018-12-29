@@ -56,8 +56,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             }
 
-
-
             div.header-control paper-checkbox {
                 margin: 8px;
             }
@@ -65,8 +63,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             paper-progress {
                 width: 100%;
             }
-
-
         </style>
 
         <app-localstorage-document key="[[equipment.slug]]-checkbox_states" data="{{selectedMeasures}}">
@@ -158,6 +154,15 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </div>
 
             <div class="layout horizontal center" hidden="[[loading]]">
+				<paper-input placeholder="keresett mérés"></paper-input>
+				<div class="flex"></div>
+				<select on-change="perPageChange">
+					<template is="dom-repeat" items="[[measurePerPageOptions]]" as="perPageOption">
+						<option value="{{perPageOption}}">{{perPageOption}}</option>
+					</template>
+				</select>
+			</div>
+            <div class="layout horizontal center" hidden="[[loading]]">
                 <div>
                     <paper-checkbox id="selectAllCheckbox" checked="{{selectAllMeasure}}">Összes kijelölése
                     </paper-checkbox>
@@ -168,7 +173,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         id="measurePaginator"
                         total="[[totalCount]]"
                         page="{{page}}"
-                        limit="[[measurePerPage]]"
+                        limit="{{measurePerPage}}"
                         size="0"
                         class="layout self-end">
                 </plutonium-pagination>
@@ -347,8 +352,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     measurePerPage: {
                         type: Number,
                         notify: true,
-                        value: 7,
+						value: () => FmeterMeasureIndexView.properties.measurePerPageOptions.value[0]
                     },
+					measurePerPageOptions: {
+						type: Array,
+						notify: true,
+						value: [10, 20, 50, 100]
+					},
 
                     measureIndexParams: {
                         type: Object,
@@ -414,6 +424,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     'observeFakeMeasureRunDeleteEndpoint(fakeMeasureRunDeleteEndpoint)',
                     'observePageChange(page)',
                     'observeSelectAllMeasure(selectAllMeasure)',
+					'observeMeasurePerPage(measurePerPage)',
                 ];
             }
 
@@ -523,6 +534,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                 console.debug('selected measures changed:', this.get('selectedMeasures'));
             }
+			
+			observeMeasurePerPage(measurePerPage) {
+				this.set('measureIndexParams.per_page', measurePerPage);
+			}
 
             onFilter(event) {
                 this.set('measureIndexParams.from_str', this.get('beginTimestamp'));
@@ -573,10 +588,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     element.updateResult();
                 });
             }
+			
+			perPageChange(e) {
+				this.set("measurePerPage", e.path[0].value);
+			}
         }
 
         window.customElements.define(FmeterMeasureIndexView.is, FmeterMeasureIndexView);
-
-
     </script>
 </dom-module>
