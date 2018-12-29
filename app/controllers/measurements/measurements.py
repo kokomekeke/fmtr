@@ -81,6 +81,7 @@ def timeseries(measure_id):
         measure=measure_entity
     )
 
+
 @blueprint.route("/api/additional_calculations/", methods=['GET'])
 def api_additional_calculations():
     return jsonify(LabelMap.get_label_value_map('additional_calculations'))
@@ -156,12 +157,13 @@ def api_equipment_detail(equipment_slug):
 
 
 @blueprint.route("/api/<string:equipment_slug>/measures/",
-                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
-def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
+                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None, search_text=None))
+def api_measure_index(equipment_slug, page, per_page, from_str, to_str, search_text):
     page = int(request.args.get('page') or page)
     per_page = int(request.args.get('per_page') or per_page)
     from_str = request.args.get('from_str')
     to_str = request.args.get('to_str')
+    search_text = request.args.get('search_text') or ""
 
     measures = []
     with RuntimeMeasure() as rm:
@@ -184,6 +186,7 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
 
             measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
                 Equipment.id == equipment.id,
+                Measure.name.like("%" + search_text + "%")
             ).order_by(asc(Measure.name))
 
             pagination = Pagination(total_count=measure_query.count(), page=page, per_page=per_page)

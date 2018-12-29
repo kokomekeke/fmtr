@@ -154,7 +154,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </div>
 
             <div class="layout horizontal center" hidden="[[loading]]">
-				<paper-input placeholder="keresett mérés"></paper-input>
+				<paper-input placeholder="keresett mérés" value="{{measureSearchText}}"></paper-input>
 				<div class="flex"></div>
 				<select on-change="perPageChange">
 					<template is="dom-repeat" items="[[measurePerPageOptions]]" as="perPageOption">
@@ -407,7 +407,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: String,
                         notify: true,
                         value: moment().add("days", 1).format('YYYY-MM-DD 00:00:00'),
-                    }
+                    },
+					measureSearchText: {
+						type: String,
+						notify: true,
+						value: ""
+					}
                 };
             }
 
@@ -425,6 +430,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     'observePageChange(page)',
                     'observeSelectAllMeasure(selectAllMeasure)',
 					'observeMeasurePerPage(measurePerPage)',
+					'observeMeasureSearchText(measureSearchText)',
                 ];
             }
 
@@ -515,6 +521,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 this.set('measureIndexParams', {
                     page: page,
                     per_page: this.get('measurePerPage'),
+					search_text: this.get("measureSearchText")
                 });
             }
 
@@ -536,7 +543,11 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 			
 			observeMeasurePerPage(measurePerPage) {
-				this.set('measureIndexParams.per_page', measurePerPage);
+				this.set("measureIndexParams.per_page", measurePerPage);
+			}
+			
+			observeMeasureSearchText(measureSearchText) {
+				this.set("measureIndexParams.search_text", measureSearchText);
 			}
 
             onFilter(event) {
