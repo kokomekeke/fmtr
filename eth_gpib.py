@@ -308,7 +308,7 @@ class ResourceManager(Thread):
 
                     #self.card.write('++auto 0')
 
-                    self.card.write(string_wr)
+                    wr_status =self.card.write(string_wr)
 
                     # self.card.write('++auto 1')
 
@@ -323,7 +323,7 @@ class ResourceManager(Thread):
 
                     #self.card.write('++auto 0')
 
-                    self.card.write(string_wr)
+                    wr_status =self.card.write(string_wr)
 
                     # self.card.write('++auto 1')
 
@@ -338,14 +338,13 @@ class ResourceManager(Thread):
                     #self.card.write(self.addressing)
                     app.kernel().app.logger.warning("eth gpib for urh:" + str(self.addressing))
 
-
-                    self.card.write(string_wr)
+                    wr_status =self.card.write(string_wr)
 
                     time.sleep(0.5)
                     lock3.release()
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
-                    self.card.write(str(string_wr))
+                    wr_status =self.card.write(str(string_wr))
 
             if self.board_type == 'serial':
                 # TODO redirect to pyserial
@@ -355,7 +354,7 @@ class ResourceManager(Thread):
                 self.card.data_bits = self.data_bits
                 self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                              constants_visa.VI_ASRL_FLOW_NONE)
-                self.card.write(str(string_wr))
+                wr_status =self.card.write(str(string_wr))
                 '''
                 # serial handling
                 # TODO emulate with pyserial
@@ -372,9 +371,10 @@ class ResourceManager(Thread):
                 '''
 
             if self.board_type == 'tcpip':
-                self.card.write(str(string_wr))
+                wr_status=self.card.write(str(string_wr))
 
-            return 'succes'
+
+            return wr_status
 
         def query(self, string_qr):
 
