@@ -84,10 +84,17 @@ class EquipmentFftFrequencyCorr(Equipment):
             esmb_ip_addr,
             write_termination='\n', read_termination='\n')
 
-        ref_osc = self.esmb_instance.query('ROSC:SOUR?')
-        print('curr ref osc:' + str(ref_osc))
-        if ref_osc == 'Internal':
-            self.esmb_instance.write('ROSC:SOUR EXT')
+        # request ref osc state
+        ref_osc = str(self.instance.query('ROSC:SOUR?'))
+        ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
+
+        # print('curr ref osc:'+str(ref_osc))
+        if ref_osc=='EXT':
+            self.logger.info('ESMB ref osc works properly')
+
+        else:
+            self.instance.write('ROSC:SOUR EXT')
+            self.logger.warning('ESMB receiver ref clock set to external')
             time.sleep(10)
 
         self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
