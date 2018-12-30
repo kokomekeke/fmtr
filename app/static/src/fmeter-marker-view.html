@@ -12,6 +12,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
+<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
+<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="fmeter-icons.html">
+
 <link rel="import" href="fmeter-shared-styles.html">
 
 <dom-module id="fmeter-marker-view">
@@ -43,7 +47,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 color: white;
             }
 
-
+            .float-right {
+                float: right;
+            }
         </style>
 
         <iron-ajax
@@ -58,9 +64,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <paper-dialog id="markerAddConfirmModal" modal>
             <h2>Marker hozzáadása</h2>
-
             <div>
-                <p>Biztosan hozzá szeretné adni a markert?</p>
+                <!--<p>Biztosan hozzá szeretné adni a markert?</p>-->
                 <div>
                     <paper-input id="markerText" label="Cimke" value="{{selectedMarker.text}}"
                                  type="text"></paper-input>
@@ -71,31 +76,27 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             <div class="buttons">
                 <paper-button raised dialog-dismiss autofocus>Elvetés</paper-button>
-                <paper-button raised dialog-confirm on-tap="onAddMarker">Hozzáadás</paper-button>
+                <paper-button class="bg-green" raised dialog-confirm on-tap="onAddMarker">Hozzáadás</paper-button>
             </div>
         </paper-dialog>
-
-        <paper-dialog id="markerDeleteConfirmModal" modal>
-            <h2>Marker törlése</h2>
+        
+        <paper-dialog id="markerDeleteModal">
             <div>
-                <p>Biztosan törölni szeretné a markert?</p>
-
-                <div>
-                    <div>
-                        <label>[[titleX]]: [[selectedMarker.title]]</label>
-                    </div>
-                    <div>
-                        <label>[[titleY]]: [[selectedMarker.label.0]]</label>
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="buttons">
-                <paper-button raised dialog-dismiss autofocus>Elvetés</paper-button>
-                <paper-button raised dialog-confirm on-tap="onRemoveMarker">Törlés</paper-button>
+                <template is="dom-repeat" items="[[points]]">
+                    <div>[[item.text]]</div>
+                </template>
+                <paper-button class="bg-red" on-tap="onDeleteAll">
+                    <iron-icon icon="fmeter-icons:delete"></iron-icon>
+                    Markerek törlése ( {{points.length}} db )
+                </paper-button>
             </div>
         </paper-dialog>
+
+        <div>
+            <paper-icon-button on-tap="openMarkerDeleteModal" class="hoverable float-right" icon="fmeter-icons:comment">
+            </paper-icon-button>
+        </div>
+
     </template>
 
     <script>
@@ -205,7 +206,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             onAddMarker() {
 
                 let index = this.data.index;
-                this.points[100]=this.points[index] = Object.assign({}, this.selectedMarker);
+                this.points[index] = Object.assign({}, this.selectedMarker);
 
 
                 //TODO retrieve all data for markers cp all points to this.points variable
@@ -216,7 +217,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 var interp_stat=0;
 
 
-                //console.log('INTERP CANVAS name;'+JSON.stringify(this.slug));
                 if (this.slug==("field_strength_esmb_fft") || this.slug==("frequency_ek_fft")){
                     console.log('INTERPOLATION begin;');
                     //TODO obtain somehow the neighbur points_all
@@ -404,10 +404,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             _saveMarkers() {
-
                 let request = this.$.markerAjax.generateRequest();
                 request.completes.then(
                     response => {
+                        this.set('points', response.response);
                         this.set('selectedMarker', null);
                         console.log('markers saved points:', this.chartData.datasets[0].data[0]);
                         console.log('markers saved, new marker:', this.selectedMarker, this.points);
@@ -445,8 +445,16 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 return ((pointerX > boxX) && (pointerX < (boxX + box.width)) && (pointerY > boxY) && (pointerY < (boxY + box.height)));
             }
 
-            onMouseDownHandler(event) {
+            openMarkerDeleteModal() {
+                this.$.markerDeleteModal.open();
+            }
 
+            onDeleteAll() {
+                this.set('points', []);
+                this._saveMarkers();
+            }
+
+            onMouseDownHandler(event) {
 
                 if (this.dragAndDrop.lastSelectedBoxIndex == null) {
 
@@ -454,16 +462,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         //TODO put set button int
                         console.debug('select point for marker', this.data, this);
                         this.set('selectedMarker', Object.assign({}, this.data));
-
-
                         this.$.markerAddConfirmModal.open();
-
-
-                    } else {
-                        this.set('selectedMarker', Object.assign({}, this.points[this.dragAndDrop.lastSelectedBoxIndex]));
-                        this.$.markerDeleteConfirmModal.open();
-                        console.debug('delete marker ...');
-
                     }
                 } else {
                     // start "drag and drop"
@@ -652,7 +651,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         console.warn(ex);
                     }
                 }, false);
-
 
                 // add tooltips after title handler
                 this.setupAfterTitle(function (tooltipItems, data) {

@@ -47,20 +47,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin-right: 16px;
             }
 
-            a paper-icon-button,
-            a:active paper-icon-button,
-            a:visited paper-icon-button {
-              color: #000000;
-            }
-
-            paper-icon-button.hoverable {
-              color: #000000;
-            }
-
-            paper-icon-button.hoverable:hover {
-              color: #337ab7;
-            }
-
         </style>
 
         <iron-ajax
@@ -98,7 +84,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <paper-icon-item id="item">
             <div slot="item-icon" class="layout horizontal center">
                 <paper-checkbox checked="[[checked]]" on-tap="onSelectChange" disabled="[[disabled]]"></paper-checkbox>
-                <paper-icon-button on-tap="onToggle" icon="[[currentIcon]]" disabled="[[disabled]]"></paper-icon-button>
+                <paper-icon-button class="sgx-color" on-tap="onToggle" icon="[[currentIcon]]" disabled="[[disabled]]"></paper-icon-button>
 
 
                 <!--<input type="checkbox"-->
@@ -114,7 +100,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <!--hidden="[[!measure.no_runs]]">-->
             </div>
 
-            <paper-item-body two-lines class="flex">
+            <paper-item-body on-tap="onToggle" two-lines class="flex">
                 <label title="[[measure.id]]">{{ measure.name }}</label>
                 <div class="delete-status" hidden$="[[!deleteStatus]]">
                     <label>[[deleteStatus.message]]</label>
@@ -173,7 +159,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <paper-tab>Eredmények</paper-tab>
                     <paper-tab>Ütemezés</paper-tab>
                 </paper-tabs>
-                <hr/>
                 <iron-pages selected="[[selectedTab]]">
                     <fmeter-measure-configuration-view
                             opened="[[opened]]"

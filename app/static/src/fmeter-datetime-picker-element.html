@@ -191,18 +191,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             .bootstrap-datetimepicker-widget button[data-action] {
               padding: 6px;
             }
-            .bootstrap-datetimepicker-widget .btn[data-action="incrementHours"]::after {
-              position: absolute;
-              width: 1px;
-              height: 1px;
-              margin: -1px;
-              padding: 0;
-              overflow: hidden;
-              clip: rect(0, 0, 0, 0);
-              border: 0;
-              content: "Increment Hours";
+
+            .bootstrap-datetimepicker-widget .btn {
+              color: #050457;
             }
-            .bootstrap-datetimepicker-widget .btn[data-action="incrementMinutes"]::after {
+
+            .bootstrap-datetimepicker-widget .btn[data-action="#050457tHours"]::after {
               position: absolute;
               width: 1px;
               height: 1px;
@@ -211,7 +205,18 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
               overflow: hidden;
               clip: rect(0, 0, 0, 0);
               border: 0;
-              content: "Increment Minutes";
+              content: "#050457t Hours";
+            }
+            .bootstrap-datetimepicker-widget .btn[data-action="#050457tMinutes"]::after {
+              position: absolute;
+              width: 1px;
+              height: 1px;
+              margin: -1px;
+              padding: 0;
+              overflow: hidden;
+              clip: rect(0, 0, 0, 0);
+              border: 0;
+              content: "#050457t Minutes";
             }
             .bootstrap-datetimepicker-widget .btn[data-action="decrementHours"]::after {
               position: absolute;
@@ -399,7 +404,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
               display: inline-block;
               border: solid transparent;
               border-width: 0 0 7px 7px;
-              border-bottom-color: #337ab7;
+              border-bottom-color: #050457;
               border-top-color: rgba(0, 0, 0, 0.2);
               position: absolute;
               bottom: 4px;
@@ -407,7 +412,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
             .bootstrap-datetimepicker-widget table td.active,
             .bootstrap-datetimepicker-widget table td.active:hover {
-              background-color: #337ab7;
+              background-color: #050457;
               color: #fff;
               text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
             }
@@ -430,7 +435,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
               background: #eeeeee;
             }
             .bootstrap-datetimepicker-widget table td span.active {
-              background-color: #337ab7;
+              background-color: #050457;
               color: #fff;
               text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
             }
