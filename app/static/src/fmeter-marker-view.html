@@ -110,6 +110,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         type: Object,
                         notify: true
                     },
+                    slug: {
+                        type: Object,
+                        notify: true
+                    },
                     selectedMarker: {
                         type: Object,
                         notify: true
@@ -211,7 +215,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 //the title and the label value should be modified in points
                 var interp_stat=0;
 
-                if (this.canvasId==("field_strength_esmb_fft_chart") || this.canvasId==("frequency_ek_fft_chart")){
+
+                //console.log('INTERP CANVAS name;'+JSON.stringify(this.slug));
+                if (this.slug==("field_strength_esmb_fft") || this.slug==("frequency_ek_fft")){
                     console.log('INTERPOLATION begin;');
                     //TODO obtain somehow the neighbur points_all
                     var y1= (Number(this.chartData.datasets[0].data[index-2]['y']));
