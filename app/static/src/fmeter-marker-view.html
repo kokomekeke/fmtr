@@ -213,58 +213,74 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 //console.log('ALL POINTs;'+(JSON.stringify(this.chartData.datasets[0])));
                 //the title and the label value should be modified in points
                 var interp_stat=0;
+
                 if (this.canvasId==("field_strength_esmb_fft_chart") || this.canvasId==("frequency_ek_fft_chart")){
+                    console.log('INTERPOLATION begin;');
                     //TODO obtain somehow the neighbur points_all
-                    //console.log('DO INTERPOLATION;'+(JSON.stringify(this.canvasId)));
-                    //TODO carrying out the interpolation by analogy to in production *.py implementation
-                    var numerator_sum=0;
-                    var denominator_sum=0;
-                    var interp_index;
-                    //console.log('CURR START fr;'+(JSON.stringify(Number(this.chartData.datasets[0].data[0]['x']))));
-                    var freq_step=Number(this.chartData.datasets[0].data[1]['x'])-(this.chartData.datasets[0].data[0]['x']);
-                    var start_freq=Number(this.chartData.datasets[0].data[0]['x']);
-                    var current_freq;
-                    var seek_freq;
+                    var y1= (Number(this.chartData.datasets[0].data[index-2]['y']));
+                    var y2= (Number(this.chartData.datasets[0].data[index-1]['y']));
+                    var y4= (Number(this.chartData.datasets[0].data[index+1]['y']));
+                    var y5=(Number(this.chartData.datasets[0].data[index+2]['y']));
+                    var y3= (Number(this.chartData.datasets[0].data[index]['y']));
 
-                    //for i in range(max_index-3, max_index+3, 1)
-                    //TODO normalized to fft range, retrieve ek freq and fft
-                    for (interp_index = index-3; interp_index < index+3; interp_index++)
-                    {
-                        current_freq=(Number(this.chartData.datasets[0].data[interp_index]['x']));
-                        //console.log('INTERPOLATED INDEX+ FREQ part;'+interp_index+';'+current_freq);
-                        //('curr freq in interp:'+str((i*freq_step)+self.start_freq));
-                        numerator_sum =numerator_sum+ Number(this.chartData.datasets[0].data[interp_index]['y']) * (Number(interp_index * freq_step) + Number(start_freq));
-                        denominator_sum =denominator_sum+ Number(this.chartData.datasets[0].data[interp_index]['y']);
-                    }
-                    this.points[index].title=seek_freq=Number(numerator_sum/denominator_sum);
+                    var x1= (Number(this.chartData.datasets[0].data[index-2]['x']));
+                    var x2= (Number(this.chartData.datasets[0].data[index-1]['x']));
+                    var x4= (Number(this.chartData.datasets[0].data[index+1]['x']));
+                    var x5 = (Number(this.chartData.datasets[0].data[index+2]['x']));
+                    var x3 = (Number(this.chartData.datasets[0].data[index]['x']));
+                    var rel_freq_error;
+                    var h = x5 - x4;
+                    var freq_step=h;
+                    var left_left_freq=x1;
+                    var max_freq=x3;
 
-                    //console.log('INTERPOLATED FREQ MAIN;'+(Number(this.points[index].title)));
-                    //console.log('NUMERATOR;'+(JSON.stringify(numerator_sum)));
-                    //console.log('DENOMINATOR;'+(JSON.stringify(denominator_sum)));
-                    //console.log('LEVEL on MAX index;'+(JSON.stringify(this.chartData.datasets[0].data[index]['y'])));
+                    //y1=-57.484;
+                    var C0 = Number(y1);
+                    var C1 = Number(-((25 * y1) - 48 * y2 + 36 * y3 - 16 * y4 + 3 * y5) / (12 * h));
+                    var C2 =Number((35 * y1 - 104 * y2 + 114 * y3 - 56 * y4 + 11 * y5) / (24 * h * h));
+                    var C3 = Number(-(5 * y1 - 18 * y2 + 24 * y3 - 14 * y4 + 3 * y5) / (12 * h * h * h));
+                    var C4 = Number((y1 - 4 * y2 + 6 * y3 - 4 * y4 + y5) / (24 * h * h * h * h));
 
-                    this.points[index].label = this.chartData.datasets[0].data[index]['y'];
+                    console.log('COEFF for polynimal;C0:'+(C0)+';C1:'+(C1)+';C2:'+(C2)+';C3:'+(C3)+';C4:'+(C4));
+                    var end_index = 1000;
+                    var iter_step = (x5 - x4) / ((end_index) - 1);
+                    var iter_level;
+                    var seek_level=C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4);
+                    var x;
+                    var seek_freq=left_left_freq;
+                    var iter_i;
+                    var interp_left;
+                    if (y2 >= y4) {
 
-                    var freq_diff_right;
-                    var freq_diff_left;
-                    var freq_diff_rel;
-
-                    // carry out level correction;
-                    if (Number(seek_freq)>=Number((index*freq_step)+start_freq)) {
-                        //TODO on the right side
-                        freq_diff_right = Number(seek_freq) - Number((index * freq_step) + start_freq);
-                        freq_diff_rel = Number(freq_diff_right) / Number(freq_step);
+                        interp_left = x2;
                     }
                     else {
-                        //TODO on the left side
-                        freq_diff_left = Number((index * freq_step) + start_freq) - Number(seek_freq);
-                        freq_diff_rel = Number(freq_diff_left) / Number(freq_step);
+                        interp_left = x3;
                     }
-                    //TODO if rel freq diff greater than 0.5 let consider the mirrored lookup table
-                    if (Number(freq_diff_rel)>0.5) {
-                        freq_diff_rel = freq_diff_rel - 0.5;
+
+
+                    //for i in range(0, end, 1):
+                    for (iter_i = 0; iter_i < end_index; iter_i++) {
+                        //x = (left_left_freq + (iter_i * iter_step));
+                        x = (interp_left + (iter_i * iter_step));
+                        iter_level = C0 + C1 * (x - x1) + (C2 * (x - x1) ** 2) + (C3 * (x - x1) ** 3) + (C4 * (x - x1) ** 4);
+                        if (iter_i==Number(0))
+                        {
+                            seek_level=iter_level;
+                        }
+                        else {
+                            if (seek_level <= iter_level) {
+                                seek_level = iter_level;
+                                seek_freq = x;
+                            }
+                        }
                     }
-                    console.log('FREQ diff rel;'+(freq_diff_rel));
+
+                    //TODO only required at the end
+                    rel_freq_error=Number(seek_freq-max_freq)/Number(freq_step);
+
+                    console.log('SEEK FREQ;'+(seek_freq)+'MAX freq:'+(max_freq)+'FREQSTEP:'+(freq_step));
+                    console.log('FREQ diff rel;'+(rel_freq_error));
 
                     //for i in range(0,len(delta_freq_corr_lookup), 1):
                     var level_index;
@@ -303,7 +319,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                 30: 0.0
                             };
 
-                            var level_lookup_fft = {
+                    var level_lookup_fft = {
                                 0: 1.42,
                                 1: 1.33,
                                 2: 1.23,
@@ -336,13 +352,37 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                 29: 0.00,
                                 30: 0.00
                             };
-                    //console.log('INTERP element num;'+Number(Object.keys(level_lookup_fft).length));
-                    for (level_index = 0; level_index < Number(Object.keys(level_lookup_fft).length); level_index++)
+                    //TODO make level correction
 
-                        if ((Number(freq_diff_rel)<=Number(frequency_lookup_fft[level_index]))  && (Number(freq_diff_rel)>Number(frequency_lookup_fft[level_index+1]))) {
-                            level_corr = Number(level_lookup_fft[level_index]);
+                    //for (interp_index = index-3; interp_index < index+3; interp_index++) {}
+                    //console.log('INTERP element num;'+Number(Object.keys(level_lookup_fft).length));
+                    var level_corr=0;
+                    var freq_i;
+                    var freqs; //freqs in input
+
+                    if (rel_freq_error >=0){
+                                //for freqs in range(0, len(delta_freq_corr_lookup)-1,1):
+                                for (freq_i = 0; freq_i < 30; freq_i++) {
+                                    if (Number(rel_freq_error) <= Number(frequency_lookup_fft[freq_i]) && Number(rel_freq_error) > Number(frequency_lookup_fft[freq_i + 1])) {
+                                        level_corr = Number(level_lookup_fft[freq_i]);
+                                    }
+
+                                }
+
+                                }
+
+                    else {
+                                //for freqs in range(0, len(delta_freq_corr_lookup) - 1, 1):
+                                for (freq_i = 0; freq_i < 40; freq_i++) {
+                                    if (Number(rel_freq_error) >= Number(-frequency_lookup_fft[freq_i]) && Number(rel_freq_error) < Number(-frequency_lookup_fft[freq_i + 1])) {
+                                        level_corr = Number(level_lookup_fft[freq_i]);
+                                    }
                         }
-                    //self.logger.warning('ESMB-FFT level corr:' + str(level_corr));
+                    }
+
+
+                    console.log('VALUE;'+(level_corr));
+                    this.points[index].title = seek_freq;
                     this.points[index].label = Number(this.chartData.datasets[0].data[index]['y'])+level_corr;
                 }
 
@@ -881,3 +921,5 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
     </script>
 </dom-module>
+
+
