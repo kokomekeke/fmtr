@@ -12,6 +12,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/paper-dialog/paper-dialog.html">
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
+<link rel="import" href="../bower_components/iron-icon/iron-icon.html">
+<link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
+<link rel="import" href="fmeter-icons.html">
+
 <link rel="import" href="fmeter-shared-styles.html">
 
 <dom-module id="fmeter-marker-view">
@@ -42,11 +46,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 width: 100px;
                 color: white;
             }
-
-            paper-dialog {
-                border-radius: 10px;
-                padding: 10px;
-            }
         </style>
 
         <iron-ajax
@@ -61,7 +60,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
         <paper-dialog id="markerAddConfirmModal" modal>
             <h2>Marker hozzáadása</h2>
-
             <div>
                 <!--<p>Biztosan hozzá szeretné adni a markert?</p>-->
                 <div>
@@ -99,6 +97,21 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <paper-button class="bg-red" raised dialog-confirm on-tap="onRemoveMarker">Törlés</paper-button>
             </div>
         </paper-dialog>
+        
+        <paper-dialog id="markerContextMenuModal">
+            <div>
+                <paper-icon-button on-tap="newMarkerModal" class="hoverable" icon="fmeter-icons:add-circle"></paper-icon-button>
+                <paper-icon-button on-tap="onDeleteAll" class="hoverable" icon="fmeter-icons:delete">
+                </paper-icon-button>
+            </div>
+        </paper-dialog>
+
+        <div>
+            {{points.length}}
+            <paper-icon-button on-tap="onDeleteAll" class="hoverable" icon="fmeter-icons:delete">
+            </paper-icon-button>
+        </div>
+
     </template>
 
     <script>
@@ -401,10 +414,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             _saveMarkers() {
-
                 let request = this.$.markerAjax.generateRequest();
                 request.completes.then(
                     response => {
+                        this.set('points', response.response);
                         this.set('selectedMarker', null);
                         console.log('markers saved points:', this.chartData.datasets[0].data[0]);
                         console.log('markers saved, new marker:', this.selectedMarker, this.points);
@@ -442,8 +455,22 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 return ((pointerX > boxX) && (pointerX < (boxX + box.width)) && (pointerY > boxY) && (pointerY < (boxY + box.height)));
             }
 
-            onMouseDownHandler(event) {
+            onMouseClickHandler(event) {
+                this.$.markerContextMenuModal.open();
+            }
 
+            newMarkerModal() {
+                this.$.markerContextMenuModal.close();
+                this.set('selectedMarker', Object.assign({}, this.data));
+                this.$.markerAddConfirmModal.open();
+            }
+
+            onDeleteAll() {
+                this.set('points', []);
+                this._saveMarkers();
+            }
+
+            onMouseDownHandler(event) {
 
                 if (this.dragAndDrop.lastSelectedBoxIndex == null) {
 
@@ -451,16 +478,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         //TODO put set button int
                         console.debug('select point for marker', this.data, this);
                         this.set('selectedMarker', Object.assign({}, this.data));
-
-
                         this.$.markerAddConfirmModal.open();
-
-
-                    } else {
-                        this.set('selectedMarker', Object.assign({}, this.points[this.dragAndDrop.lastSelectedBoxIndex]));
-                        this.$.markerDeleteConfirmModal.open();
-                        console.debug('delete marker ...');
-
                     }
                 } else {
                     // start "drag and drop"
@@ -649,7 +667,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         console.warn(ex);
                     }
                 }, false);
-
 
                 // add tooltips after title handler
                 this.setupAfterTitle(function (tooltipItems, data) {
