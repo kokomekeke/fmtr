@@ -178,48 +178,50 @@ class EquipmentOccupancyHP(Equipment):
 
             time.sleep(2*sweep_time)
 
-            try:
-                trac = self.query_instance('TRA?')
-            except visa.VisaIOError:
-                self.logger.warning('occured a tmo in hp occ req data')
 
-                return 0
+            trac = self.query_instance('TRA?')
+            if str(trac) != '-1':
 
-            trac_elem = trac.split(',')
-            trac=""
-            for i_err_handle in range(1, 401):  # TODO get the no of values from sw
-                try:
-                    act_elem = float(trac_elem[i_err_handle])
-                    if i_err_handle == 1:
-                        trac = str(act_elem)
-                    else:
-                        trac = trac + ',' + str(act_elem)
-                except (IndexError, ValueError):
-                    print('occured a value or index error')
-                    self.logger.warning('occured a value or index error')
-                    act_elem = float('-100.02')
-                    if i_err_handle == 1:
-                        trac = str(act_elem)
-                    else:
-                        trac = trac + ',' + str(act_elem)
+                trac_elem = trac.split(',')
+                trac=""
+                for i_err_handle in range(1, 401):  # TODO get the no of values from sw
+                    try:
+                        act_elem = float(trac_elem[i_err_handle])
+                        if i_err_handle == 1:
+                            trac = str(act_elem)
+                        else:
+                            trac = trac + ',' + str(act_elem)
+                    except (IndexError, ValueError):
+                        print('occured a value or index error')
+                        self.logger.warning('occured a value or index error')
+                        act_elem = float('-100.02')
+                        if i_err_handle == 1:
+                            trac = str(act_elem)
+                        else:
+                            trac = trac + ',' + str(act_elem)
 
 
-            result=trac
+                result=trac
 
-            print('act trace hp:'+str(result))
+                print('act trace hp:'+str(result))
 
-            if (x!=0):
-                yield dict(
-                    time=start_time,
-                    result=result.strip("\r\n\t").split(','),
-                    attenuator=attenuator,
-                    sweep_time=sweep_time,
-                    reference=reference)
+                if (x!=0):
+                    yield dict(
+                        time=start_time,
+                        result=result.strip("\r\n\t").split(','),
+                        attenuator=attenuator,
+                        sweep_time=sweep_time,
+                        reference=reference)
+            else:
+                self.logger.warning('EK-FFTHP FS, occured error during the communication, no data result')
+
 
             end_time = time.time()
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
+
+
 
         # Bertalannak kell majd a config ido csokkentesehez
         app.kernel().app.logger.warning("HP occupancy MEAS took {} s"

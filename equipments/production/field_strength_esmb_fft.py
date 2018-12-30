@@ -328,76 +328,79 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
 
         print('trace raw.........: ' + str(trace))
+        # -1 denoes tmo or other ex occured in lower level eth_gpib
+        if str(trace) != '-1':
+            trac = trace.split(' ')[1]
+            print('trace split.......: ', trac)
 
-        trac = trace.split(' ')[1]
-        print('trace split.......: ', trac)
+            # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
+            trac_elem = trac.split(',')
+            print('trac len..........: ' + str(len(trac_elem)))
+            print('trac elements.....: ' + str(trac_elem))
+            self.no_val = len(trac_elem)
+            trac = ""
+            for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
+                # print('zero samp:'+str(trac_elem[0]))
+                # print('end samp:' + str(trac_elem[799]))
+                try:
+                    act_elem = float(trac_elem[i_err_handle])
+                    if i_err_handle == 0:
+                        trac = str(act_elem)
+                    else:
+                        trac = trac + ',' + str(act_elem)
+                except (ValueError):
+                    # print('occured a value or index error')
+                    self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
+                    act_elem = float('-100.02E+00')
+                    if i_err_handle == 1:
+                        trac = str(act_elem)
+                    else:
+                        trac = trac + ',' + str(act_elem)
 
-        # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
-        trac_elem = trac.split(',')
-        print('trac len..........: ' + str(len(trac_elem)))
-        print('trac elements.....: ' + str(trac_elem))
-        self.no_val = len(trac_elem)
-        trac = ""
-        for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
-            # print('zero samp:'+str(trac_elem[0]))
-            # print('end samp:' + str(trac_elem[799]))
-            try:
-                act_elem = float(trac_elem[i_err_handle])
-                if i_err_handle == 0:
-                    trac = str(act_elem)
-                else:
-                    trac = trac + ',' + str(act_elem)
-            except (ValueError):
-                # print('occured a value or index error')
-                self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
-                act_elem = float('-100.02E+00')
-                if i_err_handle == 1:
-                    trac = str(act_elem)
-                else:
-                    trac = trac + ',' + str(act_elem)
+            # print('trac len before parse:' + str((trac)))
 
-        # print('trac len before parse:' + str((trac)))
+            spectrum_array =  fft_calculations_instance.parse_trace(trac)
 
-        spectrum_array =  fft_calculations_instance.parse_trace(trac)
+            # print('trac len after parse:' + str(len(spectrum_array)))
 
-        # print('trac len after parse:' + str(len(spectrum_array)))
-
-        if float(min(spectrum_array)) < -800:
-            self.logger.warning('occured instrument error during readout')
-            # print('goto config')
-            # TODO goto config, begin process again
-            # self.config(parameters=parameters)
-        else:
-            # print('spectrum_array: ', spectrum_array)
-
-            #TODO to treat avg both in eq and numerically not required!!!
-
-            self.spectrum_array_old=spectrum_array
-            self.count += 1
-            if parameters['avg_mode_f'] == 'LINEAR':
-                self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array, self.count)
+            if float(min(spectrum_array)) < -800:
+                self.logger.warning('occured instrument error during readout')
+                # print('goto config')
+                # TODO goto config, begin process again
+                # self.config(parameters=parameters)
             else:
-                self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
+                # print('spectrum_array: ', spectrum_array)
+
+                #TODO to treat avg both in eq and numerically not required!!!
+
+                self.spectrum_array_old=spectrum_array
+                self.count += 1
+                if parameters['avg_mode_f'] == 'LINEAR':
+                    self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array, self.count)
+                else:
+                    self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
 
 
-            # obw számítás, polinomiálás
+                # obw számítás, polinomiálás
 
-            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq, self.span)
+                self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq, self.span)
 
-            #self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq, self.span)
+                #self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq, self.span)
 
-            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact)+float(self.amp_k_fact)+float(self.mixer_fact), 0, spectrum_array, self.start_freq,       self.span)
-            # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),s
+                self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact)+float(self.amp_k_fact)+float(self.mixer_fact), 0, spectrum_array, self.start_freq,       self.span)
+                # self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),s
 
-            # print("curr esmb level:" + str(self.esmb_measure))
-            # print('curr esmb kfact:' + str(self.k_fact))
+                # print("curr esmb level:" + str(self.esmb_measure))
+                # print('curr esmb kfact:' + str(self.k_fact))
 
-            yield dict(
-                time=time.time(),
-                result=self.values,
-                freqs=self.freqs,
-                obw_data=self.obw_data,
-                highest=self.highest,
-                amp_k_fact=self.amp_k_fact,
-                delay_time=len(self.values))
+                yield dict(
+                    time=time.time(),
+                    result=self.values,
+                    freqs=self.freqs,
+                    obw_data=self.obw_data,
+                    highest=self.highest,
+                    amp_k_fact=self.amp_k_fact,
+                    delay_time=len(self.values))
+        else:
+            self.logger.warning('ESMB-FFT, occured error during the communication, no data result')
 

@@ -81,12 +81,9 @@ class EquipmentFieldStrengthESMB(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            try:
-                measurement = self.query_instance('SENS:DATA?')
-            except visa.VisaIOError:
-                self.logger.warning('occured a tmo in esmb req data')
+            measurement = self.query_instance('SENS:DATA?')
 
-                return 0
+
 
             # if float(measurement) >= 85:
             #   self.write_instance('INP:ATT:AUTO OFF')
@@ -104,8 +101,16 @@ class EquipmentFieldStrengthESMB(Equipment):
             #print('esmb single result:' + str(measurement))
 
             #print('curr esmb meas data?'+str(measurement))
-            yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
 
+
+            measurement=float(measurement)
+            #-1 denoes tmo or other ex occured in lower level eth_gpib
+            if measurement!=-1:
+                print('curr measurement:'+str(measurement))
+
+                yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
+            else:
+                self.logger.warning('ESMB fs, occured error during the communication, no data result:')
 
 
             end_time = time.time()

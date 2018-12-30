@@ -131,65 +131,66 @@ class EquipmentFieldStrengthHP(Equipment):
             sweep_t= float(('%f' % float(sweep_time)))
             time.sleep(2 * sweep_t)
 
-            try:
-                trac=str(self.query_instance('TRA?'))
-            except visa.VisaIOError:
-                self.logger.warning('occured a tmo in hp fs req data')
 
-                return 0
+            trac=str(self.query_instance('TRA?'))
 
-            trac_elem = trac.split(',')
-            trac = ""
-            for i_err_handle in range(0, 401):  # TODO get the no of values from sw
-                try:
-                    act_elem = float(trac_elem[i_err_handle])
-                    if i_err_handle == 0:
-                        trac = str(act_elem)
-                    else:
-                        trac = trac + ',' + str(act_elem)
-                except (IndexError, ValueError):
-                    print('occured a value or index error')
-                    self.logger.warning('occured a value or index error')
-                    act_elem = float('-100.02')
-                    if i_err_handle == 1:
-                        trac = str(act_elem)
-                    else:
-                        trac = trac + ',' + str(act_elem)
+            if str(trac) != '-1':
 
-            result=trac
 
-            measurement=max(result)
+                trac_elem = trac.split(',')
+                trac = ""
+                for i_err_handle in range(0, 401):  # TODO get the no of values from sw
+                    try:
+                        act_elem = float(trac_elem[i_err_handle])
+                        if i_err_handle == 0:
+                            trac = str(act_elem)
+                        else:
+                            trac = trac + ',' + str(act_elem)
+                    except (IndexError, ValueError):
+                        print('occured a value or index error')
+                        self.logger.warning('occured a value or index error')
+                        act_elem = float('-100.02')
+                        if i_err_handle == 1:
+                            trac = str(act_elem)
+                        else:
+                            trac = trac + ',' + str(act_elem)
 
-            single_time_domain_result = trac
+                result=trac
 
-            '''
-            act_time = start_time+(period*x)
-            end_time = start_time+(interval)
+                measurement=max(result)
 
-            print('time calc:'+str(act_time)+','+str(end_time))
-            '''
+                single_time_domain_result = trac
 
-            act_time=time.time()
-            end_time=start_time+period*index
+                '''
+                act_time = start_time+(period*x)
+                end_time = start_time+(interval)
+    
+                print('time calc:'+str(act_time)+','+str(end_time))
+                '''
 
-            start_date=datetime.datetime.fromtimestamp(start_time).strftime('%Y-%m-%d %H:%M:%S')
+                act_time=time.time()
+                end_time=start_time+period*index
 
-            end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
+                start_date=datetime.datetime.fromtimestamp(start_time).strftime('%Y-%m-%d %H:%M:%S')
 
-            print('curr esmb meas data hp' + str(measurement))
+                end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
 
-            yield dict(
-                    start_time=start_time,
-                    end_time=end_time,
-                    time=act_time,
-                    result=measurement,
-                    time_domain_result=result.strip("\r\n\t").split(','),
-                    attenuator=attenuator,
-                    sweep_time=float(sweep_time),
-                    reference=reference
-            )
+                print('curr esmb meas data hp' + str(measurement))
 
-            #yield dict(time=start_time, result=measurement, amp_k_fact=0)
+                yield dict(
+                        start_time=start_time,
+                        end_time=end_time,
+                        time=act_time,
+                        result=measurement,
+                        time_domain_result=result.strip("\r\n\t").split(','),
+                        attenuator=attenuator,
+                        sweep_time=float(sweep_time),
+                        reference=reference
+                )
+            else:
+                self.logger.warning('EK-FFTHP FS, occured error during the communication, no data result')
+
+
 
             first_run = False
 

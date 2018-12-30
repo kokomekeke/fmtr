@@ -378,7 +378,9 @@ class EquipmentFrequencyEKFFT(Equipment):
         trac = self.query_instance('REQDT')  # todo only for same instrument
 
         # print('trace:'+str(trac))
-        try:
+        # -1 denoes tmo or other ex occured in lower level eth_gpib
+        if str(trac) != '-1':
+            print('ek_fft trac:'+str(trac))
             trac = trac.split(' ')[1]
             print('trac..........: ', trac)
             # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
@@ -465,7 +467,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                     freqs=self.freqs,
                     obw_data=self.obw_data,
                     highest=self.highest)
-        except IndexError:
-            self.logger.warning('EK-FFT corr, occured error during the communication, no data result')
+        else:
+            self.logger.warning('EK-FFT, occured error during the communication, no data result')
 
 

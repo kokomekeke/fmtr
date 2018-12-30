@@ -381,91 +381,95 @@ class EquipmentFftFrequencyCorr(Equipment):
             return 0
         # print('trace:'+str(trac))
 
-        trac = trac.split(' ')[1]
-        print('trac..........: ', trac)
-        # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
-        trac_elem = trac.split(',')
-        print('trac len:' + str(len(trac_elem)))
-        print('trac elements:' + str(trac_elem))
-        self.no_val = len(trac_elem)
-        trac = ""
+        # -1 denoes tmo or other ex occured in lower level eth_gpib
+        if str(trac) != '-1':
+            trac = trac.split(' ')[1]
+            print('trac..........: ', trac)
+            # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
+            trac_elem = trac.split(',')
+            print('trac len:' + str(len(trac_elem)))
+            print('trac elements:' + str(trac_elem))
+            self.no_val = len(trac_elem)
+            trac = ""
 
-        # self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
-        i = 0
-        while (i <= 100):
-            try:
-                raw_level = str((self.ek_instance.query('A00L?')))
-                print('raw level:' + str(raw_level))
-                raw_level.split()
-                self.compensation_level = raw_level.strip('\nL')
-                print('curr comp lev:' + str(self.compensation_level))
-                if raw_level == '\nP0' or raw_level == '\nP1':
+            # self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
+            i = 0
+            while (i <= 100):
+                try:
+                    raw_level = str((self.ek_instance.query('A00L?')))
+                    print('raw level:' + str(raw_level))
+                    raw_level.split()
+                    self.compensation_level = raw_level.strip('\nL')
+                    print('curr comp lev:' + str(self.compensation_level))
+                    if raw_level == '\nP0' or raw_level == '\nP1':
 
-                    self.logger.info('EK seral req fail')
-                elif i == 100:
-                    self.compensation_level = 0
-                    self.logger.info('EK seral req achieved lev')
-                    break
-                else:
-                    break
-            except UnicodeDecodeError:
-                self.logger.info('EK serial problem')
-            i += 1
-            time.sleep(0.01)
+                        self.logger.info('EK seral req fail')
+                    elif i == 100:
+                        self.compensation_level = 0
+                        self.logger.info('EK seral req achieved lev')
+                        break
+                    else:
+                        break
+                except UnicodeDecodeError:
+                    self.logger.info('EK serial problem')
+                i += 1
+                time.sleep(0.01)
 
-        self.normalization_level = self.compensation_level
-        self.logger.info('EK-FFT occured normaization lev;' + str(self.normalization_level))
+            self.normalization_level = self.compensation_level
+            self.logger.info('EK-FFT occured normaization lev;' + str(self.normalization_level))
 
-        # self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))
+            # self.logger.error('EK-FFT occured ek freq;' +self.ek_instance.query('A00F?'))
 
-        for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
-            try:
-                act_elem = (float(trac_elem[i_err_handle]))
-                if i_err_handle == 0:
-                    trac = str(act_elem)
-                else:
-                    trac = trac + ',' + str(act_elem)
-            except (ValueError):
-                # print('occured a value or index error')
-                self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
-                act_elem = float('-100.02E+00')
-                if i_err_handle == 1:
-                    trac = str(act_elem)
-                else:
-                    trac = trac + ',' + str(act_elem)
+            for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw
+                try:
+                    act_elem = (float(trac_elem[i_err_handle]))
+                    if i_err_handle == 0:
+                        trac = str(act_elem)
+                    else:
+                        trac = trac + ',' + str(act_elem)
+                except (ValueError):
+                    # print('occured a value or index error')
+                    self.logger.warning('occured a value error with element:' + str(trac_elem[i_err_handle]))
+                    act_elem = float('-100.02E+00')
+                    if i_err_handle == 1:
+                        trac = str(act_elem)
+                    else:
+                        trac = trac + ',' + str(act_elem)
 
-        spectrum_array = fft_calculations_instance.parse_trace(trac)
+            spectrum_array = fft_calculations_instance.parse_trace(trac)
 
-        if float(spectrum_array[1]) < -800:
-            # ha nagyon nem jo a spektrum loggoljuk az esemenyt
-            self.logger.info('EK-FFT-CORR corr invalid spectrum')
+            if float(spectrum_array[1]) < -800:
+                # ha nagyon nem jo a spektrum loggoljuk az esemenyt
+                self.logger.info('EK-FFT-CORR corr invalid spectrum')
 
-        self.spectrum_array_old = spectrum_array
-        self.count += 1
-        if parameters['avg_mode_f'] == 'LINEAR':
-            self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array, self.count)
+            self.spectrum_array_old = spectrum_array
+            self.count += 1
+            if parameters['avg_mode_f'] == 'LINEAR':
+                self.values = fft_calculations_instance.average_linear(self.spectrum_array_old, spectrum_array, self.count)
+            else:
+                self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
+
+                # obw számítás, polinomiálás
+            max_in_trac = max(self.values)
+                # print('curr max in values bef:' + str(max(self.values)))
+
+            self.values = fft_calculations_instance.trace_normalization(-float(max_in_trac) + float(self.normalization_level) - float(120), self.values)
+
+            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
+                                                                               self.span)
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
+                120 + float(self.k_fact), float(self.ek_freq) - float(self.center_freq), self.values, self.start_freq,
+                self.span)
+
+            self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq), self.highest['seek_freq'])
+
+            yield dict(
+                    time=time.time(),
+                    result=self.values,
+                    freqs=self.freqs,
+                    obw_data=self.obw_data,
+                    highest=self.highest,
+                    freq_error=self.freq_error)
         else:
-            self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
-
-            # obw számítás, polinomiálás
-        max_in_trac = max(self.values)
-            # print('curr max in values bef:' + str(max(self.values)))
-
-        self.values = fft_calculations_instance.trace_normalization(-float(max_in_trac) + float(self.normalization_level) - float(120), self.values)
-
-        self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq,
-                                                                           self.span)
-        self.highest = fft_calculations_instance.calculate_highest_level_parabolic(
-            120 + float(self.k_fact), float(self.ek_freq) - float(self.center_freq), self.values, self.start_freq,
-            self.span)
-
-        self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.ek_freq), self.highest['seek_freq'])
-
-        yield dict(
-                time=time.time(),
-                result=self.values,
-                freqs=self.freqs,
-                obw_data=self.obw_data,
-                highest=self.highest,
-                freq_error=self.freq_error)
+            self.logger.warning('EK-FFT corr, occured error during the communication, no data result')
 

@@ -67,7 +67,11 @@ class EquipmentNarda(Equipment):
         max_query = 1000
         while swe_stat == 0 and max_query > 0:
             stat = self.query_instance('SWEEP_STATE?')
-            swe_stat = int(stat.strip('\r\n\t')[0])
+            try:
+                swe_stat = int(stat.strip('\r\n\t')[0])
+            except Exception as ex:
+                self.logger.warning('narda config swe time request error:' + str(ex))
+                break
             max_query -= 1
 
 
@@ -108,61 +112,63 @@ class EquipmentNarda(Equipment):
             else:
                 det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
-            try:
-                results = self.query_instance(det)
-            except visa.VisaIOError:
-                # TODO end from the function
-                self.logger.warning('narda tmo occured in request')
-                return 0
+
+            results = self.query_instance(det)
+
 
             #print('narda_res' + str(results))
             # print(det)
-            measurement = results.split("\r")
-            #print(measurement[2])
-
-            if (str(measurement[1])) == str('401'):
-                while (1):
-                    time.sleep(0.2)
-                    if detector == 'OFF':
-                        det = 'SPECTRUM? ' + tracemode
-
-                    else:
-                        det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
-
-                    try:
-                        results = self.query_instance(det)
-                    except visa.VisaIOError:
-                        # TODO end from the function
-                        self.logger.warning('narda tmo occured in req')
-                        return 0
-
-                    measurement = results.split("\r")
-                    # print(measurement[1])
-                    time.sleep(1)
-
-            if len(measurement) < 4:
-                raise MeasureException(message='No result.')
+            try:
+                measurement = results.split("\r")
 
 
-            sweep_req = self.query_instance('SWEEP_STATE?')
-            #print('sweep_stat' + str(sweep_req))
-            sweep = sweep_req.split(',')
+                if (str(measurement[1])) == str('401'):
+                    while (1):
+                        time.sleep(0.2)
+                        if detector == 'OFF':
+                            det = 'SPECTRUM? ' + tracemode
 
-            sweep_time = int(sweep[1])
+                        else:
+                            det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
-            reference=(round(float(reference_level), 0))+107
+                        try:
+                            results = self.query_instance(det)
+                        except visa.VisaIOError:
+                            # TODO end from the function
+                            self.logger.warning('narda tmo occured in req')
+                            return 0
 
-            attenuator=float(10)
+                        measurement = results.split("\r")
+                        # print(measurement[1])
+                        time.sleep(1)
 
-            # print('meas_results' + str(measurement[3]))
+                if len(measurement) < 4:
+                    raise MeasureException(message='No result.')
 
-            yield dict(
-                time=start_time,
-                result=measurement[3].rstrip(',').strip("\r\n\t").split(','),
-                sweep_time=float(sweep_time),
-                attenuator = attenuator,
-                reference = reference
-            )
+
+                sweep_req = self.query_instance('SWEEP_STATE?')
+                #print('sweep_stat' + str(sweep_req))
+
+                sweep = sweep_req.split(',')
+
+                sweep_time = int(sweep[1])
+
+                reference=(round(float(reference_level), 0))+107
+
+                attenuator=float(10)
+
+                # print('meas_results' + str(measurement[3]))
+
+                yield dict(
+                    time=start_time,
+                    result=measurement[3].rstrip(',').strip("\r\n\t").split(','),
+                    sweep_time=float(sweep_time),
+                    attenuator = attenuator,
+                    reference = reference
+                )
+                # print(measurement[2])
+            except Exception as ex:
+                self.logger.warning('NARDA data result exception:' + str(ex))
 
             end_time = time.time()
             sl = period - (end_time - start_time)
