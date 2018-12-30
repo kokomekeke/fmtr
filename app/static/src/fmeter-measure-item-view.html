@@ -100,7 +100,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <!--hidden="[[!measure.no_runs]]">-->
             </div>
 
-            <paper-item-body two-lines class="flex">
+            <paper-item-body on-tap="onToggle" two-lines class="flex">
                 <label title="[[measure.id]]">{{ measure.name }}</label>
                 <div class="delete-status" hidden$="[[!deleteStatus]]">
                     <label>[[deleteStatus.message]]</label>
