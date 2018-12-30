@@ -46,6 +46,10 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 width: 100px;
                 color: white;
             }
+
+            .float-right {
+                float: right;
+            }
         </style>
 
         <iron-ajax
@@ -98,17 +102,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             </div>
         </paper-dialog>
         
-        <paper-dialog id="markerContextMenuModal">
+        <paper-dialog id="markerDeleteModal">
             <div>
-                <paper-icon-button on-tap="newMarkerModal" class="hoverable" icon="fmeter-icons:add-circle"></paper-icon-button>
-                <paper-icon-button on-tap="onDeleteAll" class="hoverable" icon="fmeter-icons:delete">
-                </paper-icon-button>
+                <template is="dom-repeat" items="[[points]]">
+                    <div>[[item.text]]</div>
+                </template>
+                <paper-button class="bg-red" on-tap="onDeleteAll">
+                    <iron-icon icon="fmeter-icons:delete"></iron-icon>
+                    Markerek törlése ( {{points.length}} db )
+                </paper-button>
             </div>
         </paper-dialog>
 
         <div>
-            {{points.length}}
-            <paper-icon-button on-tap="onDeleteAll" class="hoverable" icon="fmeter-icons:delete">
+            <paper-icon-button on-tap="openMarkerDeleteModal" class="hoverable float-right" icon="fmeter-icons:comment">
             </paper-icon-button>
         </div>
 
@@ -221,7 +228,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             onAddMarker() {
 
                 let index = this.data.index;
-                this.points[100]=this.points[index] = Object.assign({}, this.selectedMarker);
+                this.points[index] = Object.assign({}, this.selectedMarker);
 
 
                 //TODO retrieve all data for markers cp all points to this.points variable
@@ -232,7 +239,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 var interp_stat=0;
 
 
-                //console.log('INTERP CANVAS name;'+JSON.stringify(this.slug));
                 if (this.slug==("field_strength_esmb_fft") || this.slug==("frequency_ek_fft")){
                     console.log('INTERPOLATION begin;');
                     //TODO obtain somehow the neighbur points_all
@@ -461,14 +467,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 return ((pointerX > boxX) && (pointerX < (boxX + box.width)) && (pointerY > boxY) && (pointerY < (boxY + box.height)));
             }
 
-            onMouseClickHandler(event) {
-                this.$.markerContextMenuModal.open();
-            }
-
-            newMarkerModal() {
-                this.$.markerContextMenuModal.close();
-                this.set('selectedMarker', Object.assign({}, this.data));
-                this.$.markerAddConfirmModal.open();
+            openMarkerDeleteModal() {
+                this.$.markerDeleteModal.open();
             }
 
             onDeleteAll() {
