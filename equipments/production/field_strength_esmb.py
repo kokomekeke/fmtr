@@ -40,6 +40,14 @@ class EquipmentFieldStrengthESMB(Equipment):
         self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\n', read_termination='\n')
         #print('addressing' + str(ip_addr))
+        #request ref osc state
+        ref_osc=self.instance.query('ROSC:SOUR?')
+        print('curr ref osc:'+str(ref_osc))
+        if ref_osc=='Internal':
+            self.instance.write('ROSC:SOUR EXT')
+            time.sleep(10)
+
+
         self.write_instance('FREQ ' + str(frequency) + ' HZ')
         self.write_instance('BAND ' + str(bw) + ' Hz')
         self.write_instance('INP:ATT:MODE LOWD')
