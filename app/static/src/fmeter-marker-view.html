@@ -79,28 +79,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <paper-button class="bg-green" raised dialog-confirm on-tap="onAddMarker">Hozzáadás</paper-button>
             </div>
         </paper-dialog>
-
-        <paper-dialog id="markerDeleteConfirmModal" modal>
-            <h2>Marker törlése</h2>
-            <div>
-                <p>Biztosan törölni szeretné a markert?</p>
-
-                <div>
-                    <div>
-                        <label>[[titleX]]: [[selectedMarker.title]]</label>
-                    </div>
-                    <div>
-                        <label>[[titleY]]: [[selectedMarker.label.0]]</label>
-                    </div>
-                </div>
-
-            </div>
-
-            <div class="buttons">
-                <paper-button raised dialog-dismiss autofocus>Elvetés</paper-button>
-                <paper-button class="bg-red" raised dialog-confirm on-tap="onRemoveMarker">Törlés</paper-button>
-            </div>
-        </paper-dialog>
         
         <paper-dialog id="markerDeleteModal">
             <div>
