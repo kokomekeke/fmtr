@@ -55,31 +55,32 @@ class EquipmentGPSRequest(Equipment):
         begin_char = bytes(begin_char.encode())
 
         inband_escape = bytes(inband_escape.encode())
+        try:
+            s = self.create_gps_serial_socket()
 
-        s = self.create_gps_serial_socket()
+            s.connect((TCP_IP, TCP_PORT))
 
-        s.connect((TCP_IP, TCP_PORT))
+            s.send(inband_escape)
+            print(inband_escape)
+            s.send(begin_char)
+            print(begin_char)
 
-        s.send(inband_escape)
-        print(inband_escape)
-        s.send(begin_char)
-        print(begin_char)
+            s.send(message)
+            print(message)
+            s.send(termination_char)
+            print(termination_char)
 
-        s.send(message)
-        print(message)
-        s.send(termination_char)
-        print(termination_char)
+            data = s.recv(BUFFER_SIZE)
+            s.close()
 
-        data = s.recv(BUFFER_SIZE)
-        s.close()
+            print("received data:", data)
+            stringdata = data.decode('utf-8')
+            print("tibbo converter finished with:" + str(stringdata))
+            print('TIBBO finished')
+        except Exception as ex:
+            self.logger.warning('EXC occured during tibbo config')
 
-        print("received data:", data)
-
-        stringdata = data.decode('utf-8')
-        print("tibbo converter finished with:" + str(stringdata))
-        print('TIBBO finished')
-
-        time.sleep(5) #TODO miért nem lehet késleltetni
+        time.sleep(5)
         #-----------------------------------------------------------------------
 
         #print("config gps")
@@ -119,37 +120,38 @@ class EquipmentGPSRequest(Equipment):
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
-            try:
-                gps_coordinates = self.query_instance('CCGPQ,RMC')
-            except visa.VisaIOError:
-                self.logger.warning('occured a tmo in gps req data')
 
-                return 0
+            gps_coordinates = self.query_instance('CCGPQ,RMC')
+
 
             print('curr gps coordinates:'+str(gps_coordinates))
-            measure_splitted = gps_coordinates.split(',')
-            # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
-            # ez a valasz mondat yaml ben:
-            # "$GPRMC,161403.00,A,4722.84,N,01852.64,E,0.0,0.0,040118,0.0,E*56"
-            locked = measure_splitted[2]
-            measure_result_n = float((measure_splitted[3]))
-            measure_result_e = float((measure_splitted[5]))
-            print('GPS LOCKED stat:'+str(locked))
-            res_n = str((measure_result_n / 100))
-            res_e = str((measure_result_e / 100))
+            if str(gps_coordinates)!=-1:
+                measure_splitted = gps_coordinates.split(',')
+                # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
+                # ez a valasz mondat yaml ben:
+                # "$GPRMC,161403.00,A,4722.84,N,01852.64,E,0.0,0.0,040118,0.0,E*56"
+                locked = measure_splitted[2]
+                measure_result_n = float((measure_splitted[3]))
+                measure_result_e = float((measure_splitted[5]))
+                print('GPS LOCKED stat:'+str(locked))
+                res_n = str((measure_result_n / 100))
+                res_e = str((measure_result_e / 100))
 
-            if locked=="A":
-                locked_level=1
+                if locked=="A":
+                    locked_level=1
+                else:
+                    locked_level=-1
+
+                yield dict(
+                    time=start_time,
+                    locked=locked,
+                    locked_level=locked_level,
+                    result_n=res_n,
+                    result_e=res_e
+                )
             else:
-                locked_level=-1
-
-            yield dict(
-                time=start_time,
-                locked=locked,
-                locked_level=locked_level,
-                result_n=res_n,
-                result_e=res_e
-            )
+                self.working_inst.set_instrument_state(slug="gps_request", state=-1)
+                self.logger.warning('GPS communication error occured')
 
             end_time = time.time()
             sl = period - (end_time - start_time)

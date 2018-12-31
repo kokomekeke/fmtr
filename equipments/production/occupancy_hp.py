@@ -25,6 +25,7 @@ class EquipmentOccupancyHP(Equipment):
             "inp_att_f"
         ], parameters)
 
+        self.working_inst = IsWorking()
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
         gpib_addr = str(parameters['gpib_addr_f'])
@@ -129,6 +130,8 @@ class EquipmentOccupancyHP(Equipment):
             "period"
         ], parameters)
 
+        self.working_inst = IsWorking()
+
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
@@ -213,6 +216,7 @@ class EquipmentOccupancyHP(Equipment):
                         sweep_time=sweep_time,
                         reference=reference)
             else:
+                self.working_inst.set_instrument_state(slug="occupancy_hp", state=-1)
                 self.logger.warning('EK-FFTHP FS, occured error during the communication, no data result')
 
 

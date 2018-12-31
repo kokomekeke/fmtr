@@ -3,6 +3,7 @@ import time
 import visa
 from datetime import timedelta
 import datetime
+from app.is_working import IsWorking
 
 @kernel.service_decorator('field_strength_hp_eq')
 class EquipmentFieldStrengthHP(Equipment):
@@ -19,6 +20,8 @@ class EquipmentFieldStrengthHP(Equipment):
             "tracemode_f",
             "inp_att_f"
         ], parameters)
+
+        self.working_inst = IsWorking()
 
         start_freq = float(parameters['start_f'])
         stop_freq = float(parameters['stop_f'])
@@ -94,6 +97,8 @@ class EquipmentFieldStrengthHP(Equipment):
             "interval",
             "period"
         ], parameters)
+
+        self.working_inst = IsWorking()
 
         gpib_addr = str(parameters["gpib_addr_f"])
         interval = int(parameters["interval"])
@@ -188,6 +193,7 @@ class EquipmentFieldStrengthHP(Equipment):
                         reference=reference
                 )
             else:
+                self.working_inst.set_instrument_state(slug="field_strength_hp", state=-1)
                 self.logger.warning('EK-FFTHP FS, occured error during the communication, no data result')
 
 
