@@ -3,6 +3,7 @@ import time
 import socket
 import visa
 from app.common import AddressPeel as peel
+from app.is_working import IsWorking
 
 class MockSocket:
 
@@ -78,7 +79,7 @@ class EquipmentGPSRequest(Equipment):
             print("tibbo converter finished with:" + str(stringdata))
             print('TIBBO finished')
         except Exception as ex:
-            self.logger.warning('EXC occured during tibbo config')
+            self.logger.warning('EXC occured during tibbo config:'+str(ex))
 
         time.sleep(5)
         #-----------------------------------------------------------------------
@@ -113,6 +114,7 @@ class EquipmentGPSRequest(Equipment):
         #port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
+        self.working_inst = IsWorking()
 
         self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\r', read_termination='\r')
@@ -125,7 +127,7 @@ class EquipmentGPSRequest(Equipment):
 
 
             print('curr gps coordinates:'+str(gps_coordinates))
-            if str(gps_coordinates)!=-1:
+            if str(gps_coordinates)!='-1':
                 measure_splitted = gps_coordinates.split(',')
                 # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
                 # ez a valasz mondat yaml ben:
