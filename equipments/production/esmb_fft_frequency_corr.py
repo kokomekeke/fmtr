@@ -85,7 +85,6 @@ class EquipmentFftFrequencyCorr(Equipment):
             esmb_ip_addr,
             write_termination='\n', read_termination='\n')
 
-        self.working_inst = IsWorking()
 
         self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
         self.esmb_instance.write('BAND ' + str(esmb_bw) + ' Hz')
@@ -96,6 +95,8 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.esmb_instance.write('DET ' + esmb_det)
         self.esmb_instance.write('DEM ' + esmb_dem)
         self.esmb_instance.write('*TRG')
+
+        self.working_inst = IsWorking()
 
         #itt vissza olvassuk az attenuatort
         att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
