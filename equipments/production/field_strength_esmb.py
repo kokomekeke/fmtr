@@ -40,7 +40,21 @@ class EquipmentFieldStrengthESMB(Equipment):
 
         self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\n', read_termination='\n')
-        #print('addressing' + str(ip_addr))
+
+        ref_osc = str(self.instance.query('ROSC:SOUR?'))
+        ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
+
+        # print('curr ref osc:'+str(ref_osc))
+        if ref_osc == 'EXT':
+            self.logger.info('ESMB ref osc works properly')
+
+        else:
+            self.instance.write('ROSC:SOUR EXT')
+            self.logger.warning('ESMB receiver ref clock set to external')
+            time.sleep(10)
+
+
+
         self.write_instance('FREQ ' + str(frequency) + ' HZ')
         self.write_instance('BAND ' + str(bw) + ' Hz')
         self.write_instance('INP:ATT:MODE LOWD')
