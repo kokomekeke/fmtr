@@ -4,7 +4,7 @@ import app
 from equipments.equipment_base import *
 
 current_kernel = app.kernel()
-from app.is_working import IsWorking
+from flask import current_app
 
 
 
@@ -27,7 +27,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             "divider_f"
         ], parameters)
         '''
-        self.working_inst = IsWorking()
+
         frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_f'])
         #port = str(parameters['port_f'])
@@ -83,7 +83,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             "period"
         ], parameters)
         '''
-        self.working_inst = IsWorking()
+
         ip_addr = str(parameters['ip_addr_f'])
         #port = str(parameters['port_f'])
 
@@ -126,7 +126,7 @@ class EquipmentFieldStrengthESMB(Equipment):
 
                 yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
             else:
-                self.working_inst.set_instrument_state(slug="field_strength_esmb", state=-1)
+                current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 self.logger.warning('ESMB fs, occured error during the communication, no data result:')
 
 

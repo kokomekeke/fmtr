@@ -5,7 +5,9 @@ from equipments.equipment_base import *
 from app.models import GlobalVar
 import numpy as np
 from equipments import  fft_functions as fft_func
-from app.is_working import IsWorking
+
+from flask import current_app
+
 
 current_kernel = app.kernel()
 
@@ -110,7 +112,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.esmb_instance.write('DEM ' + esmb_dem)
         self.esmb_instance.write('*TRG')
 
-        self.working_inst = IsWorking()
+
 
         #itt vissza olvassuk az attenuatort
         att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
@@ -124,7 +126,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
         if str(self.esmb_lev)=='-1':
-            self.working_inst.set_instrument_state(slug="field_strength_esmb", state=-1)
+            current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
             self.logger.warning('ESMB inst not present in ESMB-FFT corr')
         time.sleep(0.5)
         print('curr esmb meas level: ' + str(self.esmb_lev) +' dBuV')
@@ -280,7 +282,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 write_termination='\n', read_termination='\n')
 
         fft_calculations_instance = fft_func.Fft_functions()
-        self.working_inst = IsWorking()
+
         att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
         if att_stat == 1:
             self.amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
@@ -424,5 +426,5 @@ class EquipmentFftFrequencyCorr(Equipment):
                         freq_error=self.freq_error,
                         seek_freq=0)
         else:
-            self.working_inst.set_instrument_state(slug="esmb_fft_frequency_corr", state=-1)
+            current_app.set_instrument_state(slug="esmb_fft_frequency_corr", state=-1)
             self.logger.warning('ESMB-FFT corr, occured error during the communication, no data result')

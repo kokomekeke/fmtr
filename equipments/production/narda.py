@@ -5,7 +5,7 @@ import time
 import calendar
 from app.exceptions import MeasureException
 import visa
-from app.is_working import IsWorking
+from flask import current_app
 
 
 @kernel.service_decorator('narda_eq')
@@ -28,7 +28,7 @@ class EquipmentNarda(Equipment):
         ], parameters)
 
 
-        self.working_inst=IsWorking()
+
         rbw_f = str(parameters['rbw_f'])
         vbw = str(parameters['vbw_f'])
         vbw_mode = str(parameters['vbw_mode_f'])
@@ -106,7 +106,7 @@ class EquipmentNarda(Equipment):
         if self.instance is None:
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination=';', read_termination=';')
-        self.working_inst = IsWorking()
+
         start_time = time.time()
         for x in range(0, int(interval / period)):
 
@@ -173,7 +173,7 @@ class EquipmentNarda(Equipment):
                 )
                 # print(measurement[2])
             except Exception as ex:
-                self.working_inst.set_instrument_state(slug="narda", state=-1)
+                current_app.set_instrument_state(slug="narda", state=-1)
                 self.logger.warning('NARDA data result exception:' + str(ex))
 
             end_time = time.time()

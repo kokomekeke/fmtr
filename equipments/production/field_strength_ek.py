@@ -4,7 +4,7 @@ from equipments.equipment_base import *
 import time
 from pyvisa import constants
 from app.common import AddressPeel as peel
-from app.is_working import IsWorking
+from flask import current_app
 
 
 
@@ -21,7 +21,7 @@ class EquipmentFieldStrengthEK(Equipment):
             "port_f"
         ], parameters)
 
-        self.working_inst = IsWorking()
+
 
         frequency = int(parameters['frequency_f'])
         meas_time = float(parameters['meas_time_f'])
@@ -172,7 +172,7 @@ class EquipmentFieldStrengthEK(Equipment):
         period = int(parameters["period"])
         print('ek measure port:' + str(port))
         port = str(parameters['port_f'])
-        self.working_inst = IsWorking()
+
         #port='ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
         # port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
 
@@ -239,7 +239,7 @@ class EquipmentFieldStrengthEK(Equipment):
 
                 yield dict(time=start_time, result=(str(self.compensation_level)), amp_k_fact=0)
             else:
-                self.working_inst.set_instrument_state(slug="field_strength_ek", state=-1)
+                current_app.set_instrument_state(slug="field_strength_ek", state=-1)
                 self.logger.warning('EK FS data result exception')
 
 

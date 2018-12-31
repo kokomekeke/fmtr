@@ -5,7 +5,7 @@ from equipments.equipment_base import *
 from app.models import GlobalVar
 import numpy as np
 from equipments import  fft_functions as fft_func
-from app.is_working import IsWorking
+from flask import current_app
 
 current_kernel = app.kernel()
 
@@ -119,7 +119,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
         if str(self.esmb_lev)=='-1':
-            self.working_inst.set_instrument_state(slug="field_strength_esmb", state=-1)
+            current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
             self.logger.warning('ESMB inst not present in ESMB-FFT')
         time.sleep(0.5)
         print('curr esmb meas level: ' + str(self.esmb_lev) +' dBuV')
@@ -276,7 +276,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
         fft_calculations_instance = fft_func.Fft_functions()
 
-        self.working_inst = IsWorking()
+
 
         att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
         if att_stat == 1:
@@ -420,6 +420,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                     amp_k_fact=self.amp_k_fact,
                     delay_time=len(self.values))
         else:
-            self.working_inst.set_instrument_state(slug="field_strength_esmb_fft", state=-1)
+            current_app.set_instrument_state(slug="field_strength_esmb_fft", state=-1)
             self.logger.warning('ESMB-FFT, occured error during the communication, no data result')
 

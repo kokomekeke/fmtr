@@ -5,7 +5,7 @@ import time
 import visa
 from equipments import  fft_functions as fft_func
 from app.common import AddressPeel as peel
-from app.is_working import IsWorking
+from flask import current_app
 
 @kernel.service_decorator('frequency_ek_fft_eq', slug='frequency_ek_fft')
 class EquipmentFrequencyEKFFT(Equipment):
@@ -330,7 +330,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             if parity_value == "even":
                 self.ek_instance.parity = constants.Parity.even
 
-        self.working_inst = IsWorking()
+
         self.delay_non_blocking(10 + 15, "PREPARE")
         # 15 sec delay
         if parameters['avg_mode_f'] == 'SUM':
@@ -416,7 +416,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                 time.sleep(0.01)
 
             if str(self.compensation_level) == '-1':
-                self.working_inst.set_instrument_state(slug="field_strength_ek", state=-1)
+                current_app.set_instrument_state(slug="field_strength_ek", state=-1)
                 self.logger.warning('EK inst not present in EK-FFT')
 
             self.normalization_level=self.compensation_level
@@ -474,7 +474,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                     obw_data=self.obw_data,
                     highest=self.highest)
         else:
-            self.working_inst.set_instrument_state(slug="frequency_ek_fft", state=-1)
+            current_app.set_instrument_state(slug="frequency_ek_fft", state=-1)
             self.logger.warning('EK-FFT, occured error during the communication, no data result')
 
 

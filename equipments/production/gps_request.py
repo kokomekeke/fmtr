@@ -3,7 +3,7 @@ import time
 import socket
 import visa
 from app.common import AddressPeel as peel
-from app.is_working import IsWorking
+from flask import current_app
 
 class MockSocket:
 
@@ -114,7 +114,7 @@ class EquipmentGPSRequest(Equipment):
         #port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
-        self.working_inst = IsWorking()
+
 
         self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\r', read_termination='\r')
@@ -152,7 +152,7 @@ class EquipmentGPSRequest(Equipment):
                     result_e=res_e
                 )
             else:
-                self.working_inst.set_instrument_state(slug="gps_request", state=-1)
+                current_app.set_instrument_state(slug="gps_request", state=-1)
                 self.logger.warning('GPS communication error occured')
 
             end_time = time.time()
