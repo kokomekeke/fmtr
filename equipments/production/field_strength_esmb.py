@@ -124,7 +124,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             if measurement!=-1:
                 print('curr measurement:'+str(measurement))
 
-                yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
+                yield dict(time=start_time, result=str(measurement), amp_k_fact=amp_k_fact)
             else:
                 current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 self.logger.warning('ESMB fs, occured error during the communication, no data result:')
