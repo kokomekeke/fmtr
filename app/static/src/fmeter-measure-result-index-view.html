@@ -17,7 +17,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-icon-button/paper-icon-button.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
 <link rel="import" href="../bower_components/moment-js/moment-js.html">
-<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="fmeter-pagination.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-icons.html">
 
@@ -63,7 +63,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </iron-ajax>
 
         <div class="layout horizontal center" hidden="[[loading]]">
-            <plutonium-pagination
+            <fmeter-pagination
                     id="paginator"
                     total="[[runs.total_count]]"
                     page="{{page}}"
