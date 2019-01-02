@@ -2,6 +2,7 @@ import time
 import visa
 import app
 from equipments.equipment_base import *
+from app.exceptions import CommunicationError
 
 current_kernel = app.kernel()
 from flask import current_app
@@ -38,41 +39,48 @@ class EquipmentFieldStrengthESMB(Equipment):
 
         TIME_TO_SLEEP = meas_time/1000
 
-        self.instance = self.resource_manager.open_resource(ip_addr,
-                                                            write_termination='\n', read_termination='\n')
+        try:
 
-        ref_osc = str(self.instance.query('ROSC:SOUR?'))
-        ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
+            self.instance = self.resource_manager.open_resource(ip_addr,
+                                                                write_termination='\n', read_termination='\n')
 
-        # print('curr ref osc:'+str(ref_osc))
-        if ref_osc == 'EXT':
-            self.logger.info('ESMB ref osc works properly')
+            ref_osc = str(self.instance.query('ROSC:SOUR?'))
+            ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
 
-        else:
-            self.instance.write('ROSC:SOUR EXT')
-            self.logger.warning('ESMB receiver ref clock set to external')
-            time.sleep(10)
+            # print('curr ref osc:'+str(ref_osc))
+            if ref_osc == 'EXT':
+                self.logger.info('ESMB ref osc works properly')
+
+            else:
+                self.instance.write('ROSC:SOUR EXT')
+                self.logger.warning('ESMB receiver ref clock set to external')
+                time.sleep(10)
 
 
 
-        self.write_instance('FREQ ' + str(frequency) + ' HZ')
-        self.write_instance('BAND ' + str(bw) + ' Hz')
-        self.write_instance('INP:ATT:MODE LOWD')
-        self.write_instance('INP:ATT:AUTO OFF')
-        self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
-        self.write_instance('DET ' + det)
-        self.write_instance('DEM ' + dem)
-        self.write_instance('*TRG')
+            self.write_instance('FREQ ' + str(frequency) + ' HZ')
+            self.write_instance('BAND ' + str(bw) + ' Hz')
+            self.write_instance('INP:ATT:MODE LOWD')
+            self.write_instance('INP:ATT:AUTO OFF')
+            self.write_instance('MEAS:TIME ' + str(meas_time) + ' ms')
+            self.write_instance('DET ' + det)
+            self.write_instance('DEM ' + dem)
+            self.write_instance('*TRG')
 
-        #itt vissza olvassuk az attenuatort
-        att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
-        if att_stat == 1:
-            amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
-        else:
-            amp_k_fact = 0
-        #print('esmb att settings:' + str(amp_k_fact))
+            #itt vissza olvassuk az attenuatort
+            att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
+            if att_stat == 1:
+                amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+            else:
+                amp_k_fact = 0
+            #print('esmb att settings:' + str(amp_k_fact))
+            time.sleep(TIME_TO_SLEEP)
+        except Exception as ex:
+            #current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
+            self.logger.warning('ESMB fs, occured error during the communication, config not succeded;'+str(ex))
+            raise CommunicationError(ex)
 
-        time.sleep(TIME_TO_SLEEP)
+
 
     def measure(self, parameters):
         '''
@@ -90,10 +98,14 @@ class EquipmentFieldStrengthESMB(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource(ip_addr,
-                                                                write_termination='\n', read_termination='\n')
 
+        if self.instance is None:
+            try:
+                self.instance = self.resource_manager.open_resource(ip_addr,
+                                                                  write_termination='\n', read_termination='\n')
+            except CommunicationError:
+                current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
+                self.logger.warning('ESMB fs, occured error during the communication, meas instance not defined')
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
@@ -107,27 +119,27 @@ class EquipmentFieldStrengthESMB(Equipment):
             #itt a meresben mar nem allitjuk ay ATT ot...
             #self.write_instance('INP:ATT:AUTO ON')
 
-            att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
-            if att_stat == 1:
-                amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
-            else:
-                amp_k_fact = 0
+            try:
+                att_stat = int(self.query_instance('INPut:ATTenuation:STATe?'))
+                if att_stat == 1:
+                    amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
+                else:
+                    amp_k_fact = 0
 
-            #print('esmb att settings:' + str(amp_k_fact))
-            #print('esmb single result:' + str(measurement))
+                #print('esmb att settings:' + str(amp_k_fact))
+                #print('esmb single result:' + str(measurement))
 
-            #print('curr esmb meas data?'+str(measurement))
+                #print('curr esmb meas data?'+str(measurement))
 
 
-            measurement=float(measurement)
-            #-1 denoes tmo or other ex occured in lower level eth_gpib
-            if measurement!=-1:
-                print('curr measurement:'+str(measurement))
 
                 yield dict(time=start_time, result=str(measurement), amp_k_fact=amp_k_fact)
-            else:
+
+                #    current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
+                #    self.logger.warning('ESMB fs, occured error during the communication, no data result:')
+            except CommunicationError:
                 current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
-                self.logger.warning('ESMB fs, occured error during the communication, no data result:')
+                self.logger.warning('ESMB fs, occured error during the communication, no data result')
 
 
             end_time = time.time()
