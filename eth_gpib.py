@@ -676,16 +676,3 @@ class ResourceManager(Thread):
             else:
                 print('there is no available srq')
                 print('available only on ni backend')
-
-
-class Timeout():
-    """Timeout class using ALARM signal."""
-
-    class Timeout(Exception):
-        pass
-
-    def __init__(self, sec):
-        self.sec = sec
-
-    def raise_timeout(self, *args):
-        raise Timeout.Timeout()
