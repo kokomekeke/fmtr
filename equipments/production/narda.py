@@ -82,6 +82,7 @@ class EquipmentNarda(Equipment):
         except CommunicationError:
                 current_app.set_instrument_state(slug="narda", state=-1)
                 self.logger.warning('NARDA, occured error during the communication, in config')
+                raise
 
 
 
@@ -114,6 +115,7 @@ class EquipmentNarda(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="narda", state=-1)
             self.logger.warning('narda, occured error during the communication, in meas config')
+            raise
 
         start_time = time.time()
         for x in range(0, int(interval / period)):
@@ -161,6 +163,7 @@ class EquipmentNarda(Equipment):
                     current_app.set_instrument_state(slug="narda", state=-1)
                     self.logger.warning('narda, occured error during the communication, in meas config')
                     measurement=0
+                    raise
 
                 if len(measurement) < 4:
                     raise MeasureException(message='No result.')
@@ -190,6 +193,7 @@ class EquipmentNarda(Equipment):
                 except CommunicationError:
                     current_app.set_instrument_state(slug="narda", state=-1)
                     self.logger.warning('narda, occured error during the communication, in meas config')
+                    raise
 
 
                 end_time = time.time()

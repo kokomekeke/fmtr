@@ -95,6 +95,7 @@ class EquipmentFieldStrengthHP(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="field_strength_hp", state=-1)
             self.logger.warning('HP-FS, occured error during the communication, in config')
+            raise
 
 
     def measure(self, parameters):
@@ -118,6 +119,7 @@ class EquipmentFieldStrengthHP(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="field_strength_hp", state=-1)
             self.logger.warning('HP-FS , occured error during the communication, in meas config')
+            raise
 
         first_run = True
         start_time = time.time()
@@ -207,6 +209,7 @@ class EquipmentFieldStrengthHP(Equipment):
                 current_app.set_instrument_state(slug="field_strength_hp", state=-1)
                 self.logger.warning('HP-FS, occured error during the communication, no meas data')
                 act_time=time.time()
+                raise
 
             index=index+1
             sl = period - (act_time - cyc_begin_time)

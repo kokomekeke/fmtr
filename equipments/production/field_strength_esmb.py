@@ -78,7 +78,7 @@ class EquipmentFieldStrengthESMB(Equipment):
         except Exception as ex:
             #current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
             self.logger.warning('ESMB fs, occured error during the communication, config not succeded;'+str(ex))
-            raise CommunicationError(ex)
+            raise
 
 
 
@@ -106,6 +106,8 @@ class EquipmentFieldStrengthESMB(Equipment):
             except CommunicationError:
                 current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 self.logger.warning('ESMB fs, occured error during the communication, meas instance not defined')
+                raise
+
         for x in range(0, int(interval / period)):
             start_time = time.time()
 
@@ -140,6 +142,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             except CommunicationError:
                 current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 self.logger.warning('ESMB fs, occured error during the communication, no data result')
+                raise
 
 
             end_time = time.time()
