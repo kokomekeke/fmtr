@@ -13,6 +13,7 @@ import ipaddress
 from visa import constants as constants_visa
 from app.common import AddressPeel as peel
 
+
 lock1 = threading.Lock()
 lock2 = threading.Lock()
 lock3 = threading.Lock()
@@ -59,6 +60,11 @@ class ResourceManager(Thread):
     @staticmethod
     def prologix_inst_stat(gpib_addr, resource):
         #TODO 0 or -1
+        addressing = '++addr ' + str(gpib_addr)
+        resource.card.write(addressing)
+        resource.card.write('++spoll '+str(gpib_addr))
+
+
         status=0
         return status
 
@@ -79,17 +85,13 @@ class ResourceManager(Thread):
     @staticmethod
     def test_instrument(addr_to_check):
         #ONLY for VISA compatible instrumet testing
+
         peel_proc = peel(addr_to_check)
         board_type = peel_proc.get_board_type()
         if board_type == 'tcpip':
                 addr_to_check = peel_proc.addr_peel()
-                try:
-                    status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)],
-                                                           stdout=subprocess.DEVNULL,
-                                                           stderr=subprocess.DEVNULL))
-                except:
-                    app.kernel().app.logger.warning("TCPIP error occured on address:"+str(addr_to_check))
-                    status = 0
+                status=ResourceManager.test(addr_to_check)
+
         if board_type == 'gpib':
             rm = visa.ResourceManager(ResourceManager.backend_for_phy)
 
@@ -97,30 +99,33 @@ class ResourceManager(Thread):
             # todo later select automatically
             if int(board_no) == 10:
                 #TODO open the eth gpib adapter and check the instr status
+                gpib_addr_to_check = peel_proc.addr_peel()
                 card_resource = rm.open_resource(
                     'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
                     write_termination='\n',
                     read_termination='\n')
 
                 card_resource.timeout = 30000
-                status=ResourceManager.prologix_inst_stat(addr_to_check, card_resource)
+                status=ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
 
             if int(board_no) == 11:
                 # TODO open the eth gpib adapter and check the instr status
+                gpib_addr_to_check = peel_proc.addr_peel()
                 card_resource = rm.open_resource(
                     'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
                     write_termination='\n',
                     read_termination='\n')
 
                 card_resource.timeout = 30000
-                status = ResourceManager.prologix_inst_stat(addr_to_check, card_resource)
+                status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
 
             if int(board_no) == 20:
                 #TODO open the USB
+                gpib_addr_to_check = peel_proc.addr_peel()
                 card_resource =  rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
 
                 card_resource.timeout = 30000
-                status = ResourceManager.prologix_inst_stat(addr_to_check, card_resource)
+                status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
 
             if (int(board_no) <= 9 and int(board_no) >= 0):
                 #TODO GPIB among 0 and 9
