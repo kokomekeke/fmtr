@@ -93,7 +93,7 @@ class EventLogHandler {
 	
 	formatTable() {
 		this.eventDataTable.DataTable( {
-			"order": [[ 2, "desc" ]],
+			"order": [[ 1, "desc" ]],
 			initComplete: function () {
 				this.api().columns().every( function () {
 					let column = this;
