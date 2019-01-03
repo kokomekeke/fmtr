@@ -5,6 +5,7 @@ import jsonpickle
 import calendar
 import visa
 from flask import current_app
+from app.exceptions import CommunicationError
 
 
 @kernel.service_decorator('occupancy_hp_eq')
@@ -38,88 +39,95 @@ class EquipmentOccupancyHP(Equipment):
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
-        self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
-                                                            read_termination='\n')
-        self.instance.timeout = 2000000
+        try:
 
-        #print('query instance')
+            self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
+                                                                read_termination='\n')
+            self.instance.timeout = 2000000
 
-        self.write_instance('IP')
+            #print('query instance')
 
-        time.sleep(5)
-        #self.write_instance('ST AUTO')
+            self.write_instance('IP')
 
-        start_freq = start_freq / 1000  # start freq in kHz
-        if start_freq < 1000:
-            self.write_instance('FA ' + str(start_freq) + ' KHZ')
-        else:
-            self.write_instance('FA ' + str(start_freq / 1000) + ' MHZ')
+            time.sleep(5)
+            #self.write_instance('ST AUTO')
 
-        stop_freq = stop_freq / 1000  # stop freq in kHz
-        if stop_freq < 1000:
-            self.write_instance('FB ' + str(stop_freq) + ' KHZ')
-        else:
-            self.write_instance('FB ' + str(stop_freq / 1000) + ' MHZ')
+            start_freq = start_freq / 1000  # start freq in kHz
+            if start_freq < 1000:
+                self.write_instance('FA ' + str(start_freq) + ' KHZ')
+            else:
+                self.write_instance('FA ' + str(start_freq / 1000) + ' MHZ')
 
-        if resolution < 1000:
-            self.write_instance('RB ' + str(resolution) + ' HZ')
-        else:
-            self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
+            stop_freq = stop_freq / 1000  # stop freq in kHz
+            if stop_freq < 1000:
+                self.write_instance('FB ' + str(stop_freq) + ' KHZ')
+            else:
+                self.write_instance('FB ' + str(stop_freq / 1000) + ' MHZ')
 
-        self.write_instance('VBR ' + vbw_rbw)
+            if resolution < 1000:
+                self.write_instance('RB ' + str(resolution) + ' HZ')
+            else:
+                self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
 
-        '''
-        if inp_att != "-1":
-            self.write_instance('AT ' + inp_att)
-        else:
-            self.write_instance('AT AUTO')
-        '''
+            self.write_instance('VBR ' + vbw_rbw)
 
-        #time.sleep(0.5)  # kell?
+            '''
+            if inp_att != "-1":
+                self.write_instance('AT ' + inp_att)
+            else:
+                self.write_instance('AT AUTO')
+            '''
 
-        #print('hp reference level' + str(reference_level))
+            #time.sleep(0.5)  # kell?
 
-        #self.write_instance('RL ' + reference_level)
-        #self.write_instance('DET ' + det)
+            #print('hp reference level' + str(reference_level))
 
-        if mode == "MH":
-            self.write_instance('MXMH TRA')
-        else:
-            self.write_instance('CLRW TRA')
+            #self.write_instance('RL ' + reference_level)
+            #self.write_instance('DET ' + det)
 
-        #print('amp unit'+str(self.query_instance('AUNIT?')))
+            if mode == "MH":
+                self.write_instance('MXMH TRA')
+            else:
+                self.write_instance('CLRW TRA')
 
-        #self.write_instance('AUNIT 1')
+            #print('amp unit'+str(self.query_instance('AUNIT?')))
 
-        #self.write_instance('MEASOFF')
+            #self.write_instance('AUNIT 1')
 
-        #buff = (self.query_instance('TRA?'))
+            #self.write_instance('MEASOFF')
 
-        #print('eredmeny' + str(buff))
+            #buff = (self.query_instance('TRA?'))
 
-        # time.sleep(5)  # this delay is neccesary to restart the sweeping measure method
+            #print('eredmeny' + str(buff))
 
-        #self.write_instance('CONTS')
+            # time.sleep(5)  # this delay is neccesary to restart the sweeping measure method
 
-        self.write_instance('MKOFF ALL')
-        # input impedance config to 50 OHm
-        self.write_instance('INZ 50')
+            #self.write_instance('CONTS')
 
-        self.write_instance('AT 10')
+            self.write_instance('MKOFF ALL')
+            # input impedance config to 50 OHm
+            self.write_instance('INZ 50')
 
-        self.write_instance('RL 0')
+            self.write_instance('AT 10')
 
-        #TODO st get stuck into 10 sec!!!!
-        #st_num = float(self.query_instance('ST?'))
-        #sweep_time = float(('%f' % st_num))
-        #print('Sweep time1........:' + str(sweep_time))
+            self.write_instance('RL 0')
 
-        #varunk egy kicsit h biztosan valid spektrum legzyen a kepernyon
-        #time.sleep(2*sweep_time)
+            #TODO st get stuck into 10 sec!!!!
+            #st_num = float(self.query_instance('ST?'))
+            #sweep_time = float(('%f' % st_num))
+            #print('Sweep time1........:' + str(sweep_time))
 
-        # Bertalannak kell majd a config ido csokkentesehez
-        app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
-                                                .format(time.time() - config_timer))
+            #varunk egy kicsit h biztosan valid spektrum legzyen a kepernyon
+            #time.sleep(2*sweep_time)
+
+            # Bertalannak kell majd a config ido csokkentesehez
+            app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
+                                                    .format(time.time() - config_timer))
+
+        except CommunicationError:
+            current_app.set_instrument_state(slug="occupancy_hp", state=-1)
+            self.logger.warning('HP-OCC, occured error during the communication, in config')
+
 
 
 
@@ -137,10 +145,14 @@ class EquipmentOccupancyHP(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
+        try:
+            if self.instance is None:
+                self.instance = self.resource_manager.open_resource(gpib_addr,
+                                                                    write_termination='\n', read_termination='\n')
 
-        if self.instance is None:
-            self.instance = self.resource_manager.open_resource(gpib_addr,
-                                                                write_termination='\n', read_termination='\n')
+        except CommunicationError:
+            current_app.set_instrument_state(slug="occupancy_hp", state=-1)
+            self.logger.warning('HP-OCC , occured error during the communication, in meas config')
 
         act = time.time()
         #print('act time:' + str(act))
@@ -150,41 +162,41 @@ class EquipmentOccupancyHP(Equipment):
 
         for x in range(0, (int(interval / period)+1)):
             start_time = time.time()
+            try:
+                self.write_instance('MKPK HI')
 
-            self.write_instance('MKPK HI')
+                mk_lev = int(round(float(str(self.query_instance("MKA?"))), 0))
+                #print('Marker level........:' + str(mk_lev))
+                self.write_instance('MKOFF ALL')
 
-            mk_lev = int(round(float(str(self.query_instance("MKA?"))), 0))
-            #print('Marker level........:' + str(mk_lev))
-            self.write_instance('MKOFF ALL')
+                self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
+                reference=float(self.query_instance("RL?"))
+                #print('Reference level.....:' + str(reference))
 
-            self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
-            reference=float(self.query_instance("RL?"))
-            #print('Reference level.....:' + str(reference))
+                #auto attenuation setting
+                if float(mk_lev)>=0:
+                    self.write_instance('AT 20')
+                    attenuator=20
+                elif float(mk_lev)>=-10:
+                    self.write_instance('AT 10')
+                    attenuator=10
+                else:
+                    self.write_instance('AT 0')
+                    attenuator=0
 
-            #auto attenuation setting
-            if float(mk_lev)>=0:
-                self.write_instance('AT 20')
-                attenuator=20
-            elif float(mk_lev)>=-10:
-                self.write_instance('AT 10')
-                attenuator=10
-            else:
-                self.write_instance('AT 0')
-                attenuator=0
-
-            st_num = float(self.query_instance('ST?'))
-            sweep_time = float(('%f' % st_num))
-            #print('Sweep time2........:' + str(sweep_time))
-
-
-            #TODO waiting for srq event
-            #self.wait_for_srq()
-
-            time.sleep(2*sweep_time)
+                st_num = float(self.query_instance('ST?'))
+                sweep_time = float(('%f' % st_num))
+                #print('Sweep time2........:' + str(sweep_time))
 
 
-            trac = self.query_instance('TRA?')
-            if str(trac) != '-1':
+                #TODO waiting for srq event
+                #self.wait_for_srq()
+
+                time.sleep(2*sweep_time)
+
+
+                trac = self.query_instance('TRA?')
+
 
                 trac_elem = trac.split(',')
                 trac=""
@@ -216,17 +228,15 @@ class EquipmentOccupancyHP(Equipment):
                         attenuator=attenuator,
                         sweep_time=sweep_time,
                         reference=reference)
-            else:
+            except CommunicationError:
                 current_app.set_instrument_state(slug="occupancy_hp", state=-1)
-                self.logger.warning('EK-FFTHP FS, occured error during the communication, no data result')
+                self.logger.warning('OCC-HP, occured error during the communication, no meas data')
 
 
             end_time = time.time()
             sl = period - (end_time - start_time)
             if sl > 0:
                 time.sleep(sl)
-
-
 
         # Bertalannak kell majd a config ido csokkentesehez
         app.kernel().app.logger.warning("HP occupancy MEAS took {} s"
