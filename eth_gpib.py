@@ -58,21 +58,21 @@ class ResourceManager(Thread):
 
     @staticmethod
     def test(addr_to_check):
-        #TODO all of shit which is here, refactor it
+        #TODO addr_to_check is a VISA standard address
         #print('addr before validation:'+str(addr_to_check))
-
-        try:
-            addr_valid = ipaddress.ip_address(addr_to_check)
-            try:
-                status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)],
-                                                       stdout=subprocess.DEVNULL,
-                                                       stderr=subprocess.DEVNULL))
-            except:
-                app.kernel().app.logger.warning("TCPIP error occured on address:"+str(addr_to_check))
-                status = 0
-        except ValueError:
-            if len(addr_to_check)<=2:
-
+                #TODO TCPIP
+                '''
+                addr_valid = ipaddress.ip_address(addr_to_check)
+                try:
+                    status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)],
+                                                           stdout=subprocess.DEVNULL,
+                                                           stderr=subprocess.DEVNULL))
+                except:
+                    app.kernel().app.logger.warning("TCPIP error occured on address:"+str(addr_to_check))
+                    status = 0
+                '''
+                #TODO GPIB among 0 and 9
+                '''
                 gpib_addr=int(addr_to_check)
                 #print('gpib add for check:'+str(gpib_addr))
                 curr_manager=ResourceManager('@py')
@@ -94,10 +94,12 @@ class ResourceManager(Thread):
                 except:
                     app.kernel().app.logger.warning("GPIB PCI error occured on address:"+str(addr_to_check))
                     status=0
-            else:
-                #carry out for serial instruments
-                serial_address=str(addr_to_check).split('/')
+                '''
 
+
+                #TODO carry out for serial instruments, corresponding to the #1126
+                '''
+                serial_address=str(addr_to_check).split('/')
                 fwd_ser='/'+serial_address[1]+'/'+str(serial_address[2])
                 try:
                     rm=visa.ResourceManager('@py')
@@ -131,10 +133,11 @@ class ResourceManager(Thread):
                         status=0
                 except:
                     status=0
+                '''
 
+                status=1
+                return status
 
-        return status
-        #TODO end make
 
     class open_resource():
 
