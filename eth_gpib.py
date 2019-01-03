@@ -59,10 +59,17 @@ class ResourceManager(Thread):
 
     @staticmethod
     def prologix_inst_stat(gpib_addr, resource):
-        #TODO 0 or -1
+        #find GPIB listeners in prologix module
+        #return value is 0 or -1
+        #todo gpib.listener(BOARD, gpib_addr)
+        #set listen unlisten read the status
+
+
         addressing = '++addr ' + str(gpib_addr)
         resource.card.write(addressing)
         resource.card.write('++spoll '+str(gpib_addr))
+        status_byte=resource.card.query('++status')
+        print('current status on line:'+str(status_byte))
 
 
         status=0
