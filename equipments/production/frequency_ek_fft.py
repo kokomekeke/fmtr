@@ -5,6 +5,7 @@ import time
 import visa
 from equipments import  fft_functions as fft_func
 from app.common import AddressPeel as peel
+from app.exceptions import MeasureException
 
 @kernel.service_decorator('frequency_ek_fft_eq', slug='frequency_ek_fft')
 class EquipmentFrequencyEKFFT(Equipment):
@@ -440,6 +441,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         if float(spectrum_array[1]) < -800:
             # ha nagyon nem jo a spektrum loggoljuk az esemenyt
             self.logger.info('EK-FFT-FREQ invalid spectrum')
+            raise MeasureException
 
         self.spectrum_array_old = spectrum_array
         self.count += 1
