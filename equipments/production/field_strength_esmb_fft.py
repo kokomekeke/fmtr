@@ -165,12 +165,15 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         else:
             self.instance.write('CHANNEL0')  # refer to B
         time.sleep(0.5)
-        self.instance.write('PINPUT1')  # pos inp input
-        self.instance.write('MINPUT0')  # neg imp gnd
-
 
         # ide kell meg input valasztas +/- GND as AC coupling
         # ide kell meg AC coupling beallitas
+        self.instance.write('PINPUT1')  # pos inp input
+        time.sleep(0.5)
+        self.instance.write('MINPUT0')  # neg imp gnd
+        time.sleep(0.5)
+        self.instance.write('COUPLE1')  # AC coupling
+        time.sleep(0.5)
 
         self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
         time.sleep(0.5)
@@ -178,8 +181,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         # TODO calculation sensitivity level
 
         # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
-        sens_level = int(float(
-            self.esmb_lev) - 120 + 20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
+        sens_level = int(float(self.esmb_lev)-120+20+20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
         # sens_level=0
         if sens_level <= -60:
             sens_level = -60  # limit the lower sens level to -60
