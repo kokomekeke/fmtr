@@ -58,6 +58,7 @@ class ResourceManager(Thread):
 
     @staticmethod
     def test(addr_to_check):
+        #TODO all of shit which is here, refactor it
         #print('addr before validation:'+str(addr_to_check))
 
         try:
@@ -133,6 +134,7 @@ class ResourceManager(Thread):
 
 
         return status
+        #TODO end make
 
     class open_resource():
 
