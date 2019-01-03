@@ -58,11 +58,25 @@ class ResourceManager(Thread):
 
     @staticmethod
     def test(addr_to_check):
-        #TODO addr_to_check is a VISA standard address
-        #print('addr before validation:'+str(addr_to_check))
-                #TODO TCPIP
-                '''
-                addr_valid = ipaddress.ip_address(addr_to_check)
+        #for IP devices
+        try:
+            status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)],
+                                                   stdout=subprocess.DEVNULL,
+                                                   stderr=subprocess.DEVNULL))
+        except:
+            app.kernel().app.logger.warning("TCPIP error occured on address:" + str(addr_to_check))
+            status = 0
+
+        return status
+
+
+    @staticmethod
+    def test_instrument(addr_to_check):
+        #ONLY for VISA compatible instrumet testing
+        peel_proc = peel(addr_to_check)
+        board_type = peel_proc.get_board_type()
+        if board_type == 'tcpip':
+                addr_to_check = peel_proc.addr_peel()
                 try:
                     status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)],
                                                            stdout=subprocess.DEVNULL,
@@ -70,40 +84,52 @@ class ResourceManager(Thread):
                 except:
                     app.kernel().app.logger.warning("TCPIP error occured on address:"+str(addr_to_check))
                     status = 0
-                '''
+        if board_type == 'gpib':
+
+            board_no = peel_proc.get_board_no()
+            # todo later select automatically
+            if int(board_no) == 10:
+                #TODO open the eth gpib adapter and check the instr status
+                status=0
+            if int(board_no) == 11:
+                # TODO open the eth gpib adapter and check the instr status
+                status = 0
+            if int(board_no) == 20:
+                #TODO open the USB
+                status=0
+            if (int(board_no) <= 9 and int(board_no) >= 0):
                 #TODO GPIB among 0 and 9
-                '''
-                gpib_addr=int(addr_to_check)
+                #gpib_addr = peel_proc.addr_peel()
                 #print('gpib add for check:'+str(gpib_addr))
                 curr_manager=ResourceManager('@py')
                 try:
                     aval_resources=(curr_manager.list_resources())
                     #TODO sample resources
                     #aval_resources=('GPIB0::8::INSTR', 'ASRL/dev/ttyS8::INSTR', 'ASRL/dev/ttyS7::INSTR', 'ASRL/dev/ttyS6::INSTR', 'ASRL/dev/ttyS5::INSTR', 'ASRL/dev/ttyS4::INSTR', 'ASRL/dev/ttyS1::INSTR', 'ASRL/dev/ttyS0::INSTR')
-                    i=0
+
                     status = 0
                     for i in range(0, len(aval_resources), 1):
                                 resp_resource=aval_resources[i]
-                                for g_i in range(0, 4, 1):
-                                    addr_form='GPIB'+str(g_i)+'::'+str(gpib_addr)+'::INSTR'
-                                    if addr_form==str(resp_resource):
+                                if addr_to_check==str(resp_resource):
                                         status=1
-                                        print('valid gpib addr:'+str(addr_form)+','+str(resp_resource)+','+str(status))
+                                        print('valid gpib addr:'+str(addr_to_check)+','+str(resp_resource)+','+str(status))
 
                     #print('exit gpib status:'+str(status))
-                except:
-                    app.kernel().app.logger.warning("GPIB PCI error occured on address:"+str(addr_to_check))
+
+                except Exception as ex:
+                    app.kernel().app.logger.warning("PYVISA occured error:"+str(ex))
                     status=0
-                '''
 
-
+        if board_type == 'serial':
                 #TODO carry out for serial instruments, corresponding to the #1126
-                '''
-                serial_address=str(addr_to_check).split('/')
-                fwd_ser='/'+serial_address[1]+'/'+str(serial_address[2])
+                addr_to_check = peel_proc.serial_addr_peel()
+
                 try:
+                    #TODO request serial status
+
+                    '''
                     rm=visa.ResourceManager('@py')
-                    instance=rm.open_resource(str(addr_to_check)+'::INSTR', read_termination='\r',
+                    instance=rm.open_resource(str(addr_to_check), read_termination='\r',
                                                                 write_termination='\r\n')
                     parity_value='odd'
                     instance.baud_rate = 2400
@@ -121,8 +147,6 @@ class ResourceManager(Thread):
                     if parity_value == "even":
                         instance.parity = visa.constants.Parity.even
 
-
-
                     stat=1#str((instance.query('A00L?')))
                     #print('mpl:'+str(stat))
                     if stat!='':
@@ -131,12 +155,13 @@ class ResourceManager(Thread):
                     else:
                         app.kernel().app.logger.warning("SERIAL error occured on address:"+str(addr_to_check))
                         status=0
+                    '''
+                    status=1
                 except:
                     status=0
-                '''
 
-                status=1
-                return status
+
+        return status
 
 
     class open_resource():
