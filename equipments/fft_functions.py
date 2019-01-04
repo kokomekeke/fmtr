@@ -258,6 +258,7 @@ class Fft_functions():
             # print('CURR lev:' + str(iter_level))
             if i == 0:
                 seek_level = iter_level
+                seek_freq=x
             else:
                 if seek_level <= iter_level:
                     seek_level = iter_level
