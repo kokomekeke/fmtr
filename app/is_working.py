@@ -79,7 +79,7 @@ class IsWorking:
                                         slug=instrument.slug,
                                         name=instrument.name,
                                         type="NaN",
-                                        visa_address="NaN",
+                                        visa_address=instrument.visa_addr,
                                         state=0
                                     ))
 
