@@ -533,6 +533,7 @@ class MeasureResult(db.Model, ModelJsonable):
         data = []
         for key in sorted(value.keys()):
             data.append(dict(
+                slug=value[key]['slug'],
                 label=value[key]['label'],
                 value=value[key]['value'],
             ))
