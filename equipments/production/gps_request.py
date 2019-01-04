@@ -89,6 +89,8 @@ class EquipmentGPSRequest(Equipment):
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\r', read_termination='\r')
 
+            self.instance.timeout=2000
+
             #print('gps conf succeded')
             #print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
         except CommunicationError:
@@ -122,6 +124,8 @@ class EquipmentGPSRequest(Equipment):
         try:
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\r', read_termination='\r')
+
+            self.instance.timeout=3000
 
             for x in range(0, int(interval / period)):
                 start_time = time.time()

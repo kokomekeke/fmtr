@@ -76,7 +76,7 @@ class EquipmentFieldStrengthEK(Equipment):
             # basic config for communication
             self.instance.baud_rate = self.baud_rate
             self.instance.data_bits = self.data_bits
-            self.instance.timeout = 20000
+            self.instance.timeout = 2000
 
             # parity setting
             # it can be "even" "odd" "none"
@@ -195,7 +195,7 @@ class EquipmentFieldStrengthEK(Equipment):
             # basic config for communication
             self.instance.baud_rate = self.baud_rate
             self.instance.data_bits = self.data_bits
-            self.instance.timeout = 200000
+            self.instance.timeout = 10000
 
             # parity setting
             # it can be "even" "odd" "none"
