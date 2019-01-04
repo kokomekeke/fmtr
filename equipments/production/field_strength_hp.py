@@ -40,7 +40,7 @@ class EquipmentFieldStrengthHP(Equipment):
         try:
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
-            self.instance.timeout = 2000000
+            self.instance.timeout = 1000
 
             #self.write_instance('IP')
 
@@ -89,9 +89,9 @@ class EquipmentFieldStrengthHP(Equipment):
             # input impedance config to 50 OHm
             self.write_instance('INZ 50')
 
-            st_num = float(self.query_instance('ST?'))
-            sweep_time = float(('%f' % st_num))
-            print('act st:'+str(sweep_time))
+            #st_num = float(self.query_instance('ST?'))
+            #sweep_time = float(('%f' % st_num))
+            #print('act st:'+str(sweep_time))
         except CommunicationError:
             current_app.set_instrument_state(slug="field_strength_hp", state=-1)
             self.logger.warning('HP-FS, occured error during the communication, in config')
@@ -134,6 +134,7 @@ class EquipmentFieldStrengthHP(Equipment):
                 self.write_instance('MKOFF ALL')
 
                 self.write_instance('RL ' + str(int(mk_lev) + 10))  # set the required reference level
+                self.instance.timeout = 10000
                 reference = float(self.query_instance("RL?"))
                 # print('Reference level.....:' + str(reference))
 

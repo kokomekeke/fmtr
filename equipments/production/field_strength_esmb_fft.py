@@ -83,9 +83,14 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
+            self.instance.timeout=1000
+
             self.esmb_instance = self.resource_manager.open_resource(
                 esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
+
+            self.esmb_instance.timeout=1000
+
 
             ref_osc = str(self.instance.query('ROSC:SOUR?'))
             ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
@@ -269,6 +274,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.esmb_instance = self.resource_manager.open_resource(esmb_ip_addr,
                                                                     write_termination='\n',
                                                                     read_termination='\n')
+
+            self.instance.timeout=10000
+            self.esmb_instance.timeout=1000
 
             fft_calculations_instance = fft_func.Fft_functions()
 
