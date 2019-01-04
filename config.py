@@ -5,7 +5,7 @@ import os
 
 
 class Config(object):
-    SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA'
+    SECRET_KEY = os.urandom(2048)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_POOL_SIZE = 800
     SQLALCHEMY_POOL_TIMEOUT = 5
@@ -99,8 +99,8 @@ class Config(object):
 
     IS_WORKING_UPDATE_INTERVAL = 1  # unit: Seconds
 
-
     LOGGING_LEVEL = logging.WARNING
+
 
 class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
