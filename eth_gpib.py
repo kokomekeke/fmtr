@@ -113,7 +113,7 @@ class ResourceManager(Thread):
             if int(board_no) == 10:
                 #TODO open the eth gpib adapter and check the instr status
                 gpib_addr_to_check = peel_proc.addr_peel()
-                card_resource = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET',write_termination='\n',read_termination='\n')
+                card_resource = rm.open_resource('TCPIP::'+ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port+'::SOCKET',write_termination='\n',read_termination='\n')
 
                 card_resource.timeout = 30000
                 status=ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
@@ -122,7 +122,7 @@ class ResourceManager(Thread):
                 # TODO open the eth gpib adapter and check the instr status
                 gpib_addr_to_check = peel_proc.addr_peel()
                 card_resource = rm.open_resource(
-                    'TCPIP::10.0.1.8::1234::SOCKET',
+                    'TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET',
                     write_termination='\n',
                     read_termination='\n')
 
@@ -748,5 +748,5 @@ class ResourceManager(Thread):
                 print('there is no available srq')
                 print('available only on ni backend')
 #only for direct testing
-test_rm=ResourceManager('@py')
-test_rm.test_instrument('GPIB11::8::INSTR')
+#test_rm=ResourceManager('@py')
+#test_rm.test_instrument('GPIB11::8::INSTR')
