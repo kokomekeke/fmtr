@@ -602,14 +602,23 @@ class ResourceManager(Thread):
 
                     self.card.send(bytes(self.write_termination.encode()))
 
+                    #self.card.listen(1)
                     '''
+                    totalMessage=""
                     while True:
-                        data=self.card.recv(1024)
-                        if not data: break
+
+                        messagePart = self.card.recv(1024)
+                        totalMessage += messagePart
+                        #print('narda total mess:'+str(totalMessage))
+
+                        if totalMessage[-1:] == self.read_termination:
+                            break
+
                     '''
-                    data = self.card.recv(1000000) #TODO solve it for NRA with real termination!!!
+                    data = self.card.recv() #TODO solve it for NRA with real termination!!!
                     stringdata = str(data.decode('utf-8')).strip(self.read_termination)
 
+                    #stringdata=totalMessage.decode('utf-8')
                     print("FINISH query:"+str(stringdata))
                     self.read_str=stringdata
 
