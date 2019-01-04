@@ -806,7 +806,7 @@ class ResourceManager(Thread):
             except Exception as ex_qr:
                 current_kernel.app.logger.warning('OCC error TCP/IP query:' + str(ex_qr))
                 raise CommunicationError
-            print('/////////////:' + str(read_in_str.strip(';\r')))
+            print('/////////////:' + str(read_in_str.strip(str(self.read_termination))))
             self.read_str = read_in_str.strip(';\r')  # (''.join(list_result))
 
             return  self.read_str
