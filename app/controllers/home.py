@@ -30,6 +30,20 @@ blueprint = Blueprint(
 )
 
 
+@current_app.before_request
+def check_route_access():
+    if any([request.endpoint.startswith('static'),
+            current_user.is_authenticated,  # This is from Flask-Login
+            getattr(current_app.view_functions[request.endpoint], 'is_public', False)]):
+        return  # Access granted
+    else:
+        return redirect(url_for('home.login'))
+
+
+def public_route(decorated_function):
+    decorated_function.is_public = True
+    return decorated_function
+
 # @app.errorhandler(500)
 # def internal_error(e):
 #     return render_template('500.html',e),500
@@ -39,13 +53,13 @@ blueprint = Blueprint(
 # flask_app.logger.addHandler(logging.getLogger(__name__))
 
 
-
 @blueprint.route("/api/audio-toggle/<slug>", methods=['GET'])
 def toggle_audio_view(slug):
     current_app.is_working.toggle_audio(slug)
     return jsonify(dict(
         msg="Success"
     ))
+
 
 @blueprint.route("/events", methods=['GET'])
 def events():
@@ -68,7 +82,6 @@ def event_approve(event_id):
 
 
 @blueprint.route("/")
-@login_required
 def index():
     return render_template("home/index.html")
 
@@ -94,6 +107,7 @@ def station_controller_state():
 
 
 @blueprint.route("/login", methods=["GET", "POST"])
+@public_route
 def login():
     form = app.forms.login_form.LoginForm()
 
@@ -144,7 +158,6 @@ def inst_test():
 
 
 @blueprint.route("/logout")
-@login_required
 def logout():
     """Logout the current user."""
     user = current_user
