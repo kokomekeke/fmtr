@@ -58,7 +58,7 @@ def nra_request():
 
 
     print('get ESMB id')
-    string = 'SPECTRUM? ACT'  # fix the required baud rate
+    string = 'SWEEP_STATE?'  # fix the required baud rate
     termination_char = ';'
 
     message = bytes(string.encode())
@@ -95,7 +95,7 @@ def nra_request():
         #TODO if list_result contain tarmination break
         if ';' in str(list_result):
             read_in_str = ''.join(list_result)
-            print('final evaluation:'+str(list_result))
+            print('final evaluation:'+str(read_in_str))
 
 
 
