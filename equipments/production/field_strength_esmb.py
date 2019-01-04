@@ -44,6 +44,8 @@ class EquipmentFieldStrengthESMB(Equipment):
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\n', read_termination='\n')
 
+            self.instance.timeout=300
+
             ref_osc = str(self.instance.query('ROSC:SOUR?'))
             ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
 
@@ -107,6 +109,8 @@ class EquipmentFieldStrengthESMB(Equipment):
                 current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 self.logger.warning('ESMB fs, occured error during the communication, meas instance not defined')
                 raise
+
+        self.instance.timeout=1000
 
         for x in range(0, int(interval / period)):
             start_time = time.time()

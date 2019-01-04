@@ -52,6 +52,8 @@ class EquipmentNarda(Equipment):
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination=';', read_termination=';')
 
+            self.instance.timeout=1000
+
 
 
             spect_setup = 'SPECTRUM_CONFIG ' + center_freq + ',' + span + ',' + rbw_f + ',' + (
@@ -116,6 +118,8 @@ class EquipmentNarda(Equipment):
             current_app.set_instrument_state(slug="narda", state=-1)
             self.logger.warning('narda, occured error during the communication, in meas config')
             raise
+
+        self.instance.timeout=1000
 
         start_time = time.time()
         for x in range(0, int(interval / period)):
