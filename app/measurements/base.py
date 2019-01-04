@@ -863,6 +863,7 @@ class MeasureService(LoggableMixin):
                     #self.after_measure(**live_data)
 
                 except CommunicationError as e:
+                    print("llllllllllllllllllllllllll")
                     event_log = EventLog()
                     event_log.timestamp = datetime.now()
                     event_log.message = "Communication error happened..."
@@ -883,6 +884,7 @@ class MeasureService(LoggableMixin):
             self.emit_data(**end_status_data)
             eventlet.sleep(self.DELTA_EPSILON)
         except CommunicationError as e:
+            print("llllllllllllllllllllllllll")
             event_log = EventLog()
             event_log.timestamp = datetime.now()
             event_log.message = "Communication error happened..."
