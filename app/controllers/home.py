@@ -125,6 +125,9 @@ def login():
             next_redirect = request.args.get('next')
 
             try:
+                user_candidate = db_session.query(User).filter_by(username=form.username.data).one_or_none()
+                if user_candidate and user_candidate.authenticated:
+                    return render_template("home/login.html", form=form)
                 user = db_session.query(User).filter_by(username=form.username.data, password=form.password.data).one()
 
                 user.authenticated = True
