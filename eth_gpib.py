@@ -78,10 +78,10 @@ class ResourceManager(Thread):
         try:
             status_byte=int(status_byte)
             print('int status num:'+str(status_byte))
-            status=1
+            status=-0
         except ValueError:
             print('not gpib connection')
-            status=0
+            status=-1
 
 
         return status
@@ -95,7 +95,7 @@ class ResourceManager(Thread):
             status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
         except:
             #app_kernel().app.logger.warning("TCPIP error occured on address:" + str(addr_to_check))
-            status = 0
+            status = -1
 
         return status
 
@@ -128,7 +128,7 @@ class ResourceManager(Thread):
                     status=ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
                 except Exception as ex:
                     #print('NO available resource:'+str(ex))
-                    status=0
+                    status=-1
 
             if int(board_no) == 11:
                 # TODO open the eth gpib adapter and check the instr status
@@ -143,7 +143,7 @@ class ResourceManager(Thread):
                     status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
                 except Exception as ex:
                     #print('NO available resource:'+str(ex))
-                    status=0
+                    status=-1
 
             if int(board_no) == 20:
                 #TODO open the USB
@@ -155,7 +155,7 @@ class ResourceManager(Thread):
                     status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
                 except Exception as ex:
                     #print('NO available resource:'+str(ex))
-                    status=0
+                    status=-1
 
             if (int(board_no) <= 9 and int(board_no) >= 0):
                 #TODO GPIB among 0 and 9
@@ -178,7 +178,7 @@ class ResourceManager(Thread):
 
                 except Exception as ex:
                     current_kernel.app.logger.warning("PYVISA occured error:"+str(ex))
-                    status=0
+                    status=-1
 
         if board_type == 'serial':
                 #TODO carry out for serial instruments, corresponding to the #1126
@@ -221,7 +221,7 @@ class ResourceManager(Thread):
                     '''
                     status=1
                 except:
-                    status=0
+                    status=-1
 
 
         return status

@@ -82,7 +82,7 @@ class IsWorking:
                                         slug=instrument.slug,
                                         name=instrument.name,
                                         type="NaN",
-                                        visa_address=instrument.visa_addr,
+                                        visa_addr=instrument.visa_addr,
                                         state=0
                                     ))
 
@@ -156,8 +156,8 @@ class IsWorking:
                 self.update_logged_in_users()
                 self.update_instruments()
 
-
                 #TODO update instruments states periodically
+
 
                 if self.last_connection_update > 60:
                     self.update_devices()
@@ -202,17 +202,18 @@ class IsWorking:
 
     def update_instruments(self):
         # todo do here the equipments state request, instead get from instrument
-        print('refresh instrument:'+str(self.equipments))
+        print('refresh instrument:'+str(self.instruments))
         try:
             import app
             # print('curr equipments:'+str(self.equipments))
-            #todo for instrument in self.instruments:
-            for equipment in self.equipments:
-                slug = equipment['slug']
-                visa_addr = equipment['visa_addr']
-                #print('curr inst slug in working:' + str(slug) + ';visa addr:' + str(visa_addr))
-                test_resource_manager(visa_addr, app.kernel().app.config['RESOURCE_MANAGER'])
-
+            for instrument in self.instruments:
+            #for equipment in self.equipments:
+                slug = instrument['slug']
+                visa_addr = instrument['visa_addr']
+                print('curr inst slug in working:' + str(slug) + ';visa addr:' + str(visa_addr))
+                state=test_resource_manager(visa_addr, app.kernel().app.config['RESOURCE_MANAGER'])
+                #set instrument state
+                self.set_instrument_state(slug, state)
 
         except BaseException as ex:
             app.kernel().app.logger.error('Failed to update instrumet states. %s' % str(ex))
