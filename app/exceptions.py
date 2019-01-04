@@ -1,3 +1,6 @@
+from datetime import datetime
+
+
 class DisableFunctionException(Exception):
 
     def __init__(self):
@@ -40,7 +43,12 @@ class CommunicationError(Exception):
 
     @staticmethod
     def log_event():
-        print("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!EVENT LOGGED!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+        from app.models import EventLog, db_session
+        event_log = EventLog()
+        event_log.timestamp = datetime.now()
+        event_log.message = "Communication error happened..."
+        db_session.add(event_log)
+        db_session.commit()
 
     def to_dict(self):
         rv = dict()
