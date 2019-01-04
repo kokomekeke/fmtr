@@ -103,6 +103,7 @@ class Config(object):
 
 
 class DevelopmentConfig(Config):
+    SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
@@ -120,7 +121,9 @@ class DevelopmentConfig(Config):
     # Debug mod
     DEBUG = True
 
+
 class StagingConfig(Config):
+    SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
@@ -154,8 +157,6 @@ class DeploymentConfig(Config):
     LOG_FOLDER = '/mnt/Data/fmeter_logs'
     # Hangjelzések kiadása, ha igaz
     ALERTS = True
-
-
 
 
 class ProductionConfig(Config):
