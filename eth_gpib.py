@@ -351,10 +351,11 @@ class ResourceManager(Thread):
                 self.ip_port = peel_proc.get_ip_port()
 
                 try:
-                    self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                    self.card.settimeout(self.timeout)
+                    print('like open RESOURCE')
+                    #self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                    #self.card.settimeout(self.timeout)
 
-                    self.card.connect((self.ip_addr, int(self.ip_port)))
+                    #self.card.connect((self.ip_addr, int(self.ip_port)))
 
                 except Exception as ex:
                     #print('last status:'+str(rm.visalib.last_status))
@@ -457,6 +458,10 @@ class ResourceManager(Thread):
 
             if self.board_type == 'tcpip':
                 try:
+                    #todo excite maybe it contain some problem
+                    self.write_tcp(string_wr)
+
+                    '''
                     self.card.settimeout(self.timeout)
 
                     # s.connect((self.ip_addr, int(self.ip_port)))
@@ -466,7 +471,9 @@ class ResourceManager(Thread):
                     # print(message)
                     self.card.send(self.write_termination.encode())
                     #wr_status=self.write_tcp(self.ip_addr, self.ip_port, string_wr, self.write_termination)
+                    '''
                     wr_status=1
+
                 except Exception as ex_wr:
                     current_kernel.app.logger.warning('TCP/IP resource wr error:'+str(ex_wr))
                     wr_status=-1
@@ -610,7 +617,11 @@ class ResourceManager(Thread):
 
 
             if self.board_type == 'tcpip':
+                    self.query_tcp(string_qr)
+                    '''
                     try:
+                        
+                        
                         #print("TRY to read:"+str(self.write_termination))
                         #print("TRY to read:" + str(self.read_termination))
 
@@ -651,16 +662,14 @@ class ResourceManager(Thread):
                             i_tmo += 1
 
                         #self.card.close()
+                        
 
                     except Exception as ex_qr:
                         current_kernel.app.logger.warning('OCC error TCP/IP query:'+str(ex_qr))
                         raise CommunicationError
                     print('/////////////:' + str(read_in_str.strip(';\r')))
                     self.read_str=read_in_str.strip(';\r')#(''.join(list_result))
-
-            print('///ret///:' + str(self.read_str))
-            length_of=(len(self.read_str))
-            #del self.read_str[length_of-1]
+                    '''
 
             return self.read_str
 
@@ -731,66 +740,78 @@ class ResourceManager(Thread):
 
             return 0
 
-        def write_tcp(self,  tcp_ip_addr, tcp_ip_port,string_wr, write_termination):
-            #self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            #self.card.settimeout(self.timeout)
+        def write_tcp(self, string_wr):
+            self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self.card.settimeout(self.timeout)
 
-            #self.card.connect((tcp_ip_addr, int(tcp_ip_port)))
+            self.card.connect((self.ip_addr, int(self.ip_port)))
 
             self.card.settimeout(self.timeout)
             self.card.send(bytes(string_wr.encode()))
 
             self.card.send(bytes(write_termination.encode()))
 
-            #self.card.close()
+            self.card.close()
 
             return 0
 
-        def query_tcp(self, tcp_ip_addr, tcp_port,query_str, termination_char, write_termination):
+        def query_tcp(self, string_qr):
             #this function retrieve all the required data
-            BUFFER_SIZE = 1000
+            # print("TRY to read:"+str(self.write_termination))
+            # print("TRY to read:" + str(self.read_termination))
+            try:
 
+                # print("TRY to read:"+str(self.write_termination))
+                # print("TRY to read:" + str(self.read_termination))
 
-            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            s.settimeout(self.timeout)
-            print('curr port:'+str(tcp_port))
-            print('curr ip:' + str(tcp_ip_addr))
+                self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                self.card.settimeout(self.timeout)
 
-            s.connect((tcp_ip_addr,int(tcp_port)))
+                self.card.connect((self.ip_addr, int(self.ip_port)))
 
+                self.card.send(string_qr.encode())
 
-            s.send(query_str.encode())
-
-            # print(message)
-            s.send(write_termination.encode())
-            list_result = []
-            i_tmo=0
-            read_in_str=''
-            while (i_tmo<1000):
-
-                #print(termination_char)
+                # print(message)
+                self.card.send(self.write_termination.encode())
                 time.sleep(0.01)
-                data = s.recv(BUFFER_SIZE)
-                # s.close()
+                list_result = []
+                i_tmo = 0
+                read_in_str = ''
+                while (i_tmo < 1000):
 
-                # print("".join(fragments))
+                    # print(termination_char)
+                    time.sleep(0.01)
+                    data = self.card.recv(1000)
+                    # s.close()
 
-                # print("received data:", data)
-                stringdata = data.decode('utf-8')
+                    # print("".join(fragments))
 
-                list_result.append(stringdata)
-                # print('SWE FINISH/////////////:' + str(list_result))
-                # TODO if list_result contain tarmination break
-                if str(termination_char) in str(list_result):
-                    read_in_str = ''.join(list_result)
-                    print('final evaluation:' + str(read_in_str))
-                    break
+                    # print("received data:", data)
+                    stringdata = data.decode('utf-8')
 
-                i_tmo+=1
+                    list_result.append(stringdata)
 
-            self.card.close()
+                    # TODO if list_result contain tarmination break
+                    if self.read_termination.encode() in data:
+                        read_in_str = str(''.join(list_result)).strip(self.read_termination)
+                        # print('final evaluation:' + str(read_in_str))
+                        print('SWE FINISH/////////////:' + str(list_result))
+                        break
 
-            return read_in_str
+                    i_tmo += 1
+
+                self.card.close()
+
+
+            except Exception as ex_qr:
+                current_kernel.app.logger.warning('OCC error TCP/IP query:' + str(ex_qr))
+                raise CommunicationError
+            print('/////////////:' + str(read_in_str.strip(';\r')))
+            self.read_str = read_in_str.strip(';\r')  # (''.join(list_result))
+
+            return  self.read_str
+
+
 
 
         def srq_wait(self):
