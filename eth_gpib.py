@@ -602,23 +602,20 @@ class ResourceManager(Thread):
 
                     self.card.send(bytes(self.write_termination.encode()))
 
+                    #Read more than 1
                     #self.card.listen(1)
-                    '''
-                    totalMessage=""
+                    fragments=[]
                     while True:
-
-                        messagePart = self.card.recv(1024)
-                        totalMessage += messagePart
-                        #print('narda total mess:'+str(totalMessage))
-
-                        if totalMessage[-1:] == self.read_termination:
+                        chunk = self.card.recv(10000)
+                        if not chunk:
                             break
+                        fragments.append(chunk)
 
-                    '''
-                    data = self.card.recv() #TODO solve it for NRA with real termination!!!
-                    stringdata = str(data.decode('utf-8')).strip(self.read_termination)
+                    print("".join(fragments))
+                    #data = self.card.recv(10000) #TODO solve it for NRA with real termination!!!
+                    #stringdata = str(data.decode('utf-8')).strip(self.read_termination)
 
-                    #stringdata=totalMessage.decode('utf-8')
+                    stringdata=fragments.decode('utf-8')
                     print("FINISH query:"+str(stringdata))
                     self.read_str=stringdata
 
@@ -627,6 +624,37 @@ class ResourceManager(Thread):
                     raise CommunicationError
 
             return self.read_str
+
+        def tcp_open_resource(self):
+            return 0
+
+        def tcp_wrtite(self):
+            return 0
+
+
+        def read_tcp(self):
+            #this function retrieve all the required data
+
+
+            count=chunk_length =4096
+            read_fun = self.card.recv
+            self.read_termination_byte=bytes(self.read_termination.encode())
+
+            while True:
+
+                # check, if we have any data received (from pending buffer or
+                # further reading)
+                if self.read_termination_byte and self.read_termination in self._pending_buffer:
+                    term_byte_index = self._pending_buffer.index(self.read_termination_byte) + 1
+                    if term_byte_index > count:
+                        term_byte_index = count
+                        status =1
+                    else:
+                        status = 1
+                    out = bytes(self._pending_buffer[:term_byte_index])
+                    self._pending_buffer = self._pending_buffer[term_byte_index:]
+                    return out, status
+
 
         def read(self):
 
