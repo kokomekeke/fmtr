@@ -63,14 +63,17 @@ class ResourceManager(Thread):
         #return value is 0 or -1
         #todo gpib.listener(BOARD, gpib_addr)
         #set listen unlisten read the status
-
-
         addressing = '++addr ' + str(gpib_addr)
-        resource.card.write(addressing)
-        resource.card.write('++spoll '+str(gpib_addr))
-        status_byte=resource.card.query('++status')
+        resource.write(addressing)
+        resource.write('++spoll '+str(gpib_addr))
+        status_byte=resource.query('++status')
         print('current status on line:'+str(status_byte))
-
+        #if status_byte
+        try:
+            status_byte=int(status_byte)
+            print('int num:'+str(status_byte))
+        except ValueError:
+            print('not gpib connection')
 
         status=0
         return status
@@ -107,10 +110,7 @@ class ResourceManager(Thread):
             if int(board_no) == 10:
                 #TODO open the eth gpib adapter and check the instr status
                 gpib_addr_to_check = peel_proc.addr_peel()
-                card_resource = rm.open_resource(
-                    'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
-                    write_termination='\n',
-                    read_termination='\n')
+                card_resource = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET',write_termination='\n',read_termination='\n')
 
                 card_resource.timeout = 30000
                 status=ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
@@ -119,7 +119,7 @@ class ResourceManager(Thread):
                 # TODO open the eth gpib adapter and check the instr status
                 gpib_addr_to_check = peel_proc.addr_peel()
                 card_resource = rm.open_resource(
-                    'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
+                    'TCPIP::10.0.1.8::1234::SOCKET',
                     write_termination='\n',
                     read_termination='\n')
 
@@ -744,3 +744,6 @@ class ResourceManager(Thread):
             else:
                 print('there is no available srq')
                 print('available only on ni backend')
+#only for direct testing
+test_rm=ResourceManager('@py')
+test_rm.test_instrument('GPIB11::8::INSTR')
