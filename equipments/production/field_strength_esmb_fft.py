@@ -233,6 +233,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="field_strength_esmb_fft", state=-1)
             self.logger.warning('ESMB-FFT corr, occured error during the communication, in config')
+            raise
 
 
 
@@ -408,4 +409,5 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="field_strength_esmb_fft", state=-1)
             self.logger.warning('ESMB-FFT, occured error during the communication, no data result')
+            raise
 

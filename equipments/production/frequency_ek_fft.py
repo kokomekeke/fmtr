@@ -317,6 +317,7 @@ class EquipmentFrequencyEKFFT(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="frequency_ek_fft", state=-1)
             self.logger.warning('EK-FFT, occured error during the communication, in config')
+            raise
 
     def measure(self, parameters):
         #self.esmb_measure = esmb_measure #TODO ide majd az EK meres kell
@@ -499,5 +500,6 @@ class EquipmentFrequencyEKFFT(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="frequency_ek_fft", state=-1)
             self.logger.warning('EK-FFT, occured error during the communication, no data result')
+            raise
 
 

@@ -238,6 +238,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="esmb_fft_frequency_corr", state=-1)
             self.logger.warning('ESMB-FFT corr, occured error during the communication, in config')
+            raise
 
 
     def measure(self, parameters, esmb_measure):
@@ -411,3 +412,4 @@ class EquipmentFftFrequencyCorr(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="esmb_fft_frequency_corr", state=-1)
             self.logger.warning('ESMB-FFT corr, occured error during the communication, no data result')
+            raise

@@ -94,6 +94,7 @@ class EquipmentGPSRequest(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="field_strength_ek", state=-1)
             self.logger.warning('GPS request, occured error during the communication, in config')
+            raise
 
     def create_gps_serial_socket(self):
         if app.kernel().app.config['SIMULATE_TIBBO']:
@@ -165,3 +166,4 @@ class EquipmentGPSRequest(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="gps_request", state=-1)
             self.logger.warning('GPS request, occured error during the communication, no meas data')
+            raise

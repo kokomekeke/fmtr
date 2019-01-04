@@ -127,6 +127,7 @@ class EquipmentOccupancyHP(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="occupancy_hp", state=-1)
             self.logger.warning('HP-OCC, occured error during the communication, in config')
+            raise
 
 
 
@@ -153,6 +154,7 @@ class EquipmentOccupancyHP(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="occupancy_hp", state=-1)
             self.logger.warning('HP-OCC , occured error during the communication, in meas config')
+            raise
 
         act = time.time()
         #print('act time:' + str(act))
@@ -231,6 +233,7 @@ class EquipmentOccupancyHP(Equipment):
             except CommunicationError:
                 current_app.set_instrument_state(slug="occupancy_hp", state=-1)
                 self.logger.warning('OCC-HP, occured error during the communication, no meas data')
+                raise
 
 
             end_time = time.time()

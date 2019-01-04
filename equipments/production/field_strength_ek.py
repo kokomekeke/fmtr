@@ -160,6 +160,7 @@ class EquipmentFieldStrengthEK(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="field_strength_ek", state=-1)
             self.logger.warning('EK-FS, occured error during the communication, in config')
+            raise
 
 
 
@@ -213,6 +214,7 @@ class EquipmentFieldStrengthEK(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="field_strength_ek", state=-1)
             self.logger.warning('EK-FS , occured error during the communication, in meas config')
+            raise
 
         for x in range(0, int(interval / period)):
             _start = datetime.datetime.now()
@@ -250,6 +252,7 @@ class EquipmentFieldStrengthEK(Equipment):
             except CommunicationError:
                 current_app.set_instrument_state(slug="field_strength_ek", state=-1)
                 self.logger.warning('EK-FS, occured error during the communication, no meas data')
+                raise
 
 
             end_time = time.time()

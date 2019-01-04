@@ -315,6 +315,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="fft_frequency_corr", state=-1)
             self.logger.warning('EK-FFT corr, occured error during the communication, in config')
+            raise
 
     def measure(self, parameters):
 
@@ -495,4 +496,5 @@ class EquipmentFftFrequencyCorr(Equipment):
         except CommunicationError:
             current_app.set_instrument_state(slug="fft_frequency_corr", state=-1)
             self.logger.warning('EK-FFT corr, occured error during the communication, no data result')
+            raise
 

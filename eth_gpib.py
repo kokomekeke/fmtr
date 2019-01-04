@@ -38,6 +38,7 @@ class ResourceManager(Thread):
     first_card_port=''
     second_card_addr=''
     second_card_port=''
+
     def __init__(self, backend):
         self.backend=ResourceManager.backend_for_phy=backend
         Thread.__init__(self)
@@ -244,7 +245,7 @@ class ResourceManager(Thread):
                         self.card = rm.open_resource('TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET', write_termination='\n',
                                                      read_termination='\n')
 
-                        self.card.timeout = 30000
+                        self.card.timeout = self.timeout
 
                         addr_peeled=peel_proc.addr_peel()
 
@@ -280,6 +281,8 @@ class ResourceManager(Thread):
                         self.card = rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET',
                                                      write_termination='\n',
                                                      read_termination='\n')
+
+                        self.card.timeout = self.timeout
 
                         addr_peeled = peel_proc.addr_peel()
 
@@ -317,7 +320,7 @@ class ResourceManager(Thread):
                     lock3.acquire()
                     try:
                         self.card = rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
-                        self.card.timeout=20000
+                        self.card.timeout = self.timeout
 
                         #print('rst request')
                         eos_char=str(self.card.query('++eos'))
@@ -382,7 +385,7 @@ class ResourceManager(Thread):
                     self.card.baud_rate = self.baud_rate
                     self.card.data_bits = self.data_bits
                     # print('act data bits:' + str(self.data_bits))
-                    self.card.timeout = 20000
+                    self.card.timeout = self.timeout
 
                     self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                                  constants_visa.VI_ASRL_FLOW_NONE)
