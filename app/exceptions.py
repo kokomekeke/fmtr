@@ -39,16 +39,6 @@ class CommunicationError(Exception):
         Exception.__init__(self)
         self.cause = cause
         self.message = message if message is not None else str(cause)
-        self.log_event()
-
-    @staticmethod
-    def log_event():
-        from app.models import EventLog, db_session
-        event_log = EventLog()
-        event_log.timestamp = datetime.now()
-        event_log.message = "Communication error happened..."
-        db_session.add(event_log)
-        db_session.commit()
 
     def to_dict(self):
         rv = dict()
