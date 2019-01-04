@@ -161,8 +161,8 @@ class ResourceManager(Thread):
 
                 #this function treat all gpib inteface types
                 self.board_no = peel_proc.get_board_no()
-                self.ip_addr=peel_proc.addr_peel()
-                self.ip_port=peel_proc.get_ip_port()
+                #self.ip_addr=peel_proc.addr_peel()
+                #self.ip_port=peel_proc.get_ip_port()
 
                 #todo later select automatically
                 if int(self.board_no)==10:
@@ -172,24 +172,32 @@ class ResourceManager(Thread):
                     lock2.acquire()
 
                     try:
-                        self.card = rm.open_resource('TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET', write_termination='\n',
-                                                     read_termination='\n')
+                        #self.card = rm.open_resource('TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET', write_termination='\n',read_termination='\n')
 
-                        self.card.timeout = self.timeout
+                        #self.card.timeout = self.timeout
+                        self.ip_port=ResourceManager.first_card_port
+                        self.ip_addr=ResourceManager.first_card_addr
 
                         addr_peeled=peel_proc.addr_peel()
+                        self.write_tcp(self.ip_addr, self.ip_port, '++eos 3', self.write_termination)
 
-                        self.card.write('++eos 3')
-                        self.card.write('++eoi 1')
-                        self.card.write('++read_tmo_ms 3000')
-                        # self.card.write('++addr 18')
-                        self.card.write('++eot_enable 0')
-                        self.card.write('++mode 1')
-                        self.card.write('++read eoi')
+                        #self.card.write('++eos 3')
+                        self.write_tcp(self.ip_addr, self.ip_port, '++eoi 1', self.write_termination)
+                        #self.card.write('++eoi 1')
+                        self.write_tcp(self.ip_addr, self.ip_port, '++read_tmo_ms 3000', self.write_termination)
+                        #self.card.write('++read_tmo_ms 3000')
+                        self.write_tcp(self.ip_addr, self.ip_port, '++eot_enable 0', self.write_termination)
+                        #self.card.write('++eot_enable 0')
+                        self.write_tcp(self.ip_addr, self.ip_port, '++mode 1', self.write_termination)
+                        #self.card.write('++mode 1')
+                        self.write_tcp(self.ip_addr, self.ip_port, '++read eoi', self.write_termination)
+                        #self.card.write('++read eoi')
 
-                        # TODO not need addr when you open the resource
                         self.addressing = '++addr ' + str(addr_peeled)
-                        self.card.write(self.addressing)
+                        self.write_tcp(self.ip_addr, self.ip_port, self.addressing, self.write_termination)
+                        # TODO not need addr when you open the resource
+
+                        #self.card.write(self.addressing)
 
                         # buff = self.card.query('++read eoi')
 
@@ -203,33 +211,39 @@ class ResourceManager(Thread):
                 if int(self.board_no==11):
                     # for FFT!!!!!!!
                     #print('1 board init')
+                    self.ip_addr=ResourceManager.second_card_addr
+                    self.ip_port=ResourceManager.second_card_port
 
                     lock1.acquire()
 
                     try:
 
-                        self.card = rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET',
-                                                     write_termination='\n',
-                                                     read_termination='\n')
+                        #self.card = rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET', write_termination='\n',read_termination='\n')
 
-                        self.card.timeout = self.timeout
+                        #self.card.timeout = self.timeout
 
                         addr_peeled = peel_proc.addr_peel()
 
+                        self.write_tcp(self.ip_addr, self.ip_port, '++mode 1', self.write_termination)
                         self.card.write('++mode 1')
+                        self.write_tcp(self.ip_addr, self.ip_port, '++eot_enable 1', self.write_termination)
                         self.card.write('++eot_enable 1')
+                        self.write_tcp(self.ip_addr, self.ip_port, '++eot_char 10', self.write_termination)
                         self.card.write('++eot_char 10')
-
+                        self.write_tcp(self.ip_addr, self.ip_port, '++eos 3', self.write_termination)
                         self.card.write('++eos 3')
+                        self.write_tcp(self.ip_addr, self.ip_port, '++eoi 1', self.write_termination)
                         self.card.write('++eoi 1')
-
+                        self.write_tcp(self.ip_addr, self.ip_port, '++read_tmo_ms 3000', self.write_termination)
                         self.card.write('++read_tmo_ms 3000')
+
 
                         # self.card.write('++addr 8')
                         # self.card.write('++read 10')
 
                         # TODO not need addr when you open the resource
                         self.addressing = '++addr ' + str(addr_peeled)
+                        self.write_tcp(self.ip_addr, self.ip_port, self.addressing, self.write_termination)
                         self.card.write(self.addressing)
 
                         time.sleep(0.5)
