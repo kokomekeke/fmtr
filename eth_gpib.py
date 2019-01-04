@@ -593,7 +593,7 @@ class ResourceManager(Thread):
 
 
             if self.board_type == 'tcpip':
-                try:
+                    #try:
                     print("TRY to read:"+str(self.timeout))
                     #self.card.timeout = 1
                     self.card.settimeout(self.timeout)
@@ -604,6 +604,8 @@ class ResourceManager(Thread):
 
                     #Read more than 1
                     #self.card.listen(1)
+
+                    '''
                     fragments=[]
                     while True:
                         chunk = self.card.recv(10000)
@@ -612,17 +614,20 @@ class ResourceManager(Thread):
                         fragments.append(chunk)
 
                     print("".join(fragments))
-                    #data = self.card.recv(10000) #TODO solve it for NRA with real termination!!!
-                    #stringdata = str(data.decode('utf-8')).strip(self.read_termination)
+                    '''
+                    data = self.card.recv(100000) #TODO solve it for NRA with real termination!!!
+                    #data2 = self.card.recv(100000)
+                    stringdata = str(data.decode('utf-8'))
+                    print("FINISH query1:" + str(stringdata))
+                    #stringdata2 = str(data2.decode('utf-8'))
+                    #print("FINISH query1:" + str(stringdata2))
 
-                    stringdata=fragments.decode('utf-8')
-                    print("FINISH query:"+str(stringdata))
                     self.read_str=stringdata
-
-                except Exception as ex_qr:
-                    current_kernel.app.logger.warning('OCC error TCP/IP query:'+str(ex_qr))
-                    raise CommunicationError
-
+                    '''
+                    except Exception as ex_qr:
+                        current_kernel.app.logger.warning('OCC error TCP/IP query:'+str(ex_qr))
+                        raise CommunicationError
+                    '''
             return self.read_str
 
         def tcp_open_resource(self):
