@@ -12,6 +12,7 @@ import socket
 import ipaddress
 from visa import constants as constants_visa
 from app.common import AddressPeel as peel
+from app import kernel as current_kernel
 
 
 lock1 = threading.Lock()
@@ -21,12 +22,15 @@ lock3 = threading.Lock()
 read_termination=None
 write_termination=None
 
-current_kernel = app.kernel()
+#current_kernel = app_kernel()
 
 #TODO get the status with ICMP, for all host
-def test_resource_manager(current_ip_addr):
-    if app.kernel().app.config['RESOURCE_MANAGER'] == 'eth_gpib':
-        return app.kernel().service('rm').test(current_ip_addr)
+def test_resource_manager(current_ip_addr, resource_manager):
+    #print('CURR inst addr to test:' + str(current_ip_addr))
+    #print('CURR resource manager:'+str(app_kernel.config['RESOURCE_MANAGER']))
+    #if app_kernel().app.config['RESOURCE_MANAGER'] == 'eth_gpib':
+    if resource_manager == 'eth_gpib':
+        return ResourceManager.test_instrument(current_ip_addr)
     else:
         return 3 # == 'VISA'
 
@@ -60,6 +64,7 @@ class ResourceManager(Thread):
 
     @staticmethod
     def prologix_inst_stat(gpib_addr, resource):
+
         #find GPIB listeners in prologix module
         #return value is 0 or -1
         #todo gpib.listener(BOARD, gpib_addr)
@@ -79,18 +84,17 @@ class ResourceManager(Thread):
             status=0
 
 
-        status=0
         return status
 
     @staticmethod
     def test(addr_to_check):
         #for IP devices
+        #print('test ip inst with addr:'+str(addr_to_check))
         try:
-            status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)],
-                                                   stdout=subprocess.DEVNULL,
-                                                   stderr=subprocess.DEVNULL))
+
+            status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
         except:
-            app.kernel().app.logger.warning("TCPIP error occured on address:" + str(addr_to_check))
+            #app_kernel().app.logger.warning("TCPIP error occured on address:" + str(addr_to_check))
             status = 0
 
         return status
@@ -99,6 +103,7 @@ class ResourceManager(Thread):
     @staticmethod
     def test_instrument(addr_to_check):
         #ONLY for VISA compatible instrumet testing
+
 
         peel_proc = peel(addr_to_check)
         board_type = peel_proc.get_board_type()
@@ -110,33 +115,47 @@ class ResourceManager(Thread):
             rm = visa.ResourceManager(ResourceManager.backend_for_phy)
 
             board_no = peel_proc.get_board_no()
+            #print('GPIB status request')
             # todo later select automatically
             if int(board_no) == 10:
                 #TODO open the eth gpib adapter and check the instr status
                 gpib_addr_to_check = peel_proc.addr_peel()
-                card_resource = rm.open_resource('TCPIP::'+ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port+'::SOCKET',write_termination='\n',read_termination='\n')
+                try:
+                    card_resource = rm.open_resource('TCPIP::'+ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port+'::SOCKET',write_termination='\n',read_termination='\n')
 
-                card_resource.timeout = 30000
-                status=ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
+                    card_resource.timeout = 30000
+                    #print('END stat req GPIB')
+                    status=ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
+                except Exception as ex:
+                    #print('NO available resource:'+str(ex))
+                    status=0
 
             if int(board_no) == 11:
                 # TODO open the eth gpib adapter and check the instr status
                 gpib_addr_to_check = peel_proc.addr_peel()
-                card_resource = rm.open_resource(
-                    'TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET',
-                    write_termination='\n',
-                    read_termination='\n')
+                try:
+                    card_resource = rm.open_resource(
+                        'TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET',
+                        write_termination='\n',
+                        read_termination='\n')
 
-                card_resource.timeout = 30000
-                status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
+                    card_resource.timeout = 30000
+                    status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
+                except Exception as ex:
+                    #print('NO available resource:'+str(ex))
+                    status=0
 
             if int(board_no) == 20:
                 #TODO open the USB
                 gpib_addr_to_check = peel_proc.addr_peel()
-                card_resource =  rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
+                try:
+                    card_resource =  rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
 
-                card_resource.timeout = 30000
-                status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
+                    card_resource.timeout = 30000
+                    status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
+                except Exception as ex:
+                    #print('NO available resource:'+str(ex))
+                    status=0
 
             if (int(board_no) <= 9 and int(board_no) >= 0):
                 #TODO GPIB among 0 and 9
@@ -158,7 +177,7 @@ class ResourceManager(Thread):
                     #print('exit gpib status:'+str(status))
 
                 except Exception as ex:
-                    app.kernel().app.logger.warning("PYVISA occured error:"+str(ex))
+                    current_kernel.app.logger.warning("PYVISA occured error:"+str(ex))
                     status=0
 
         if board_type == 'serial':
@@ -197,7 +216,7 @@ class ResourceManager(Thread):
                         status=1
 
                     else:
-                        app.kernel().app.logger.warning("SERIAL error occured on address:"+str(addr_to_check))
+                        app_kernel().app.logger.warning("SERIAL error occured on address:"+str(addr_to_check))
                         status=0
                     '''
                     status=1
@@ -459,7 +478,7 @@ class ResourceManager(Thread):
                         self.card.write(self.addressing)
                         time.sleep(0.5)
                         #self.card.write(self.addressing)
-                        app.kernel().app.logger.warning("usb gpib for urh:" + str(self.addressing))
+                        current_kernel.app.logger.warning("usb gpib for urh:" + str(self.addressing))
 
                         wr_status =self.card.write(string_wr)
                     except Exception as ex_wr:
@@ -567,7 +586,7 @@ class ResourceManager(Thread):
                     try:
                         self.card.write(self.addressing)
                         time.sleep(0.5)
-                        app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+                        current_kernel.app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
 
                         self.card.write('++auto 0')
                         self.card.write(string_qr)
