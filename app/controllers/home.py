@@ -30,6 +30,13 @@ blueprint = Blueprint(
 )
 
 
+@current_app.before_first_request
+def force_logout_users():
+    for row in db_session.query(User):
+        row.authenticated = False
+    db_session.commit()
+
+
 @current_app.before_request
 def check_route_access():
     if any([request.endpoint.startswith('static'),
