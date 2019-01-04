@@ -65,15 +65,18 @@ class ResourceManager(Thread):
         #set listen unlisten read the status
         addressing = '++addr ' + str(gpib_addr)
         resource.write(addressing)
-        resource.write('++spoll '+str(gpib_addr))
+        #resource.write('++spoll '+str(gpib_addr))
         status_byte=resource.query('++status')
-        print('current status on line:'+str(status_byte))
+        #print('current status on line:'+str(status_byte))
         #if status_byte
         try:
             status_byte=int(status_byte)
-            print('int num:'+str(status_byte))
+            print('int status num:'+str(status_byte))
+            status=1
         except ValueError:
             print('not gpib connection')
+            status=0
+
 
         status=0
         return status
