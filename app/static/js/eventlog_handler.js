@@ -86,14 +86,13 @@ class EventLogHandler {
 			else measureCell.innerHTML = "-";
 			row.append(idCell, timestampCell, messageCell, measureCell);
 			this.eventDataTable.find("tbody").append(row);
-			console.log(events[i]);
 		}
 		this.eventDataTable.css("display", "table");
 	}
 	
 	formatTable() {
 		this.eventDataTable.DataTable( {
-			"order": [[ 2, "desc" ]],
+			"order": [[ 1, "desc" ]],
 			initComplete: function () {
 				this.api().columns().every( function () {
 					let column = this;

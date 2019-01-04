@@ -5,8 +5,11 @@ import time
 import visa
 from equipments import  fft_functions as fft_func
 from app.common import AddressPeel as peel
+
 from flask import current_app
 from app.exceptions import CommunicationError
+from app.exceptions import MeasureException
+
 
 @kernel.service_decorator('frequency_ek_fft_eq', slug='frequency_ek_fft')
 class EquipmentFrequencyEKFFT(Equipment):
@@ -416,6 +419,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             trac = self.query_instance('REQDT')  # todo only for same instrument
 
 
+
             print('ek_fft trac:'+str(trac))
             trac = trac.split(' ')[1]
             print('trac..........: ', trac)
@@ -476,6 +480,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             if float(spectrum_array[1]) < -800:
                 # ha nagyon nem jo a spektrum loggoljuk az esemenyt
                 self.logger.info('EK-FFT-FREQ invalid spectrum')
+                raise MeasureException
 
             self.spectrum_array_old = spectrum_array
             self.count += 1
@@ -508,5 +513,6 @@ class EquipmentFrequencyEKFFT(Equipment):
             current_app.set_instrument_state(slug="frequency_ek_fft", state=-1)
             self.logger.warning('EK-FFT, occured error during the communication, no data result')
             raise
+
 
 

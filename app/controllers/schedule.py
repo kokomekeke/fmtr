@@ -44,8 +44,8 @@ blueprint = Blueprint(
 @event.listens_for(Schedule, 'after_update')
 def receive_(mapper, connection, target):
     print("listens for after update")
-    
-@login_required
+
+
 @blueprint.route('/schedules/', defaults={'from_str': None,
                                           'to_str': None})
 @blueprint.route('/schedules/fiter_by_date/<string:from_str>/<string:to_str>')
@@ -73,7 +73,6 @@ def index(from_str, to_str):
 
 
 @blueprint.route("/schedule/<id>/status/<string:state>")
-@login_required
 def status(id, state):
     schedule = db_session.query(Schedule).get(int(id))
     scheduler = app.kernel().service('scheduler')  # type: BackgroundScheduler
@@ -98,7 +97,6 @@ def status(id, state):
 
 
 @blueprint.route("/schedule/<int:id>", methods=['GET'])
-@login_required
 def show(id):
     print("now showing with ", id)
     schedule = db_session.query(Schedule).get(id)
@@ -138,7 +136,6 @@ def show(id):
 
 
 @blueprint.route("/schedule/<id>", methods=['DELETE'])
-@login_required
 @app.all_schedule_permission.require()
 def delete(id):
     try:
@@ -166,7 +163,6 @@ def delete(id):
 
 
 @blueprint.route("/schedule/<schedule_id>", methods=['POST'])
-@login_required
 @app.all_schedule_permission.require()
 def edit(schedule_id):
     schedule_entity = db_session.query(Schedule).get(schedule_id)  # type: Schedule
@@ -192,7 +188,6 @@ def edit(schedule_id):
 
 @blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>", defaults={'page': 1}, methods=['GET'])
 @blueprint.route("/schedule/<int:schedule_id>/detail/<int:run_id>/page/<int:page>", methods=['GET'])
-@login_required
 def detail(schedule_id, run_id, page):
     print("now showing detail for ", schedule_id, " ", run_id)
     global PER_PAGE
@@ -250,7 +245,6 @@ def detail(schedule_id, run_id, page):
 
 
 @blueprint.route("/measure-details/<int:id>/export", methods=['POST'])
-@login_required
 def export(id):
     print("exporting in measuremnet base")
     measure_run = db_session.query(MeasureRun).get(id)
@@ -268,7 +262,6 @@ def export(id):
 
 
 @blueprint.route("/measure-details/<string:run_id>/export/download/<string:file_name>", methods=['GET'])
-@login_required
 def download_export(run_id, file_name):
     print("downloeading export in meas base")
     file_path = os.path.join(app.kernel().app.config['EXPORT_FOLDER'], str(run_id), file_name)

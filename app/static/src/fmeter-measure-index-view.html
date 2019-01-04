@@ -15,7 +15,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-input/paper-input.html">
 <link rel="import" href="../bower_components/paper-progress/paper-progress.html">
 <link rel="import" href="../bower_components/paper-spinner/paper-spinner.html">
-<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="fmeter-pagination.html">
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
 <link rel="import" href="fmeter-icons.html">
 <link rel="import" href="../bower_components/app-storage/app-localstorage/app-localstorage-document.html">
@@ -157,14 +157,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 					<span class="badge sgx-bg selectedMeasureCountDisplay">{{selectedMeasures.length}} / [[totalCount]]</span>
                 </div>
                 <div class="flex"></div>
-                <plutonium-pagination
+                <fmeter-pagination
                         id="measurePaginator"
                         total="[[totalCount]]"
                         page="{{page}}"
                         limit="{{measurePerPage}}"
                         size="0"
                         class="layout self-end">
-                </plutonium-pagination>
+                </fmeter-pagination>
             </div>
 
             <div class="layout-load" hidden="[[!loading]]">

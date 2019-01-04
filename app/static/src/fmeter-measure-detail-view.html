@@ -20,7 +20,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="../bower_components/paper-tabs/paper-tab.html">
 <link rel="import" href="../bower_components/iron-pages/iron-pages.html">
-<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="fmeter-pagination.html">
 <link rel="import" href="../bower_components/moment-js/moment-js.html">
 <link rel="import" href="fmeter-icons.html">
 <link rel="import" href="fmeter-shared-styles.html">
@@ -206,14 +206,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         <div class="card-header">
                             Mérések
                         </div>
-                        <plutonium-pagination
+                        <fmeter-pagination
                                 id="measureResultPaginator"
                                 total="[[segments.total_count]]"
                                 page="{{page}}"
                                 limit="[[perPage]]"
                                 size="0"
                                 class="layout self-end">
-                        </plutonium-pagination>
+                        </fmeter-pagination>
                         <div class="scrollbox sgx-scrollbar segments-list">
                             <iron-list items="[[segments.items]]" as="segment" selected-item="{{selectedSegment}}"
                                     selection-enabled>
