@@ -425,6 +425,7 @@ class ResourceManager(Thread):
 
                 try:
                     self.card = rm.open_resource(str(self.addr), read_termination=self.read_termination,  write_termination=self.write_termination)
+                    self.card.timeout=self.timeout
                 except Exception as ex:
                     #print('last status:'+str(rm.visalib.last_status))
                     current_kernel.app.logger.warning('TCP/IP open resource exception occured:' + str(ex))

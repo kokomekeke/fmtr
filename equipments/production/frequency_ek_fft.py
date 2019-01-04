@@ -117,14 +117,18 @@ class EquipmentFrequencyEKFFT(Equipment):
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
+            self.instance.timeout=1000
+
             ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=self.ek_port)
             # print('ek ports:' + str(ek_visa_resource_address))
             self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                                    write_termination='\r\n')
 
+            self.ek_instance.timeout=1000
+
             self.ek_instance.baud_rate = self.baud_rate
             self.ek_instance.data_bits = self.data_bits
-            self.ek_instance.timeout = 20000
+
 
             # parity setting
             # it can be "even" "odd" "none"
@@ -358,6 +362,9 @@ class EquipmentFrequencyEKFFT(Equipment):
 
                 if self.parity_value == "EVEN":
                     self.instance.parity = constants.Parity.even
+
+            self.instance.timeout=10000
+            self.ek_instance=1000
 
 
             self.delay_non_blocking(10 + 15, "PREPARE")

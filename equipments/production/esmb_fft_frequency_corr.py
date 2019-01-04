@@ -85,10 +85,13 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
+            self.instance.timeout=1000
+
             self.esmb_instance = self.resource_manager.open_resource(
                 esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
 
+            self.esmb_instance.timeout=1000
 
             # request ref osc state
             ref_osc = str(self.instance.query('ROSC:SOUR?'))
@@ -273,6 +276,9 @@ class EquipmentFftFrequencyCorr(Equipment):
                 self.esmb_instance = self.resource_manager.open_resource(
                     esmb_ip_addr,
                     write_termination='\n', read_termination='\n')
+
+            self.instance.timeout=10000
+            self.esmb_instance.timeout=1000
 
             fft_calculations_instance = fft_func.Fft_functions()
 

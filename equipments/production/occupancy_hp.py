@@ -43,7 +43,7 @@ class EquipmentOccupancyHP(Equipment):
 
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
-            self.instance.timeout = 2000000
+            self.instance.timeout = 1000
 
             #print('query instance')
 
@@ -111,8 +111,8 @@ class EquipmentOccupancyHP(Equipment):
             self.write_instance('AT 10')
 
             self.write_instance('RL 0')
+            #TODO set RL proper
 
-            #TODO st get stuck into 10 sec!!!!
             #st_num = float(self.query_instance('ST?'))
             #sweep_time = float(('%f' % st_num))
             #print('Sweep time1........:' + str(sweep_time))
@@ -151,6 +151,7 @@ class EquipmentOccupancyHP(Equipment):
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
 
+
         except CommunicationError:
             current_app.set_instrument_state(slug="occupancy_hp", state=-1)
             self.logger.warning('HP-OCC , occured error during the communication, in meas config')
@@ -172,6 +173,7 @@ class EquipmentOccupancyHP(Equipment):
                 self.write_instance('MKOFF ALL')
 
                 self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
+                self.instance.timeout = 10000
                 reference=float(self.query_instance("RL?"))
                 #print('Reference level.....:' + str(reference))
 
