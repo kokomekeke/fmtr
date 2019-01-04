@@ -12,7 +12,7 @@ import socket
 import ipaddress
 from visa import constants as constants_visa
 from app.common import AddressPeel as peel
-from app.exceptions import CommunicationError
+from app.exceptions import CommunicationError, OpenError
 
 lock1 = threading.Lock()
 lock2 = threading.Lock()
@@ -204,7 +204,7 @@ class ResourceManager(Thread):
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
                         current_kernel.app.logger.warning('ETH GPIB HP open resource exception occured:'+str(ex))
-                        raise CommunicationError
+                        raise OpenError
 
                     lock2.release()
 
@@ -250,7 +250,7 @@ class ResourceManager(Thread):
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
                         current_kernel.app.logger.warning('ETH GPIB FFT open resource exception occured:'+str(ex))
-                        raise CommunicationError
+                        raise OpenError
 
 
                     lock1.release()
@@ -293,7 +293,7 @@ class ResourceManager(Thread):
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
                         current_kernel.app.logger.warning('USB GPIB open resource exception occured:'+str(ex))
-                        raise CommunicationError
+                        raise OpenError
 
 
                     time.sleep(1)
@@ -307,7 +307,7 @@ class ResourceManager(Thread):
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
                         current_kernel.app.logger.warning('PCI GPIB open resource exception occured:'+str(ex))
-                        raise CommunicationError
+                        raise OpenError
 
 
 
@@ -336,7 +336,7 @@ class ResourceManager(Thread):
                 except Exception as ex:
                     print('last status:'+str(rm.visalib.last_status))
                     current_kernel.app.logger.warning('SERIAL open resource exception occured:' + str(ex))
-                    raise CommunicationError
+                    raise OpenError
 
                 # Does not bother if we employ for ip socket or simply gpib card
 
@@ -358,7 +358,7 @@ class ResourceManager(Thread):
                     #print('last status:'+str(rm.visalib.last_status))
                     current_kernel.app.logger.warning('TCP/IP open resource exception occured:' + str(ex))
                     #self.card=ex
-                    raise CommunicationError
+                    raise OpenError
 
 
         def write(self, string_wr):

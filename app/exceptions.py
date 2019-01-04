@@ -48,6 +48,25 @@ class CommunicationError(Exception):
     def __str__(self):
         return self.message
 
+class OpenError(Exception):
+    """
+    Communication error happened during measure
+    """
+    status_code = 502
+
+    def __init__(self, cause=None, message=None):
+        Exception.__init__(self)
+        self.cause = cause
+        self.message = message if message is not None else str(cause)
+
+    def to_dict(self):
+        rv = dict()
+        rv['message'] = self.message
+        return rv
+
+    def __str__(self):
+        return self.message
+
 
 class PersistenceException(Exception):
     """
