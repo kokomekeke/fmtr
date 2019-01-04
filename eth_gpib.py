@@ -623,6 +623,7 @@ class ResourceManager(Thread):
 
                         # print(message)
                         self.card.send(self.write_termination.encode())
+                        time.sleep(0.01)
                         list_result = []
                         i_tmo = 0
                         read_in_str = ''
@@ -644,7 +645,7 @@ class ResourceManager(Thread):
                             if self.read_termination.encode() in data:
                                 read_in_str = str(''.join(list_result)).strip(self.read_termination)
                                 #print('final evaluation:' + str(read_in_str))
-                                #print('SWE FINISH/////////////:' + str(list_result))
+                                print('SWE FINISH/////////////:' + str(list_result))
                                 break
 
                             i_tmo += 1
@@ -654,8 +655,8 @@ class ResourceManager(Thread):
                     except Exception as ex_qr:
                         current_kernel.app.logger.warning('OCC error TCP/IP query:'+str(ex_qr))
                         raise CommunicationError
-                    print('/////////////:' + str(read_in_str))
-                    self.read_str=read_in_str#(''.join(list_result))
+                    print('/////////////:' + str(read_in_str.strip(';\r')))
+                    self.read_str=read_in_str.strip(';\r')#(''.join(list_result))
 
             print('///ret///:' + str(self.read_str))
             length_of=(len(self.read_str))
