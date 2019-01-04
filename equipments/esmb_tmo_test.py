@@ -79,7 +79,7 @@ def nra_request():
 
     while (1):
 
-        print(termination_char)
+        #print(termination_char)
         time.sleep(0.01)
         data = s.recv(BUFFER_SIZE)
         # s.close()
@@ -94,6 +94,7 @@ def nra_request():
         #print('SWE FINISH/////////////:' + str(list_result))
         #TODO if list_result contain tarmination break
         if ';' in str(list_result):
+            read_in_str = ''.join(list_result)
             print('final evaluation:'+str(list_result))
 
 
