@@ -60,20 +60,21 @@ class EquipmentNarda(Equipment):
                 'ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
 
 
-            sp_resp=self.query_instance(spect_setup)
+            sp_resp=self.instance.query(spect_setup)
 
             self.logger.info('narda setup spect:'+str(sp_resp))
 
 
             config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
-            conf_resp=self.query_instance(config)
+            conf_resp=self.instance.query(config)
             self.logger.info('narda config:'+str(conf_resp))
 
 
             swe_stat = 0
             max_query = 1000
             while swe_stat == 0 and max_query > 0:
-                stat = self.query_instance('SWEEP_STATE?')
+                stat = self.instance.query('SWEEP_STATE?')
+                print('curr sweep state:'+str(swe_stat))
                 try:
                     swe_stat = int(stat.strip('\r\n\t')[0])
                 except Exception as ex:
@@ -135,11 +136,12 @@ class EquipmentNarda(Equipment):
                         det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
 
-                    results = self.query_instance(det)
+                    results = self.instance.query(det)
 
-
-                    #print('narda_res' + str(results))
+                    #results=''.join(results)
+                    print('narda_res' + str(results))
                     # print(det)
+
 
                     measurement = results.split("\r")
 
@@ -154,7 +156,7 @@ class EquipmentNarda(Equipment):
                                 det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
                             try:
-                                results = self.query_instance(det)
+                                results = self.instance.query(det)
                             except visa.VisaIOError:
                                 # TODO end from the function
                                 self.logger.warning('narda tmo occured in req')
@@ -173,7 +175,7 @@ class EquipmentNarda(Equipment):
                     raise MeasureException(message='No result.')
 
                 try:
-                    sweep_req = self.query_instance('SWEEP_STATE?')
+                    sweep_req = self.instance.query('SWEEP_STATE?')
                     #print('sweep_stat' + str(sweep_req))
 
                     sweep = sweep_req.split(',')
