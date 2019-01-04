@@ -32,7 +32,7 @@ def test_resource_manager(current_ip_addr, resource_manager):
     if resource_manager == 'eth_gpib':
         return ResourceManager.test_instrument(current_ip_addr)
     else:
-        return 3 # == 'VISA'
+        return 2 # == 'VISA'
 
 
 

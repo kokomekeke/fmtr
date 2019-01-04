@@ -154,15 +154,13 @@ class IsWorking:
                 self.update_system_clock()
                 self.update_equipments()
                 self.update_logged_in_users()
-                self.update_instruments()
-
-                #TODO update instruments states periodically
-
+                #self.update_instruments()
 
                 if self.last_connection_update > 60:
                     self.update_devices()
                     self.update_equipments()
                     self.last_connection_update = 0
+                    self.update_instruments()
 
                 self.last_connection_update += self.app.config['IS_WORKING_UPDATE_INTERVAL']
 
@@ -202,6 +200,7 @@ class IsWorking:
 
     def update_instruments(self):
         # todo do here the equipments state request, instead get from instrument
+
         print('refresh instrument:'+str(self.instruments))
         try:
             import app
