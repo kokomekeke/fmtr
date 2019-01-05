@@ -526,13 +526,14 @@ class MeasureResult(db.Model, ModelJsonable):
 
     @property
     def additional_calculation_map(self) -> dict:
-        return {item['label'].lower(): item['value'] for item in self.additional_calculation}
+        return {item['slug']: item['value'] for item in self.additional_calculation}
 
     @additional_calculation.setter
     def additional_calculation(self, value: OrderedDict):
         data = []
         for key in sorted(value.keys()):
             data.append(dict(
+                slug=value[key]['slug'],
                 label=value[key]['label'],
                 value=value[key]['value'],
             ))

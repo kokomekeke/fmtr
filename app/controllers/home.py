@@ -39,10 +39,10 @@ def force_logout_users():
 
 @current_app.before_request
 def check_route_access():
-    if any([request.endpoint.startswith('static'),
-            current_user.is_authenticated,  # This is from Flask-Login
-            getattr(current_app.view_functions[request.endpoint], 'is_public', False)]):
-        return  # Access granted
+    if request.endpoint and (request.endpoint.startswith('static') or
+                             getattr(current_app.view_functions[request.endpoint], 'is_public', False)) or \
+            current_user.is_authenticated:
+        return
     else:
         return redirect(url_for('home.login'))
 
@@ -125,6 +125,9 @@ def login():
             next_redirect = request.args.get('next')
 
             try:
+                user_candidate = db_session.query(User).filter_by(username=form.username.data).one_or_none()
+                if user_candidate and user_candidate.authenticated:
+                    return render_template("home/login.html", form=form)
                 user = db_session.query(User).filter_by(username=form.username.data, password=form.password.data).one()
 
                 user.authenticated = True
