@@ -5,7 +5,7 @@ import jsonpickle
 import calendar
 import visa
 from flask import current_app
-from app.exceptions import CommunicationError
+from app.exceptions import CommunicationError, OpenError
 
 
 @kernel.service_decorator('occupancy_hp_eq')
@@ -43,7 +43,7 @@ class EquipmentOccupancyHP(Equipment):
 
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
-            self.instance.timeout = 1000
+            self.instance.timeout = 10
 
             #print('query instance')
 
@@ -124,8 +124,8 @@ class EquipmentOccupancyHP(Equipment):
             app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
                                                     .format(time.time() - config_timer))
 
-        except CommunicationError:
-            current_app.set_instrument_state(slug="occupancy_hp", state=-1)
+        except (OpenError, CommunicationError):
+            #current_app.set_instrument_state(slug="occupancy_hp", state=-1)
             self.logger.warning('HP-OCC, occured error during the communication, in config')
             raise
 
@@ -152,8 +152,8 @@ class EquipmentOccupancyHP(Equipment):
                                                                     write_termination='\n', read_termination='\n')
 
 
-        except CommunicationError:
-            current_app.set_instrument_state(slug="occupancy_hp", state=-1)
+        except (OpenError, CommunicationError):
+            #current_app.set_instrument_state(slug="occupancy_hp", state=-1)
             self.logger.warning('HP-OCC , occured error during the communication, in meas config')
             raise
 
@@ -173,7 +173,7 @@ class EquipmentOccupancyHP(Equipment):
                 self.write_instance('MKOFF ALL')
 
                 self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
-                self.instance.timeout = 10000
+                self.instance.timeout = 10
                 reference=float(self.query_instance("RL?"))
                 #print('Reference level.....:' + str(reference))
 
@@ -233,7 +233,7 @@ class EquipmentOccupancyHP(Equipment):
                         sweep_time=sweep_time,
                         reference=reference)
             except CommunicationError:
-                current_app.set_instrument_state(slug="occupancy_hp", state=-1)
+                #current_app.set_instrument_state(slug="occupancy_hp", state=-1)
                 self.logger.warning('OCC-HP, occured error during the communication, no meas data')
                 raise
 

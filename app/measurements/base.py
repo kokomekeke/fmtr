@@ -865,7 +865,7 @@ class MeasureService(LoggableMixin):
                 except (CommunicationError, OpenError) as e:
                     event_log = EventLog()
                     event_log.timestamp = datetime.now()
-                    event_log.message = e
+                    event_log.message = str("Communication Error happened")
                     event_log.measure_id = self.measure.id
                     db_session.add(event_log)
                     db_session.commit()
@@ -886,7 +886,7 @@ class MeasureService(LoggableMixin):
         except (CommunicationError, OpenError) as e:
             event_log = EventLog()
             event_log.timestamp = datetime.now()
-            event_log.message = e
+            event_log.message = str("Communication Error happened")
             event_log.measure_id = self.measure.id
             db_session.add(event_log)
             db_session.commit()

@@ -85,7 +85,7 @@ class EquipmentNarda(Equipment):
                     break
                 max_query -= 1
         except CommunicationError:
-                current_app.set_instrument_state(slug="narda", state=-1)
+                #current_app.set_instrument_state(slug="narda", state=-1)
                 self.logger.warning('NARDA, occured error during the communication, in config')
                 raise
 
