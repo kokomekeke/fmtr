@@ -144,6 +144,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
 
+            #self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
             self.delay_non_blocking(15+5, 'CONFIG')
 
             # delay 2.5sec

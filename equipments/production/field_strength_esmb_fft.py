@@ -292,7 +292,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.amp_k_fact = 0
 
 
-
+            #self.write_instance('DEL2') #cr+lf+eoi (1-LF) delimiter can be use
             self.delay_non_blocking(15 + 10, "PREPARE")
             # 15 sec delay
             if parameters['avg_mode_f'] == 'SUM':

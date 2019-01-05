@@ -372,8 +372,9 @@ class EquipmentFrequencyEKFFT(Equipment):
                     self.instance.parity = constants.Parity.even
 
             self.instance.timeout=10000
-            self.ek_instance=1000
+            self.ek_instance.timeout=1000
 
+            #self.write_instance('DEL0')  # cr+lf+eoi (1-LF) delimiter can be use
 
             self.delay_non_blocking(10 + 15, "PREPARE")
             # 15 sec delay

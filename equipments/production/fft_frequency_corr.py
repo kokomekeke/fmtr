@@ -225,6 +225,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.delay_non_blocking(20.0, 'CONFIG')
             # delay 5.5 sec
 
+            #self.write_instance('DEL0')  # cr+lf+eoi (1-LF) delimiter can be use
             # TODO temporary
             #self.instance.write('DUALT')
             time.sleep(1)

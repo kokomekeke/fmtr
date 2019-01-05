@@ -168,7 +168,7 @@ class ResourceManager(Thread):
 
                 #todo later select automatically
                 if int(self.board_no)==10:
-                    print('curr eth gpib addr:' + str(addr))
+                    #print('curr eth gpib addr:' + str(addr))
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     #print('2 board init')
 
