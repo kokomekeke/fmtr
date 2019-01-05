@@ -376,7 +376,7 @@ class ResourceManager(Thread):
             if self.board_type == 'gpib':
                 if int(self.board_no) == 10:
                     # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                    print('write to hp with:'+str(self.timeout))
+                    #print('write to hp with:'+str(self.timeout))
                     lock2.acquire()
                     try:
                         self.write_tcp(self.addressing)
@@ -488,7 +488,7 @@ class ResourceManager(Thread):
             if self.board_type == 'gpib':
                 if int(self.board_no) == 10:
 
-                    print('2 board query' + str(string_qr))
+
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
                     lock2.acquire()
@@ -525,7 +525,7 @@ class ResourceManager(Thread):
                         self.write_tcp(string_qr)
                         self.read_str = self.query_tcp('++read eoi')
 
-                        print('res from read:'+str(self.read_str))
+                        #print('res from read:'+str(self.read_str))
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
@@ -654,7 +654,7 @@ class ResourceManager(Thread):
 
             if self.board_type == 'tcpip':
                     self.query_tcp(string_qr)
-                    
+
 
             return self.read_str
 
@@ -715,7 +715,7 @@ class ResourceManager(Thread):
 
         def open_resource_tcp(self):
 
-            lock_tcp.acquire()
+            #lock_tcp.acquire()
 
             card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             card.settimeout(self.timeout)
@@ -726,20 +726,20 @@ class ResourceManager(Thread):
 
             #time.sleep(0.01)
 
-            lock_tcp.release()
+            #lock_tcp.release()
 
             return 0
 
         def write_tcp(self, string_wr):
 
-            lock_tcp.acquire()
+            #lock_tcp.acquire()
 
             card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            card.settimeout(self.timeout)
 
             card.connect((self.ip_addr, int(self.ip_port)))
-
             card.settimeout(self.timeout)
+
+
             card.sendall(bytes(string_wr.encode()))
 
             card.sendall(bytes(self.write_termination.encode()))
@@ -748,12 +748,12 @@ class ResourceManager(Thread):
 
             #time.sleep(0.01)
 
-            lock_tcp.release()
+            #lock_tcp.release()
 
             return 0
 
         def query_tcp(self, string_qr):
-            lock_tcp.acquire()
+            #lock_tcp.acquire()
             #this function retrieve all the required data
             # print("TRY to read:"+str(self.write_termination))
             # print("TRY to read:" + str(self.read_termination))
@@ -764,12 +764,13 @@ class ResourceManager(Thread):
                 # print("TRY to read:" + str(self.read_termination))
 
                 card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                card.settimeout(self.timeout)
+
                 #print('Curr card:'+str(card))
                 #time.sleep(0.01)
 
                 time.sleep(0.1) #artifical delay
                 card.connect((self.ip_addr, int(self.ip_port)))
+                card.settimeout(self.timeout)
                 '''
                 try:
                     self.card.connect((self.ip_addr, int(self.ip_port)))
@@ -817,7 +818,7 @@ class ResourceManager(Thread):
             self.read_str = read_in_str.strip(';\r')  # (''.join(list_result))
 
             card.close()
-            lock_tcp.release()
+            #lock_tcp.release()
 
             return  self.read_str
 

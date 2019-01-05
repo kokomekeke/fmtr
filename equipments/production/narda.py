@@ -68,14 +68,14 @@ class EquipmentNarda(Equipment):
             config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
             conf_resp=self.instance.query(config)
             self.logger.info('narda config:'+str(conf_resp))
-            print('nra swe  pre conf:' + str(self.instance.query('SWEEP_STATE?')))
+            #print('nra swe  pre conf:' + str(self.instance.query('SWEEP_STATE?')))
 
             time.sleep(1)
             swe_stat = 0
             max_query = 1000
             while swe_stat == 0 and max_query > 0:
                 stat = str(self.instance.query('SWEEP_STATE?'))
-                print('sweep stat:'+str(stat))
+                #print('sweep stat:'+str(stat))
 
                 try:
                     swe_stat = int(stat.strip('\r\n\t')[0])
@@ -141,7 +141,7 @@ class EquipmentNarda(Equipment):
                     results = str(self.instance.query(det))
 
                     #results=''.join(results)
-                    print('narda_res' + str(results))
+                    #print('narda_res' + str(results))
                     # print(det)
 
 
@@ -188,7 +188,7 @@ class EquipmentNarda(Equipment):
 
                     attenuator=float(10)
 
-                    print('meas_results' + str(measurement[2]))
+                    #print('meas_results' + str(measurement[2]))
 
                     yield dict(
                         time=start_time,

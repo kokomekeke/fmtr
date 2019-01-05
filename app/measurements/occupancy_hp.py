@@ -164,7 +164,7 @@ class MeasureServiceOccupancyHP(MeasureService):
         index = 0
         if data_len < self.data_target_len * 2:
             for v in data:
-                print('actual chart variable:' + str(v))
+                #print('actual chart variable:' + str(v))
 
                 chart_data.append(dict(
                     x=(start + (step * index)),
