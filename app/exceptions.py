@@ -48,13 +48,14 @@ class CommunicationError(Exception):
     def __str__(self):
         return self.message
 
+
 class OpenError(Exception):
     """
-    Communication error happened during measure
+    Open error happened during measure
     """
     status_code = 502
 
-    def __init__(self, cause=None, message=None):
+    def __init__(self, cause=None, message="Error happened during opening resource"):
         Exception.__init__(self)
         self.cause = cause
         self.message = message if message is not None else str(cause)

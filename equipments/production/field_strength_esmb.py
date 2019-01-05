@@ -2,7 +2,7 @@ import time
 import visa
 import app
 from equipments.equipment_base import *
-from app.exceptions import CommunicationError
+from app.exceptions import CommunicationError, OpenError
 
 current_kernel = app.kernel()
 from flask import current_app
@@ -77,7 +77,7 @@ class EquipmentFieldStrengthESMB(Equipment):
                 amp_k_fact = 0
             #print('esmb att settings:' + str(amp_k_fact))
             time.sleep(TIME_TO_SLEEP)
-        except CommunicationError:
+        except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
             self.logger.warning('ESMB fs, occured error during the communication, config not succeded;')
             raise
@@ -105,7 +105,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             try:
                 self.instance = self.resource_manager.open_resource(ip_addr,
                                                                   write_termination='\n', read_termination='\n')
-            except CommunicationError:
+            except (OpenError, CommunicationError):
                 current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 self.logger.warning('ESMB fs, occured error during the communication, meas instance not defined')
                 raise
@@ -143,8 +143,8 @@ class EquipmentFieldStrengthESMB(Equipment):
 
                 #    current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 #    self.logger.warning('ESMB fs, occured error during the communication, no data result:')
-            except CommunicationError:
-                current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
+            except (OpenError, CommunicationError):
+                #current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 self.logger.warning('ESMB fs, occured error during the communication, no data result')
                 raise
 

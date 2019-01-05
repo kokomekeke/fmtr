@@ -351,12 +351,8 @@ class ResourceManager(Thread):
                 self.ip_port = peel_proc.get_ip_port()
 
                 try:
-                    print('like open RESOURCE')
-                    #self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                    #self.card.settimeout(self.timeout)
-
-                    #self.card.connect((self.ip_addr, int(self.ip_port)))
-
+                    #print('like open RESOURCE')
+                    self.open_resource_tcp()
                 except Exception as ex:
                     #print('last status:'+str(rm.visalib.last_status))
                     current_kernel.app.logger.warning('TCP/IP open resource exception occured:' + str(ex))
@@ -728,7 +724,7 @@ class ResourceManager(Thread):
 
             return self.read_str
 
-        def open_resource_tcp(self,tcp_ip_addr, tcp_port):
+        def open_resource_tcp(self):
 
             self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             self.card.settimeout(self.timeout)
@@ -749,7 +745,7 @@ class ResourceManager(Thread):
             self.card.settimeout(self.timeout)
             self.card.send(bytes(string_wr.encode()))
 
-            self.card.send(bytes(write_termination.encode()))
+            self.card.send(bytes(self.write_termination.encode()))
 
             self.card.close()
 
