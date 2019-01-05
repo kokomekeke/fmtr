@@ -32,9 +32,11 @@ blueprint = Blueprint(
 
 @current_app.before_first_request
 def force_logout_users():
-    for row in db_session.query(User):
-        row.authenticated = False
-    db_session.commit()
+    config_name = app.kernel().app.config["CONFIG_NAME"]
+    if config_name != "STAGING" and config_name != "DEPLOYMENT0":
+        for row in db_session.query(User):
+            row.authenticated = False
+        db_session.commit()
 
 
 @current_app.before_request
