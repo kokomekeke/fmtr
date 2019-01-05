@@ -5,7 +5,7 @@ import os
 
 
 class Config(object):
-    CONFIG_NAME = "DEFAULT"
+    NAME = "DEFAULT"
 
     SECRET_KEY = os.urandom(2048)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -105,7 +105,7 @@ class Config(object):
 
 
 class DevelopmentConfig(Config):
-    CONFIG_NAME = "DEVELOPMENT"
+    NAME = "DEVELOPMENT"
 
     SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -127,7 +127,7 @@ class DevelopmentConfig(Config):
 
 
 class StagingConfig(Config):
-    CONFIG_NAME = "STAGING"
+    NAME = "STAGING"
 
     SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
@@ -149,7 +149,7 @@ class StagingConfig(Config):
 
 
 class DeploymentConfig(Config):
-    CONFIG_NAME = "DEPLOYMENT"
+    NAME = "DEPLOYMENT"
 
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 80
@@ -168,7 +168,7 @@ class DeploymentConfig(Config):
 
 
 class ProductionConfig(Config):
-    CONFIG_NAME = "PRODUCTION"
+    NAME = "PRODUCTION"
 
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
     # SQLALCHEMY_POOL_SIZE = 80
