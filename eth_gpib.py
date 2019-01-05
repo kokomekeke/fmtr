@@ -140,7 +140,7 @@ class ResourceManager(Thread):
 
         data_bits = 8
         baud_rate = 9600
-        parity = None
+        parity = constants_visa.Parity.odd
         read_termination=None
         write_termination=None
         timeout=10000
@@ -300,10 +300,11 @@ class ResourceManager(Thread):
 
                     lock3.release()
                 if (int(self.board_no)<=9 and int(self.board_no)>=0):
-                    #for pci-gpib cards
+                    print('for pci-gpib cards')
                     try:
+                        #allow to open when the inst not present
                         self.card = rm.open_resource(str(self.addr), write_termination=self.write_termination, read_termination=self.read_termination)
-                        self.card.timeout=self.timeout
+                        self.card.timeout=10
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
                         current_kernel.app.logger.warning('PCI GPIB open resource exception occured:'+str(ex))
@@ -574,6 +575,7 @@ class ResourceManager(Thread):
 
                     lock1.release()
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
+                    print('readout from pci instr')
                     try:
                         self.read_str = str(self.card.query(str(string_qr)))
                     except Exception as ex_qr:
