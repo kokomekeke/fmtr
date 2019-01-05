@@ -13,9 +13,6 @@ os.chdir(os.path.normpath(os.path.join(os.path.abspath(__file__), os.pardir)))
 # ========================================
 install_reqs = parse_requirements(filename=os.path.join('.', 'requirements.txt'), session='update')
 reqs = [str(ir.req) for ir in install_reqs]
-print('---------------------------------------------------------------------------')
-print(str(reqs))
-print('---------------------------------------------------------------------------')
 
 # ========================================
 # Readme

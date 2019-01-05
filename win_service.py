@@ -41,7 +41,6 @@ def kill_server():
                 "/pid",
                 process_id
             ])
-        print(process_id)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--start", help="start web server if it has not work already")
