@@ -22,6 +22,9 @@ def calculate_distribution(num_of_val, scatter):
     n1_except=p*N
     n2_except=q*N
 
+    #print(n1_except)
+    #print(n2_except)
+
 
     #calculate the  scatter
     scatter_n2=scatter_n1=math.sqrt(p*q*N)*scatter
@@ -58,6 +61,8 @@ def calculate_distribution(num_of_val, scatter):
             W2_result = W2_result + ',' + str(W2_n)
             step_result = step_result + ','+str(n1)
 
+    #print(step_result)
+    #print(W1_result)
 
     x = np.fromstring(step_result, dtype=float, sep=',')
     y1 = np.fromstring(W1_result, dtype=float, sep=',')

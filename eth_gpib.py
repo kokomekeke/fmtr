@@ -85,6 +85,7 @@ class ResourceManager(Thread):
                                     addr_form='GPIB'+str(g_i)+'::'+str(gpib_addr)+'::INSTR'
                                     if addr_form==str(resp_resource):
                                         status=1
+                                        #print('valid gpib addr:'+str(addr_form)+','+str(resp_resource)+','+str(status))
 
                     #print('exit gpib status:'+str(status))
                 except:
@@ -143,6 +144,7 @@ class ResourceManager(Thread):
 
 
         def __init__(self, addr, read_termination, write_termination):
+            #print('curr eth gpib addr:'+str(addr))
             rm = visa.ResourceManager(ResourceManager.backend_for_phy)
             #todo request board type and divide into specified class
             peel_proc = peel(addr)
@@ -235,6 +237,7 @@ class ResourceManager(Thread):
                     if eos_char=='':
                         #self.card.write('++rst')
                         time.sleep(15)
+                        #print('eos char after rst:' + str(eos_char))
 
                     #self.card.write('++eos 3')
                     self.card.write('++eos 2')  # LF
@@ -380,6 +383,7 @@ class ResourceManager(Thread):
             if self.board_type == 'gpib':
                 if int(self.board_no) == 10:
 
+                    #print('2 board query' + str(string_qr))
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
                     lock2.acquire()
@@ -408,6 +412,7 @@ class ResourceManager(Thread):
 
                         self.read_str = str(self.card.read())
 
+                        #print('res from read:'+str(self.read_str))
 
                         time.sleep(0.5)
                     except visa.VisaIOError:
@@ -560,7 +565,7 @@ class ResourceManager(Thread):
             #print('first char of the addr srq:' + str(self.gpib_d[0]))
 
             if (self.gpib_d == ('GPIB2')):
-
+                #print('2 board srq')
                 # buff = self.card.query('++read eoi')
 
                 lock2.acquire()
@@ -573,6 +578,7 @@ class ResourceManager(Thread):
                 lock2.release()
 
             elif (self.gpib_d == ('GPIB1')):
+                print('1 board srq')
 
                 # buff = self.card.query('++read eoi')
 
@@ -581,6 +587,7 @@ class ResourceManager(Thread):
                 srq = 0
                 while srq == 0:
                     srq = int(self.card.get_visa_attribute(visa.constants.VI_ATTR_GPIB_SRQ_STATE))
+                    #print('act srq:' + str(srq))
                     time.sleep(0.01)
 
                 lock1.release()
