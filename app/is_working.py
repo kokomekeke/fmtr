@@ -3,7 +3,7 @@ import re
 import subprocess
 from datetime import datetime
 from threading import Thread
-from eth_gpib import test_resource_manager
+#from eth_gpib import test_resource_manager
 
 from sqlalchemy import asc
 from app.exceptions import ApplicationException
@@ -154,7 +154,7 @@ class IsWorking:
                 self.update_system_clock()
                 self.update_equipments()
                 self.update_logged_in_users()
-                #self.update_instruments()
+                self.update_instruments()
 
                 if self.last_connection_update > 60:
                     self.update_devices()
@@ -207,12 +207,12 @@ class IsWorking:
             # print('curr equipments:'+str(self.equipments))
             for instrument in self.instruments:
             #for equipment in self.equipments:
-                slug = instrument['slug']
+                #slug = instrument['slug']
                 visa_addr = instrument['visa_addr']
-                print('curr inst slug in working:' + str(slug) + ';visa addr:' + str(visa_addr))
-                state=test_resource_manager(visa_addr, app.kernel().app.config['RESOURCE_MANAGER'])
-                #set instrument state
-                self.set_instrument_state(slug, state)
+                print(',' + str(visa_addr))
+                #state=test_resource_manager(visa_addr, app.kernel().app.config['RESOURCE_MANAGER'])
+                state=1
+                #self.set_instrument_state(slug, state)
 
         except BaseException as ex:
             app.kernel().app.logger.error('Failed to update instrumet states. %s' % str(ex))

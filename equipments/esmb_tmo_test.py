@@ -3,6 +3,7 @@ import time
 import socket
 from visa import constants
 import serial
+from eth_gpib import test_resource_manager
 
 def with_pyvisa():
     rm=visa.ResourceManager('@py')
@@ -251,9 +252,11 @@ def test_serial_status():
 
 
 def period_request_test():
-    #todo do the same request
-    a=1
-
+    #todo do the same request as periodic
+    instruments=['GPIB10::8::INSTR','GPIB0::8::INSTR','GPIB11::18::INSTR','TCPIP0::10.0.2.18::1234::SOCKET','TCPIP0::10.0.1.7::55555::SOCKET','ASRL/dev/ttyS1::INSTR','TCPIP0::10.0.1.6::5555::SOCKET']
+    for instrument in instruments:
+        state = test_resource_manager(str(instrument), 'eth_gpib')
+        print('curr address:'+str(instrument)+';curr instrument state:'+str(state))
 
 
 #with_pyvisa()
@@ -263,4 +266,5 @@ def period_request_test():
 #test_gpib_query_tmo()
 #test_serial_tmo()
 #test_serial_query_tmo()
-test_serial_status()
+#test_serial_status()
+period_request_test()

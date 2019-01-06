@@ -172,7 +172,7 @@ class ResourceManager(Thread):
                     #TODO sample resources
                     #aval_resources=('GPIB0::8::INSTR', 'ASRL/dev/ttyS8::INSTR', 'ASRL/dev/ttyS7::INSTR', 'ASRL/dev/ttyS6::INSTR', 'ASRL/dev/ttyS5::INSTR', 'ASRL/dev/ttyS4::INSTR', 'ASRL/dev/ttyS1::INSTR', 'ASRL/dev/ttyS0::INSTR')
 
-                    status = 0
+                    status = -1
                     for i in range(0, len(aval_resources), 1):
                                 resp_resource=aval_resources[i]
                                 if addr_to_check==str(resp_resource):
@@ -180,13 +180,12 @@ class ResourceManager(Thread):
                                         print('valid gpib addr:'+str(addr_to_check)+','+str(resp_resource)+','+str(status))
 
                     #print('exit gpib status:'+str(status))
-
                 except Exception as ex:
                     current_kernel.app.logger.warning("PYVISA occured error:"+str(ex))
                     status=-1
 
         if board_type == 'serial':
-                #TODO carry out for serial instruments, corresponding to the #1126
+                #TODO carry out for serial instruments
                 addr_to_check = peel_proc.serial_addr_peel()
 
 
