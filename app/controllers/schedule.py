@@ -2,7 +2,6 @@ from threading import Thread
 
 from apscheduler.jobstores.base import JobLookupError
 
-print('IMPORT APP.CONTROLLERS.SCHEDULE')
 import os.path
 import jsonpickle
 from flask import render_template

@@ -14,8 +14,6 @@ from logging.handlers import RotatingFileHandler
 from app import DbHandler
 from app.common import LoggableMixin
 
-print('IMPORT APP.KERNEL')
-
 import base64
 
 import coloredlogs

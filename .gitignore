@@ -133,3 +133,4 @@ app/static/bower_components/
 
 testresults.xml
 coverage.xml
+*.rej

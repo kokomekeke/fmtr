@@ -1,6 +1,5 @@
 import random
 import subprocess
-print('IMPORT ETH_GPIB')
 import datetime
 import threading
 import serial

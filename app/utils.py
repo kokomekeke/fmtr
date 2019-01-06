@@ -2,7 +2,6 @@ from sqlalchemy import asc
 
 from app.measurements.base import MeasureService
 
-print('IMPORT APP.UTILS')
 from datetime import datetime
 import json
 import jsonpickle
