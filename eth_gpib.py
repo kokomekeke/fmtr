@@ -311,9 +311,9 @@ class ResourceManager(Thread):
                 if (int(self.board_no)<=9 and int(self.board_no)>=0):
                     print('for pci-gpib cards')
                     try:
-                        #allow to open when the inst not present
+                        #todo allow to open when the inst not present we should treat it
                         self.card = rm.open_resource(str(self.addr))
-                        self.card.timeout=10000
+                        self.card.timeout=self.timeout #set tmo in ms
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
                         current_kernel.app.logger.warning('PCI GPIB open resource exception occured:'+str(ex))
