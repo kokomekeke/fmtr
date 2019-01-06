@@ -6,10 +6,7 @@ from flask import render_template, Blueprint, current_app
 from app.models import db_session
 from app.models import Equipment
 
-import config
-import app.forms.login_form
 
-from eth_gpib import test_resource_manager
 blueprint = Blueprint(
     'home',
     __name__,
@@ -41,7 +38,7 @@ def index():
 STATION_CONTROLLER_STATES = {
     'running': 'Fut',
     'error': 'Hiba',
-    'pending': 'Initicializ√°l√°s'
+    'pending': 'Initicializ·l·s'
 }
 
 
