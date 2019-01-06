@@ -622,9 +622,15 @@ class ResourceManager(Thread):
                     lock1.release()
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     print('readout from pci instr;'+str(self.card))
+
                     try:
-                        self.read_str = str(self.card.query(str(string_qr)))
-                        print('resp froom pci gpib instr;' + str(self.read_str))
+
+                        gpib_wr_status = self.card.write(str(string_qr))
+                        self.read_str = str(self.card.read())
+                        if gpib_wr_status != constants_visa.StatusCode.success or self.read_str=='':
+                            # it happens when at least 1 gpib inst is connected to the gpib-pci card
+                            raise CommunicationError
+
                     except Exception as ex_qr:
                         current_kernel.app.logger.warning('OCC error GPIB PCI query:' + str(ex_qr))
                         raise CommunicationError

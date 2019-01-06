@@ -123,9 +123,38 @@ def test_gpib_tmo():
     stat = inst.write('FRANGKHZ100')
     print('curr stat;' + str(stat))
 
+def test_gpib_query_tmo():
+    rm = visa.ResourceManager('@py')
+
+    print(rm.list_resources())
+    # TODO try to open the device before open resource
+
+    inst = rm.open_resource('GPIB0::18::INSTR')
+    inst.timeout = 3000
+    print('succesfully open dev')
+    print('write test begin')
+    # TODO write test
+    time.sleep(5)
+    stat = inst.write('REQDTN')
+    # TODO raise some tmo exception
+    print('curr stat;' + str(stat))
+    stat = inst.read()
+    # TODO raise some tmo exception
+    print('curr stat;' + str(stat))
+    if stat ==constants.StatusCode.success:
+        print('succeded gpib instruction')
+    print('write test over')
+    time.sleep(5)
+    stat = inst.query('REQDTN')
+    print('curr stat;' + str(stat))
+    stat = inst.read()
+    # TODO raise some tmo exception
+    print('curr stat;' + str(stat))
+
 
 
 #with_pyvisa()
 #with_socket()
 #nra_request()
-test_gpib_tmo()
+#test_gpib_tmo()
+test_gpib_query_tmo()
