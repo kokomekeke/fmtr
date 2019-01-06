@@ -138,11 +138,13 @@ def test_gpib_query_tmo():
     stat = inst.write('REQDTN')
     # TODO raise some tmo exception
     print('curr stat;' + str(stat))
-    stat = inst.read()
+    read_str = inst.read()
     # TODO raise some tmo exception
     print('curr stat;' + str(stat))
-    if stat ==constants.StatusCode.success:
-        print('succeded gpib instruction')
+
+    if stat != constants.StatusCode.success and read_str == '':
+        # it happens when at least 1 gpib inst is connected to the gpib-pci card
+       print('errr happened')
     print('write test over')
     time.sleep(5)
     stat = inst.query('REQDTN')

@@ -627,7 +627,7 @@ class ResourceManager(Thread):
 
                         gpib_wr_status = self.card.write(str(string_qr))
                         self.read_str = str(self.card.read())
-                        if gpib_wr_status != constants_visa.StatusCode.success or self.read_str=='':
+                        if gpib_wr_status != constants_visa.StatusCode.success and self.read_str=='':
                             # it happens when at least 1 gpib inst is connected to the gpib-pci card
                             raise CommunicationError
 
