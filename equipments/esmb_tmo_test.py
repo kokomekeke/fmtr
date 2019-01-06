@@ -2,6 +2,7 @@ import visa
 import time
 import socket
 from visa import constants
+import serial
 
 def with_pyvisa():
     rm=visa.ResourceManager('@py')
@@ -222,21 +223,31 @@ def test_serial_status():
     # note: if no flow control all instructions will be accepted and return with succes
 
     rm = visa.ResourceManager('@py')
-
+    '''
     print(rm.list_resources())
     # TODO try to open the device before open resource
 
-    inst = rm.open_resource('ASRL/dev/ttyS1::INSTR', write_termination='\r\n', read_termination='\r')
+    inst = rm.open_resource('ASRL/dev/ttyS8::INSTR', write_termination='\r\n', read_termination='\r')
     inst.timeout = 30000
     inst.baudrate=2400
     inst.parity=constants.Parity.odd
     inst.data_bits=7
-    inst.set_visa_attribute(constants.VI_ATTR_ASRL_FLOW_CNTRL,
-                            constants.VI_ASRL_FLOW_RTS_CTS)
-
+    inst.set_visa_attribute(constants.VI_ATTR_ASRL_FLOW_CNTRL,constants.VI_ASRL_FLOW_RTS_CTS)
     print('succesfully open dev')
     #TODO request pin states
+    cts=constants.VI_ATTR_ASRL_CTS_STATE
+    print('cts state:'+str(cts)) #1073676462
+    '''
+    #open in serial
 
+    card = serial.Serial('/dev/ttyS1', baudrate=2400, rtscts=1)
+    card.bytesize = serial.SEVENBITS
+    card.parity = serial.PARITY_ODD
+    #pin1=card.getCTS() #OK if instr present it is true
+    pin1=card.getCTS()
+    print('curr pin1 stat:'+str(pin1))
+
+    card.close()
 
 
 
@@ -247,4 +258,5 @@ def test_serial_status():
 #test_gpib_tmo()
 #test_gpib_query_tmo()
 #test_serial_tmo()
-test_serial_query_tmo()
+#test_serial_query_tmo()
+test_serial_status()
