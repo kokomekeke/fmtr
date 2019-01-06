@@ -20,6 +20,11 @@ import app.forms.login_form
 
 from eth_gpib import test_resource_manager
 
+import config
+import app.forms.login_form
+
+from eth_gpib import test_resource_manager
+
 
 blueprint = Blueprint(
     'home',
