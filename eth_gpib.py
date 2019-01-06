@@ -194,37 +194,20 @@ class ResourceManager(Thread):
                     #TODO request serial status
                     check_ser=serial.Serial(addr_to_check)
                     print('check_ser:'+str(check_ser.getCTS()))
+                    #probably address is enough to obtaiin the proper state
+                    card = serial.Serial(str(addr_to_check), rtscts=1)
+                    #card.bytesize = serial.SEVENBITS
+                    #card.parity = serial.PARITY_ODD
+                    cts_pin=card.getCTS() #OK if instr present it is true
 
-                    '''
-                    rm = visa.ResourceManager(ResourceManager.backend_for_phy)
-                    instance=rm.open_resource(str(addr_to_check), read_termination='\r',
-                                                                write_termination='\r\n')
-                    parity_value='odd'
-                    instance.baud_rate = 2400
-                    instance.data_bits = 7
-                    instance.timeout = 5000
+                    print('curr pin1 stat:' + str(cts_pin))
 
-                    # parity setting
-                    # it can be "even" "odd" "none"
-                    if parity_value == "odd":
-                        instance.parity = visa.constants.Parity.odd
+                    card.close()
 
-                    if parity_value == "none":
-                        instance.parity = visa.constants.Parity.none
-
-                    if parity_value == "even":
-                        instance.parity = visa.constants.Parity.even
-
-                    stat=1#str((instance.query('A00L?')))
-                    #print('mpl:'+str(stat))
-                    if stat!='':
+                    if bool(cts_pin)==True:
                         status=1
-
                     else:
-                        app_kernel().app.logger.warning("SERIAL error occured on address:"+str(addr_to_check))
-                        status=0
-                    '''
-                    status=1
+                        status=-1
                 except:
                     status=-1
 

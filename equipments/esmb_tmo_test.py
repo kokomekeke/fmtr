@@ -250,6 +250,10 @@ def test_serial_status():
     card.close()
 
 
+def period_request_test():
+    #todo do the same request
+    a=1
+
 
 
 #with_pyvisa()
