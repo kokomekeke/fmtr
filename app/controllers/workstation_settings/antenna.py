@@ -1,5 +1,3 @@
-print('IMPORT APP.CONTROLLERS.WORKSTATION_SETTINGS.ANTENNA')
-
 from flask import render_template, Blueprint, redirect, url_for, flash,current_app
 from app.models import Antenna, db_session
 from app.forms.antenna import AntennaForm

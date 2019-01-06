@@ -1,4 +1,3 @@
-print('IMPORT APP.FORMS.ANTENNA')
 from flask_wtf import FlaskForm
 from wtforms import StringField
 from wtforms.ext.sqlalchemy.fields import QuerySelectMultipleField

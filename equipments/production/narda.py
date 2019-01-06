@@ -1,5 +1,3 @@
-print('IMPORT APP.MEASUREMENTS.PRODUCTION.NARDA')
-
 from equipments.equipment_base import *
 import time
 import calendar

@@ -1,5 +1,3 @@
-print('IMPORT APP.CONTROLLERS.MEASUREMENTS.NARDA')
-
 from datetime import datetime
 import jsonpickle
 from flask import render_template

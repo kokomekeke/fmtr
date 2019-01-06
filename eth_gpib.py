@@ -1,6 +1,5 @@
 import random
 import subprocess
-print('IMPORT ETH_GPIB')
 import datetime
 import threading
 import serial
@@ -177,7 +176,7 @@ class ResourceManager(Thread):
                                 resp_resource=aval_resources[i]
                                 if addr_to_check==str(resp_resource):
                                         status=1
-                                        print('valid gpib addr:'+str(addr_to_check)+','+str(resp_resource)+','+str(status))
+
 
                     #print('exit gpib status:'+str(status))
                 except Exception as ex:
@@ -226,6 +225,8 @@ class ResourceManager(Thread):
 
 
         def __init__(self, addr, read_termination, write_termination):
+
+            #print('curr eth gpib addr:'+str(addr))
 
             rm = visa.ResourceManager(ResourceManager.backend_for_phy)
             #todo request board type and divide into specified class
@@ -361,6 +362,7 @@ class ResourceManager(Thread):
                             time.sleep(15)
                             print('eos char after rst:' + str(eos_char))
 
+
                         #self.card.write('++eos 3')
                         self.card.write('++eos 2')  # LF
                         self.card.write('++eoi 1')
@@ -369,6 +371,7 @@ class ResourceManager(Thread):
                         self.card.write('++eot_char 10')
                         self.card.write('++eot_enable 0')
                         self.card.write('++mode 1')
+
 
 
                         #self.card.write('++eot_enable 1')
@@ -581,6 +584,8 @@ class ResourceManager(Thread):
                 if int(self.board_no) == 10:
 
 
+                    #print('2 board query' + str(string_qr))
+
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
                     lock2.acquire()
@@ -613,9 +618,11 @@ class ResourceManager(Thread):
 
                         time.sleep(0.5)
 
+
                         self.write_tcp('++auto 0')
                         self.write_tcp(string_qr)
                         self.read_str = self.query_tcp('++read eoi')
+
 
                         #print('res from read:'+str(self.read_str))
 
@@ -935,8 +942,7 @@ class ResourceManager(Thread):
             #print('first char of the addr srq:' + str(self.gpib_d[0]))
 
             if (self.gpib_d == ('GPIB2')):
-                print('2 board srq')
-
+                #print('2 board srq')
                 # buff = self.card.query('++read eoi')
 
                 lock2.acquire()
@@ -958,7 +964,7 @@ class ResourceManager(Thread):
                 srq = 0
                 while srq == 0:
                     srq = int(self.card.get_visa_attribute(visa.constants.VI_ATTR_GPIB_SRQ_STATE))
-                    print('act srq:' + str(srq))
+                    #print('act srq:' + str(srq))
                     time.sleep(0.01)
 
                 lock1.release()
