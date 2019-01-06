@@ -855,6 +855,7 @@ class Schedule(db.Model, ModelJsonable):
     # measure_metadata = db.Column(db.TEXT(convert_unicode=True))
     trigger_metadata = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
+    creator = db.Column(db.Integer, db.ForeignKey('users.id'))
     # measures = relationship("Measure", secondary="schedule_measures")
     measure = relationship("Measure")
 
@@ -913,6 +914,7 @@ class Schedule(db.Model, ModelJsonable):
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
         result['type_meta_text'] = self.get_type_meta()
         result['type_translated'] = self.get_type()
+        result['creator'] = db_session.query(User).filter_by(id=self.creator).one_or_none()
 
         return result
 
