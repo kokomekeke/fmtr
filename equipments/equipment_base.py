@@ -6,8 +6,6 @@ from flask_socketio import disconnect
 
 from app.common import LoggableMixin
 
-print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
-
 from pyvisa.resources import Resource
 
 import app

@@ -6,6 +6,7 @@ from flask import render_template, Blueprint, current_app
 from app.models import db_session
 from app.models import Equipment
 
+
 blueprint = Blueprint(
     'home',
     __name__,
@@ -37,7 +38,7 @@ def index():
 STATION_CONTROLLER_STATES = {
     'running': 'Fut',
     'error': 'Hiba',
-    'pending': 'Initicializ√°l√°s'
+    'pending': 'Initicializ·l·s'
 }
 
 

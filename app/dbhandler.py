@@ -1,5 +1,3 @@
-print('IMPORT APP.DBHANDLER')
-
 import threading
 
 from flask_sqlalchemy import SQLAlchemy

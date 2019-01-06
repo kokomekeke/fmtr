@@ -1,5 +1,3 @@
-print('IMPORT CONFIG')
-
 import logging
 import os
 
