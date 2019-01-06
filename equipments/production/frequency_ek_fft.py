@@ -5,8 +5,11 @@ import time
 import visa
 from equipments import  fft_functions as fft_func
 from app.common import AddressPeel as peel
+
 from flask import current_app
-from app.exceptions import CommunicationError
+from app.exceptions import CommunicationError, OpenError
+from app.exceptions import MeasureException
+
 
 @kernel.service_decorator('frequency_ek_fft_eq', slug='frequency_ek_fft')
 class EquipmentFrequencyEKFFT(Equipment):
@@ -111,13 +114,18 @@ class EquipmentFrequencyEKFFT(Equipment):
         except:
             self.data_bits = 8
 
+        #TODO delet asap
+        self.baud_rate = 2400
+        self.parity_value = 'odd'
+        self.data_bits = 7
+
         try:
 
             self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
-            self.instance.timeout=1000
+            self.instance.timeout=10
 
             ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=self.ek_port)
             # print('ek ports:' + str(ek_visa_resource_address))
@@ -318,8 +326,8 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.write_instance('STPFMHZ' + str(int(self.stop_freq_m)))
             time.sleep(5)
 
-        except CommunicationError:
-            current_app.set_instrument_state(slug="frequency_ek_fft", state=-1)
+        except (OpenError, CommunicationError):
+            #current_app.set_instrument_state(slug="frequency_ek_fft", state=-1)
             self.logger.warning('EK-FFT, occured error during the communication, in config')
             raise
 
@@ -333,9 +341,9 @@ class EquipmentFrequencyEKFFT(Equipment):
         peel_proc = peel(str(parameters['port_f']))
         self.ek_port = peel_proc.addr_peel()
 
-        baud_rate = 2400
-        parity_value = 'odd'
-        data_bits = 7
+        self.baud_rate = 2400
+        self.parity_value = 'odd'
+        self.data_bits = 7
 
         fft_calculations_instance = fft_func.Fft_functions()
         try:
@@ -364,8 +372,9 @@ class EquipmentFrequencyEKFFT(Equipment):
                     self.instance.parity = constants.Parity.even
 
             self.instance.timeout=10000
-            self.ek_instance=1000
+            self.ek_instance.timeout=1000
 
+            #self.write_instance('DEL0')  # cr+lf+eoi (1-LF) delimiter can be use
 
             self.delay_non_blocking(10 + 15, "PREPARE")
             # 15 sec delay
@@ -414,6 +423,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
             trac = self.query_instance('REQDT')  # todo only for same instrument
+
 
 
             print('ek_fft trac:'+str(trac))
@@ -476,6 +486,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             if float(spectrum_array[1]) < -800:
                 # ha nagyon nem jo a spektrum loggoljuk az esemenyt
                 self.logger.info('EK-FFT-FREQ invalid spectrum')
+                raise MeasureException
 
             self.spectrum_array_old = spectrum_array
             self.count += 1
@@ -505,8 +516,9 @@ class EquipmentFrequencyEKFFT(Equipment):
                     obw_data=self.obw_data,
                     highest=self.highest)
         except CommunicationError:
-            current_app.set_instrument_state(slug="frequency_ek_fft", state=-1)
+            #current_app.set_instrument_state(slug="frequency_ek_fft", state=-1)
             self.logger.warning('EK-FFT, occured error during the communication, no data result')
             raise
+
 
 

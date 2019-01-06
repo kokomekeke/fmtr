@@ -2,7 +2,7 @@ import time
 import visa
 import app
 from equipments.equipment_base import *
-from app.exceptions import CommunicationError
+from app.exceptions import CommunicationError, OpenError
 
 current_kernel = app.kernel()
 from flask import current_app
@@ -44,7 +44,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\n', read_termination='\n')
 
-            self.instance.timeout=300
+            self.instance.timeout=5
 
             ref_osc = str(self.instance.query('ROSC:SOUR?'))
             ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
@@ -77,9 +77,9 @@ class EquipmentFieldStrengthESMB(Equipment):
                 amp_k_fact = 0
             #print('esmb att settings:' + str(amp_k_fact))
             time.sleep(TIME_TO_SLEEP)
-        except Exception as ex:
+        except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
-            self.logger.warning('ESMB fs, occured error during the communication, config not succeded;'+str(ex))
+            self.logger.warning('ESMB fs, occured error during the communication, config not succeded;')
             raise
 
 
@@ -105,12 +105,12 @@ class EquipmentFieldStrengthESMB(Equipment):
             try:
                 self.instance = self.resource_manager.open_resource(ip_addr,
                                                                   write_termination='\n', read_termination='\n')
-            except CommunicationError:
+            except (OpenError, CommunicationError):
                 current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 self.logger.warning('ESMB fs, occured error during the communication, meas instance not defined')
                 raise
 
-        self.instance.timeout=1000
+        self.instance.timeout=5
 
         for x in range(0, int(interval / period)):
             start_time = time.time()
@@ -143,8 +143,8 @@ class EquipmentFieldStrengthESMB(Equipment):
 
                 #    current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 #    self.logger.warning('ESMB fs, occured error during the communication, no data result:')
-            except CommunicationError:
-                current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
+            except (OpenError, CommunicationError):
+                #current_app.set_instrument_state(slug="field_strength_esmb", state=-1)
                 self.logger.warning('ESMB fs, occured error during the communication, no data result')
                 raise
 

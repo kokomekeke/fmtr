@@ -121,6 +121,7 @@ class MeasureServiceNarda(MeasureService):
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = kwargs['result']
+        #print('curr data:'+str(data))
         self.config['no_val_f'] = data_len = int(len(data))
         self.calculate_chunk_len(data_len)
 

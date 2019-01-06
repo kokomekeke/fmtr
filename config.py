@@ -5,7 +5,7 @@ import os
 
 
 class Config(object):
-    SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
+    SECRET_KEY = os.urandom(2048)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_POOL_SIZE = 800
     SQLALCHEMY_POOL_TIMEOUT = 5
@@ -99,10 +99,11 @@ class Config(object):
 
     IS_WORKING_UPDATE_INTERVAL = 1  # unit: Seconds
 
-
     LOGGING_LEVEL = logging.WARNING
 
+
 class DevelopmentConfig(Config):
+    SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
@@ -120,7 +121,9 @@ class DevelopmentConfig(Config):
     # Debug mod
     DEBUG = True
 
+
 class StagingConfig(Config):
+    SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
@@ -154,8 +157,6 @@ class DeploymentConfig(Config):
     LOG_FOLDER = '/mnt/Data/fmeter_logs'
     # Hangjelzések kiadása, ha igaz
     ALERTS = True
-
-
 
 
 class ProductionConfig(Config):

@@ -16,7 +16,6 @@ blueprint = Blueprint(
 
 
 @blueprint.route("/workstation-settings/equipment", methods=['GET'])
-@login_required
 def index():
 
     if app.all_view_permission.can():

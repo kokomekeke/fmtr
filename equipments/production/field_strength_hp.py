@@ -4,7 +4,7 @@ import visa
 from datetime import timedelta
 import datetime
 from flask import current_app
-from app.exceptions import CommunicationError
+from app.exceptions import CommunicationError, OpenError
 
 @kernel.service_decorator('field_strength_hp_eq')
 class EquipmentFieldStrengthHP(Equipment):
@@ -40,7 +40,7 @@ class EquipmentFieldStrengthHP(Equipment):
         try:
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
-            self.instance.timeout = 1000
+            self.instance.timeout = 10
 
             #self.write_instance('IP')
 
@@ -92,8 +92,8 @@ class EquipmentFieldStrengthHP(Equipment):
             #st_num = float(self.query_instance('ST?'))
             #sweep_time = float(('%f' % st_num))
             #print('act st:'+str(sweep_time))
-        except CommunicationError:
-            current_app.set_instrument_state(slug="field_strength_hp", state=-1)
+        except (OpenError, CommunicationError):
+            #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
             self.logger.warning('HP-FS, occured error during the communication, in config')
             raise
 
@@ -116,8 +116,8 @@ class EquipmentFieldStrengthHP(Equipment):
             if self.instance is None:
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
-        except CommunicationError:
-            current_app.set_instrument_state(slug="field_strength_hp", state=-1)
+        except (OpenError, CommunicationError):
+            #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
             self.logger.warning('HP-FS , occured error during the communication, in meas config')
             raise
 
@@ -134,7 +134,7 @@ class EquipmentFieldStrengthHP(Equipment):
                 self.write_instance('MKOFF ALL')
 
                 self.write_instance('RL ' + str(int(mk_lev) + 10))  # set the required reference level
-                self.instance.timeout = 10000
+                self.instance.timeout = 10
                 reference = float(self.query_instance("RL?"))
                 # print('Reference level.....:' + str(reference))
 
@@ -206,8 +206,8 @@ class EquipmentFieldStrengthHP(Equipment):
                         sweep_time=float(sweep_time),
                         reference=reference
                 )
-            except CommunicationError:
-                current_app.set_instrument_state(slug="field_strength_hp", state=-1)
+            except (OpenError, CommunicationError):
+                #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
                 self.logger.warning('HP-FS, occured error during the communication, no meas data')
                 act_time=time.time()
                 raise

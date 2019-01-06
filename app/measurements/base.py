@@ -14,7 +14,7 @@ import jsonpickle
 
 import app
 from app.common import LoggableMixin
-from app.exceptions import MeasureException, DisableFunctionException, CommunicationError
+from app.exceptions import MeasureException, DisableFunctionException, CommunicationError, OpenError
 from app.label_map import LabelMap
 from app.models import Equipment as EquipmentModel, Antenna
 from app.models import GlobalVar
@@ -862,10 +862,10 @@ class MeasureService(LoggableMixin):
                     self.logger.debug('live datas: %s', str(live_data))
                     #self.after_measure(**live_data)
 
-                except CommunicationError as e:
+                except (CommunicationError, OpenError) as e:
                     event_log = EventLog()
                     event_log.timestamp = datetime.now()
-                    event_log.message = "Communication error happened..."
+                    event_log.message = str("Communication Error happened")
                     event_log.measure_id = self.measure.id
                     db_session.add(event_log)
                     db_session.commit()
@@ -882,10 +882,11 @@ class MeasureService(LoggableMixin):
             end_status_data = self.map_end_status(status='stop')
             self.emit_data(**end_status_data)
             eventlet.sleep(self.DELTA_EPSILON)
-        except CommunicationError as e:
+
+        except (CommunicationError, OpenError) as e:
             event_log = EventLog()
             event_log.timestamp = datetime.now()
-            event_log.message = "Communication error happened..."
+            event_log.message = str("Communication Error happened")
             event_log.measure_id = self.measure.id
             db_session.add(event_log)
             db_session.commit()

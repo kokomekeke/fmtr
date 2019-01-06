@@ -88,7 +88,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     request.completes.then(function (req) {
                             // succesful request, argument is iron-request element
                             let response = req.response;
-                            self.$.content.appendChild(response.getElementById('configurationTable'));
+                            self.$.content.innerHTML = response.getElementById('configurationTable').outerHTML;
                             console.debug(FmeterMeasureConfigurationView.is, 'set confugration HTML', response);
                         }, function (rejected) {
                             // failed request, argument is an object

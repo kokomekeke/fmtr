@@ -5,6 +5,7 @@ from equipments.equipment_base import *
 from app.models import GlobalVar
 import numpy as np
 from equipments import  fft_functions as fft_func
+from app.exceptions import MeasureException
 
 from flask import current_app
 from app.exceptions import CommunicationError
@@ -80,6 +81,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
+
         try:
             self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n',
@@ -142,6 +144,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
 
+            #self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
             self.delay_non_blocking(15+5, 'CONFIG')
 
             # delay 2.5sec
@@ -340,7 +343,6 @@ class EquipmentFftFrequencyCorr(Equipment):
             _start = datetime.datetime.now()
             # 3sec adat kiolvasas
 
-
             trace = self.query_instance('REQDT')  # todo only for same instrument
 
 
@@ -394,19 +396,13 @@ class EquipmentFftFrequencyCorr(Equipment):
                 else:
                     self.values = fft_calculations_instance.average_maxhold(self.spectrum_array_old, spectrum_array)
 
+            self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq, self.span)
 
-                # obw számítás, polinomiálás
+            self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq, self.span)
 
-                self.obw_data = fft_calculations_instance.calculate_obw_normalized(spectrum_array, self.start_freq, self.span)
+            self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),self.highest['seek_freq'])
 
-                self.highest = fft_calculations_instance.calculate_highest_level_parabolic(120 + float(self.k_fact) + float(self.amp_k_fact)+float(self.mixer_fact),float(self.esmb_freq)-float(self.center_freq),spectrum_array,self.start_freq, self.span)
-
-                self.freq_error = fft_calculations_instance.calc_frequency_error(float(self.esmb_freq),self.highest['seek_freq'])
-
-                # print("curr esmb level:" + str(self.esmb_measure))
-                # print('curr esmb kfact:' + str(self.k_fact))
-
-                yield dict(
+            yield dict(
                         time=time.time(),
                         result=self.values,
                         freqs=self.freqs,

@@ -7,6 +7,8 @@ from equipments import  fft_functions as fft_func
 from app.common import AddressPeel as peel
 from flask import current_app
 from app.exceptions import CommunicationError
+from app.exceptions import MeasureException
+
 
 @kernel.service_decorator('fft_frequency_corr_eq', slug='fft_frequency_corr')
 class EquipmentFftFrequencyCorr(Equipment):
@@ -223,6 +225,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.delay_non_blocking(20.0, 'CONFIG')
             # delay 5.5 sec
 
+            #self.write_instance('DEL0')  # cr+lf+eoi (1-LF) delimiter can be use
             # TODO temporary
             #self.instance.write('DUALT')
             time.sleep(1)
@@ -504,4 +507,5 @@ class EquipmentFftFrequencyCorr(Equipment):
             current_app.set_instrument_state(slug="fft_frequency_corr", state=-1)
             self.logger.warning('EK-FFT corr, occured error during the communication, no data result')
             raise
+
 

@@ -52,7 +52,7 @@ class EquipmentNarda(Equipment):
             self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination=';', read_termination=';')
 
-            self.instance.timeout=1000
+            self.instance.timeout=5
 
 
 
@@ -60,20 +60,23 @@ class EquipmentNarda(Equipment):
                 'ON' if vbw_mode else 'OFF') + ',' + vbw + ',' + reference_level
 
 
-            sp_resp=self.query_instance(spect_setup)
+            sp_resp=self.instance.query(spect_setup)
 
             self.logger.info('narda setup spect:'+str(sp_resp))
 
 
             config = 'SPECTRUM_AVG_CONFIG ' + avg_mode_f + ',' + avg_f + ',' + avg_time_f
-            conf_resp=self.query_instance(config)
+            conf_resp=self.instance.query(config)
             self.logger.info('narda config:'+str(conf_resp))
+            #print('nra swe  pre conf:' + str(self.instance.query('SWEEP_STATE?')))
 
-
+            time.sleep(1)
             swe_stat = 0
             max_query = 1000
             while swe_stat == 0 and max_query > 0:
-                stat = self.query_instance('SWEEP_STATE?')
+                stat = str(self.instance.query('SWEEP_STATE?'))
+                #print('sweep stat:'+str(stat))
+
                 try:
                     swe_stat = int(stat.strip('\r\n\t')[0])
                 except Exception as ex:
@@ -82,7 +85,7 @@ class EquipmentNarda(Equipment):
                     break
                 max_query -= 1
         except CommunicationError:
-                current_app.set_instrument_state(slug="narda", state=-1)
+                #current_app.set_instrument_state(slug="narda", state=-1)
                 self.logger.warning('NARDA, occured error during the communication, in config')
                 raise
 
@@ -119,7 +122,7 @@ class EquipmentNarda(Equipment):
             self.logger.warning('narda, occured error during the communication, in meas config')
             raise
 
-        self.instance.timeout=1000
+        self.instance.timeout=5
 
         start_time = time.time()
         for x in range(0, int(interval / period)):
@@ -135,11 +138,12 @@ class EquipmentNarda(Equipment):
                         det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
 
-                    results = self.query_instance(det)
+                    results = str(self.instance.query(det))
 
-
+                    #results=''.join(results)
                     #print('narda_res' + str(results))
                     # print(det)
+
 
                     measurement = results.split("\r")
 
@@ -154,7 +158,7 @@ class EquipmentNarda(Equipment):
                                 det = 'SPECTRUM_DETECTOR? 1,' + tracemode + ',1,' + detector + ',' + no_of_values
 
                             try:
-                                results = self.query_instance(det)
+                                results = self.instance.query(det)
                             except visa.VisaIOError:
                                 # TODO end from the function
                                 self.logger.warning('narda tmo occured in req')
@@ -164,7 +168,7 @@ class EquipmentNarda(Equipment):
                             # print(measurement[1])
                             time.sleep(1)
                 except CommunicationError:
-                    current_app.set_instrument_state(slug="narda", state=-1)
+                    #current_app.set_instrument_state(slug="narda", state=-1)
                     self.logger.warning('narda, occured error during the communication, in meas config')
                     measurement=0
                     raise
@@ -173,7 +177,7 @@ class EquipmentNarda(Equipment):
                     raise MeasureException(message='No result.')
 
                 try:
-                    sweep_req = self.query_instance('SWEEP_STATE?')
+                    sweep_req = self.instance.query('SWEEP_STATE?')
                     #print('sweep_stat' + str(sweep_req))
 
                     sweep = sweep_req.split(',')
@@ -184,18 +188,18 @@ class EquipmentNarda(Equipment):
 
                     attenuator=float(10)
 
-                    # print('meas_results' + str(measurement[3]))
+                    #print('meas_results' + str(measurement[2]))
 
                     yield dict(
                         time=start_time,
-                        result=measurement[3].rstrip(',').strip("\r\n\t").split(','),
+                        result=measurement[2].rstrip(',').strip("\r\n\t").split(','),
                         sweep_time=float(sweep_time),
                         attenuator = attenuator,
                         reference = reference
                     )
                     # print(measurement[2])
                 except CommunicationError:
-                    current_app.set_instrument_state(slug="narda", state=-1)
+                    #current_app.set_instrument_state(slug="narda", state=-1)
                     self.logger.warning('narda, occured error during the communication, in meas config')
                     raise
 
