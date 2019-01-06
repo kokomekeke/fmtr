@@ -85,7 +85,9 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             esmb_ip_addr,
             write_termination='\n', read_termination='\n')
 
-        ref_osc = str(self.instance.query('ROSC:SOUR?'))
+        self.esmb_instance.timeout=1000
+
+        ref_osc = str(self.esmb_instance.query('ROSC:SOUR?'))
         ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
 
         # print('curr ref osc:'+str(ref_osc))
@@ -93,7 +95,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             self.logger.info('ESMB ref osc works properly')
 
         else:
-            self.instance.write('ROSC:SOUR EXT')
+            self.esmb_instance.write('ROSC:SOUR EXT')
             self.logger.warning('ESMB receiver ref clock set to external')
             time.sleep(10)
 
