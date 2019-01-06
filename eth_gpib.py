@@ -336,6 +336,7 @@ class ResourceManager(Thread):
                 self.card.close()
                 '''
                 try:
+                    #if can not open it
                     self.card = rm.open_resource(str(self.addr), read_termination=self.read_termination, write_termination=self.write_termination)
                     self.card.baud_rate = self.baud_rate
                     self.card.data_bits = self.data_bits
@@ -449,13 +450,18 @@ class ResourceManager(Thread):
 
             if self.board_type == 'serial':
                 # TODO redirect to pyserial
+                #note: if no flow control all instructions will be accepted and return with succes
                 try:
                     self.card.parity = self.parity
                     self.card.baud_rate = self.baud_rate
                     self.card.data_bits = self.data_bits
                     self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                                  constants_visa.VI_ASRL_FLOW_NONE)
-                    wr_status =self.card.write(str(string_wr))
+                    stat =self.card.write(str(string_wr))
+                    if stat[1] == constants_visa.StatusCode.success:
+                        wr_status=1
+                    else:
+                        raise CommunicationError
 
                 except Exception as ex_wr:
 
@@ -645,7 +651,14 @@ class ResourceManager(Thread):
                     self.card.data_bits = self.data_bits
                     self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                                  constants_visa.VI_ASRL_FLOW_NONE)
-                    self.read_str = str(self.card.query(str(string_qr)))
+
+
+                    ser_wr_status = self.card.write(str(string_qr))
+                    self.read_str = str(self.card.read())
+                    if ser_wr_status[1] != constants_visa.StatusCode.success and self.read_str == '':
+                            # it happens when at least 1 gpib inst is connected to the gpib-pci card
+                            raise CommunicationError
+
                 except Exception as ex_qr:
                     current_kernel.app.logger.warning('OCC error SERIAL query:'+str(ex_qr))
                     raise CommunicationError

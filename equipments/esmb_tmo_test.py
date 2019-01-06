@@ -129,7 +129,7 @@ def test_gpib_query_tmo():
     print(rm.list_resources())
     # TODO try to open the device before open resource
 
-    inst = rm.open_resource('GPIB0::18::INSTR')
+    inst = rm.open_resource('GPIB0::8::INSTR')
     inst.timeout = 3000
     print('succesfully open dev')
     print('write test begin')
@@ -153,10 +153,78 @@ def test_gpib_query_tmo():
     # TODO raise some tmo exception
     print('curr stat;' + str(stat))
 
+def test_serial_tmo():
+    # note: if no flow control all instructions will be accepted and return with succes
+
+    rm = visa.ResourceManager('@py')
+
+    print(rm.list_resources())
+    # TODO try to open the device before open resource
+
+    inst = rm.open_resource('ASRL/dev/ttyS6::INSTR', write_termination='\r\n', read_termination='\r')
+    inst.timeout = 3000
+    inst.baudrate=2400
+    inst.parity=constants.Parity.odd
+    inst.data_bits=7
+    inst.set_visa_attribute(constants.VI_ATTR_ASRL_FLOW_CNTRL,
+                                 constants.VI_ASRL_FLOW_RTS_CTS)
+
+    print('succesfully open dev')
+
+    print('write test begin')
+    # TODO write test
+    time.sleep(5)
+    stat = inst.write('A00R1')
+
+    # TODO raise some tmo exception
+    print('curr stat;' + str(stat[1]))
+    if stat[1] == constants.StatusCode.success:
+        print('succeded gpib instruction')
+    print('write test over')
+    time.sleep(5)
+    stat = inst.write('A00R1')
+    print('curr stat;' + str(stat))
+
+def test_serial_query_tmo():
+    # note: if no flow control all instructions will be accepted and return with succes
+
+    rm = visa.ResourceManager('@py')
+
+    print(rm.list_resources())
+    # TODO try to open the device before open resource
+
+    inst = rm.open_resource('ASRL/dev/ttyS11::INSTR', write_termination='\r\n', read_termination='\r')
+    inst.timeout = 30000
+    inst.baudrate=2400
+    inst.parity=constants.Parity.odd
+    inst.data_bits=7
+    inst.set_visa_attribute(constants.VI_ATTR_ASRL_FLOW_CNTRL,
+                            constants.VI_ASRL_FLOW_RTS_CTS)
+
+    print('succesfully open dev')
+
+    print('write test begin')
+    # TODO write test
+    time.sleep(5)
+    stat = inst.query('A00L?')
+    read_str = stat.strip('\nL')
+    # TODO raise some tmo exception
+    print('curr stat;' + str(read_str))
+
+    # TODO raise some tmo exception
+    print('curr stat;' + str(stat))
+    if stat == constants.StatusCode.success:
+        print('succeded gpib instruction')
+    print('write test over')
+    time.sleep(5)
+
+
 
 
 #with_pyvisa()
 #with_socket()
 #nra_request()
 #test_gpib_tmo()
-test_gpib_query_tmo()
+#test_gpib_query_tmo()
+#test_serial_tmo()
+test_serial_query_tmo()
