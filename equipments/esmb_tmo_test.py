@@ -193,7 +193,7 @@ def test_serial_query_tmo():
     print(rm.list_resources())
     # TODO try to open the device before open resource
 
-    inst = rm.open_resource('ASRL/dev/ttyS11::INSTR', write_termination='\r\n', read_termination='\r')
+    inst = rm.open_resource('ASRL/dev/ttyS1::INSTR', write_termination='\r\n', read_termination='\r')
     inst.timeout = 30000
     inst.baudrate=2400
     inst.parity=constants.Parity.odd
@@ -217,6 +217,26 @@ def test_serial_query_tmo():
         print('succeded gpib instruction')
     print('write test over')
     time.sleep(5)
+
+def test_serial_status():
+    # note: if no flow control all instructions will be accepted and return with succes
+
+    rm = visa.ResourceManager('@py')
+
+    print(rm.list_resources())
+    # TODO try to open the device before open resource
+
+    inst = rm.open_resource('ASRL/dev/ttyS1::INSTR', write_termination='\r\n', read_termination='\r')
+    inst.timeout = 30000
+    inst.baudrate=2400
+    inst.parity=constants.Parity.odd
+    inst.data_bits=7
+    inst.set_visa_attribute(constants.VI_ATTR_ASRL_FLOW_CNTRL,
+                            constants.VI_ASRL_FLOW_RTS_CTS)
+
+    print('succesfully open dev')
+    #TODO request pin states
+
 
 
 
