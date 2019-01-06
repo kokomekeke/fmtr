@@ -311,10 +311,11 @@ class ResourceManager(Thread):
                 if (int(self.board_no)<=9 and int(self.board_no)>=0):
                     print('for pci-gpib cards')
                     try:
-                        #todo allow to open when the inst not present we should treat it
+                        #pyvisa allow to open instr when the inst is not present
                         self.card = rm.open_resource(str(self.addr))
                         self.card.timeout=self.timeout #set tmo in ms
                     except Exception as ex:
+                        #this only handle when there is no connected inst to gpib-pci card
                         print('last status:' + str(rm.visalib.last_status))
                         current_kernel.app.logger.warning('PCI GPIB open resource exception occured:'+str(ex))
                         raise OpenError
@@ -432,10 +433,18 @@ class ResourceManager(Thread):
                     lock3.release()
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
+                    wr_status = -1
                     try:
-                        wr_status =self.card.write(str(string_wr))
+                        gpib_status =self.card.write(str(string_wr))
+                        if gpib_status == constants_visa.StatusCode.success:
+                            wr_status=1
+                        else:
+                            #it happens when at least 1 gpib inst is connected to the gpib-pci card
+                            raise CommunicationError
                     except Exception as ex_wr:
+                        #this case when nothin connect to gpib-pci board
                         current_kernel.app.logger.warning('GPIB PCI wr error:'+str(ex_wr))
+
                         raise CommunicationError
 
             if self.board_type == 'serial':
