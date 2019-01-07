@@ -60,8 +60,9 @@ def logout():
     """
     Logout the current user.
     """
-    current_user.authenticated = False
-    db_session.merge(current_user)
+    user = current_user
+    user.authenticated = False
+    db_session.merge(user)
     # db_session.add(user)
     db_session.commit()
     logout_user()
