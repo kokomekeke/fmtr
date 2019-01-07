@@ -35,9 +35,9 @@ from flask_sqlalchemy import SQLAlchemy
 from pytz import utc
 
 
-
 from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
+from app.controllers.error import register_error_views
 from app.is_working import IsWorking
 
 
@@ -49,7 +49,7 @@ class Kernel(Command, LoggableMixin):
     environment = None
     workstation = None
     visa_backend = None
-    max_que_id=None
+    max_que_id = None
 
     def __init__(self, app, kernel_registry):
 
@@ -86,8 +86,6 @@ class Kernel(Command, LoggableMixin):
             self.app.logger.info('Initialize workstation')
             self.init_workstation(workstation=kwargs['workstation'])
 
-
-
         self.setup_application_logging()
 
         self.initialize_access_protection()
@@ -102,7 +100,7 @@ class Kernel(Command, LoggableMixin):
         # Flask-Login modul inicializálása
         login_manager = LoginManager(app=self.app)
 
-        # A saját felületünkre reagálunk
+        # FMeter felület használata a Belépéshez
         login_manager.login_view = "auth.login"
 
         # Principal(app)
@@ -145,6 +143,11 @@ class Kernel(Command, LoggableMixin):
 
         @self.app.before_first_request
         def force_logout_users():
+            """
+            Dropping users after server reload
+            disabled in development environments due to frequent restart
+            :return:
+            """
             from app.models import db_session
             from app.models import User
 
@@ -161,6 +164,11 @@ class Kernel(Command, LoggableMixin):
 
         @self.app.before_request
         def check_route_access():
+            """
+            Checking for auth on every request
+            Routes can be whitelisted with @public_route decorator ( app.utils )
+            :return: Unauthorized access is redirected to login page
+            """
             if request.endpoint and (request.endpoint.startswith('static') or
                                      getattr(current_app.view_functions[request.endpoint], 'is_public', False)) or \
                     current_user.is_authenticated:
@@ -168,15 +176,18 @@ class Kernel(Command, LoggableMixin):
             else:
                 return redirect(url_for('auth.login'))
 
-        self.app.logger.info('Login management initialized, authentication working.')
+        self.app.logger.info('Flask-Login - Session management initialized')
 
         principals = Principal(self.app)
 
-        self.app.logger.info('Access management initialized, authorization.')
+        self.app.logger.info('Flask-Principal - Access management initialized')
 
         @identity_loaded.connect_via(self.app)
         def on_identity_loaded(sender, identity):
-
+            """
+            Loading the identity for the current_user, to allow and restrict resources.
+            :return:
+            """
             # Identity felhasználó beállítása
             from flask_login import current_user
             import app
@@ -211,7 +222,7 @@ class Kernel(Command, LoggableMixin):
                     identity.provides.add(app.EquipmentScheduleNeed(str(right.equipment_id)))
 
                     permissions = ",".join(str(p) for p in identity.provides)
-                    auth_logger.debug('Permissions of %s: %s' % (current_user.username, permissions))   
+                    auth_logger.debug('Permissions of %s: %s' % (current_user.username, permissions))
 
             # Szerepkörök frissítése adatbázisból
             if hasattr(current_user, 'roles'):
@@ -230,9 +241,11 @@ class Kernel(Command, LoggableMixin):
                         identity.provides.add(app.AllModifyNeed())
                         identity.provides.add(app.AllDeleteNeed())
 
-
-
     def initial_logging(self):
+        """
+        Formatting and coloring the Console output
+        :return:
+        """
         coloredlogs.install(
             logger=self.app.logger,
             fmt='[%(asctime)s] %(processName)s:%(threadName)s[%(thread)s] %(levelname)s in %(module)s.%(funcName)s.%(lineno)s: %(message)s',
@@ -346,7 +359,8 @@ class Kernel(Command, LoggableMixin):
         self.app.config.update(SQLALCHEMY_DATABASE_URI='postgresql://fmeter:qwe123@localhost/' + database_name)
         self.app.logger.warning('FMeter configuration changed to database %s' % database_name)
 
-    def _convert_underscore_to_camelcase(self, word):
+    @staticmethod
+    def _convert_underscore_to_camelcase(word):
         """
         A xx-xxx-xx forméban megadot sztringet XX_XXX_XX formájúvá konvertálja.
         :return: Körnxezeti változóként elfogadható token
@@ -416,7 +430,7 @@ class Kernel(Command, LoggableMixin):
             self.services[name] = service
 
     def service(self, name):
-        #TODO the "name" should be the actual queue like "queue_handler_2"
+        # TODO the "name" should be the actual queue like "queue_handler_2"
         try:
 
             if name not in self.service_instances:
@@ -551,33 +565,39 @@ class Server(Kernel, Command):
         self.app.logger.info('Initialize socket communication')
         self.init_socket_communication()
 
-        self.app.logger.info('Initialize blueprints')
+        self.app.logger.info('Registering blueprints')
         self.register_blueprints()
+
+        self.app.logger.info('Registering Error views')
+        register_error_views(self.app)
 
         self.app.logger.info('Initialize middlewares')
         self.register_middlewares()
 
-        if self.app.config['DISABLE_SCHEDULER'] == False:
-            if not self.app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':  # To avoid duplicate APScheduler
-                self.app.logger.warning('Run scheduler')
+        """
+        Handling DISABLED modules based on config
+        """
+        if not self.app.config['DISABLE_SCHEDULER']:
+            if not self.app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':  # To avoid duplicated APScheduler
+                self.app.logger.info('Running APScheduler... ')
                 self.run_scheduler()
         else:
-            self.app.logger.warning('Scheduler is disabled, none of the schedule functionality working')
+            self.app.logger.warning('Scheduler is DISABLED, none of the schedule functionality working')
 
-        if self.app.config['DISABLE_MEASURE'] == False:
-            self.app.logger.warning('Initialize queues')
+        if not self.app.config['DISABLE_MEASURE']:
+            self.app.logger.info('Initialize queues')
             self.init_queues()
         else:
-            self.app.logger.warning('Measurement is disabled, none of the measurement functionality working')
+            self.app.logger.warning('Measurement is DISABLED, none of the measurement functionality working')
 
         if self.app.config['DISABLE_UI_EDIT']:
             self.app.logger.warning('User-interface edit mode is disabled, none of the edit functionality working')
         else:
-            self.app.logger.warning('User-interface edit mode is enabled')
+            self.app.logger.info('User-interface edit mode is enabled')
 
-        self.app.logger.info('Initialize IsWorking')
         is_working = IsWorking()
         is_working.init_app(self.app)
+        self.app.logger.info('Initialize IsWorking')
 
         def signal_handler(signal, frame):
             import app
@@ -591,11 +611,8 @@ class Server(Kernel, Command):
         # signal.signal(signal.SIGKILL, signal_term_handler)
 
         self.app.logger.info('Running sockets...')
+        self.print_startup_info()
         self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
-
-
-
-
 
     @property
     def current_workstation(self):
@@ -641,7 +658,6 @@ class Server(Kernel, Command):
         except BaseException as ex:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Socket communication initialization failed')
-
 
     def init_queues(self):
         try:
@@ -742,9 +758,7 @@ class Server(Kernel, Command):
         from app.controllers.home import blueprint as home_blueprint
         from app.controllers.auth import blueprint as auth_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
-
         from app.controllers.data import blueprint as data_blueprint
-
         from app.controllers.eventlog import blueprint as eventlog_blueprint
 
         self.app.register_blueprint(measurements_blueprint)
@@ -772,21 +786,46 @@ class Server(Kernel, Command):
         self.app.register_blueprint(ws_equipment_blueprint)
 
         self.app.register_blueprint(home_blueprint)
-        self.app.register_blueprint(auth_blueprint)
         current_app.logger.info("- %s" % home_blueprint.name)
         self.app.register_blueprint(schedule_blueprint)
         self.app.register_blueprint(data_blueprint)
         self.app.register_blueprint(eventlog_blueprint)
+        self.app.register_blueprint(auth_blueprint)
 
     def register_middlewares(self):
         self.app.logger.info("registering the middlewares")
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
 
+    @staticmethod
+    def print_startup_info():
+        import git
+        repo = git.Repo()
+        print("""
+            ==================================================================================
+                _________  ___     _            
+                |  ___|  \/  |    | |           
+                | |_  | .  . | ___| |_ ___ _ __ 
+                |  _| | |\/| |/ _ \ __/ _ \ '__|
+                | |   | |  | |  __/ ||  __/ |   
+                \_|   \_|  |_/\___|\__\___|_|   
+
+                Verzió: {}
+                Branch: {}
+                Commit: {}
+        {}
+            =================================================================================
+            """.format(
+            __import__('app').__version__,
+            repo.active_branch.name,
+            repo.head.object.hexsha[:7],
+            "\n".join(["\t\t" + row for row in repo.head.object.message.strip().split("\n")])
+        ))
+
     def shutdown(self):
         try:
             self.log_event(message='Application ended')
             self.app.logger.warning('Application shut down')
-            if self.app.config['DISABLE_SCHEDULER'] == False:
+            if not self.app.config['DISABLE_SCHEDULER']:
                 scheduler = self.service('scheduler')
                 scheduler.shutdown()
 
