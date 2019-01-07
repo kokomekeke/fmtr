@@ -17,12 +17,14 @@ blueprint = Blueprint(
 @blueprint.route("/login", methods=["GET", "POST"])
 @public_route
 def login():
+    """
+    Log-in the user
+    """
     form = LoginForm()
 
     if request.method == 'POST':
         if form.validate_on_submit():
-            current_app.logger.info("login submit validated")
-
+            current_app.logger.info("Login submit is validated")
             next_redirect = request.args.get('next')
 
             try:
@@ -39,9 +41,9 @@ def login():
                 login_user(user)
 
                 # Tell Flask-Principal the identity changed
-                identity_changed.send(current_app. get_current_object(), identity=Identity(user.id))
+                identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
             except Exception as e:
-                current_app.logger.warning(str(e))
+                current_app.logger.error("Login process failed: " + str(e))
 
             finally:
                 return redirect(next_redirect or url_for('home.index'))
@@ -65,3 +67,8 @@ def logout():
     db_session.commit()
     logout_user()
     return redirect(url_for('home.index'))
+
+
+
+
+

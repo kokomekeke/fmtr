@@ -7,7 +7,7 @@ import numpy as np
 from equipments import  fft_functions as fft_func
 
 from flask import current_app
-from app.exceptions import CommunicationError
+from app.exceptions import CommunicationError, OpenError
 from app.exceptions import MeasureException
 
 
@@ -82,21 +82,20 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
         self.mixer_fact = GlobalVar.get(key='esmb_fft_mixer').value
 
 
+
         try:
+
             self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n',
                                                                 read_termination='\n')
-
-            self.instance.timeout=10
 
             self.esmb_instance = self.resource_manager.open_resource(
                 esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
 
-            self.esmb_instance.timeout=10
+            self.esmb_instance.timeout=1000
 
-
-            ref_osc = str(self.instance.query('ROSC:SOUR?'))
+            ref_osc = str(self.esmb_instance.query('ROSC:SOUR?'))
             ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
 
             # print('curr ref osc:'+str(ref_osc))
@@ -104,7 +103,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 self.logger.info('ESMB ref osc works properly')
 
             else:
-                self.instance.write('ROSC:SOUR EXT')
+                self.esmb_instance.write('ROSC:SOUR EXT')
                 self.logger.warning('ESMB receiver ref clock set to external')
                 time.sleep(10)
 
@@ -129,7 +128,6 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
 
 
             self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
-
             time.sleep(0.5)
             print('curr esmb meas level: ' + str(self.esmb_lev) +' dBuV')
             self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
@@ -177,12 +175,15 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             else:
                 self.instance.write('CHANNEL0')  # refer to B
             time.sleep(0.5)
-            self.instance.write('PINPUT1')  # pos inp input
-            self.instance.write('MINPUT0')  # neg imp gnd
-
 
             # ide kell meg input valasztas +/- GND as AC coupling
             # ide kell meg AC coupling beallitas
+            self.instance.write('PINPUT1')  # pos inp input
+            time.sleep(0.5)
+            self.instance.write('MINPUT0')  # neg imp gnd
+            time.sleep(0.5)
+            self.instance.write('COUPLE1')  # AC coupling
+            time.sleep(0.5)
 
             self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
             time.sleep(0.5)
@@ -190,8 +191,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # TODO calculation sensitivity level
 
             # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
-            sens_level = int(float(
-                self.esmb_lev) - 120 + 20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
+            sens_level = int(float(self.esmb_lev)-120+20+20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
             # sens_level=0
             if sens_level <= -60:
                 sens_level = -60  # limit the lower sens level to -60
@@ -239,11 +239,19 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             time.sleep(0.5)
             self.instance.write('YSCLOWDB' + str(sens_level - 100))
             time.sleep(0.5)
-        except CommunicationError:
-            current_app.set_instrument_state(slug="field_strength_esmb_fft", state=-1)
-            self.logger.warning('ESMB-FFT corr, occured error during the communication, in config')
-            raise
 
+            # end of frequency req and set
+
+            # self.instance.write('START')
+            # self.instance.write('STRFHZ ' + str(self.start_freq))
+            # self.instance.write('STPFHZ ' + str(self.stop_freq))
+
+            # SRQ settings is required to get the status information from the instrument
+
+            # self.instance.write('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
+            # time.sleep(0.5)
+        except (CommunicationError, OpenError):
+            raise
 
     def measure(self, parameters, esmb_measure):
         
@@ -414,7 +422,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                     highest=self.highest,
                     amp_k_fact=self.amp_k_fact,
                     delay_time=len(self.values))
-        except CommunicationError:
+        except (CommunicationError, OpenError):
             current_app.set_instrument_state(slug="field_strength_esmb_fft", state=-1)
             self.logger.warning('ESMB-FFT, occured error during the communication, no data result')
             raise

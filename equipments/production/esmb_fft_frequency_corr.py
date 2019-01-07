@@ -83,31 +83,14 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
         try:
+
             self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
-            self.instance.timeout=1000
-
             self.esmb_instance = self.resource_manager.open_resource(
                 esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
-
-            self.esmb_instance.timeout=1000
-
-            # request ref osc state
-            ref_osc = str(self.instance.query('ROSC:SOUR?'))
-            ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
-
-            # print('curr ref osc:'+str(ref_osc))
-            if ref_osc=='EXT':
-                self.logger.info('ESMB ref osc works properly')
-
-            else:
-                self.instance.write('ROSC:SOUR EXT')
-                self.logger.warning('ESMB receiver ref clock set to external')
-                time.sleep(10)
-
 
             self.esmb_instance.write('FREQ ' + str(esmb_frequency) + ' HZ')
             self.esmb_instance.write('BAND ' + str(esmb_bw) + ' Hz')
@@ -119,36 +102,57 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.esmb_instance.write('DEM ' + esmb_dem)
             self.esmb_instance.write('*TRG')
 
-
-
-            #itt vissza olvassuk az attenuatort
+            # itt vissza olvassuk az attenuatort
             att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
             print('curr esmb att status: ' + str(att_stat))
             if att_stat == 1:
                 amp_k_fact = 30  # this variable is a global variable, we need to store it for the later reuse
             else:
                 amp_k_fact = 0
-            print('curr esmb attenuator: ' + str(amp_k_fact) +' dB')
 
+            # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
+            sens_level = int(float(self.esmb_lev)-120+20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
+            # sens_level=0
+            if sens_level <= -60:
+                sens_level = -60  # limit the lower sens level to -60
+            print('curr sens level: ' + str(sens_level) +' dBV')
+
+            # request ref osc state
+            ref_osc = str(self.esmb_instance.query('ROSC:SOUR?'))
+            ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
 
             self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
-
-            #print('curr esmb meas level: ' + str(self.esmb_lev) +' dBuV')
-            self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
+            self.instance.write('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
+            # print('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
             time.sleep(0.5)
-            #print('curr esmb meas level: ' + str(self.esmb_lev) + ' dBuV')
 
-            # self.instance.timeout = 5000 #tmo in ms
+
+
+            if float(self.esmb_lev) >= 60:
+                self.instance.write('SENS'+str(self.ch_selector)+'DV30')  # manual sens level
+                print('sens level 30')
+            elif float(self.esmb_lev) >= 40:
+                self.instance.write('SENS'+str(self.ch_selector)+'DV-20')  # manual sens level
+                print('sens level -20')
+            elif float(self.esmb_lev) >= 20:
+                self.instance.write('SENS'+str(self.ch_selector)+'DV-40')  # manual sens level
+                print('sens level -40')
+            elif float(self.esmb_lev) >= 0:
+                self.instance.write('SENS'+str(self.ch_selector)+'DV-60')  # manual sens level
+                print('sens level -60')
+            else:
+                self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
+                print('sens level -80')
+
             self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
 
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
 
-            #self.write_instance('DEL2')  # cr+lf+eoi (1-LF) delimiter can be use
-            self.delay_non_blocking(15+5, 'CONFIG')
+            self.delay_non_blocking(15 + 5.0, 'CONFIG')
 
             # delay 2.5sec
-            self.instance.write('STOP') # ha esetleg menne valami a futo meres leallitasa
+            self.instance.write('STOP')  # ha esetleg menne valami a futo meres leallitasa
             time.sleep(0.5)
             self.instance.write('MSPECTRM')
             time.sleep(0.5)
@@ -160,13 +164,13 @@ class EquipmentFftFrequencyCorr(Equipment):
             time.sleep(0.5)
 
             # delay 12.5sec
-            self.instance.write('FRANGKHZ100')  #set up the upper frequency range to 100KHz
+            self.instance.write('FRANGKHZ100')  # set up the upper frequency range to 100KHz
             time.sleep(2.5)
             # self.instance.write('STRFHZ0')
             # time.sleep(5)
             # self.instance.write('STPFHZ80000')
             # time.sleep(5)
-            #print('curr start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+            print('curr start and stop freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
             self.start_freq_m = int(1000 * self.start_freq)
             self.write_instance('STRFMHZ' + str(int(self.start_freq_m)))
             time.sleep(5)
@@ -180,24 +184,28 @@ class EquipmentFftFrequencyCorr(Equipment):
             else:
                 self.instance.write('CHANNEL0')  # refer to B
             time.sleep(0.5)
-            self.instance.write('PINPUT1')  # pos inp input
-            self.instance.write('MINPUT0')  # neg imp gnd
-
 
             # ide kell meg input valasztas +/- GND as AC coupling
             # ide kell meg AC coupling beallitas
+            self.instance.write('PINPUT1')  # pos inp input
+            time.sleep(0.5)
+            self.instance.write('MINPUT0')  # neg imp gnd
+            time.sleep(0.5)
+            self.instance.write('COUPLE1')  # AC coupling
+            time.sleep(0.5)
 
-            self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
+            self.write_instance('SENS' + str(self.ch_selector) + '0')  # manual sens
             time.sleep(0.5)
 
             # TODO calculation sensitivity level
 
             # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
-            sens_level = int(float(self.esmb_lev)-120+20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
+            sens_level = int(float(
+                self.esmb_lev) - 120 + 20 + 20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
             # sens_level=0
             if sens_level <= -60:
                 sens_level = -60  # limit the lower sens level to -60
-            print('curr sens level: ' + str(sens_level) +' dBV')
+            print('curr sens level: ' + str(sens_level) + ' dBV')
 
             self.instance.write('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
             # print('SENS' + str(self.ch_selector) + 'DV' + str(sens_level))
@@ -233,14 +241,25 @@ class EquipmentFftFrequencyCorr(Equipment):
             # self.instance.write('LAGWRECT')
             # time.sleep(0.5)
 
-
             # self.instance.write('YSCAUTO')
             # time.sleep(2.5)
 
-            self.instance.write('YSCUPDB'+ str(sens_level))
+            self.instance.write('YSCUPDB' + str(sens_level))
             time.sleep(0.5)
-            self.instance.write('YSCLOWDB'+ str(sens_level-100))
+            self.instance.write('YSCLOWDB' + str(sens_level - 100))
             time.sleep(0.5)
+
+            # end of frequency req and set
+
+            # self.instance.write('START')
+            # self.instance.write('STRFHZ ' + str(self.start_freq))
+            # self.instance.write('STPFHZ ' + str(self.stop_freq))
+
+            # SRQ settings is required to get the status information from the instrument
+
+            # self.instance.write('START') #ezt nem egesezen ertem miert kell itt az atlagolas elinditani...
+            # time.sleep(0.5)
+
         except CommunicationError:
             current_app.set_instrument_state(slug="esmb_fft_frequency_corr", state=-1)
             self.logger.warning('ESMB-FFT corr, occured error during the communication, in config')
