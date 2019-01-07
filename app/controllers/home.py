@@ -38,7 +38,7 @@ def index():
 STATION_CONTROLLER_STATES = {
     'running': 'Fut',
     'error': 'Hiba',
-    'pending': 'Inicializalas'
+    'pending': 'Fuggoben'
 }
 
 
