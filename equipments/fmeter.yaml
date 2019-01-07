@@ -434,6 +434,16 @@ devices:
           q: "SENS:DATA?"
           r: "60"
 
+      ref_src:
+
+        setter:
+          q: "ROSC:SOUR?"
+          r: "INT"
+
+      ref_src_set:
+        setter:
+          q: "ROSC:SOUR {:}"
+
       att_state_request:
 
         setter:
@@ -470,18 +480,18 @@ devices:
          q: "MEAS:TIME {:} {:}"
 
 
-      contignous_meas:
+      contignous_trg:
 
         setter:
          q: "*TRG"
 
-      contignous_meas:
+      contignous_abor:
 
         setter:
          q: "ABOR"
 
 
-      contignous_meas:
+      contignous_mode:
 
         setter:
          q: "MEAS:MODE {:}"
