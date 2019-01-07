@@ -188,7 +188,8 @@ class DbSeeder(Kernel):
         inst_fft_i = Instrument(
             workstation=ws_tarnok,
             name="ADVANTEST R9211C FFT",
-            slug="r9211c_fft_inside"
+            slug="r9211c_fft_inside",
+            visa_addr="GPIB0::8::INSTR"
         )
         db.session.add(inst_fft_i)
         db.session.commit()
@@ -196,7 +197,8 @@ class DbSeeder(Kernel):
         inst_fft_o = Instrument(
             workstation=ws_tarnok,
             name="ADVANTEST R9211C FFT",
-            slug="r9211c_fft_outside"
+            slug="r9211c_fft_outside",
+            visa_addr="GPIB10::8::INSTR"
         )
         db.session.add(inst_fft_o)
         db.session.commit()
@@ -205,7 +207,8 @@ class DbSeeder(Kernel):
         inst_esmb = Instrument(
             workstation=ws_tarnok,
             name="R&S ESMB-3000",
-            slug="esmb"
+            slug="esmb",
+            visa_addr="TCPIP0::10.0.1.6::5555::SOCKET"
         )
         db.session.add(inst_esmb)
         db.session.commit()
@@ -213,7 +216,8 @@ class DbSeeder(Kernel):
         inst_ek = Instrument(
             workstation=ws_tarnok,
             name="R&S EK-895",
-            slug="ek"
+            slug="ek",
+            visa_addr="ASRL/dev/ttyS1::INSTR"
         )
         db.session.add(inst_ek)
         db.session.commit()
@@ -221,7 +225,8 @@ class DbSeeder(Kernel):
         inst_narda = Instrument(
             workstation=ws_tarnok,
             name="NRA 3000",
-            slug="narda"
+            slug="narda",
+            visa_addr="TCPIP0::10.0.1.7::55555::SOCKET"
         )
         db.session.add(inst_narda)
         db.session.commit()
@@ -229,7 +234,8 @@ class DbSeeder(Kernel):
         inst_hp = Instrument(
             workstation=ws_tarnok,
             name="HP 8591E",
-            slug="hp"
+            slug="hp",
+            visa_addr="GPIB11::18::INSTR"
         )
         db.session.add(inst_hp)
         db.session.commit()
@@ -237,7 +243,8 @@ class DbSeeder(Kernel):
         inst_gps = Instrument(
             workstation=ws_tarnok,
             name="Meinberg GPSNMEA",
-            slug="gps"
+            slug="gps",
+            visa_addr="TCPIP0::10.0.2.18::1234::SOCKET"
         )
         db.session.add(inst_gps)
         db.session.commit()

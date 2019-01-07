@@ -3,8 +3,6 @@ from app.forms import antennas
 from app.templates.measurements import narda
 from flask import jsonify, request
 
-
-print('IMPORT APP.FORMS.MEASUREMENTS.NARDA')
 from wtforms import IntegerField
 from wtforms import SelectField
 from wtforms import RadioField

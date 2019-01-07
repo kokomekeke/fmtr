@@ -1,4 +1,3 @@
-print('IMPORT APP.CONTROLLERS.WORKSTATION_SETTINGS.EQUIPMENT')
 from flask import render_template, Blueprint, redirect, url_for, flash, current_app
 from flask_login import current_user, login_required
 

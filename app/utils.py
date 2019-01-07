@@ -2,7 +2,6 @@ from sqlalchemy import asc
 
 from app.measurements.base import MeasureService
 
-print('IMPORT APP.UTILS')
 from datetime import datetime
 import json
 import jsonpickle
@@ -260,3 +259,8 @@ def __str2time(string, time_format='%Y-%m-%d_%H:%M:%S'):
         time = None
 
     return time
+
+
+def public_route(decorated_function):
+    decorated_function.is_public = True
+    return decorated_function

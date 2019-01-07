@@ -14,8 +14,6 @@ from logging.handlers import RotatingFileHandler
 from app import DbHandler
 from app.common import LoggableMixin
 
-print('IMPORT APP.KERNEL')
-
 import base64
 
 import coloredlogs
@@ -25,6 +23,10 @@ from apscheduler.executors.pool import ThreadPoolExecutor
 from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import current_app
+from flask import redirect
+from flask import url_for
+from flask import request
+from flask_login import current_user
 from flask_script import Command
 from flask_script import Shell as FlaskShell
 from flask_script import Option
@@ -101,7 +103,7 @@ class Kernel(Command, LoggableMixin):
         login_manager = LoginManager(app=self.app)
 
         # A saját felületünkre reagálunk
-        login_manager.login_view = "home.login"
+        login_manager.login_view = "auth.login"
 
         # Principal(app)
         auth_logger = self.app.logger
@@ -140,6 +142,31 @@ class Kernel(Command, LoggableMixin):
 
             # None, ha minden erőfeszítésünket bukás kísérte
             return None
+
+        @self.app.before_first_request
+        def force_logout_users():
+            from app.models import db_session
+            from app.models import User
+
+            force_logout_disabled = [
+                "STAGING",
+                "DEVELOPMENT"
+            ]
+
+            if current_app.config['NAME'] not in force_logout_disabled:
+                for row in db_session.query(User):
+                    row.authenticated = False
+                db_session.commit()
+                current_app.logger.info("Users logged out...")
+
+        @self.app.before_request
+        def check_route_access():
+            if request.endpoint and (request.endpoint.startswith('static') or
+                                     getattr(current_app.view_functions[request.endpoint], 'is_public', False)) or \
+                    current_user.is_authenticated:
+                return
+            else:
+                return redirect(url_for('auth.login'))
 
         self.app.logger.info('Login management initialized, authentication working.')
 
@@ -713,6 +740,7 @@ class Server(Kernel, Command):
         from app.controllers.measurements.measurements import blueprint as measurements_blueprint
 
         from app.controllers.home import blueprint as home_blueprint
+        from app.controllers.auth import blueprint as auth_blueprint
         from app.controllers.schedule import blueprint as schedule_blueprint
 
         from app.controllers.data import blueprint as data_blueprint
@@ -744,6 +772,7 @@ class Server(Kernel, Command):
         self.app.register_blueprint(ws_equipment_blueprint)
 
         self.app.register_blueprint(home_blueprint)
+        self.app.register_blueprint(auth_blueprint)
         current_app.logger.info("- %s" % home_blueprint.name)
         self.app.register_blueprint(schedule_blueprint)
         self.app.register_blueprint(data_blueprint)

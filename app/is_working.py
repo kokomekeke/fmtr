@@ -3,9 +3,11 @@ import re
 import subprocess
 from datetime import datetime
 from threading import Thread
+#from eth_gpib import test_resource_manager
 
 from sqlalchemy import asc
 from app.exceptions import ApplicationException
+
 
 
 class IsWorking:
@@ -56,6 +58,7 @@ class IsWorking:
                                        name=dict(code=code,
                                                  detail=detail),
                                        que_id=equipment.que_id,
+                                       visa_addr=equipment.visa_addr,
                                        running_measure=None,
                                        is_running=None,
                                        alert_level=None,
@@ -79,7 +82,7 @@ class IsWorking:
                                         slug=instrument.slug,
                                         name=instrument.name,
                                         type="NaN",
-                                        visa_address="NaN",
+                                        visa_addr=instrument.visa_addr,
                                         state=0
                                     ))
 
@@ -151,10 +154,14 @@ class IsWorking:
                 self.update_system_clock()
                 self.update_equipments()
                 self.update_logged_in_users()
+                self.update_instruments()
 
                 if self.last_connection_update > 60:
                     self.update_devices()
+                    self.update_equipments()
                     self.last_connection_update = 0
+                    self.update_instruments()
+
                 self.last_connection_update += self.app.config['IS_WORKING_UPDATE_INTERVAL']
 
             except BaseException as ex:
@@ -172,9 +179,11 @@ class IsWorking:
                                  time=datetime.now().strftime("%H:%M:%S"))
 
     def update_equipments(self):
+        #todo do here the equipments state request
+        #print('refresh instrument')
         try:
             import app
-
+            #print('curr equipments:'+str(self.equipments))
             for equipment in self.equipments:
                 slug = equipment['slug']
 
@@ -185,8 +194,28 @@ class IsWorking:
 
                 equipment['running_measure'] = running_job['measure_name'] if running_job and equipment['is_running'] else ""
 
+
         except BaseException as ex:
             app.kernel().app.logger.error('Failed to update equipment states. %s' % str(ex))
+
+    def update_instruments(self):
+        # todo do here the equipments state request, instead get from instrument
+
+        print('refresh instrument:'+str(self.instruments))
+        try:
+            import app
+            # print('curr equipments:'+str(self.equipments))
+            for instrument in self.instruments:
+            #for equipment in self.equipments:
+                #slug = instrument['slug']
+                visa_addr = instrument['visa_addr']
+                print(',' + str(visa_addr))
+                #state=test_resource_manager(visa_addr, app.kernel().app.config['RESOURCE_MANAGER'])
+                state=1
+                #self.set_instrument_state(slug, state)
+
+        except BaseException as ex:
+            app.kernel().app.logger.error('Failed to update instrumet states. %s' % str(ex))
 
     def update_devices(self):
         """

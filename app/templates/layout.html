@@ -115,7 +115,7 @@
 						
                         {% if current_user.is_authenticated %}
                         <li>
-                            <a href="{{ url_for('home.logout') }}">Kijelentkezés ({{ current_user.username }})</a>
+                            <a href="{{ url_for('auth.logout') }}">Kijelentkezés ({{ current_user.username }})</a>
                         </li>
                         {% endif %}
 
