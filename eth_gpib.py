@@ -743,7 +743,7 @@ class ResourceManager(Thread):
 
         def open_resource_tcp(self):
 
-            #lock_tcp.acquire()
+            lock_tcp.acquire()
 
             card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             card.settimeout(self.timeout)
@@ -754,13 +754,13 @@ class ResourceManager(Thread):
 
             #time.sleep(0.01)
 
-            #lock_tcp.release()
+            lock_tcp.release()
 
             return 0
 
         def write_tcp(self, string_wr):
 
-            #lock_tcp.acquire()
+            lock_tcp.acquire()
 
             card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
@@ -776,12 +776,12 @@ class ResourceManager(Thread):
 
             #time.sleep(0.01)
 
-            #lock_tcp.release()
+            lock_tcp.release()
 
             return 0
 
         def query_tcp(self, string_qr):
-            #lock_tcp.acquire()
+            lock_tcp.acquire()
             #this function retrieve all the required data
             # print("TRY to read:"+str(self.write_termination))
             # print("TRY to read:" + str(self.read_termination))
@@ -797,6 +797,7 @@ class ResourceManager(Thread):
                 #time.sleep(0.01)
 
                 time.sleep(0.1) #artifical delay
+                #TODO fix connection refuse, probably if we open from more than 1 place
                 card.connect((self.ip_addr, int(self.ip_port)))
                 card.settimeout(self.timeout)
                 '''
@@ -809,14 +810,14 @@ class ResourceManager(Thread):
 
                 # print(message)
                 card.send(self.write_termination.encode())
-                time.sleep(0.01)
+                #time.sleep(0.01)
                 list_result = []
                 i_tmo = 0
                 read_in_str = ''
                 while (i_tmo < 1000):
 
                     # print(termination_char)
-                    time.sleep(0.01)
+                    time.sleep(0.001)
                     data = card.recv(1000)
                     # s.close()
 
@@ -846,7 +847,7 @@ class ResourceManager(Thread):
             self.read_str = read_in_str.strip(';\r')  # (''.join(list_result))
 
             card.close()
-            #lock_tcp.release()
+            lock_tcp.release()
 
             return  self.read_str
 
