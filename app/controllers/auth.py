@@ -43,7 +43,7 @@ def login():
                 # Tell Flask-Principal the identity changed
                 identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
             except Exception as e:
-                print("excccc" + str(e))
+                current_app.logger.error("Login process failed: " + str(e))
 
             finally:
                 return redirect(next_redirect or url_for('home.index'))
