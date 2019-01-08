@@ -13,11 +13,23 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-item/paper-item-body.html">
 <link rel="import" href="../bower_components/iron-ajax/iron-ajax.html">
 <link rel="import" href="../bower_components/iron-icon/iron-icon.html">
-
+<link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-icons.html">
+
 <dom-module id="fmeter-home-view">
     <template>
-        <style>
+        <style include="fmeter-shared-styles">
+            :host {
+                display: block;
+                @apply --layout-horizontal;
+            }
+
+            .state-box {
+                @apply --layout-horizontal;
+                margin-top: 16px;
+                margin-bottom: 16px;
+            }
+
             .error {
                  --iron-icon-fill-color: red;
             }
@@ -30,28 +42,35 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                  --iron-icon-fill-color: green;
             }
         </style>
-        <h3 class="lead">Eszözök: </h3>
-        <template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[devices]]" as="device">
-              <paper-icon-item disabled>
-                <iron-icon class$="[[_computeStatusIcon(device.state)]]"
-                           icon="fmeter-icons:[[_computeStatusIcon(device.state)]]" slot="item-icon"></iron-icon>
-                <paper-item-body two-line>
-                  <div>[[device.name]]</div>
-                  <div secondary><strong>[[device.type]]: </strong>[[device.address]]</div>
-                </paper-item-body>
-              </paper-icon-item>
-        </template>
-        <h3 class="lead">Műszerek: </h3>
-        <template role="listbox" id="instrument-list" is="dom-repeat" items="[[instruments]]" as="instrument">
-            <paper-icon-item disabled>
-              <iron-icon class$="[[_computeStatusIcon(instrument.state)]]"
-                         icon="fmeter-icons:[[_computeStatusIcon(instrument.state)]]" slot="item-icon"></iron-icon>
-              <paper-item-body two-line>
-                <div>[[instrument.name]]</div>
-                <div secondary><strong>[[instrument.type]]: </strong>[[instrument.visa_address]]</div>
-              </paper-item-body>
-            </paper-icon-item>
-      </template>
+        <div class="state-box">
+            <div class="flex slim-card">
+                <h3 class="card-header">Eszözök: </h3>
+                <template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[devices]]" as="device">
+                      <paper-icon-item disabled>
+                        <iron-icon class$="[[_computeStatusIcon(device.state)]]"
+                                   icon="fmeter-icons:[[_computeStatusIcon(device.state)]]" slot="item-icon"></iron-icon>
+                        <paper-item-body two-line>
+                          <div>[[device.name]]</div>
+                          <div secondary><strong>[[device.type]]: </strong>[[device.address]]</div>
+                        </paper-item-body>
+                      </paper-icon-item>
+                </template>
+            </div>
+            <div class="flex slim-card">
+                <h3 class="card-header">Műszerek: </h3>
+                <template role="listbox" id="instrument-list" is="dom-repeat" items="[[instruments]]" as="instrument">
+                    <paper-icon-item disabled>
+                      <iron-icon class$="[[_computeStatusIcon(instrument.state)]]"
+                                 icon="fmeter-icons:[[_computeStatusIcon(instrument.state)]]" slot="item-icon"></iron-icon>
+                      <paper-item-body two-line>
+                        <div>[[instrument.name]]</div>
+                        <div secondary><strong>[[instrument.type]]: </strong>[[instrument.visa_address]]</div>
+                      </paper-item-body>
+                    </paper-icon-item>
+                </template>
+            </div>
+        </div>
+
     </template>
 
     <script>
