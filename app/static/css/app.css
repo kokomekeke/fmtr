@@ -448,3 +448,7 @@ body {
 .navbar-sgx {
   border-color: #050457;
 }
+
+.pd-10 {
+    padding: 10px;
+}
