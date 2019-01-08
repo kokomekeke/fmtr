@@ -44,7 +44,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </style>
         <div class="state-box">
             <div class="flex slim-card">
-                <h3 class="card-header">Eszözök: </h3>
+                <h3 class="card-header">Eszözök</h3>
                 <template role="listbox" id="equipment-info-list" is="dom-repeat" items="[[devices]]" as="device">
                       <paper-icon-item disabled>
                         <iron-icon class$="[[_computeStatusIcon(device.state)]]"
@@ -57,7 +57,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 </template>
             </div>
             <div class="flex slim-card">
-                <h3 class="card-header">Műszerek: </h3>
+                <h3 class="card-header">Műszerek</h3>
                 <template role="listbox" id="instrument-list" is="dom-repeat" items="[[instruments]]" as="instrument">
                     <paper-icon-item disabled>
                       <iron-icon class$="[[_computeStatusIcon(instrument.state)]]"
