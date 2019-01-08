@@ -1,9 +1,11 @@
+####NOT part of the system, only for phy test######
 import visa
 import time
 import socket
 from visa import constants
 import serial
 from eth_gpib import test_resource_manager
+
 
 def with_pyvisa():
     rm=visa.ResourceManager('@py')
@@ -15,12 +17,14 @@ def with_pyvisa():
     inst.timeout=25000
     #inst.set_visa_attribute(constants.VI_ATTR_TMO_VALUE, 1)
     print('begin to read')
-    while (1):
+    i=1
+    while (i<1000):
         print('TRY to read idn')
         inst.write('*IDN?')
         time.sleep(2)
         idn=inst.read()
         print('IDN from esmb:'+str(idn))
+        i+=1
 
 def with_socket():
     BUFFER_SIZE = 1000
@@ -41,7 +45,8 @@ def with_socket():
     s.settimeout(10)
 
     s.connect(('10.0.1.6', 5555))
-    while(1):
+    i=0
+    while(i<1000):
         s.send(message)
 
         print(message)
@@ -54,6 +59,7 @@ def with_socket():
         #print("received data:", data)
         stringdata = data.decode('utf-8')
         print('IDN FINISH/////////////:'+str(stringdata))
+        i+=1
 
 def nra_request():
     BUFFER_SIZE = 1000
@@ -79,7 +85,9 @@ def nra_request():
 
     list_result=[]
 
-    while (1):
+    i=0
+
+    while (i<1000):
 
         #print(termination_char)
         time.sleep(0.01)
@@ -98,6 +106,7 @@ def nra_request():
         if ';' in str(list_result):
             read_in_str = ''.join(list_result)
             print('final evaluation:'+str(read_in_str))
+        i+=1
 
 def test_gpib_tmo():
     rm = visa.ResourceManager('@py')
@@ -253,7 +262,7 @@ def test_serial_status():
 
 def period_request_test():
     #todo do the same request as periodic
-    instruments=['GPIB10::8::INSTR','GPIB0::8::INSTR','GPIB11::18::INSTR','TCPIP0::10.0.2.18::1234::SOCKET','TCPIP0::10.0.1.7::55555::SOCKET','ASRL/dev/ttyS1::INSTR','TCPIP0::10.0.1.6::5555::SOCKET']
+    instruments=['GPIB0::8::INSTR','GPIB11::18::INSTR','TCPIP0::10.0.2.18::1234::SOCKET','TCPIP0::10.0.1.7::55555::SOCKET','ASRL/dev/ttyS1::INSTR','TCPIP0::10.0.1.6::5555::SOCKET']
     for instrument in instruments:
         state = test_resource_manager(str(instrument), 'eth_gpib')
         print('curr address:'+str(instrument)+';curr instrument state:'+str(state))

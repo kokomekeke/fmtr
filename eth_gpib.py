@@ -72,19 +72,20 @@ class ResourceManager(Thread):
         #find GPIB listeners in prologix module
         #return value is 0 or -1
         #todo gpib.listener(BOARD, gpib_addr)
+        print('curr gpib addr:'+str(gpib_addr))
         #set listen unlisten read the status
         addressing = '++addr ' + str(gpib_addr)
         resource.write(addressing)
-        #resource.write('++spoll '+str(gpib_addr))
+        resource.write('++spoll '+str(gpib_addr))
         status_byte=resource.query('++status')
         #print('current status on line:'+str(status_byte))
         #if status_byte
         try:
             status_byte=int(status_byte)
             print('int status num:'+str(status_byte))
-            status=-0
+            status=1
         except ValueError:
-            print('not gpib connection')
+            print('not gpib connection'+str(status_byte))
             status=-1
 
 
@@ -136,17 +137,18 @@ class ResourceManager(Thread):
 
             if int(board_no) == 11:
                 # TODO open the eth gpib adapter and check the instr status
+                print('open res in hp')
                 gpib_addr_to_check = peel_proc.addr_peel()
                 try:
                     card_resource = rm.open_resource(
-                        'TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET',
+                        'TCPIP::'+ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port+'::SOCKET',
                         write_termination='\n',
                         read_termination='\n')
 
                     card_resource.timeout = 30000
                     status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
                 except Exception as ex:
-                    #print('NO available resource:'+str(ex))
+                    print('NO available resource:'+str(ResourceManager.second_card_addr))
                     status=-1
 
             if int(board_no) == 20:
