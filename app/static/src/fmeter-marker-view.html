@@ -756,6 +756,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         let element = this.chartt.getDatasetMeta(0).data[point.index];
                         let ctx = self.context;
 
+
+
                         /* Hover effect *//*
                         if ((point.selected === true) || (point.box.selected === true)) {
 
@@ -765,16 +767,33 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                             ctx.globalAlpha = 0.5;
                         }*/
 
+                        let marker = element.tooltipPosition()
+
                         /* Drawing the red circle */
                         ctx.beginPath();
-                        ctx.arc(element.tooltipPosition().x,
-                                element.tooltipPosition().y,
+                        ctx.arc(marker.x,
+                                marker.y,
                                 2.5,
                                 0,
                                 2 * Math.PI,
                                 false);
                         ctx.fillStyle = 'red';
                         ctx.fill();
+
+                        /* Draw box */
+                        ctx.fillStyle = 'black';
+                        ctx.fillRect(marker.x - 10, marker.y - 30, 20, 10);
+
+                        ctx.beginPath();
+                        ctx.moveTo(marker.x - 10, marker.y - 20);
+                        ctx.lineTo(marker.x + 10, marker.y - 20);
+                        ctx.lineTo(marker.x - 0, marker.y - 0);
+                        ctx.fill();
+
+                        /* Draw the number */
+                        ctx.fillStyle = 'white';
+                        ctx.font = "14px Tahoma";
+                        ctx.fillText(point.index, marker.x - 10, marker.y - 30);
 
                         ctx.restore();
                     }, this);
