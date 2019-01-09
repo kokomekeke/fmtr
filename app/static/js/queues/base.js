@@ -15,8 +15,8 @@ class QueueWidget {
 
         this.template =
           `<alert></alert>
-           <div class="queue-widget panel panel-default">
-                  <div class="panel-heading">Mérési sor</div>
+           <div class="queue-widget slim-card">
+                  <div class="card-header">Mérési sor</div>
                     <table class="table table-striped table-hover">
                         <thead>
                         <th>Prioritás</th>
