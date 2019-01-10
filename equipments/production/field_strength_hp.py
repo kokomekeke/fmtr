@@ -116,6 +116,7 @@ class EquipmentFieldStrengthHP(Equipment):
             if self.instance is None:
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
+                self.instance.timeout=10
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
             self.logger.warning('HP-FS , occured error during the communication, in meas config')

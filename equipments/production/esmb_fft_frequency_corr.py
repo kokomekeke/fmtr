@@ -102,6 +102,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.esmb_instance.write('DEM ' + esmb_dem)
             self.esmb_instance.write('*TRG')
 
+
             # itt vissza olvassuk az attenuatort
             att_stat = int(self.esmb_instance.query('INPut:ATTenuation:STATe?'))
             print('curr esmb att status: ' + str(att_stat))
@@ -110,6 +111,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             else:
                 amp_k_fact = 0
 
+            self.esmb_lev = float(self.esmb_instance.query('SENS:DATA?'))
             # print('curr esmb lev: ' + str(self.esmb_lev) +' dBuV')
             sens_level = int(float(self.esmb_lev)-120+20)  # dbuV to dBV conversion and add 20dB margin and 10dB gain of esmb preamp (ATT:MODE LOWN/NORM)
             # sens_level=0

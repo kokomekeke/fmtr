@@ -158,7 +158,7 @@ class EquipmentFieldStrengthEK(Equipment):
 
             self.instance.write('A00D' + str(int(measurement)-6))
         except CommunicationError:
-            current_app.set_instrument_state(slug="field_strength_ek", state=-1)
+            #current_app.set_instrument_state(slug="field_strength_ek", state=-1)
             self.logger.warning('EK-FS, occured error during the communication, in config')
             raise
 
@@ -212,7 +212,7 @@ class EquipmentFieldStrengthEK(Equipment):
             measurement = self.query_instance('A00L?')
             print('unstripped result:' + str(measurement))
         except CommunicationError:
-            current_app.set_instrument_state(slug="field_strength_ek", state=-1)
+            #current_app.set_instrument_state(slug="field_strength_ek", state=-1)
             self.logger.warning('EK-FS , occured error during the communication, in meas config')
             raise
 
@@ -250,7 +250,7 @@ class EquipmentFieldStrengthEK(Equipment):
 
                 yield dict(time=start_time, result=(str(self.compensation_level)), amp_k_fact=0)
             except CommunicationError:
-                current_app.set_instrument_state(slug="field_strength_ek", state=-1)
+                #current_app.set_instrument_state(slug="field_strength_ek", state=-1)
                 self.logger.warning('EK-FS, occured error during the communication, no meas data')
                 raise
 

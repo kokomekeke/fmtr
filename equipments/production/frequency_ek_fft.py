@@ -291,7 +291,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             # time.sleep(0.5)
             # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
             self.instance.write('STOP')
-            time.sleep(0.5)
+            time.sleep(2)
             self.instance.write('MSPECTRM')
             time.sleep(0.5)
             self.instance.write('POWERSCP')
@@ -308,7 +308,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.instance.write(str(window))
             # self.instance.write('LAGWHANN')
             # self.instance.write('LAGWRECT')
-            time.sleep(0.5)
+            time.sleep(2)
 
             #self.instance.write('FRANGKHZ20')  # set up the upper frequency range to 80KHz
             #time.sleep(2.5)
@@ -358,7 +358,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
                 self.ek_instance.baud_rate = self.baud_rate
                 self.ek_instance.data_bits = self.data_bits
-                self.ek_instance.timeout = 20000
+                self.ek_instance.timeout = 10
 
                 # parity setting
                 # it can be "even" "odd" "none"

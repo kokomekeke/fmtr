@@ -238,6 +238,7 @@ class ResourceManager(Thread):
             self.write_termination=write_termination
             self.addr=addr
             self.tcp_lock=threading.Lock()
+            self.write_lock = threading.Lock()
 
 
             if self.board_type=='gpib':
@@ -518,15 +519,19 @@ class ResourceManager(Thread):
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     wr_status = -1
+                    self.write_lock.acquire()
                     try:
                         gpib_status =self.card.write(str(string_wr))
                         if gpib_status == constants_visa.StatusCode.success:
                             wr_status=1
+                            self.write_lock.release()
                         else:
                             #it happens when at least 1 gpib inst is connected to the gpib-pci card
+                            self.write_lock.release()
                             raise CommunicationError
                     except Exception as ex_wr:
                         #this case when nothin connect to gpib-pci board
+                        self.write_lock.release()
                         current_kernel.app.logger.warning('GPIB PCI wr error:'+str(ex_wr))
 
                         raise CommunicationError
@@ -587,7 +592,7 @@ class ResourceManager(Thread):
                 if int(self.board_no) == 10:
 
 
-                    #print('2 board query' + str(string_qr))
+                    print('2 board query' + str(string_qr))
 
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
 
@@ -631,9 +636,11 @@ class ResourceManager(Thread):
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
-                        current_kernel.app.logger.warning('OCC error ETH GPIB HP query:' + str(ex_qr))
+                        current_kernel.app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
                         lock2.release()
                         raise CommunicationError
+
+                    print('finish 2 board query:'+str(self.read_str))
 
                     lock2.release()
 
@@ -742,8 +749,10 @@ class ResourceManager(Thread):
 
                     ser_wr_status = self.card.write(str(string_qr))
                     self.read_str = str(self.card.read())
-                    if ser_wr_status[1] != constants_visa.StatusCode.success and self.read_str == '':
+                    print('resp from read in serial:'+str(self.read_str))
+                    if ser_wr_status[1] != constants_visa.StatusCode.success or self.read_str == '' or self.read_str == '\r':
                             # it happens when at least 1 gpib inst is connected to the gpib-pci card
+                            print('resp from read, exc when resp null')
                             raise CommunicationError
 
                 except Exception as ex_qr:

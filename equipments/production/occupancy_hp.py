@@ -150,7 +150,7 @@ class EquipmentOccupancyHP(Equipment):
             if self.instance is None:
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
-
+                self.instance.timeout=10
 
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="occupancy_hp", state=-1)

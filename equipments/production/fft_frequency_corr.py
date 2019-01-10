@@ -277,15 +277,15 @@ class EquipmentFftFrequencyCorr(Equipment):
             """
 
             self.instance.write('YSCUPDB' + str(sens_level))
-            time.sleep(0.5)
+            time.sleep(2)
             self.instance.write('YSCLOWDB' + str(sens_level - 100))
-            time.sleep(0.5)
+            time.sleep(2)
 
             # self.instance.write('UNITVAL00') #szerintem igy vonatkoik a chA ra 0=chA
             # time.sleep(0.5)
             # self.instance.write('STOP/C')  #ezt itt nem tudom micsoda, nem talaltam ilyen parancsot a gepkonyvben
             self.instance.write('STOP')
-            time.sleep(0.5)
+            time.sleep(2)
             self.instance.write('MSPECTRM')
             time.sleep(0.5)
             self.instance.write('POWERSCP')
@@ -297,12 +297,12 @@ class EquipmentFftFrequencyCorr(Equipment):
             #self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
             #time.sleep(0.5)
             self.instance.write('CH'+str(self.ch_selector)+'SPCTI')
-            time.sleep(0.5)
+            time.sleep(1)
 
             self.instance.write(str(window))
             # self.instance.write('LAGWHANN')
             # self.instance.write('LAGWRECT')
-            time.sleep(0.5)
+            time.sleep(1)
 
             #self.instance.write('FRANGKHZ20')  # set up the upper frequency range to 80KHz
             #time.sleep(2.5)
@@ -321,7 +321,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             time.sleep(5)
 
         except CommunicationError:
-            current_app.set_instrument_state(slug="fft_frequency_corr", state=-1)
+            #current_app.set_instrument_state(slug="fft_frequency_corr", state=-1)
             self.logger.warning('EK-FFT corr, occured error during the communication, in config')
             raise
 
@@ -504,7 +504,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                     highest=self.highest,
                     freq_error=self.freq_error)
         except CommunicationError:
-            current_app.set_instrument_state(slug="fft_frequency_corr", state=-1)
+            #current_app.set_instrument_state(slug="fft_frequency_corr", state=-1)
             self.logger.warning('EK-FFT corr, occured error during the communication, no data result')
             raise
 
