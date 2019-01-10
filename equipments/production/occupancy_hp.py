@@ -110,17 +110,17 @@ class EquipmentOccupancyHP(Equipment):
 
             self.write_instance('AT 10')
 
-            self.write_instance('RL 0')
+            self.write_instance('RL 20')
             #TODO set RL proper
 
-            #st_num = float(self.query_instance('ST?'))
-            #sweep_time = float(('%f' % st_num))
+            st_num = float(self.query_instance('ST?'))
+            sweep_time = float(('%f' % st_num))
             #print('Sweep time1........:' + str(sweep_time))
 
             #varunk egy kicsit h biztosan valid spektrum legzyen a kepernyon
-            #time.sleep(2*sweep_time)
+            time.sleep(sweep_time)
 
-            # Bertalannak kell majd a config ido csokkentesehez
+
             app.kernel().app.logger.warning("HP occupancy CONFIG took {} s"
                                                     .format(time.time() - config_timer))
 

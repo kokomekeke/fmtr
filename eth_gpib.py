@@ -115,14 +115,24 @@ class ResourceManager(Thread):
             status=ResourceManager.test(addr_to_check)
 
         if board_type == 'gpib':
+
             rm = visa.ResourceManager(ResourceManager.backend_for_phy)
 
             board_no = peel_proc.get_board_no()
             #print('GPIB status request')
             # todo later select automatically
+
+
             if int(board_no) == 10:
                 #TODO open the eth gpib adapter during lock the port
                 gpib_addr_to_check = peel_proc.addr_peel()
+                lock2.acquire()
+                '''
+                addr_to_check = peel_proc.addr_peel()
+                print('open res in hp:' + str(addr_to_check))
+                status = ResourceManager.test(ResourceManager.first_card_addr)
+
+                '''
                 try:
                     card_resource = rm.open_resource('TCPIP::'+ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port+'::SOCKET',write_termination='\n',read_termination='\n')
                     #todo call the locked function
@@ -130,13 +140,24 @@ class ResourceManager(Thread):
                     #print('END stat req GPIB')
                     status=ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
                 except Exception as ex:
-                    #print('NO available resource:'+str(ex))
+                    print('NO available gpib eth resource:'+str(ex))
                     status=-1
+
+                lock2.release()
+
 
             if int(board_no) == 11:
                 # TODO open the eth gpib adapter during lock the port
-                print('open res in hp')
+
                 gpib_addr_to_check = peel_proc.addr_peel()
+                lock1.acquire()
+
+                '''
+                addr_to_check = peel_proc.addr_peel()
+                print('open res in hp:'+str(addr_to_check))
+                status = ResourceManager.test(ResourceManager.first_card_addr)
+
+                '''
                 try:
                     card_resource = rm.open_resource(
                         'TCPIP::'+ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port+'::SOCKET',
@@ -145,13 +166,18 @@ class ResourceManager(Thread):
 
                     card_resource.timeout = 30000
                     status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
+
                 except Exception as ex:
                     print('NO available resource:'+str(ResourceManager.second_card_addr))
                     status=-1
 
+                lock1.release()
+
+
             if int(board_no) == 20:
                 #TODO open the USB
                 gpib_addr_to_check = peel_proc.addr_peel()
+                lock3.release()
                 try:
                     card_resource =  rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
 
@@ -159,8 +185,10 @@ class ResourceManager(Thread):
                     status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
                 except Exception as ex:
                     #print('NO available resource:'+str(ex))
+
                     status=-1
 
+                lock3.release()
             if (int(board_no) <= 9 and int(board_no) >= 0):
 
                 #gpib_addr = peel_proc.addr_peel()
