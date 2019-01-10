@@ -40,6 +40,7 @@ equipment_instruments = db.Table(
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
 
+
 class ModelJsonable():
 
     def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
@@ -197,6 +198,20 @@ class Equipment(db.Model, ModelJsonable):
         :return: Board number determined
         """
         return AddressPeel(self.visa_addr).get_board_no()
+
+    @property
+    def code(self):
+        """
+        :return: Code name of the Equipment, eg.: "ESMB-FFT"
+        """
+        return self.name.split(" ")[0]
+
+    @property
+    def detailed_name(self):
+        """
+        :return: Detailed name of the equipment
+        """
+        return " ".join(self.name.split(" ")[1:])
 
 
 class Antenna(db.Model, ModelJsonable):

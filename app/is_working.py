@@ -8,7 +8,6 @@ from sqlalchemy import asc
 from app.exceptions import ApplicationException
 
 
-
 class IsWorking:
     def __init__(self, app=None):
         self.app = None
@@ -20,7 +19,9 @@ class IsWorking:
         self.instruments = []
         self.devices = []
 
-        self.last_connection_update = 60
+        self.instrument_refresh_interval = 20
+        self.refresh_interval = 1
+        self.last_update = 20
 
         if app:
             self.init_app(app)
@@ -29,34 +30,35 @@ class IsWorking:
         app.is_working = self  # Attach is_working instance to current_app context
         self.app = app  # App proxy to be used inside this class
 
-        self.load_static()
-        self.load_static_connection_info()
+        self.load_static()  # Loading static data structure to avoid frequent DB access
 
         self.update()
         self.start_on_thread()
 
     def load_static(self):
         import app
+        import config
         from app.models import db_session
         from app.models import Equipment
+        from app.models import Instrument
+
+        workstation_id = app.kernel().workstation.id
 
         with app.kernel().app.app_context():
+
+            """
+            Loading equipments from DB
+            """
             equipments_query = db_session.query(Equipment).filter_by(
-                workstation_id=app.kernel().workstation.id
+                workstation_id=workstation_id
             ).order_by(asc(Equipment.name)).all()
 
-            self.equipments = []
             for equipment in equipments_query:
-
-                # Splitting up equipment name for frontend use
-                code = equipment.name.split(" ")[0]
-                detail = " ".join(equipment.name.split(" ")[1:])
-
                 self.equipments.append(dict(
                                        id=equipment.id,
                                        slug=equipment.slug,
-                                       name=dict(code=code,
-                                                 detail=detail),
+                                       name=dict(code=equipment.code,
+                                                 detail=equipment.detailed_name),
                                        que_id=equipment.que_id,
                                        visa_addr=equipment.visa_addr,
                                        running_measure=None,
@@ -65,59 +67,58 @@ class IsWorking:
                                        audio=True,
                                       ))
 
-    def load_static_connection_info(self):
-        import app
-        import config
-        from app.models import db_session
-        from app.models import Equipment
-        from app.models import Instrument
-
-        with app.kernel().app.app_context():
+            """
+            Loading instruments from DB
+            """
             instruments_query = db_session.query(Instrument).filter_by(
-                    workstation_id=app.kernel().workstation.id
-                ).order_by(asc(Instrument.name)).all()
+                workstation_id=workstation_id
+            ).order_by(asc(Instrument.name)).all()
 
             for instrument in instruments_query:
                 self.instruments.append(dict(
-                                        slug=instrument.slug,
-                                        name=instrument.name,
-                                        type="NaN",
-                                        visa_addr=instrument.visa_addr,
-                                        state=0
-                                    ))
+                    slug=instrument.slug,
+                    name=instrument.name,
+                    type="NaN",
+                    visa_addr=instrument.visa_addr,
+                    state=0
+                ))
 
-        # TODO: Valami kevésbé beégetett megoldás...
-        '''
+            # TODO: Valami kevésbé beégetett megoldás...
+            '''
             Manually register 
             - system IPs
             - ETH-GPIB converters
-        '''
-        if app.kernel().workstation.id == 1:  # AH-KHRH allomas
-            self.devices.append(dict(slug="eth_gpib1",
-                                     name="ETH-GPIB-1",
-                                     type="IP",
-                                     address=str(config.Config.ETH_GPIB1_HOST),
-                                     state=0))
+            '''
+            if workstation_id == 1:  # AH-KHRH allomas
+                self.devices.append(dict(slug="eth_gpib1",
+                                         name="ETH-GPIB-1",
+                                         type="IP",
+                                         address=str(config.Config.ETH_GPIB1_HOST),
+                                         state=0))
 
-            self.devices.append(dict(slug="eth_gpib2",
-                                     name="ETH-GPIB-2",
-                                     type="IP",
-                                     address=str(config.Config.ETH_GPIB2_HOST),
-                                     state=0))
+                self.devices.append(dict(slug="eth_gpib2",
+                                         name="ETH-GPIB-2",
+                                         type="IP",
+                                         address=str(config.Config.ETH_GPIB2_HOST),
+                                         state=0))
 
-            self.devices.append(dict(slug="storage",
-                                     name="STORAGE szerver",
-                                     type="IP",
-                                     address=str(config.Config.STORAGE_HOST),
-                                     state=0))
-        else:
-            self.devices.append(dict(slug="storage",
-                                     name="STORAGE szerver",
-                                     type="IP",
-                                     address=str(config.Config.STORAGE_HOST),
-                                     state=0))
+                self.devices.append(dict(slug="storage",
+                                         name="STORAGE szerver",
+                                         type="IP",
+                                         address=str(config.Config.STORAGE_HOST),
+                                         state=0))
+            else:
+                self.devices.append(dict(slug="storage",
+                                         name="STORAGE szerver",
+                                         type="IP",
+                                         address=str(config.Config.STORAGE_HOST),
+                                         state=0))
 
     def update_logged_in_users(self):
+        """
+        Update the list of the currently active users
+        :return:
+        """
         import app
         from app.models import User
         with app.kernel().app.app_context():
@@ -135,55 +136,13 @@ class IsWorking:
                     devices=self.devices,
                     instruments=self.instruments)
 
-    def start_on_thread(self):
-        try:
-            self.thread = Thread(target=self.worker)
-            self.thread.daemon = True
-            self.thread.start()
-
-            self.app.logger.info('IsWorking started')
-
-        except BaseException as ex:
-            self.app.logger.error(str(ex))
-            raise ApplicationException(cause=ex, message='Starting IsWorking failed.')
-
-    def update(self):
-        self.update_system_clock()
-        self.update_equipments()
-        self.update_logged_in_users()
-
-        if self.last_connection_update > 20:
-            self.update_devices()
-            self.update_instruments()
-            self.last_connection_update = 0
-
-        self.last_connection_update += self.app.config['IS_WORKING_UPDATE_INTERVAL']
-
-    def worker(self):
-        import app
-        while True:
-            try:
-                self.update()
-            except BaseException as ex:
-                self.app.logger.error('Update is_working failed. %s' % str(ex))
-
-            try:
-                app.kernel().socketio.emit('is_working', self.as_dict())
-            except BaseException as ex:
-                self.app.logger.error('Sending is_working over socket failed. %s' % str(ex))
-
-            time.sleep(self.app.config['IS_WORKING_UPDATE_INTERVAL'])
-
     def update_system_clock(self):
         self.system_clock = dict(date=datetime.now().strftime("%Y-%m-%d"),
                                  time=datetime.now().strftime("%H:%M:%S"))
 
     def update_equipments(self):
-        #todo do here the equipments state request
-        #print('refresh instrument')
         try:
             import app
-            #print('curr equipments:'+str(self.equipments))
             for equipment in self.equipments:
                 slug = equipment['slug']
 
@@ -193,7 +152,6 @@ class IsWorking:
                 equipment['alert_level'] = app.kernel().service(slug).get_alert_level()
 
                 equipment['running_measure'] = running_job['measure_name'] if running_job and equipment['is_running'] else ""
-
 
         except BaseException as ex:
             app.kernel().app.logger.error('Failed to update equipment states. %s' % str(ex))
@@ -230,7 +188,64 @@ class IsWorking:
                     device['state'] = -1
             else:
                 device['state'] = 0
-    
+
+    def update(self):
+        """
+        Update function called every tick by worker process
+        :return:
+        """
+        self.update_system_clock()
+        self.update_equipments()
+        self.update_logged_in_users()
+        self.update_instruments()
+
+        if self.last_update > self.instrument_refresh_interval:
+            self.update_devices()
+            self.update_equipments()
+            self.last_update = 0
+            self.update_instruments()
+
+        self.last_update += self.refresh_interval
+
+    def worker(self):
+        """
+        Worker function runs the IsWorking loop
+        :return:
+        """
+        import app
+        while True:
+            try:
+                self.update()
+            except BaseException as ex:
+                self.app.logger.error('Update is_working failed. %s' % str(ex))
+
+            """
+            Pushing is_working data to Frontend over websocket.
+            """
+            try:
+                app.kernel().socketio.emit('is_working', self.as_dict())
+            except BaseException as ex:
+                self.app.logger.error('Sending is_working over socket failed. %s' % str(ex))
+
+            time.sleep(self.refresh_interval)
+
+    def start_on_thread(self):
+        """
+        Starting the IsWorking working process on a Thread
+        :return:
+        """
+        try:
+            self.thread = Thread(target=self.worker,
+                                 daemon=True,
+                                 name="Thread[ IsWorking ]")
+            self.thread.start()
+
+            self.app.logger.error('IsWorking started on thread: %s ' % self.thread.name)
+
+        except BaseException as ex:
+            self.app.logger.error(str(ex))
+            raise ApplicationException(cause=ex, message='Starting daemon thread IsWorking failed.')
+
     def set_instrument_state(self, slug, state):
         """
             States:
@@ -242,7 +257,10 @@ class IsWorking:
         for instrument in self.instruments:
             if instrument['slug'] == slug:
                 instrument['state'] = state
-        
+
+    """
+    Audio disable/enable functionality
+    """
     def audio_can_play(self, id):
         for equipment in self.equipments:
             if equipment['id'] == id:
