@@ -64,7 +64,7 @@ def inst_test():
     for equipment in equipments:
         rtrn += "<strong>" + equipment.name + "</strong><br>"
         for instrument in equipment.instruments:
-            rtrn += ("-" + instrument.name + "<br>")
+            rtrn += ("-" + instrument.name + ": " + instrument.visa_addr + "<br>")
 
         rtrn += "<hr>"
     return rtrn

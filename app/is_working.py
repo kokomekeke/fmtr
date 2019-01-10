@@ -2,7 +2,7 @@ import time
 import subprocess
 from datetime import datetime
 from threading import Thread
-#from eth_gpib import test_resource_manager
+from eth_gpib import test_resource_manager
 
 from sqlalchemy import asc
 from app.exceptions import ApplicationException
@@ -20,7 +20,7 @@ class IsWorking:
         self.instruments = []
         self.devices = []
 
-        self.last_connection_update = 0
+        self.last_connection_update = 60
 
         if app:
             self.init_app(app)
@@ -32,6 +32,7 @@ class IsWorking:
         self.load_static()
         self.load_static_connection_info()
 
+        self.update()
         self.start_on_thread()
 
     def load_static(self):
@@ -146,23 +147,23 @@ class IsWorking:
             self.app.logger.error(str(ex))
             raise ApplicationException(cause=ex, message='Starting IsWorking failed.')
 
+    def update(self):
+        self.update_system_clock()
+        self.update_equipments()
+        self.update_logged_in_users()
+
+        if self.last_connection_update > 20:
+            self.update_devices()
+            self.update_instruments()
+            self.last_connection_update = 0
+
+        self.last_connection_update += self.app.config['IS_WORKING_UPDATE_INTERVAL']
+
     def worker(self):
         import app
         while True:
             try:
-                self.update_system_clock()
-                self.update_equipments()
-                self.update_logged_in_users()
-                self.update_instruments()
-
-                if self.last_connection_update > 60:
-                    self.update_devices()
-                    self.update_equipments()
-                    self.last_connection_update = 0
-                    self.update_instruments()
-
-                self.last_connection_update += self.app.config['IS_WORKING_UPDATE_INTERVAL']
-
+                self.update()
             except BaseException as ex:
                 self.app.logger.error('Update is_working failed. %s' % str(ex))
 
@@ -198,20 +199,16 @@ class IsWorking:
             app.kernel().app.logger.error('Failed to update equipment states. %s' % str(ex))
 
     def update_instruments(self):
-        # todo do here the equipments state request, instead get from instrument
+        # TODO: do here the equipments state request, instead get from instrument
 
-        #print('refresh instrument:'+str(self.instruments))
         try:
             import app
-            # print('curr equipments:'+str(self.equipments))
             for instrument in self.instruments:
-            #for equipment in self.equipments:
-                #slug = instrument['slug']
+                slug = instrument['slug']
                 visa_addr = instrument['visa_addr']
-                #print(',' + str(visa_addr))
-                #state=test_resource_manager(visa_addr, app.kernel().app.config['RESOURCE_MANAGER'])
-                state=1
-                self.set_instrument_state('narda', state)
+                state = test_resource_manager(visa_addr)
+                self.set_instrument_state(slug, state)
+                print('CURR state:'+str(slug)+';on instr:'+str(state))
 
         except BaseException as ex:
             app.kernel().app.logger.error('Failed to update instrumet states. %s' % str(ex))
@@ -229,7 +226,7 @@ class IsWorking:
                                           stderr=subprocess.DEVNULL)
                     device['state'] = 1
                 except BaseException as ex:
-                    self.app.logger.error('IP equipment did not respond. ( %s )' % str(device['address']))
+                    self.app.logger.warning('IP equipment ( %s ) did not respond.' % str(device['address']))
                     device['state'] = -1
             else:
                 device['state'] = 0
@@ -243,8 +240,8 @@ class IsWorking:
                  2 VISA mode
         """
         for instrument in self.instruments:
-            if instrument.slug == slug:
-                instrument.state = state
+            if instrument['slug'] == slug:
+                instrument['state'] = state
         
     def audio_can_play(self, id):
         for equipment in self.equipments:

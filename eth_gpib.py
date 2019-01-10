@@ -12,8 +12,6 @@ import ipaddress
 from visa import constants as constants_visa
 from app.common import AddressPeel as peel
 
-from app import kernel as app_kernel
-
 
 from app.exceptions import CommunicationError, OpenError
 
@@ -26,14 +24,14 @@ lock_tcp = threading.Lock()
 read_termination=None
 write_termination=None
 
-current_kernel = app_kernel()
+#current_kernel = app_kernel()
 
 #TODO get the status with ICMP, for all host
-def test_resource_manager(current_ip_addr, resource_manager):
+def test_resource_manager(current_ip_addr):
     #print('CURR inst addr to test:' + str(current_ip_addr))
     #print('CURR resource manager:'+str(app_kernel.config['RESOURCE_MANAGER']))
-    #if app_kernel().app.config['RESOURCE_MANAGER'] == 'eth_gpib':
-    if resource_manager == 'eth_gpib':
+    if app.kernel().app.config['RESOURCE_MANAGER'] == 'eth_gpib':
+    #if resource_manager == 'eth_gpib':
         return ResourceManager.test_instrument(current_ip_addr)
     else:
         return 2 # == 'VISA'
@@ -99,7 +97,7 @@ class ResourceManager(Thread):
 
             status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
         except:
-            #app_kernel().app.logger.warning("TCPIP error occured on address:" + str(addr_to_check))
+            app.kernel().app.logger.warning("TCPIP error occured on address:" + str(addr_to_check))
             status = -1
 
         return status
@@ -113,8 +111,8 @@ class ResourceManager(Thread):
         peel_proc = peel(addr_to_check)
         board_type = peel_proc.get_board_type()
         if board_type == 'tcpip':
-                addr_to_check = peel_proc.addr_peel()
-                status=ResourceManager.test(addr_to_check)
+            addr_to_check = peel_proc.addr_peel()
+            status=ResourceManager.test(addr_to_check)
 
         if board_type == 'gpib':
             rm = visa.ResourceManager(ResourceManager.backend_for_phy)
@@ -212,7 +210,7 @@ class ResourceManager(Thread):
                     status=-1
 
 
-        return 1
+        return status
 
 
     class open_resource():
@@ -290,7 +288,7 @@ class ResourceManager(Thread):
 
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
-                        current_kernel.app.logger.warning('ETH GPIB HP open resource exception occured:'+str(ex))
+                        app.kernel().app.logger.warning('ETH GPIB HP open resource exception occured:'+str(ex))
                         lock2.release()
                         raise OpenError
 
@@ -339,7 +337,7 @@ class ResourceManager(Thread):
                         time.sleep(0.5)
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
-                        current_kernel.app.logger.warning('ETH GPIB FFT open resource exception occured:'+str(ex))
+                        app.kernel().app.logger.warning('ETH GPIB FFT open resource exception occured:'+str(ex))
                         lock1.release()
                         raise OpenError
 
@@ -385,7 +383,7 @@ class ResourceManager(Thread):
                         self.card.write(self.addressing)
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
-                        current_kernel.app.logger.warning('USB GPIB open resource exception occured:'+str(ex))
+                        app.kernel().app.logger.warning('USB GPIB open resource exception occured:'+str(ex))
                         raise OpenError
 
 
@@ -401,7 +399,7 @@ class ResourceManager(Thread):
                     except Exception as ex:
                         #this only handle when there is no connected inst to gpib-pci card
                         print('last status:' + str(rm.visalib.last_status))
-                        current_kernel.app.logger.warning('PCI GPIB open resource exception occured:'+str(ex))
+                        app.kernel().app.logger.warning('PCI GPIB open resource exception occured:'+str(ex))
                         raise OpenError
 
 
@@ -431,7 +429,7 @@ class ResourceManager(Thread):
                                                  constants_visa.VI_ASRL_FLOW_NONE)
                 except Exception as ex:
                     print('last status:'+str(rm.visalib.last_status))
-                    current_kernel.app.logger.warning('SERIAL open resource exception occured:' + str(ex))
+                    app.kernel().app.logger.warning('SERIAL open resource exception occured:' + str(ex))
                     raise OpenError
 
                 # Does not bother if we employ for ip socket or simply gpib card
@@ -451,7 +449,7 @@ class ResourceManager(Thread):
                     self.open_resource_tcp()
                 except Exception as ex:
                     #print('last status:'+str(rm.visalib.last_status))
-                    current_kernel.app.logger.warning('TCP/IP open resource exception occured:' + str(ex))
+                    app.kernel().app.logger.warning('TCP/IP open resource exception occured:' + str(ex))
                     #self.card=ex
                     raise OpenError
 
@@ -475,7 +473,7 @@ class ResourceManager(Thread):
 
                         # self.card.write('++auto 1')
                     except Exception as ex_wr:
-                        current_kernel.app.logger.warning('NO OPEN ETH GPIB HP resource:'+str(ex_wr))
+                        app.kernel().app.logger.warning('NO OPEN ETH GPIB HP resource:'+str(ex_wr))
                         lock2.release()
                         raise CommunicationError
 
@@ -493,7 +491,7 @@ class ResourceManager(Thread):
 
                         wr_status = self.write_tcp(string_wr)
                     except Exception as ex_wr:
-                        current_kernel.app.logger.warning('NO OPEN ETH GPIB FFT resource:'+str(ex_wr))
+                        app.kernel().app.logger.warning('NO OPEN ETH GPIB FFT resource:'+str(ex_wr))
                         lock1.release()
                         raise CommunicationError
 
@@ -507,11 +505,11 @@ class ResourceManager(Thread):
                         self.card.write(self.addressing)
                         time.sleep(0.5)
                         #self.card.write(self.addressing)
-                        current_kernel.app.logger.warning("usb gpib for urh:" + str(self.addressing))
+                        app.kernel().app.logger.warning("usb gpib for urh:" + str(self.addressing))
 
                         wr_status =self.card.write(string_wr)
                     except Exception as ex_wr:
-                        current_kernel.app.logger.warning('NO OPEN USB GPIB resource:'+str(ex_wr))
+                        app.kernel().app.logger.warning('NO OPEN USB GPIB resource:'+str(ex_wr))
                         raise CommunicationError
 
                     time.sleep(0.5)
@@ -532,7 +530,7 @@ class ResourceManager(Thread):
                     except Exception as ex_wr:
                         #this case when nothin connect to gpib-pci board
                         self.write_lock.release()
-                        current_kernel.app.logger.warning('GPIB PCI wr error:'+str(ex_wr))
+                        app.kernel().app.logger.warning('GPIB PCI wr error:'+str(ex_wr))
 
                         raise CommunicationError
 
@@ -553,7 +551,7 @@ class ResourceManager(Thread):
 
                 except Exception as ex_wr:
 
-                    current_kernel.app.logger.warning('SERIAL wr error:'+str(ex_wr))
+                    app.kernel().app.logger.warning('SERIAL wr error:'+str(ex_wr))
                     raise  CommunicationError
                 '''
                 # serial handling
@@ -579,7 +577,7 @@ class ResourceManager(Thread):
 
                 except Exception as ex_wr:
                     wr_status = -1
-                    current_kernel.app.logger.warning('TCP/IP resource wr error:'+str(ex_wr))
+                    app.kernel().app.logger.warning('TCP/IP resource wr error:'+str(ex_wr))
 
 
                     raise CommunicationError
@@ -636,7 +634,7 @@ class ResourceManager(Thread):
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
-                        current_kernel.app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
+                        app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
                         lock2.release()
                         raise CommunicationError
 
@@ -652,7 +650,7 @@ class ResourceManager(Thread):
                     try:
                         self.card.write(self.addressing)
                         time.sleep(0.5)
-                        current_kernel.app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+                        app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
 
                         self.card.write('++auto 0')
                         self.card.write(string_qr)
@@ -667,7 +665,7 @@ class ResourceManager(Thread):
 
                     except Exception as ex_qr:
 
-                        current_kernel.app.logger.warning('OCC err gpib usb query:' + str(ex_qr))
+                        app.kernel().app.logger.warning('OCC err gpib usb query:' + str(ex_qr))
                         raise CommunicationError
 
 
@@ -715,7 +713,7 @@ class ResourceManager(Thread):
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
-                        current_kernel.app.logger.warning('OCC error ETH GPIB FFT query:' + str(ex_qr))
+                        app.kernel().app.logger.warning('OCC error ETH GPIB FFT query:' + str(ex_qr))
                         lock1.release()
                         raise CommunicationError
 
@@ -732,7 +730,7 @@ class ResourceManager(Thread):
                             raise CommunicationError
 
                     except Exception as ex_qr:
-                        current_kernel.app.logger.warning('OCC error GPIB PCI query:' + str(ex_qr))
+                        app.kernel().app.logger.warning('OCC error GPIB PCI query:' + str(ex_qr))
                         raise CommunicationError
 
             if self.board_type == 'serial':
@@ -756,7 +754,7 @@ class ResourceManager(Thread):
                             raise CommunicationError
 
                 except Exception as ex_qr:
-                    current_kernel.app.logger.warning('OCC error SERIAL query:'+str(ex_qr))
+                    app.kernel().app.logger.warning('OCC error SERIAL query:'+str(ex_qr))
                     raise CommunicationError
 
                 '''
@@ -780,7 +778,7 @@ class ResourceManager(Thread):
                 try:
                     self.read_str=self.query_tcp(string_qr)
                 except Exception as ex_wr:
-                    current_kernel.app.logger.warning('TCP/IP resource qr error:'+str(ex_wr))
+                    app.kernel().app.logger.warning('TCP/IP resource qr error:'+str(ex_wr))
                     raise CommunicationError
 
             return self.read_str
@@ -875,7 +873,7 @@ class ResourceManager(Thread):
                 self.card.sendall(bytes(self.write_termination.encode()))
 
             except Exception as ex_qr:
-                current_kernel.app.logger.warning('OCC error TCP/IP write:' + str(ex_qr))
+                app.kernel().app.logger.warning('OCC error TCP/IP write:' + str(ex_qr))
                 self.card.close()
                 self.tcp_lock.release()
                 raise
@@ -950,7 +948,7 @@ class ResourceManager(Thread):
 
 
             except Exception as ex_qr:
-                current_kernel.app.logger.warning('OCC error TCP/IP query:' + str(ex_qr))
+                app.kernel().app.logger.warning('OCC error TCP/IP query:' + str(ex_qr))
                 self.card.close()
                 self.tcp_lock.release()
                 raise
