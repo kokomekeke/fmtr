@@ -183,7 +183,7 @@ class ResourceManager(Thread):
                 #TODO open the eth gpib adapter during lock the port
                 print('BOARD req addr:'+str(ResourceManager.first_card_addr))
                 gpib_addr_to_check = peel_proc.addr_peel()
-                lock2.acquire()
+                #lock2.acquire()
                 try:
 
 
@@ -192,8 +192,12 @@ class ResourceManager(Thread):
 
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:'+str(ex))
+                    status=-1
+                    #lock2.release()
 
-                lock2.release()
+                print('finished status request:'+str(status))
+
+                #lock2.release()
 
 
             if int(board_no) == 11:
@@ -209,6 +213,7 @@ class ResourceManager(Thread):
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:'+str(ex))
                     status=-1
+                    lock1.release()
 
 
                 lock1.release()
@@ -260,14 +265,14 @@ class ResourceManager(Thread):
                 try:
                     #TODO request serial status
                     check_ser=serial.Serial(addr_to_check)
-                    print('check_ser:'+str(check_ser.getCTS()))
+                    #print('check_ser:'+str(check_ser.getCTS()))
                     #probably address is enough to obtaiin the proper state
                     card = serial.Serial(str(addr_to_check), rtscts=1)
                     #card.bytesize = serial.SEVENBITS
                     #card.parity = serial.PARITY_ODD
                     cts_pin=card.getCTS() #OK if instr present it is true
 
-                    print('curr pin1 stat:' + str(cts_pin))
+                    #print('curr pin1 stat:' + str(cts_pin))
 
                     card.close()
 
@@ -657,12 +662,8 @@ class ResourceManager(Thread):
 
             if self.board_type == 'gpib':
                 if int(self.board_no) == 10:
-
-
                     print('2 board query' + str(string_qr))
-
-                    # for HP!!!!!!!!!!!!!!!!!!!!!!!!!4
-
+                    # for HP!!!!!!!!!!!!!!!!!!!!!!!!!
                     lock2.acquire()
                     try:
                         self.write_tcp('++eos 3')
@@ -700,7 +701,7 @@ class ResourceManager(Thread):
                         lock2.release()
                         raise CommunicationError
 
-                    print('finish 2 board query:'+str(self.read_str))
+                    #print('finish 2 board query:'+str(self.read_str))
 
                     lock2.release()
 
@@ -977,7 +978,7 @@ class ResourceManager(Thread):
                 '''
                 self.card.send(string_qr.encode())
 
-                print('message:'+str(string_qr))
+                #print('message:'+str(string_qr))
                 self.card.send(self.write_termination.encode())
                 #time.sleep(0.01)
                 list_result = []
@@ -1001,7 +1002,7 @@ class ResourceManager(Thread):
                     if self.read_termination.encode() in data:
                         read_in_str = str(''.join(list_result)).strip(self.read_termination)
                         # print('final evaluation:' + str(read_in_str))
-                        print('SWE FINISH/////////////:' + str(list_result))
+                        #print('SWE FINISH/////////////:' + str(list_result))
                         break
 
                     i_tmo += 1
