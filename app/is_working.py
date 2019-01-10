@@ -240,7 +240,7 @@ class IsWorking:
                                  name="Thread[ IsWorking ]")
             self.thread.start()
 
-            self.app.logger.error('IsWorking started on thread: %s ' % self.thread.name)
+            self.app.logger.info('IsWorking started on thread: %s ' % self.thread.name)
 
         except BaseException as ex:
             self.app.logger.error(str(ex))
