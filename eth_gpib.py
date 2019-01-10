@@ -66,6 +66,7 @@ class ResourceManager(Thread):
 
     @staticmethod
     def prologix_inst_stat(gpib_addr, resource_ip_addr, resource_port):
+
         try:
 
 
@@ -121,7 +122,7 @@ class ResourceManager(Thread):
     @staticmethod
     def test_instrument(addr_to_check):
         #ONLY for VISA compatible instrumet testing
-        print('test ip inst with addr:' + str(addr_to_check))
+        #print('test ip inst with addr:' + str(addr_to_check))
 
         peel_proc = peel(addr_to_check)
         board_type = peel_proc.get_board_type()
@@ -141,48 +142,13 @@ class ResourceManager(Thread):
             if int(board_no) == 10:
                 #TODO open the eth gpib adapter during lock the port
                 print('BOARD req addr:'+str(ResourceManager.second_card_addr))
+                gpib_addr_to_check = peel_proc.addr_peel()
                 lock2.acquire()
                 try:
 
-                    gpib_addr_to_check = peel_proc.addr_peel()
 
-
-                    gpib_eth_card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
-                    gpib_eth_card.connect((ResourceManager.second_card_addr, int(ResourceManager.second_card_port)))
-
-                    gpib_eth_card.settimeout(5)
-
-                    gpib_inst_addr='addr++ '+str(gpib_addr_to_check)+'\n'
-
-                    gpib_eth_card.send(gpib_inst_addr.encode())
-
-                    #gpib_eth_card.send(self.write_termination.encode())
-
-                    poll_instr = 'poll++ ' + str(gpib_addr_to_check) + '\n'
-
-
-                    gpib_eth_card.send(poll_instr.encode())
-
-                    gpib_eth_card.send(('++status').encode())
-                    # time.sleep(0.01)
-                    list_result = []
-                    i_tmo = 0
-                    read_in_str = ''
-
-                    time.sleep(0.001)
-                    data = gpib_eth_card.recv(1000)
-
-                    stringdata = data.decode('utf-8')
-
-                    print('curr recv data:'+str(stringdata))
-                    gpib_rd = read_in_str.strip(';\r')  # (''.join(list_result))
-
-                    gpib_eth_card.close()
-
-                    status=gpib_rd
-
-                    status=1
+                    status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, ResourceManager.first_card_addr,
+                                                                ResourceManager.first_card_port)
 
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:'+str(ex))
@@ -194,50 +160,18 @@ class ResourceManager(Thread):
                 # TODO open the eth gpib adapter during lock the port
 
                 gpib_addr_to_check = peel_proc.addr_peel()
-                lock2.acquire()
+                lock1.acquire()
                 try:
-                    '''
-                    gpib_eth_card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-                    gpib_eth_card.connect((ResourceManager.first_card_addr, int(ResourceManager.second_card_port)))
+                    status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, ResourceManager.first_card_addr, ResourceManager.first_card_port)
 
-                    gpib_eth_card.settimeout(10)
-
-                    gpib_inst_addr = 'addr++ ' + str(gpib_addr_to_check) + '\n'
-
-                    gpib_eth_card.send(gpib_inst_addr.encode())
-
-                    # gpib_eth_card.send(self.write_termination.encode())
-
-                    poll_instr = 'poll++ ' + str(gpib_addr_to_check) + '\n'
-
-                    gpib_eth_card.send(poll_instr.encode())
-
-                    gpib_eth_card.send(('++status').encode())
-                    # time.sleep(0.01)
-                    list_result = []
-                    i_tmo = 0
-                    read_in_str = ''
-
-                    time.sleep(0.001)
-                    data = gpib_eth_card.recv(1000)
-
-                    stringdata = data.decode('utf-8')
-                    gpib_rd = read_in_str.strip(';\r')  # (''.join(list_result))
-
-                    gpib_eth_card.close()
-
-                    status = gpib_rd
-
-                    print('curr recv data:' + str(stringdata))
-                    '''
-                    status=1
 
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:'+str(ex))
+                    status=-1
 
 
-                lock2.release()
+                lock1.release()
 
 
             if int(board_no) == 20:
@@ -248,7 +182,8 @@ class ResourceManager(Thread):
                     card_resource =  rm.open_resource('ASRL/dev/ttyUSB0::INSTR',write_termination='\r\n', read_termination='\n')
 
                     card_resource.timeout = 30000
-                    status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
+                    status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, ResourceManager.first_card_addr,
+                                                                ResourceManager.first_card_port)
                 except Exception as ex:
                     #print('NO available resource:'+str(ex))
 
