@@ -165,8 +165,9 @@ class IsWorking:
                 slug = instrument['slug']
                 visa_addr = instrument['visa_addr']
                 state = test_resource_manager(visa_addr)
+
                 self.set_instrument_state(slug, state)
-                print('CURR state:'+str(slug)+';on instr:'+str(state))
+                #print('CURR state:'+str(slug)+';on instr:'+str(state))
 
         except BaseException as ex:
             app.kernel().app.logger.error('Failed to update instrumet states. %s' % str(ex))
