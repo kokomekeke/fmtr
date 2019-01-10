@@ -198,7 +198,7 @@ class IsWorking:
         self.update_system_clock()
         self.update_equipments()
         self.update_logged_in_users()
-        self.update_instruments()
+        #self.update_instruments()
 
         if self.last_update > self.instrument_refresh_interval:
             self.update_devices()

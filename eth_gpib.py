@@ -65,7 +65,7 @@ class ResourceManager(Thread):
         ResourceManager.second_card_port=second_card_port
 
     @staticmethod
-    def prologix_inst_stat(gpib_addr, resource_ip_addr, resource_port):
+    def prologix_inst_stat_first(gpib_addr, resource_ip_addr, resource_port):
 
         try:
 
@@ -82,7 +82,7 @@ class ResourceManager(Thread):
 
             # gpib_eth_card.send(self.write_termination.encode())
 
-            poll_instr = '++spoll 18'+str(gpib_addr)+'\n'
+            poll_instr = '++spoll '+str(gpib_addr)+'\n'
 
             gpib_eth_card.send(poll_instr.encode())
 
@@ -94,7 +94,7 @@ class ResourceManager(Thread):
             stringdata = data.decode('utf-8')
             read_in_str = str(stringdata).strip('\n')
 
-            #print('result rd string:' + str(read_in_str))
+            print('result rd string:' + str(read_in_str))
             status_byte=int(read_in_str)
             print('status bytes:'+str(status_byte))
             status=1
@@ -102,6 +102,46 @@ class ResourceManager(Thread):
         except Exception as ex_qr:
             print('CURR exc occured')
             status=-1
+
+        return status
+
+    @staticmethod
+    def prologix_inst_stat_second(gpib_addr, resource_ip_addr, resource_port):
+
+        try:
+
+            gpib_eth_card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+            gpib_eth_card.connect((resource_ip_addr, int(resource_port)))
+
+            gpib_eth_card.settimeout(10)
+
+            gpib_inst_addr = '++addr ' + str(gpib_addr) + '\n'
+
+            gpib_eth_card.send(gpib_inst_addr.encode())
+
+            # gpib_eth_card.send(self.write_termination.encode())
+
+            poll_instr = '++spoll ' + str(gpib_addr) + '\n'
+
+            gpib_eth_card.send(poll_instr.encode())
+
+            gpib_eth_card.send(('++status\n').encode())
+
+            # time.sleep(0.01)
+
+            data = gpib_eth_card.recv(1000)
+            stringdata = data.decode('utf-8')
+            read_in_str = str(stringdata).strip('\n')
+
+            print('result rd string:' + str(read_in_str))
+            status_byte = int(read_in_str)
+            print('status bytes:' + str(status_byte))
+            status = 1
+
+        except Exception as ex_qr:
+            print('CURR exc occured')
+            status = -1
 
         return status
 
@@ -141,13 +181,13 @@ class ResourceManager(Thread):
 
             if int(board_no) == 10:
                 #TODO open the eth gpib adapter during lock the port
-                print('BOARD req addr:'+str(ResourceManager.second_card_addr))
+                print('BOARD req addr:'+str(ResourceManager.first_card_addr))
                 gpib_addr_to_check = peel_proc.addr_peel()
                 lock2.acquire()
                 try:
 
 
-                    status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, ResourceManager.first_card_addr,
+                    status = ResourceManager.prologix_inst_stat_first(gpib_addr_to_check, ResourceManager.first_card_addr,
                                                                 ResourceManager.first_card_port)
 
                 except Exception as ex:
@@ -163,7 +203,7 @@ class ResourceManager(Thread):
                 lock1.acquire()
                 try:
 
-                    status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, ResourceManager.first_card_addr, ResourceManager.first_card_port)
+                    status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check, ResourceManager.second_card_addr, ResourceManager.second_card_port)
 
 
                 except Exception as ex:
