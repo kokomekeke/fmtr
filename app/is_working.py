@@ -1,5 +1,6 @@
 import time
 import subprocess
+import eventlet
 from datetime import datetime
 from threading import Thread
 from eth_gpib import test_resource_manager
@@ -19,6 +20,7 @@ class IsWorking:
         self.instruments = []
         self.devices = []
 
+        # Unit: Seconds
         self.instrument_refresh_interval = 20
         self.refresh_interval = 1
         self.last_update = 20
@@ -157,20 +159,24 @@ class IsWorking:
             app.kernel().app.logger.error('Failed to update equipment states. %s' % str(ex))
 
     def update_instruments(self):
-        # TODO: do here the equipments state request, instead get from instrument
+        pool = eventlet.GreenPool(size=10)
 
+        for instrument in self.instruments:
+            pool.spawn(self.update_instrument,
+                       instrument['slug'],
+                       instrument['visa_addr'])
+
+        pool.waitall()
+
+    def update_instrument(self, slug, visa_addr):
         try:
             import app
-            for instrument in self.instruments:
-                slug = instrument['slug']
-                visa_addr = instrument['visa_addr']
-                state = test_resource_manager(visa_addr)
 
-                self.set_instrument_state(slug, state)
-                #print('CURR state:'+str(slug)+';on instr:'+str(state))
+            state = test_resource_manager(visa_addr)
+            self.set_instrument_state(slug, state)
 
         except BaseException as ex:
-            app.kernel().app.logger.error('Failed to update instrumet states. %s' % str(ex))
+            app.kernel().app.logger.error('Failed to update instrument (%s) state. %s' % str(slug, ex))
 
     def update_devices(self):
         """
@@ -198,13 +204,13 @@ class IsWorking:
         self.update_system_clock()
         self.update_equipments()
         self.update_logged_in_users()
-        #self.update_instruments()
 
         if self.last_update > self.instrument_refresh_interval:
+            self.update_instruments()
             self.update_devices()
             self.update_equipments()
+
             self.last_update = 0
-            self.update_instruments()
 
         self.last_update += self.refresh_interval
 
