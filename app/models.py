@@ -1018,7 +1018,6 @@ class EventLogType(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     slug = db.Column(db.String(255))
     category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'))
-    event_log_category = relationship('EventLogCategory', backref=backref("event_types"))
 
 
 class EventLog(db.Model, ModelJsonable):
@@ -1033,11 +1032,8 @@ class EventLog(db.Model, ModelJsonable):
     timestamp = db.Column(db.DateTime(timezone=False))
     approved = db.Column(db.Boolean(), default=False)
 
-    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'))
-    event_log_category = relationship('EventLogCategory', backref=backref("event_logs"))
-
-    type_id = db.Column(db.Integer, db.ForeignKey('event_log_types.id'))
-    event_log_type = relationship('EventLogType', backref=backref("event_logs"))
+    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'), index=True)
+    type_id = db.Column(db.Integer, db.ForeignKey('event_log_types.id'), index=True)
 
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment', backref=backref("events", cascade="all,delete"))
