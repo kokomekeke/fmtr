@@ -176,6 +176,7 @@ class IsWorking:
             self.set_instrument_state(slug, state)
 
         except BaseException as ex:
+            self.log_event(slug)
             app.kernel().app.logger.error('Failed to update instrument (%s) state. %s' % str(slug, ex))
 
     def update_devices(self):
@@ -265,6 +266,18 @@ class IsWorking:
             if instrument['slug'] == slug:
                 instrument['state'] = state
 
+    @staticmethod
+    def log_event(inst_slug):
+        import app
+        from app.models import db_session
+        from app.models import EventLog
+
+        with app.kernel().app.app_context():
+            db_session.add(EventLog(
+                timestamp=datetime.now(),
+                message="Kommunikációs hiba %s műszeren" % inst_slug
+            ))
+            db_session.commit()
     """
     Audio disable/enable functionality
     """
