@@ -173,10 +173,12 @@ class IsWorking:
             import app
 
             state = test_resource_manager(visa_addr)
+            if state == -1:
+                self.log_event(slug)
+
             self.set_instrument_state(slug, state)
 
         except BaseException as ex:
-            self.log_event(slug)
             app.kernel().app.logger.error('Failed to update instrument (%s) state. %s' % str(slug, ex))
 
     def update_devices(self):
@@ -271,7 +273,6 @@ class IsWorking:
         import app
         from app.models import db_session
         from app.models import EventLog
-
         with app.kernel().app.app_context():
             db_session.add(EventLog(
                 timestamp=datetime.now(),
