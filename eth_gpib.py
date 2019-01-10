@@ -12,7 +12,7 @@ import ipaddress
 from visa import constants as constants_visa
 from app.common import AddressPeel as peel
 
-from app import kernel as current_kernel
+from app import kernel as app_kernel
 
 
 from app.exceptions import CommunicationError, OpenError
@@ -26,7 +26,7 @@ lock_tcp = threading.Lock()
 read_termination=None
 write_termination=None
 
-#current_kernel = app_kernel()
+current_kernel = app_kernel()
 
 #TODO get the status with ICMP, for all host
 def test_resource_manager(current_ip_addr, resource_manager):
@@ -123,11 +123,11 @@ class ResourceManager(Thread):
             #print('GPIB status request')
             # todo later select automatically
             if int(board_no) == 10:
-                #TODO open the eth gpib adapter and check the instr status
+                #TODO open the eth gpib adapter during lock the port
                 gpib_addr_to_check = peel_proc.addr_peel()
                 try:
                     card_resource = rm.open_resource('TCPIP::'+ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port+'::SOCKET',write_termination='\n',read_termination='\n')
-
+                    #todo call the locked function
                     card_resource.timeout = 30000
                     #print('END stat req GPIB')
                     status=ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
@@ -136,7 +136,7 @@ class ResourceManager(Thread):
                     status=-1
 
             if int(board_no) == 11:
-                # TODO open the eth gpib adapter and check the instr status
+                # TODO open the eth gpib adapter during lock the port
                 print('open res in hp')
                 gpib_addr_to_check = peel_proc.addr_peel()
                 try:
@@ -164,13 +164,13 @@ class ResourceManager(Thread):
                     status=-1
 
             if (int(board_no) <= 9 and int(board_no) >= 0):
-                #TODO GPIB among 0 and 9
+
                 #gpib_addr = peel_proc.addr_peel()
                 #print('gpib add for check:'+str(gpib_addr))
 
                 try:
                     aval_resources=(rm.list_resources())
-                    #TODO sample resources
+                    #sample resources
                     #aval_resources=('GPIB0::8::INSTR', 'ASRL/dev/ttyS8::INSTR', 'ASRL/dev/ttyS7::INSTR', 'ASRL/dev/ttyS6::INSTR', 'ASRL/dev/ttyS5::INSTR', 'ASRL/dev/ttyS4::INSTR', 'ASRL/dev/ttyS1::INSTR', 'ASRL/dev/ttyS0::INSTR')
 
                     status = -1
@@ -182,7 +182,7 @@ class ResourceManager(Thread):
 
                     #print('exit gpib status:'+str(status))
                 except Exception as ex:
-                    current_kernel.app.logger.warning("PYVISA occured error:"+str(ex))
+                    #current_kernel.app.logger.warning("PYVISA occured error:"+str(ex))
                     status=-1
 
         if board_type == 'serial':
@@ -212,7 +212,7 @@ class ResourceManager(Thread):
                     status=-1
 
 
-        return status
+        return 1
 
 
     class open_resource():
@@ -237,6 +237,7 @@ class ResourceManager(Thread):
             self.read_termination=read_termination
             self.write_termination=write_termination
             self.addr=addr
+            self.tcp_lock=threading.Lock()
 
 
             if self.board_type=='gpib':
@@ -569,12 +570,12 @@ class ResourceManager(Thread):
                     #todo excite maybe it contain some problem
                     self.write_tcp(string_wr)
 
-
                     wr_status=1
 
                 except Exception as ex_wr:
+                    wr_status = -1
                     current_kernel.app.logger.warning('TCP/IP resource wr error:'+str(ex_wr))
-                    wr_status=-1
+
 
                     raise CommunicationError
 
@@ -678,7 +679,7 @@ class ResourceManager(Thread):
                         # self.card.write('++eot_enable 1')
                         self.write_tcp('++eot_char 10')
                         # self.card.write('++eot_char 10')
-                        self.write_tcp('++eos 3')
+                        self.tcp_lock.acquire()  #lock to current instance    self.write_tcp('++eos 3')
                         # self.card.write('++eos 3')
                         self.write_tcp('++eoi 1')
                         # self.card.write('++eoi 1')
@@ -767,8 +768,11 @@ class ResourceManager(Thread):
 
 
             if self.board_type == 'tcpip':
-                    self.query_tcp(string_qr)
-
+                try:
+                    self.read_str=self.query_tcp(string_qr)
+                except Exception as ex_wr:
+                    current_kernel.app.logger.warning('TCP/IP resource qr error:'+str(ex_wr))
+                    raise CommunicationError
 
             return self.read_str
 
@@ -829,7 +833,7 @@ class ResourceManager(Thread):
 
         def open_resource_tcp(self):
 
-            lock_tcp.acquire()
+            self.tcp_lock.acquire() #lock to current instance
 
             card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             card.settimeout(self.timeout)
@@ -840,34 +844,43 @@ class ResourceManager(Thread):
 
             #time.sleep(0.01)
 
-            lock_tcp.release()
+            self.tcp_lock.release()
 
             return 0
 
         def write_tcp(self, string_wr):
 
-            lock_tcp.acquire()
-
-            card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-
-            card.connect((self.ip_addr, int(self.ip_port)))
-            card.settimeout(self.timeout)
 
 
-            card.sendall(bytes(string_wr.encode()))
+            self.tcp_lock.acquire()  # lock to current instance
 
-            card.sendall(bytes(self.write_termination.encode()))
+            try:
+                self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-            card.close()
+                self.card.connect((self.ip_addr, int(self.ip_port)))
+                self.card.settimeout(self.timeout)
 
-            #time.sleep(0.01)
 
-            lock_tcp.release()
+                self.card.sendall(bytes(string_wr.encode()))
+
+                self.card.sendall(bytes(self.write_termination.encode()))
+
+            except Exception as ex_qr:
+                current_kernel.app.logger.warning('OCC error TCP/IP write:' + str(ex_qr))
+                self.card.close()
+                self.tcp_lock.release()
+                raise
+
+            self.card.close()
+
+                #time.sleep(0.01)
+
+            self.tcp_lock.release()
 
             return 0
 
         def query_tcp(self, string_qr):
-            lock_tcp.acquire()
+            self.tcp_lock.acquire()
             #this function retrieve all the required data
             # print("TRY to read:"+str(self.write_termination))
             # print("TRY to read:" + str(self.read_termination))
@@ -877,25 +890,26 @@ class ResourceManager(Thread):
                 # print("TRY to read:"+str(self.write_termination))
                 # print("TRY to read:" + str(self.read_termination))
 
-                card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
                 #print('Curr card:'+str(card))
                 #time.sleep(0.01)
 
                 time.sleep(0.1) #artifical delay
                 #TODO fix connection refuse, probably if we open from more than 1 place
-                card.connect((self.ip_addr, int(self.ip_port)))
-                card.settimeout(self.timeout)
+                self.card.connect((self.ip_addr, int(self.ip_port)))
+                print('curr tmo:'+str(self.timeout))
+                self.card.settimeout(self.timeout)
                 '''
                 try:
                     self.card.connect((self.ip_addr, int(self.ip_port)))
                 except ConnectionRefusedError:
                     current_kernel.app.logger.warning('Occ conn refused err')
                 '''
-                card.send(string_qr.encode())
+                self.card.send(string_qr.encode())
 
-                # print(message)
-                card.send(self.write_termination.encode())
+                print('message:'+str(string_qr))
+                self.card.send(self.write_termination.encode())
                 #time.sleep(0.01)
                 list_result = []
                 i_tmo = 0
@@ -904,7 +918,7 @@ class ResourceManager(Thread):
 
                     # print(termination_char)
                     time.sleep(0.001)
-                    data = card.recv(1000)
+                    data = self.card.recv(1000)
                     # s.close()
 
                     # print("".join(fragments))
@@ -918,7 +932,7 @@ class ResourceManager(Thread):
                     if self.read_termination.encode() in data:
                         read_in_str = str(''.join(list_result)).strip(self.read_termination)
                         # print('final evaluation:' + str(read_in_str))
-                        #print('SWE FINISH/////////////:' + str(list_result))
+                        print('SWE FINISH/////////////:' + str(list_result))
                         break
 
                     i_tmo += 1
@@ -928,12 +942,14 @@ class ResourceManager(Thread):
 
             except Exception as ex_qr:
                 current_kernel.app.logger.warning('OCC error TCP/IP query:' + str(ex_qr))
-                raise CommunicationError
+                self.card.close()
+                self.tcp_lock.release()
+                raise
             #print('/////////////:' + str(read_in_str.strip(str(self.read_termination))))
             self.read_str = read_in_str.strip(';\r')  # (''.join(list_result))
 
-            card.close()
-            lock_tcp.release()
+            self.card.close()
+            self.tcp_lock.release()
 
             return  self.read_str
 

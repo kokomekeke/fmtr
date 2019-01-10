@@ -201,7 +201,7 @@ class IsWorking:
     def update_instruments(self):
         # todo do here the equipments state request, instead get from instrument
 
-        print('refresh instrument:'+str(self.instruments))
+        #print('refresh instrument:'+str(self.instruments))
         try:
             import app
             # print('curr equipments:'+str(self.equipments))
@@ -209,10 +209,10 @@ class IsWorking:
             #for equipment in self.equipments:
                 #slug = instrument['slug']
                 visa_addr = instrument['visa_addr']
-                print(',' + str(visa_addr))
+                #print(',' + str(visa_addr))
                 #state=test_resource_manager(visa_addr, app.kernel().app.config['RESOURCE_MANAGER'])
                 state=1
-                #self.set_instrument_state(slug, state)
+                self.set_instrument_state('narda', state)
 
         except BaseException as ex:
             app.kernel().app.logger.error('Failed to update instrumet states. %s' % str(ex))
