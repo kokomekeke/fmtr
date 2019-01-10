@@ -100,7 +100,7 @@ class ResourceManager(Thread):
             status=1
 
         except Exception as ex_qr:
-            print('CURR exc occured')
+            print('CURR exc occured:'+str(ex_qr))
             status=-1
 
         return status
