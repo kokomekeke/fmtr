@@ -1,5 +1,6 @@
 import numpy as np
 import app
+from app.exceptions import MeasureException
 from equipments.equipment_base import *
 current_kernel = app.kernel()
 class Fft_functions():
@@ -375,7 +376,7 @@ class Fft_functions():
                 spectrum_array.append(item)
             except ValueError as e:
                 #print('convert error')
-                #self.logger.warning('float konvertalasi hiba: %s' % str(e))
+                raise MeasureException
         return spectrum_array
 
 

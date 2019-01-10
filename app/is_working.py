@@ -1,5 +1,4 @@
 import time
-import re
 import subprocess
 from datetime import datetime
 from threading import Thread
@@ -230,10 +229,10 @@ class IsWorking:
                                           stderr=subprocess.DEVNULL)
                     device['state'] = 1
                 except BaseException as ex:
-                    self.app.logger.error('IP equipment did not respond. ( %s )' % str(ex))
-                    device['state'] = 0
+                    self.app.logger.error('IP equipment did not respond. ( %s )' % str(device['address']))
+                    device['state'] = -1
             else:
-                device['state'] = -1
+                device['state'] = 0
     
     def set_instrument_state(self, slug, state):
         """
