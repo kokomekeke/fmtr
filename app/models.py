@@ -40,8 +40,8 @@ equipment_instruments = db.Table(
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
 
-class ModelJsonable():
 
+class ModelJsonable():
     def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
         result = {}
         for key in self.__mapper__.c.keys():
@@ -224,6 +224,7 @@ class Antenna(db.Model, ModelJsonable):
         # TODO: kocskázatos, ha seed változik, ez is.
         return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(
             desc(Antenna.id)).first()
+
 
 class Instrument(db.Model, ModelJsonable):
     __tablename__ = 'instruments'
@@ -1008,6 +1009,21 @@ class UserRoles(db.Model, ModelJsonable):
     role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))
 
 
+class EventLogCategory(db.Model):
+    __tablename__ = "event_log_categories"
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(255))
+
+
+class EventLogType(db.Model):
+    __tablename__ = "event_log_types"
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(255))
+    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'))
+
+
 class EventLog(db.Model, ModelJsonable):
     """
     Esemeny naplo entitas, tarolja az egyes riasztasokhoz tarsitott perzisztalt naploesemenyeket.
@@ -1019,6 +1035,9 @@ class EventLog(db.Model, ModelJsonable):
     message = db.Column(db.String(255), nullable=True)
     timestamp = db.Column(db.DateTime(timezone=False))
     approved = db.Column(db.Boolean(), default=False)
+
+    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'), index=True)
+    type_id = db.Column(db.Integer, db.ForeignKey('event_log_types.id'), index=True)
 
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment', backref=backref("events", cascade="all,delete"))
