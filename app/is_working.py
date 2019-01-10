@@ -166,7 +166,7 @@ class IsWorking:
                        instrument['slug'],
                        instrument['visa_addr'])
 
-        pool.waitall()
+        #pool.waitall()
 
     def update_instrument(self, slug, visa_addr):
         try:
