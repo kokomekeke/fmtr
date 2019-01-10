@@ -497,6 +497,10 @@ class MeasureRun(db.Model, ModelJsonable):
             return LabelMap.get_label_value_map(self.measure.equipment.slug, self.parameters)
 
     @property
+    def mapped_parameters_list(self):
+        return json.dumps([dict(p) for key, p in self.mapped_parameters.items()])
+
+    @property
     def results_query(self):
         return db_session.query(MeasureResult).filter_by(
             measure_run_id=self.id

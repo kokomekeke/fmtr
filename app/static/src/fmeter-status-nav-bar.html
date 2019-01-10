@@ -154,7 +154,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 					url="/api/audio-toggle/">
 			</iron-ajax>
             <template id="bar" is="dom-repeat" items="[[equipmentStates]]" as="eq">
-                    <td>
+                    <td title="[[eq.name.code]] [[eq.name.detail]]: [[eq.running_measure]]">
                         <div class$="[[_computeColor(eq.alert_level, eq.is_running)]]">
                             <div on-tap="navigate" class="equipment-name">[[eq.name.code]]</div>
                             <div on-tap="navigate" class="equipment-detail">[[eq.name.detail]]</div>
