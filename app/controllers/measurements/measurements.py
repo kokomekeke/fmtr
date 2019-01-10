@@ -186,7 +186,7 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str, search_t
 
             measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
                 Equipment.id == equipment.id,
-                Measure.name.like("%" + search_text + "%")
+                Measure.name.ilike("%" + search_text + "%")
             ).order_by(asc(Measure.name))
 
             pagination = Pagination(total_count=measure_query.count(), page=page, per_page=per_page)
