@@ -198,7 +198,7 @@ class DbSeeder(Kernel):
             workstation=ws_tarnok,
             name="ADVANTEST R9211C FFT",
             slug="r9211c_fft_outside",
-            visa_addr="GPIB10::8::INSTR"
+            visa_addr="GPIB11::8::INSTR"
         )
         db.session.add(inst_fft_o)
         db.session.commit()
@@ -235,7 +235,7 @@ class DbSeeder(Kernel):
             workstation=ws_tarnok,
             name="HP 8591E",
             slug="hp",
-            visa_addr="GPIB11::18::INSTR"
+            visa_addr="GPIB10::18::INSTR"
         )
         db.session.add(inst_hp)
         db.session.commit()
@@ -268,7 +268,7 @@ class DbSeeder(Kernel):
         eq_occu_hp.slug = 'occupancy_hp'
         eq_occu_hp.que_id=2
         eq_occu_hp.name = 'HP-8591E Sávfoglaltság vizsgálat'
-        eq_occu_hp.visa_addr = 'GPIB11::18::INSTR'
+        eq_occu_hp.visa_addr = 'GPIB10::18::INSTR'
         eq_occu_hp.port = None
         eq_occu_hp.antennas.append(ant_rohde)
         eq_occu_hp.antennas.append(ant_noant)
@@ -281,7 +281,7 @@ class DbSeeder(Kernel):
         eq_field_strength_hp.slug = 'field_strength_hp'
         eq_field_strength_hp.que_id=2
         eq_field_strength_hp.name = 'HP-8591E Térerősség mérés'
-        eq_field_strength_hp.visa_addr = 'GPIB11::18::INSTR'
+        eq_field_strength_hp.visa_addr = 'GPIB10::18::INSTR'
         eq_field_strength_hp.port = None
         eq_field_strength_hp.antennas.append(ant_rohde)
         eq_field_strength_hp.antennas.append(ant_noant)

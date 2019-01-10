@@ -127,21 +127,39 @@ class ResourceManager(Thread):
                 #TODO open the eth gpib adapter during lock the port
                 gpib_addr_to_check = peel_proc.addr_peel()
                 lock2.acquire()
-                '''
-                addr_to_check = peel_proc.addr_peel()
-                print('open res in hp:' + str(addr_to_check))
-                status = ResourceManager.test(ResourceManager.first_card_addr)
 
-                '''
-                try:
-                    card_resource = rm.open_resource('TCPIP::'+ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port+'::SOCKET',write_termination='\n',read_termination='\n')
-                    #todo call the locked function
-                    card_resource.timeout = 30000
-                    #print('END stat req GPIB')
-                    status=ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
-                except Exception as ex:
-                    print('NO available gpib eth resource:'+str(ex))
-                    status=-1
+                gpib_eth_card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+                gpib_eth_card.connect((ResourceManager.second_card_addr, int(ResourceManager.second_card_port)))
+
+                gpib_eth_card.settimeout(10)
+
+                gpib_inst_addr='addr++ '+str(gpib_addr_to_check)+'\n'
+
+                gpib_eth_card.send(gpib_inst_addr.encode())
+
+                #gpib_eth_card.send(self.write_termination.encode())
+
+                poll_instr = 'poll++ ' + str(gpib_addr_to_check) + '\n'
+
+
+                gpib_eth_card.send(poll_instr.encode())
+
+                gpib_eth_card.send(('++status').encode())
+                # time.sleep(0.01)
+                list_result = []
+                i_tmo = 0
+                read_in_str = ''
+
+                time.sleep(0.001)
+                data = gpib_eth_card.recv(1000)
+
+                stringdata = data.decode('utf-8')
+                gpib_rd = read_in_str.strip(';\r')  # (''.join(list_result))
+
+                gpib_eth_card.close()
+
+                status=gpib_rd
 
                 lock2.release()
 
@@ -150,28 +168,41 @@ class ResourceManager(Thread):
                 # TODO open the eth gpib adapter during lock the port
 
                 gpib_addr_to_check = peel_proc.addr_peel()
-                lock1.acquire()
+                lock2.acquire()
 
-                '''
-                addr_to_check = peel_proc.addr_peel()
-                print('open res in hp:'+str(addr_to_check))
-                status = ResourceManager.test(ResourceManager.first_card_addr)
+                gpib_eth_card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-                '''
-                try:
-                    card_resource = rm.open_resource(
-                        'TCPIP::'+ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port+'::SOCKET',
-                        write_termination='\n',
-                        read_termination='\n')
+                gpib_eth_card.connect((ResourceManager.first_card_addr, int(ResourceManager.second_card_port)))
 
-                    card_resource.timeout = 30000
-                    status = ResourceManager.prologix_inst_stat(gpib_addr_to_check, card_resource)
+                gpib_eth_card.settimeout(10)
 
-                except Exception as ex:
-                    print('NO available resource:'+str(ResourceManager.second_card_addr))
-                    status=-1
+                gpib_inst_addr = 'addr++ ' + str(gpib_addr_to_check) + '\n'
 
-                lock1.release()
+                gpib_eth_card.send(gpib_inst_addr.encode())
+
+                # gpib_eth_card.send(self.write_termination.encode())
+
+                poll_instr = 'poll++ ' + str(gpib_addr_to_check) + '\n'
+
+                gpib_eth_card.send(poll_instr.encode())
+
+                gpib_eth_card.send(('++status').encode())
+                # time.sleep(0.01)
+                list_result = []
+                i_tmo = 0
+                read_in_str = ''
+
+                time.sleep(0.001)
+                data = gpib_eth_card.recv(1000)
+
+                stringdata = data.decode('utf-8')
+                gpib_rd = read_in_str.strip(';\r')  # (''.join(list_result))
+
+                gpib_eth_card.close()
+
+                status = gpib_rd
+
+                lock2.release()
 
 
             if int(board_no) == 20:
@@ -645,13 +676,6 @@ class ResourceManager(Thread):
 
 
                         time.sleep(0.5)
-
-                        self.write_tcp('++auto 0')
-                        self.write_tcp(string_qr)
-                        self.read_str = self.query_tcp('++read eoi')
-
-                        time.sleep(0.5)
-
 
                         self.write_tcp('++auto 0')
                         self.write_tcp(string_qr)

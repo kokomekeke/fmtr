@@ -137,7 +137,7 @@ class EquipmentFieldStrengthHP(Equipment):
                 self.write_instance('RL ' + str(int(mk_lev) + 10))  # set the required reference level
                 self.instance.timeout = 10
                 reference = float(self.query_instance("RL?"))
-                # print('Reference level.....:' + str(reference))
+                print('Reference level.....:' + str(reference))
 
                 # auto attenuation setting
                 if float(mk_lev) >= 0:
@@ -153,7 +153,7 @@ class EquipmentFieldStrengthHP(Equipment):
                 sweep_t= float(('%f' % float(sweep_time)))
                 time.sleep(2 * sweep_t)
 
-
+                print('BEGIN to request TRA?:')
                 trac=str(self.query_instance('TRA?'))
 
 
