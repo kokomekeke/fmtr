@@ -4,7 +4,7 @@ import time
 import socket
 from visa import constants
 import serial
-from eth_gpib import test_resource_manager
+#from eth_gpib import test_resource_manager
 
 
 def with_pyvisa():
@@ -267,6 +267,49 @@ def period_request_test():
         state = test_resource_manager(str(instrument), 'eth_gpib')
         print('curr address:'+str(instrument)+';curr instrument state:'+str(state))
 
+def prologix_request():
+    try:
+        gpib_addr_to_check = 18
+
+        gpib_eth_card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+        gpib_eth_card.connect(('10.0.1.5', int(1234)))
+
+        gpib_eth_card.settimeout(10)
+
+        gpib_inst_addr = '++addr 18\n'
+
+        gpib_eth_card.send(gpib_inst_addr.encode())
+
+        # gpib_eth_card.send(self.write_termination.encode())
+
+        poll_instr = '++spoll 18\n'
+
+        gpib_eth_card.send(poll_instr.encode())
+
+
+        gpib_eth_card.send(('++status\n').encode())
+
+
+        # time.sleep(0.01)
+
+
+        data = gpib_eth_card.recv(1000)
+        stringdata = data.decode('utf-8')
+        read_in_str = str(stringdata).strip('\n')
+
+        print('result rd string:'+str(read_in_str))
+    except Exception as ex_qr:
+        print('CURR exc occured')
+
+    
+        
+        
+
+
+    
+
+
 
 #with_pyvisa()
 #with_socket()
@@ -276,4 +319,5 @@ def period_request_test():
 #test_serial_tmo()
 #test_serial_query_tmo()
 #test_serial_status()
-period_request_test()
+#period_request_test()
+prologix_request()

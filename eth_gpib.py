@@ -65,27 +65,42 @@ class ResourceManager(Thread):
         ResourceManager.second_card_port=second_card_port
 
     @staticmethod
-    def prologix_inst_stat(gpib_addr, resource):
-
-        #find GPIB listeners in prologix module
-        #return value is 0 or -1
-        #todo gpib.listener(BOARD, gpib_addr)
-        print('curr gpib addr:'+str(gpib_addr))
-        #set listen unlisten read the status
-        addressing = '++addr ' + str(gpib_addr)
-        resource.write(addressing)
-        resource.write('++spoll '+str(gpib_addr))
-        status_byte=resource.query('++status')
-        #print('current status on line:'+str(status_byte))
-        #if status_byte
+    def prologix_inst_stat(gpib_addr, resource_ip_addr, resource_port):
         try:
-            status_byte=int(status_byte)
-            print('int status num:'+str(status_byte))
-            status=1
-        except ValueError:
-            print('not gpib connection'+str(status_byte))
-            status=-1
 
+
+            gpib_eth_card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+            gpib_eth_card.connect((resource_ip_addr, int(resource_port)))
+
+            gpib_eth_card.settimeout(10)
+
+            gpib_inst_addr = '++addr '+str(gpib_addr)+'\n'
+
+            gpib_eth_card.send(gpib_inst_addr.encode())
+
+            # gpib_eth_card.send(self.write_termination.encode())
+
+            poll_instr = '++spoll 18'+str(gpib_addr)+'\n'
+
+            gpib_eth_card.send(poll_instr.encode())
+
+            gpib_eth_card.send(('++status\n').encode())
+
+            # time.sleep(0.01)
+
+            data = gpib_eth_card.recv(1000)
+            stringdata = data.decode('utf-8')
+            read_in_str = str(stringdata).strip('\n')
+
+            #print('result rd string:' + str(read_in_str))
+            status_byte=int(read_in_str)
+            print('status bytes:'+str(status_byte))
+            status=1
+
+        except Exception as ex_qr:
+            print('CURR exc occured')
+            status=-1
 
         return status
 
