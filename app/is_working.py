@@ -1,9 +1,9 @@
 import time
 import json
 import subprocess
+import threading
 import eventlet
 from datetime import datetime
-from threading import Thread
 from eth_gpib import test_resource_manager
 
 from sqlalchemy import asc
@@ -252,9 +252,9 @@ class IsWorking:
         :return:
         """
         try:
-            self.thread = Thread(target=self.worker,
-                                 daemon=True,
-                                 name="Thread[ IsWorking ]")
+            self.thread = threading.Thread(target=self.worker,
+                                           daemon=True,
+                                           name="Thread[ IsWorking ]")
             self.thread.start()
 
             self.app.logger.info('IsWorking started on thread: %s ' % self.thread.name)
@@ -286,6 +286,8 @@ class IsWorking:
                 message="Kommunikációs hiba %s műszeren" % inst_slug
             ))
             db_session.commit()
+            db_session.close_session(thread_id=threading.get_ident())
+
     """
     Audio disable/enable functionality
     """
