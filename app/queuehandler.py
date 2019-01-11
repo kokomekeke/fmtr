@@ -179,6 +179,11 @@ class QueueHandler(LoggableMixin):
         '''
         #todo make id from name
         #self.que_id = self.que_id = db_session.query(Equipment).get(self.measure.equipment_id)
+
+        # IsWorking is not
+        if kernel.is_working:
+            kernel.is_working.emit()
+
         socket = socketio
 
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (

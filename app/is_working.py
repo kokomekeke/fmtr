@@ -118,7 +118,7 @@ class IsWorkingDataAccessObject:
 
 
 class IsWorking:
-    REFRESH_INTERVAL = 0.2
+    REFRESH_INTERVAL = 0.3
     INSTRUMENT_REFRESH_INTERVAL = 20
 
     def __init__(self, app=None):
@@ -239,7 +239,7 @@ class IsWorking:
             """
             try:
                 if self.dao.last_dump != self.dao.json:
-                    app.kernel().socketio.emit('is_working', self.dao.mapped_to_dict)
+                    self.emit()
                     self.dao.last_dump = self.dao.json
             except BaseException as ex:
                 self.app.logger.error('Sending is_working over socket failed. %s' % str(ex))
@@ -274,6 +274,10 @@ class IsWorking:
         for instrument in self.dao.instruments:
             if instrument['slug'] == slug:
                 instrument['state'] = state
+
+    def emit(self):
+        import app
+        app.kernel().socketio.emit('is_working', self.dao.mapped_to_dict)
 
     @staticmethod
     def log_event(inst_slug):
