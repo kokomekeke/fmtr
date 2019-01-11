@@ -99,6 +99,8 @@ class Config(object):
 
     LOGGING_LEVEL = logging.WARNING
 
+    # FIXME: Egyes funkciók duplikálva indulnak el
+    USE_RELOADER = False
 
 class DevelopmentConfig(Config):
     NAME = "DEVELOPMENT"

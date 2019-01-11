@@ -1,4 +1,5 @@
 import time
+import json
 import subprocess
 import eventlet
 from datetime import datetime
@@ -9,33 +10,16 @@ from sqlalchemy import asc
 from app.exceptions import ApplicationException
 
 
-class IsWorking:
-    def __init__(self, app=None):
-        self.app = None
-        self.thread = None
-        self.logged_in_users = None
-        self.system_clock = None
+class IsWorkingDataAccessObject:
+    def __init__(self):
+        self.last_dump = ""
 
+        self.logged_in_users = []
         self.equipments = []
         self.instruments = []
         self.devices = []
 
-        # Unit: Seconds
-        self.instrument_refresh_interval = 20
-        self.refresh_interval = 1
-        self.last_update = 20
-
-        if app:
-            self.init_app(app)
-
-    def init_app(self, app):
-        app.is_working = self  # Attach is_working instance to current_app context
-        self.app = app  # App proxy to be used inside this class
-
-        self.load_static()  # Loading static data structure to avoid frequent DB access
-
-        self.update()
-        self.start_on_thread()
+        self.load_static()
 
     def load_static(self):
         import app
@@ -57,17 +41,17 @@ class IsWorking:
 
             for equipment in equipments_query:
                 self.equipments.append(dict(
-                                       id=equipment.id,
-                                       slug=equipment.slug,
-                                       name=dict(code=equipment.code,
-                                                 detail=equipment.detailed_name),
-                                       que_id=equipment.que_id,
-                                       visa_addr=equipment.visa_addr,
-                                       running_measure=None,
-                                       is_running=None,
-                                       alert_level=None,
-                                       audio=True,
-                                      ))
+                    id=equipment.id,
+                    slug=equipment.slug,
+                    name=dict(code=equipment.code,
+                              detail=equipment.detailed_name),
+                    que_id=equipment.que_id,
+                    visa_addr=equipment.visa_addr,
+                    running_measure=None,
+                    is_running=None,
+                    alert_level=None,
+                    audio=True,
+                ))
 
             """
             Loading instruments from DB
@@ -116,6 +100,47 @@ class IsWorking:
                                          address=str(config.Config.STORAGE_HOST),
                                          state=0))
 
+    @property
+    def json(self) -> str:
+        return json.dumps(self.mapped_to_dict)
+
+    @property
+    def mapped_to_dict(self) -> dict:
+        """
+        Get current values from instance
+            for example: current_app.is_working['system_clock']
+        :return: dict of instances current values
+        """
+        return dict(logged_in_users=self.logged_in_users,
+                    equipments=self.equipments,
+                    devices=self.devices,
+                    instruments=self.instruments)
+
+
+class IsWorking:
+    REFRESH_INTERVAL = 0.2
+    INSTRUMENT_REFRESH_INTERVAL = 20
+
+    def __init__(self, app=None):
+        self.app = None
+        self.thread = None
+        self.pool = eventlet.GreenPool(size=10)
+
+        self.dao = IsWorkingDataAccessObject()
+
+        # Unit: Seconds
+        self.stopwatch = 20
+
+        if app:
+            self.init_app(app)
+
+    def init_app(self, app):
+        app.is_working = self  # Attach is_working instance to current_app context
+        self.app = app  # App proxy to be used inside this class
+
+        self.update()
+        self.start_thread()
+
     def update_logged_in_users(self):
         """
         Update the list of the currently active users
@@ -124,28 +149,12 @@ class IsWorking:
         import app
         from app.models import User
         with app.kernel().app.app_context():
-            self.logged_in_users = User.logged_in_users()
-
-    def as_dict(self):
-        """
-        Get current values from instance
-            for example: current_app.is_working['system_clock']
-        :return: dict of instances current values
-        """
-        return dict(system_clock=self.system_clock,
-                    logged_in_users=self.logged_in_users,
-                    equipments=self.equipments,
-                    devices=self.devices,
-                    instruments=self.instruments)
-
-    def update_system_clock(self):
-        self.system_clock = dict(date=datetime.now().strftime("%Y-%m-%d"),
-                                 time=datetime.now().strftime("%H:%M:%S"))
+            self.dao.logged_in_users = User.logged_in_users()
 
     def update_equipments(self):
         try:
             import app
-            for equipment in self.equipments:
+            for equipment in self.dao.equipments:
                 slug = equipment['slug']
 
                 running_job = app.kernel().service('queue_handler_%d' % equipment['que_id']).running_job
@@ -159,14 +168,10 @@ class IsWorking:
             app.kernel().app.logger.error('Failed to update equipment states. %s' % str(ex))
 
     def update_instruments(self):
-        pool = eventlet.GreenPool(size=10)
-
-        for instrument in self.instruments:
-            pool.spawn(self.update_instrument,
-                       instrument['slug'],
-                       instrument['visa_addr'])
-
-        #pool.waitall()
+        for instrument in self.dao.instruments:
+            self.pool.spawn(self.update_instrument,
+                            instrument['slug'],
+                            instrument['visa_addr'])
 
     def update_instrument(self, slug, visa_addr):
         try:
@@ -182,40 +187,40 @@ class IsWorking:
             app.kernel().app.logger.error('Failed to update instrument (%s) state. %s' % str(slug, ex))
 
     def update_devices(self):
+        for device in self.dao.devices:
+            self.pool.spawn(self.update_device, device)
+
+    def update_device(self, device):
         """
             TODO: A kapcsolatok ellenorzeset nem itt ezen a szinten kellene elvegezni.
         """
-        for device in self.devices:
-            if device['type'] == "IP":
-                try:
-                    subprocess.check_call(['ping', '-c 1', '-W 1',
-                                          str(device['address'])],
-                                          stdout=subprocess.DEVNULL,
-                                          stderr=subprocess.DEVNULL)
-                    device['state'] = 1
-                except BaseException as ex:
-                    self.app.logger.warning('IP equipment ( %s ) did not respond.' % str(device['address']))
-                    device['state'] = -1
-            else:
-                device['state'] = 0
+        if device['type'] == "IP":
+            try:
+                subprocess.check_call(['ping', '-c 1', '-W 1',
+                                      str(device['address'])],
+                                      stdout=subprocess.DEVNULL,
+                                      stderr=subprocess.DEVNULL)
+                device['state'] = 1
+            except BaseException as ex:
+                self.app.logger.warning('IP device ( %s ) did not respond.' % str(device['address']))
+                device['state'] = -1
+        else:
+            device['state'] = 0
 
     def update(self):
         """
         Update function called every tick by worker process
         :return:
         """
-        self.update_system_clock()
         self.update_equipments()
-        self.update_logged_in_users()
 
-        if self.last_update > self.instrument_refresh_interval:
+        if self.stopwatch > self.INSTRUMENT_REFRESH_INTERVAL:
+            self.update_logged_in_users()
             self.update_instruments()
             self.update_devices()
-            self.update_equipments()
+            self.stopwatch = 0
 
-            self.last_update = 0
-
-        self.last_update += self.refresh_interval
+        self.stopwatch += self.REFRESH_INTERVAL
 
     def worker(self):
         """
@@ -233,15 +238,17 @@ class IsWorking:
             Pushing is_working data to Frontend over websocket.
             """
             try:
-                app.kernel().socketio.emit('is_working', self.as_dict())
+                if self.dao.last_dump != self.dao.json:
+                    app.kernel().socketio.emit('is_working', self.dao.mapped_to_dict)
+                    self.dao.last_dump = self.dao.json
             except BaseException as ex:
                 self.app.logger.error('Sending is_working over socket failed. %s' % str(ex))
 
-            time.sleep(self.refresh_interval)
+            time.sleep(self.REFRESH_INTERVAL)
 
-    def start_on_thread(self):
+    def start_thread(self):
         """
-        Starting the IsWorking working process on a Thread
+        Starting the IsWorking on a Thread
         :return:
         """
         try:
@@ -264,7 +271,7 @@ class IsWorking:
                  1 minden ok
                  2 VISA mode
         """
-        for instrument in self.instruments:
+        for instrument in self.dao.instruments:
             if instrument['slug'] == slug:
                 instrument['state'] = state
 
@@ -283,11 +290,11 @@ class IsWorking:
     Audio disable/enable functionality
     """
     def audio_can_play(self, id):
-        for equipment in self.equipments:
+        for equipment in self.dao.equipments:
             if equipment['id'] == id:
                 return equipment['audio']
 
     def toggle_audio(self, slug):
-        for equipment in self.equipments:
+        for equipment in self.dao.equipments:
             if equipment['slug'] == slug:
                 equipment['audio'] = not equipment['audio']
