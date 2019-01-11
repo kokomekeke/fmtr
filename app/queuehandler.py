@@ -25,7 +25,7 @@ class QueueHandler(LoggableMixin):
 
         #TODO the measure_name choosen automatically, somehow we should obtain it
 
-        self.measure_name=str(None)
+        self.measure_name = str(None)
         self.que_id = str(None)
 
         super().__init__()
@@ -179,10 +179,6 @@ class QueueHandler(LoggableMixin):
         '''
         #todo make id from name
         #self.que_id = self.que_id = db_session.query(Equipment).get(self.measure.equipment_id)
-
-        # IsWorking is not
-        if kernel.is_working:
-            kernel.is_working.emit()
 
         socket = socketio
 
