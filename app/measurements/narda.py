@@ -112,8 +112,12 @@ class MeasureServiceNarda(MeasureService):
         # self.equipment_params['start_time']=self.get_schedule()
         # self.equipment_params['schedule_type']=self.get_sch_type()
         # print('ez a tipus'+str(self.get_sch_type()))
-        self.min_limit = config['min_limit_f']
-        self.max_limit = config['max_limit_f']
+        try:
+            self.min_limit = config['min_limit_f']
+            self.max_limit = config['max_limit_f']
+        except:
+            self.min_limit=-60
+            self.max_limit=150
 
         super().config_equipment(self.equipment_params)
 

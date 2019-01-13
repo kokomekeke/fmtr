@@ -137,8 +137,12 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.config['stop_f'] = float(self.config['frequency_f']) + (int(self.config['span_f']) / 2)
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
         self.equipment_params['gpib_addr_f'] = self.equipment_db.visa_addr
-        self.min_limit = config['min_limit_f']
-        self.max_limit = config['max_limit_f']
+        try:
+            self.min_limit = config['min_limit_f'] #todo adaptive handling
+            self.max_limit = config['max_limit_f']
+        except:
+            self.min_limit=-60
+            self.max_limit=150
 
         self.additional_inst_id = 4  # Additional eq address
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #

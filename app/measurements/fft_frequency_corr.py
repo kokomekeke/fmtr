@@ -140,8 +140,12 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
         self.equipment_params['ek895_fft_mixer'] = GlobalVar.get(key='ek895_fft_mixer').value
 
-        self.min_limit = config['min_limit_f']
-        self.max_limit = config['max_limit_f']
+        try:
+            self.min_limit = config['min_limit_f'] #todo adaptive handling
+            self.max_limit = config['max_limit_f']
+        except:
+            self.min_limit=-60
+            self.max_limit=150
 
         super().config_equipment(self.equipment_params)
 
