@@ -220,7 +220,8 @@ class ResourceManager(Thread):
                 # TODO open the eth gpib adapter during lock the port
 
                 gpib_addr_to_check = peel_proc.addr_peel()
-                lock1.acquire()
+                event1.wait()
+                event1.clear()
                 try:
 
                     status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check, ResourceManager.second_card_addr, ResourceManager.second_card_port)
@@ -229,10 +230,11 @@ class ResourceManager(Thread):
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:'+str(ex))
                     status=-1
-                    lock1.release()
+                    event1.set()
+                    #lock1.release()
 
-
-                lock1.release()
+                event1.set()
+                #lock1.release()
 
 
             if int(board_no) == 20:
@@ -396,7 +398,9 @@ class ResourceManager(Thread):
                     self.ip_addr=ResourceManager.second_card_addr
                     self.ip_port=ResourceManager.second_card_port
 
-                    lock1.acquire()
+                    #lock1.acquire()
+                    event1.wait()
+                    event1.clear()
 
                     try:
 
@@ -434,11 +438,12 @@ class ResourceManager(Thread):
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
                         app.kernel().app.logger.warning('ETH GPIB FFT open resource exception occured:'+str(ex))
-                        lock1.release()
+                        #lock1.release()
+                        event1.set()
                         raise OpenError
 
-
-                    lock1.release()
+                    event1.set()
+                    #lock1.release()
 
                 if int(self.board_no)==20:
                     # for URH ws, prologix usb-gpib
@@ -583,8 +588,10 @@ class ResourceManager(Thread):
 
                 if int(self.board_no) == 11:
                     # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                    lock1.acquire()
+                    #lock1.acquire()
 
+                    event1.wait()
+                    event1.clear()
                     try:
                         self.write_tcp(self.addressing)
                         time.sleep(0.5)
@@ -594,10 +601,12 @@ class ResourceManager(Thread):
                         wr_status = self.write_tcp(string_wr)
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB FFT resource:'+str(ex_wr))
-                        lock1.release()
+                        #lock1.release()
+                        event1.set()
                         raise CommunicationError
 
-                    lock1.release()
+                    event1.set()
+                    #lock1.release()
 
                 if int(self.board_no) == 20:
                     # for URH ws, usb-gpib
@@ -771,7 +780,9 @@ class ResourceManager(Thread):
                 if int(self.board_no) == 11:
                     #print('1 board query:' + str(string_qr))
                     # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!
-                    lock1.acquire()
+                    #lock1.acquire()
+                    event1.wait()
+                    event1.clear()
                     try:
                         # self.card.write('++mode 1')
 
@@ -811,10 +822,12 @@ class ResourceManager(Thread):
                         time.sleep(0.5)
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB FFT query:' + str(ex_qr))
-                        lock1.release()
+                        #lock1.release()
+                        event1.set()
                         raise CommunicationError
 
-                    lock1.release()
+                    #lock1.release()
+                    event1.set()
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     print('readout from pci instr;'+str(self.card))
 
