@@ -544,6 +544,8 @@ class ResourceManager(Thread):
             if self.board_type == 'tcpip':
                 self.ip_addr = peel_proc.addr_peel()
                 self.ip_port = peel_proc.get_ip_port()
+                self.event_tcp = Event()  # for tcp instruments
+                self.event_tcp.set()
 
                 try:
                     #print('like open RESOURCE')
@@ -682,16 +684,21 @@ class ResourceManager(Thread):
             if self.board_type == 'tcpip':
                 try:
                     #todo excite maybe it contain some problem
+                    self.event_tcp.wait()
+                    self.event_tcp.clear()
                     self.write_tcp(string_wr)
 
                     wr_status=1
 
                 except Exception as ex_wr:
                     wr_status = -1
+                    self.event_tcp.set()
                     app.kernel().app.logger.warning('TCP/IP resource wr error:'+str(ex_wr))
 
 
                     raise CommunicationError
+
+                self.event_tcp.set()
 
             return wr_status
 
@@ -886,10 +893,16 @@ class ResourceManager(Thread):
 
             if self.board_type == 'tcpip':
                 try:
+                    self.event_tcp.wait()
+                    self.event_tcp.clear()
+
                     self.read_str=self.query_tcp(string_qr)
                 except Exception as ex_wr:
                     app.kernel().app.logger.warning('TCP/IP resource qr error:'+str(ex_wr))
+                    self.event_tcp.set()
                     raise CommunicationError
+
+                self.event_tcp.set()
 
             return self.read_str
 
@@ -950,7 +963,7 @@ class ResourceManager(Thread):
 
         def open_resource_tcp(self):
 
-            self.tcp_lock.acquire() #lock to current instance
+            #self.tcp_lock.acquire() #lock to current instance
 
             card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             card.settimeout(self.timeout)
@@ -959,17 +972,13 @@ class ResourceManager(Thread):
 
             card.close()
 
-            #time.sleep(0.01)
-
-            self.tcp_lock.release()
+            #self.tcp_lock.release()
 
             return 0
 
         def write_tcp(self, string_wr):
 
-
-
-            self.tcp_lock.acquire()  # lock to current instance
+            #self.tcp_lock.acquire()  # lock to current instance
 
             try:
                 self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -992,16 +1001,13 @@ class ResourceManager(Thread):
 
                 #time.sleep(0.01)
 
-            self.tcp_lock.release()
+            #self.tcp_lock.release()
 
             return 0
 
         def query_tcp(self, string_qr):
-            self.tcp_lock.acquire()
-            #this function retrieve all the required data
-            # print("TRY to read:"+str(self.write_termination))
-            # print("TRY to read:" + str(self.read_termination))
-            #print('curr ip +port:'+str(self.ip_addr)+';'+str(self.ip_port)+'query str;'+str(string_qr))
+            #self.tcp_lock.acquire()
+
             try:
 
                 # print("TRY to read:"+str(self.write_termination))
@@ -1012,7 +1018,7 @@ class ResourceManager(Thread):
                 #print('Curr card:'+str(card))
                 #time.sleep(0.01)
 
-                time.sleep(0.1) #artifical delay
+                #time.sleep(0.1) #artifical delay
                 #TODO fix connection refuse, probably if we open from more than 1 place
                 self.card.connect((self.ip_addr, int(self.ip_port)))
                 #print('curr tmo:'+str(self.timeout))
@@ -1034,7 +1040,7 @@ class ResourceManager(Thread):
                 while (i_tmo < 1000):
 
                     # print(termination_char)
-                    time.sleep(0.001)
+                    time.sleep(0.0001)
                     data = self.card.recv(1000)
                     # s.close()
 
@@ -1060,13 +1066,13 @@ class ResourceManager(Thread):
             except Exception as ex_qr:
                 app.kernel().app.logger.warning('OCC error TCP/IP query:' + str(ex_qr))
                 self.card.close()
-                self.tcp_lock.release()
+                #self.tcp_lock.release()
                 raise
             #print('/////////////:' + str(read_in_str.strip(str(self.read_termination))))
             self.read_str = read_in_str.strip(';\r')  # (''.join(list_result))
 
             self.card.close()
-            self.tcp_lock.release()
+            #self.tcp_lock.release()
 
             return  self.read_str
 
