@@ -199,11 +199,11 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         self.amp_k_fact = kwargs['amp_k_fact']
         self.current_mixer_k_factor = self.equipment_params['esmb_fft_mixer']
         self.antenna_factor = self.equipment_params['k_factor']
-        left_freq = round(kwargs['obw_data']['left_freq'], 6)
-        right_freq = round(kwargs['obw_data']['right_freq'], 6)
-        self.obw_left_corr=(left_freq- (self.config['frequency_f'] - float(self.esmb_freq)))
-        self.obw_right_corr=right_freq- (self.config['frequency_f'] - float(self.esmb_freq))
 
+        self.obw_left_corr=round(kwargs['obw_data']['left_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error']
+        self.obw_right_corr=round(kwargs['obw_data']['right_freq'], 6) - (self.config['frequency_f'] - float(self.esmb_freq)) - self.equipment_params['esmb_fft_freq_error']
+        #print('diagram left freq:'+str(self.obw_left_corr))
+        #print('diagram right freq:' + str(self.obw_right_corr))
 
 
         obw_data=[]
@@ -244,14 +244,13 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                     y=self.max_limit
                 ))
                 if (float(frequency_corrected_current_x)>=self.obw_left_corr and ((float(frequency_corrected_current_x))<=self.obw_right_corr)):
-
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.max_limit
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.min_limit
                     ))
                 index += 1
@@ -286,13 +285,14 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
                 ))
                 if (float(frequency_corrected_current_x)>=(self.obw_left_corr)) and ((float(frequency_corrected_current_x))<=self.obw_right_corr):
 
+
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.max_limit
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.min_limit
                     ))
 
