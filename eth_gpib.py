@@ -1010,15 +1010,13 @@ class ResourceManager(Thread):
 
             try:
 
-                # print("TRY to read:"+str(self.write_termination))
-                # print("TRY to read:" + str(self.read_termination))
 
                 self.card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-                #print('Curr card:'+str(card))
+                #print('Curr card:'+str(self.card))
                 #time.sleep(0.01)
 
-                #time.sleep(0.1) #artifical delay
+                time.sleep(0.1) #artifical delay
                 #TODO fix connection refuse, probably if we open from more than 1 place
                 self.card.connect((self.ip_addr, int(self.ip_port)))
                 #print('curr tmo:'+str(self.timeout))
@@ -1055,7 +1053,7 @@ class ResourceManager(Thread):
                     if self.read_termination.encode() in data:
                         read_in_str = str(''.join(list_result)).strip(self.read_termination)
                         # print('final evaluation:' + str(read_in_str))
-                        #print('SWE FINISH/////////////:' + str(list_result))
+                        #print('SWE FINISH/////////////:' + str(i_tmo))
                         break
 
                     i_tmo += 1
