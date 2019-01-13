@@ -21,6 +21,10 @@ lock1 = threading.Lock()
 lock2 = threading.Lock()
 lock3 = threading.Lock()
 lock_tcp = threading.Lock()
+event2 = Event() #for hp instrument gpib-eth adapter
+event2.set()
+event1 = Event() #for fft instrument gpib-eth adapter
+event1.set()
 
 read_termination=None
 write_termination=None
@@ -50,8 +54,6 @@ class ResourceManager(Thread):
     def __init__(self, backend):
         self.backend=ResourceManager.backend_for_phy=backend
         Thread.__init__(self)
-
-        global backend_for_later
         rm = visa.ResourceManager(self.backend)
 
     def list_resources(self):
@@ -71,6 +73,7 @@ class ResourceManager(Thread):
 
         try:
 
+            #try to treat with tcp_write/tcp_query
 
             gpib_eth_card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
@@ -96,13 +99,14 @@ class ResourceManager(Thread):
             stringdata = data.decode('utf-8')
             read_in_str = str(stringdata)
 
-            print('result rd string:' + str(read_in_str))
+            #print('result rd string:' + str(read_in_str))
             status_byte=int(read_in_str)
             print('status bytes:'+str(status_byte))
+
             status=1
 
         except Exception as ex_qr:
-            print('CURR exc occured:'+str(ex_qr))
+            #print('CURR exc occured:'+str(ex_qr))
             status=-1
 
         return status
@@ -187,19 +191,15 @@ class ResourceManager(Thread):
                 print('BOARD req addr:'+str(ResourceManager.first_card_addr))
                 gpib_addr_to_check = peel_proc.addr_peel()
 
-                i_l_req=0
-                while(i_l_req<10):
-                    time.sleep(1)
-                    i_l_req+=1
+                #TODO wait for the other thread end
+                event2.wait()
+                event2.clear()
 
-                    print('lock2 stat before req:' + str(lock2))
-                print('finished cycle')
-                lock2.acquire()
+                #lock2.acquire()
 
-                print('run over lock in gpib period req')
+                #print('ACQUIRE gpib 2 in STATUS:' + str(lock2))
 
                 try:
-
 
                     status = ResourceManager.prologix_inst_stat_first(gpib_addr_to_check, ResourceManager.first_card_addr,
                                                                 ResourceManager.first_card_port)
@@ -207,12 +207,13 @@ class ResourceManager(Thread):
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:'+str(ex))
                     status=-1
-                    lock2.release()
+                    event2.set()
+                    #lock2.release()
 
-                print('finished status request:'+str(status))
 
-                lock2.release()
-                print('lock2 stat finish inst req, release:'+str(lock2))
+                #lock2.release()
+                #print('RELEASE gpib 2 in STATUS:' + str(lock2))
+                event2.set()
 
 
             if int(board_no) == 11:
@@ -340,9 +341,10 @@ class ResourceManager(Thread):
                     #print('curr eth gpib addr:' + str(addr))
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     #print('2 board init')
-
-                    lock2.acquire()
-                    print('wrt over acquire in board 2:' + str(lock2))
+                    event2.wait()
+                    event2.clear()
+                    #lock2.acquire()
+                    #print('ACQUIRE gpib 2 in OPEN RES:' + str(lock2))
 
                     try:
                         #self.card = rm.open_resource('TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET', write_termination='\n',read_termination='\n')
@@ -379,11 +381,14 @@ class ResourceManager(Thread):
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
                         app.kernel().app.logger.warning('ETH GPIB HP open resource exception occured:'+str(ex))
-                        lock2.release()
+                        #lock2.release()
+                        event2.set()
                         raise OpenError
 
-                    lock2.release()
-                    print('lock2 stat open res:' + str(lock2))
+                    #lock2.release()
+
+                    #print('RELEASE gpib 2 in OPEN RES:' + str(lock2))
+                    event2.set()
 
                 if int(self.board_no==11):
                     # for FFT!!!!!!!
@@ -552,7 +557,10 @@ class ResourceManager(Thread):
                 if int(self.board_no) == 10:
                     # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     #print('write to hp with:'+str(self.timeout))
-                    lock2.acquire()
+                    event2.wait()
+                    event2.clear()
+                    #lock2.acquire()
+                    #print('ACQUIRE gpib 2 in WRITE:' + str(lock2))
                     try:
                         self.write_tcp(self.addressing)
                         #self.card.write(self.addressing)
@@ -565,11 +573,13 @@ class ResourceManager(Thread):
                         # self.card.write('++auto 1')
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB HP resource:'+str(ex_wr))
-                        lock2.release()
+                        #lock2.release()
+                        event2.set()
                         raise CommunicationError
 
-                    lock2.release()
-                    print('lock2 stat finish inst wrt, release:' + str(lock2))
+                    #lock2.release()
+                    event2.set()
+                    #print('RELEASE gpib 2 in WRITE:' + str(lock2))
 
                 if int(self.board_no) == 11:
                     # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -680,10 +690,12 @@ class ResourceManager(Thread):
 
             if self.board_type == 'gpib':
                 if int(self.board_no) == 10:
-                    print('2 board query' + str(string_qr))
+
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!
-                    lock2.acquire()
-                    print('qry over acquire in board 2:'+str(lock2))
+                    #lock2.acquire()
+                    event2.wait()
+                    event2.clear()
+                    #print('ACQUIRE gpib 2 in QUERY:' + str(lock2))
                     try:
                         self.write_tcp('++eos 3')
 
@@ -717,13 +729,15 @@ class ResourceManager(Thread):
                         time.sleep(0.5)
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
-                        lock2.release()
+                        #lock2.release()
+                        event2.set()
                         raise CommunicationError
 
                     #print('finish 2 board query:'+str(self.read_str))
 
-                    lock2.release()
-                    print('lock2 stat finish inst qry, release:' + str(lock2))
+                    #lock2.release()
+                    event2.set()
+                    #print('RELEASE gpib 2 in QUERY:' + str(lock2))
 
                 if int(self.board_no) == 20:
                     #print('2 board query' + str(string_qr))
@@ -988,7 +1002,7 @@ class ResourceManager(Thread):
                 time.sleep(0.1) #artifical delay
                 #TODO fix connection refuse, probably if we open from more than 1 place
                 self.card.connect((self.ip_addr, int(self.ip_port)))
-                print('curr tmo:'+str(self.timeout))
+                #print('curr tmo:'+str(self.timeout))
                 self.card.settimeout(self.timeout)
                 '''
                 try:

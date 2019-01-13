@@ -212,8 +212,8 @@ class EquipmentOccupancyHP(Equipment):
                         else:
                             trac = trac + ',' + str(act_elem)
                     except (IndexError, ValueError):
-                        print('occured a value or index error')
-                        self.logger.warning('occured a value or index error')
+                        #print('occured a value or index error')
+                        #self.logger.warning('occured a value or index error')
                         act_elem = float('-100.02')
                         if i_err_handle == 1:
                             trac = str(act_elem)
