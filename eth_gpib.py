@@ -8,9 +8,10 @@ import time
 import visa
 import app
 import socket
-import ipaddress
 from visa import constants as constants_visa
 from app.common import AddressPeel as peel
+#from threading import Thread
+#from threading import Lock
 
 
 from app.exceptions import CommunicationError, OpenError
@@ -44,6 +45,7 @@ class ResourceManager(Thread):
     first_card_port=''
     second_card_addr=''
     second_card_port=''
+    print('lock2 stat res:' + str(lock2))
 
     def __init__(self, backend):
         self.backend=ResourceManager.backend_for_phy=backend
@@ -76,23 +78,23 @@ class ResourceManager(Thread):
 
             gpib_eth_card.settimeout(10)
 
-            gpib_inst_addr = '++addr '+str(gpib_addr)+'\n'
+            gpib_inst_addr = '++addr '+str(gpib_addr)+'\r\n'
 
             gpib_eth_card.send(gpib_inst_addr.encode())
 
             # gpib_eth_card.send(self.write_termination.encode())
 
-            poll_instr = '++spoll '+str(gpib_addr)+'\n'
+            poll_instr = '++spoll '+str(gpib_addr)+'\r\n'
 
             gpib_eth_card.send(poll_instr.encode())
 
-            gpib_eth_card.send(('++status\n').encode())
+            gpib_eth_card.send(('++status\r\n').encode())
 
             # time.sleep(0.01)
 
-            data = gpib_eth_card.recv(1000)
+            data = gpib_eth_card.recv(1) #read only 1 byte from adapter
             stringdata = data.decode('utf-8')
-            read_in_str = str(stringdata).strip('\n')
+            read_in_str = str(stringdata)
 
             print('result rd string:' + str(read_in_str))
             status_byte=int(read_in_str)
@@ -164,6 +166,7 @@ class ResourceManager(Thread):
         #ONLY for VISA compatible instrumet testing
         #print('test ip inst with addr:' + str(addr_to_check))
 
+
         peel_proc = peel(addr_to_check)
         board_type = peel_proc.get_board_type()
         if board_type == 'tcpip':
@@ -183,7 +186,18 @@ class ResourceManager(Thread):
                 #TODO open the eth gpib adapter during lock the port
                 print('BOARD req addr:'+str(ResourceManager.first_card_addr))
                 gpib_addr_to_check = peel_proc.addr_peel()
-                #lock2.acquire()
+
+                i_l_req=0
+                while(i_l_req<10):
+                    time.sleep(1)
+                    i_l_req+=1
+
+                    print('lock2 stat before req:' + str(lock2))
+                print('finished cycle')
+                lock2.acquire()
+
+                print('run over lock in gpib period req')
+
                 try:
 
 
@@ -193,11 +207,12 @@ class ResourceManager(Thread):
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:'+str(ex))
                     status=-1
-                    #lock2.release()
+                    lock2.release()
 
                 print('finished status request:'+str(status))
 
-                #lock2.release()
+                lock2.release()
+                print('lock2 stat finish inst req, release:'+str(lock2))
 
 
             if int(board_no) == 11:
@@ -327,6 +342,7 @@ class ResourceManager(Thread):
                     #print('2 board init')
 
                     lock2.acquire()
+                    print('wrt over acquire in board 2:' + str(lock2))
 
                     try:
                         #self.card = rm.open_resource('TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET', write_termination='\n',read_termination='\n')
@@ -367,6 +383,7 @@ class ResourceManager(Thread):
                         raise OpenError
 
                     lock2.release()
+                    print('lock2 stat open res:' + str(lock2))
 
                 if int(self.board_no==11):
                     # for FFT!!!!!!!
@@ -552,6 +569,7 @@ class ResourceManager(Thread):
                         raise CommunicationError
 
                     lock2.release()
+                    print('lock2 stat finish inst wrt, release:' + str(lock2))
 
                 if int(self.board_no) == 11:
                     # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -665,6 +683,7 @@ class ResourceManager(Thread):
                     print('2 board query' + str(string_qr))
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!
                     lock2.acquire()
+                    print('qry over acquire in board 2:'+str(lock2))
                     try:
                         self.write_tcp('++eos 3')
 
@@ -704,6 +723,7 @@ class ResourceManager(Thread):
                     #print('finish 2 board query:'+str(self.read_str))
 
                     lock2.release()
+                    print('lock2 stat finish inst qry, release:' + str(lock2))
 
                 if int(self.board_no) == 20:
                     #print('2 board query' + str(string_qr))
