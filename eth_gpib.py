@@ -120,7 +120,7 @@ class ResourceManager(Thread):
 
         try:
 
-            status = 1#int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+            status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
         except:
             app.kernel().app.logger.warning("TCPIP error occured on address:" + str(addr_to_check))
             status = -1
