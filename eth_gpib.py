@@ -120,7 +120,7 @@ class ResourceManager(Thread):
 
         try:
 
-            status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+            status = 1#int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
         except:
             app.kernel().app.logger.warning("TCPIP error occured on address:" + str(addr_to_check))
             status = -1
@@ -151,12 +151,18 @@ class ResourceManager(Thread):
 
             if int(board_no) == 10:
                 #TODO open the eth gpib adapter during lock the port
-
+                time.sleep(0.2)
                 gpib_addr_to_check = peel_proc.addr_peel()
 
                 #TODO wait for the other thread end
+                time_bef=time.time()
                 event2.wait()
                 event2.clear()
+                time.sleep(0.2)
+
+                time_aft=time.time()
+                print('STATE WAITING:'+str(time_aft-time_bef))
+
                 print('BOARD req addr:' + str(ResourceManager.first_card_addr))
                 #lock2.acquire()
 
@@ -533,8 +539,10 @@ class ResourceManager(Thread):
                 if int(self.board_no) == 10:
                     # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     #print('write to hp with:'+str(self.timeout))
+                    time.sleep(0.05)
                     event2.wait()
                     event2.clear()
+                    time.sleep(0.05)
                     #lock2.acquire()
                     print('ACQUIRE gpib 2 in WRITE:' + str(lock2))
                     try:
@@ -691,10 +699,12 @@ class ResourceManager(Thread):
             if self.board_type == 'gpib':
                 if int(self.board_no) == 10:
 
+                    time.sleep(0.1)
                     # for HP!!!!!!!!!!!!!!!!!!!!!!!!!
                     #lock2.acquire()
                     event2.wait()
                     event2.clear()
+                    time.sleep(0.1)
 
                     print('ACQUIRE gpib 2 in QUERY:' + str(lock2))
                     try:
@@ -705,6 +715,10 @@ class ResourceManager(Thread):
 
                         self.card.timeout = 30000
 
+                        #todo turn off spoll
+                        print('QRY 2 begin')
+
+                        #self.card.write('++spoll 18')
                         self.card.write('++eos 3')
                         self.card.write('++eoi 1')
                         self.card.write('++read_tmo_ms 3000')
@@ -714,6 +728,7 @@ class ResourceManager(Thread):
                         # self.card.write('++read eoi')
                         self.card.write(self.addressing)
                         time.sleep(0.5)
+                        print('QRY 2 middle')
 
                         self.card.write('++auto 0')
                         self.card.write(string_qr)
@@ -721,13 +736,6 @@ class ResourceManager(Thread):
 
                         self.read_str = str(self.card.read())
 
-                        time.sleep(0.5)
-
-                        self.card.write('++auto 0')
-                        self.card.write(string_qr)
-                        self.card.write('++read eoi')
-
-                        self.read_str = str(self.card.read())
 
                         print('res from read:'+str(self.read_str))
 
