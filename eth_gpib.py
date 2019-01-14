@@ -328,9 +328,30 @@ class ResourceManager(Thread):
                         self.card.timeout=self.timeout
                         self.ip_port = ResourceManager.first_card_port
                         self.ip_addr = ResourceManager.first_card_addr
-                        self.open_resource_tcp()
 
-                        
+                        lock2.acquire()
+                        self.card = rm.open_resource(
+                            'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
+                            write_termination='\n',
+                            read_termination='\n')
+
+                        self.card.timeout = self.timeout
+
+                        addr_peeled = peel_proc.addr_peel()
+
+                        self.card.write('++eos 3')
+                        self.card.write('++eoi 1')
+                        self.card.write('++read_tmo_ms 3000')
+                        # self.card.write('++addr 18')
+                        self.card.write('++eot_enable 0')
+                        self.card.write('++mode 1')
+                        self.card.write('++read eoi')
+
+                        # TODO not need addr when you open the resource
+                        self.addressing = '++addr ' + str(addr_peeled)
+                        self.card.write(self.addressing)
+
+                        # buff = self.card.query('++read eoi')
 
                     except Exception as ex:
                         print('last status:' + str(rm.visalib.last_status))
@@ -356,35 +377,29 @@ class ResourceManager(Thread):
 
                     try:
 
-                        #self.card = rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET', write_termination='\n',read_termination='\n')
+                        self.card = rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET', write_termination='\n',read_termination='\n')
 
-                        #self.card.timeout = self.timeout
+                        self.card.timeout = self.timeout
 
                         addr_peeled = peel_proc.addr_peel()
 
                         self.open_resource_tcp()
 
-                        self.write_tcp('++mode 1')
-                        #self.card.write('++mode 1')
-                        self.write_tcp('++eot_enable 1')
-                        #self.card.write('++eot_enable 1')
-                        self.write_tcp('++eot_char 10')
-                        #self.card.write('++eot_char 10')
-                        self.write_tcp('++eos 3')
-                        #self.card.write('++eos 3')
-                        self.write_tcp('++eoi 1')
-                        #self.card.write('++eoi 1')
-                        self.write_tcp('++read_tmo_ms 3000')
-                        #self.card.write('++read_tmo_ms 3000')
+                        self.card.write('++mode 1')
+                        self.card.write('++eot_enable 1')
+                        self.card.write('++eot_char 10')
 
+                        self.card.write('++eos 3')
+                        self.card.write('++eoi 1')
+
+                        self.card.write('++read_tmo_ms 3000')
 
                         # self.card.write('++addr 8')
                         # self.card.write('++read 10')
 
                         # TODO not need addr when you open the resource
                         self.addressing = '++addr ' + str(addr_peeled)
-                        self.write_tcp(self.addressing)
-                        #self.card.write(self.addressing)
+                        self.card.write(self.addressing)
 
                         time.sleep(0.5)
                     except Exception as ex:
@@ -500,8 +515,9 @@ class ResourceManager(Thread):
                 self.event_tcp.set()
 
                 try:
-                    #print('like open RESOURCE')
-                    self.open_resource_tcp()
+                    self.card = rm.open_resource(str(self.addr), read_termination=self.read_termination,
+                                                 write_termination=self.write_termination)
+                    self.card.timeout = self.timeout
                 except Exception as ex:
                     #print('last status:'+str(rm.visalib.last_status))
                     app.kernel().app.logger.warning('TCP/IP open resource exception occured:' + str(ex))
@@ -521,13 +537,13 @@ class ResourceManager(Thread):
                     #lock2.acquire()
                     #print('ACQUIRE gpib 2 in WRITE:' + str(lock2))
                     try:
-                        self.write_tcp(self.addressing)
-                        #self.card.write(self.addressing)
+                        wr_status=self.card.write(self.addressing)
 
-                        #self.card.write('++auto 0')
+                        # self.card.write('++auto 0')
 
-                        wr_status=self.write_tcp(string_wr)
-                        #wr_status =self.card.write(string_wr)
+                        wr_status=self.card.write(string_wr)
+
+                        # self.card.write('++auto 1')
 
                         # self.card.write('++auto 1')
                     except Exception as ex_wr:
@@ -547,12 +563,15 @@ class ResourceManager(Thread):
                     event1.wait()
                     event1.clear()
                     try:
-                        self.write_tcp(self.addressing)
+                        wr_status=self.card.write(self.addressing)
                         time.sleep(0.5)
 
-                        #self.card.write('++auto 0')
+                        # self.card.write('++auto 0')
 
-                        wr_status = self.write_tcp(string_wr)
+                        wr_status=self.card.write(string_wr)
+
+                        # self.card.write('++auto 1')
+
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB FFT resource:'+str(ex_wr))
                         #lock1.release()
@@ -638,7 +657,8 @@ class ResourceManager(Thread):
                     #todo excite maybe it contain some problem
                     self.event_tcp.wait()
                     self.event_tcp.clear()
-                    self.write_tcp(string_wr)
+
+                    self.card.write(str(string_wr))
 
                     wr_status=1
 
@@ -652,7 +672,8 @@ class ResourceManager(Thread):
 
                 self.event_tcp.set()
 
-            return wr_status
+            #return wr_status
+            return 1
 
         def query(self, string_qr):
 
@@ -665,34 +686,24 @@ class ResourceManager(Thread):
                     event2.clear()
                     #print('ACQUIRE gpib 2 in QUERY:' + str(lock2))
                     try:
-                        self.write_tcp('++eos 3')
-
-                        # self.card.write('++eos 3')
-                        self.write_tcp('++eoi 1')
-                        # self.card.write('++eoi 1')
-                        self.write_tcp('++read_tmo_ms 3000')
-                        # self.card.write('++read_tmo_ms 3000')
-                        self.write_tcp('++eot_enable 0')
-                        # self.card.write('++eot_enable 0')
-                        self.write_tcp('++mode 1')
-                        # self.card.write('++mode 1')
-                        self.write_tcp('++auto 0')
-
-                        self.write_tcp('++read eoi')
+                        self.card.write('++eos 3')
+                        self.card.write('++eoi 1')
+                        self.card.write('++read_tmo_ms 3000')
+                        # self.card.write('++addr 18')
+                        self.card.write('++eot_enable 0')
+                        self.card.write('++mode 1')
                         # self.card.write('++read eoi')
-
-
-                        self.write_tcp(self.addressing)
-
-
+                        self.card.write(self.addressing)
                         time.sleep(0.5)
 
-                        self.write_tcp('++auto 0')
-                        self.write_tcp(string_qr)
-                        self.read_str = self.query_tcp('++read eoi')
+                        self.card.write('++auto 0')
+                        self.card.write(string_qr)
+                        self.card.write('++read eoi')
 
 
-                        #print('res from read:'+str(self.read_str))
+                        self.read_str = str(self.card.read())
+
+                        # print('res from read:'+str(self.read_str))
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
@@ -744,7 +755,7 @@ class ResourceManager(Thread):
                     event1.clear()
                     try:
                         # self.card.write('++mode 1')
-
+                        '''
                         self.write_tcp('++mode 1')
                         # self.card.write('++mode 1')
                         self.write_tcp('++eot_enable 1')
@@ -757,26 +768,16 @@ class ResourceManager(Thread):
                         # self.card.write('++eoi 1')
                         self.write_tcp('++read_tmo_ms 3000')
                         # self.card.write('++read_tmo_ms 3000')
+                        '''
 
-
-                        # self.card.write('++addr 8')
-                        # self.card.write('++read 10')
-
-                        # TODO not need addr when you open the resource
-
-                        self.write_tcp(self.addressing)
-
-
-
+                        self.card.write(self.addressing)
                         time.sleep(1)
-                        self.write_tcp('++auto 0')
-                        #self.card.write('++auto 0')
-                        self.write_tcp(string_qr)
-                        #self.card.write(string_qr)
+
+                        self.card.write('++auto 0')
+                        self.card.write(string_qr)
                         time.sleep(1)
-                        self.write_tcp('++read eoi')
-                        #self.card.write('++read eoi')
-                        self.read_str = self.query_tcp('++read eoi')
+                        self.card.write('++read eoi')
+                        self.read_str = self.card.read()
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
@@ -848,7 +849,7 @@ class ResourceManager(Thread):
                     self.event_tcp.wait()
                     self.event_tcp.clear()
 
-                    self.read_str=self.query_tcp(string_qr)
+                    self.read_str = str(self.card.query(str(string_qr)))
                 except Exception as ex_wr:
                     app.kernel().app.logger.warning('TCP/IP resource qr error:'+str(ex_wr))
                     self.event_tcp.set()
