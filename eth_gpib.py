@@ -188,13 +188,13 @@ class ResourceManager(Thread):
 
             if int(board_no) == 10:
                 #TODO open the eth gpib adapter during lock the port
-                print('BOARD req addr:'+str(ResourceManager.first_card_addr))
+
                 gpib_addr_to_check = peel_proc.addr_peel()
 
                 #TODO wait for the other thread end
                 event2.wait()
                 event2.clear()
-
+                print('BOARD req addr:' + str(ResourceManager.first_card_addr))
                 #lock2.acquire()
 
                 #print('ACQUIRE gpib 2 in STATUS:' + str(lock2))

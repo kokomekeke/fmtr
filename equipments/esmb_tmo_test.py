@@ -14,7 +14,7 @@ def with_pyvisa():
 
     inst=rm.open_resource("TCPIP::10.0.1.6::5555::SOCKET", write_termination='\n', read_termination='\n')
 
-    inst.timeout=25000
+    inst.timeout=25
     #inst.set_visa_attribute(constants.VI_ATTR_TMO_VALUE, 1)
     print('begin to read')
     i=1
@@ -311,7 +311,7 @@ def prologix_request():
 
 
 
-#with_pyvisa()
+with_pyvisa()
 #with_socket()
 #nra_request()
 #test_gpib_tmo()
@@ -320,4 +320,4 @@ def prologix_request():
 #test_serial_query_tmo()
 #test_serial_status()
 #period_request_test()
-prologix_request()
+#prologix_request()
