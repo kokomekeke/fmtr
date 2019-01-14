@@ -40,7 +40,7 @@ class EquipmentFieldStrengthHP(Equipment):
         try:
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
-            self.instance.timeout = 10
+            self.instance.timeout = 20000
 
             #self.write_instance('IP')
 
@@ -116,7 +116,7 @@ class EquipmentFieldStrengthHP(Equipment):
             if self.instance is None:
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
-                self.instance.timeout=10
+                self.instance.timeout=20000
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
             self.logger.warning('HP-FS , occured error during the communication, in meas config')
@@ -135,7 +135,7 @@ class EquipmentFieldStrengthHP(Equipment):
                 self.write_instance('MKOFF ALL')
 
                 self.write_instance('RL ' + str(int(mk_lev) + 10))  # set the required reference level
-                self.instance.timeout = 10
+                self.instance.timeout = 20000
                 reference = float(self.query_instance("RL?"))
                 print('Reference level.....:' + str(reference))
 
