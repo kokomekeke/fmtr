@@ -81,7 +81,7 @@ class MeasureServiceOccupancyHP(MeasureService):
 
     @property
     def vertical_title(self):
-        return 'dBuV/m'
+        return 'Térerősség [dBuV/m]'
 
     def apply_horizontal_axis(self, figurine):
         pass
@@ -89,11 +89,28 @@ class MeasureServiceOccupancyHP(MeasureService):
     def apply_vertical_axis(self, figurine):
         pass
 
+    @property
+    def presentation(self):
+        return [
+            dict(
+                id='chart',
+                slug=self.name,
+                result_name=self.client_result_name,
+                handler_name=self.client_handler_name,
+                data_key='chart',
+                labels_key='labels',
+                horizontal_title=self.horizontal_title,
+                vertical_title=self.vertical_title,
+                # horizontal_unit='s',
+                # vertical_unit='s',
+            )
+        ]
+
     def config_equipment(self, config):
         print("configing eq in occupancy hp:" + str(config))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
-        self.equipment_params['gpib_addr_f'] = self.equipment_db.ip_addr
+        self.equipment_params['gpib_addr_f'] = self.equipment_db.visa_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.config['step'] = round(
             (int(self.config['stop_f']) - int(self.config['start_f'])) / (int(self.config['no_val_f']) - 1), 2)

@@ -3,6 +3,7 @@ import datetime
 from app import render_without_request
 from app.label_map import TypeLabelMap
 from app.measurements.base import *
+from app.common import Alert
 
 
 @kernel.service_decorator('gps_request')
@@ -15,11 +16,19 @@ class MeasureServiceGPSRequest(MeasureService):
     measure_results = []
     amp_k_fact = 0
     min_limit=0
-    max_limit=360
+    max_limit=2
 
     equipment_param_keys = [
         'interval',
         'period'
+    ]
+
+    alerts = [
+        Alert(
+            name='locked_level',
+            min_param='min_limit_f',
+            max_param='max_limit_f'
+        ),
     ]
 
     def __init__(self):
@@ -40,11 +49,12 @@ class MeasureServiceGPSRequest(MeasureService):
         pass
 
     def config_equipment(self, config):
-        print("configin eq in gps")
+        print("configin eq in gps"+str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['port_f'] = self.equipment_db.port
+        self.equipment_params['ip_addr_f'] = self.equipment_db.visa_addr
+        self.min_limit = config['min_limit_f']
+        self.max_limit = config['max_limit_f']
 
 
         super().config_equipment(self.equipment_params)
@@ -162,11 +172,14 @@ class MeasureServiceGPSRequest(MeasureService):
             **kwargs,
             data=self.session.data['chart_e'],
             data_h=self.session.data['chart_n'],
-            labels=self.get_labels_for_chart()
+            labels=self.get_labels_for_chart(),
         )
 
     def map_live_data(self, **kwargs):
-        values = [float(d['y']) for d in self.session.data['chart_e']]
+        values_e = [float(d['y']) for d in self.session.data['chart_e']]
+        values_n = [float(d['y']) for d in self.session.data['chart_n']]
+        values=values_e+values_n
+        #print('CURR min:'+str(min(values)))
         return dict(
             **kwargs,
             min=min(values),

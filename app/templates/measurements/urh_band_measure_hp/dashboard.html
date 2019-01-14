@@ -51,7 +51,9 @@
     <div class="row">
         {{ form.no_val_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
-            <p class="form-control-static input-sm">401</p>
+            <div class="input-group input-group-sm">
+                {{ form.no_val_f(class='form-control', type='number', min=101, max=8192) }}
+            </div>
         </div>
     </div>
 </div>

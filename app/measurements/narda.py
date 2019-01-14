@@ -77,7 +77,7 @@ class MeasureServiceNarda(MeasureService):
 
     @property
     def vertical_title(self):
-        return 'dBuV/m'
+        return 'Térerősség [dBuV/m]'
 
     def apply_horizontal_axis(self, figurine):
         pass
@@ -85,12 +85,29 @@ class MeasureServiceNarda(MeasureService):
     def apply_vertical_axis(self, figurine):
         pass
 
+    @property
+    def presentation(self):
+        return [
+            dict(
+                id='chart',
+                slug=self.name,
+                result_name=self.client_result_name,
+                handler_name=self.client_handler_name,
+                data_key='chart',
+                labels_key='labels',
+                horizontal_title=self.horizontal_title,
+                vertical_title=self.vertical_title,
+                # horizontal_unit='s',
+                # vertical_unit='s',
+            )
+        ]
+
     def config_equipment(self, config):
         self.logger.info("Configure equipment %s: %s" % (self.name, str(config)))
         self.config = config
         self.equipment_params = {i: config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['port_f'] = self.equipment_db.port
+        self.equipment_params['ip_addr_f'] = self.equipment_db.visa_addr
+
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         # self.equipment_params['start_time']=self.get_schedule()
         # self.equipment_params['schedule_type']=self.get_sch_type()
@@ -188,7 +205,7 @@ class MeasureServiceNarda(MeasureService):
 
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in kwargs['chart']]
-        print('current values:'+str(values))
+        self.logger.debug('current values:'+str(values))
 
         return dict(
             **kwargs,
@@ -217,10 +234,8 @@ class MeasureServiceNarda(MeasureService):
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.data
-        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S')] + [self._calculate_actual_value(
-            measure_result=measure_result,
-            k_factor=k_factor,
-            value=d) for d in data['result']]
+        return [datetime.fromtimestamp(data['time']).strftime('%H:%M:%S'),
+                data['result']]
 
     def map_markers(self, index, marker):
         return [
@@ -229,3 +244,27 @@ class MeasureServiceNarda(MeasureService):
             str(self._convert_data(self.strip_unit(marker['label']))),  # Tererosseg
             str(marker['text']),  # Comment
         ]
+
+    def save_result(self, data, chart_data, additional_calculation):
+        self.logger.info("%s saving results for run[%s]" % (self.name, self.measure_run_id))
+
+        # FIXME: miért nem az entitás property-ja kodolja?
+        measure_result = MeasureResult(
+            created_at=datetime.now(),
+            chart_data=jsonpickle.encode(chart_data),
+            additional_calculation=additional_calculation,
+            measure_run_id=self.measure_run_id,
+        )
+
+        # Processing raw data before commit to DB.
+        data['result'] = ",".join([self._calculate_actual_value(
+                                    k_factor=20.9,
+                                    measure_result=measure_result,
+                                    value=d) for d in data['result']])
+
+        measure_result.results = jsonpickle.encode(data)
+
+        db_session.add(measure_result)
+        db_session.commit()
+
+        return measure_result

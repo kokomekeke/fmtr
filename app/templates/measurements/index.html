@@ -4,10 +4,9 @@
 
 {% block head_scripts %}
 <link rel="import" href="{{ url_for('static', filename='src/fmeter-measure-index-view.html') }}">
-<script type="text/javascript"
-        src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
+<link rel="import" href="{{ url_for('static', filename='src/fmeter-marker-view.html') }}">
+<script type="text/javascript" src="{{ url_for('static', filename='js/measurements/' + equipment.slug + '.js') }}"></script>
 <script type="text/javascript" src="{{ url_for('static', filename='js/measurements/measurement_list.js') }}"></script>
-
 {% endblock %}
 
 
@@ -16,29 +15,30 @@
 
 {% block body %}
 
-{% include 'widgets/dash/horizontal.html' %}
+<fmeter-status-nav-bar
+    equipment-states="{{ equipment_states }}">
+</fmeter-status-nav-bar>
 
 <div id="alerts">
     {% include 'partials/flashes.html' %}
 </div>
 
 {% if current_user.has_role(role='administrator') or current_user.has_equipment_permission(equipment_id=equipment.id) %}
-<div class="well well-smt">
+<div>
     <div class="form-inline pull-right">
         <div class="form-group text-right">
             <a href="{{ url_for('measurements.measurements.main_create_measurement', equipment_slug=equipment.slug) }}"
-               class="btn btn-primary">Új mérés</a>
+               class="sgx-btn sgx-btn-blue"
+               target="_blank">Új mérés</a>
         </div>
     </div>
-    <h2 class="title">
+    <h3 class="measure-title">
         {{ equipment.name }}
-    </h2>
+    </h3>
 </div>
 {% endif %}
 
-<div class="row">
-
-
+<div class="fix_measure_index_view_margin">
     <fmeter-measure-index-view
             id="measureIndexView"
             fake-measure-schedule-index-endpoint="{{ url_for('measurements.measurements.api_schedule_index', measure_id=0) }}"
@@ -55,20 +55,15 @@
             batch-export-endpoint="{{ url_for('measurements.measurements.export_batch', equipment_slug=equipment.slug) }}"
             total-count="{{ total_count }}">
         <div slot="content">
-            <div class="panel panel-default">
-                <div class="panel-heading">Aktuális mérés</div>
-                <div class="panel-body">
-                    <canvas id="{{ equipment.slug }}_chart" width="500" height="300"></canvas>
+            <div class="slim-card">
+                <div class="card-header">Aktuális mérés</div>
+                <div>
+                    <canvas id="{{ equipment.slug }}_chart" width=500" height="300"></canvas>
                 </div>
             </div>
             <div id="live-queue"></div>
         </div>
         <div slot="well">
-            {% if measures %}
-            {% include 'partials/measurements/index/export_well.html' %}
-            {% else %}
-            <p>Még nincs felvett mérés.</p>
-            {% endif %}
         </div>
     </fmeter-measure-index-view>
 </div>
@@ -86,7 +81,7 @@
         queue.init();
 
         let chart = new {{ handler_name }}('{{ equipment.slug }}', '{{ equipment.slug }}_chart', null, null, socket);
-        console.debug('{{ equipment.slug }}', 'create socket client to', '#{{ equipment.slug }}_chart')
+        console.debug('{{ equipment.slug }}', 'create socket client to', '#{{ equipment.slug }}_chart');
         chart.init();
 
         let measureList = new MeasurementList(
@@ -95,24 +90,6 @@
             '{{ url_for('schedule.edit', schedule_id='__id__') }}',
 
         );
-
-
-        // jelenleg aktiv panel nyitasa, eredmeny megnyitasa es scroll oda
-            {% if opened_measure_id %}
-                if ($(document).ready) {
-                    console.debug('document-read event on index page', e);
-                    $('#trigger_meas_pane-{{ opened_measure_id }}').click();
-                    $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').tab('show');
-                    $('.nav-tabs a[href="#results-{{ opened_measure_id }}"]').get(0).scrollIntoView();
-                }
-            {% endif %}
-
-
-
-
-
-
-
 
 </script>
 {% endblock %}

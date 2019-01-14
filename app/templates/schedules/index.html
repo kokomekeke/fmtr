@@ -3,56 +3,59 @@
 {% block title %} Beütemezett mérések {% endblock %}
 
 {% block body %}
-    <h2 class="title" >Ütemezett mérések</h2>
+    <h3 class="title" >Ütemezett mérések</h3>
+    <div class="card">
 
-    <div id="alerts">
-        {% include 'partials/flashes.html' %}
-    </div>
-    {% include 'partials/schedules/filter_well.html' %}
-    <table class="table table-striped table-hover" id="measures">
-    <thead>
-        <tr>
-            <th  style="cursor: pointer; width: 20%">Mérés neve</th>
-            <th  style="cursor: pointer; width: 10%">Mérés típusa</th>
-            <th  style="cursor: pointer; width: 10%">{{ sched_form.run_date.label }}</th>
-            <th  style="cursor: pointer; width: 10%">{{ sched_form.end_date.label }}</th>
-            <th  style="cursor: pointer; width: 10%">Következő futás</th>
-            <th  style="cursor: pointer; width: 10%">{{ sched_form.type.label }}</th>
-            <th  style="cursor: pointer; width: 10%">Futás típusa</th>
-            <th  style="cursor: pointer; width: 10%">Aktuális státusz</th>
-            <th class="text-right">Műveletek</th>
-        </tr>
-    </thead>
-    <tbody>
 
-    {% for schedule in schedules %}
-        <tr>
-            <td>{{ schedule.measure.name }} (#{{ schedule.measure.id }})</td>
-            <td>
-                {{ schedule.equipment.name }}
-            </td>
-            <td>{{ schedule.start_date }}</td>
-            <td>{{ schedule.end_date }}</td>
-            <td>{{ schedule.job.next_run_time|datetime if schedule.job and schedule.job.next_run_time else 'Never' }}</td>
-            <td>
-                {{ schedule.get_type() }}
-                {% if schedule.type == 'interval' %}
-                    <br>
-                    <small>{{ schedule.get_type_meta() }}</small>
-                {% endif %}
-            </td>
-            <td>
-                {{ schedule.get_run_type() }}
-            </td>
-            <td>{{ 'Enabled' if schedule.status else 'Disabled' }}</td>
-            <td class="text-right">
-                <form action="{{ url_for('schedule.delete', id=schedule.id) }}" class="inline-form" method="POST" onsubmit="return confirm('Are you sure?')">
-                    <input type="hidden" name="_method" value="DELETE" />
-                    <button type="submit" class="btn btn-danger btn-sm">Törlés</button>
-                </form>
+        <div id="alerts">
+            {% include 'partials/flashes.html' %}
+        </div>
+        {% include 'partials/schedules/filter_well.html' %}
+        <table class="table table-striped table-hover" id="schedules">
+        <thead>
+            <tr>
+                <th  style="cursor: pointer; width: 20%">Mérés neve</th>
+                <th  style="cursor: pointer; width: 10%">Mérés típusa</th>
+                <th  style="cursor: pointer; width: 10%">{{ sched_form.run_date.label }}</th>
+                <th  style="cursor: pointer; width: 10%">{{ sched_form.end_date.label }}</th>
+                <th  style="cursor: pointer; width: 10%">Következő futás</th>
+                <th  style="cursor: pointer; width: 10%">{{ sched_form.type.label }}</th>
+                <th  style="cursor: pointer; width: 10%">Futás típusa</th>
+                <th  style="cursor: pointer; width: 10%">Aktuális státusz</th>
+                <th class="text-right">Műveletek</th>
+            </tr>
+        </thead>
+        <tbody>
 
-            </td>
-        </tr>
+        {% for schedule in schedules %}
+            <tr>
+                <td>{{ schedule.measure.name }} (#{{ schedule.measure.id }})</td>
+                <td>
+                    {{ schedule.equipment.name }}
+                </td>
+                <td>{{ schedule.start_date }}</td>
+                <td>{{ schedule.end_date }}</td>
+                <td>{{ schedule.job.next_run_time|datetime if schedule.job and schedule.job.next_run_time else 'Never' }}</td>
+                <td>
+                    {{ schedule.get_type() }}
+                    {% if schedule.type == 'interval' or schedule.type == 'infinite' %}
+                        <br>
+                        <small>{{ schedule.get_type_meta() }}</small>
+                    {% endif %}
+                </td>
+                <td>
+                    {{ schedule.get_run_type() }}
+                </td>
+                <td>{{ 'Enabled' if schedule.status else 'Disabled' }}</td>
+                <td class="text-right">
+                    <form action="{{ url_for('schedule.delete', id=schedule.id) }}" class="inline-form" method="POST">
+                        <input type="hidden" name="_method" value="DELETE" />
+                        <button type="button" class="schedule_delete btn btn-danger btn-sm">Törlés</button>
+                    </form>
+
+                </td>
+            </tr>
+        </div>
     {% endfor %}
 
     </tbody>
@@ -60,8 +63,9 @@
 
 <script>
 $(document).ready(function() {
-    $('#measures').DataTable( {
+    $('#schedules').DataTable( {
         "order": [[ 2, "desc" ]],
+
         initComplete: function () {
             this.api().columns().every( function () {
                 var column = this;
@@ -80,7 +84,32 @@ $(document).ready(function() {
                 column.data().unique().sort().each( function ( d, j ) {
                     select.append( '<option value="'+d+'">'+d+'</option>' )
                 } );
-            } );
+            });
+
+            let self = this;
+            $('.schedule_delete').on('click', (event) => {
+				let deleteConfirm = confirm("Törölni szeretné az ütemezést: " + $(this).parent().parent().parent().find("td")[0].innerHTML);
+				if (!deleteConfirm) return false;
+                $.ajax({
+                    url: event.currentTarget.parentElement.action,
+                    type : "DELETE",
+                    dataType : 'json',
+                    success : function(result) {
+                        console.log(result);
+                        let url = '{{ url_for('schedule.index', from_str = '__FROM__', to_str = '__TO__') }}';
+                        let DATE_FROM_FIELD_VAL = $("#from").val();
+                        let DATE_TO_FIELD_VAL = $("#to").val();
+                        url = url.replace("__FROM__", DATE_FROM_FIELD_VAL.replace(" ", "_"));
+                        url = url.replace("__TO__", DATE_TO_FIELD_VAL.replace(" ", "_"));
+                        console.debug("filter schedules from after delete", DATE_FROM_FIELD_VAL, "to", DATE_TO_FIELD_VAL);
+                        window.location.href = url;
+                    },
+                    error: function(xhr, resp, text) {
+                        console.error(xhr, resp, text);
+                    }
+                });
+            });
+
         }
     } );
 } );

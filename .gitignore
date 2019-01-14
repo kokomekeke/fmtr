@@ -130,3 +130,7 @@ app/static/node_modules/
 app/static/bower_components/
 
 **/*.log
+
+testresults.xml
+coverage.xml
+*.rej

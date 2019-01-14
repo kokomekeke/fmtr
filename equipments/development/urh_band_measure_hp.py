@@ -20,7 +20,7 @@ class EquipmentURHBandMeasureHP(Equipment):
         self.sch_typ=sch_typ
 
 
-    def measure(self, parameters):
+    def measure(self, parameters, adam_measure):
 
         print('all hp meas parameters' + str(parameters))
         self.check_parameters(["gpib_addr_f", "interval", "period"], parameters)
@@ -39,6 +39,11 @@ class EquipmentURHBandMeasureHP(Equipment):
             yield dict(
                 time=start_time,
                 result=(', '.join([str(random.randint(-120, -80)) for k in range(no_of_values)]).strip("\r\n\t").split(',')),
+                obw_data=dict(
+                    left_freq=1.0,
+                    right_freq=1.0,
+                    band=1.0,
+                ),
                 sweep_time=random.randint(0, 100)
             )
 

@@ -1,0 +1,74 @@
+from flask import render_template, redirect, request, url_for, current_app, Blueprint
+from flask_login import login_user, logout_user, current_user
+from flask_principal import Identity, identity_changed
+
+from app.models import db_session
+from app.models import User
+from app.forms.login_form import LoginForm
+from app.utils import public_route
+
+blueprint = Blueprint(
+    'auth',
+    __name__,
+    template_folder='../templates'
+)
+
+
+@blueprint.route("/login", methods=["GET", "POST"])
+@public_route
+def login():
+    """
+    Log-in the user
+    """
+    form = LoginForm()
+
+    if request.method == 'POST':
+        if form.validate_on_submit():
+            current_app.logger.info("Login submit is validated")
+            next_redirect = request.args.get('next')
+
+            try:
+                user_candidate = db_session.query(User).filter_by(username=form.username.data).one_or_none()
+                if user_candidate and user_candidate.authenticated:
+                    return render_template("home/login.html", form=form)
+                user = db_session.query(User).filter_by(username=form.username.data, password=form.password.data).one()
+
+                user.authenticated = True
+                db_session.merge(user)
+                # db_session.add(user)
+                db_session.commit()
+
+                login_user(user)
+
+                # Tell Flask-Principal the identity changed
+                identity_changed.send(current_app._get_current_object(), identity=Identity(user.id))
+            except Exception as e:
+                current_app.logger.error("Login process failed: " + str(e))
+
+            finally:
+                return redirect(next_redirect or url_for('home.index'))
+        else:
+            current_app.logger.info("login is not valid")
+            return render_template("home/login.html", form=form)
+    else:
+        current_app.logger.info("get login")
+        return render_template("home/login.html", form=form)
+
+
+@blueprint.route("/logout")
+def logout():
+    """
+    Logout the current user.
+    """
+    user = current_user
+    user.authenticated = False
+    db_session.merge(user)
+    # db_session.add(user)
+    db_session.commit()
+    logout_user()
+    return redirect(url_for('home.index'))
+
+
+
+
+

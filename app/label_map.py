@@ -186,11 +186,13 @@ labels = {
     'field_strength_esmb_fft': {
         'antenna': 'Antenna típus',
         'frequency_f': 'Vételi frekvencia',
+        'det_f': 'Detektor',
         'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
         'bw_f': 'ESMB sávszélesség',
-        'divider_f': 'ESMB bemeneti osztó',
+        'divider_f': 'ESMB bemenetmód',
+        'meas_time_f': 'Detektor időállandó',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
         'obw': 'Elfoglalt sávszélesség',
@@ -201,6 +203,7 @@ labels = {
         'start_f': 'Start Frekvencia',
         'freq_fft_f': 'FFT centerfrekvencia',
         'gpib_addr_f': 'GPIB cím',
+        'ch_selector_f':'FFT Csatorna',
         'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
         'delay_time': 'Várakozási idő',
@@ -234,13 +237,15 @@ labels = {
     },
     'frequency_ek_fft': {
         'antenna': 'Antenna típus',
-        'frequency_f': 'Vételi frekvencia',
+        'frequency_f': 'Közép frekvencia',
+        'receiver_frequency_f': "Vételi frekvencia",
         'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demodulátor mód',
         'bw_f': 'EK sávszélesség',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
+        'ch_selector_f':'FFT Csatorna',
         'obw': 'Elfoglalt sávszélesség',
         'avg_no_f': 'Átlagolási szám',
         'auto_export': 'Export ha kész',
@@ -251,8 +256,10 @@ labels = {
     },
     'fft_frequency_corr': {
         'antenna': 'Antenna típus',
-        'frequency_f': 'Vételi frekvencia',
+        'frequency_f': 'Közép frekvencia',
+        'receiver_frequency_f': "Vételi frekvencia",
         'avg_no_f': 'Átlagolási idő',
+        'ch_selector_f':'FFT Csatorna',
         'avg_mode_f': 'Átlagolási mód',
         'dem_f': 'Demoduláció mód',
         'bw_f': 'EK sávszélesség',
@@ -271,8 +278,12 @@ labels = {
         'frequency_f': 'Vételi frekvencia',
         'avg_no_f': 'Átlagolási idő',
         'avg_mode_f': 'Átlagolási mód',
+        'ch_selector_f':'FFT Csatorna',
+        'det_f': 'Detektor',
         'dem_f': 'Demoduláció mód',
-        'bw_f': 'EK sávszélesség',
+        'bw_f': 'ESMB sávszélesség',
+        'divider_f': 'ESMB bemenetmód',
+        'meas_time_f': 'Detektor időállandó',
         'span_f': 'FFT Sávszélesség',
         'window_f': 'FFT ablakozás',
         'esmb_fft_mixer': 'Mixer átvitel',
@@ -545,6 +556,7 @@ class LabelMap:
         if key_values is not None:
             for key, value in key_values.items():
                 label_value_map[key] = {
+                    'slug': key,
                     'label': LabelMap.get_label(type, key),
                     'value': value
                 }

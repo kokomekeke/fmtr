@@ -1,5 +1,3 @@
-print('IMPORT APP.MIDDLEWARES')
-
 from flask import current_app
 from werkzeug.formparser import parse_form_data
 from werkzeug.wsgi import get_input_stream

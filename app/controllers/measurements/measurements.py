@@ -4,6 +4,8 @@ import threading
 import traceback
 from datetime import datetime
 from datetime import timedelta
+from datetime import time
+from time import sleep
 
 import eventlet
 import jsonpickle
@@ -26,7 +28,7 @@ from app.forms.export_form import ExportForm
 from app.forms.scheduler_form import SchedulerForm
 from app.label_map import LabelMap
 from app.measurements.factory import MeasureFactory
-from app.models import Antenna
+from app.models import Antenna, Frame, Segmentation
 from app.models import Equipment, EventLog
 from app.models import Measure
 from app.models import MeasureResult
@@ -34,10 +36,10 @@ from app.models import MeasureRun
 from app.models import Schedule
 from app.models import db_session
 from app.pagination import Pagination
-from app.scheduler import SLUG_TO_QUEID_RESOLVER
 from app.scheduler import Scheduler
 from app.utils import __str2time
 from app.utils import _datetime
+from app.common import RuntimeMeasure
 
 MINOR_MEASUREMENT_NAME = 'Segédmérés "%s" méréshez'
 
@@ -62,29 +64,6 @@ measurement_not_editable_message = "Nem szerkeszthető olyan mérés ami fut"
 export_date_error_message = 'A szűrés záró dátuma nem lehet nagyobb mint a kezdő.'
 socket = app.kernel().socketio
 
-
-class RuntimeMeasure:
-
-    def __init__(self, pattern='Operation took %s seconds'):
-        self.pattern = pattern
-        self.begin_timestamp = None
-        self.end_timestamp = None
-
-    def __enter__(self):
-        self.begin_timestamp = datetime.now()
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        self.end_timestamp = datetime.now()
-        return self
-
-    def __str__(self):
-        return self.pattern % (self.end_timestamp - self.begin_timestamp).total_seconds()
-
-    def log(self, *args, **kwargs):
-        app.kernel().app.logger.info(str(self))
-
-
 current_kernel = app.kernel()
 
 
@@ -92,6 +71,66 @@ current_kernel = app.kernel()
 def after_all_requests(response):
     db_session.close_session(thread_id=threading.get_ident())
     return response
+
+
+@blueprint.route("/timeseries/<int:measure_id>/", methods=['GET'])
+def timeseries(measure_id):
+    measure_entity = db_session.query(Measure).get(measure_id)
+    return render_template(
+        'measurements/timeseries.html',
+        measure=measure_entity
+    )
+
+
+@blueprint.route("/api/additional_calculations/", methods=['GET'])
+def api_additional_calculations():
+    return jsonify(LabelMap.get_label_value_map('additional_calculations'))
+
+
+@blueprint.route("/api/timeseries/<int:measure_id>/", methods=['POST'])
+def api_timeseries(measure_id):
+    timeseries_params = request.get_json()
+    begin = datetime.strptime(timeseries_params['begin'], '%Y-%m-%d %H:%M:%S')
+    end = datetime.strptime(timeseries_params['end'], '%Y-%m-%d %H:%M:%S')
+    dataset_name = timeseries_params['keys']
+    measure_entity = db_session.query(Measure).get(measure_id)  # type: Measure
+
+    q = db_session.query(MeasureResult).join(MeasureRun).join(Measure).filter(*[
+        MeasureRun.measure_id == measure_entity.id,
+        MeasureRun.start_at > begin,
+        MeasureRun.start_at < end,
+    ]).order_by(asc(MeasureResult.created_at))
+
+    app.kernel().app.logger.info(
+        'Filtered timeseries for measure[%s:%s] with %s results: %s',
+        measure_entity.equipment.slug,
+        measure_entity.name,
+        q.count(),
+        json.dumps(timeseries_params),
+
+    )
+
+    value = lambda d: float(d.split(' ')[0])
+
+    datasets = [dict(
+            label=LabelMap.get_label('additional_calculations', d),
+            type='line',
+            fill=False,
+            lineTension=0,
+            pointRadius=0,
+            pointBorderWidth=0,
+            borderWidth=1,
+            pointBorderColor='transparent',
+            pointBackgroundColor='transparent',
+            borderColor='rgba(0, 76, 153, 0.9)',
+            data=[dict(
+                x=datetime.strftime(r.created_at, '%Y-%m-%d %H:%M:%S'),
+                y=value(r.additional_calculation_map[d])
+            ) for r in q]
+        ) for d in dataset_name]
+
+    return jsonify(datasets)
+
 
 @blueprint.route("/<string:equipment_slug>/api/equipment/")
 def api_equipment_detail(equipment_slug):
@@ -118,12 +157,13 @@ def api_equipment_detail(equipment_slug):
 
 
 @blueprint.route("/api/<string:equipment_slug>/measures/",
-                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
-def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
+                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None, search_text=None))
+def api_measure_index(equipment_slug, page, per_page, from_str, to_str, search_text):
     page = int(request.args.get('page') or page)
     per_page = int(request.args.get('per_page') or per_page)
     from_str = request.args.get('from_str')
     to_str = request.args.get('to_str')
+    search_text = request.args.get('search_text') or ""
 
     measures = []
     with RuntimeMeasure() as rm:
@@ -146,6 +186,7 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
 
             measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
                 Equipment.id == equipment.id,
+                Measure.name.like("%" + search_text + "%")
             ).order_by(asc(Measure.name))
 
             pagination = Pagination(total_count=measure_query.count(), page=page, per_page=per_page)
@@ -162,7 +203,7 @@ def api_measure_index(equipment_slug, page, per_page, from_str, to_str):
             ))
         finally:
             rm.log()
-    return jsonify([m.to_json(additional_attributes=['configuration', 'run_count', 'schedule_count'],
+    return jsonify([m.to_json(additional_attributes=['configuration'],  # 'run_count', 'schedule_count'],
                               blacklisted_attributes=['config']) for m in measures])
 
 
@@ -248,7 +289,7 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
             if to_time is not None:
                 filters.append(MeasureRun.start_at <= to_time)
 
-            run_query = db_session.query(MeasureRun).filter(*filters).order_by(asc(MeasureRun.start_at))
+            run_query = db_session.query(MeasureRun).filter(*filters).order_by(desc(MeasureRun.start_at))
 
             pagination = Pagination(total_count=run_query.count(), page=page, per_page=per_page)
             runs = run_query.paginate(pagination.page, pagination.per_page, False).items
@@ -263,10 +304,144 @@ def api_run_index(measure_id, page, per_page, from_str, to_str):
             ))
         finally:
             rm.log()
-    return jsonify(
-        [r.to_json(additional_attributes=['parameters'], blacklisted_attributes=['serialized_parameters']) for r in
-         runs])
+    return jsonify(dict(
+        total_count=run_query.count(),
+        items=[r.to_json(additional_attributes=['parameters'],
+                         blacklisted_attributes=['serialized_parameters']) for r in runs]
+    ))
 
+
+# @blueprint.route("/api/data/segments", methods=['POST'])
+@blueprint.route("/api/data/segments/run/<int:run_id>/", methods=['GET'],
+                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+def api_segments(run_id, page, per_page, from_str, to_str):
+    page = int(request.args.get('page') or page)
+    per_page = int(request.args.get('per_page') or per_page)
+
+    run = db_session.query(MeasureRun).get(run_id)  # type: MeasureRun
+
+    # Segmentation(
+    #     query=run.frames(
+    #         start_timestamp=__str2time(from_str, time_format='%Y-%m-%d %H:%M:%S'),
+    #         end_timestamp=__str2time(to_str, time_format='%Y-%m-%d %H:%M:%S'),
+    #     )
+    # )
+    q = run.results_query.order_by(desc(MeasureResult.created_at))
+
+    pagination = Pagination(total_count=q.count(), page=page, per_page=per_page)
+    paginated = q.paginate(pagination.page, pagination.per_page, False).items
+
+    segments = [dict(timestamp=datetime.strftime(r.created_at, UI_TIME_FORMAT), result_id=r.id) for r in paginated]
+    return jsonify(dict(
+        items=segments,
+        per_page=per_page,
+        page=page,
+        total_count=q.count()
+    ))
+
+
+#
+# @blueprint.route("/api/data/frames", methods=['POST'])
+# @blueprint.route("/api/data/frames/run/<int:run_id>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+# def api_frames(run_id, page, per_page, from_str, to_str):
+#     pass
+#
+# @blueprint.route("/api/data/value/<int:offset>", methods=['POST'])
+# def api_frame(run_id, page, per_page, from_str, to_str):
+#
+#     return jsonify(Frame())
+#
+#
+# @blueprint.route("/api/data/visualization/<str:equipment_slug>", methods=['POST'])
+# @blueprint.route("/api/data/visualization/<str:equipment_slug>/", methods=['GET'], defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+# def api_frame(run_id, page, per_page, from_str, to_str):
+#     return jsonify(Frame())
+
+
+@blueprint.route("/api/results/", methods=['POST'])
+@blueprint.route("/api/data/results/<int:result_id>/", methods=['GET'],
+                 defaults=dict(page=1, per_page=10, from_str=None, to_str=None))
+def api_result_index(result_id, page, per_page, from_str, to_str):
+    if request.method == 'POST':
+        page = int(request.args.get('page'))
+        per_page = int(request.args.get('per_page'))
+        from_str = request.args.get('from_str')
+        to_str = request.args.get('to_str')
+        measure_id = request.args.get('measure_id')
+    else:
+        result = db_session.query(MeasureResult).get(result_id)
+        return jsonify(result.to_json(
+            additional_attributes=[
+                'data',
+                'visualization_data',
+                'additional_calculation',
+                'effective_markers',
+                'timestamp',
+                'ended_at'
+            ],
+            blacklisted_attributes=[
+                'results',
+                'chart_data',
+                'serialized_additional_calculation',
+                'serialized_markers',
+                'created_at'
+            ]
+        ))
+
+
+# results = []
+# with RuntimeMeasure() as rm:
+#     try:
+#         from_time = __str2time(from_str, time_format='%Y-%m-%d %H:%M:%S')
+#         to_time = __str2time(to_str, time_format='%Y-%m-%d %H:%M:%S')
+#         # from_time = datetime.strptime(from_str, '%Y-%m-%d %H:%M:%S')
+#         # to_time = datetime.strptime(to_str, '%Y-%m-%d %H:%M:%S')
+#
+#         app.kernel().app.logger.info(
+#             'api-request result-index for "%s": begin=%s, end=%s, per-page=%s, page=%s ...' % (
+#                 run.measure_id,
+#                 from_time,
+#                 to_time,
+#                 per_page,
+#                 page
+#             ))
+#
+#         filters = [
+#             MeasureRun.measure_id == run.measure_id
+#         ]
+#         if from_time is not None:
+#             filters.append(MeasureResult.created_at >= from_time)
+#         if to_time is not None:
+#             filters.append(MeasureResult.created_at <= to_time)
+#
+#         results_query = db_session.query(MeasureResult).join('measure').filter(*filters).order_by(desc(MeasureResult.created_at))
+#
+#         for r in results_query:
+#
+#             result = r # type: MeasureResult
+#             data = result.segment(from_timestamp=from_time, to_timestamp=to_time, data_key='data')
+#
+#         pagination = Pagination(total_count=results_query.count(), page=page, per_page=per_page)
+#         results = results_query.paginate(pagination.page, pagination.per_page, False).items
+#         # measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
+#         app.kernel().app.logger.info('api-request result-index of "%s" fetched %s/%s results' % (
+#             run.measure_id,
+#             len(results),
+#             results_query.count()
+#         ))
+#
+#     except BaseException as e:
+#         traceback.print_exc()
+#         return jsonify(dict(
+#             message=str(e)
+#         ))
+#     finally:
+#         rm.log()
+# return jsonify(
+#     [r.to_json(
+#         additional_attributes=['data', 'visualization_data', 'additional_calculation', 'effective_markers', 'timestamp'],
+#         blacklisted_attributes=['results', 'chart_data', 'serialized_additional_calculation', 'serialized_markers', 'created_at']
+#     ) for r in results])
 
 @blueprint.route("/api/measure/schedules/<int:measure_id>/", defaults=dict(
     page=1,
@@ -378,11 +553,11 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
             if equipment_slug == 'field_strength_esmb_fft':
                 conf = jsonpickle.decode(x.config)
                 if 'esmb_id' in conf:
-                    x.esmb_measure =db_session.query(Measure).get(conf['esmb_id'])
+                    x.esmb_measure = db_session.query(Measure).get(conf['esmb_id'])
             if equipment_slug == 'frequency_ek_fft':
                 conf = jsonpickle.decode(x.config)
                 if 'ek_id' in conf:
-                    x.ek_measure =db_session.query(Measure).get(conf['ek_id'])
+                    x.ek_measure = db_session.query(Measure).get(conf['ek_id'])
 
     measure_service = current_kernel.service(equipment_slug)  # type: MeasureService
 
@@ -401,11 +576,13 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         total_count
     ))
 
+    #measurement_model = db_session.query(Measure).get(equipment.id)
+
     return render_template(
         'measurements/index.html',
         equipment=equipment,
         equipment_slug=equipment_slug,
-        que_id=SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
+        que_id=str(equipment.que_id),  # db_session.query(Equipment).get(equipment),
         measures=measures,
         # all_meas=all_meas,
         export_form=export_form,
@@ -420,7 +597,10 @@ def index(equipment_slug, from_str, to_str, page, opened_measure_id, active_resu
         #     desc(EventLog.timestamp)).all(),
         shift_number=measure_service.SHIFT_NUMBER,
         total_count=total_count,
-        pagination=pagination)
+        pagination=pagination,
+        today=datetime.today(),
+        tomorrow=datetime.today() + timedelta(days=1)
+    )
 
 
 @blueprint.route("/measurement/<string:equipment_slug>/event_log", methods=['GET'])
@@ -443,10 +623,10 @@ def result_paginator(equipment_slug, measure_id):
     to_time = __str2time(request.args.get('to_str', None))
 
     # TODO: modelhez
-    measure_query = db_session.query(Measure) \
-        .filter_by(major=True) \
-        .join(Equipment).filter(Equipment.id == equipment.id) \
-        .filter(Measure.id == measure_id)
+    measure_query = db_session.query(Measure).filter_by(major=True).join(Equipment).filter(
+        Equipment.id == equipment.id,
+        Measure.id == measure_id
+    )
     measure = measure_query.first()
 
     """ Paginatorok a eredmenyekhez """
@@ -481,6 +661,7 @@ def result_paginator(equipment_slug, measure_id):
 
 @blueprint.route("/measurement/<string:equipment_slug>/delete/<int:measure_id>", methods=['DELETE', 'GET'])
 def main_delete_measurement(equipment_slug, measure_id):
+    FAST_MODE = True  # Ideiglenes
     try:
         current_kernel.app.logger.warning("Measure %s-%s delete ..." % (
             equipment_slug,
@@ -556,15 +737,72 @@ def main_delete_measurement(equipment_slug, measure_id):
                         uncompleted=True
                     ))
 
-                    pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
-                    i = 0
-                    for run in runs:
-                        pool.spawn(delete_results, run.id, number_of_runs, i)
-                        i += 1
+                    if FAST_MODE:
+                        socket.emit("measure_delete_state", dict(
+                            measure_id=measure_id,
+                            message='Törlés folyamatban',
+                            deleted=0,
+                            runs=100,
+                            uncompleted=True
+                        ))
+                        db_session.execute("""
+                            ALTER TABLE measure_results DISABLE TRIGGER ALL;
+                            
+                            DELETE FROM
+                             measure_results
+                            WHERE
+                             measure_results.id IN (
+                            SELECT 
+                                measure_results.id
+                            FROM 
+                                measure_results, 
+                                measure_runs
+                            WHERE 
+                                measure_runs.id = measure_results.measure_run_id AND measure_runs.measure_id = :measure_id
+                            );
+                            
+                            ALTER TABLE measure_results ENABLE TRIGGER ALL;
+                        """, dict(measure_id=measure_id))
+                        db_session.commit()
+                        socket.emit("measure_delete_state", dict(
+                            measure_id=measure_id,
+                            message='Eredmények törölve',
+                            deleted=50,
+                            runs=100,
+                            uncompleted=True
+                        ))
+
+                        db_session.execute("""
+                            ALTER TABLE measure_runs DISABLE TRIGGER ALL;
+
+                            DELETE FROM measure_runs WHERE id IN (
+                                SELECT
+                                    id
+                                FROM
+                                    measure_runs
+                                WHERE measure_id=:measure_id
+                             );
+                            
+                            ALTER TABLE measure_runs ENABLE TRIGGER ALL;
+                        """, dict(measure_id=measure_id))
+                        db_session.commit()
+                        socket.emit("measure_delete_state", dict(
+                            measure_id=measure_id,
+                            message='Futások törölve törölve',
+                            deleted=70,
+                            runs=100,
+                            uncompleted=True
+                        ))
+                    else:
+                        pool = eventlet.GreenPool(size=app.kernel().app.config['DELETE_WORKERS'])
+                        i = 0
+                        for run in runs:
+                            pool.spawn(delete_results, run.id, number_of_runs, i)
+                            i += 1
+                        pool.waitall()
 
                     current_kernel.app.logger.info('delete %s measure-runs' % number_of_runs)
 
-                    pool.waitall()
                     socket.emit("measure_delete_state", dict(
                         measure_id=measure_id,
                         message='"Mérés törölve',
@@ -608,17 +846,23 @@ def main_create_measurement(equipment_slug):
     form = form_factory.create_form(data={'name': '%s' % datetime.now().strftime('%Y%m%d%H%M')})
     forms = generate_forms(measure_service)
 
+    equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
+
+    #measurement_model = db_session.query(Measure).get(equipment.id)
+
     current_kernel.app.logger.info('Main form data: %s' % form.data)
 
     return render_template(
         "measurements/edit.html",
-        que_id=SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
+        que_id=str(equipment.que_id),
         handler_name=measure_service.client_handler_name,
         equipment=measure_service.equipment_db,
         sched_form=sched_form,
         form=form,
         service=measure_service,
         measure=Measure(),
+        today=datetime.today(),
+        tomorrow=datetime.today() + timedelta(days=1),
         **forms)
 
 
@@ -644,11 +888,13 @@ def main_modify_measurement(equipment_slug, measure_id):
         handler_name=measure_service.client_handler_name,
         equipment=db_session.query(Equipment).get(measurement_model.equipment_id),
         sched_form=sched_form,
-        que_id=SLUG_TO_QUEID_RESOLVER.get(equipment_slug),
+        que_id=str(db_session.query(Equipment).get(measurement_model.equipment_id).que_id),
         form=form,
         service=measure_service,
         measure=measurement_model,
         config=model,
+        today=datetime.today(),
+        tomorrow=datetime.today() + timedelta(days=1),
         **forms)
 
 
@@ -823,6 +1069,7 @@ def main_schedule_measurement(equipment_slug):
 
             measure = db_session.query(Measure).get(request.form['measure_id'])
 
+            # TODO: A frontend ellenőrzést átírni, hogy a backend-et használja!
             sched_form = SchedulerForm()
             if not sched_form.validate():
                 return jsonify({
@@ -900,21 +1147,35 @@ def markers(result_id):
                 'Save markers to measure-result[%s]: %s' % (measure_result.id, measure_result.markers))
             db_session.add(measure_result)
             db_session.commit()
-            return jsonify(measure_result.markers)
+            return jsonify(measure_result.effective_markers)
     else:
-        return jsonify(measure_result.markers)
+        return jsonify(measure_result.effective_markers)
 
 
 @blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>",
-    defaults={'page': 1}, methods=['GET'])
+    defaults=dict(
+        page=1,
+        window=None
+    ),
+    methods=['GET'])
 @blueprint.route(
     "/measurements/<string:equipment_slug>/results/<int:run_id>/<string:from_str>/<string:to_str>/page/<int:page>",
+    defaults=dict(
+        window=None
+    ),
     methods=['GET'])
-@blueprint.route("/measurements/<string:equipment_slug>/results/<int:run_id>",
-                 defaults={'from_str': None, 'to_str': None, 'page': 1}, methods=['GET'])
-def results(equipment_slug, run_id, from_str, to_str, page):
-    print("in results with ", equipment_slug)
+@blueprint.route(
+    "/measurements/<string:equipment_slug>/results/<int:run_id>",
+    defaults=dict(
+        from_str=None,
+        to_str=None,
+        page=1,
+        window=None
+    ),
+    methods=['GET'])
+def results(equipment_slug, run_id, from_str, to_str, page, window):
+    # window = request.json['window']
     begin_timestamp = datetime.now()
     equipment = db_session.query(Equipment).filter(Equipment.slug == equipment_slug).first()
     measure_run = db_session.query(MeasureRun).get(run_id)
@@ -961,28 +1222,17 @@ def results(equipment_slug, run_id, from_str, to_str, page):
     else:
         measure_results = None
 
-    # FIXME: Ez megint itt mi? Miért nem a measureservice leszármazottban definiáljuk?
-    if equipment_slug == 'field_strength_esmb_fft':
-        conf = jsonpickle.decode(measure_run.measure.config)
-        if 'esmb_id' in conf:
-            measure_run.measure.esmb_measure = db_session.query(Measure).get(conf['esmb_id'])
-    if equipment_slug == 'frequency_ek_fft':
-        conf = jsonpickle.decode(measure_run.measure.config)
-        if 'ek_id' in conf:
-            measure_run.measure.ek_measure = db_session.query(Measure).get(conf['ek_id'])
-    if equipment_slug == 'urh_band_measure_hp':
-        conf = jsonpickle.decode(measure_run.measure.config)
-        if 'adam_id' in conf:
-            measure_run.measure.adam_measure = db_session.query(Measure).get(conf['adam_id'])
+    measure_service.resolve_minor_configurations(measure_run)
 
     end_timestamp = datetime.now()
+    presentation_charts = measure_service.presentation
 
-    response = render_template(
+    return render_template(
         'measurements/results.html',
         measure_run=measure_run,
         measure=measure_run.measure,
         result_name=measure_service.client_result_name,
-        measure_config=LabelMap.get_label_value_map(equipment.slug, jsonpickle.decode(measure_run.measure.config)),
+        measure_config=LabelMap.get_label_value_map(equipment.slug, measure_run.measure.configuration),
         measure_results=measure_results,
         pagination=pagination,
         exports=exports,
@@ -990,13 +1240,9 @@ def results(equipment_slug, run_id, from_str, to_str, page):
         shift_number=measure_service.SHIFT_NUMBER,
         origin=url_for('measurements.measurements.index', equipment_slug=equipment_slug),
         from_time=from_time,
-        to_time=to_time
-
+        to_time=to_time,
+        presentation_charts=presentation_charts
     )
-
-    current_kernel.app.logger.info('results request took %s s' % (end_timestamp - begin_timestamp).total_seconds())
-
-    return response
 
 
 @blueprint.route("/measurements/<string:equipment_slug>/result/delete/<int:run_id>", methods=['DELETE'])
@@ -1089,11 +1335,6 @@ def export_batch(equipment_slug):
         batch_date = datetime.now().strftime('%Y_%m_%d_%H_%M_%S')
         request_json = request.get_json(silent=True)
 
-        print('sssssssssssssssssssssssssssss')
-        print(json.dumps(request_json))
-
-        # from_time = __str2time(request_json['form'][0]['value'], '%Y-%m-%d %H:%M:%S')
-        # to_time = __str2time(request_json['form'][1]['value'], '%Y-%m-%d %H:%M:%S')
         from_time = __str2time(request_json['from_str'], '%Y-%m-%d %H:%M:%S')
         to_time = __str2time(request_json['to_str'], '%Y-%m-%d %H:%M:%S')
 

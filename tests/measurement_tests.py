@@ -71,5 +71,5 @@ class MeasurementTestCase(unittest.TestCase):
             'no_val_f': 500
         })
 
-    if __name__ == '__main__':
-        unittest.main()
+if __name__ == '__main__':
+    unittest.main()

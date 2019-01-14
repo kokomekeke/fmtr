@@ -3,6 +3,8 @@ import datetime
 from equipments.equipment_base import *
 import time
 from pyvisa import constants
+from app.common import AddressPeel as peel
+
 
 
 @kernel.service_decorator('field_strength_ek_eq')
@@ -14,6 +16,7 @@ class EquipmentFieldStrengthEK(Equipment):
             "meas_time_f",
             "bw_f",
             "dem_f",
+            "serial_args",
             "port_f"
         ], parameters)
 
@@ -22,32 +25,60 @@ class EquipmentFieldStrengthEK(Equipment):
         bw = int(parameters['bw_f'])
         dem = str(parameters['dem_f'])
 
+        try:
+            serial_args=str(parameters['serial_args']).split('::')
+        except:
+            serial_args=str(parameters['serial_args'])
+        print('serial args:'+str(serial_args))
+
+        serial_parameters=['BAUDRATE', 'PARITY', 'BITS', 'STOP', 'FLWCNT']
+        ordered_args = [None]*len(serial_parameters)
+        for i_req in range(0,len(serial_parameters), 1):
+            i_given=0
+            while i_given<len(serial_args):
+            #for i_given in range(0, len(serial_args), 1):
+                if str(serial_parameters[i_req])==str(serial_args[i_given].split(':')[0]):
+
+                    ordered_args[i_req]=str(serial_args[i_given]).split(':')[1]
+                    break
+                i_given+=1
+
         # communication config
+
+        print('ordered args:' + str(ordered_args))
         # TODO ez is itt jol be van hegesztve ide, miert nem a parameterekbol vesszuk?
-        baud_rate = 2400
-        parity_value = 'odd'
-        data_bits = 7
+        try:
+            self.baud_rate = int(ordered_args[0])
+        except:
+            self.baud_rate=9600
+        self.parity_value = ordered_args[1]
+        try:
+            self.data_bits = int(ordered_args[2])
+        except:
+            self.data_bits=8
+
+
         port=str(parameters['port_f'])
 
         visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
-
+        print('res addr:' + str(visa_resource_address))
         self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r',
                                                             write_termination='\r\n')
 
         # basic config for communication
-        self.instance.baud_rate = baud_rate
-        self.instance.data_bits = data_bits
+        self.instance.baud_rate = self.baud_rate
+        self.instance.data_bits = self.data_bits
         self.instance.timeout = 20000
 
         # parity setting
         # it can be "even" "odd" "none"
-        if parity_value == "odd":
+        if self.parity_value == "ODD":
             self.instance.parity = constants.Parity.odd
 
-        if parity_value == "none":
+        if self.parity_value == "None":
             self.instance.parity = constants.Parity.none
 
-        if parity_value == "even":
+        if self.parity_value == "EVEN":
             self.instance.parity = constants.Parity.even
 
         # set to AGC to setup the measured level
@@ -87,41 +118,43 @@ class EquipmentFieldStrengthEK(Equipment):
         self.write_instance('A00STC')
         self.write_instance('ACO')
 
-        while (1):
+        i = 0
+        while (i <= 100):
             try:
-                self.compensation_level = (self.query_instance('A00L?'))
-                print(self.compensation_level)
-                if self.compensation_level.strip('\n')[1] == 'P0':
-                    self.compensation_level = (self.query_instance('A00L?'))
-                elif self.compensation_level.strip('\n')[1] == 'P1':
-                    self.compensation_level = (self.query_instance('A00L?'))
+                raw_level = str((self.instance.query('A00L?')))
+                print('raw level:' + str(raw_level))
+                raw_level.split()
+                self.compensation_level = raw_level.strip('\nL')
+                print('curr comp lev:' + str(self.compensation_level))
+                if raw_level == '\nP0' or raw_level == '\nP1':
+
+                    self.logger.info('EK seral req fail')
+                elif i == 100:
+                    self.compensation_level = 0
+                    self.logger.info('EK seral req achieved lev')
+                    break
                 else:
                     break
             except UnicodeDecodeError:
-                print('error a rendszerben')
-            time.sleep(1)
+                self.logger.info('EK serial problem')
+            i += 1
+            time.sleep(0.01)
 
-        print('measures level ek' + str(self.compensation_level))
-        measurement = str(self.compensation_level).strip('\nLP')
-        print('ez a dgc szintje' + measurement)
+        try:
+            measurement = int(self.compensation_level)
+            # print("ek measurement send to:" + str(measurement))
+        except:
+            app.kernel().app.logger.warning("Occured a DATA fault in ek fft production")
+            measurement = 0
 
+        # print('ez a dgc szintje' + str(measurement))
         # measurement=10
         self.instance.write('A00R2')  # set to DGC
 
-        if int(measurement) < 20:
-            self.instance.write('A00D' + str(99))
-        if int(measurement) < 40 and int(measurement) >= 20:
-            self.instance.write('A00D' + str(80))
-        if int(measurement) < 60 and int(measurement) >= 40:
-            self.instance.write('A00D' + str(60))
-        if int(measurement) < 80 and int(measurement) >= 60:
-            self.instance.write('A00D' + str(40))
-        if int(measurement) >= 80:
-            self.instance.write('A00D00')
+        self.instance.write('A00D' + str(int(measurement)-6))
 
-        # ezek nincsennek a sim/yaml ben definialva....
-        # print('actual mode:'+str(self.query_instance('A00R?')))
-        # print('erosites' + str(self.query_instance('A00D?')))
+
+
 
     def measure(self, parameters):
 
@@ -139,30 +172,31 @@ class EquipmentFieldStrengthEK(Equipment):
         #port='ASRL/dev/ttyS1' #TODO ez mukodik a deployment gepen
         # port = 'ASRL1'  # TODO ez mukodik sim/yaml el windows ban
 
-        baud_rate = 2400
-        parity_value = 'odd'
-        data_bits = 7
+
+
 
         if self.instance is None:
+            peel_proc = peel(port)
+            port = peel_proc.addr_peel()
             visa_resource_address = self.resolve_serial_address_platform_independent(address_part=port)
             self.instance = self.resource_manager.open_resource(visa_resource_address, read_termination='\r',
                                                                 write_termination='\r\n')
 
         # basic config for communication
-        self.instance.baud_rate = baud_rate
-        self.instance.data_bits = data_bits
+        self.instance.baud_rate = self.baud_rate
+        self.instance.data_bits = self.data_bits
         self.instance.timeout = 200000
 
         # parity setting
         # it can be "even" "odd" "none"
 
-        if parity_value == "odd":
+        if self.parity_value == "ODD":
             self.instance.parity = constants.Parity.odd
 
-        if parity_value == "none":
+        if self.parity_value == "None":
             self.instance.parity = constants.Parity.none
 
-        if parity_value == "even":
+        if self.parity_value == "Even":
             self.instance.parity = constants.Parity.even
 
         measurement = self.query_instance('A00L?')
@@ -172,19 +206,34 @@ class EquipmentFieldStrengthEK(Equipment):
             _start = datetime.datetime.now()
             start_time = time.time()
             _start2 = datetime.datetime.now()
-            measurement = 'D'
-            while measurement[0] == 'D':
 
-                measurement = self.query_instance('A00L?')
-                print('unstripped result:' + str(measurement))
-                print('query_instance', datetime.datetime.now() - _start2)
-                print(measurement)
-                measurement = str(measurement).strip('\nLP')
+            i = 0
+            while (i <= 100):
+                try:
+                    raw_level = str((self.instance.query('A00L?')))
+                    print('raw level:' + str(raw_level))
+                    raw_level.split()
+                    self.compensation_level = raw_level.strip('\nL')
+                    print('curr comp lev:' + str(self.compensation_level))
+                    if raw_level == '\nP0' or raw_level == '\nP1':
 
-            print("ek measurement send to:" + str(measurement))
-            yield dict(time=start_time, result=(measurement), amp_k_fact=0)
+                        self.logger.info('EK seral req fail')
+                    elif i == 100:
+                        self.compensation_level = 0
+                        self.logger.info('EK seral req achieved lev')
+                        break
+                    else:
+                        break
+                except UnicodeDecodeError:
+                    self.logger.info('EK serial problem')
+                i += 1
+                time.sleep(0.01)
 
-            print('xxx', datetime.datetime.now() - _start)
+
+                #print("ek measurement send to:" + str(measurement))
+
+            yield dict(time=start_time, result=(str(self.compensation_level)), amp_k_fact=0)
+
 
             end_time = time.time()
             sl = period - (end_time - start_time)

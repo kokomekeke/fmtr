@@ -21,7 +21,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 <link rel="import" href="../bower_components/paper-item/paper-icon-item.html">
 <link rel="import" href="../bower_components/paper-tabs/paper-tabs.html">
 <link rel="import" href="../bower_components/moment-js/moment-js.html">
-<link rel="import" href="../bower_components/plutonium-pagination/plutonium-pagination.html">
+<link rel="import" href="fmeter-pagination.html">
 <link rel="import" href="fmeter-shared-styles.html">
 <link rel="import" href="fmeter-icons.html">
 <link rel="import" href="fmeter-measure-configuration-view.html">
@@ -46,8 +46,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 margin-left: 16px;
                 margin-right: 16px;
             }
-
-
 
         </style>
 
@@ -86,7 +84,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         <paper-icon-item id="item">
             <div slot="item-icon" class="layout horizontal center">
                 <paper-checkbox checked="[[checked]]" on-tap="onSelectChange" disabled="[[disabled]]"></paper-checkbox>
-                <paper-icon-button on-tap="onToggle" icon="[[currentIcon]]" disabled="[[disabled]]"></paper-icon-button>
+                <paper-icon-button class="sgx-color" on-tap="onToggle" icon="[[currentIcon]]" disabled="[[disabled]]"></paper-icon-button>
 
 
                 <!--<input type="checkbox"-->
@@ -102,8 +100,8 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 <!--hidden="[[!measure.no_runs]]">-->
             </div>
 
-            <paper-item-body two-lines class="flex">
-                <label>{{ measure.name }}</label>
+            <paper-item-body on-tap="onToggle" two-lines class="flex">
+                <label title="[[measure.id]]">{{ measure.name }}</label>
                 <div class="delete-status" hidden$="[[!deleteStatus]]">
                     <label>[[deleteStatus.message]]</label>
                     <paper-progress
@@ -115,24 +113,38 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 </div>
             </paper-item-body>
 
-            <span class="label label-info">[[measure.id]]</span>
-
-            <a href="[[measurementEditorEndpoint]][[measure.id]]" disabled="[[disabled]]">
-                <paper-button raised class="small" disabled="[[disabled]]">
-                    <iron-icon icon="fmeter-icons:settings" aria-hidden="true"></iron-icon>
-                    <label>Szerkesztés</label>
-                </paper-button>
+            <a href="[[measurementEditorEndpoint]][[measure.id]]" target="_blank" disabled="[[disabled]]">
+                <paper-icon-button class="hoverable"
+                                   icon="fmeter-icons:settings"
+                                   disabled="[[disabled]]"
+                                   title="Szerkesztés">
+                </paper-icon-button>
             </a>
-            <paper-button raised class="small" on-tap="onRun" disabled="[[disabled]]">
-                <iron-icon icon="fmeter-icons:play-arrow" aria-hidden="true"></iron-icon>
-                <label>Indítás most</label>
-            </paper-button>
+
+            <!--TODO: vegig kell vezetni az url parameterkent, hogy url_forral lehessen resolvolni-->
+            <a href="/timeseries/[[measure.id]]/" target="_blank">
+                <paper-icon-button class="hoverable"
+                                   icon="fmeter-icons:access-time"
+                                   disabled="[[disabled]]"
+                                   title="Idősor">
+                </paper-icon-button>
+            </a>
+
+            <paper-icon-button class="hoverable"
+                               icon="fmeter-icons:play-arrow"
+                               on-tap="onRun"
+                               disabled="[[disabled]]"
+                               title="Indítás most">
+            </paper-icon-button>
+
+            <!--Indítás most-->
             <!--<paper-button raised class="small" on-tap="onSchedule">-->
             <!--<iron-icon icon="fmeter-icons:schedule" aria-hidden="true"></iron-icon>-->
             <!--<label>Ütemezés</label>-->
             <!--</paper-button>-->
 
             <paper-icon-button icon="fmeter-icons:delete" on-tap="onConfirmDelete"  disabled="[[disabled]]"
+                               title="Törlés"
                                class="btn-danger">
             </paper-icon-button>
 
@@ -147,7 +159,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <paper-tab>Eredmények</paper-tab>
                     <paper-tab>Ütemezés</paper-tab>
                 </paper-tabs>
-                <hr/>
                 <iron-pages selected="[[selectedTab]]">
                     <fmeter-measure-configuration-view
                             opened="[[opened]]"
@@ -156,6 +167,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     </fmeter-measure-configuration-view>
 
                     <fmeter-measure-result-index-view
+                            id="resultList"
                             begin-timestamp="[[beginTimestamp]]"
                             end-timestamp="[[endTimestamp]]"
                             opened="[[opened]]"
@@ -167,14 +179,14 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
 
                     <div class="tab-pane schedules" id="scheduling-{{ measure.id }}">
-                        <plutonium-pagination
+                        <fmeter-pagination
                                 id="schedulePaginator"
                                 total="[[measure.schedule_count]]"
                                 page="{{schedulePage}}"
                                 limit="[[schedulePerPage]]"
                                 size="2"
                                 class="layout self-end">
-                        </plutonium-pagination>
+                        </fmeter-pagination>
 
 
                         <table class="table table-striped">
@@ -196,24 +208,37 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                                     </td>
                                     <td>
-                                        <moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
-                                                   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+										<template is="dom-if" if="{{!isScheduleInfinite(schedule)}}">
+											<moment-js date="[[schedule.end_date]]" date-format="YYYY-MM-DDTHH:mm:ss"
+													   format="YYYY/MM/DD, HH:mm:ss"></moment-js>
+										</template>
+										<template is="dom-if" if="{{isScheduleInfinite(schedule)}}">
+											Végtelen
+										</template>
                                     </td>
                                     <td>
                                         <moment-js date="[[schedule.next_run_time]]" date-format="YYYY-MM-DDTHH:mm:ss"
                                                    format="YYYY/MM/DD, HH:mm:ss"></moment-js>
                                     </td>
                                     <td>
-                                        <label>[[schedule.run_type]]</label>
+                                        <label>
+											[[schedule.type_translated]]
+											<template is="dom-if" if="{{isScheduleRecurring(schedule)}}">
+												<br />
+												[[schedule.type_meta_text]]
+											</template>
+										</label>
                                     </td>
                                     <!--<td></td>-->
                                     <!--<td></td>-->
                                     <td class="layout center">
                                         <span class="label label-info">[[schedule.id]]</span>
                                     </td>
-                                    <td class="layout center">
-                                        <paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
-                                    </td>
+									<!-- #1075 #FIXME: Mivel nem működik ki lett véve
+									<td class="layout center">
+										<paper-icon-button icon="fmeter-icons:settings"></paper-icon-button>
+									</td>
+									-->
                                     <td class="layout center">
                                         <paper-icon-button icon="fmeter-icons:delete"
                                                            class="btn-danger"
@@ -240,7 +265,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                                         </iron-ajax>
                                     </td>
                                 </tr>
-                                </tr>
                             </template>
                         </table>
                         <!--</iron-list>-->
@@ -261,10 +285,20 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
     <script>
         class FmeterMeasureItemView extends Polymer.Element {
+			isScheduleRecurring(schedule) {
+				return schedule.type == "interval" || schedule.type == "infinite";
+			}
+			isSchedulePeriodic(schedule) {
+				return schedule.type == "interval";
+			}
+			isScheduleInfinite(schedule) {
+				return schedule.type == "infinite";
+			}
+			
             static get is() {
                 return 'fmeter-measure-item-view';
             }
-
+			
             static get properties() {
                 return {
                     measureConfigurationEndpoint: {
@@ -319,7 +353,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     schedulePerPage: {
                         type: Number,
                         notify: true,
-                        value: () => 10
+                        value: () => 15
                     },
                     scheduleIndexParams: {
                         type: Object,
@@ -493,20 +527,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                 this.$.deleteConfirmModal.open();
             }
 
-            /*
-             const resultPaneUpdater_{{ measure.id }} = new AsyncPaginator({
-                                                  measureId: {{ measure.id }},
-                                                  elementIdToUpdate: 'results-{{ measure.id }}',
-                                                  updateEndPoint: '{{ url_for("measurements.measurements.result_paginator",
-                                                                                  measure_id=measure.id,
-                                                                                  equipment_slug=equipment_slug ) }}',
-                                                  from_time: "{{ from_time }}",
-                                                  to_time: "{{ to_time }}"
-                                              });
-                                              resultPaneUpdater_{{ measure.id }}.init();
-
-            */
-
             onDelete(event) {
                 let request = this.$.measureDeleteAjax.generateRequest();
                 let self = this;
@@ -525,6 +545,13 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         console.warn('measure delete failed', error);
                     }
                 );
+            }
+
+            updateResult() {
+                if (this.opened) {
+                    console.log('update results');
+                    this.$.resultList.$.runIndexAjax.generateRequest();
+                }
             }
         }
 

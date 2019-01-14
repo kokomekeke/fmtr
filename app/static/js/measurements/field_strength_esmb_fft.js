@@ -1,3 +1,114 @@
+const visualization = {
+    changeOptions(options, element) {
+        console.debug('change chart[field_strength_esmb_fft] configuration');
+
+        let callbacks = {
+            button: function (tooltipItems, data) {
+                return (tooltipItems[0].xLabel);
+            },
+            title: function (tooltipItems, data) {
+                return (tooltipItems[0].xLabel);
+            },
+            label: function (tooltipItem, data) {
+                return tooltipItem.yLabel + ' dBuV/m';
+            }
+
+        };
+        element.set('options.tooltips.callbacks', callbacks);
+
+        let scales = {
+            yAxes: [{
+                scaleLabel: {
+                    display: true,
+                    //labelString: 'Idő',
+                    labelString: element.verticalTitle,
+                },
+            }],
+            xAxes: [{
+                scaleLabel: {
+                    display: true,
+                    //labelString: 'Idő',
+                    labelString: element.horizontalTitle,
+                },
+                type: 'linear',
+                    ticks: {
+                        autoSkip: true,
+                        maxTicksLimit: 20,
+                        callback: function (value, index, values) {
+                            return formatHertz(value);
+                    }
+                }
+            }]
+        };
+
+        element.set('options.scales', scales);
+    },
+
+    changeData(data, frame, element) {
+        console.debug('change chart[field_strength_esmb_fft] data');
+        let datasets = [
+            {
+                label: 'Térerősség',
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'rgba(0, 76, 153, 0.9)',
+            },
+            {
+                label: "Felső határ",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'red',
+            },
+            {
+                label: "Alsó határ",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'yellow',
+            },
+            {
+                label: "OBW",
+                type: 'line',
+                fill: false,
+                lineTension: 0,
+                pointRadius: 0,
+                pointBorderWidth: 0,
+                borderWidth: 1,
+                pointBorderColor: 'transparent',
+                pointBackgroundColor: 'transparent',
+                borderColor: 'orange',
+            }
+        ];
+
+        //console.log('CURR BLOCK;'+JSON.stringify(frame.visualization_data['chart_obw']));
+        //console.log('CURR BLOCK;'+JSON.stringify(frame.visualization_data[element.dataKey]));
+        datasets[0].data = frame.visualization_data[element.dataKey];
+        datasets[1].data = frame.visualization_data.chart_limit_max;
+        datasets[2].data = frame.visualization_data.chart_limit_min;
+        //datasets[3].data = frame.visualization_data.obw_curve;
+        datasets[3].data = frame.visualization_data['chart_obw'];
+
+        element.set('data.datasets', datasets);
+    }
+};
+
 class FieldStrengthEsmbFftMeasureHandler extends MeasureHandler {
     constructor(name, element, form_element, results_element, socket) {
         super(name, element, form_element, results_element, socket);
@@ -23,6 +134,7 @@ class FieldStrengthEsmbFftMeasureHandler extends MeasureHandler {
 
 
         // Riasztasi tolerancia also es felso hatara
+        this.initAndSetDataset(3, data.obw_curve, this.unit, 'OBW', 'orange');
         this.initAndSetDataset(1, data.data_limit_max, this.unit, 'MAX limit', 'red');
         this.initAndSetDataset(2, data.data_limit_min, this.unit, 'MIN limit', 'yellow');
         console.log('current min value:');

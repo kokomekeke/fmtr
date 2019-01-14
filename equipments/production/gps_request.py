@@ -2,6 +2,7 @@ from equipments.equipment_base import *
 import time
 import socket
 import visa
+from app.common import AddressPeel as peel
 
 class MockSocket:
 
@@ -22,16 +23,16 @@ class MockSocket:
 class EquipmentGPSRequest(Equipment):
 
     def config(self, parameters):
-        # self.check_parameters( "ip_addr_f", "port_f")
+        #self.check_parameters( "ip_addr_f", "port_f")
 
-        # ip_addr = str(parameters['ip_addr_f'])
-        # port = str(parameters['port_f'])
+        ip_addr = str(parameters['ip_addr_f'])
+
         # Here we set the 129000 Baud rate
 
-        #TODO miert van ez itt behegesztve es miert nem a felso sorokbol veszi?
-        ip_addr = '10.0.1.4'
-        TCP_IP = '10.0.1.4'
-        port = '1001'
+        print('gps ip addr:'+str(ip_addr))
+        peel_proc = peel(ip_addr)
+        TCP_IP = peel_proc.addr_peel()
+
 
         #-----------------------------------------------------------------------
         #itt bele van hegesztve h minden meres elejen teleneten konfiguralja fel
@@ -78,12 +79,12 @@ class EquipmentGPSRequest(Equipment):
         print("tibbo converter finished with:" + str(stringdata))
         print('TIBBO finished')
 
-        time.sleep('5') #TODO miért nem lehet késleltetni
+        time.sleep(5) #TODO miért nem lehet késleltetni
         #-----------------------------------------------------------------------
 
         #print("config gps")
 
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+        self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\r', read_termination='\r')
 
         #print('gps conf succeded')
@@ -99,28 +100,20 @@ class EquipmentGPSRequest(Equipment):
     def measure(self, parameters):
         #print('gps during measure')
 
+        '''
         self.check_parameters([
             "ip_addr_f",
-            "port_f",
             "interval",
             "period"],
             parameters
         )
         '''
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        #port = str(parameters['port_f'])
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        if self.instance is None:
-        '''
-        print('read from gps')
-        ip_addr = '10.0.1.4'
-        port = '1001'
-        interval = int(parameters["interval"])
-        period = int(parameters["period"])
-
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+        self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\r', read_termination='\r')
 
         for x in range(0, int(interval / period)):
@@ -132,6 +125,8 @@ class EquipmentGPSRequest(Equipment):
                 self.logger.warning('occured a tmo in gps req data')
 
                 return 0
+
+            print('curr gps coordinates:'+str(gps_coordinates))
             measure_splitted = gps_coordinates.split(',')
             # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
             # ez a valasz mondat yaml ben:
@@ -139,13 +134,19 @@ class EquipmentGPSRequest(Equipment):
             locked = measure_splitted[2]
             measure_result_n = float((measure_splitted[3]))
             measure_result_e = float((measure_splitted[5]))
-
+            print('GPS LOCKED stat:'+str(locked))
             res_n = str((measure_result_n / 100))
             res_e = str((measure_result_e / 100))
+
+            if locked=="A":
+                locked_level=1
+            else:
+                locked_level=-1
 
             yield dict(
                 time=start_time,
                 locked=locked,
+                locked_level=locked_level,
                 result_n=res_n,
                 result_e=res_e
             )

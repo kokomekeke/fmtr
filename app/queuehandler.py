@@ -3,13 +3,12 @@ import time
 import traceback
 from collections import deque
 from app.models import db_session
-from app.models import Schedule, Equipment
+from app.models import Schedule, Equipment, Measure
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
-from app.scheduler import SLUG_TO_QUEID_RESOLVER
 
-from app.alert import AlertPlayer
+from app.alert import play_alert
 
 kernel = app.kernel()
 
@@ -41,6 +40,7 @@ class QueueHandler(LoggableMixin):
         Textual id of the queue.
         :return:
         """
+        #print('curr meas name:'+str(self.measure_name))
         return self.measure_name
 
     def start_worker(self):
@@ -59,7 +59,8 @@ class QueueHandler(LoggableMixin):
         # current_app.logger.info("Execute worker for queue %s" % self.measure_name)
         while True:
             if len(self.queue):
-                # print(self.measure_name, len(self.queue), self.queue)
+                #print('curr meas name:'+str(self.measure_name), len(self.queue), self.queue)
+                
                 job = self.queue.pop()
                 self.emit_queue_change(socketio=kernel.socketio)
                 # print("pre run job")
@@ -69,16 +70,18 @@ class QueueHandler(LoggableMixin):
             time.sleep(0.001)  # todo Ez kell még, vagy csak debug miatt van bent?
         # self.logger.info("Finished worker for queue %s" % self.measure_name)
 
-    def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, que_id=None, eq_name=None):
-        print('act added name:'+str(measure_name))
+    def add_job(self, schedule_id=None, measure_name=None, measure_data=None, run_type=None, eq_name=None):
+
         self.measure_name=eq_name
 
-        self.que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
+        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
+
+        self.que_id = str(equipment.que_id)
+
         self.logger.info("adding a job[%s][%s] to the queue[%s]" % (schedule_id, measure_name, self.measure_name))
         with app.flask_app.app_context():
             schedule_db = db_session.query(Schedule).get(int(schedule_id))
 
-            print('act_data'+str(schedule_id)+'que id'+str(que_id))
             self.queue.appendleft({
                 'measure_name': measure_name,
                 'schedule_id': schedule_id,
@@ -86,6 +89,7 @@ class QueueHandler(LoggableMixin):
                 'measure_data': measure_data,
                 'run_type': run_type
             })
+            #TODO before should be have some process_quque_x
             self.emit_queue_change(socketio=kernel.socketio)
 
             if len(self.queue) > app.kernel().app.config['MEASURE_QUEUE_OVERFLOW']:
@@ -98,7 +102,7 @@ class QueueHandler(LoggableMixin):
         # flask contexten kívülre került a futás
 
         # TODO request eq_name from schedule db, by schedule_id
-        print('act runnable que:'+str(self.measure_name))
+        #print('act runnable que:'+str(self.measure_name))
 
         with app.flask_app.app_context():
             schedule_id=((job['schedule_id']))
@@ -112,9 +116,9 @@ class QueueHandler(LoggableMixin):
 
             self.running_job = job
             self.emit_queue_change(socketio=kernel.socketio)
-            """ alert lejátszása a job indulásánál """
-            alert = AlertPlayer()
-            alert("meas_started")
+
+            play_alert("measure-sound.wav")
+
             try:
                 schedule_db = db_session.query(Schedule).get(int(job['schedule_id']))
                 self.measure.set_measure(schedule_db.measure)
@@ -145,9 +149,9 @@ class QueueHandler(LoggableMixin):
         :param measure_name: Name of measurement
         :return:
         """
-        #TODO request eq_name from schedule db
-        eq_name='narda'
-        #self.measure = kernel.service(eq_name)
+        # TODO request eq_name from schedule db
+
+        # self.measure = kernel.service(eq_name)
         with app.flask_app.app_context():
             if self.running_job['schedule_id'] == schedule_id:
                 self.measure.close()
@@ -161,17 +165,36 @@ class QueueHandler(LoggableMixin):
             self.emit_queue_change(socketio=kernel.socketio)
 
     def emit_queue_change(self, socketio):
-        self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure_name)
+        # TODO problem not get into this change
+        #print('EMMIT QUEUE CHANGE:'+str(self.measure_name))
+        '''
+        equipment = db_session.query(Equipment).filter(Equipment.slug == self.measure_name).first()
+        try:
+            measurement_model = db_session.query(Measure).get(equipment.id)
+            self.que_id = str(db_session.query(Equipment).get(measurement_model.equipment_id).que_id)
+        except AttributeError:
+            self.que_id=None
+
+        print('curr id:'+str(self.que_id))
+        '''
+        #todo make id from name
+        #self.que_id = self.que_id = db_session.query(Equipment).get(self.measure.equipment_id)
         socket = socketio
 
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (
             self.measure_name, self.running_job, len(self.queue)))
 
-
-        print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job)+','+str(self.measure_name))
+        # print('actual running queue in emit:'+str(self.que_id)+','+str(self.running_job)+','+str(self.measure_name))
         emit_queue = list(self.queue)
+
         emit_queue.reverse()
+        time.sleep(0.2)
+        self.logger.debug("Queue emitted to Socket: \n JOB: %s \n EMIT_QUEUE: %s" % (str(self.run_job),
+                                                                                     str(emit_queue)))
+
+        if self.running_job and not isinstance(self.running_job["schedule"], dict):
+            self.running_job["schedule"] = self.running_job["schedule"].to_json()
         socket.emit('process_queue_' + str(self.que_id), dict(
             running_job=self.running_job,
-            queue=emit_queue
+            queue=emit_queue,
         ))

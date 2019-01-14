@@ -22,6 +22,18 @@
     </div>
 </div>
 
+<div class="form-group col-sm-12">
+    <div class="row">
+        {{ form.ch_selector_f.label(class="col-sm-4 text-right meas-label") }}
+        <div class="col-sm-8 meas-input">
+            <div class="input-group input-group-sm">
+                {{ form.ch_selector_f(class='form-control input-sm') }}
+
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <div class="form-group col-sm-12">
     <div class="row">
@@ -41,7 +53,7 @@
         {{ form.frequency_f.label(class="col-sm-4 text-right meas-label") }}
         <div class="col-sm-8 meas-input">
             <div class="input-group input-group-sm">
-                <input class="form-control 000-cleavejs" readonly=True>
+                <input class="form-control 000-cleavejs">
                 {{ form.frequency_f(class='form-control hidden', type='number', min=10000, max=30000000, readonly=True) }}
                 <span class="input-group-addon">Hz</span>
             </div>
@@ -112,9 +124,12 @@
     </div>
 </div>
 
+{{ form.interval(class="interval-input") }}
+
+
 <div class="col-sm-12">
     <h5>Riasztási szintek</h5>
-</div>
+</div> 
 {% with form=form, alert_unit='dBuV' %}
 {% include 'measurements/alert_level.html' %}
 {% endwith %}

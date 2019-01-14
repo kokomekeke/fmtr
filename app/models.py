@@ -1,12 +1,7 @@
 import json
 from collections import OrderedDict
-
 from sqlalchemy import UniqueConstraint, desc, asc
-
-print('IMPORT APP.MODEL')
-
 import datetime
-
 import jsonpickle
 from flask_login import UserMixin
 from flask_sqlalchemy import SQLAlchemy
@@ -14,9 +9,9 @@ from jsonpickle import decode
 from sqlalchemy.orm import relationship, scoped_session, backref
 from sqlalchemy.types import Boolean, Unicode, Float, LargeBinary
 from werkzeug.security import generate_password_hash, check_password_hash
-
 import app
 from app.label_map import LabelMap
+from app.common import AddressPeel
 
 try:
     db = app.kernel().service('db')  # type: SQLAlchemy
@@ -31,14 +26,22 @@ except:
     })
     db_session = scoped_session(session_factory)
 
-equipment_antennas = db.Table('equipment_antennas', db.metadata,
-                              db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
-                              db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
-                              )
+equipment_antennas = db.Table(
+    'equipment_antennas',
+    db.metadata,
+    db.Column('antenna_id', db.Integer, db.ForeignKey('antennas.id')),
+    db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
+)
+
+equipment_instruments = db.Table(
+    'equipment_instruments',
+    db.metadata,
+    db.Column('instrument_id', db.Integer, db.ForeignKey('instruments.id')),
+    db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
+)
 
 
 class ModelJsonable():
-
     def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
         result = {}
         for key in self.__mapper__.c.keys():
@@ -84,19 +87,26 @@ class Equipment(db.Model, ModelJsonable):
     __tablename__ = 'equipments'
     query = db_session.query_property()
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    # que_id = db.Column(db.Integer)
+    que_id = db.Column(db.Integer)
     workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
     name = db.Column(db.String(255))
     slug = db.Column(db.String(255))
     permissions = relationship('EquipmentRoles', backref='equiment', primaryjoin=id == EquipmentRoles.equipment_id)
     is_working = db.Column(Boolean(), default=False)
-    ip_addr = db.Column(db.String(32))
+    visa_addr = db.Column(db.String(52))  # TODO: Migrálni a Instrument táblába
     port = db.Column(db.String(20))
     antennas = relationship(
         "Antenna",
         secondary=equipment_antennas,
         back_populates="equipments", lazy='joined',
-        cascade='all')
+        cascade='all'
+    )
+    instruments = relationship(
+        "Instrument",
+        secondary=equipment_instruments,
+        back_populates="equipments", lazy='joined',
+        cascade='all'
+    )
 
     # Relationships
     roles = db.relationship('Role', secondary='equipment_roles')
@@ -160,6 +170,34 @@ class Equipment(db.Model, ModelJsonable):
     def __str__(self):
         return str(self.name)
 
+    @property
+    def ip_addr(self):
+        """
+        :return: For migratation ( we renamed ip_addr col in DB )
+        """
+        return self.visa_addr
+
+    @property
+    def board_type_req(self):
+        """
+        :return: Type of Connection
+        """
+        return AddressPeel(self.visa_addr).get_board_type()
+
+    @property
+    def peeled_addr(self):
+        """
+        :return: Peeled VISA address
+        """
+        return AddressPeel(self.visa_addr).addr_peel()
+
+    @property
+    def board_num(self):
+        """
+        :return: Board number determined
+        """
+        return AddressPeel(self.visa_addr).get_board_no()
+
 
 class Antenna(db.Model, ModelJsonable):
     __tablename__ = 'antennas'
@@ -177,6 +215,34 @@ class Antenna(db.Model, ModelJsonable):
 
     def __repr__(self):
         return 'antenna-' + str(self.id)
+
+    def __str__(self):
+        return str(self.name)
+
+    @staticmethod
+    def no_input_antenna():
+        # TODO: kocskázatos, ha seed változik, ez is.
+        return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(
+            desc(Antenna.id)).first()
+
+
+class Instrument(db.Model, ModelJsonable):
+    __tablename__ = 'instruments'
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    workstation_id = db.Column(db.Integer, db.ForeignKey('workstations.id'))
+    slug = db.Column(db.String(128))
+    name = db.Column(db.String(255))
+    visa_addr = db.Column(db.String(52))  # Ide migrálni
+    equipments = relationship(
+        "Equipment",
+        secondary=equipment_instruments,
+        back_populates="instruments",
+        cascade='all')
+    workstation = relationship('Workstation')
+
+    def __repr__(self):
+        return 'instrument-' + str(self.slug)
 
     def __str__(self):
         return str(self.name)
@@ -227,14 +293,15 @@ class Measure(db.Model, ModelJsonable):
     equipment = relationship("Equipment")
     schedules = relationship("Schedule", cascade="all,delete-orphan")
 
-    __table_args__ = (
-        UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
-    )
+    # __table_args__ = (
+    #     UniqueConstraint('name', 'equipment_id', name='_measurement_uc'),
+    # )
 
     @property
     def results_query(self):
-        return db_session.query(MeasureResult).join(MeasureRun,
-                                                    MeasureResult.measure_run_id == MeasureRun.id).filter_by(
+        return db_session.query(MeasureResult).join(
+            MeasureRun,
+            MeasureResult.measure_run_id == MeasureRun.id).filter_by(
             measure_id=self.id
         )
 
@@ -343,7 +410,7 @@ class Measure(db.Model, ModelJsonable):
     @property
     def schedule_count(self):
         return db_session.query(Schedule).filter(
-            Schedule.id==self.id,
+            Schedule.id == self.id,
             Schedule.run_type == Schedule.RUN_TYPE_IMMEDIATE
         ).count()
 
@@ -366,6 +433,14 @@ class Measure(db.Model, ModelJsonable):
     def no_runs(self):
 
         return self.run_count == 0
+
+    def frames(self, start_timestamp: datetime.datetime = None, end_timestamp: datetime.datetime = None,
+               size: datetime.timedelta = datetime.timedelta(seconds=1), offset=0):
+        return db_session.query(MeasureResult).join(MeasureRun).filter(
+            MeasureRun.measure_id == self.id,
+            MeasureResult.created_at >= start_timestamp,
+            MeasureResult.created_at <= end_timestamp,
+        ).order_by(asc(MeasureResult.created_at))
 
 
 class MeasureRun(db.Model, ModelJsonable):
@@ -408,6 +483,10 @@ class MeasureRun(db.Model, ModelJsonable):
             return LabelMap.get_label_value_map(self.measure.equipment.slug, self.parameters)
 
     @property
+    def mapped_parameters_list(self):
+        return json.dumps([dict(p) for key, p in self.mapped_parameters.items()])
+
+    @property
     def results_query(self):
         return db_session.query(MeasureResult).filter_by(
             measure_run_id=self.id
@@ -421,6 +500,19 @@ class MeasureRun(db.Model, ModelJsonable):
         result = super().to_json(additional_attributes, blacklisted_attributes)
         result['start_at'] = self.start_at.isoformat()
         return result
+
+    def frames(self, start_timestamp: datetime.datetime = None, end_timestamp: datetime.datetime = None,
+               size: datetime.timedelta = datetime.timedelta(seconds=1), offset=0):
+        return self.results_query.filter(
+            MeasureResult.created_at >= start_timestamp,
+            MeasureResult.created_at <= end_timestamp,
+        ).order_by(asc(MeasureResult.created_at))
+
+
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 class MeasureResult(db.Model, ModelJsonable):
     __tablename__ = 'measure_results'
@@ -439,17 +531,30 @@ class MeasureResult(db.Model, ModelJsonable):
 
     @property
     def additional_calculation_map(self) -> dict:
-        return {item['label'].lower(): item['value'] for item in self.additional_calculation}
+        return {item['slug']: item['value'] for item in self.additional_calculation}
 
     @additional_calculation.setter
     def additional_calculation(self, value: OrderedDict):
         data = []
         for key in sorted(value.keys()):
             data.append(dict(
+                slug=value[key]['slug'],
                 label=value[key]['label'],
                 value=value[key]['value'],
             ))
         self.serialized_additional_calculation = jsonpickle.encode(data)
+
+    @property
+    def timestamp(self):
+        return self.created_at.isoformat()
+
+    @property
+    def ended_at(self):
+        if 'interval' in self.measure_run.parameters:
+            end_timestamp = self.created_at + datetime.timedelta(seconds=int(self.measure_run.parameters['interval']))
+        else:
+            end_timestamp = self.created_at
+        return end_timestamp.isoformat()
 
     @property
     def markers(self):
@@ -488,12 +593,13 @@ class MeasureResult(db.Model, ModelJsonable):
         return jsonpickle.decode(self.results)
 
     @data.setter
-    def set_data(self, value):
+    def data(self, value):
         self.results = jsonpickle.encode(value)
 
     @property
     def visualization_data(self):
-        return jsonpickle.decode(self.chart_data)
+        # return jsonpickle.decode(self.chart_data)
+        return json.loads(self.chart_data, encoding='utf8')
 
     @visualization_data.setter
     def visualization_data(self, value):
@@ -501,6 +607,230 @@ class MeasureResult(db.Model, ModelJsonable):
 
     def get_chart_data(self):
         return LabelMap.get_label_value_map(jsonpickle.decode(self.chart_data))
+
+    def segment(self, from_timestamp: datetime.datetime, to_timestamp: datetime.datetime, data_key: str = 'data'):
+        try:
+            from app.measurements.base import MeasureService
+            items = self.visualization_data[data_key]
+            results = []
+
+            for item in items:
+                timestamp = datetime.datetime.strptime(item['x'], MeasureService.TIMESTAMP_FORMAT)
+
+                if from_timestamp is None and to_timestamp is None:
+                    logger.info('measure-result[%s] segment from start to now', self.id)
+                    results.append(item)
+                elif from_timestamp is None and to_timestamp is not None:
+                    logger.info('measure-result[%s] segment from start to %s', self.id, to_timestamp)
+                    if timestamp <= to_timestamp:
+                        results.append(item)
+                elif from_timestamp is not None and to_timestamp is None:
+                    logger.info('measure-result[%s] segment from %s to now', self.id, from_timestamp)
+                    if from_timestamp <= timestamp:
+                        results.append(item)
+                else:
+                    logger.info('measure-result[%s] segment from %s to %s', self.id, from_timestamp, to_timestamp)
+                    if from_timestamp <= timestamp and timestamp <= to_timestamp:
+                        results.append(item)
+
+            return results
+        except KeyError as keye:
+            logger.warning('%s is missing (available keys: %s)', str(keye), ';'.join(self.data.keys()))
+
+
+class Segmentation:
+    TIMESTAMP_FORMAT = '%Y-%m-%d %H:%M:%S'
+
+    def __init__(self, query, key='data', items=None):
+        self.query = query
+        self.key = key
+
+        self._items = items
+
+    @property
+    def items(self):
+        if self._items is None:
+            items = []
+            for r in self.query.all():
+                items = items + self.map_serie(result=r)
+            self._items = items
+        return self._items
+
+    def map_serie(self, result: MeasureResult):
+        return [dict(x=datetime.datetime.strptime(p['x'], format=self.TIMESTAMP_FORMAT)) for p in
+                result.visualization_data[self.key]]
+
+    def __iter__(self):
+        return self.items
+
+    def __add__(self, other):
+        if self.key == other.key:
+            return Segmentation(query=None, key=self.key, items=self.items + other.items)
+        else:
+            raise KeyError('Segmentation keys mismatch')
+
+    def __len__(self):
+        return self.items[-1]['x'] - self.items[0]['x']
+
+
+class Frame(ModelJsonable):
+
+    def __init__(self, options, data):
+        self._data = data
+        self._options = options
+
+    @property
+    def data(self):
+        if self._data is None:
+            self._data = dict(
+                datasets=[],
+                labels=[],
+                configuration={}
+            )
+        return self._data
+
+    @property
+    def options(self):
+        if self._options is None:
+            self._options = dict(
+                tooltips={},
+                title={},
+                legend={},
+                animation={},
+                scales=dict(xScales=[], yScales=[]),
+            )
+        return self._options
+
+    def configuration(self, **kwargs):
+        configuration = dict(
+            **self.data['configuration'],
+            **kwargs
+        )  # type: dict
+        self.data['configuration'] = configuration
+        return self
+
+    def datasets(self, **kwargs):
+        datasets = dict(
+            **self.data['datasets'],
+            **kwargs
+        )  # type: dict
+        self.data['datasets'] = datasets
+        return self
+
+    def labels(self, *args):
+        labels = self.data['labels'] + args
+        self.data['labels'] = labels
+        return self
+
+    def append_dataset(self, dataset: 'Dataset'):
+        self.data['datasets'].append(dataset)
+        return self
+
+    def tooltips(self, intersect=False, enabled=True, mode='nearest', **kwargs):
+        self.options['tooltips'] = dict(
+            **self.options['tooltips'],
+            **dict(intersect=intersect, enabled=enabled, mode=mode),
+            **kwargs
+        )
+        return self
+
+    def title(self, display=True, text='TitleText', **kwargs):
+        self.options['title'] = dict(
+            **self.options['title'],
+            **dict(display=display, text=text),
+            **kwargs
+        )
+        return self
+
+    def legend(self, display=False, **kwargs):
+        self.options['legend'] = dict(
+            **self.options['legend'],
+            **dict(display=display),
+            **kwargs
+        )
+        return self
+
+    def animation(self, duration=0, **kwargs):
+        self.options['animation'] = dict(
+            **self.options['animation'],
+            **dict(duration=duration),
+            **kwargs
+        )
+        return self
+
+    def scales(self, **kwargs):
+        self.options['scales'] = dict(
+            **self.options['scales'],
+            **kwargs
+        )
+        return self
+
+    def appendHorizontalAxes(self, *args):
+        self.options['scales']['xAxes'] = self.options['scales']['xAxes'] + args
+        return self
+
+    def appendVerticalAxes(self, *args):
+        self.options['scales']['yAxes'] = self.options['scales']['yAxes'] + args
+        return self
+
+
+class Color:
+    RPGBA_PATTERN = 'rgba(%s, %s, %s, %s)'
+    TRANSPARENT_COLOR = 'transparent'
+
+    @staticmethod
+    def TRANSPARENT():
+        return Color(name='transparent')
+
+    def __init__(self, red=0, green=0, blue=0, alpha=1.0, name=None):
+        self.red = red
+        self.green = green
+        self.blue = blue
+        self.alpha = alpha
+        if name is None:
+            self.representation = Color.RPGBA_PATTERN
+        else:
+            self.representation = name
+
+    def __str__(self):
+        if self.representation == self.RPGBA_PATTERN:
+            return 'rgba(%s, %s, %s, %s)' % (
+                self.red,
+                self.green,
+                self.blue,
+                self.alpha
+            )
+        else:
+            return self.representation
+
+
+class Dataset:
+
+    def __init__(
+            self,
+            label='Label',
+            title='Title',
+            fill=False,
+            lineTension=0,
+            pointRadius=0,
+            pointBorderWidth=0,
+            borderWidth=1,
+            pointBorderColor=str(Color.TRANSPARENT()),
+            pointBackgroundColor=str(Color.TRANSPARENT()),
+            borderColor=str(Color(0, 76, 153, 0.9)),
+            data=[],
+    ):
+        self.label = label
+        self.title = title
+        self.fill = fill
+        self.lineTension = lineTension
+        self.pointRadius = pointRadius,
+        self.pointBorderWidth = pointBorderWidth
+        self.borderWidth = borderWidth
+        self.pointBorderColor = pointBorderColor
+        self.pointBackgroundColor = pointBackgroundColor
+        self.borderColor = borderColor
+        self.data = data
 
 
 class ScheduledJob(db.Model, ModelJsonable):
@@ -530,6 +860,7 @@ class Schedule(db.Model, ModelJsonable):
     # measure_metadata = db.Column(db.TEXT(convert_unicode=True))
     trigger_metadata = db.Column(db.TEXT(convert_unicode=True))
     created_at = db.Column(db.DateTime(timezone=False))
+    creator = db.Column(db.Integer, db.ForeignKey('users.id'))
     # measures = relationship("Measure", secondary="schedule_measures")
     measure = relationship("Measure")
 
@@ -565,31 +896,46 @@ class Schedule(db.Model, ModelJsonable):
         return decode(self.trigger_metadata)
 
     def get_type_meta(self):
-        if self.type == 'interval':
+        if self.type == 'interval' or self.type == 'infinite':
             trigger_meta = self.get_trigger_meta()
-            return 'runs every ' + str(trigger_meta['period_value']) + ' ' + trigger_meta['period_unit']
+            period_unit_translation_table = {
+                "seconds": "másodpercenként",
+                "minutes": "percenként",
+                "hours": "óránként",
+                "days": "naponként",
+                "weeks": "hetenként"
+            }
+            return "{} {}".format(trigger_meta['period_value'],
+                                  period_unit_translation_table[trigger_meta['period_unit']])
 
     def to_json(self):
         result = super().to_json()
 
-        result['next_run_time'] = datetime.datetime.fromtimestamp(self.job.next_run_time).isoformat() if self.job and self.job.next_run_time else None
+        result['next_run_time'] = datetime.datetime.fromtimestamp(
+            self.job.next_run_time).isoformat() if self.job and self.job.next_run_time else None
         result['statusable'] = result['next_run_time'] is not None
         result['deleteable'] = self.start_date.timestamp() > datetime.datetime.now().timestamp()
         result['start_date'] = self.start_date.isoformat()
         result['end_date'] = self.end_date.isoformat() if self.end_date is not None else None
+        result['type_meta_text'] = self.get_type_meta()
+        result['type_translated'] = self.get_type()
+        result['creator'] = db_session.query(User).filter_by(id=self.creator).one_or_none()
+
         return result
 
-    def filtered_schedules_table_data(self, from_time=None, to_time=None):
-        q = None
+    @staticmethod
+    def filtered_schedules_table_data(from_time=None, to_time=None):
+        q = db_session.query(Schedule)
+        # q = None
         if from_time is None and to_time is None:
-            q = self.query.outerjoin(Schedule.job) \
+            q = q.outerjoin(Schedule.job) \
                 .outerjoin(Schedule.measure) \
                 .order_by(ScheduledJob.next_run_time.desc()) \
                 .filter(Measure.name != None) \
                 .filter(ScheduledJob.next_run_time != None) \
                 .filter(Schedule.run_type != 'immediate')
         else:
-            q = self.query.outerjoin(Schedule.job) \
+            q = q.outerjoin(Schedule.job) \
                 .outerjoin(Schedule.measure) \
                 .order_by(ScheduledJob.next_run_time.desc()) \
                 .filter(Measure.name != None) \
@@ -598,8 +944,6 @@ class Schedule(db.Model, ModelJsonable):
                 .filter(ScheduledJob.next_run_time > from_time.timestamp(),
                         ScheduledJob.next_run_time < to_time.timestamp())
         return q.all()
-
-
 
 
 class ScheduleMeasure(db.Model, ModelJsonable):
@@ -640,6 +984,11 @@ class User(db.Model, UserMixin, ModelJsonable):
     # Relationships
     roles = db.relationship('Role', secondary='user_roles')
 
+    @staticmethod
+    def logged_in_users() -> list:
+        users = db_session.query(User).filter_by(authenticated=True).all()
+        return [user.username for user in users]
+        
 
 # Define the Role data-model
 class Role(db.Model, ModelJsonable):
@@ -650,13 +999,29 @@ class Role(db.Model, ModelJsonable):
     equipment_roles = relationship('EquipmentRoles', backref='role', primaryjoin=id == EquipmentRoles.role_id)
     users = db.relationship('User', secondary='user_roles')
 
+    # Define the UserRoles association table
 
-# Define the UserRoles association table
+
 class UserRoles(db.Model, ModelJsonable):
     __tablename__ = 'user_roles'
     id = db.Column(db.Integer(), primary_key=True)
     user_id = db.Column(db.Integer(), db.ForeignKey('users.id', ondelete='CASCADE'))
     role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))
+
+
+class EventLogCategory(db.Model):
+    __tablename__ = "event_log_categories"
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(255))
+
+
+class EventLogType(db.Model):
+    __tablename__ = "event_log_types"
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(255))
+    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'))
 
 
 class EventLog(db.Model, ModelJsonable):
@@ -670,6 +1035,9 @@ class EventLog(db.Model, ModelJsonable):
     message = db.Column(db.String(255), nullable=True)
     timestamp = db.Column(db.DateTime(timezone=False))
     approved = db.Column(db.Boolean(), default=False)
+
+    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'), index=True)
+    type_id = db.Column(db.Integer, db.ForeignKey('event_log_types.id'), index=True)
 
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment', backref=backref("events", cascade="all,delete"))
@@ -689,8 +1057,11 @@ class EventLog(db.Model, ModelJsonable):
         self.serialized_alert = jsonpickle.encode(value)
 
     def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
-        d = super().to_json(additional_attributes=additional_attributes, blacklisted_attributes=blacklisted_attributes)
+        d = super().to_json(additional_attributes=additional_attributes,
+                            blacklisted_attributes=blacklisted_attributes)
         d['alert'] = self.alert
+        d['measure'] = self.measure
+        d['equipment'] = self.equipment
         return d
 
     def __str__(self):

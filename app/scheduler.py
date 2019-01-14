@@ -6,37 +6,17 @@ import jsonpickle
 from apscheduler.triggers.interval import IntervalTrigger
 from apscheduler.triggers.date import DateTrigger
 import app
-from app.models import Schedule, db_session, Measure
+from app.models import Schedule, db_session, Measure, Equipment
+from flask_login import current_user
 
 # TODO: ez az if-es belégetésnél pár fokkal jobb, de ezt is buntetni kellene
-# dbseed nelkul ez van most egyelore....
-SLUG_TO_QUEID_RESOLVER = {
-    'narda': 1,
-    'occupancy_hp': 2,
-    'field_strength_hp': 2,
-    'field_strength_esmb': 3,
-    'field_strength_ek': 4,
-    'field_strength_esmb_fft': 3,
-    'frequency_ek_fft': 4,
-    'esmb_fft_frequency_corr': 3,
-    'fft_frequency_corr': 4,
-    'gps_request': 5,
-    'duodem': 21,
-    'urh_demodulation':21,
-    'esmb_urh': 21,
-    'miki_selector': 21,
-    'adam_relay': 21,
-    'antenna_rotator': 21,
-    'urh_band_measure_hp': 21,
-    'sat_tandberg': 22,
 
-}
 
 class Scheduler:
     measure = None
     measure_configuration = None
     measure_time = 0
-    que_id=None
+    que_id = None
     schedule_data = None
     bg_scheduler = None
     errors = None
@@ -73,15 +53,12 @@ class Scheduler:
         schedule_db.equipment_id = self.measure.equipment_id
         schedule_db.measure_time = self.measure_time
         schedule_db.run_type = self.run_type
+        schedule_db.creator = current_user.id
         schedule_db.status = True
         db_session.add(schedule_db)
         db_session.commit()
         app.kernel().socketio.send({'change': True})
 
-        #  sending socketio massege after commit
-
-        # db_session.flush()
-        # db_session.refresh(schedule_db)
         self._make_job_from_schedule_and_queue(schedule_db=schedule_db)
 
     def reschedule(self, schedule_id):
@@ -101,14 +78,9 @@ class Scheduler:
 
         except JobLookupError as e:
             app.kernel().app.logger.warning('Schedule[%s] not executed yet: %s' % (schedule_id, str(e)))
-            # self.set_measure(schedule_entity.measure)
-            # self.set_measure_time(self.measure.run_time)
-            # self.__configure_sched_model_common(schedule_entity)
-            # db_session.commit()
-            #
-            # self._make_job_from_schedule_and_queue(schedule_db=schedule_entity)
 
     def get_trigger(self, start_date, end_date=None):
+
         app.kernel().app.logger.info("getting triggers in scheduler calss")
         trigger = None
         if self.schedule_data['type'] == 'interval':
@@ -136,14 +108,11 @@ class Scheduler:
         return trigger
 
     def _make_job_from_schedule_and_queue(self, schedule_db):
-        self.que_id = SLUG_TO_QUEID_RESOLVER.get(self.measure.equipment.slug)
-       
 
         if self.run_type == Schedule.RUN_TYPE_SCHEDULED:
             trigger = self.get_trigger(
                 schedule_db.start_date,
                 schedule_db.end_date)
-
 
             job = self.bg_scheduler.add_job(
                 self.queue_job,
@@ -156,8 +125,7 @@ class Scheduler:
                     self.measure.name,
                     self.measure_configuration,
                     self.run_type,
-                    #self.measure.equipment.que_id
-                    self.que_id
+
                 ]
             )
             schedule_db.job_id = job.id
@@ -169,8 +137,7 @@ class Scheduler:
                 self.measure.name,
                 self.measure_configuration,
                 self.run_type,
-                #self.measure.equipment.que_id
-                self.que_id)
+            )
 
     def validate_schedule_period_in_measure_time(self):
         app.kernel().app.logger.info("validating schedule periond,in measure time")
@@ -189,7 +156,7 @@ class Scheduler:
         current_job_start = pytz.utc.localize(self.schedule_data['run_date'])
         current_job_end = current_job_start + timedelta(seconds=self.measure_time)
 
-        equipment_schedules = Schedule.query.outerjoin(Schedule.job) \
+        equipment_schedules = db_session.query(Schedule).outerjoin(Schedule.job) \
             .filter(
             (Schedule.end_date >= current_job_start.strftime('%Y-%m-%d %H:%M:%S')) | (Schedule.end_date == None)) \
             .filter(Schedule.start_date <= current_job_end.strftime('%Y-%m-%d %H:%M:%S')) \
@@ -305,44 +272,62 @@ class Scheduler:
 
     def __configure_sched_model_common(self, schedule):
         if self.schedule_data['type'] == 'interval':
-            schedule.start_date = self.schedule_data['start_date']
-            schedule.end_date = self.schedule_data['end_date']
+            schedule.start_date = self.schedule_data['start_date']  # .replace(tzinfo=pytz.UTC)
+            schedule.end_date = self.schedule_data['end_date']  # .replace(tzinfo=pytz.UTC)
         elif self.schedule_data['type'] == Schedule.TYPE_INFINITE:
-            schedule.start_date = self.schedule_data['start_date']
+            schedule.start_date = self.schedule_data['start_date']  # .replace(tzinfo=pytz.UTC)
         else:
-            schedule.start_date = self.schedule_data['run_date']
-            schedule.end_date = self.schedule_data['run_date'] \
-                                + timedelta(seconds=self.measure_time)
-        schedule.created_at = datetime.datetime.now()
+            schedule.start_date = self.schedule_data['run_date']  # .replace(tzinfo=pytz.UTC)
+            schedule.end_date = self.schedule_data['run_date'] + timedelta(
+                seconds=self.measure_time)  # .replace(tzinfo=pytz.UTC)
+        schedule.created_at = datetime.datetime.now()  # .replace(tzinfo=pytz.UTC)
         schedule.trigger_metadata = jsonpickle.encode(self.schedule_data)
         schedule.type = self.schedule_data['type']
 
     @staticmethod
-    def queue_job(schedule_id, eq_name, measure_name, measure_data, run_type, que_id):
-        #TODO from this point we should use que id's instead of eq_names
-        que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
-        app.kernel().app.logger.info("Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
-            schedule_id,
-            measure_name,
-            eq_name,
-            que_id
-        ))
-        print('put into sch que:'+str(que_id)+','+str(eq_name))
+    def queue_job(*args):
+        app.kernel().app.logger.warning('QUE job with sch id:'+str(args[0]))
+        # TODO get the names from kwargs
+        schedule_id = args[0]
+        eq_name = args[1]
+        measure_data = args[3]
+        run_type = args[4]
+        measure_name = args[2]
+
+        with app.kernel().app.app_context():
+            equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
+            que_id = str(equipment.que_id)
+
+        app.kernel().app.logger.info(
+            "Scheduler queueing job for schedule[%s], measure '%s' on equipment '%s' with que id '%s'" % (
+                schedule_id,
+                measure_name,
+                eq_name,
+                que_id
+            ))
         queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
 
-        print('act meas params:'+str(measure_name)+','+str(que_id))
-        queue_handler.add_job(schedule_id=schedule_id, measure_name=measure_name, measure_data=measure_data,
-                              run_type=run_type, que_id=que_id, eq_name=eq_name)
+        queue_handler.add_job(
+            schedule_id=schedule_id,
+            measure_name=measure_name,
+            measure_data=measure_data,
+            run_type=run_type,
+            eq_name=eq_name
+        )
 
     def dequeue_job(self, schedule_id):
+        app.kernel().app.logger.warning('DEQUE job with sch id:'+str(schedule_id))
         schedule_db = db_session.query(Schedule).get(int(schedule_id))  # type: Schedule
         measure_name = schedule_db.measure.name
         eq_name = schedule_db.equipment.slug
-        que_id = SLUG_TO_QUEID_RESOLVER.get(eq_name)
+        equipment = db_session.query(Equipment).filter(Equipment.slug == eq_name).first()
 
+        que_id = str(equipment.que_id)
 
-        app.kernel().app.logger.info('Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))
+        print('deque job with;'+str(que_id))
 
-        print('deque act que id:'+str(que_id))
-        queue_handler = app.kernel().service('queue_handler_'+str(que_id))  # type: QueueHandler
+        app.kernel().app.logger.info(
+            'Dequeue job[%s][%s] from %s with que_id %s' % (measure_name, schedule_id, eq_name, que_id))
+
+        queue_handler = app.kernel().service('queue_handler_' + str(que_id))  # type: QueueHandler
         queue_handler.remove_job(schedule_id=schedule_db.id)

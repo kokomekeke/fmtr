@@ -1,4 +1,5 @@
-from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators, FloatField
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators, FloatField, \
+    HiddenField
 from wtforms.ext.sqlalchemy.fields import QuerySelectField
 from wtforms.validators import DataRequired, Optional
 
@@ -153,6 +154,18 @@ class FftFrequencyCorrForm(BaseMeasureForm):
         default=9000,
         coerce=int)
 
+    ch_selector_f = SelectField(
+        label=labels.get_label('ch_selector_f'),
+        validators=[
+            DataRequired('CH select is required.')
+        ],
+        choices=[
+            ('A', 'A'),
+            ('B', 'B'),
+
+        ],
+        default='A')
+
     meas_time_f = IntegerField(
         labels.get_label('meas_time_f'),
         validators=[DataRequired('Measurement time is required')], default=200)
@@ -179,3 +192,8 @@ class FftFrequencyCorrForm(BaseMeasureForm):
             validate_max_limit_f,
         ],
         default=140)
+
+    interval = HiddenField(
+        labels.get_label('interval'), validators=[
+
+        ], default=0)

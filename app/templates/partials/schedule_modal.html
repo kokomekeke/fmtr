@@ -30,9 +30,26 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-default" data-dismiss="modal">Bezárás</button>
-                    <button type="submit" class="btn btn-primary"><i class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Ütemezés!</button>
+                    <button type="submit" class="btn btn-primary"><i class="loader hidden gly-spin glyphicon glyphicon-cog"></i> Ütemezés</button>
                 </div>
             </form>
+        </div><!-- /.modal-content -->
+    </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+<!-- confirm modal dialog -->
+<div id="schedule-modal-confirm" class="modal fade" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+			<div class="modal-header">Kívánja az alábbi beállításokkal ütemezni a mérést?</div>
+			<div class="modal-body">
+				<div id="schedule-modal-confirm-content"></div>
+				Biztos kívánja ütemezni?
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal">Nem</button>
+				<button type="button" id="scheduleModalConfirmButton" class="btn btn-primary" data-dismiss="modal">Igen</button>
+			</div>
         </div><!-- /.modal-content -->
     </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->

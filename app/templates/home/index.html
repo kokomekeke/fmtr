@@ -2,26 +2,24 @@
 
 {% block title %} Index oldal {% endblock %}
 
+{% block head_scripts %}
+    <link rel="import" href="{{ url_for('static', filename='src/fmeter-home-view.html') }}">
+{% endblock %}
+
 {% block body %}
 
-<ul class="nav nav-tabs nav-justified" role="tablist">
-    <li class="active"><a href="#meas_state" data-toggle="tab">Mérések állapota</a></li>
-    <li><a href="#que_widgets" data-toggle="tab">Mérési sorok</a></li>
-    <li><a href="#events" data-toggle="tab">Eseménynapló</a></li>
-</ul>
 
-<div class="tab-content">
-    <div class="tab-pane active panel panel-default" id="meas_state">
-        {% include 'widgets/dash/vertical.html' %}
-    </div>
+<fmeter-status-nav-bar
+    equipment-states="{{ equipment_states }}">
+</fmeter-status-nav-bar>
 
-    <div class="tab-pane" id="que_widgets">
-    </div>
+<fmeter-home-view
+    equipment-info="{{ equipment_info }}">
+</fmeter-home-view>
 
-    <div class="tab-pane" id="events">
-        {% include 'partials/event_log.html' %}
-
-    </div>
+<div>
+    <strong>Verzió: </strong>{{ fmeter_info.version }}
+    <strong>Utolsó frissítés: </strong>{{ fmeter_info.last_update }}
 </div>
 
 {% endblock %}

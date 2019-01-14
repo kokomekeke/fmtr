@@ -38,6 +38,13 @@
                                    es meresi ido (foglalasi ido) beallitasa  */
                                 $('#fft_time_span_indicator, input[id$="interval"]')
                                     .val(Math.ceil(delay_time));
+
+                                var i;
+                                var intervalInputElements = $('.interval-input');
+                                for (i = 0; i < intervalInputElements.length; i++) {
+                                    intervalInputElements[i].setAttribute('value', Math.ceil(delay_time));
+                                }
+
                             };
 
             /* Betolteskor beallitas */

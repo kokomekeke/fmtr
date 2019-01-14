@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from wtforms import IntegerField, validators, FloatField
+from wtforms import IntegerField, validators, FloatField, HiddenField
 from wtforms import SelectField
 from wtforms import RadioField
 from wtforms import DecimalField
@@ -167,6 +167,18 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
         default=9000,
         coerce=int)
 
+    ch_selector_f = SelectField(
+        label=labels.get_label('ch_selector_f'),
+        validators=[
+            DataRequired('CH select is required.')
+        ],
+        choices=[
+            ('A', 'A'),
+            ('B', 'B'),
+
+        ],
+        default='A')
+
     divider_f = SelectField(
         labels.get_label('divider_f'),
         validators=[DataRequired('Divider mode is required.')], choices=[
@@ -196,3 +208,8 @@ class FieldStrengthESMBFFTCorrForm(BaseMeasureForm):
             validate_max_limit_f,
         ],
         default=140)
+
+    interval = HiddenField(
+        labels.get_label('interval'), validators=[
+
+        ], default=0)

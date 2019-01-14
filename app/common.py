@@ -1,9 +1,32 @@
 import logging
 import traceback
 from datetime import datetime
+from flask import current_app
 
 import app
 from app.label_map import TypeLabelMap
+from app.alert import play_alert
+
+class RuntimeMeasure:
+
+    def __init__(self, pattern='Operation took %s seconds'):
+        self.pattern = pattern
+        self.begin_timestamp = None
+        self.end_timestamp = None
+
+    def __enter__(self):
+        self.begin_timestamp = datetime.now()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.end_timestamp = datetime.now()
+        return self
+
+    def __str__(self):
+        return self.pattern % (self.end_timestamp - self.begin_timestamp).total_seconds()
+
+    def log(self, *args, **kwargs):
+        app.kernel().app.logger.info(str(self))
 
 
 class LoggableMixin(object):
@@ -38,7 +61,8 @@ class LoggableMixin(object):
         fh.setFormatter(formatter)
         return fh
 
-    def log_event(self, message, alert: 'Alert' = None, equipment_id=None, measure_id=None, run_id=None, result_id=None):
+    def log_event(self, message, alert: 'Alert' = None, equipment_id=None, measure_id=None, run_id=None,
+                  result_id=None):
         from app.models import EventLog, db_session
         event_log = EventLog()
         try:
@@ -60,6 +84,12 @@ class LoggableMixin(object):
                     socket.emit(self.EVENT_LOG_SOCKET, event_log.to_json())
                     db_session.add(event_log)
                     db_session.commit()
+                    
+                    if current_app.is_working.audio_can_play(equipment_id):
+                        if alert.status is Alert.TOLERANCE_DECISION_TYPE_UNDER:
+                            play_alert("under.wav")
+                        elif alert.status is Alert.TOLERANCE_DECISION_TYPE_OVER:
+                            play_alert("over.wav")
 
             else:
                 db_session.add(event_log)
@@ -82,6 +112,18 @@ class LoggableMixin(object):
         :return:
         """
         return str(self)
+
+
+class MeasureResultTransformer:
+
+    def __init__(self, query, span, period):
+        self.query = query
+        self.span = span
+        self.period = period
+
+    def d(self):
+        for m in self.query():
+            pass
 
 
 class Alert(LoggableMixin):
@@ -155,9 +197,9 @@ class Alert(LoggableMixin):
                         return self.resolve(data=data[int(tokens[0])], tokens=tokens[1:])
                     else:
                         try:
-                            current_val=self.resolve(data=data[tokens[0]], tokens=tokens[1:])
+                            current_val = self.resolve(data=data[tokens[0]], tokens=tokens[1:])
                         except:
-                            current_val=0
+                            current_val = 0
 
                         return current_val
         except BaseException as e:
@@ -315,3 +357,67 @@ class HPArrayAlert(Alert):
         self.status = alert_status
 
         return alert_status
+
+class AddressPeel:
+    addr=None
+    def __init__(self, addr):
+
+        self.addr=addr
+        if addr[0]=='T':
+            self.board_type='tcpip'
+        elif (addr[0]=='G'):
+            self.board_type='gpib'
+        else:
+            self.board_type='serial'
+
+
+    def addr_peel(self):
+
+        if self.board_type=='serial':
+
+            addr=str(self.addr.split('::')[0])
+
+        elif self.board_type=='tcpip':
+            addr = str(self.addr.split('::')[1])
+        else:
+            addr = str(self.addr.split('::')[1])
+
+        return addr
+
+    def get_board_no(self):
+        if self.board_type=='gpib':
+            num_order=4
+        elif self.board_type=='tcpip':
+            num_order=5
+        else:
+            num_order=None
+        try:
+
+            board_name = str(self.addr.split('::')[0])
+            i=num_order
+            board_no=""
+            while (i<len(board_name)):
+                board_no=board_no+str(board_name[i])
+                i+=1
+
+        except IndexError:
+            board_no=0
+        return board_no
+
+    def get_board_type(self):
+        return self.board_type
+
+    def serial_addr_peel(self):
+
+        if self.board_type=='serial':
+
+            addr=str(self.addr.split('::')[0])
+            ser_addr='/'+addr.split('/')[1]+'/'+addr.split('/')[2]
+
+
+        elif self.board_type=='tcpip':
+            ser_addr =None
+        else:
+            ser_addr = None
+
+        return ser_addr

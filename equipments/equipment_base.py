@@ -6,8 +6,6 @@ from flask_socketio import disconnect
 
 from app.common import LoggableMixin
 
-print('IMPORT EQUIPMENTS.EQUIPMENT_BASE')
-
 from pyvisa.resources import Resource
 
 import app
@@ -143,7 +141,7 @@ class Equipment(LoggableMixin):
                 context=dict(current_delay_time=delay - elapsed_time, current_delay_name=delay_name),
                 **kwargs
             ))
-            self.logger.warning('Left %s from delay %s' % (delay - elapsed_time, delay_name))
+            self.logger.debug('Left %s from delay %s' % (delay - elapsed_time, delay_name))
             elapsed_time += 1
             time.sleep(1)
         self.exited = True

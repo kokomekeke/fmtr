@@ -1,157 +1,77 @@
-class BaseMeasureResult{
+class BaseMeasureResult {
     constructor() {
         this.activeResult = null;
     }
 
-    init(element){
+    init(element) {
         this.initVariables(element);
-        this.initChart();
+        this.initChart(element, Object.assign({}, this.default_options));
         this.initEventListeners();
 
         this.updateActiveData();
         this.changeChart(this.activeResult);
-        this.changeCalculations(this.activeResult.additionalCalculation);
-
         this.updateMarkers();
-        console.log('initialization end')
+        console.log('initialization end');
 
     }
 
     initVariables(element) {
         this.element = element;
-        this.title_text =
-            'Név: ' + this.name + '  Tipus: ' + this.equipment_type;
-        console.log('naming end')
+        this.title_text = 'Név: ' + this.name + '  Tipus: ' + this.equipment_type;
+        console.log('naming end');
 
     }
 
 
-    setXAxisAsTime(options) {
-      options.scales.xAxes = [{
-        type: "time",
-        ticks: {
-          autoSkip: true,
-          maxTicksLimit: 20
-        },
-        time: {
-          displayFormats: {
-            second: "HH:mm:ss"
-          },
-          unit: "second"
-        }
-      }];
-    }
+    changeChart(data) {
+        if (data) {
 
-    setAsHistogram(chart,data_to_display, bottom_label_values, top_label_values) {
-      chart.data = {
-          labels: [],//data.data_index_category,
-          datasets: data_to_display
-        };
 
-      chart.options.scales= {
-          xAxes: [
-              {
-                        //stacked:'false',
-                        labelAutoFit: true,
-                        scaleLabel: {
-                            display: true,
-                            labelString: 'Löket [kHz]'
-                          },
-                        labels: bottom_label_values,
-                        id: "x_lower",
-                        position: 'bottom',
-                            barPercentage: 1,
-                            categoryPercentage: 1,
-                            display: true,
 
-                            ticks: {
-                                        //maxTicksLimit: 10,
-                                          //suggestedMax: 100,
-                                          beginAtZero: true,
-                                           //labelOffset: -45
-
-                                    }
-                        },
-              {
-                        //stacked:'true',
-                        offset: 0.333,
-                        labelAutoFit: true,
-                        scaleLabel: {
-                            display: true,
-                            labelString: 'MPX teljesítmény [dBr]'
-                          },
-                        labels: top_label_values, //TODO adding 1 extra value!!!
-                        id: "x_upper",
-                        position: 'top',
-                        barPercentage: 1,
-                        categoryPercentage: 1,
-                        display: true,
-                          gridLines: {
-                            display:false
-                        },
-                        ticks: {
-                                maxTicksLimit: 10,
-                              //suggestedMax: 100,
-                              beginAtZero: true,
-                            //labelOffset: 15
-                        }
-                        }
-                    ],
-          yAxes: [ {
-                        //stacked:'true',
-                        scaleLabel: {
-                            display: true,
-                            labelString: 'MPX előfordulás'
-                          },
-                        //labels: 'Löket [kHz]',
-                        id: "y_right",
-                        position: 'right'
-                        },
-              {
-                        //stacked:'true',
-                        scaleLabel: {
-                            display: true,
-                            labelString: 'Löket előfordulás'
-                          },
-                        //labels: 'Löket [kHz]',
-                        id: "y_left",
-                        position: 'left'
-                        }]
+            try {
+                let visualizationContainer = document.getElementById('visualizationContainer');
+                if (data.max && data.min) {
+                    console.debug('set window: |', data.min, '-', data.max, '|', '=', data.max - data.min);
+                    visualizationContainer.valueWindow = data.max - data.min;
+                } else {
+                    console.warn('horizontal scale is not defined');
                 }
+            }catch (error) {
+                console.warn(error);
+            }
+
+        try {
 
 
-    }
-
-    changeChart(data){
-//        try {
-            let result = data.result;
+            this.changeCalculations(data.additionalCalculation);
 
 
-//            if (typeof result.min !== 'undefined') {
-//                this.chart.options.scales.yAxes[0].ticks.min = result.min;
-//            }
-//            if (typeof result.max !== 'undefined') {
-//                this.chart.options.scales.yAxes[0].ticks.max = result.max;
-//            }
-//            if (typeof result.labels !== 'undefined') {
-//                this.chart.data.labels = result.labels;
-//            }
-//
-            this.postProcessData(data.time, result);
+
+    //            if (typeof result.min !== 'undefined') {
+    //                this.chart.options.scales.yAxes[0].ticks.min = result.min;
+    //            }
+    //            if (typeof result.max !== 'undefined') {
+    //                this.chart.options.scales.yAxes[0].ticks.max = result.max;
+    //            }
+    //            if (typeof result.labels !== 'undefined') {
+    //                this.chart.data.labels = result.labels;
+    //            }
+    //
+            this.postProcessData(data.time, data.result);
 
 
             this.chart.update();
 
-            $('#parameters tbody').html(result.config);
+            $('#parameters tbody').html(data.config);
             console.log('update end')
 
 
-//            this.changeCalculations(data);
+    //            this.changeCalculations(data);
 
-//        } catch (err) {
-//            console.error(err);
-//        }
-
+            } catch (err) {
+                console.warn(err);
+            }
+        }
     }
 
     postProcessData(ts, data) {
@@ -160,16 +80,16 @@ class BaseMeasureResult{
         this.chart.options.title.text = this.title_text + '  Idő: ' + ts;
     }
 
-    changeCalculations(additional_calculation){
+    changeCalculations(additional_calculation) {
         try {
             console.debug('BaseMeasureResult.changeCalculations', additional_calculation);
 
             let calculations = null;
             let results_element = $('#results');
 
-            calculations = additional_calculation ? additional_calculation : {}
+            calculations = additional_calculation ? additional_calculation : {};
 
-            if(calculations) {
+            if (calculations) {
                 let container = results_element.find('tbody');
                 let rows = [];
 
@@ -179,7 +99,7 @@ class BaseMeasureResult{
 
                 results_element.show();
                 container.html(rows);
-            }else{
+            } else {
                 results_element.hide();
             }
         } catch (err) {
@@ -187,10 +107,10 @@ class BaseMeasureResult{
         }
     }
 
-    updateActiveData(){
+    updateActiveData() {
         let activeItem = $('.measure-result-chart .list-group-item.active .chart-data-loader');
 
-        if(activeItem){
+        if (activeItem && activeItem.data()) {
             // FIXME: Valamiért szerver oldalrol mindig egy string jon JSON lista helyett, utána kell nézni.
             let magic = activeItem.data().additionalCalculation.replace(/\'/g, "\"");
             let calcs = JSON.parse(magic);
@@ -201,35 +121,40 @@ class BaseMeasureResult{
                 time: activeItem.data('time'),
                 additionalCalculation: calcs
             };
-        }else{
+        } else {
             this.activeResult = null;
         }
     }
 
     updateMarkers() {
-        let instance = this.chart;
-        this.chart.measureResultId = this.activeResult.id;
-        $.ajax({
-            type: "GET",
-            url: '/markers/' + instance.measureResultId,
-            success: function (response) {
-                console.log('Markers fetched for measure-result:', instance.measureResultId, response);
-                instance.marker.points = response;
-                instance.render();
-            },
-            dataType: 'json',
-            contentType: 'application/json'
-        });
+//        let instance = this.chart;
+//        this.chart.measureResultId = this.activeResult.id;
+//        $.ajax({
+//            type: "GET",
+//            url: '/markers/' + instance.measureResultId,
+//            success: function (response) {
+//                try {
+//
+//                    console.log('Markers fetched for measure-result:', instance.measureResultId, response);
+//                    instance.marker.points = response;
+//                    instance.render();
+//                } catch (ex) {
+//                    console.error(ex);
+//                }
+//            },
+//            dataType: 'json',
+//            contentType: 'application/json'
+//        });
     }
 
-    setActive(element){
+    setActive(element) {
         $('.measure-result-chart .list-group-item.active').removeClass('active');
         element.closest('.list-group-item').addClass('active');
     }
 
     initEventListeners() {
         let that = this;
-        $('.chart-data-loader').on('click', function(){
+        $('.chart-data-loader').on('click', function () {
             that.setActive($(this));
             that.updateActiveData();
 
@@ -250,7 +175,7 @@ Object.assign(BaseMeasureResult.prototype, general_chartable);
 Object.assign(BaseMeasureResult.prototype, base_initiable);
 
 
-class FieldStrengthHpMeasureResult extends BaseMeasureResult{
+class FieldStrengthHpMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -266,7 +191,7 @@ class FieldStrengthHpMeasureResult extends BaseMeasureResult{
 Object.assign(FieldStrengthHpMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthHpMeasureResult.prototype, field_strength_hp_initiable);
 
-class OccupancyHpMeasureResult extends BaseMeasureResult{
+class OccupancyHpMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -282,7 +207,7 @@ Object.assign(OccupancyHpMeasureResult.prototype, general_chartable);
 Object.assign(OccupancyHpMeasureResult.prototype, occupancy_hp_initiable);
 
 
-class NardaMeasureResult extends BaseMeasureResult{
+class NardaMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -298,7 +223,7 @@ class NardaMeasureResult extends BaseMeasureResult{
 Object.assign(NardaMeasureResult.prototype, general_chartable);
 Object.assign(NardaMeasureResult.prototype, narda_initiable);
 
-class UrhBandMeasureHpMeasureResult extends BaseMeasureResult{
+class UrhBandMeasureHpMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -314,7 +239,7 @@ Object.assign(UrhBandMeasureHpMeasureResult.prototype, general_chartable);
 Object.assign(UrhBandMeasureHpMeasureResult.prototype, urh_band_measure_hp_initiable);
 
 
-class UrhBandMeasureHpTandbergMeasureResult extends BaseMeasureResult{
+class UrhBandMeasureHpTandbergMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -330,9 +255,7 @@ Object.assign(UrhBandMeasureHpTandbergMeasureResult.prototype, general_chartable
 Object.assign(UrhBandMeasureHpTandbergMeasureResult.prototype, urh_band_measure_hp_tandberg_initiable);
 
 
-
-
-class UrhDemodulationMeasureResult extends BaseMeasureResult{
+class UrhDemodulationMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -344,7 +267,7 @@ Object.assign(UrhDemodulationMeasureResult.prototype, general_chartable);
 Object.assign(UrhDemodulationMeasureResult.prototype, urh_demodulation_initiable);
 
 
-class AntennaRotatorMeasureResult extends BaseMeasureResult{
+class AntennaRotatorMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -355,7 +278,7 @@ class AntennaRotatorMeasureResult extends BaseMeasureResult{
 Object.assign(AntennaRotatorMeasureResult.prototype, general_chartable);
 Object.assign(AntennaRotatorMeasureResult.prototype, antenna_rotator_initiable);
 
-class AdamRelayMeasureResult extends BaseMeasureResult{
+class AdamRelayMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Antenna';
@@ -366,7 +289,7 @@ class AdamRelayMeasureResult extends BaseMeasureResult{
 Object.assign(AdamRelayMeasureResult.prototype, general_chartable);
 Object.assign(AdamRelayMeasureResult.prototype, adam_relay_initiable);
 
-class MikiSelectorMeasureResult extends BaseMeasureResult{
+class MikiSelectorMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -377,7 +300,7 @@ class MikiSelectorMeasureResult extends BaseMeasureResult{
 Object.assign(MikiSelectorMeasureResult.prototype, general_chartable);
 Object.assign(MikiSelectorMeasureResult.prototype, miki_selector_initiable);
 
-class EsmbUrhMeasureResult extends BaseMeasureResult{
+class EsmbUrhMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -388,7 +311,7 @@ class EsmbUrhMeasureResult extends BaseMeasureResult{
 Object.assign(EsmbUrhMeasureResult.prototype, general_chartable);
 Object.assign(EsmbUrhMeasureResult.prototype, esmb_urh_initiable);
 
-class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
+class FieldStrengthEsmbMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -409,7 +332,7 @@ class FieldStrengthEsmbMeasureResult extends BaseMeasureResult{
 Object.assign(FieldStrengthEsmbMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthEsmbMeasureResult.prototype, field_strength_esmb_initiable);
 
-class FieldStrengthEkMeasureResult extends BaseMeasureResult{
+class FieldStrengthEkMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -431,7 +354,7 @@ Object.assign(FieldStrengthEkMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthEkMeasureResult.prototype, field_strength_ek_initiable);
 
 
-class GpsRequestMeasureResult extends BaseMeasureResult{
+class GpsRequestMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
 //        this.default_options.data.datasets[0].label = 'Field strength';
@@ -454,61 +377,9 @@ class GpsRequestMeasureResult extends BaseMeasureResult{
 Object.assign(GpsRequestMeasureResult.prototype, general_chartable);
 Object.assign(GpsRequestMeasureResult.prototype, gps_request_initiable);
 
-class DuodemMeasureResult extends BaseMeasureResult {
-    //TODO one chart enough
-    //TODO multiple X axis required!!!
-    postProcessData(ts, data) {
-        var labeling=JSON.stringify((data.data_index_category));
-        console.log('data from json'+labeling);
 
 
-        var distIndex = {
-            label: 'Index',
-            xAxisID: 'x_lower',
-            yAxisID: 'y_left',
-            backgroundColor: 'rgba(99, 132, 0, 0.8)',
-            borderWidth: 0,
-              data: data.chart_index_histo
-            };
-
-        var distMpxFast = {
-            label: 'MPX FAST',
-            xAxisID: 'x_upper',
-            yAxisID: 'y_right',
-            backgroundColor: 'rgba(0, 99, 132, 0.4)',
-            borderWidth: 0,
-              data: data.chart_fast_avg_histo
-            };
-
-        var distMpxItu = {
-            label: 'MPX ITU',
-            xAxisID: 'x_upper',
-            yAxisID: 'y_right',
-            backgroundColor: 'rgba(200, 0, 132, 0.4)',
-            borderWidth: 0,
-              data: data.chart_itu_avg_histo
-            };
-
-
-        //this.chart.options=chartOptions;
-
-        this.setAsHistogram(this.chart,[distIndex, distMpxFast, distMpxItu], data.data_index_category, data.data_mpx_category);
-        //this.setXAxisAsTime(this.chart.options);
-    }
-}
-
-Object.assign(DuodemMeasureResult.prototype, general_chartable);
-Object.assign(DuodemMeasureResult.prototype, duodem_histogram);
-
-class SatTandbergMeasureResult extends GpsRequestMeasureResult {
-
-}
-
-Object.assign(SatTandbergMeasureResult.prototype, general_chartable);
-Object.assign(SatTandbergMeasureResult.prototype, sat_tandberg_initiable);
-
-
-class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
+class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -520,6 +391,7 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
+        this.chart.data.datasets[3].data = data.obw_curve;
 
     }
 }
@@ -527,7 +399,7 @@ class FieldStrengthEsmbFftMeasureResult extends BaseMeasureResult{
 Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, general_chartable);
 Object.assign(FieldStrengthEsmbFftMeasureResult.prototype, esmb_fft_initiable);
 
-class EsmbFftFrequencyCorrMeasureResult extends BaseMeasureResult{
+class EsmbFftFrequencyCorrMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -546,7 +418,7 @@ class EsmbFftFrequencyCorrMeasureResult extends BaseMeasureResult{
 Object.assign(EsmbFftFrequencyCorrMeasureResult.prototype, general_chartable);
 Object.assign(EsmbFftFrequencyCorrMeasureResult.prototype, esmb_fft_frequency_corr_initiable);
 
-class FftFrequencyCorrMeasureResult extends BaseMeasureResult{
+class FftFrequencyCorrMeasureResult extends BaseMeasureResult {
     initVariables(element) {
         super.initVariables(element);
         this.default_options.data.datasets[0].label = 'Field strength';
@@ -564,7 +436,7 @@ class FftFrequencyCorrMeasureResult extends BaseMeasureResult{
 Object.assign(FftFrequencyCorrMeasureResult.prototype, general_chartable);
 Object.assign(FftFrequencyCorrMeasureResult.prototype, fft_frequency_corr_initiable);
 
-class FrequencyEkFftMeasureResult extends BaseMeasureResult{
+class FrequencyEkFftMeasureResult extends BaseMeasureResult {
 
     initVariables(element) {
         super.initVariables(element);
@@ -577,7 +449,9 @@ class FrequencyEkFftMeasureResult extends BaseMeasureResult{
         this.chart.data.labels = data.labels;
 
         this.chart.data.datasets[0].data = data.chart;
+        this.chart.data.datasets[3].data = data.obw_curve;
     }
+
 }
 
 Object.assign(FrequencyEkFftMeasureResult.prototype, general_chartable);

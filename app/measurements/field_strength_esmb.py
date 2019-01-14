@@ -72,7 +72,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     @property
     def vertical_title(self):
-        return 'dBuV/m'
+        return 'Térerősség [dBuV/m]'
 
     def apply_horizontal_axis(self, figurine):
         figurine.autofmt_xdate()
@@ -84,8 +84,7 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
         print("configin eq in esmb" + str(config))
         self.config = config
         self.equipment_params = {i: self.config[i] for i in self.equipment_param_keys}
-        self.equipment_params['ip_addr_f'] = self.equipment_db.ip_addr
-        self.equipment_params['port_f'] = self.equipment_db.port
+        self.equipment_params['ip_addr_f'] = self.equipment_db.visa_addr
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
         self.min_limit = config['min_limit_f']
         self.max_limit = config['max_limit_f']
@@ -179,6 +178,8 @@ class MeasureServiceFieldStrengthESMB(MeasureService):
 
     def map_live_data(self, **kwargs):
         values = [float(d['y']) for d in self.session.data['chart']]
+        print('curr values:' + str(values))
+        print('curr max values:' + str(values))
         return dict(
             **kwargs,
             min = min(values),

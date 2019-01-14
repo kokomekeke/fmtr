@@ -5,7 +5,7 @@ from sqlalchemy import desc
 import app
 from app.common import ArrayAlert
 from app.measurements.base import *
-from app.models import Antenna
+from app.models import Antenna, Measure
 from app.models import Equipment as Equipment_db
 
 
@@ -48,6 +48,16 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
 
     def __init__(self):
         super().__init__(frontend_enabled=False)
+
+    def resolve_minor_configurations(self, run: MeasureRun):
+        """
+        A seged meres konfiguraciojanak feloldasa
+        :param run:
+        :return:
+        """
+        print('CURR daam conf:'+str(run.measure.configuration))
+        if 'adam_id' in run.measure.configuration:
+            run.measure.esmb_measure = db_session.query(Measure).get(run.measure.configuration['adam_id'])
 
     def config_equipment(self, config):
         self.config = config
@@ -112,13 +122,13 @@ class MeasureURHBandMeasureServiceHP(MeasureService):
     #     super().give_schedule(self.equipment_sch)
 
     def optimize_data_for_chart(self, **kwargs):
-        print("optimizng data for charts in urh hp")
+        #print("optimizng data for charts in urh hp")
 
 
         # row = row.strip("\r\n\t")
         # data = row.split(',')
         data = kwargs['result']
-        left_freq = round(kwargs['obw_data']['left_freq'])
+        left_freq = round(kwargs['obw_data']['left_freq'], 6)
         right_freq = round(kwargs['obw_data']['right_freq'], 6)
         obw_val = round(kwargs['obw_data']['band'], 6)
 

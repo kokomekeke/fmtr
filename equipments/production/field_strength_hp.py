@@ -33,7 +33,7 @@ class EquipmentFieldStrengthHP(Equipment):
         reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
-        self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR', write_termination='\n',
+        self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                             read_termination='\n')
         self.instance.timeout = 2000000
 
@@ -100,7 +100,7 @@ class EquipmentFieldStrengthHP(Equipment):
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('GPIB2::' + gpib_addr + '::INSTR',
+            self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                 write_termination='\n', read_termination='\n')
 
         first_run = True
@@ -156,10 +156,9 @@ class EquipmentFieldStrengthHP(Equipment):
                     else:
                         trac = trac + ',' + str(act_elem)
 
-            if first_run == True:
-                result = trac
-            else:
-                result = result + ',' + trac
+            result=trac
+
+            measurement=max(result)
 
             single_time_domain_result = trac
 
@@ -177,6 +176,8 @@ class EquipmentFieldStrengthHP(Equipment):
 
             end_date = datetime.datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')
 
+            print('curr esmb meas data hp' + str(measurement))
+
             yield dict(
                     start_time=start_time,
                     end_time=end_time,
@@ -185,9 +186,10 @@ class EquipmentFieldStrengthHP(Equipment):
                     time_domain_result=result.strip("\r\n\t").split(','),
                     attenuator=attenuator,
                     sweep_time=float(sweep_time),
-                    single_time_domain_result=single_time_domain_result.strip("\r\n\t").split(','), # TODO később ezt kell használni
                     reference=reference
             )
+
+            #yield dict(time=start_time, result=measurement, amp_k_fact=0)
 
             first_run = False
 

@@ -29,7 +29,7 @@ class EquipmentFieldStrengthESMB(Equipment):
 
         frequency = float(parameters['frequency_f'])
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        #port = str(parameters['port_f'])
         meas_time = float(parameters['meas_time_f'])
         bw = float(parameters['bw_f'])
         dem = str(parameters['dem_f'])
@@ -37,9 +37,23 @@ class EquipmentFieldStrengthESMB(Equipment):
 
         TIME_TO_SLEEP = meas_time/1000
 
-        self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+        self.instance = self.resource_manager.open_resource(ip_addr,
                                                             write_termination='\n', read_termination='\n')
-        #print('addressing' + str(ip_addr))
+
+        ref_osc = str(self.instance.query('ROSC:SOUR?'))
+        ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
+
+        # print('curr ref osc:'+str(ref_osc))
+        if ref_osc == 'EXT':
+            self.logger.info('ESMB ref osc works properly')
+
+        else:
+            self.instance.write('ROSC:SOUR EXT')
+            self.logger.warning('ESMB receiver ref clock set to external')
+            time.sleep(10)
+
+
+
         self.write_instance('FREQ ' + str(frequency) + ' HZ')
         self.write_instance('BAND ' + str(bw) + ' Hz')
         self.write_instance('INP:ATT:MODE LOWD')
@@ -69,13 +83,13 @@ class EquipmentFieldStrengthESMB(Equipment):
         ], parameters)
         '''
         ip_addr = str(parameters['ip_addr_f'])
-        port = str(parameters['port_f'])
+        #port = str(parameters['port_f'])
 
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
         if self.instance is None:
-            self.instance = self.resource_manager.open_resource('TCPIP::' + ip_addr + '::' + port + '::SOCKET',
+            self.instance = self.resource_manager.open_resource(ip_addr,
                                                                 write_termination='\n', read_termination='\n')
 
         for x in range(0, int(interval / period)):
@@ -103,6 +117,7 @@ class EquipmentFieldStrengthESMB(Equipment):
             #print('esmb att settings:' + str(amp_k_fact))
             #print('esmb single result:' + str(measurement))
 
+            #print('curr esmb meas data?'+str(measurement))
             yield dict(time=start_time, result=measurement, amp_k_fact=amp_k_fact)
 
 

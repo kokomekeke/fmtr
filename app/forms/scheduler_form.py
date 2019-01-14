@@ -8,26 +8,29 @@ from app.forms.validators import GreaterThan, GreaterThanValue
 
 class SchedulerForm(FlaskForm):
     def validate_type(self, field):
-        print("validating type in scheduler form with ", field)
         now = datetime.now()
 
         if field.data == 'interval':
-            self.start_date.validators.append(DataRequired('Start Date is required.'))
-            self.start_date.validators.append(GreaterThanValue(now, message='Start Date must be in the future.'))
-            self.end_date.validators.append(DataRequired('End Date is required.'))
-            self.end_date.validators.append(GreaterThan('start_date', message='End Date must be later than Start Date.'))
-            self.period_value.validators.append(DataRequired('Period is required.'))
-            self.period_unit.validators.append(DataRequired('Period Unit is required.'))
+            self.start_date.validators.append(DataRequired('Az indítás időpontja nem lehet üres!'))
+            self.start_date.validators.append(GreaterThanValue(now, message='Az indítási időpontnak a jövőben kell '
+                                                                            'lennie!'))
+            self.end_date.validators.append(DataRequired('A befejezés időponta nem lehet üres!'))
+            self.end_date.validators.append(GreaterThan('start_date', message='A befejezés időpontjának a jövőben '
+                                                                              'kell lennie!'))
+            self.period_value.validators.append(DataRequired('A periódus értéke nem lehet üres!'))
+            self.period_unit.validators.append(DataRequired('A periódus léptéke nem lehet üres!'))
 
         if field.data == 'infinite':
-            self.start_date.validators.append(DataRequired('Start Date is required.'))
-            self.start_date.validators.append(GreaterThanValue(now, message='Start Date must be in the future.'))
-            self.period_value.validators.append(DataRequired('Period is required.'))
-            self.period_unit.validators.append(DataRequired('Period Unit is required.'))
+            self.start_date.validators.append(DataRequired('A indítás időpontja nem lehet üres!'))
+            self.start_date.validators.append(GreaterThanValue(now, message='Az indítási időpontnak a jövőben kell '
+                                                                            'lennie!'))
+            self.period_value.validators.append(DataRequired('A periódus értéke nem lehet üres!'))
+            self.period_unit.validators.append(DataRequired('A periódus léptéke nem lehet üres!'))
 
         if field.data == 'date':
-            self.run_date.validators.append(DataRequired('Run Date is required.'))
-            self.run_date.validators.append(GreaterThanValue(now, message='Run Date must be in the future.'))
+            self.run_date.validators.append(DataRequired('Az indítás időpontja nem lehet üres!'))
+            self.run_date.validators.append(GreaterThanValue(now, message='Az indítási időpontnak a jövőben kell '
+                                                                          'lennie!'))
 
     type = SelectField(
         label='Ütemezés típusa',
@@ -58,5 +61,5 @@ class SchedulerForm(FlaskForm):
             ('days', 'nap'),
             ('weeks', 'hét')
         ],
-        default='days'
+        default='seconds'
     )

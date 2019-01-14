@@ -1,16 +1,16 @@
-print('IMPORT CONFIG')
-
 import logging
 import os
 
 
 class Config(object):
-    SECRET_KEY = 'XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9M'
+    NAME = "DEFAULT"
+
+    SECRET_KEY = os.urandom(2048)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_POOL_SIZE = 80
-    SQLALCHEMY_POOL_TIMEOUT = 10
+    SQLALCHEMY_POOL_SIZE = 800
+    SQLALCHEMY_POOL_TIMEOUT = 5
     SQLALCHEMY_MAX_OVERFLOW = 10
-    SQLALCHEMY_POOL_RECYCLE = 15
+    SQLALCHEMY_POOL_RECYCLE = 10
 
     WORKSTATION_ID = 1
     WTF_CSRF_ENABLED = False
@@ -40,9 +40,11 @@ class Config(object):
     LOGGING_LEVEL = logging.DEBUG
     STORAGE_HOST='10.0.2.3'
     ETH_GPIB2_HOST = '10.0.1.5' #sarga eth-gpib interfesz, ezen van a HP a fahazban
+    ETH_GPIB2_RESOURCES=[2, 3] #from the point of status request, put here the eq id
     ETH_GPIB1_HOST = '10.0.1.8' #sarga eth-gpib interfesz, ezen van az FFT a fahazban
     ETH_GPIB2_PORT = '1234'
     ETH_GPIB1_PORT = '1234'
+    ETH_GPIB1_RESOURCES=[ 6, 8] #from the point of status request, put here the eq id
 
     RESOURCE_MANAGER = 'eth_gpib'
 
@@ -95,7 +97,15 @@ class Config(object):
     # Meresi sor torlodast meghatarozo kuszobe
     MEASURE_QUEUE_OVERFLOW = 20
 
+    IS_WORKING_UPDATE_INTERVAL = 1  # unit: Seconds
+
+    LOGGING_LEVEL = logging.WARNING
+
+
 class DevelopmentConfig(Config):
+    NAME = "DEVELOPMENT"
+
+    SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
@@ -113,7 +123,11 @@ class DevelopmentConfig(Config):
     # Debug mod
     DEBUG = True
 
+
 class StagingConfig(Config):
+    NAME = "STAGING"
+
+    SECRET_KEY = "XMLZODSHE8N6NFOZDPZA2HULWSIYJU45K6N4ZO9MA"
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 100
     # SQLALCHEMY_POOL_TIMEOUT = 100
@@ -133,6 +147,8 @@ class StagingConfig(Config):
 
 
 class DeploymentConfig(Config):
+    NAME = "DEPLOYMENT"
+
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter_dev'
     # SQLALCHEMY_POOL_SIZE = 80
     # SQLALCHEMY_POOL_TIMEOUT = 60
@@ -149,9 +165,9 @@ class DeploymentConfig(Config):
     ALERTS = True
 
 
-
-
 class ProductionConfig(Config):
+    NAME = "PRODUCTION"
+
     SQLALCHEMY_DATABASE_URI = 'postgresql://fmeter:qwe123@localhost/fmeter'
     # SQLALCHEMY_POOL_SIZE = 80
     # SQLALCHEMY_POOL_TIMEOUT = 60

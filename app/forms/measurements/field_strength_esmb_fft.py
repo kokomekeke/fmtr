@@ -1,4 +1,4 @@
-from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators, FloatField
+from wtforms import IntegerField, SelectField, RadioField, DecimalField, StringField, validators, FloatField, HiddenField
 from wtforms.validators import DataRequired, Optional
 
 import app
@@ -167,6 +167,18 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
         default=9000,
         coerce=int)
 
+    ch_selector_f = SelectField(
+        label=labels.get_label('ch_selector_f'),
+        validators=[
+            DataRequired('CH select is required.')
+        ],
+        choices=[
+            ('A', 'A'),
+            ('B', 'B'),
+
+        ],
+        default='A')
+
     divider_f = SelectField(
         labels.get_label('divider_f'),
         validators=[DataRequired('Divider mode is required.')], choices=[
@@ -196,3 +208,8 @@ class FieldStrengthESMBFFTForm(BaseMeasureForm):
             validate_max_limit_f,
         ],
         default=140)
+
+    interval = HiddenField(
+        labels.get_label('interval'), validators=[
+
+        ], default=0)

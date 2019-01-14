@@ -2,23 +2,23 @@
     <label for="sched_interval_start_date">
         {{ sched_form.start_date.label }}
     </label>
-    {{ sched_form.start_date(class='form-control datetimepicker', id='sched_interval_start_date') }}
+    {{ sched_form.start_date(class='form-control datetimepicker', id='sched_interval_start_date', value=today.strftime("%Y-%m-%d") + "00:00:00") }}
 </div>
 <div class="form-group col-sm-6">
     <label for="sched_interval_end_date">
         {{ sched_form.end_date.label }}
     </label>
-    {{ sched_form.end_date(class='form-control datetimepicker', id='sched_interval_end_date') }}
+    {{ sched_form.end_date(class='form-control datetimepicker', id='sched_interval_end_date', value=tomorrow.strftime("%Y-%m-%d") + "00:00:00") }}
 </div>
 <div class="form-group col-sm-6">
     <label for="sched_interval_period_value">
         {{ sched_form.period_value.label }}
     </label>
-    {{ sched_form.period_value(class='form-control', type='number', min=0, id='sched_interval_period_value') }}
+    {{ sched_form.period_value(class='form-control', type='number', min=0, id='sched_interval_period_value', value="10") }}
 </div>
 <div class="form-group col-sm-6">
     <label for="sched_interval_period_unit">
         {{ sched_form.period_unit.label }}
     </label>
-    {{ sched_form.period_unit(class='form-control', id='sched_interval_period_unit') }}
+    {{ sched_form.period_unit(class='form-control', id='sched_interval_period_unit', default="seconds") }}
 </div>
