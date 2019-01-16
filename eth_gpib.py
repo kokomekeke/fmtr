@@ -69,47 +69,87 @@ class ResourceManager(Thread):
         ResourceManager.second_card_port=second_card_port
 
     @staticmethod
-    def prologix_inst_stat_first(gpib_addr, resource_first):
+    def prologix_inst_stat_first(gpib_addr, resource_ip_addr, resource_port):
 
-        # find GPIB listeners in prologix module
-        # return value is 0 or -1
-        # todo gpib.listener(BOARD, gpib_addr)
-        # set listen unlisten read the status
-        addressing = '++addr ' + str(gpib_addr)
-        resource_first.write(addressing)
-        resource_first.write('++spoll '+str(gpib_addr))
-        status_byte = resource_first.query('++status')
-        # print('current status on line:'+str(status_byte))
-        # if status_byte
         try:
-            status_byte = int(status_byte)
-            print('int status num:' + str(status_byte))
+
+            # try to treat with tcp_write/tcp_query
+
+            gpib_eth_card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+            gpib_eth_card.connect((resource_ip_addr, int(resource_port)))
+
+            gpib_eth_card.settimeout(10)
+
+            gpib_inst_addr = '++addr ' + str(gpib_addr) + '\r\n'
+
+            gpib_eth_card.send(gpib_inst_addr.encode())
+
+            # gpib_eth_card.send(self.write_termination.encode())
+
+            poll_instr = '++spoll ' + str(gpib_addr) + '\r\n'
+
+            gpib_eth_card.send(poll_instr.encode())
+
+            gpib_eth_card.send(('++status\r\n').encode())
+
+            # time.sleep(0.01)
+
+            data = gpib_eth_card.recv(1)  # read only 1 byte from adapter
+            stringdata = data.decode('utf-8')
+            read_in_str = str(stringdata)
+
+            # print('result rd string:' + str(read_in_str))
+            status_byte = int(read_in_str)
+            print('status bytes:' + str(status_byte))
+
             status = 1
-        except ValueError:
-            print('not gpib connection')
+            gpib_eth_card.close()
+
+        except Exception as ex_qr:
+            # print('CURR exc occured:'+str(ex_qr))
+            #gpib_eth_card.close()
             status = -1
 
         return status
 
     @staticmethod
-    def prologix_inst_stat_second(gpib_addr, resource_second):
+    def prologix_inst_stat_second(gpib_addr, resource_ip_addr, resource_port):
 
-        # find GPIB listeners in prologix module
-        # return value is 0 or -1
-        # todo gpib.listener(BOARD, gpib_addr)
-        # set listen unlisten read the status
-        addressing = '++addr ' + str(gpib_addr)
-        resource_second.write(addressing)
-        resource_second.write('++spoll '+str(gpib_addr))
-        status_byte = resource_second.query('++status')
-        # print('current status on line:'+str(status_byte))
-        # if status_byte
         try:
-            status_byte = int(status_byte)
-            print('int status num:' + str(status_byte))
-            status = -0
-        except ValueError:
-            print('not gpib connection')
+
+            gpib_eth_card = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+            gpib_eth_card.connect((resource_ip_addr, int(resource_port)))
+
+            gpib_eth_card.settimeout(10)
+
+            gpib_inst_addr = '++addr ' + str(gpib_addr) + '\n'
+
+            gpib_eth_card.send(gpib_inst_addr.encode())
+
+            # gpib_eth_card.send(self.write_termination.encode())
+
+            poll_instr = '++spoll ' + str(gpib_addr) + '\n'
+
+            gpib_eth_card.send(poll_instr.encode())
+
+            gpib_eth_card.send(('++status\n').encode())
+
+            # time.sleep(0.01)
+
+            data = gpib_eth_card.recv(1)
+            stringdata = data.decode('utf-8')
+            read_in_str = str(stringdata).strip('\n')
+
+            print('result rd string:' + str(read_in_str))
+            status_byte = int(read_in_str)
+            print('status bytes:' + str(status_byte))
+            status = 1
+            gpib_eth_card.close()
+
+        except Exception as ex_qr:
+            print('CURR exc occured')
             status = -1
 
         return status
@@ -120,7 +160,7 @@ class ResourceManager(Thread):
 
         try:
 
-            status = int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+            status =int(not subprocess.check_call(['ping', '-c 1', '-W 1', str(addr_to_check)], stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
         except:
             app.kernel().app.logger.warning("TCPIP error occured on address:" + str(addr_to_check))
             status = -1
@@ -170,23 +210,27 @@ class ResourceManager(Thread):
 
                 try:
 
-                    card_resource = rm.open_resource(
-                        'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
-                        write_termination='\n', read_termination='\n')
+                    #card_resource = rm.open_resource(
+                    #    'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
+                    #    write_termination='\n', read_termination='\n')
                 
-                    card_resource.timeout = 30000
+                    #card_resource.timeout = 30000
                     # print('END stat req GPIB')
-                    ResourceManager.prologix_inst_stat_first(gpib_addr_to_check, card_resource)
-                    card_resource.close()
+                    #ResourceManager.prologix_inst_stat_first(gpib_addr_to_check, card_resource)
 
-                    status=1
+                    status = ResourceManager.prologix_inst_stat_first(gpib_addr_to_check,
+                                                                      ResourceManager.first_card_addr,
+                                                                      ResourceManager.first_card_port)
+
+
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:'+str(ex))
                     status=-1
+                    #card_resource.close()
                     event2.set()
                     #lock2.release()
 
-
+                #card_resource.close()
                 #lock2.release()
                 print('RELEASE gpib 2 in STATUS:' + str(lock2))
                 event2.set()
@@ -200,15 +244,18 @@ class ResourceManager(Thread):
                 event1.clear()
                 try:
 
-                    card_resource = rm.open_resource(
-                        'TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(
-                            ResourceManager.second_card_port) + '::SOCKET',
-                        write_termination='\n',
-                        read_termination='\n')
+                    #card_resource = rm.open_resource(
+                    #    'TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(
+                    #        ResourceManager.second_card_port) + '::SOCKET',
+                    #    write_termination='\n',
+                    #    read_termination='\n')
 
-                    card_resource.timeout = 3000
-                    status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check, card_resource)
+                    #card_resource.timeout = 3000
+                    #status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check, card_resource)
 
+                    status = ResourceManager.prologix_inst_stat_second(gpib_addr_to_check,
+                                                                       ResourceManager.second_card_addr,
+                                                                       ResourceManager.second_card_port)
 
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:'+str(ex))
@@ -358,15 +405,17 @@ class ResourceManager(Thread):
                         self.card.write(self.addressing)
 
                         # buff = self.card.query('++read eoi')
-                        self.card.close()
+
 
                     except Exception as ex:
                         print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('ETH GPIB HP open resource exception occured:'+str(ex))
                         #lock2.release()
+                        self.card.close()
                         event2.set()
                         raise OpenError
 
+                    self.card.close()
                     #lock2.release()
 
                     print('RELEASE gpib 2 in OPEN RES:' + str(lock2))
@@ -539,19 +588,25 @@ class ResourceManager(Thread):
                 if int(self.board_no) == 10:
                     # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     #print('write to hp with:'+str(self.timeout))
-                    time.sleep(0.05)
+                    time.sleep(0.1)
                     event2.wait()
                     event2.clear()
-                    time.sleep(0.05)
+                    time.sleep(0.1)
                     #lock2.acquire()
                     print('ACQUIRE gpib 2 in WRITE:' + str(lock2))
+                    try:
+                        print('available card in wr:' + str(self.card))
+                    except:
+                        print('THE socket is not yet existed')
+
+
                     try:
                         self.card = self.rm.open_resource(
                             'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
                             write_termination='\n',
                             read_termination='\n')
 
-                        self.card.timeout = 30000
+                        self.card.timeout = self.timeout
 
                         wr_status=self.card.write(self.addressing)
 
@@ -563,14 +618,14 @@ class ResourceManager(Thread):
 
                         # self.card.write('++auto 1')
 
-
-                        self.card.close()
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB HP resource:'+str(ex_wr))
                         #lock2.release()
+                        self.card.close()
                         event2.set()
                         raise CommunicationError
 
+                    self.card.close()
                     #lock2.release()
                     event2.set()
                     print('RELEASE gpib 2 in WRITE:' + str(lock2))
@@ -739,18 +794,17 @@ class ResourceManager(Thread):
 
                         print('res from read:'+str(self.read_str))
 
-                        self.card.close()
-
 
                         time.sleep(0.5)
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
                         #lock2.release()
+                        self.card.close()
                         event2.set()
                         raise CommunicationError
 
                     #print('finish 2 board query:'+str(self.read_str))
-
+                    self.card.close()
                     #lock2.release()
                     event2.set()
                     print('RELEASE gpib 2 in QUERY:' + str(lock2))
@@ -989,7 +1043,7 @@ class ResourceManager(Thread):
 
             self.card.close()
 
-                #time.sleep(0.01)
+            #time.sleep(0.01)
 
             #self.tcp_lock.release()
 
