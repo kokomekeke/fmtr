@@ -124,17 +124,17 @@ class ResourceManager(Thread):
 
             gpib_eth_card.settimeout(10)
 
-            gpib_inst_addr = '++addr ' + str(gpib_addr) + '\n'
+            gpib_inst_addr = '++addr ' + str(gpib_addr) + '\r\n'
 
             gpib_eth_card.send(gpib_inst_addr.encode())
 
             # gpib_eth_card.send(self.write_termination.encode())
 
-            poll_instr = '++spoll ' + str(gpib_addr) + '\n'
+            poll_instr = '++spoll ' + str(gpib_addr) + '\r\n'
 
             gpib_eth_card.send(poll_instr.encode())
 
-            gpib_eth_card.send(('++status\n').encode())
+            gpib_eth_card.send(('++status\r\n').encode())
 
             # time.sleep(0.01)
 
@@ -221,7 +221,6 @@ class ResourceManager(Thread):
                     status = ResourceManager.prologix_inst_stat_first(gpib_addr_to_check,
                                                                       ResourceManager.first_card_addr,
                                                                       ResourceManager.first_card_port)
-
 
                 except Exception as ex:
                     print('EXCEption in gpib eth state req:'+str(ex))
@@ -594,7 +593,7 @@ class ResourceManager(Thread):
                     time.sleep(0.1)
                     #lock2.acquire()
                     #print('ACQUIRE gpib 2 in WRITE:' + str(lock2))
-                    
+
 
 
                     try:
