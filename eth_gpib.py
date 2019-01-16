@@ -206,7 +206,7 @@ class ResourceManager(Thread):
                 print('BOARD req addr:' + str(ResourceManager.first_card_addr))
                 #lock2.acquire()
 
-                print('ACQUIRE gpib 2 in STATUS:' + str(lock2))
+                #print('ACQUIRE gpib 2 in STATUS:' + str(lock2))
 
                 try:
 
@@ -232,7 +232,7 @@ class ResourceManager(Thread):
 
                 #card_resource.close()
                 #lock2.release()
-                print('RELEASE gpib 2 in STATUS:' + str(lock2))
+                #print('RELEASE gpib 2 in STATUS:' + str(lock2))
                 event2.set()
 
 
@@ -376,7 +376,7 @@ class ResourceManager(Thread):
                     event2.wait()
                     event2.clear()
                     #lock2.acquire()
-                    print('ACQUIRE gpib 2 in OPEN RES:' + str(lock2))
+                    #print('ACQUIRE gpib 2 in OPEN RES:' + str(lock2))
 
                     try:
 
@@ -418,7 +418,7 @@ class ResourceManager(Thread):
                     self.card.close()
                     #lock2.release()
 
-                    print('RELEASE gpib 2 in OPEN RES:' + str(lock2))
+                    #print('RELEASE gpib 2 in OPEN RES:' + str(lock2))
                     event2.set()
 
                 if int(self.board_no==11):
@@ -593,11 +593,8 @@ class ResourceManager(Thread):
                     event2.clear()
                     time.sleep(0.1)
                     #lock2.acquire()
-                    print('ACQUIRE gpib 2 in WRITE:' + str(lock2))
-                    try:
-                        print('available card in wr:' + str(self.card))
-                    except:
-                        print('THE socket is not yet existed')
+                    #print('ACQUIRE gpib 2 in WRITE:' + str(lock2))
+                    
 
 
                     try:
@@ -628,7 +625,7 @@ class ResourceManager(Thread):
                     self.card.close()
                     #lock2.release()
                     event2.set()
-                    print('RELEASE gpib 2 in WRITE:' + str(lock2))
+                    #print('RELEASE gpib 2 in WRITE:' + str(lock2))
 
                 if int(self.board_no) == 11:
                     # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -761,7 +758,7 @@ class ResourceManager(Thread):
                     event2.clear()
                     time.sleep(0.1)
 
-                    print('ACQUIRE gpib 2 in QUERY:' + str(lock2))
+                    #print('ACQUIRE gpib 2 in QUERY:' + str(lock2))
                     try:
                         self.card = self.rm.open_resource(
                             'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
@@ -771,7 +768,7 @@ class ResourceManager(Thread):
                         self.card.timeout = 30000
 
                         #todo turn off spoll
-                        print('QRY 2 begin')
+                        #print('QRY 2 begin')
 
                         #self.card.write('++spoll 18')
                         self.card.write('++eos 3')
@@ -783,7 +780,7 @@ class ResourceManager(Thread):
                         # self.card.write('++read eoi')
                         self.card.write(self.addressing)
                         time.sleep(0.5)
-                        print('QRY 2 middle')
+                        #print('QRY 2 middle')
 
                         self.card.write('++auto 0')
                         self.card.write(string_qr)
@@ -792,7 +789,7 @@ class ResourceManager(Thread):
                         self.read_str = str(self.card.read())
 
 
-                        print('res from read:'+str(self.read_str))
+                        #print('res from read:'+str(self.read_str))
 
 
                         time.sleep(0.5)
@@ -807,7 +804,7 @@ class ResourceManager(Thread):
                     self.card.close()
                     #lock2.release()
                     event2.set()
-                    print('RELEASE gpib 2 in QUERY:' + str(lock2))
+                    #print('RELEASE gpib 2 in QUERY:' + str(lock2))
 
                 if int(self.board_no) == 20:
                     #print('2 board query' + str(string_qr))
