@@ -2,6 +2,9 @@ import glob
 import logging
 import signal
 
+from sqltap.wsgi import SQLTapMiddleware
+from wsgi_static_middleware import StaticMiddleware
+
 import sys
 import threading
 
@@ -795,6 +798,19 @@ class Server(Kernel, Command):
     def register_middlewares(self):
         self.app.logger.info("registering the middlewares")
         self.app.wsgi_app = MethodMiddleware(self.app.wsgi_app)
+
+        """
+        Serving static files directly
+        """
+        self.app.wsgi_app = StaticMiddleware(self.app.wsgi_app,
+                                             static_root='static',
+                                             static_dirs=[os.path.join(os.path.dirname(__name__), 'app/static')])
+
+        """
+        Debug Tool for SQL Query-s
+        """
+        self.app.wsgi_app = SQLTapMiddleware(self.app.wsgi_app)
+
 
     @staticmethod
     def print_startup_info():
