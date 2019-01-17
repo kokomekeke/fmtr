@@ -158,13 +158,15 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         # obj = self.ek_conf
 
         norm_form = int((self.config['receiver_frequency_f']))
-        left_freq = round(kwargs['obw_data']['left_freq'], 6)
-        right_freq = round(kwargs['obw_data']['right_freq'], 6)
         self.ek_freq = int(norm_form)
-        self.obw_left_corr = (left_freq - (self.config['frequency_f'] - float(self.ek_freq)))
-        self.obw_right_corr = right_freq - (self.config['frequency_f'] - float(self.ek_freq))
+
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / (data_len-1))
+        self.obw_left_corr = round(kwargs['obw_data']['left_freq'], 6) - (
+                    self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error']
+        self.obw_right_corr = round(kwargs['obw_data']['right_freq'], 6) - (
+                    self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error']
+        # print('diagram left freq:'+str(self.obw_left_corr))
 
         # start = float(self.config['start_f'])
         # step = float(float(self.config['span_f']) / data_len)
@@ -185,12 +187,12 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                 if (float(frequency_corrected_current_x)>=self.obw_left_corr) and ((float(frequency_corrected_current_x))<=self.obw_right_corr):
 
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.max_limit
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.min_limit
                     ))
                 index += 1
@@ -206,13 +208,13 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                 ))
                 if (float(frequency_corrected_current_x)>=self.obw_left_corr) and ((float(frequency_corrected_current_x))<=self.obw_right_corr):
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.max_limit
                         #TODO select by max value +20
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.min_limit
                         #TODO select by min -20
                     ))
