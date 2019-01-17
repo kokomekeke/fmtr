@@ -148,9 +148,11 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         try:
             self.min_limit = config['min_limit_f'] #todo adaptive handling
             self.max_limit = config['max_limit_f']
-        except:
+        except Exception:
             self.min_limit=-60
             self.max_limit=150
+            self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
+
 
         super().config_equipment(self.equipment_params)
 
