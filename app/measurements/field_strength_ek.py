@@ -63,8 +63,15 @@ class MeasureServiceFieldStrengthEK(MeasureService):
         self.equipment_params['port_f'] =db_session.query(Equipment_db).get(self.equipment_db.id).peeled_addr
         self.equipment_params['serial_args'] = self.equipment_db.port
         self.equipment_params['k_factor'] = db_session.query(Antenna).get(self.config['antenna']).k_factor
-        self.min_limit = config['min_limit_f'] #TODO adaptive, save problem
-        self.max_limit = config['max_limit_f']
+        try:
+            self.min_limit = config['min_limit_f'] #todo adaptive handling
+            self.max_limit = config['max_limit_f']
+        except KeyError:
+            self.min_limit=-60
+            self.max_limit=150
+            self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
+
+
         super().config_equipment(self.equipment_params)
 
     def optimize_data_for_chart(self, **kwargs):
