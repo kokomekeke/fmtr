@@ -4,7 +4,7 @@ import visa
 import time
 
 
-def effort_test():
+def effort_test_hp():
     rm=visa.ResourceManager('@py')
     card = rm.open_resource('TCPIP::10.0.1.5::1234::SOCKET', read_termination='\n', write_termination='\n')
     #call only the eth_gpib module
@@ -38,5 +38,34 @@ def effort_test():
     print('resp:' + str(read_str))
     # print('res from read:'+str(self.read_str))
 
+def effort_test_fft():
+    rm = visa.ResourceManager('@py')
+    card = rm.open_resource('TCPIP::10.0.1.8::1234::SOCKET', read_termination='\n', write_termination='\n')
+
+    card.write('++mode 1')
+    card.write('++eot_enable 1')
+    card.write('++eot_char 10')
+
+    card.write('++eos 3')
+    card.write('++eoi 1')
+
+    card.write('++read_tmo_ms 3000')
+
+
+    card.write('++addr 8')
+    time.sleep(0.5)
+    #app.kernel().app.logger.warning("eth gpib write for hp addr:" + str(self.addressing))
+
+    card.write('++auto 0')
+    card.write('REQDT')
+    time.sleep(1)
+    card.write('++read 10')
+    # card.write('++auto 1')
+    time.sleep(1)
+    # card.write('++read eoi')
+    read_str = card.read()
+    print('Curr read:'+str(read_str))
+
+
 while(1):
-    effort_test()
+    effort_test_fft()
