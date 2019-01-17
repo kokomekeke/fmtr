@@ -299,6 +299,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             else:
                 self.amp_k_fact = 0
 
+            print('CURR amp k fact:'+str(self.amp_k_fact))
+
 
             #self.write_instance('DEL2') #cr+lf+eoi (1-LF) delimiter can be use
             self.delay_non_blocking(15 + 10, "PREPARE")
@@ -361,7 +363,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             # TODO excite spectrum contain any not excaptable data replace it, if the length is not enough index err and extend it
             trac_elem = trac.split(',')
             print('trac len..........: ' + str(len(trac_elem)))
-            print('trac elements.....: ' + str(trac_elem))
+            #print('trac elements max.....: ' + str(max(trac_elem)+120))
             self.no_val = len(trac_elem)
             trac = ""
             for i_err_handle in range(0, len(trac_elem)):  # TODO get the no of values from sw

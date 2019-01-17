@@ -439,11 +439,12 @@ class ResourceManager(Thread):
 
             if self.board_type=='gpib':
 
+
                 #this function treat all gpib inteface types
                 self.board_no = peel_proc.get_board_no()
                 #self.ip_addr=peel_proc.addr_peel()
                 #self.ip_port=peel_proc.get_ip_port()
-
+                #print('CURR board no:' + str(self.board_no))
                 #todo later select automatically
                 if int(self.board_no)==10:
                     #print('curr eth gpib addr:' + str(addr))
@@ -497,7 +498,7 @@ class ResourceManager(Thread):
                     #print('RELEASE gpib 2 in OPEN RES:' + str(lock2))
                     event2.set()
 
-                if int(self.board_no==11):
+                if int(self.board_no)==11:
                     # for FFT!!!!!!!
                     #print('1 board init')
                     self.ip_addr=ResourceManager.second_card_addr
@@ -506,10 +507,11 @@ class ResourceManager(Thread):
                     #lock1.acquire()
                     event1.wait()
                     event1.clear()
+                    #print('open res gpib 11 card for fft')
 
                     try:
 
-                        self.card = self.rmopen_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET', write_termination='\n',read_termination='\n')
+                        self.card = self.rm.open_resource('TCPIP::' + str(ResourceManager.second_card_addr) + '::' + str(ResourceManager.second_card_port) + '::SOCKET', write_termination='\n',read_termination='\n')
 
                         self.card.timeout = 30000
 
@@ -531,6 +533,8 @@ class ResourceManager(Thread):
 
                         # TODO not need addr when you open the resource
                         self.addressing = '++addr ' + str(addr_peeled)
+
+                        #print('open res gpib 11 addr:'+str(self.addressing))
                         self.card.write(self.addressing)
 
                         time.sleep(0.5)
@@ -539,8 +543,10 @@ class ResourceManager(Thread):
                         app.kernel().app.logger.warning('ETH GPIB FFT open resource exception occured:'+str(ex))
                         #lock1.release()
                         event1.set()
+                        self.card.close()
                         raise OpenError
 
+                    self.card.close()
                     event1.set()
                     #lock1.release()
 
@@ -722,6 +728,13 @@ class ResourceManager(Thread):
                     event1.wait()
                     event1.clear()
                     try:
+                        self.card = self.rm.open_resource(
+                            'TCPIP::' + ResourceManager.second_card_addr + '::' + ResourceManager.second_card_port + '::SOCKET',
+                            write_termination='\n',
+                            read_termination='\n')
+
+                        self.card.timeout = self.timeout
+
                         wr_status=self.card.write(self.addressing)
                         time.sleep(0.5)
 
@@ -734,9 +747,11 @@ class ResourceManager(Thread):
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB FFT resource:'+str(ex_wr))
                         #lock1.release()
+                        self.card.close()
                         event1.set()
                         raise CommunicationError
 
+                    self.card.close()
                     event1.set()
                     #lock1.release()
 
@@ -969,6 +984,12 @@ class ResourceManager(Thread):
                         self.write_tcp('++read_tmo_ms 3000')
                         # self.card.write('++read_tmo_ms 3000')
                         '''
+                        self.card = self.rm.open_resource(
+                            'TCPIP::' + ResourceManager.second_card_addr + '::' + ResourceManager.second_card_port + '::SOCKET',
+                            write_termination='\n',
+                            read_termination='\n')
+
+                        self.card.timeout = 30000
 
                         self.card.write(self.addressing)
                         time.sleep(1)
@@ -983,9 +1004,11 @@ class ResourceManager(Thread):
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB FFT query:' + str(ex_qr))
                         #lock1.release()
+                        self.card.close()
                         event1.set()
                         raise CommunicationError
 
+                    self.card.close()
                     #lock1.release()
                     event1.set()
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
