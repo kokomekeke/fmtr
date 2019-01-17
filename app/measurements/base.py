@@ -862,12 +862,13 @@ class MeasureService(LoggableMixin):
                     self.logger.debug('live datas: %s', str(live_data))
                     #self.after_measure(**live_data)
 
-                except (CommunicationError, OpenError) as e:
-                    event_log = EventLog()
-                    event_log.timestamp = datetime.now()
-                    event_log.message = str("Communication Error happened")
-                    event_log.measure_id = self.measure.id
-                    db_session.add(event_log)
+                except (CommunicationError, OpenError) as ex:
+                    db_session.add(EventLog(
+                        timestamp=datetime.now(),
+                        message=ex,
+                        measure_id=self.measure.id,
+                        equipment_id=self.equipment_db.id
+                    ))
                     db_session.commit()
 
                 except MeasureException as e:
@@ -883,12 +884,13 @@ class MeasureService(LoggableMixin):
             self.emit_data(**end_status_data)
             eventlet.sleep(self.DELTA_EPSILON)
 
-        except (CommunicationError, OpenError) as e:
-            event_log = EventLog()
-            event_log.timestamp = datetime.now()
-            event_log.message = str("Communication Error happened")
-            event_log.measure_id = self.measure.id
-            db_session.add(event_log)
+        except (CommunicationError, OpenError) as ex:
+            db_session.add(EventLog(
+                timestamp=datetime.now(),
+                message=ex,
+                measure_id=self.measure.id,
+                equipment_id=self.equipment_db.id
+            ))
             db_session.commit()
 
         except MeasureException as e:
