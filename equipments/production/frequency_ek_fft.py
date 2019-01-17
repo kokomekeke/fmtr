@@ -132,7 +132,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                                    write_termination='\r\n')
 
-            self.ek_instance.timeout=1000
+            self.ek_instance.timeout=10000
 
             self.ek_instance.baud_rate = self.baud_rate
             self.ek_instance.data_bits = self.data_bits
@@ -151,7 +151,7 @@ class EquipmentFrequencyEKFFT(Equipment):
             # print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
 
             # self.instance.timeout = 5000 #tmo in ms
-            self.ek_instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
+            self.ek_instance.timeout = 10000  # tmo in ms szerintem 2sec boven eleg...
             #before fft measure we should set the EK 895 ###############################################################
             self.ek_instance.write('A00R0')
             # print('erre atall'+str(self.instance.query('A00R?')))
@@ -303,12 +303,12 @@ class EquipmentFrequencyEKFFT(Equipment):
             #self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
             #time.sleep(0.5)
             self.instance.write('CH'+str(self.ch_selector)+'SPCTI')
-            time.sleep(0.5)
+            time.sleep(2)
 
             self.instance.write(str(window))
             # self.instance.write('LAGWHANN')
             # self.instance.write('LAGWRECT')
-            time.sleep(2)
+            time.sleep(3)
 
             #self.instance.write('FRANGKHZ20')  # set up the upper frequency range to 80KHz
             #time.sleep(2.5)
@@ -358,7 +358,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
                 self.ek_instance.baud_rate = self.baud_rate
                 self.ek_instance.data_bits = self.data_bits
-                self.ek_instance.timeout = 10
+                self.ek_instance.timeout = 10000
 
                 # parity setting
                 # it can be "even" "odd" "none"
@@ -372,7 +372,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                     self.instance.parity = constants.Parity.even
 
             self.instance.timeout=10000
-            self.ek_instance.timeout=1000
+            self.ek_instance.timeout=10000
 
             #self.write_instance('DEL0')  # cr+lf+eoi (1-LF) delimiter can be use
 

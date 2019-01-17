@@ -31,6 +31,10 @@ event1 = Event() #for fft instrument gpib-eth adapter
 event1.set()
 event3 = Event()
 event3.set()
+event_serial = Event()
+event_serial.set()
+#event_gpib_pci = Event()
+#event_gpib_pci.set()
 
 read_termination=None
 write_termination=None
@@ -62,6 +66,8 @@ def gpib_status_request(rm, addr_to_check):
             status = -1
             print('curr status:' + str(status))
         event3.set()
+
+        gpib_instr.close()
 
 
 
@@ -374,6 +380,8 @@ class ResourceManager(Thread):
                 #TODO carry out for serial instruments
                 addr_to_check = peel_proc.serial_addr_peel()
 
+                event_serial = Event()
+                event_serial.clear()
 
                 try:
                     #TODO request serial status
@@ -395,6 +403,8 @@ class ResourceManager(Thread):
                         status=-1
                 except:
                     status=-1
+
+                event_serial.set()
 
 
         return status
@@ -588,10 +598,12 @@ class ResourceManager(Thread):
                         #pyvisa allow to open instr when the inst is not present
                         self.card = self.rm.open_resource(str(self.addr))
                         self.card.timeout=self.timeout #set tmo in ms
+                        self.card.close()
                     except Exception as ex:
                         #this only handle when there is no connected inst to gpib-pci card
                         print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('PCI GPIB open resource exception occured:'+str(ex))
+                        self.card.close()
                         event3.set()
                         raise OpenError
                     event3.set()
@@ -611,6 +623,8 @@ class ResourceManager(Thread):
         
                 self.card.close()
                 '''
+                event_serial = Event()
+                event_serial.clear()
                 try:
                     #if can not open it
                     self.card = self.rm.open_resource(str(self.addr), read_termination=self.read_termination, write_termination=self.write_termination)
@@ -621,10 +635,14 @@ class ResourceManager(Thread):
 
                     self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                                  constants_visa.VI_ASRL_FLOW_NONE)
+                    self.card.close()
                 except Exception as ex:
                     print('last status:'+str(self.rm.visalib.last_status))
                     app.kernel().app.logger.warning('SERIAL open resource exception occured:' + str(ex))
+                    event_serial.set()
                     raise OpenError
+
+                event_serial.set()
 
                 # Does not bother if we employ for ip socket or simply gpib card
 
@@ -744,6 +762,10 @@ class ResourceManager(Thread):
                     wr_status = -1
                     #self.write_lock.acquire()
                     try:
+                        event3.wait()
+                        event3.clear()
+                        self.card = self.rm.open_resource(str(self.addr))
+                        self.card.timeout = self.timeout  # set tmo in ms
                         gpib_status =self.card.write(str(string_wr))
                         if gpib_status == constants_visa.StatusCode.success:
                             wr_status=1
@@ -753,32 +775,51 @@ class ResourceManager(Thread):
                             self.write_lock.release()
                             wr_status = 1 #TODO
                             #raise CommunicationError
+
+                        self.card.close()
+                        event3.set()
                     except Exception as ex_wr:
                         #this case when nothin connect to gpib-pci board
                         #self.write_lock.release()
-                        app.kernel().app.logger.warning('GPIB PCI wr error:'+str(ex_wr))
-
+                        self.card.close()
+                        event3.set()
+                        app.kernel().app.logger.warning('GPIB PCI wr error:'+str(ex_wr)+';'+str(string_wr))
                         raise CommunicationError
 
             if self.board_type == 'serial':
                 # TODO redirect to pyserial
                 #note: if no flow control all instructions will be accepted and return with succes
+                event_serial = Event()
+                event_serial.clear()
                 try:
+
+                    self.card = self.rm.open_resource(str(self.addr), read_termination=self.read_termination,
+                                                      write_termination=self.write_termination)
+
+                    self.card.timeout = self.timeout
+
                     self.card.parity = self.parity
                     self.card.baud_rate = self.baud_rate
                     self.card.data_bits = self.data_bits
                     self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                                  constants_visa.VI_ASRL_FLOW_NONE)
                     stat =self.card.write(str(string_wr))
+
+
                     if stat[1] == constants_visa.StatusCode.success:
                         wr_status=1
                     else:
                         raise CommunicationError
 
-                except Exception as ex_wr:
 
+                except Exception as ex_wr:
+                    event_serial.set()
                     app.kernel().app.logger.warning('SERIAL wr error:'+str(ex_wr))
+                    self.card.close()
                     raise  CommunicationError
+
+                self.card.close()
+                event_serial.set()
                 '''
                 # serial handling
                 # TODO emulate with pyserial
@@ -948,30 +989,46 @@ class ResourceManager(Thread):
                     #lock1.release()
                     event1.set()
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
-                    print('readout from pci instr;'+str(self.card))
+                    #print('readout from pci instr;'+str(self.card))
                     event3.wait()
                     event3.clear()
 
                     try:
+                        self.card = self.rm.open_resource(str(self.addr))
+                        self.card.timeout = self.timeout  # set tmo in ms
 
                         gpib_wr_status = self.card.write(str(string_qr))
                         self.read_str = str(self.card.read())
                         if gpib_wr_status != constants_visa.StatusCode.success and self.read_str=='':
                             # it happens when at least 1 gpib inst is connected to the gpib-pci card
+                            self.card.close()
                             event3.set()
+
                             raise CommunicationError
 
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error GPIB PCI query:' + str(ex_qr))
+                        self.card.close()
                         event3.set()
+
                         raise CommunicationError
+
+                    self.card.close()
                     event3.set()
+                    print('READ res in pci:'+str(self.read_str))
 
             if self.board_type == 'serial':
                 #print('trying to read from simply socket:')
 
                 # TODO redirected to pyserial
+                event_serial = Event()
+                event_serial.clear()
                 try:
+                    self.card = self.rm.open_resource(str(self.addr), read_termination=self.read_termination,
+                                                      write_termination=self.write_termination)
+
+                    self.card.timeout = self.timeout
+
                     self.card.parity = self.parity
                     self.card.baud_rate = self.baud_rate
                     self.card.data_bits = self.data_bits
@@ -985,11 +1042,17 @@ class ResourceManager(Thread):
                     if ser_wr_status[1] != constants_visa.StatusCode.success or self.read_str == '' or self.read_str == '\r':
                             # it happens when at least 1 gpib inst is connected to the gpib-pci card
                             print('resp from read, exc when resp null')
+                            self.card.close()
                             raise CommunicationError
 
                 except Exception as ex_qr:
                     app.kernel().app.logger.warning('OCC error SERIAL query:'+str(ex_qr))
+                    event_serial.set()
+                    self.card.close()
                     raise CommunicationError
+
+                self.card.close()
+                event_serial.set()
 
                 '''
                 self.addr = peel_proc.serial_addr_peel()
