@@ -423,7 +423,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                     amp_k_fact=self.amp_k_fact,
                     delay_time=len(self.values))
         except (CommunicationError, OpenError):
-            current_app.set_instrument_state(slug="field_strength_esmb_fft", state=-1)
+            #current_app.set_instrument_state(slug="field_strength_esmb_fft", state=-1)
             self.logger.warning('ESMB-FFT, occured error during the communication, no data result')
             raise
 

@@ -23,11 +23,14 @@ from app.exceptions import CommunicationError, OpenError
 lock1 = threading.Lock()
 lock2 = threading.Lock()
 lock3 = threading.Lock()
+lock4=threading.Lock()
 lock_tcp = threading.Lock()
 event2 = Event() #for hp instrument gpib-eth adapter
 event2.set()
 event1 = Event() #for fft instrument gpib-eth adapter
 event1.set()
+event3 = Event()
+event3.set()
 
 read_termination=None
 write_termination=None
@@ -44,6 +47,8 @@ def gpib_status_request(rm, addr_to_check):
         # aval_resources=('GPIB0::8::INSTR', 'ASRL/dev/ttyS8::INSTR', 'ASRL/dev/ttyS7::INSTR', 'ASRL/dev/ttyS6::INSTR', 'ASRL/dev/ttyS5::INSTR', 'ASRL/dev/ttyS4::INSTR', 'ASRL/dev/ttyS1::INSTR', 'ASRL/dev/ttyS0::INSTR')
         # TODO raise a tmo exception
         # TODO start the counter in other thread
+        event3.wait()
+        event3.clear()
 
 
         gpib_instr = rm.open_resource(addr_to_check)
@@ -56,8 +61,9 @@ def gpib_status_request(rm, addr_to_check):
         except:
             status = -1
             print('curr status:' + str(status))
+        event3.set()
 
-       
+
 
         '''
         status=gpib_instr.get_visa_attribute(constants_visa.VI_ATTR_GPIB_REN_STATE)
@@ -576,6 +582,8 @@ class ResourceManager(Thread):
                     lock3.release()
                 if (int(self.board_no)<=9 and int(self.board_no)>=0):
                     print('for pci-gpib cards')
+                    event3.wait()
+                    event3.clear()
                     try:
                         #pyvisa allow to open instr when the inst is not present
                         self.card = self.rm.open_resource(str(self.addr))
@@ -584,7 +592,9 @@ class ResourceManager(Thread):
                         #this only handle when there is no connected inst to gpib-pci card
                         print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('PCI GPIB open resource exception occured:'+str(ex))
+                        event3.set()
                         raise OpenError
+                    event3.set()
 
 
 
@@ -732,7 +742,7 @@ class ResourceManager(Thread):
 
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     wr_status = -1
-                    self.write_lock.acquire()
+                    #self.write_lock.acquire()
                     try:
                         gpib_status =self.card.write(str(string_wr))
                         if gpib_status == constants_visa.StatusCode.success:
@@ -745,7 +755,7 @@ class ResourceManager(Thread):
                             #raise CommunicationError
                     except Exception as ex_wr:
                         #this case when nothin connect to gpib-pci board
-                        self.write_lock.release()
+                        #self.write_lock.release()
                         app.kernel().app.logger.warning('GPIB PCI wr error:'+str(ex_wr))
 
                         raise CommunicationError
@@ -939,6 +949,8 @@ class ResourceManager(Thread):
                     event1.set()
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
                     print('readout from pci instr;'+str(self.card))
+                    event3.wait()
+                    event3.clear()
 
                     try:
 
@@ -946,11 +958,14 @@ class ResourceManager(Thread):
                         self.read_str = str(self.card.read())
                         if gpib_wr_status != constants_visa.StatusCode.success and self.read_str=='':
                             # it happens when at least 1 gpib inst is connected to the gpib-pci card
+                            event3.set()
                             raise CommunicationError
 
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error GPIB PCI query:' + str(ex_qr))
+                        event3.set()
                         raise CommunicationError
+                    event3.set()
 
             if self.board_type == 'serial':
                 #print('trying to read from simply socket:')
