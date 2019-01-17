@@ -1,4 +1,5 @@
 import random
+# import eventlet
 import subprocess
 import datetime
 import threading
@@ -12,6 +13,8 @@ from visa import constants as constants_visa
 from app.common import AddressPeel as peel
 #from threading import Thread
 #from threading import Lock
+#import multiprocessing
+
 
 
 from app.exceptions import CommunicationError, OpenError
@@ -30,6 +33,49 @@ read_termination=None
 write_termination=None
 
 #current_kernel = app_kernel()
+
+
+def gpib_status_request(rm, addr_to_check):
+        '''
+        print('curr addr to check:' + str(addr_to_check))
+        #aval_resources = (rm.list_resources())
+        # print('aval resources:'+str(aval_resources))
+        # sample resources
+        # aval_resources=('GPIB0::8::INSTR', 'ASRL/dev/ttyS8::INSTR', 'ASRL/dev/ttyS7::INSTR', 'ASRL/dev/ttyS6::INSTR', 'ASRL/dev/ttyS5::INSTR', 'ASRL/dev/ttyS4::INSTR', 'ASRL/dev/ttyS1::INSTR', 'ASRL/dev/ttyS0::INSTR')
+        # TODO raise a tmo exception
+        # TODO start the counter in other thread
+
+
+        gpib_instr = rm.open_resource(addr_to_check)
+
+
+        try:
+            instr_state_resp = gpib_instr.query('REDDTN')
+            status = 1
+            print('curr point num:'+str(instr_state_resp))
+        except:
+            status = -1
+            print('curr status:' + str(status))
+
+        '''
+
+        '''
+        status=gpib_instr.get_visa_attribute(constants_visa.VI_ATTR_GPIB_REN_STATE)
+        print('curr stat:'+str(status))
+        print('curr stat:'+str(gpib_instr.resource_info))
+        
+
+        status = -1
+        for i in range(0, len(aval_resources), 1):
+            resp_resource = aval_resources[i]
+            if addr_to_check == str(resp_resource):
+                status = 1
+
+        print('exit gpib status:' + str(status))
+        '''
+        status=1
+
+        return status
 
 #TODO get the status with ICMP, for all host
 def test_resource_manager(current_ip_addr):
@@ -168,6 +214,8 @@ class ResourceManager(Thread):
         return status
 
 
+
+
     @staticmethod
     def test_instrument(addr_to_check):
         #ONLY for VISA compatible instrumet testing
@@ -285,24 +333,36 @@ class ResourceManager(Thread):
             if (int(board_no) <= 9 and int(board_no) >= 0):
 
                 #gpib_addr = peel_proc.addr_peel()
-                #print('gpib add for check:'+str(gpib_addr))
-
-                try:
-                    aval_resources=(rm.list_resources())
-                    #sample resources
-                    #aval_resources=('GPIB0::8::INSTR', 'ASRL/dev/ttyS8::INSTR', 'ASRL/dev/ttyS7::INSTR', 'ASRL/dev/ttyS6::INSTR', 'ASRL/dev/ttyS5::INSTR', 'ASRL/dev/ttyS4::INSTR', 'ASRL/dev/ttyS1::INSTR', 'ASRL/dev/ttyS0::INSTR')
-
-                    status = -1
-                    for i in range(0, len(aval_resources), 1):
-                                resp_resource=aval_resources[i]
-                                if addr_to_check==str(resp_resource):
-                                        status=1
+                #print('gpib add for check:'+str(addr_to_check))
 
 
-                    #print('exit gpib status:'+str(status))
-                except Exception as ex:
-                    #current_kernel.app.logger.warning("PYVISA occured error:"+str(ex))
-                    status=-1
+                #try:
+                    #status=ResourceManager.gpib_status_request(rm, addr_to_check)
+
+                    #print('status:'+str(status))
+
+                    status = 1
+                    '''
+                    p=multiprocessing.Process(target=gpib_status_request(rm, addr_to_check))
+                    p.start()
+                    #strt_time=time.time()
+                    p.join(10)
+                    #stp_time=time.time()
+
+                    #print('wait till:'+str(stp_time-strt_time))
+                    #print('curr status from thread:'+str(p))
+                    '''
+
+                    """
+                    TODO: timeout-al?
+                    status = None
+                    with eventlet.Timeout(2, False):
+                        print("within with")
+                        status = gpib_status_request(rm, addr_to_check)
+
+                    status = -1 if status is None else status
+                    """
+                    status = gpib_status_request(rm, addr_to_check)
 
         if board_type == 'serial':
                 #TODO carry out for serial instruments
@@ -332,6 +392,7 @@ class ResourceManager(Thread):
 
 
         return status
+
 
 
     class open_resource():
@@ -680,7 +741,8 @@ class ResourceManager(Thread):
                         else:
                             #it happens when at least 1 gpib inst is connected to the gpib-pci card
                             self.write_lock.release()
-                            raise CommunicationError
+                            wr_status = 1 #TODO
+                            #raise CommunicationError
                     except Exception as ex_wr:
                         #this case when nothin connect to gpib-pci board
                         self.write_lock.release()

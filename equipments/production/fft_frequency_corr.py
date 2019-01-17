@@ -228,14 +228,14 @@ class EquipmentFftFrequencyCorr(Equipment):
             #self.write_instance('DEL0')  # cr+lf+eoi (1-LF) delimiter can be use
             # TODO temporary
             #self.instance.write('DUALT')
-            time.sleep(1)
+            time.sleep(2)
             if self.ch_selector=='A':
                 self.instance.write('CHANNEL1') #refer to A
             else:
                 self.instance.write('CHANNEL0')  # refer to B
-            time.sleep(0.5)
+            time.sleep(2)
             self.write_instance('SENS' + str(self.ch_selector) + '0') # manual sens
-            time.sleep(0.5)
+            time.sleep(1)
             self.instance.write('PINPUT1')  # pos inp input
             self.instance.write('MINPUT0')  # neg imp gnd
             self.instance.write('COUPLE1')  # AC coupling

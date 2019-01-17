@@ -125,7 +125,7 @@ class EquipmentFrequencyEKFFT(Equipment):
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
-            self.instance.timeout=10
+            self.instance.timeout=10000
 
             ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=self.ek_port)
             # print('ek ports:' + str(ek_visa_resource_address))
@@ -224,7 +224,7 @@ class EquipmentFrequencyEKFFT(Equipment):
 
 
             # self.instance.timeout = 5000 #tmo in ms
-            self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
+            self.instance.timeout = 10000  # tmo in ms szerintem 2sec boven eleg...
 
             # self.write_instance('SRQ1')
             # time.sleep(0.5)
