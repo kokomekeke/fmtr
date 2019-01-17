@@ -146,7 +146,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                 self.instance.write('SENS'+str(self.ch_selector)+'DV-80')  # manual sens level
                 print('sens level -80')
 
-            self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
+            self.instance.timeout = 20000  # tmo in ms szerintem 2sec boven eleg...
 
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
@@ -302,7 +302,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                     write_termination='\n', read_termination='\n')
 
             self.instance.timeout=10000
-            self.esmb_instance.timeout=1000
+            self.esmb_instance.timeout=10000
 
             fft_calculations_instance = fft_func.Fft_functions()
 

@@ -118,7 +118,7 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                                 write_termination='\n',
                                                                 read_termination='\n')
 
-            self.instance.timeout=1000
+            self.instance.timeout=10000
 
 
             ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=self.ek_port)
@@ -126,11 +126,11 @@ class EquipmentFftFrequencyCorr(Equipment):
             self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
                                                                    write_termination='\r\n')
 
-            self.ek_instance.timeout = 1000
+            self.ek_instance.timeout = 10000
 
             self.ek_instance.baud_rate = self.baud_rate
             self.ek_instance.data_bits = self.data_bits
-            self.ek_instance.timeout = 20000
+
 
             # parity setting
             # it can be "even" "odd" "none"
@@ -146,7 +146,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             # print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
 
             # self.instance.timeout = 5000 #tmo in ms
-            self.ek_instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
+            self.ek_instance.timeout = 10000  # tmo in ms szerintem 2sec boven eleg...
             #before fft measure we should set the EK 895 ###############################################################
             self.ek_instance.write('A00R0')
             # print('erre atall'+str(self.instance.query('A00R?')))
@@ -218,7 +218,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
 
             # self.instance.timeout = 5000 #tmo in ms
-            self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
+            self.instance.timeout = 10000  # tmo in ms szerintem 2sec boven eleg...
 
             # self.write_instance('SRQ1')
             # time.sleep(0.5)
@@ -297,12 +297,12 @@ class EquipmentFftFrequencyCorr(Equipment):
             #self.instance.write('SEL1')  # slect display 1 bar single display mode ban ez nem igazan...
             #time.sleep(0.5)
             self.instance.write('CH'+str(self.ch_selector)+'SPCTI')
-            time.sleep(1)
+            time.sleep(2)
 
             self.instance.write(str(window))
             # self.instance.write('LAGWHANN')
             # self.instance.write('LAGWRECT')
-            time.sleep(1)
+            time.sleep(2)
 
             #self.instance.write('FRANGKHZ20')  # set up the upper frequency range to 80KHz
             #time.sleep(2.5)
@@ -364,7 +364,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             self.instance.timeout=10000
 
-            self.ek_instance.timeout = 1000
+            self.ek_instance.timeout = 10000
 
 
             self.delay_non_blocking(10 + 15, "PREPARE")

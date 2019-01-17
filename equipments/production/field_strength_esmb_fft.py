@@ -93,7 +93,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                 esmb_ip_addr,
                 write_termination='\n', read_termination='\n')
 
-            self.esmb_instance.timeout=1000
+            self.esmb_instance.timeout=10000
 
             ref_osc = str(self.esmb_instance.query('ROSC:SOUR?'))
             ref_osc = str(ref_osc[0] + ref_osc[1] + ref_osc[2])
@@ -135,7 +135,7 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
             print('curr esmb meas level: ' + str(self.esmb_lev) + ' dBuV')
 
             # self.instance.timeout = 5000 #tmo in ms
-            self.instance.timeout = 2000  # tmo in ms szerintem 2sec boven eleg...
+            self.instance.timeout = 20000  # tmo in ms szerintem 2sec boven eleg...
 
             # self.instance.write('SRQ1')
             # time.sleep(0.5)
@@ -286,8 +286,8 @@ class EquipmentFieldStrengthESMBFFT(Equipment):
                                                                     write_termination='\n',
                                                                     read_termination='\n')
 
-            self.instance.timeout=10
-            self.esmb_instance.timeout=10
+            self.instance.timeout=10000
+            self.esmb_instance.timeout=10000
 
             fft_calculations_instance = fft_func.Fft_functions()
 
