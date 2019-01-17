@@ -35,7 +35,7 @@ class CommunicationError(Exception):
     """
     status_code = 502
 
-    def __init__(self, cause=None, message=None):
+    def __init__(self, cause=None, message="Error happened during communication"):
         Exception.__init__(self)
         self.cause = cause
         self.message = message if message is not None else str(cause)

@@ -7,6 +7,8 @@ from app.models import Schedule, Equipment, Measure
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
+from app.exceptions import CommunicationError
+from app.exceptions import OpenError
 
 from app.alert import play_alert
 
@@ -132,6 +134,12 @@ class QueueHandler(LoggableMixin):
                     self.logger.error("an error occured %s" % e)
 
                 self.log_event(message='Mérési hiba: %s' % str(e))
+            except OpenError as ex:
+                self.measure.set_working(False)
+                self.log_event(message="QUE_OPEN " + str(ex))
+            except CommunicationError as ex:
+                self.measure.set_working(False)
+                self.log_event(message="QUE_COM " + str(ex))
             except BaseException as e:
                 self.logger.error(str(e))
                 traceback.print_exc()
