@@ -50,7 +50,17 @@ class DbSeeder(Kernel):
 
     def seed(self):
         print("seeding the dabase,why not migrating")
-        from app.models import Workstation, Equipment, Antenna, Instrument, GlobalVar, User, Role, EquipmentRoles, UserRoles
+        from app.models import Workstation
+        from app.models import Equipment
+        from app.models import Antenna
+        from app.models import Instrument
+        from app.models import GlobalVar
+        from app.models import User
+        from app.models import Role
+        from app.models import EquipmentRoles
+        from app.models import UserRoles
+        from app.models import EventLogCategory
+        from app.models import EventLogType
         db = self.service('db')  # type: SQLAlchemy
 
         db.drop_all()
@@ -146,8 +156,75 @@ class DbSeeder(Kernel):
         db.session.add(ant_noant_at_tarnok_urh)
         db.session.commit()
 
-        # variables
+        # EventLogCategories
+        system_event = EventLogCategory(
+            slug="system_event"
+        )
+        db.session.add(system_event)
+        db.session.commit()
 
+        measure_event = EventLogCategory(
+            slug="measure_event"
+        )
+        db.session.add(measure_event)
+        db.session.commit()
+
+        # EventLogTypes
+        db.session.add(EventLogType(
+            slug="limit_over",
+            category_id=measure_event.id
+        ))
+        db.session.commit()
+
+        db.session.add(EventLogType(
+            slug="limit_under",
+            category_id=measure_event.id
+        ))
+        db.session.commit()
+
+        db.session.add(EventLogType(
+            slug="measure_error",
+            category_id=measure_event.id
+        ))
+        db.session.commit()
+
+        db.session.add(EventLogType(
+            slug="open_resource_error",
+            category_id=measure_event.id
+        ))
+        db.session.commit()
+
+        db.session.add(EventLogType(
+            slug="communication_error",
+            category_id=measure_event.id
+        ))
+        db.session.commit()
+
+        db.session.add(EventLogType(
+            slug="application_started",
+            category_id=system_event.id
+        ))
+        db.session.commit()
+
+        db.session.add(EventLogType(
+            slug="application_stopped",
+            category_id=system_event.id
+        ))
+        db.session.commit()
+
+        db.session.add(EventLogType(
+            slug="user_logged_in",
+            category_id=system_event.id
+        ))
+        db.session.commit()
+
+        db.session.add(EventLogType(
+            slug="user_logged_out",
+            category_id=system_event.id
+        ))
+        db.session.commit()
+
+        # variables
         esmb_fft_mixer = GlobalVar()
         esmb_fft_mixer.name = 'ESMB-FFT Mixer veszteség'
         esmb_fft_mixer.k_factor = 5
@@ -188,7 +265,8 @@ class DbSeeder(Kernel):
         inst_fft_i = Instrument(
             workstation=ws_tarnok,
             name="ADVANTEST R9211C FFT",
-            slug="r9211c_fft_inside"
+            slug="r9211c_fft_inside",
+            visa_addr="GPIB0::8::INSTR"
         )
         db.session.add(inst_fft_i)
         db.session.commit()
@@ -196,7 +274,8 @@ class DbSeeder(Kernel):
         inst_fft_o = Instrument(
             workstation=ws_tarnok,
             name="ADVANTEST R9211C FFT",
-            slug="r9211c_fft_outside"
+            slug="r9211c_fft_outside",
+            visa_addr="GPIB11::8::INSTR"
         )
         db.session.add(inst_fft_o)
         db.session.commit()
@@ -205,7 +284,8 @@ class DbSeeder(Kernel):
         inst_esmb = Instrument(
             workstation=ws_tarnok,
             name="R&S ESMB-3000",
-            slug="esmb"
+            slug="esmb",
+            visa_addr="TCPIP0::10.0.1.6::5555::SOCKET"
         )
         db.session.add(inst_esmb)
         db.session.commit()
@@ -213,7 +293,8 @@ class DbSeeder(Kernel):
         inst_ek = Instrument(
             workstation=ws_tarnok,
             name="R&S EK-895",
-            slug="ek"
+            slug="ek",
+            visa_addr="ASRL/dev/ttyS1::INSTR"
         )
         db.session.add(inst_ek)
         db.session.commit()
@@ -221,7 +302,8 @@ class DbSeeder(Kernel):
         inst_narda = Instrument(
             workstation=ws_tarnok,
             name="NRA 3000",
-            slug="narda"
+            slug="narda",
+            visa_addr="TCPIP0::10.0.1.7::55555::SOCKET"
         )
         db.session.add(inst_narda)
         db.session.commit()
@@ -229,7 +311,8 @@ class DbSeeder(Kernel):
         inst_hp = Instrument(
             workstation=ws_tarnok,
             name="HP 8591E",
-            slug="hp"
+            slug="hp",
+            visa_addr="GPIB10::18::INSTR"
         )
         db.session.add(inst_hp)
         db.session.commit()
@@ -237,7 +320,8 @@ class DbSeeder(Kernel):
         inst_gps = Instrument(
             workstation=ws_tarnok,
             name="Meinberg GPSNMEA",
-            slug="gps"
+            slug="gps",
+            visa_addr="TCPIP0::10.0.2.18::1234::SOCKET"
         )
         db.session.add(inst_gps)
         db.session.commit()
@@ -261,7 +345,7 @@ class DbSeeder(Kernel):
         eq_occu_hp.slug = 'occupancy_hp'
         eq_occu_hp.que_id=2
         eq_occu_hp.name = 'HP-8591E Sávfoglaltság vizsgálat'
-        eq_occu_hp.visa_addr = 'GPIB11::18::INSTR'
+        eq_occu_hp.visa_addr = 'GPIB10::18::INSTR'
         eq_occu_hp.port = None
         eq_occu_hp.antennas.append(ant_rohde)
         eq_occu_hp.antennas.append(ant_noant)
@@ -274,7 +358,7 @@ class DbSeeder(Kernel):
         eq_field_strength_hp.slug = 'field_strength_hp'
         eq_field_strength_hp.que_id=2
         eq_field_strength_hp.name = 'HP-8591E Térerősség mérés'
-        eq_field_strength_hp.visa_addr = 'GPIB11::18::INSTR'
+        eq_field_strength_hp.visa_addr = 'GPIB10::18::INSTR'
         eq_field_strength_hp.port = None
         eq_field_strength_hp.antennas.append(ant_rohde)
         eq_field_strength_hp.antennas.append(ant_noant)

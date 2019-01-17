@@ -209,6 +209,10 @@ def inject_now():
 
 
 @kernel.app.context_processor
+def inject_system_clock():
+    return dict(system_clock=current_app.system_clock.utc)
+
+@kernel.app.context_processor
 def inject_fmeter_info():
     """
     Bináris verzió információ
@@ -228,16 +232,20 @@ def inject_fmeter_info():
         head_commit_time = datetime.now()
         sha = ''
     finally:
-        return dict(fmeter_info=dict(
-                                version='%s:%s' % (version, sha),
-                                last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S'),
-                                system_clock=current_app.is_working.as_dict()['system_clock']
-                               ))
+        return dict(fmeter_info=dict(version='%s:%s' % (version, sha),
+                                     last_update=head_commit_time.strftime('%Y-%m-%d %H:%M:%S')))
 
 
 @kernel.app.context_processor
 def inject_equipment_states():
-    return dict(equipment_states=json.dumps(current_app.is_working.equipments))
+    return dict(equipment_states=json.dumps(current_app.is_working.dao.equipments))
+
+
+@kernel.app.context_processor
+def inject_is_working():
+    return dict(is_working=dict(instruments=json.dumps(current_app.is_working.dao.instruments),
+                                devices=json.dumps(current_app.is_working.dao.devices),
+                                logged_in_users=json.dumps(current_app.is_working.dao.logged_in_users)))
 
 
 @kernel.app.context_processor

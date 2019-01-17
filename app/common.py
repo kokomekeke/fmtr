@@ -407,6 +407,18 @@ class AddressPeel:
     def get_board_type(self):
         return self.board_type
 
+    def get_ip_port(self):
+        if self.board_type=='serial':
+
+            port=None
+
+        elif self.board_type=='tcpip':
+            port = str(self.addr.split('::')[2])
+        else:
+            port = None
+
+        return port
+
     def serial_addr_peel(self):
 
         if self.board_type=='serial':

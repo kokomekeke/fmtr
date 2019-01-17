@@ -40,8 +40,8 @@ equipment_instruments = db.Table(
     db.Column('equipment_id', db.Integer, db.ForeignKey('equipments.id'))
 )
 
-class ModelJsonable():
 
+class ModelJsonable():
     def to_json(self, additional_attributes=[], blacklisted_attributes=[]):
         result = {}
         for key in self.__mapper__.c.keys():
@@ -198,6 +198,20 @@ class Equipment(db.Model, ModelJsonable):
         """
         return AddressPeel(self.visa_addr).get_board_no()
 
+    @property
+    def code(self):
+        """
+        :return: Code name of the Equipment, eg.: "ESMB-FFT"
+        """
+        return self.name.split(" ")[0]
+
+    @property
+    def detailed_name(self):
+        """
+        :return: Detailed name of the equipment
+        """
+        return " ".join(self.name.split(" ")[1:])
+
 
 class Antenna(db.Model, ModelJsonable):
     __tablename__ = 'antennas'
@@ -224,6 +238,7 @@ class Antenna(db.Model, ModelJsonable):
         # TODO: kocskázatos, ha seed változik, ez is.
         return db_session.query(Antenna).filter_by(workstation_id=app.kernel().workstation.id).order_by(
             desc(Antenna.id)).first()
+
 
 class Instrument(db.Model, ModelJsonable):
     __tablename__ = 'instruments'
@@ -480,6 +495,10 @@ class MeasureRun(db.Model, ModelJsonable):
             return self.measure.get_label_value_map()
         else:
             return LabelMap.get_label_value_map(self.measure.equipment.slug, self.parameters)
+
+    @property
+    def mapped_parameters_list(self):
+        return json.dumps([dict(p) for key, p in self.mapped_parameters.items()])
 
     @property
     def results_query(self):
@@ -1004,6 +1023,21 @@ class UserRoles(db.Model, ModelJsonable):
     role_id = db.Column(db.Integer(), db.ForeignKey('roles.id', ondelete='CASCADE'))
 
 
+class EventLogCategory(db.Model):
+    __tablename__ = "event_log_categories"
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(255))
+
+
+class EventLogType(db.Model):
+    __tablename__ = "event_log_types"
+    query = db_session.query_property()
+    id = db.Column(db.Integer, primary_key=True)
+    slug = db.Column(db.String(255))
+    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'))
+
+
 class EventLog(db.Model, ModelJsonable):
     """
     Esemeny naplo entitas, tarolja az egyes riasztasokhoz tarsitott perzisztalt naploesemenyeket.
@@ -1015,6 +1049,9 @@ class EventLog(db.Model, ModelJsonable):
     message = db.Column(db.String(255), nullable=True)
     timestamp = db.Column(db.DateTime(timezone=False))
     approved = db.Column(db.Boolean(), default=False)
+
+    category_id = db.Column(db.Integer, db.ForeignKey('event_log_categories.id'), index=True)
+    type_id = db.Column(db.Integer, db.ForeignKey('event_log_types.id'), index=True)
 
     equipment_id = db.Column(db.Integer, db.ForeignKey('equipments.id'))
     equipment = relationship('Equipment', backref=backref("events", cascade="all,delete"))
