@@ -79,7 +79,7 @@ def gpib_status_request(rm, addr_to_check):
 
         print('exit gpib status:' + str(status))
         '''
-        status=1
+        
 
         return status
 
