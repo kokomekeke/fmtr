@@ -136,10 +136,12 @@ class QueueHandler(LoggableMixin):
                 self.log_event(message='Mérési hiba: %s' % str(e))
             except OpenError as ex:
                 self.measure.set_working(False)
-                self.log_event(message="QUE_OPEN " + str(ex))
+                self.log_event(message="QUE_OPEN " + str(ex),
+                               measure_id=self.measure.id)
             except CommunicationError as ex:
                 self.measure.set_working(False)
-                self.log_event(message="QUE_COM " + str(ex))
+                self.log_event(message="QUE_COM " + str(ex),
+                               measure_id=self.measure.id)
             except BaseException as e:
                 self.logger.error(str(e))
                 traceback.print_exc()
