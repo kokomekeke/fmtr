@@ -3,7 +3,7 @@ import logging
 import signal
 
 from sqltap.wsgi import SQLTapMiddleware
-from wsgi_static_middleware import StaticMiddleware
+from app.middlewares import StaticMiddleware
 
 import sys
 import threading
