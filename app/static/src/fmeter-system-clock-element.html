@@ -80,9 +80,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             connectedCallback() {
                 super.connectedCallback();
-                window.addEventListener('system_clock_updated', (event) => {
-                    this.set('systemClockDate', event.detail.system_clock.date);
-                    this.set('systemClockTime', event.detail.system_clock.time);
+                socket.on('system_clock', (data) => {
+                    this.set('systemClockDate', data.date);
+                    this.set('systemClockTime', data.time);
                 });
             }
 

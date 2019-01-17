@@ -1,18 +1,6 @@
 const socket = io.connect('http://' + document.domain + ':' + location.port);
 
 socket.on('is_working', function (data) {
-    /* Handled by fmeter-clock-element */
-    dispatchEvent(
-        new CustomEvent("system_clock_updated",
-            { compose: true,
-              bubbles: true,
-              detail: {
-                system_clock: data.system_clock
-              }
-            }
-        )
-    );
-
     /* Handled by fmeter-home-view */
     dispatchEvent(
         new CustomEvent("is_working",
