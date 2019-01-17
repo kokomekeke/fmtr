@@ -19,11 +19,11 @@ class QueueWidget {
                   <div class="card-header">Mérési sor</div>
                     <table class="table table-striped table-hover">
                         <thead>
-                        <th>Prioritás</th>
-                        <th>Mérés</th>
-                        <th>Típus</th>
-                        <th>Státusz</th>
-						<th>Indító</th>
+                            <th>Mérés</th>
+                            <th>Típus</th>
+                            <th>Státusz</th>
+                            <th>Indító</th>
+                            <th><!--Leallitas--></th>
                         </thead>
                         <tbody>
                         </tbody>
@@ -59,21 +59,24 @@ class QueueWidget {
     }
 
     getRow(priority, run_type, status, job, creator) {
-        console.debug('Queue update', priority, run_type, status, job, creator.username);
-        let start_date = new Date(job.schedule.start_date);
-        let ret = '<tr><td>'+priority+'<td>' + job.measure_name + '</td>' +
-            '</td><td>'+(run_type=='immediate'?'Manual':'Scheduled')+'</td>' +
-/*
+        /* TODO: Vissza?
             '<td'+(start_date < Date.now() && status=='pending' ? ' class="job-late"' : '')+'>'+(start_date.getHours()+':'+start_date.getMinutes()+':'+
             start_date.getSeconds())+'</td>' +
-*/
-            '<td>'+
-            (status=='running'?'<span class="status-running"></span>':'<span class="status-pending"></span>') + '</td>' +
-			
-			'<td>' + creator.username + '</td>';
-			
-        ret += '<td><a onclick="queue.handleJobKill('+job.schedule.id+')" class="btn btn-default btn-xs">Leállít</button></a></td></tr>';
-        return ret;
+        */
+
+        console.debug('Queue update', priority, run_type, status, job, creator.username);
+        let start_date = new Date(job.schedule.start_date);
+        return `<tr>
+                    <td>${job.measure_name}</td>
+                    <td>${(run_type=='immediate'?'Manual':'Scheduled')}</td>
+                    <td>
+                        ${(status=='running'?'<span class="status-running"></span>':'<span class="status-pending"></span>')}
+                    </td>
+			        <td>${creator.username}</td>
+			        <td>
+			            <a onclick="queue.handleJobKill('+job.schedule.id+')" class="btn btn-default btn-xs">Leállít</button></a>
+			        </td>
+			    </tr>`;
     }
 
     handleRunningJob(running_job) {
