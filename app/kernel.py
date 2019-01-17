@@ -3,7 +3,7 @@ import logging
 import signal
 
 from sqltap.wsgi import SQLTapMiddleware
-from wsgi_static_middleware import StaticMiddleware
+from app.middlewares import StaticMiddleware
 
 import sys
 import threading
@@ -615,7 +615,7 @@ class Server(Kernel, Command):
 
         self.app.logger.info('Running sockets...')
         self.print_startup_info()
-        self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+        self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'], use_reloader=False)
 
     @property
     def current_workstation(self):
