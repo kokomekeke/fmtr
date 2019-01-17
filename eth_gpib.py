@@ -36,7 +36,7 @@ write_termination=None
 
 
 def gpib_status_request(rm, addr_to_check):
-        '''
+
         print('curr addr to check:' + str(addr_to_check))
         #aval_resources = (rm.list_resources())
         # print('aval resources:'+str(aval_resources))
@@ -57,7 +57,7 @@ def gpib_status_request(rm, addr_to_check):
             status = -1
             print('curr status:' + str(status))
 
-        '''
+       
 
         '''
         status=gpib_instr.get_visa_attribute(constants_visa.VI_ATTR_GPIB_REN_STATE)
