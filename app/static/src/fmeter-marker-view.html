@@ -123,6 +123,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     <thead>
                         <tr>
                             <th>index</th>
+                            <th>Hely</th>
                             <th>Érték</th>
                             <th>Megjegyzés</th>
                             <th>
@@ -138,6 +139,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
                             <tr>
                                 <td class="center-in-cell">[[index]]</td>
+                                <td class="center-in-cell" style="width: 140px;">[[item.index]]</td>
                                 <td class="center-in-cell" style="width: 140px;">[[item.label]]</td>
                                 <td class="pd-5">
                                     <paper-input  no-label-float class="small-input" value="{{item.text}}">
@@ -535,7 +537,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             onDelete(event) {
-                console.log("MARK:" + this.points.indexOf(event.model));
                 this.splice('points', this.points.indexOf(event.model), 1);
                 this._saveMarkers();
             }
