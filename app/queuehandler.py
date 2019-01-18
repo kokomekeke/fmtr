@@ -7,6 +7,8 @@ from app.models import Schedule, Equipment, Measure
 import app
 from app.common import LoggableMixin
 from app.exceptions import MeasureException
+from app.exceptions import CommunicationError
+from app.exceptions import OpenError
 
 from app.alert import play_alert
 
@@ -25,7 +27,7 @@ class QueueHandler(LoggableMixin):
 
         #TODO the measure_name choosen automatically, somehow we should obtain it
 
-        self.measure_name=str(None)
+        self.measure_name = str(None)
         self.que_id = str(None)
 
         super().__init__()
@@ -132,6 +134,16 @@ class QueueHandler(LoggableMixin):
                     self.logger.error("an error occured %s" % e)
 
                 self.log_event(message='Mérési hiba: %s' % str(e))
+            except OpenError as ex:
+                self.measure.set_working(False)
+                self.log_event(message=str(ex),
+                               equipment_id=equipment_db.id,
+                               measure_id=schedule_db.measure.id)
+            except CommunicationError as ex:
+                self.measure.set_working(False)
+                self.log_event(message=str(ex),
+                               equipment_id=equipment_db.id,
+                               measure_id=schedule_db.measure.id)
             except BaseException as e:
                 self.logger.error(str(e))
                 traceback.print_exc()
@@ -179,6 +191,7 @@ class QueueHandler(LoggableMixin):
         '''
         #todo make id from name
         #self.que_id = self.que_id = db_session.query(Equipment).get(self.measure.equipment_id)
+
         socket = socketio
 
         self.logger.debug('Queue[%s] emit changes: running %s, count of waiting jobs %s' % (

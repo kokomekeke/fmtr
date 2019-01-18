@@ -3,7 +3,7 @@ import logging
 import signal
 
 from sqltap.wsgi import SQLTapMiddleware
-from wsgi_static_middleware import StaticMiddleware
+from app.middlewares import StaticMiddleware
 
 import sys
 import threading
@@ -42,6 +42,7 @@ from app.exceptions import ApplicationException
 from app.middlewares import MethodMiddleware
 from app.controllers.error import register_error_views
 from app.is_working import IsWorking
+from app.system_clock import SystemClock
 
 
 class Kernel(Command, LoggableMixin):
@@ -472,6 +473,7 @@ class Server(Kernel, Command):
     socketio = None
     db_session = None
     is_working = None
+    system_clock = None
     help = description = 'Run FMeter server.'
 
     option_list = (
@@ -581,7 +583,8 @@ class Server(Kernel, Command):
         Handling DISABLED modules based on config
         """
         if not self.app.config['DISABLE_SCHEDULER']:
-            if not self.app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':  # To avoid duplicated APScheduler
+            # To avoid duplicated APScheduler
+            if not self.app.debug or not self.app.config['USE_RELOADER'] or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
                 self.app.logger.info('Running APScheduler... ')
                 self.run_scheduler()
         else:
@@ -598,9 +601,11 @@ class Server(Kernel, Command):
         else:
             self.app.logger.info('User-interface edit mode is enabled')
 
-        is_working = IsWorking()
-        is_working.init_app(self.app)
-        self.app.logger.info('Initialize IsWorking')
+        is_working = IsWorking(app=self.app)
+        self.app.logger.info('Initialized IsWorking')
+
+        system_clock = SystemClock(app=self.app)
+        self.app.logger.info('Initialized SystemClock')
 
         def signal_handler(signal, frame):
             import app
@@ -614,8 +619,12 @@ class Server(Kernel, Command):
         # signal.signal(signal.SIGKILL, signal_term_handler)
 
         self.app.logger.info('Running sockets...')
+
         self.print_startup_info()
-        self.socketio.run(self.app, host=self.app.config['SOCKET_HOST'])
+
+        self.socketio.run(self.app,
+                          host=self.app.config['SOCKET_HOST'],
+                          use_reloader=self.app.config['USE_RELOADER'])
 
     @property
     def current_workstation(self):
