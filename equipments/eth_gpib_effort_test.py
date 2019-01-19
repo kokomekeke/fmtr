@@ -35,11 +35,14 @@ def effort_test_hp():
 
     read_str = str(card.read())
 
-    print('resp:' + str(read_str))
+    print(str(time.time())+'resp:' + str(read_str))
     # print('res from read:'+str(self.read_str))
+    card.close()
 
 def effort_test_fft():
     rm = visa.ResourceManager('@py')
+
+    #TODO try open close connection in each round
     card = rm.open_resource('TCPIP::10.0.1.8::1234::SOCKET', read_termination='\n', write_termination='\n')
 
     card.write('++mode 1')
@@ -68,4 +71,4 @@ def effort_test_fft():
 
 
 while(1):
-    effort_test_fft()
+    effort_test_hp()

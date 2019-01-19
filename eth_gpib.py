@@ -261,12 +261,12 @@ class ResourceManager(Thread):
                 time.sleep(0.2)
 
                 time_aft=time.time()
-                print('STATE WAITING:'+str(time_aft-time_bef))
+                #print('STATE WAITING:'+str(time_aft-time_bef))
 
-                print('BOARD req addr:' + str(ResourceManager.first_card_addr))
+                #print('BOARD req addr:' + str(ResourceManager.first_card_addr))
                 #lock2.acquire()
 
-                #print('ACQUIRE gpib 2 in STATUS:' + str(lock2))
+                print('ACQUIRE gpib 2 in STATUS:' + str(lock2))
 
                 try:
 
@@ -291,7 +291,7 @@ class ResourceManager(Thread):
 
                 #card_resource.close()
                 #lock2.release()
-                #print('RELEASE gpib 2 in STATUS:' + str(lock2))
+                print('RELEASE gpib 2 in STATUS:' + str(lock2))
                 event2.set()
 
 
@@ -465,7 +465,7 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        self.card.timeout = 30000
+                        #self.card.timeout = 30000
 
                         addr_peeled = peel_proc.addr_peel()
 
@@ -517,7 +517,7 @@ class ResourceManager(Thread):
 
                         addr_peeled = peel_proc.addr_peel()
 
-                        self.open_resource_tcp()
+                        #self.open_resource_tcp()
 
                         self.card.write('++mode 1')
                         self.card.write('++eot_enable 1')
@@ -682,32 +682,41 @@ class ResourceManager(Thread):
                 if int(self.board_no) == 10:
                     # for hp!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     #print('write to hp with:'+str(self.timeout))
-                    time.sleep(0.1)
+                    #time.sleep(0.1)
                     event2.wait()
                     event2.clear()
                     time.sleep(0.1)
                     #lock2.acquire()
-                    #print('ACQUIRE gpib 2 in WRITE:' + str(lock2))
+                    print('ACQUIRE gpib 2 in WRITE:' + str(lock2))
 
 
 
                     try:
+                        #TODO after several run "could not connect"
                         self.card = self.rm.open_resource(
                             'TCPIP::' + ResourceManager.first_card_addr + '::' + ResourceManager.first_card_port + '::SOCKET',
                             write_termination='\n',
                             read_termination='\n')
 
-                        self.card.timeout = self.timeout
+                        #self.card.timeout = self.timeout
 
-                        wr_status=self.card.write(self.addressing)
+                        self.card.write('++eos 3')
+                        self.card.write('++eoi 1')
+                        self.card.write('++read_tmo_ms 3000')
+                        # card.write('++addr 18')
+                        self.card.write('++eot_enable 0')
+                        self.card.write('++mode 1')
+                        # card.write('++read eoi')
+
+                        self.card.write(self.addressing)
+                        self.card.write('++auto 0')
+
+                        time.sleep(0.5)
+
 
                         # self.card.write('++auto 0')
 
-                        wr_status=self.card.write(string_wr)
-
-                        # self.card.write('++auto 1')
-
-                        # self.card.write('++auto 1')
+                        self.card.write(string_wr)
 
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB HP resource:'+str(ex_wr))
@@ -719,7 +728,7 @@ class ResourceManager(Thread):
                     self.card.close()
                     #lock2.release()
                     event2.set()
-                    #print('RELEASE gpib 2 in WRITE:' + str(lock2))
+                    print('RELEASE gpib 2 in WRITE:' + str(lock2))
 
                 if int(self.board_no) == 11:
                     # for FFT!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -733,10 +742,24 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        self.card.timeout = self.timeout
+                        #self.card.timeout = self.timeout
 
-                        wr_status=self.card.write(self.addressing)
-                        time.sleep(0.5)
+                        self.card.write('++mode 1')
+                        self.card.write('++eot_enable 1')
+                        self.card.write('++eot_char 10')
+
+                        self.card.write('++eos 3')
+                        self.card.write('++eoi 1')
+
+                        self.card.write('++read_tmo_ms 3000')
+
+                        # self.card.write('++addr 8')
+                        # self.card.write('++read 10')
+
+                        # TODO not need addr when you open the resource
+
+                        # print('open res gpib 11 addr:'+str(self.addressing))
+                        self.card.write(self.addressing)
 
                         # self.card.write('++auto 0')
 
@@ -892,7 +915,7 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        self.card.timeout = 30000
+                        #self.card.timeout = 30000
 
                         #todo turn off spoll
                         #print('QRY 2 begin')
@@ -989,8 +1012,21 @@ class ResourceManager(Thread):
                             write_termination='\n',
                             read_termination='\n')
 
-                        self.card.timeout = 30000
+                        self.card.write('++mode 1')
+                        self.card.write('++eot_enable 1')
+                        self.card.write('++eot_char 10')
 
+                        self.card.write('++eos 3')
+                        self.card.write('++eoi 1')
+
+                        self.card.write('++read_tmo_ms 3000')
+
+                        # self.card.write('++addr 8')
+                        # self.card.write('++read 10')
+
+                        # TODO not need addr when you open the resource
+
+                        # print('open res gpib 11 addr:'+str(self.addressing))
                         self.card.write(self.addressing)
                         time.sleep(1)
 
