@@ -55,7 +55,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             #markerDeleteModal {
-                width: 600px;
+                width: 650px;
             }
 
             .small-input {
@@ -119,6 +119,7 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
         </paper-dialog>
         
         <paper-dialog id="markerDeleteModal">
+                <h2>Markerek szerkesztése</h2>
                 <table class="table-marker w100">
                     <thead>
                         <tr>
@@ -138,19 +139,12 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                         <template is="dom-repeat" items="[[points]]">
 
                             <tr>
-                                <td class="center-in-cell">[[index]]</td>
-                                <td class="center-in-cell" style="width: 140px;">[[item.index]]</td>
+                                <td class="center-in-cell" style="width: 50px;">[[index]]</td>
+                                <td class="center-in-cell" style="width: 50px;">[[item.index]]</td>
                                 <td class="center-in-cell" style="width: 140px;">[[item.label]]</td>
                                 <td class="pd-5">
                                     <paper-input  no-label-float class="small-input" value="{{item.text}}">
                                     </paper-input>
-                                    <!--
-                                    <paper-icon-button slot="suffix"
-                                                       on-tap="openMarkerDeleteModal"
-                                                       class="hoverable float-right"
-                                                       icon="fmeter-icons:edit">
-                                    </paper-icon-button>
-                                    -->
                                 </td>
                                 <td style="width: 10px;">
                                     <div class="float-right">
@@ -266,9 +260,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
 
             static get observers() {
                 return [
-                    // 'observeInstance(options.scales.xAxes.0.scaleLabel.labelString, instance.options.scales.yAxes.0.scaleLabel.labelString)',
+                    /*'observeInstance(options.scales.xAxes.0.scaleLabel.labelString, instance.options.scales.yAxes.0.scaleLabel.labelString)',*/
                     'observeSelected(data)',
-                    //'observePoints(points)',
+                    'observePoints(points)',
                 ];
             }
 
@@ -820,17 +814,6 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
                     this.points.forEach((point, index) => {
                         let element = this.chartt.getDatasetMeta(0).data[point.index];
                         let ctx = self.context;
-
-
-
-                        /* Hover effect *//*
-                        if ((point.selected === true) || (point.box.selected === true)) {
-
-                            ctx.globalAlpha = 0.7;
-                        } else {
-
-                            ctx.globalAlpha = 0.5;
-                        }*/
 
                         let marker = element.tooltipPosition()
 
