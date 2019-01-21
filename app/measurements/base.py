@@ -865,7 +865,7 @@ class MeasureService(LoggableMixin):
                 except (CommunicationError, OpenError) as ex:
                     db_session.add(EventLog(
                         timestamp=datetime.now(),
-                        message=ex,
+                        message=str(ex),
                         measure_id=self.measure.id,
                         equipment_id=self.equipment_db.id
                     ))
@@ -887,7 +887,7 @@ class MeasureService(LoggableMixin):
         except (CommunicationError, OpenError) as ex:
             db_session.add(EventLog(
                 timestamp=datetime.now(),
-                message=ex,
+                message=str(ex),
                 measure_id=self.measure.id,
                 equipment_id=self.equipment_db.id
             ))
