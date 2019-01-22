@@ -488,7 +488,10 @@ class ResourceManager(Thread):
                         print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('ETH GPIB HP open resource exception occured:'+str(ex))
                         #lock2.release()
-                        self.card.close()
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:' + str(ex))
                         event2.set()
                         raise OpenError
 
@@ -539,11 +542,16 @@ class ResourceManager(Thread):
 
                         time.sleep(0.5)
                     except Exception as ex:
-                        print('last status:' + str(self.rmvisalib.last_status))
+                        print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('ETH GPIB FFT open resource exception occured:'+str(ex))
                         #lock1.release()
+
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:' + str(ex))
                         event1.set()
-                        self.card.close()
+
                         raise OpenError
 
                     self.card.close()
@@ -588,7 +596,7 @@ class ResourceManager(Thread):
                         self.addressing = '++addr ' + str(addr_peeled)
                         self.card.write(self.addressing)
                     except Exception as ex:
-                        print('last status:' + str(self.rmvisalib.last_status))
+                        print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('USB GPIB open resource exception occured:'+str(ex))
                         raise OpenError
 
@@ -604,14 +612,22 @@ class ResourceManager(Thread):
                         #pyvisa allow to open instr when the inst is not present
                         self.card = self.rm.open_resource(str(self.addr))
                         self.card.timeout=self.timeout #set tmo in ms
-                        self.card.close()
+
                     except Exception as ex:
                         #this only handle when there is no connected inst to gpib-pci card
                         print('last status:' + str(self.rm.visalib.last_status))
                         app.kernel().app.logger.warning('PCI GPIB open resource exception occured:'+str(ex))
-                        self.card.close()
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('PCI GPIB Not available xisted card:' + str(ex))
                         event3.set()
                         raise OpenError
+
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:' + str(ex))
                     event3.set()
 
 
@@ -641,12 +657,22 @@ class ResourceManager(Thread):
 
                     self.card.set_visa_attribute(constants_visa.VI_ATTR_ASRL_FLOW_CNTRL,
                                                  constants_visa.VI_ASRL_FLOW_NONE)
-                    self.card.close()
+
                 except Exception as ex:
                     print('last status:'+str(self.rm.visalib.last_status))
                     app.kernel().app.logger.warning('SERIAL open resource exception occured:' + str(ex))
+
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('SERIAL Not available existed card:' + str(ex))
                     event_serial.set()
                     raise OpenError
+
+                try:
+                    self.card.close()
+                except:
+                    app.kernel().app.logger.warning('SERIAL Not available xisted card:')
 
                 event_serial.set()
 
@@ -721,11 +747,17 @@ class ResourceManager(Thread):
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB HP resource:'+str(ex_wr))
                         #lock2.release()
-                        self.card.close()
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('ETH gpib hp Not available xisted card:')
                         event2.set()
                         raise CommunicationError
 
-                    self.card.close()
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('ETH gpib hp Not available xisted card:')
                     #lock2.release()
                     event2.set()
                     print('RELEASE gpib 2 in WRITE:' + str(lock2))
@@ -770,11 +802,17 @@ class ResourceManager(Thread):
                     except Exception as ex_wr:
                         app.kernel().app.logger.warning('NO OPEN ETH GPIB FFT resource:'+str(ex_wr))
                         #lock1.release()
-                        self.card.close()
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('ETH gpib fft Not available xisted card:')
                         event1.set()
                         raise CommunicationError
 
-                    self.card.close()
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('ETH gpib fft Not available xisted card:')
                     event1.set()
                     #lock1.release()
 
@@ -814,15 +852,24 @@ class ResourceManager(Thread):
                             wr_status = 1 #TODO
                             #raise CommunicationError
 
-                        self.card.close()
-                        event3.set()
+
+
                     except Exception as ex_wr:
                         #this case when nothin connect to gpib-pci board
                         #self.write_lock.release()
-                        self.card.close()
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('GPIB PCI Not available xisted card:')
                         event3.set()
                         app.kernel().app.logger.warning('GPIB PCI wr error:'+str(ex_wr)+';'+str(string_wr))
                         raise CommunicationError
+
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('GPIB PCI Not available xisted card:')
+                    event3.set()
 
             if self.board_type == 'serial':
                 # TODO redirect to pyserial
@@ -853,10 +900,16 @@ class ResourceManager(Thread):
                 except Exception as ex_wr:
                     event_serial.set()
                     app.kernel().app.logger.warning('SERIAL wr error:'+str(ex_wr))
-                    self.card.close()
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('SERIAL Not available xisted card:')
                     raise  CommunicationError
 
-                self.card.close()
+                try:
+                    self.card.close()
+                except:
+                    app.kernel().app.logger.warning('SERIAL Not available xisted card:')
                 event_serial.set()
                 '''
                 # serial handling
@@ -946,12 +999,18 @@ class ResourceManager(Thread):
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB HP true query:' + str(ex_qr))
                         #lock2.release()
-                        self.card.close()
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
                         event2.set()
                         raise CommunicationError
 
                     #print('finish 2 board query:'+str(self.read_str))
-                    self.card.close()
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('ETH GPIB HP Not available xisted card:')
                     #lock2.release()
                     event2.set()
                     #print('RELEASE gpib 2 in QUERY:' + str(lock2))
@@ -1040,11 +1099,17 @@ class ResourceManager(Thread):
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error ETH GPIB FFT query:' + str(ex_qr))
                         #lock1.release()
-                        self.card.close()
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('ETH GPIB FFT Not available xisted card:')
                         event1.set()
                         raise CommunicationError
 
-                    self.card.close()
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('ETH GPIB FFT Not available xisted card:')
                     #lock1.release()
                     event1.set()
                 if (int(self.board_no) <= 9 and int(self.board_no) >= 0):
@@ -1060,19 +1125,28 @@ class ResourceManager(Thread):
                         self.read_str = str(self.card.read())
                         if gpib_wr_status != constants_visa.StatusCode.success and self.read_str=='':
                             # it happens when at least 1 gpib inst is connected to the gpib-pci card
-                            self.card.close()
+                            try:
+                                self.card.close()
+                            except:
+                                app.kernel().app.logger.warning('PCI GPIB Not available xisted card:')
                             event3.set()
 
                             raise CommunicationError
 
                     except Exception as ex_qr:
                         app.kernel().app.logger.warning('OCC error GPIB PCI query:' + str(ex_qr))
-                        self.card.close()
+                        try:
+                            self.card.close()
+                        except:
+                            app.kernel().app.logger.warning('PCI GPIB Not available xisted card:')
                         event3.set()
 
                         raise CommunicationError
 
-                    self.card.close()
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('PCI GPIB Not available xisted card:')
                     event3.set()
                     print('READ res in pci:'+str(self.read_str))
 
@@ -1101,16 +1175,25 @@ class ResourceManager(Thread):
                     if ser_wr_status[1] != constants_visa.StatusCode.success or self.read_str == '' or self.read_str == '\r':
                             # it happens when at least 1 gpib inst is connected to the gpib-pci card
                             print('resp from read, exc when resp null')
-                            self.card.close()
+                            try:
+                                self.card.close()
+                            except:
+                                app.kernel().app.logger.warning('SERIAL Not available xisted card:')
                             raise CommunicationError
 
                 except Exception as ex_qr:
                     app.kernel().app.logger.warning('OCC error SERIAL query:'+str(ex_qr))
                     event_serial.set()
-                    self.card.close()
+                    try:
+                        self.card.close()
+                    except:
+                        app.kernel().app.logger.warning('SERIAL Not available xisted card:')
                     raise CommunicationError
 
-                self.card.close()
+                try:
+                    self.card.close()
+                except:
+                    app.kernel().app.logger.warning('SERIAL Not available xisted card:')
                 event_serial.set()
 
                 '''
