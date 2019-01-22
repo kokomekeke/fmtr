@@ -43,7 +43,7 @@ class EquipmentOccupancyHP(Equipment):
 
             self.instance = self.resource_manager.open_resource(gpib_addr, write_termination='\n',
                                                                 read_termination='\n')
-            self.instance.timeout = 10
+            self.instance.timeout = 20000
 
             #print('query instance')
 
@@ -150,7 +150,7 @@ class EquipmentOccupancyHP(Equipment):
             if self.instance is None:
                 self.instance = self.resource_manager.open_resource(gpib_addr,
                                                                     write_termination='\n', read_termination='\n')
-                self.instance.timeout=10
+                self.instance.timeout=20000
 
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="occupancy_hp", state=-1)
@@ -169,11 +169,11 @@ class EquipmentOccupancyHP(Equipment):
                 self.write_instance('MKPK HI')
 
                 mk_lev = int(round(float(str(self.query_instance("MKA?"))), 0))
-                #print('Marker level........:' + str(mk_lev))
+                print('Marker level........:' + str(mk_lev))
                 self.write_instance('MKOFF ALL')
 
                 self.write_instance('RL ' + str(mk_lev + 10))  # set the required reference level
-                self.instance.timeout = 10
+                self.instance.timeout = 20000
                 reference=float(self.query_instance("RL?"))
                 #print('Reference level.....:' + str(reference))
 
@@ -192,7 +192,7 @@ class EquipmentOccupancyHP(Equipment):
                 sweep_time = float(('%f' % st_num))
                 #print('Sweep time2........:' + str(sweep_time))
 
-
+                #print('curr resp trac:'+str(self.query_instance('TRA?')))
                 #TODO waiting for srq event
                 #self.wait_for_srq()
 
