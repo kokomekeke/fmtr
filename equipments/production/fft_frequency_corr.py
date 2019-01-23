@@ -8,7 +8,7 @@ from app.common import AddressPeel as peel
 from flask import current_app
 from app.exceptions import CommunicationError
 from app.exceptions import MeasureException
-from equipments.production import field_strength_ek as ek_fs
+from equipments.production import field_strength_ek
 
 
 
@@ -122,7 +122,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             self.instance.timeout=10000
 
-            self.ek_module = ek_fs.EquipmentFieldStrengthEK()
+            self.ek_module = field_strength_ek.EquipmentFieldStrengthEK()
             self.ek_module.config(parameters)  # todo parameters should be modify
             measurement = self.ek_module.compensation_level  # level from ek instrument
 
