@@ -205,8 +205,6 @@ class QueueHandler(LoggableMixin):
         self.logger.debug("Queue emitted to Socket: \n JOB: %s \n EMIT_QUEUE: %s" % (str(self.run_job),
                                                                                      str(emit_queue)))
 
-        if self.running_job and not isinstance(self.running_job["schedule"], dict):
-            self.running_job["schedule"] = self.running_job["schedule"].to_json()
         socket.emit('process_queue_' + str(self.que_id), dict(
             running_job=self.running_job,
             queue=emit_queue,
