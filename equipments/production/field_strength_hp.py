@@ -43,6 +43,7 @@ class EquipmentFieldStrengthHP(Equipment):
             self.instance.timeout = 20000
 
             #self.write_instance('IP')
+            self.write_instance('CLRW TRA') #clear tra before measure
 
             self.write_instance('ST AUTO')
 
@@ -74,7 +75,8 @@ class EquipmentFieldStrengthHP(Equipment):
             else:
                 self.write_instance('AT AUTO')
 
-            self.write_instance('RL ' + reference_level)
+            #self.write_instance('RL ' + reference_level)
+            self.write_instance('RL 10')
             self.write_instance('DET ' + det)
 
             if mode == "MH":
@@ -89,9 +91,10 @@ class EquipmentFieldStrengthHP(Equipment):
             # input impedance config to 50 OHm
             self.write_instance('INZ 50')
 
-            #st_num = float(self.query_instance('ST?'))
-            #sweep_time = float(('%f' % st_num))
-            #print('act st:'+str(sweep_time))
+            st_num = float(self.query_instance('ST?'))
+            sweep_time = float(('%f' % st_num))
+            print('act st:'+str(sweep_time))
+            time.sleep(2*sweep_time) #before first cycle required to waiting for one clear trace
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
             self.logger.warning('HP-FS, occured error during the communication, in config')
@@ -151,7 +154,7 @@ class EquipmentFieldStrengthHP(Equipment):
                     attenuator = 0
 
                 sweep_t= float(('%f' % float(sweep_time)))
-                time.sleep(2 * sweep_t)
+                #time.sleep(2 * sweep_t)
 
                 print('BEGIN to request TRA?:')
                 trac=str(self.query_instance('TRA?'))
