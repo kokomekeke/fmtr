@@ -4,7 +4,7 @@ import socket
 import visa
 from app.common import AddressPeel as peel
 from flask import current_app
-from app.exceptions import CommunicationError
+from app.exceptions import CommunicationError, OpenError
 
 class MockSocket:
 
@@ -93,10 +93,10 @@ class EquipmentGPSRequest(Equipment):
 
             #print('gps conf succeded')
             #print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
-        except CommunicationError:
-            current_app.set_instrument_state(slug="field_strength_ek", state=-1)
-            self.logger.warning('GPS request, occured error during the communication, in config')
-            raise
+        except Exception as ex:
+            #current_app.set_instrument_state(slug="field_strength_ek", state=-1)
+            self.logger.warning('GPS request, occured error during the communication, in config:'+str(ex))
+            raise OpenError
 
     def create_gps_serial_socket(self):
         if app.kernel().app.config['SIMULATE_TIBBO']:
@@ -160,14 +160,14 @@ class EquipmentGPSRequest(Equipment):
                         result_e=res_e
                     )
                 else:
-                    current_app.set_instrument_state(slug="gps_request", state=-1)
+                    #current_app.set_instrument_state(slug="gps_request", state=-1)
                     self.logger.warning('GPS communication error occured')
 
                 end_time = time.time()
                 sl = period - (end_time - start_time)
                 if sl > 0:
                     time.sleep(sl)
-        except CommunicationError:
-            current_app.set_instrument_state(slug="gps_request", state=-1)
-            self.logger.warning('GPS request, occured error during the communication, no meas data')
-            raise
+        except Exception as ex:
+            #current_app.set_instrument_state(slug="gps_request", state=-1)
+            self.logger.warning('GPS request, occured error during the communication, no meas data:'+str(ex))
+            raise CommunicationError
