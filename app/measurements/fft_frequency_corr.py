@@ -127,7 +127,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         self.additional_inst_id = 5  # Additional eq address
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
-        self.equipment_params['port_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
+        self.equipment_params['port_ek_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
         self.equipment_params['serial_args'] = additional_eq_db.port
         try:
             self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']

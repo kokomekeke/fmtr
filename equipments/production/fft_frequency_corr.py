@@ -8,6 +8,8 @@ from app.common import AddressPeel as peel
 from flask import current_app
 from app.exceptions import CommunicationError
 from app.exceptions import MeasureException
+from equipments.production import field_strength_ek
+
 
 
 @kernel.service_decorator('fft_frequency_corr_eq', slug='fft_frequency_corr')
@@ -67,7 +69,7 @@ class EquipmentFftFrequencyCorr(Equipment):
         self.ek_dem = str(parameters['dem_f'])
         self.ek_bw = float(parameters['bw_f'])
         self.ch_selector = parameters['ch_selector_f']
-        peel_proc = peel(str(parameters['port_f']))
+        peel_proc = peel(str(parameters['port_ek_f']))
         self.ek_port = peel_proc.addr_peel()
         baud_rate = 2400
         parity_value = 'odd'
@@ -120,105 +122,11 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             self.instance.timeout=10000
 
-
-            ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=self.ek_port)
-            # print('ek ports:' + str(ek_visa_resource_address))
-            self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
-                                                                   write_termination='\r\n')
-
-            self.ek_instance.timeout = 10000
-
-            self.ek_instance.baud_rate = self.baud_rate
-            self.ek_instance.data_bits = self.data_bits
-
-
-            # parity setting
-            # it can be "even" "odd" "none"
-            if self.parity_value == "ODD":
-                self.instance.parity = constants.Parity.odd
-
-            if self.parity_value == "None":
-                self.instance.parity = constants.Parity.none
-
-            if self.parity_value == "EVEN":
-                self.instance.parity = constants.Parity.even
-
-            # print('config freq:' + str(self.start_freq) + ',' + str(self.stop_freq))
+            self.ek_module = field_strength_ek.EquipmentFieldStrengthEK()
+            self.ek_module.config(parameters)  # todo parameters should be modify
+            measurement = self.ek_module.compensation_level  # level from ek instrument
 
             # self.instance.timeout = 5000 #tmo in ms
-            self.ek_instance.timeout = 10000  # tmo in ms szerintem 2sec boven eleg...
-            #before fft measure we should set the EK 895 ###############################################################
-            self.ek_instance.write('A00R0')
-            # print('erre atall'+str(self.instance.query('A00R?')))
-            # print('ek frei:' + str(self.ek_freq))
-            self.ek_instance.write('A00F' + str(int(self.ek_freq)))
-            self.ek_instance.write('A00R0')
-            self.ek_instance.write('A00DWC' + str(self.ek_meas_time))
-            # ezt a szunetet miert irjuk ki? nem okoz ez valami ismeretlen parancs valaszt?
-            self.ek_instance.write(" ")
-
-            # set demodulation mode
-            if self.ek_dem == "AM":
-                self.ek_instance.write('A00I1')
-            if self.ek_dem == "CW":
-                self.ek_instance.write('A00I5')
-            if self.ek_dem == "LSB":
-                self.ek_instance.write('A00I3')
-            if self.ek_dem == "USB":
-                self.ek_instance.write('A00I2')
-
-            """ Itt állítjuk be a sávszéleséget. """
-            self.ek_instance.write('A00W' + str(self.ek_bw))
-
-            # itt harmadszor irjuk ki az AGC modot, tenyleg kell ennyiszer?
-            self.ek_instance.write('A00R0')  # set the receiver to AGC
-
-            # print('EK895REC: start the measurement')
-            # start the measurement
-            self.ek_instance.write('A00STC')
-            self.ek_instance.write('ACO')
-
-            i = 0
-            while (i <= 100):
-                try:
-                    raw_level = str((self.ek_instance.query('A00L?')))
-                    print('curr raw level: ' + str(raw_level))
-                    raw_level.split()
-                    self.compensation_level = raw_level.strip('\nL')
-                    print('curr comp lev : ' + str(self.compensation_level))
-                    if raw_level == '\nP0' or raw_level == '\nP1':
-                        self.logger.info('EK seral req fail')
-                    elif i == 100:
-                        self.compensation_level = 0
-                        self.logger.info('EK seral req achieved lev')
-                        break
-                    else:
-                        break
-                except UnicodeDecodeError:
-                    self.logger.info('EK serial problem')
-                i += 1
-                time.sleep(0.01)
-
-
-            measurement = int(self.compensation_level) #TODO itt volt egy [:1] utana amirol nem tudom h mi, de olyan mintha csak az elso karaktert szedte volna ki a stringbol...
-
-
-            self.ek_instance.write('A00IF1,1,12000')  # set IF Frequ to 12KHz
-
-            self.ek_instance.write('A00R2')  # set to DGC
-
-            self.ek_instance.write('A00D' + str(int(measurement)-6)) # DGC szint beallitasa szint -6dB re
-            # self.ek_instance.write('A00D120')
-            time.sleep(0.5)
-            # print('ek erosites erre all be: '+str(self.ek_instance.query('A00R?')))
-
-            #END of EK 895 config ######################################################################################
-            # self.instance.write('SRQ1')
-            # time.sleep(0.5)
-
-
-            # self.instance.timeout = 5000 #tmo in ms
-            self.instance.timeout = 10000  # tmo in ms szerintem 2sec boven eleg...
 
             # self.write_instance('SRQ1')
             # time.sleep(0.5)
@@ -332,7 +240,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
         gpib_addr = str(parameters['gpib_addr_f'])
         avg_no = str(parameters['avg_no_f'])
-        peel_proc = peel(str(parameters['port_f']))
+        peel_proc = peel(str(parameters['port_ek_f']))
         self.ek_port = peel_proc.addr_peel()
 
 
@@ -344,28 +252,9 @@ class EquipmentFftFrequencyCorr(Equipment):
                                                                     write_termination='\n',
                                                                     read_termination='\n')
 
-                ek_visa_resource_address = self.resolve_serial_address_platform_independent(address_part=self.ek_port)
-                self.ek_instance = self.resource_manager.open_resource(ek_visa_resource_address, read_termination='\r',
-                                                                       write_termination='\r\n')
 
-
-                self.ek_instance.baud_rate = self.baud_rate
-                self.ek_instance.data_bits = self.data_bits
-                self.ek_instance.timeout = 20000
-
-                if self.parity_value == "ODD":
-                    self.instance.parity = constants.Parity.odd
-
-                if self.parity_value == "None":
-                    self.instance.parity = constants.Parity.none
-
-                if self.parity_value == "EVEN":
-                    self.instance.parity = constants.Parity.even
 
             self.instance.timeout=10000
-
-            self.ek_instance.timeout = 10000
-
 
             self.delay_non_blocking(10 + 15, "PREPARE")
             # 15 sec delay
@@ -425,28 +314,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             trac = ""
 
             # self.normalization_level = format(str((self.ek_instance.query('A00L?')).split('\nL')[1]))
-            i = 0
-            while (i <= 100):
-                try:
-                    raw_level = str((self.ek_instance.query('A00L?')))
-                    print('raw level:' + str(raw_level))
-                    raw_level.split()
-                    self.compensation_level = raw_level.strip('\nL')
-                    print('curr comp lev:' + str(self.compensation_level))
-                    if raw_level == '\nP0' or raw_level == '\nP1':
-
-                        self.logger.info('EK seral req fail')
-                    elif i == 100:
-                        self.compensation_level = 0
-                        self.logger.info('EK seral req achieved lev')
-                        break
-                    else:
-                        break
-                except UnicodeDecodeError:
-                    self.logger.info('EK serial problem')
-                i += 1
-                time.sleep(0.01)
-
+            self.compensation_level = self.ek_module.compensation_level
 
             self.normalization_level = self.compensation_level
             self.logger.info('EK-FFT occured normaization lev;' + str(self.normalization_level))
