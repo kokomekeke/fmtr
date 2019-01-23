@@ -1170,6 +1170,7 @@ class ResourceManager(Thread):
 
 
                     ser_wr_status = self.card.write(str(string_qr))
+                    #time.sleep(0.3)
                     self.read_str = str(self.card.read())
                     print('resp from read in serial:'+str(self.read_str))
                     if ser_wr_status[1] != constants_visa.StatusCode.success or self.read_str == '' or self.read_str == '\r':
