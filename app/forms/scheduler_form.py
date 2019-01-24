@@ -38,7 +38,7 @@ class SchedulerForm(FlaskForm):
             DataRequired('Type is required.')
         ],
         choices=Schedule.TYPES,
-        default='date'
+        default='interval'
     )
 
     run_date = DateTimeField('Indítás időpontja')

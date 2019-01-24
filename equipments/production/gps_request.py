@@ -3,6 +3,8 @@ import time
 import socket
 import visa
 from app.common import AddressPeel as peel
+from flask import current_app
+from app.exceptions import CommunicationError, OpenError
 
 class MockSocket:
 
@@ -24,71 +26,77 @@ class EquipmentGPSRequest(Equipment):
 
     def config(self, parameters):
         #self.check_parameters( "ip_addr_f", "port_f")
+        try:
 
-        ip_addr = str(parameters['ip_addr_f'])
+            ip_addr = str(parameters['ip_addr_f'])
 
-        # Here we set the 129000 Baud rate
+            # Here we set the 129000 Baud rate
 
-        print('gps ip addr:'+str(ip_addr))
-        peel_proc = peel(ip_addr)
-        TCP_IP = peel_proc.addr_peel()
+            print('gps ip addr:'+str(ip_addr))
+            peel_proc = peel(ip_addr)
+            TCP_IP = peel_proc.addr_peel()
 
 
-        #-----------------------------------------------------------------------
-        #itt bele van hegesztve h minden meres elejen teleneten konfiguralja fel
-        #a Tibbo eth-serial interfeszt, hogy jo legyen a bitsebessege
-        #print("config tibbo")
+            #-----------------------------------------------------------------------
+            #itt bele van hegesztve h minden meres elejen teleneten konfiguralja fel
+            #a Tibbo eth-serial interfeszt, hogy jo legyen a bitsebessege
+            #print("config tibbo")
 
-        BUFFER_SIZE = 1000
-        TCP_PORT = 23  # config via telnet
+            BUFFER_SIZE = 1000
+            TCP_PORT = 23  # config via telnet
 
-        print('configure TIBBO begin')
-        string = 'PBR4/admin'  # fix the required baud rate
-        termination_char = '\x0D'
-        begin_char = '\x02'
-        inband_escape = '\xFF'
+            print('configure TIBBO begin')
+            string = 'PBR4/admin'  # fix the required baud rate
+            termination_char = '\x0D'
+            begin_char = '\x02'
+            inband_escape = '\xFF'
 
-        message = bytes(string.encode())
+            message = bytes(string.encode())
 
-        termination_char = bytes(termination_char.encode())
+            termination_char = bytes(termination_char.encode())
 
-        begin_char = bytes(begin_char.encode())
+            begin_char = bytes(begin_char.encode())
 
-        inband_escape = bytes(inband_escape.encode())
+            inband_escape = bytes(inband_escape.encode())
 
-        s = self.create_gps_serial_socket()
+            s = self.create_gps_serial_socket()
 
-        s.connect((TCP_IP, TCP_PORT))
+            s.connect((TCP_IP, TCP_PORT))
 
-        s.send(inband_escape)
-        print(inband_escape)
-        s.send(begin_char)
-        print(begin_char)
+            s.send(inband_escape)
+            print(inband_escape)
+            s.send(begin_char)
+            print(begin_char)
 
-        s.send(message)
-        print(message)
-        s.send(termination_char)
-        print(termination_char)
+            s.send(message)
+            print(message)
+            s.send(termination_char)
+            print(termination_char)
 
-        data = s.recv(BUFFER_SIZE)
-        s.close()
+            data = s.recv(BUFFER_SIZE)
+            s.close()
 
-        print("received data:", data)
+            print("received data:", data)
+            stringdata = data.decode('utf-8')
+            print("tibbo converter finished with:" + str(stringdata))
+            print('TIBBO finished')
 
-        stringdata = data.decode('utf-8')
-        print("tibbo converter finished with:" + str(stringdata))
-        print('TIBBO finished')
+            time.sleep(5)
+            #-----------------------------------------------------------------------
 
-        time.sleep(5) #TODO miért nem lehet késleltetni
-        #-----------------------------------------------------------------------
+            #print("config gps")
 
-        #print("config gps")
+            self.instance = self.resource_manager.open_resource(ip_addr,
+                                                                write_termination='\r', read_termination='\r')
 
-        self.instance = self.resource_manager.open_resource(ip_addr,
-                                                            write_termination='\r', read_termination='\r')
+            self.instance.timeout=2000
 
-        #print('gps conf succeded')
-        #print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
+            #print('gps conf succeded')
+            #print('gps coordinates' + str(self.instance.query('CCGPQ,RMC')))
+        except Exception as ex:
+            #current_app.set_instrument_state(slug="field_strength_ek", state=-1)
+            self.logger.warning('GPS request, occured error during the communication, in config:'+str(ex))
+            raise OpenError
 
     def create_gps_serial_socket(self):
         if app.kernel().app.config['SIMULATE_TIBBO']:
@@ -113,45 +121,53 @@ class EquipmentGPSRequest(Equipment):
         interval = int(parameters["interval"])
         period = int(parameters["period"])
 
-        self.instance = self.resource_manager.open_resource(ip_addr,
-                                                            write_termination='\r', read_termination='\r')
+        try:
+            self.instance = self.resource_manager.open_resource(ip_addr,
+                                                                write_termination='\r', read_termination='\r')
 
-        for x in range(0, int(interval / period)):
-            start_time = time.time()
+            self.instance.timeout=3000
 
-            try:
+            for x in range(0, int(interval / period)):
+                start_time = time.time()
+
+
                 gps_coordinates = self.query_instance('CCGPQ,RMC')
-            except visa.VisaIOError:
-                self.logger.warning('occured a tmo in gps req data')
 
-                return 0
 
-            print('curr gps coordinates:'+str(gps_coordinates))
-            measure_splitted = gps_coordinates.split(',')
-            # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
-            # ez a valasz mondat yaml ben:
-            # "$GPRMC,161403.00,A,4722.84,N,01852.64,E,0.0,0.0,040118,0.0,E*56"
-            locked = measure_splitted[2]
-            measure_result_n = float((measure_splitted[3]))
-            measure_result_e = float((measure_splitted[5]))
-            print('GPS LOCKED stat:'+str(locked))
-            res_n = str((measure_result_n / 100))
-            res_e = str((measure_result_e / 100))
+                print('curr gps coordinates:'+str(gps_coordinates))
+                if str(gps_coordinates)!='-1':
+                    measure_splitted = gps_coordinates.split(',')
+                    # Lockolt állapot, A=lockolt (IGEN), V=non-locked (NEM)
+                    # ez a valasz mondat yaml ben:
+                    # "$GPRMC,161403.00,A,4722.84,N,01852.64,E,0.0,0.0,040118,0.0,E*56"
+                    locked = measure_splitted[2]
+                    measure_result_n = float((measure_splitted[3]))
+                    measure_result_e = float((measure_splitted[5]))
+                    print('GPS LOCKED stat:'+str(locked))
+                    res_n = str((measure_result_n / 100))
+                    res_e = str((measure_result_e / 100))
 
-            if locked=="A":
-                locked_level=1
-            else:
-                locked_level=-1
+                    if locked=="A":
+                        locked_level=1
+                    else:
+                        locked_level=-1
 
-            yield dict(
-                time=start_time,
-                locked=locked,
-                locked_level=locked_level,
-                result_n=res_n,
-                result_e=res_e
-            )
+                    yield dict(
+                        time=start_time,
+                        locked=locked,
+                        locked_level=locked_level,
+                        result_n=res_n,
+                        result_e=res_e
+                    )
+                else:
+                    #current_app.set_instrument_state(slug="gps_request", state=-1)
+                    self.logger.warning('GPS communication error occured')
 
-            end_time = time.time()
-            sl = period - (end_time - start_time)
-            if sl > 0:
-                time.sleep(sl)
+                end_time = time.time()
+                sl = period - (end_time - start_time)
+                if sl > 0:
+                    time.sleep(sl)
+        except Exception as ex:
+            #current_app.set_instrument_state(slug="gps_request", state=-1)
+            self.logger.warning('GPS request, occured error during the communication, no meas data:'+str(ex))
+            raise CommunicationError

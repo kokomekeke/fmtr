@@ -134,7 +134,7 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.additional_inst_id = 5  # Additional eq address
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
-        self.equipment_params['port_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
+        self.equipment_params['port_ek_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
         self.equipment_params['serial_args'] = additional_eq_db.port
         #print('act db:' + str(additional_eq_db))
         try:
@@ -145,8 +145,14 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         self.equipment_params['ek895_fft_mixer'] = 0  # float(GlobalVar.get(key='ek895_fft_mixer').value)
         self.equipment_params['ek895_fft_freq_error'] = float(GlobalVar.get(key='ek895_fft_freq_error').value)
 
-        self.min_limit = config['min_limit_f']
-        self.max_limit = config['max_limit_f']
+        try:
+            self.min_limit = config['min_limit_f'] #todo adaptive handling
+            self.max_limit = config['max_limit_f']
+        except Exception:
+            self.min_limit=-60
+            self.max_limit=150
+            self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
+
 
         super().config_equipment(self.equipment_params)
 
@@ -158,13 +164,15 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
         # obj = self.ek_conf
 
         norm_form = int((self.config['receiver_frequency_f']))
-        left_freq = round(kwargs['obw_data']['left_freq'], 6)
-        right_freq = round(kwargs['obw_data']['right_freq'], 6)
         self.ek_freq = int(norm_form)
-        self.obw_left_corr = (left_freq - (self.config['frequency_f'] - float(self.ek_freq)))
-        self.obw_right_corr = right_freq - (self.config['frequency_f'] - float(self.ek_freq))
+
         start = float(self.ek_freq) - (float(self.config['span_f']) / 2)
         step = float(float(self.config['span_f']) / (data_len-1))
+        self.obw_left_corr = round(kwargs['obw_data']['left_freq'], 6) - (
+                    self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error']
+        self.obw_right_corr = round(kwargs['obw_data']['right_freq'], 6) - (
+                    self.config['frequency_f'] - float(self.ek_freq)) - self.equipment_params['ek895_fft_freq_error']
+        # print('diagram left freq:'+str(self.obw_left_corr))
 
         # start = float(self.config['start_f'])
         # step = float(float(self.config['span_f']) / data_len)
@@ -185,12 +193,12 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                 if (float(frequency_corrected_current_x)>=self.obw_left_corr) and ((float(frequency_corrected_current_x))<=self.obw_right_corr):
 
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.max_limit
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.min_limit
                     ))
                 index += 1
@@ -206,13 +214,13 @@ class MeasureServiceFrequencyEKFFT(MeasureService):
                 ))
                 if (float(frequency_corrected_current_x)>=self.obw_left_corr) and ((float(frequency_corrected_current_x))<=self.obw_right_corr):
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.max_limit
                         #TODO select by max value +20
                     ))
                 else:
                     obw_data.append(dict(
-                        x=(start + (step * index * self.config['data_chunks_len'])),
+                        x=frequency_corrected_current_x,
                         y=self.min_limit
                         #TODO select by min -20
                     ))

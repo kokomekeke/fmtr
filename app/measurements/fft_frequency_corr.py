@@ -127,7 +127,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         self.additional_inst_id = 5  # Additional eq address
         additional_eq_db = db_session.query(Equipment_db).get(int(self.additional_inst_id))  #
 
-        self.equipment_params['port_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
+        self.equipment_params['port_ek_f'] = db_session.query(Equipment_db).get(additional_eq_db.id).peeled_addr
         self.equipment_params['serial_args'] = additional_eq_db.port
         try:
             self.equipment_params['ch_selector_f'] = self.config['ch_selector_f']
@@ -140,8 +140,14 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
 
         self.equipment_params['ek895_fft_mixer'] = GlobalVar.get(key='ek895_fft_mixer').value
 
-        self.min_limit = config['min_limit_f']
-        self.max_limit = config['max_limit_f']
+        try:
+            self.min_limit = config['min_limit_f'] #todo adaptive handling
+            self.max_limit = config['max_limit_f']
+        except KeyError:
+            self.min_limit=-60
+            self.max_limit=150
+            self.logger.error("%s[%s] Limit error" % (self.name, self.measure.name))
+
 
         super().config_equipment(self.equipment_params)
 
