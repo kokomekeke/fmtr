@@ -76,7 +76,7 @@ class EquipmentFieldStrengthHP(Equipment):
                 self.write_instance('AT AUTO')
 
             #self.write_instance('RL ' + reference_level)
-            self.write_instance('RL 10')
+            self.write_instance('RL AUTO')
             self.write_instance('DET ' + det)
 
             if mode == "MH":
@@ -125,7 +125,7 @@ class EquipmentFieldStrengthHP(Equipment):
             self.logger.warning('HP-FS , occured error during the communication, in meas config')
             raise
 
-        first_run = True
+
         start_time = time.time()
         index=1
         for x in range(0, (int(interval / period))):
@@ -154,7 +154,7 @@ class EquipmentFieldStrengthHP(Equipment):
                     attenuator = 0
 
                 sweep_t= float(('%f' % float(sweep_time)))
-                #time.sleep(2 * sweep_t)
+                time.sleep(2 * sweep_t)
 
                 print('BEGIN to request TRA?:')
                 trac=str(self.query_instance('TRA?'))
@@ -182,7 +182,7 @@ class EquipmentFieldStrengthHP(Equipment):
 
                 measurement=max(result)
 
-                single_time_domain_result = trac
+                #single_time_domain_result = trac
 
                 '''
                 act_time = start_time+(period*x)
