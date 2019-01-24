@@ -355,7 +355,7 @@ class MeasureServiceFFTfrequencycorrection(MeasureService):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
 
-        print('ek fft corr header map:' + str(header_map))
+        #print('ek fft corr header map:' + str(header_map))
         # header_map['antenna']['value'] = antenna.name
         header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
         header_map['span_f']['value'] = str(header_map['span_f']['value']) + " Hz"
