@@ -514,14 +514,9 @@ subject to an additional IP rights grant found at http://polymer.github.io/PATEN
             }
 
             setAllMeasuresSelectedStatus(selected) {
-                if (selected) {
-                    let selectedMeasures = [];
-                    this.get('measures').forEach((item, index, array) => {
-                        selectedMeasures.push(item.id);
-                    }, this);
-                    this.set('selectedMeasures', selectedMeasures);
-                }
-                else this.set('selectedMeasures', []);
+                let selectedMeasures = [];
+                if (selected) this.get('measures').forEach(item => selectedMeasures.push(item.id), this);
+                this.set('selectedMeasures', selectedMeasures);
                 this.set("selectAllMeasure", selected)
                 console.debug('selected measures changed:', this.get('selectedMeasures'));
             }
