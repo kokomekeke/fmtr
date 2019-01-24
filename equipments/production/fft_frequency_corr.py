@@ -284,7 +284,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             except Exception as ex:
                 self.logger.error('EK-FFT-CORR occured error in data num req;' + str(ex))
                 self.no_val = 800
-                raise MeasureException
+
 
             # print('fft_no_val', self.no_val)
 
@@ -343,6 +343,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             if float(spectrum_array[1]) < -800:
                 # ha nagyon nem jo a spektrum loggoljuk az esemenyt
                 self.logger.info('EK-FFT-CORR corr invalid spectrum')
+                raise MeasureException
 
             self.spectrum_array_old = spectrum_array
             self.count += 1

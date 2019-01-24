@@ -346,7 +346,7 @@ class EquipmentFftFrequencyCorr(Equipment):
             except Exception as ex:
                 self.no_val=800
                 self.logger.error('ESMB-FFT-CORR occured error in data num req: ' + str(ex))
-                raise MeasureException
+
             print('queried number of values: ' + str(self.no_val))
             # self.logger.debug('queried number of values: ', str(self.no_val))
 
@@ -406,6 +406,7 @@ class EquipmentFftFrequencyCorr(Equipment):
 
             if float(min(spectrum_array)) < -800:
                 self.logger.warning('ESMB-FFT corr occured instrument error during readout, no evaluatable data available')
+                raise MeasureException
             else:
                 # print('spectrum_array: ', spectrum_array)
 
