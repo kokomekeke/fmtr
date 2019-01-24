@@ -89,7 +89,8 @@ class QueueHandler(LoggableMixin):
                 'schedule_id': schedule_id,
                 'schedule': schedule_db,
                 'measure_data': measure_data,
-                'run_type': run_type
+                'run_type': run_type,
+                'equipment_name': equipment.name
             })
             #TODO before should be have some process_quque_x
             self.emit_queue_change(socketio=kernel.socketio)

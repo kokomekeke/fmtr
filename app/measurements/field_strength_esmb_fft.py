@@ -410,14 +410,23 @@ class MeasureServiceFieldStrengthESMBFFT(MeasureService):
         header_map = super().generate_export_header(workstation=workstation, measure_run=measure_run, measure=measure,
                                                     antenna=antenna)
 
-        # header_map['antenna']['value'] = antenna.name
+        #TODO do it in general!!
+        header_map['frequency_f']['value'] = str(header_map['frequency_f']['value'])+" Hz"
+        header_map['span_f']['value'] = str(header_map['span_f']['value'])+" Hz"
+        header_map['bw_f']['value'] = str(header_map['bw_f']['value'])+" Hz"
+        header_map['meas_time_f']['value'] = str(header_map['meas_time_f']['value'])+" ms"
+        header_map['obw']['value'] = str(header_map['obw']['value'])+" %"
+        header_map['interval']['value'] = str(header_map['interval']['value']) + " s"
+        #header_map['obw']['value'] = str(header_map['obw']['value']) + " %"
+
+        #print('esmb fft header map:'+str(header_map))
 
         return header_map
 
     def generate_export_item(self, measure_result: MeasureResult, k_factor):
         data = measure_result.visualization_data
-        #print('CURR vis data:'+str(data['left_freq']))
-        #print('CURR vis data:' + str(data['right_freq']))
+        print('CURR vis data:'+str(data['left_freq']))
+        print('CURR vis data:' + str(data['right_freq']))
 
         return [
                    self._convert_timestamp(data['time']),

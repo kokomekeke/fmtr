@@ -29,6 +29,17 @@ class MeasureServiceFieldStrengthEK(MeasureService):
 
     # Filetype field of the export header
     export_type = 'FIELD_STRENGTH'
+    export_header_order_map = {
+        'export_type': 0,
+        'location_name': 1,
+        'latitude': 2,
+        'longitude': 3,
+        'antenna': 4,
+        'frequency_f': 5,
+        'bw_f':6,
+        'level_units': 7
+
+    }
 
     alerts = [
         Alert(
@@ -164,6 +175,9 @@ class MeasureServiceFieldStrengthEK(MeasureService):
                                                     antenna=antenna)
 
         header_map['antenna']['value'] = antenna.name
+        header_map['frequency_f']['value'] = str(header_map['frequency_f']['value']) + " Hz"
+        header_map['bw_f']['value'] = str(header_map['bw_f']['value']) + " OPT"
+        header_map['level_units']['value'] = "dBuV"
 
         return header_map
 

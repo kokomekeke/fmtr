@@ -29,12 +29,12 @@ class EquipmentFieldStrengthHP(Equipment):
         gpib_addr = str(parameters['gpib_addr_f'])
         mode = (parameters['tracemode_f'])
         inp_att = str(parameters['inp_att_f'])
-        # sweep_time = str(parameters['sweep_time_f'])
-        sweep_time = int(parameters["period"])
+        # self.sweep_time = str(parameters['self.sweep_time_f'])
+        #self.sweep_time = int(parameters["period"])
 
         resolution = float(parameters['rbw_f'])
         vbw_rbw = str(parameters['rbw_vbw_f'])
-        reference_level = str(parameters['ref_level_f'])
+        self.reference_level = str(parameters['ref_level_f'])
         det = str(parameters['det_f'])
 
         try:
@@ -45,7 +45,7 @@ class EquipmentFieldStrengthHP(Equipment):
             #self.write_instance('IP')
             self.write_instance('CLRW TRA') #clear tra before measure
 
-            self.write_instance('ST AUTO')
+            self.write_instance('ST 1 s')
 
             start_freq = start_freq / 1000  # start freq in kHz
             if start_freq < 1000:
@@ -65,17 +65,19 @@ class EquipmentFieldStrengthHP(Equipment):
                 self.write_instance('RB ' + str(resolution / 1000) + ' KHZ')
 
             #TODO we should set the ST or not?
-            #self.write_instance('ST ' + str(sweep_time))
+            #self.write_instance('ST ' + str(self.sweep_time))
 
             # TODO vbw ratio not need
             self.write_instance('VBR ' + vbw_rbw)
-
+            '''
             if inp_att != "-1":
                 self.write_instance('AT ' + inp_att)
             else:
                 self.write_instance('AT AUTO')
+            '''
+            #self.write_instance('RL ' + self.reference_level)
 
-            #self.write_instance('RL ' + reference_level)
+            self.write_instance('AT 10')
             self.write_instance('RL 20')
             self.write_instance('DET ' + det)
 
@@ -91,10 +93,33 @@ class EquipmentFieldStrengthHP(Equipment):
             # input impedance config to 50 OHm
             self.write_instance('INZ 50')
 
-            st_num = float(self.query_instance('ST?'))
-            sweep_time = float(('%f' % st_num))
-            print('act st:'+str(sweep_time))
-            time.sleep(2*sweep_time) #before first cycle required to waiting for one clear trace
+            self.sweep_time = self.query_instance("ST?")
+
+
+            print('st from cnfg:' + str(self.sweep_time))
+            time.sleep(2*float(self.sweep_time)) #before first cycle required to waiting for one clear trace
+
+            self.write_instance('MKPK HI')
+
+            mk_lev = measurement = float(self.query_instance('MKA?'))
+            self.write_instance('MKOFF ALL')
+
+            self.write_instance('RL ' + str(int(mk_lev) + 30))  # set the required self.reference level
+            self.instance.timeout = 20000
+            self.reference = float(self.query_instance("RL?"))
+            print('self.reference level.....:' + str(self.reference))
+
+            # auto attenuation setting
+            if float(mk_lev) >= 0:
+                self.write_instance('AT 20')
+                self.attenuator = 20
+            elif float(mk_lev) >= -10:
+                self.write_instance('AT 10')
+                self.attenuator = 10
+            else:
+                self.write_instance('AT 0')
+                self.attenuator = 0
+        
         except (OpenError, CommunicationError):
             #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
             self.logger.warning('HP-FS, occured error during the communication, in config')
@@ -132,31 +157,9 @@ class EquipmentFieldStrengthHP(Equipment):
 
             cyc_begin_time=time.time()
             try:
-                self.write_instance('MKPK HI')
-                sweep_time = self.query_instance("ST?")
-                sweep_t = float(('%f' % float(sweep_time)))
-                time.sleep(2 * sweep_t)
-                mk_lev=measurement = float(self.query_instance('MKA?'))
-                self.write_instance('MKOFF ALL')
+                
 
-                self.write_instance('RL ' + str(int(mk_lev) + 10))  # set the required reference level
-                self.instance.timeout = 20000
-                reference = float(self.query_instance("RL?"))
-                print('Reference level.....:' + str(reference))
-
-                # auto attenuation setting
-                if float(mk_lev) >= 0:
-                    self.write_instance('AT 20')
-                    attenuator = 20
-                elif float(mk_lev) >= -10:
-                    self.write_instance('AT 10')
-                    attenuator = 10
-                else:
-                    self.write_instance('AT 0')
-                    attenuator = 0
-
-
-                time.sleep(2 * sweep_t)
+                time.sleep(2 * float(self.sweep_time))
 
                 print('BEGIN to request TRA?:')
                 trac=str(self.query_instance('TRA?'))
@@ -208,9 +211,9 @@ class EquipmentFieldStrengthHP(Equipment):
                         time=act_time,
                         result=measurement,
                         time_domain_result=result.strip("\r\n\t").split(','),
-                        attenuator=attenuator,
-                        sweep_time=float(sweep_time),
-                        reference=reference
+                        attenuator=self.attenuator,
+                        sweep_time=float(self.sweep_time),
+                        reference=self.reference
                 )
             except (OpenError, CommunicationError):
                 #current_app.set_instrument_state(slug="field_strength_hp", state=-1)
