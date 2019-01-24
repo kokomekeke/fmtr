@@ -45,7 +45,7 @@ class EquipmentFieldStrengthHP(Equipment):
             #self.write_instance('IP')
             self.write_instance('CLRW TRA') #clear tra before measure
 
-            self.write_instance('ST 1 s')
+            self.write_instance('ST '+str(self.sweep_time)+' s')
 
             start_freq = start_freq / 1000  # start freq in kHz
             if start_freq < 1000:
