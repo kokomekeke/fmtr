@@ -162,6 +162,13 @@ class Kernel(Command, LoggableMixin):
 
             if current_app.config['NAME'] not in force_logout_disabled:
                 for row in db_session.query(User):
+                    if row.authenticated:
+                        db_session.add(EventLog(
+                            timestamp=datetime.now(),
+                            message="Kényszer kiléptetés: %s" % row.username,
+                            type_id=9
+                        ))
+                        db_session.commit()
                     row.authenticated = False
                 db_session.commit()
                 current_app.logger.info("Users logged out...")
